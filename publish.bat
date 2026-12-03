@@ -4,8 +4,13 @@ cls
 rem Release Debug
 set config=Release
 
-set msbuild="D:\Applications\VS2022\MSBuild\Current\Bin\amd64\MSBuild.exe"
-if not exist %msbuild% call :findMsbuild
+set msbuild=
+call :findMsbuild
+if not defined msbuild (
+	echo Failed to locate MSBuild.exe. Install Visual Studio 2026 version 18.12 or later.
+	pause
+	exit /b 1
+)
 if not exist %msbuild% (
 	echo Failed to locate MSBuild.exe. Update publish.bat.
 	pause
@@ -15,8 +20,8 @@ if not exist %msbuild% (
 set solutionDir=%CD%\source
 set publish=%CD%\bin\publish
 
-set netVer=net8.0
-set netVerFull=net8.0-windows10.0.18362.0
+set netVer=net11.0
+set netVerFull=net11.0-windows10.0.18362.0
 
 if exist "%publish%" (
 	rmdir /q /s "%publish%"
@@ -36,7 +41,7 @@ set platform=ARM64
 call :publish
 if errorlevel 1 (pause & exit /b 1)
 
-rem Since BCU is now on .NET8, realistically only Arm64 and x64 Windows systems are supported now, so there's no point in building x86
+rem The bundled release contains ARM64 and x64 builds.
 rem set platform=x86
 rem call :publish
 

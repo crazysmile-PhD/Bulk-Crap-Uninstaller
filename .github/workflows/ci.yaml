@@ -1,26 +1,102 @@
 name: CI
 
-on: 
+on:
   push:
-    branches:
-    - master
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
 
-  build:
-    runs-on: windows-2022
+  strict-managed:
+    runs-on: windows-2025
 
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-    
+    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+      with:
+        dotnet-version: 11.0.x
+    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
+    - name: Restore
+      shell: pwsh
+      run: |
+        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /verbosity:minimal
+        exit $LASTEXITCODE
+    - name: Enforce strict dependency audit
+      id: strict-restore
+      continue-on-error: true
+      shell: pwsh
+      run: |
+        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /verbosity:minimal
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:StrictCI=true /warnaserror /verbosity:minimal
+        exit $LASTEXITCODE
+    - name: Restore assets for full analysis
+      shell: pwsh
+      run: |
+        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:RestoreForceEvaluate=true /verbosity:minimal
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:RestoreForceEvaluate=true /verbosity:minimal
+        exit $LASTEXITCODE
+    - name: Collect full managed diagnostics
+      id: collect
+      continue-on-error: true
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force -Path diagnostics | Out-Null
+        msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /p:TreatWarningsAsErrors=false /m /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/managed.log;verbosity=minimal'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:StrictCI=true /p:TreatWarningsAsErrors=false /p:BuildProjectReferences=false /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/tests.log;verbosity=minimal'
+        exit $LASTEXITCODE
+    - name: Enforce strict test analysis
+      id: strict-tests
+      continue-on-error: true
+      run: msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
+    - name: Enforce strict managed analysis
+      id: strict-managed
+      continue-on-error: true
+      run: msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /m /verbosity:minimal
+    - name: Upload managed diagnostics
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: strict-managed-diagnostics_${{ github.sha }}
+        path: diagnostics/*.log
+        if-no-files-found: warn
+    - name: Check strict analysis results
+      if: always() && (steps.strict-restore.outcome != 'success' || steps.collect.outcome != 'success' || steps.strict-tests.outcome != 'success' || steps.strict-managed.outcome != 'success')
+      run: exit 1
+
+  strict-native:
+    runs-on: windows-2025
+
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
+    - name: Run strict native analysis
+      run: msbuild source\BCU-launcher\BCU-launcher.vcxproj /t:Rebuild /p:Configuration=Release /p:Platform=Win32 /p:StrictCI=true /warnaserror /m /verbosity:minimal
+
+  build:
+    runs-on: windows-2025
+
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+      with:
+        dotnet-version: 11.0.x
     - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
 
     - name: Restore
-      run: msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
+      shell: pwsh
+      run: |
+        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /verbosity:minimal
+        exit $LASTEXITCODE
     
     - name: Build
       run: >
@@ -37,10 +113,14 @@ jobs:
         name: ${{ github.event.repository.name }}_${{ github.sha }}
         path: bin\publish
 
+    - name: Build tests
+      run: msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Build /p:Configuration=Release /verbosity:minimal
+
     - name: Test
       run: >
            dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj
            --configuration Release
+           --no-build
            --no-restore
            --logger "trx;LogFileName=BulkCrapUninstallerTests.trx"
            --results-directory "${{ github.workspace }}\TestResults"
