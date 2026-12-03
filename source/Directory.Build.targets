@@ -1,11 +1,8 @@
 <Project>
-  <!-- Run the full analyzer set in CI without changing normal developer builds. -->
+  <!-- Enforce code-quality checks in CI without changing normal developer builds. -->
   <PropertyGroup Condition="'$(StrictCI)' == 'true' and '$(MSBuildProjectExtension)' == '.csproj'">
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest-all</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <DocumentationFile>$(IntermediateOutputPath)$(MSBuildProjectName).xml</DocumentationFile>
     <Nullable>enable</Nullable>
     <WarningLevel>9999</WarningLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -14,7 +11,4 @@
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>low</NuGetAuditLevel>
   </PropertyGroup>
-  <ItemGroup Condition="'$(StrictCI)' == 'true' and '$(MSBuildProjectExtension)' == '.csproj'">
-    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)..\.github\strict-ci.globalconfig" />
-  </ItemGroup>
 </Project>

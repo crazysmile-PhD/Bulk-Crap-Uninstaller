@@ -19,13 +19,6 @@ jobs:
       with:
         dotnet-version: 11.0.x
     - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
-    - name: Restore
-      shell: pwsh
-      run: |
-        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-        exit $LASTEXITCODE
     - name: Enforce strict dependency audit
       id: strict-restore
       continue-on-error: true
@@ -36,7 +29,8 @@ jobs:
         msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
         $testResult = $LASTEXITCODE
         if ($solutionResult -ne 0 -or $testResult -ne 0) { exit 1 }
-    - name: Restore assets for full analysis
+    - name: Restore assets after a failed audit
+      if: steps.strict-restore.outcome != 'success'
       shell: pwsh
       run: |
         msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:RestoreForceEvaluate=true /verbosity:minimal

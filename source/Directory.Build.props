@@ -31,7 +31,8 @@
 		<SelfContained>false</SelfContained>
 	</PropertyGroup>
 	
-	<Import Project="HelperTools\HelperTools.projitems" Label="Shared" />
+	<!-- Tests use the application assemblies and do not need another copy. -->
+	<Import Project="HelperTools\HelperTools.projitems" Label="Shared" Condition="'$(MSBuildProjectName)' != 'BulkCrapUninstallerTests'" />
 
 	<PropertyGroup Condition=" '$(Platform)' == 'AnyCPU' ">
 		<RuntimeIdentifier></RuntimeIdentifier>

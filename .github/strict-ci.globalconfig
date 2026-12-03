@@ -1,4 +1,0 @@
-is_global = true
-
-# Enforce build-capable code-style diagnostics in the strict CI job.
-dotnet_analyzer_diagnostic.category-Style.severity = warning

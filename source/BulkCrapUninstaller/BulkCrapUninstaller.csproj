@@ -62,10 +62,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.VisualBasic" Version="10.3.0" />
-	</ItemGroup>
-
-	<ItemGroup>
 	  <Compile Update="Properties\Localisable.Designer.cs">
 	    <DesignTime>True</DesignTime>
 	    <AutoGen>True</AutoGen>
