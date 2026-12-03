@@ -16,18 +16,12 @@ using UninstallTools.Properties;
 
 namespace UninstallTools.Junk
 {
-    public class ProgramFilesOrphans : IJunkCreator
+    public class ProgramFilesOrphans : IJunkSource
     {
         private string[] _otherInstallLocations;
         private string[] _otherNames;
         private string[] _otherPublishers;
         private List<DirectoryInfo> _programFilesDirectories;
-
-        public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
-        {
-            // Do nothing when called by the manager
-            yield break;
-        }
 
         public IEnumerable<IJunkResult> FindAllJunk()
         {

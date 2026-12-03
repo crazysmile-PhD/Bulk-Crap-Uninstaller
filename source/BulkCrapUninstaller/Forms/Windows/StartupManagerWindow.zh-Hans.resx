@@ -118,84 +118,99 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Visa allt</value>
+    <value>显示所有</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Visa startposter</value>
+    <value>显示开机启动项</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Visa uppgifter</value>
+    <value>显示任务</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Visa webbläsartillägg</value>
+    <value>显示浏览器扩展</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Visa tjänster</value>
+    <value>显示服务</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Uppdatera</value>
+    <value>刷新</value>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Stäng</value>
+    <value>关闭</value>
   </data>
   <data name="buttonExport.Text" xml:space="preserve">
-    <value>Exportera...</value>
+    <value>导出...</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Programnamn</value>
+    <value>程序名称</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Aktiverad</value>
+    <value>启用</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Utgivare</value>
+    <value>发布者</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Plats</value>
+    <value>未知</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Kommando</value>
+    <value>命令</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Öppna den körbara filens plats</value>
+    <value>打开可执行程序位置</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Öppna länkplatsen</value>
+    <value>打开链接位置</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Kör kommando</value>
+    <value>运行命令</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Kopiera till urklipp</value>
+    <value>复制到剪贴板</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Skapa &amp;säkerhetskopia...</value>
+    <value>创建备份</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Flytta till register</value>
+    <value>移动到注册表</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kör för alla användare</value>
+    <value>为所有用户运行</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Aktiverad</value>
+    <value>启用</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Radera</value>
+    <value>删除</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>Lista över kommandon som kan utföras automatiskt utan användarens inblandning</value>
+    <value>无需用户干预即可自动执行的命令列表</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Text filer|*.txt</value>
+    <value>文本文件|*.txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>Exportera startposter…</value>
+    <value>导出开机启动项...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Välj en tom mapp för säkerhetskopian.</value>
+    <value>选择空文件夹用于备份。</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Uppstartshanterare</value>
+    <value>开机启动项管理器</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>无效路径</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>加载中...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>它们开机时不再启动。在删除前请确保选中项不再需要。</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>从开机启动项中删除选中程序?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>开机启动项管理器</value>
   </data>
 </root>

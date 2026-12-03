@@ -118,84 +118,100 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Her şeyi göster</value>
+    <value>すべてを表示</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Başlangıç girişlerini göster</value>
+    <value>スタートアップエントリーを表示</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Görevleri göster</value>
+    <value>タスクの表示</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Tarayıcı eklentilerini göster</value>
+    <value>ブラウザ拡張機能を表示</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Servisleri göster</value>
-  </data>
-  <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Yenile</value>
+    <value>サービスを表示</value>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Kapat</value>
+    <value>閉じる</value>
   </data>
   <data name="buttonExport.Text" xml:space="preserve">
-    <value>Dışarıya aktar...</value>
+    <value>エクスポート...</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Program adı</value>
+    <value>プログラム名</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Etkin</value>
+    <value>有効</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Yayıncı</value>
+    <value>発行者</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Yer</value>
+    <value>位置</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Komut</value>
+    <value>コマンド</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Çalıştırılabilir konumu aç</value>
+    <value>&amp;実行可能ファイルの場所を開く</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Bağlantı konumunu aç</value>
+    <value>リンクの場所を開く</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Çalıştır komutu</value>
+    <value>&amp;コマンドを実行</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Panoya kopyala</value>
+    <value>&amp;クリップボードにコピー</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Oluştur ve &amp;yedekle ...</value>
+    <value>&amp;バックアップを作成...</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kayıt defterine taşı</value>
+    <value>レジストリに移動</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Tüm kullanıcılar için çalıştır</value>
+    <value>すべてのユーザーのために実行</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Etkin</value>
+    <value>&amp;有効</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Sil</value>
+    <value>&amp;削除</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>Kullanıcı müdahalesi olmadan otomatik olarak çalıştırılabilen komutların listesi</value>
+    <value>ユーザーの介入なしに自動的に実行できるコマンドのリスト</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Metin dosyaları|* .txt</value>
+    <value>テキストファイル|*.txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>Başlangıç girişlerini dışa aktar ...</value>
+    <value>スタートアップエントリをエクスポート...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Yedekleme için boş bir dizin seçin.</value>
+    <value>バックアップ用の空のディレクトリを選択してください。</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Başlangıç Yöneticisi</value>
+    <value>スタートアップマネージャー</value>
+  </data>
+  <data name="buttonRefresh.Text" xml:space="preserve">
+    <value>更新</value>
+    <comment>更新</comment>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>無効なパス</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>読み込み中...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>起動時にこれらは開かれなくなります。削除する前に、選択したアイテムが必要ないことを確認してください。</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>選択したプログラムをスタートアップから削除しますか？</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>スタートアップマネージャー</value>
   </data>
 </root>

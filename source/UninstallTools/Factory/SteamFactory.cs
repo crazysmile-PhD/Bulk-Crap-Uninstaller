@@ -92,7 +92,6 @@ namespace UninstallTools.Factory
             return results;
         }
 
-        public bool IsEnabled() => UninstallToolsGlobalConfig.ScanSteam;
         public string DisplayName => Localisation.Progress_AppStores_Steam;
 
         #endregion

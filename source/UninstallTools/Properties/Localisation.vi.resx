@@ -198,9 +198,6 @@
   <data name="DisplayIcon" xml:space="preserve">
     <value>Biểu tượng icon</value>
   </data>
-  <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Đường dẫn không hợp lệ</value>
-  </data>
   <data name="JunkRemover_Confidence" xml:space="preserve">
     <value>Độ tin cậy</value>
   </data>
@@ -344,18 +341,6 @@
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Các lệnh khởi động</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
-    <value>Các mục này sẽ không còn được mở khi máy tính khởi động. Hãy đảm bảo rằng các mục được chọn là không cần thiết trước khi xóa chúng.</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
-    <value>Xóa các chương trình được chọn khỏi danh sách khởi động?</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
-    <value>Trình quản lý hởi động (Startup Manager)</value>
-  </data>
-  <data name="StartupManager_Loading" xml:space="preserve">
-    <value>Đang tải...</value>
   </data>
   <data name="Confidence_PF_EmptyFolder" xml:space="preserve">
     <value>Thư mục trống</value>

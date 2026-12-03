@@ -198,9 +198,6 @@
   <data name="DisplayIcon" xml:space="preserve">
     <value>Відображувана піктограма</value>
   </data>
-  <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Недійсний шлях</value>
-  </data>
   <data name="JunkRemover_Confidence" xml:space="preserve">
     <value>Впевненість</value>
   </data>
@@ -344,18 +341,6 @@
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Команди автозапуску</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
-    <value>Вони більше не будуть запускатися під час завантаження системи. Перш ніж видаляти вибрані елементи, переконайтеся, що вони не є обов'язковими.</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
-    <value>Вилучити вибрані програми з автозапуску?</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
-    <value>Менеджер автозапуску</value>
-  </data>
-  <data name="StartupManager_Loading" xml:space="preserve">
-    <value>Завантаження...</value>
   </data>
   <data name="Confidence_PF_EmptyFolder" xml:space="preserve">
     <value>Порожня тека</value>

@@ -83,7 +83,6 @@ namespace UninstallTools.Factory
             return results;
         }
 
-        public bool IsEnabled() => UninstallToolsGlobalConfig.ScanWinUpdates;
         public string DisplayName => Localisation.Progress_AppStores_WinUpdates;
     }
 }

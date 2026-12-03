@@ -1,6 +1,6 @@
 ﻿using BrightIdeasSoftware;
 
-namespace UninstallTools.Dialogs
+namespace BulkCrapUninstaller.Forms
 {
     partial class StartupManagerWindow
     {
@@ -195,7 +195,7 @@ namespace UninstallTools.Dialogs
             // openFileLocationToolStripMenuItem
             // 
             resources.ApplyResources(openFileLocationToolStripMenuItem, "openFileLocationToolStripMenuItem");
-            openFileLocationToolStripMenuItem.Image = Properties.Resources.folder_open;
+            openFileLocationToolStripMenuItem.Image = Properties.Resources.folderopen;
             openFileLocationToolStripMenuItem.Name = "openFileLocationToolStripMenuItem";
             openFileLocationToolStripMenuItem.Click += openFileLocationToolStripMenuItem_Click;
             // 
@@ -220,7 +220,7 @@ namespace UninstallTools.Dialogs
             // 
             // copyToClipboardToolStripMenuItem
             // 
-            copyToClipboardToolStripMenuItem.Image = Properties.Resources.page_copy;
+            copyToClipboardToolStripMenuItem.Image = Properties.Resources.pagecopy;
             copyToClipboardToolStripMenuItem.Name = "copyToClipboardToolStripMenuItem";
             resources.ApplyResources(copyToClipboardToolStripMenuItem, "copyToClipboardToolStripMenuItem");
             copyToClipboardToolStripMenuItem.Click += copyToClipboardToolStripMenuItem_Click;

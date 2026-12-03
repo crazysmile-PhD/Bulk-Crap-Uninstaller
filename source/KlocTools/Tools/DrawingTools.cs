@@ -4,6 +4,7 @@
 */
 
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -16,6 +17,23 @@ namespace Klocman.Tools
 {
     public static class DrawingTools
     {
+        /// <summary>Try to extract the icon from an existing file.</summary>
+        public static Icon TryExtractAssociatedIcon(string path)
+        {
+            if (path != null && File.Exists(path))
+            {
+                try
+                {
+                    return ExtractAssociatedIcon(path);
+                }
+                catch (Exception ex)
+                {
+                    Debug.Fail(ex.Message);
+                }
+            }
+            return null;
+        }
+
         /// <summary>
         /// Returns an icon representation of an image contained in the specified file.
         /// This function is identical to System.Drawing.Icon.ExtractAssociatedIcon, xcept this version works for UNC paths.

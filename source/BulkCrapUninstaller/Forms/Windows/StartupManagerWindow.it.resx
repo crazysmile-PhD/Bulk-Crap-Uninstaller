@@ -198,4 +198,19 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Gestore dell'avvio</value>
   </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Percorso invalido</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Caricando...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Non saranno più aperti in fase di avvio. Assicurati che gli elementi selezionati non siano necessari prima di rimuoverli.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Rimuovere i programmi selezionati dall'avvio?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Gestore dell'avvio</value>
+  </data>
 </root>

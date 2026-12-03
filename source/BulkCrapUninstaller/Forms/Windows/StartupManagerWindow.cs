@@ -15,17 +15,29 @@ using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
 using Klocman.Tools;
-using UninstallTools.Properties;
 using UninstallTools.Startup;
 using UninstallTools.Startup.Browser;
 using UninstallTools.Startup.Normal;
 using UninstallTools.Startup.Service;
 using UninstallTools.Startup.Task;
 
-namespace UninstallTools.Dialogs
+namespace BulkCrapUninstaller.Forms
 {
     public partial class StartupManagerWindow : Form
     {
+        private enum WindowText
+        {
+            Error_InvalidPath,
+            StartupManager_Loading,
+            StartupManager_Message_Delete_Details,
+            StartupManager_Message_Delete_Header,
+            StartupManager_Message_Delete_Title
+        }
+
+        private static readonly ComponentResourceManager TextResources = new(typeof(StartupManagerWindow));
+
+        private static string GetText(WindowText text) => TextResources.GetString(text.ToString());
+
         private StartupManagerWindow()
         {
             InitializeComponent();
@@ -160,8 +172,8 @@ namespace UninstallTools.Dialogs
         private void DeleteSelected()
         {
             if (CustomMessageBox.ShowDialog(this, new CmbBasicSettings(
-                Localisation.StartupManager_Message_Delete_Title, Localisation.StartupManager_Message_Delete_Header,
-                Localisation.StartupManager_Message_Delete_Details,
+                GetText(WindowText.StartupManager_Message_Delete_Title), GetText(WindowText.StartupManager_Message_Delete_Header),
+                GetText(WindowText.StartupManager_Message_Delete_Details),
                 SystemIcons.Question, Buttons.ButtonRemove, Buttons.ButtonCancel)) ==
                 CustomMessageBox.PressedButton.Middle)
             {
@@ -219,7 +231,7 @@ namespace UninstallTools.Dialogs
                 try
                 {
                     if (item.CommandFilePath == null)
-                        throw new IOException(Localisation.Error_InvalidPath + "\n" + item.Command);
+                        throw new IOException(GetText(WindowText.Error_InvalidPath) + "\n" + item.Command);
                     WindowsTools.OpenExplorerFocusedOnObject(item.CommandFilePath);
                 }
                 catch (Exception ex)
@@ -246,7 +258,7 @@ namespace UninstallTools.Dialogs
             Cursor = Cursors.WaitCursor;
             if (listView1.Items.Count < 1)
             {
-                listView1.EmptyListMsg = Localisation.StartupManager_Loading;
+                listView1.EmptyListMsg = GetText(WindowText.StartupManager_Loading);
                 listView1.Update();
             }
 
@@ -265,7 +277,7 @@ namespace UninstallTools.Dialogs
             {
                 if (entry.CommandFilePath != null && !listView1.SmallImageList.Images.ContainsKey(entry.ProgramName))
                 {
-                    var icon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(entry.CommandFilePath);
+                    var icon = DrawingTools.TryExtractAssociatedIcon(entry.CommandFilePath);
                     if (icon != null)
                         listView1.SmallImageList.Images.Add(entry.ProgramName, icon);
                 }

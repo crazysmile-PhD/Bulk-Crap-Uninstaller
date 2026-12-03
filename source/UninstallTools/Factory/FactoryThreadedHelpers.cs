@@ -33,7 +33,7 @@ namespace UninstallTools.Factory
 
                 var detectedEntries = DirectoryFactory.TryCreateFromDirectory(data, dirsToSkip).ToList();
 
-                ApplicationUninstallerFactory.MergeResults(state, detectedEntries, null);
+                ApplicationEntryMerger.MergeResults(state, detectedEntries, null);
             }
 
             var workSpreader = new ThreadedWorkSpreader<DirectoryInfo, List<ApplicationUninstallerEntry>>
@@ -44,7 +44,7 @@ namespace UninstallTools.Factory
             var results = new List<ApplicationUninstallerEntry>();
 
             foreach (var workerResults in workSpreader.Join())
-                ApplicationUninstallerFactory.MergeResults(results, workerResults, null);
+                ApplicationEntryMerger.MergeResults(results, workerResults, null);
 
             return results;
         }

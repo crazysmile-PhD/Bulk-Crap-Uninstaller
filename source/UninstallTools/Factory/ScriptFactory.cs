@@ -88,7 +88,6 @@ namespace UninstallTools.Factory
             return results;
         }
 
-        public bool IsEnabled() => UninstallToolsGlobalConfig.ScanPreDefined;
         public string DisplayName => Localisation.Progress_AppStores_Templates;
     }
 }

@@ -118,84 +118,99 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>اظهار كل شيء</value>
+    <value>Alles anzeigen</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>اظهار ادخالات بدء التشغيل</value>
+    <value>Autostart-Einträge anzeigen</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>اظهار المهام</value>
+    <value>Aufgaben anzeigen</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>اظهار ملحقات المستعرض</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>اظهار الخدمات</value>
+    <value>Browser-Erweiterungen anzeigen</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>تحديث</value>
+    <value>Aktualisieren</value>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>اغلاق</value>
-  </data>
-  <data name="buttonExport.Text" xml:space="preserve">
-    <value>تصدير...</value>
+    <value>Schließen</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>اسم البرنامج</value>
+    <value>Programmname</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>تمكين</value>
+    <value>Aktiviert</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>ناشر</value>
+    <value>Herausgeber</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>موقع</value>
+    <value>Speicherort</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>امر</value>
+    <value>Befehl</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;فتح الموقع القابل للتنفيذ </value>
+    <value>EXE-Speicherort ö&amp;ffnen</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>فتح موقع الارتباط</value>
+    <value>Link-Speicherort öffnen</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;تشغيل الامر</value>
+    <value>&amp;Befehl ausführen</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;نسخ الى الحافظة</value>
+    <value>In Zwischenablage &amp;kopieren</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>انشاء &amp;نسخ احتياطي...</value>
+    <value>&amp;Backup erstellen...</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>الانتقال الى التسجيل</value>
+    <value>In die Registry verschieben</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>تشغيل لكافة المستخدمين</value>
+    <value>Für alle Benutzer ausführen</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;ممكن</value>
+    <value>&amp;Aktiviert</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;حذف</value>
+    <value>&amp;Löschen</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>قائمه بالاوامر التي يمكن تنفيذها تلقائيا دون تدخل المستخدم</value>
+    <value>Befehle, die während des Systemstarts oder der Anmeldung ausgeführt werden</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Text files|*.txt</value>
+    <value>Textdateien|*.txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>تصدير ادخالات بدء التشغيل...</value>
+    <value>Autostart-Einträge exportieren...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>حدد دليل فارغ للنسخ الاحتياطي.</value>
+    <value>Wählen Sie ein leeres Verzeichnis für die Sicherung.</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>مدير بدء التشغيل</value>
+    <value>Autostart Manager</value>
+  </data>
+  <data name="buttonExport.Text" xml:space="preserve">
+    <value>Export...</value>
+  </data>
+  <data name="comboBoxFilter.Items4" xml:space="preserve">
+    <value>Dienstleistungen anzeigen</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Ungültiger Pfad</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Laden...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Sie werden beim Booten nicht mehr geöffnet. Stellen Sie sicher, dass die ausgewählten Elemente nicht mehr erforderlich sind, bevor sie entfernt werden.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Ausgewählte Programme aus dem Autostart entfernen?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Autostart Manager</value>
   </data>
 </root>

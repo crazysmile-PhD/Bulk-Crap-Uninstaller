@@ -28,7 +28,7 @@ namespace UninstallTools.Junk.Containers
                 return key != null;
         }
 
-        public RegistryKeyJunk(string fullRegKeyPath, ApplicationUninstallerEntry application, IJunkCreator source) : base(application, source)
+        public RegistryKeyJunk(string fullRegKeyPath, ApplicationUninstallerEntry application, IJunkSource source) : base(application, source)
         {
             if (string.IsNullOrEmpty(fullRegKeyPath))
                 throw new ArgumentException(@"Argument is null or empty", nameof(fullRegKeyPath));

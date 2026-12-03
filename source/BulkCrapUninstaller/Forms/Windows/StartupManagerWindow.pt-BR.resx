@@ -118,84 +118,100 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Alles weergeven</value>
+    <value>Mostrar tudo</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Autostart registraties weergeven</value>
+    <value>Mostrar entradas de inicialização</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Taken weergeven</value>
+    <value>Mostrar tarefas</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Browser extensies wergeven</value>
+    <value>Mostrar extensões de navegador</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Services weergeven</value>
+    <value>Mostrar serviços</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Verversen</value>
+    <value>Atualizar</value>
+    <comment>更新</comment>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Sluiten</value>
+    <value>Fechar</value>
   </data>
   <data name="buttonExport.Text" xml:space="preserve">
-    <value>Exporteren</value>
+    <value>Exportar...</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Programma naam</value>
+    <value>Nome do programa</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Ingeschakeld</value>
+    <value>Ativado</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Uitgever</value>
+    <value>Editor</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Opslag locatie</value>
+    <value>Local</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Opdracht</value>
+    <value>Comando</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>EXE-opslag locatie openen</value>
+    <value>&amp;Abrir local do executável</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Link opslag locatie openen</value>
+    <value>Abrir a local do link</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Opdracht uitvoeren</value>
+    <value>&amp;Executar o comando</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Kopieer naar klembord</value>
+    <value>&amp;Copiar para a área de transferência</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Back-up van register maken...</value>
+    <value>Criar &amp;cópia de segurança...</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Verplaatsen naar het register</value>
+    <value>Mover para o registro</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Voor alle gebruikers uitvoeren</value>
+    <value>Executar para todos os usuários</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Ingeschakeld</value>
+    <value>&amp;Ativado</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Verwijderen</value>
+    <value>E&amp;xcluir</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>Opdrachten die automatisch kunnen worden uitgevoerd, zonder gebruikersinterventie</value>
+    <value>Lista de comandos que podem ser executados automaticamente sem a intervenção do usuário</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Tekst bestanden|*.txt</value>
+    <value>Arquivos texto|*.txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>Opstart registraties exporteren...</value>
+    <value>Exportar as entradas de inicialização...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Selecteer een lege map voor de back-up</value>
+    <value>Selecione um diretório vazio para o backup.</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Opstartmanager starten</value>
+    <value>Gerenciador de Inicialização</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Caminho inválido</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Carregando...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Eles não serão mais abertos durante a inicialização. Verifique se os itens selecionados não são necessários antes de removê-los.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Remover programas selecionados da inicialização?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Gerenciador de Inicialização</value>
   </data>
 </root>

@@ -6,76 +6,62 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using Klocman.Extensions;
-using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
     public class InfoAdderManager
     {
-        private static readonly IMissingInfoAdder[] InfoAdders;
+        private static readonly Lazy<IMissingInfoAdder[]> DefaultAdders = new(() =>
+            CreateDefaultInfoAdders().OrderByDescending(x => x.Priority).ToArray());
 
-        private static readonly Dictionary<string, CompiledPropertyInfo<ApplicationUninstallerEntry>> TargetProperties;
-        private static readonly ICollection<CompiledPropertyInfo<ApplicationUninstallerEntry>> UninstallerProperties;
-        private static readonly ICollection<CompiledPropertyInfo<ApplicationUninstallerEntry>> NonUninstallerProperties;
+        private readonly IMissingInfoAdder[] _infoAdders;
 
-        static InfoAdderManager()
+        public InfoAdderManager() : this(DefaultAdders.Value) { }
+
+        public InfoAdderManager(IEnumerable<IMissingInfoAdder> infoAdders)
         {
-            InfoAdders = GetInfoAdders().ToArray();
+            if (infoAdders == null) throw new ArgumentNullException(nameof(infoAdders));
+            _infoAdders = infoAdders.OrderByDescending(x => x.Priority).ToArray();
+        }
 
-            var defaultValues = new ApplicationUninstallerEntry();
-            TargetProperties = typeof(ApplicationUninstallerEntry)
-                .GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                .Where(x => x.CanRead && x.CanWrite)
-                .Where(x => IsTypeValid(x.PropertyType))
-                 .ToDictionary(x => x.Name, x =>
-                 {
-                     var compiled = x.CompileAccessors<ApplicationUninstallerEntry>();
-                     compiled.Tag = compiled.CompiledGet(defaultValues);
-                     return compiled;
-                 });
-
-            // Split properties related to uninstaller and its type so they can be moved all at same time
-            // TODO Better sorting logic? If names change or props are added without uninstall in name they'll slip through
-            foreach (var group in TargetProperties.Where(x => x.Key != nameof(ApplicationUninstallerEntry.UninstallerKind))
-                .GroupBy(x => x.Key.Contains("uninstall", StringComparison.OrdinalIgnoreCase)))
+        /// <summary>Create the built-in adders in their equal-priority order.</summary>
+        public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders()
+        {
+            // Preserve the previous discovery order for adders with the same priority.
+            Func<IMissingInfoAdder>[] creators =
             {
-                if (group.Key)
-                    UninstallerProperties = group.Select(x => x.Value).ToList();
-                else
-                    NonUninstallerProperties = group.Select(x => x.Value).ToList();
-            }
-        }
-
-        private static readonly Type BoolType = typeof(bool);
-
-        /// <summary>
-        /// Check if we can correctly detect if the type has no value.
-        /// </summary>
-        private static bool IsTypeValid(Type type)
-        {
-            // TODO is this filtering neccessary?
-            return type != BoolType || Nullable.GetUnderlyingType(type) != null;
-        }
-
-        private static IEnumerable<IMissingInfoAdder> GetInfoAdders()
-        {
-            var type = typeof(IMissingInfoAdder);
-            var types = Assembly.GetExecutingAssembly().GetTypes() //AppDomain.CurrentDomain.GetAssemblies().SelectMany(s => s.GetTypes())
-                .Where(p => type.IsAssignableFrom(p) && p.IsClass && !p.IsAbstract);
-
-            var instances = types.Attempt(Activator.CreateInstance);
-
-            return instances.Cast<IMissingInfoAdder>().OrderByDescending(x => x.Priority);
+                () => new AppExecutablesSearcher(),
+                () => new BasicIconGetter(),
+                () => new ExecutableAttributeExtractor(),
+                () => new FastSizeGenerator(),
+                () => new FileIconGetter(),
+                () => new GenerateSteamHelperStrings(),
+                () => new InnoSetupQuietUninstallStringGenerator(),
+                () => new InstallDateAdder(),
+                () => new InstallLocationGenerator(),
+                () => new Is64BitGetter(),
+                () => new KnownNameIconGetter(),
+                () => new MsiInfoAdder(),
+                () => new MsiUninstallStringGenerator(),
+                () => new NsisQuietUninstallStringGenerator(),
+                () => new PredefinedAppQuietUninstallStringGenerator(),
+                () => new QuietUninstallStringCopier(),
+                () => new SimpleDeleteUninstallStringGenerator(),
+                () => new UninstallerSearcher(),
+                () => new UninstallerTypeAdder(),
+                () => new VersionCleaner(),
+                () => new WebBrowserMarker()
+            };
+            return creators.Attempt(create => create());
         }
 
         /// <summary>
-        /// Fill in information using all detected IMissingInfoAdder classes
+        /// Fill in information using the configured adders.
         /// </summary>
         public void AddMissingInformation(ApplicationUninstallerEntry target, bool skipRunLast = false)
         {
-            var adders = InfoAdders.Where(x => !skipRunLast || x.Priority > InfoAdderPriority.RunLast).ToList();
+            var adders = _infoAdders.Where(x => !skipRunLast || x.Priority > InfoAdderPriority.RunLast).ToList();
             var valueIsDefaultCache = new Dictionary<string, bool>();
 
             // Checks if the value is default, buffering the result
@@ -84,7 +70,7 @@ namespace UninstallTools.Factory.InfoAdders
                 if (valueIsDefaultCache.TryGetValue(key, out var valIsDefault))
                     return valIsDefault;
 
-                if (TargetProperties.TryGetValue(key, out var property))
+                if (ApplicationEntryPropertyMetadata.Properties.TryGetValue(key, out var property))
                 {
                     valIsDefault = Equals(property.CompiledGet(target), property.Tag);
                     valueIsDefaultCache.Add(key, valIsDefault);
@@ -158,51 +144,7 @@ namespace UninstallTools.Factory.InfoAdders
         /// <param name="entryToMerge">Copy from this object</param>
         public void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge)
         {
-            // If one of these is not null it will be merged by loop below. If both are not null they need special logic.
-            if (baseEntry.StartupEntries != null && entryToMerge.StartupEntries != null)
-            {
-                baseEntry.StartupEntries = baseEntry.StartupEntries.Concat(entryToMerge.StartupEntries);
-            }
-
-            void CopyPropertyIfBetter(CompiledPropertyInfo<ApplicationUninstallerEntry> property, bool alwaysCopy)
-            {
-                // If entryToMerge has a default (not set) value for this property, skip it so we don't lose data
-                var newValue = property.CompiledGet(entryToMerge);
-                if (Equals(newValue, property.Tag)) return;
-
-                if (alwaysCopy)
-                {
-                    property.CompiledSet(baseEntry, newValue);
-                }
-                else
-                {
-                    // Copy new value to base entry if base doesn't have the value set, 
-                    // or if the values are strings and merged value is longer
-                    var oldValue = property.CompiledGet(baseEntry);
-                    if (Equals(oldValue, property.Tag) || 
-                        newValue is string sNew && oldValue is string sOld && sNew.Length > sOld.Length)
-                    {
-                        property.CompiledSet(baseEntry, newValue);
-                    }
-                }
-            }
-
-            foreach (var property in NonUninstallerProperties)
-                CopyPropertyIfBetter(property, false);
-
-            // Make sure that all uninstaller-related properties are only copied when necessary, and that UninstallerKind 
-            // always changes together with the uninstall strings or we will get bugs elsewhere if there is a mismatch
-            if (baseEntry.UninstallerKind == UninstallerType.Unknown && entryToMerge.UninstallerKind != UninstallerType.Unknown || 
-                baseEntry.UninstallerKind == UninstallerType.SimpleDelete && entryToMerge.UninstallPossible || 
-                !baseEntry.UninstallPossible || 
-                entryToMerge.UninstallerKind == UninstallerType.PowerShell)
-            {
-                baseEntry.UninstallerKind = entryToMerge.UninstallerKind;
-                foreach (var property in UninstallerProperties)
-                    CopyPropertyIfBetter(property, true);
-            }
-
-            baseEntry.AdditionalJunk.AddRange(entryToMerge.AdditionalJunk);
+            ApplicationEntryMerger.CopyMissingInformation(baseEntry, entryToMerge);
         }
     }
 }

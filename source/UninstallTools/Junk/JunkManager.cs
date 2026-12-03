@@ -10,7 +10,11 @@ using System.Linq;
 using Klocman.Extensions;
 using Klocman.Forms.Tools;
 using Klocman.Tools;
+using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Drive;
+using UninstallTools.Junk.Finders.Misc;
+using UninstallTools.Junk.Finders.Registry;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Junk
@@ -117,13 +121,50 @@ namespace UninstallTools.Junk
 
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback)
+            => FindJunk(targets, allUninstallers, progressCallback, CreateDefaultJunkScanners());
+
+        /// <summary>Create the scanners used for application-specific leftovers.</summary>
+        public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners()
         {
+            Func<IJunkCreator>[] creators =
+            {
+                () => new AppCompatFlagScanner(),
+                () => new AudioPolicyConfigScanner(),
+                () => new ComScanner(),
+                () => new DebugTracingScanner(),
+                () => new EventLogScanner(),
+                () => new FirewallRuleScanner(),
+                () => new HeapLeakDetectionScanner(),
+                () => new InstallerFoldersScanner(),
+                () => new RegisteredApplicationsFinder(),
+                () => new SoftwareRegKeyScanner(),
+                () => new TracingScanner(),
+                () => new UninstallerKeySearcher(),
+                () => new UserAssistScanner(),
+                () => new ShortcutJunk(),
+                () => new StartupJunk(),
+                () => new CommonDriveJunkScanner(),
+                () => new InstallLocationScanner(),
+                () => new PrefetchScanner(),
+                () => new SpecificUninstallerKindScanner(),
+                () => new UninstallerLocationScanner(),
+                () => new WerScanner(),
+                () => new SteamFactory()
+            };
+            return creators.Attempt(create => create());
+        }
+
+        /// <summary>Find application-specific leftovers with the supplied scanners.</summary>
+        public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
+            ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
+            IEnumerable<IJunkCreator> junkScanners)
+        {
+            if (progressCallback == null) throw new ArgumentNullException(nameof(progressCallback));
+            if (junkScanners == null) throw new ArgumentNullException(nameof(junkScanners));
+
             progressCallback(new ListGenerationProgress(-1, 0, Localisation.Junk_Progress_Startup));
 
-            var scanners = ReflectionTools.GetTypesImplementingBase<IJunkCreator>()
-                .Attempt(Activator.CreateInstance)
-                .Cast<IJunkCreator>()
-                .ToList();
+            var scanners = junkScanners.ToList();
 
             foreach (var junkCreator in scanners)
             {

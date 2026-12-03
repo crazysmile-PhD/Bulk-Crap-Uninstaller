@@ -12,11 +12,11 @@ namespace UninstallTools.Junk.Containers
 {
     public abstract class JunkResultBase : IJunkResult
     {
-        protected JunkResultBase(ApplicationUninstallerEntry application, IJunkCreator source) : this(application, source, new ConfidenceCollection())
+        protected JunkResultBase(ApplicationUninstallerEntry application, IJunkSource source) : this(application, source, new ConfidenceCollection())
         {
         }
 
-        protected JunkResultBase(ApplicationUninstallerEntry application, IJunkCreator source, ConfidenceCollection confidence)
+        protected JunkResultBase(ApplicationUninstallerEntry application, IJunkSource source, ConfidenceCollection confidence)
         {
             Application = application;
             Source = source;
@@ -24,7 +24,7 @@ namespace UninstallTools.Junk.Containers
         }
 
         public ConfidenceCollection Confidence { get; }
-        public IJunkCreator Source { get; }
+        public IJunkSource Source { get; }
         public ApplicationUninstallerEntry Application { get; }
 
         public abstract void Backup(string backupDirectory);

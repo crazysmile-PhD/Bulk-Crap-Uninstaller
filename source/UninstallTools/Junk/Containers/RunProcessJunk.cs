@@ -16,7 +16,7 @@ namespace UninstallTools.Junk.Containers
 
         private readonly string _junkName;
 
-        public RunProcessJunk(ApplicationUninstallerEntry application, IJunkCreator source, ProcessStartCommand processToStart, string junkName) : base(application, source)
+        public RunProcessJunk(ApplicationUninstallerEntry application, IJunkSource source, ProcessStartCommand processToStart, string junkName) : base(application, source)
         {
             _junkName = junkName;
             ProcessToStart = processToStart;

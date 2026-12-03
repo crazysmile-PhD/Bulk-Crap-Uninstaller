@@ -118,96 +118,99 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Показать все</value>
+    <value>Minden tartalom mutatása</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Показать записи автозагрузки</value>
+    <value>Indítópult bejegyzések mutatása</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Показать задачи</value>
+    <value>Feladatok mutatása</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Показать расширения браузера</value>
-  </data>
-  <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Обновить</value>
-  </data>
-  <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Закрыть</value>
-  </data>
-  <data name="buttonExport.Text" xml:space="preserve">
-    <value>Экспорт...</value>
-  </data>
-  <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Имя программы</value>
-  </data>
-  <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Включено</value>
-  </data>
-  <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Издатель</value>
-  </data>
-  <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Расположение</value>
-  </data>
-  <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Команда</value>
-  </data>
-  <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Открыть расположение</value>
-  </data>
-  <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Открыть папку ссылки</value>
-  </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Выполнить команду</value>
-  </data>
-  <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Копировать в буфер</value>
-  </data>
-  <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Создать &amp;бэкап...</value>
-  </data>
-  <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Перейти в реестр</value>
-  </data>
-  <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Запуск для всех пользователей</value>
-  </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Включено</value>
-  </data>
-  <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Удалить</value>
-  </data>
-  <data name="groupBox1.Text" xml:space="preserve">
-    <value>Список автозагружаемых программ при запуске ОС или входе в систему</value>
-  </data>
-  <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Текстровые файлы|*.txt</value>
-  </data>
-  <data name="exportDialog.Title" xml:space="preserve">
-    <value>Экспорт записей автозагрузки...</value>
-  </data>
-  <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Выберите пустой каталог для резервного копирования.</value>
-  </data>
-  <data name="$this.Text" xml:space="preserve">
-    <value>Менеджер автозагрузки</value>
+    <value>Böngésző kiterjesztések mutatása</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Показать службы</value>
+    <value>Show szolgáltatások</value>
   </data>
-  <metadata name="contextMenuStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>12, 17</value>
-  </metadata>
-  <metadata name="exportDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>157, 17</value>
-  </metadata>
-  <metadata name="folderBrowserDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>279, 17</value>
-  </metadata>
-  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
-    <value>True</value>
-  </metadata>
+  <data name="buttonRefresh.Text" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="buttonCancel.Text" xml:space="preserve">
+    <value>Bezárás</value>
+  </data>
+  <data name="buttonExport.Text" xml:space="preserve">
+    <value>Exportálás...</value>
+  </data>
+  <data name="columnHeader1.Text" xml:space="preserve">
+    <value>Program neve</value>
+  </data>
+  <data name="columnHeader5.Text" xml:space="preserve">
+    <value>Engedélyezve</value>
+  </data>
+  <data name="columnHeader2.Text" xml:space="preserve">
+    <value>Kiadó</value>
+  </data>
+  <data name="columnHeader3.Text" xml:space="preserve">
+    <value>Hely</value>
+  </data>
+  <data name="columnHeader4.Text" xml:space="preserve">
+    <value>Parancs</value>
+  </data>
+  <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
+    <value>F&amp;uttatható helyének megnyitása</value>
+  </data>
+  <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
+    <value>Hivatkozás helyének megnyitása</value>
+  </data>
+  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Parancs futtatása</value>
+  </data>
+  <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
+    <value>Másolás a &amp;Vágólapra</value>
+  </data>
+  <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
+    <value>Me&amp;ntés létrehozása...</value>
+  </data>
+  <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
+    <value>Áthelyezés a registry-be</value>
+  </data>
+  <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
+    <value>Futtatás az összes felhasználó részére</value>
+  </data>
+  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Engedélyezve</value>
+  </data>
+  <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Törlés</value>
+  </data>
+  <data name="groupBox1.Text" xml:space="preserve">
+    <value>Felhasználói beavatkozás nélkül automatikusan végrehajtható parancsok listája</value>
+  </data>
+  <data name="exportDialog.Filter" xml:space="preserve">
+    <value>Szövegfájlok|*.txt</value>
+  </data>
+  <data name="exportDialog.Title" xml:space="preserve">
+    <value>Indítópult bejegyzések exportálása...</value>
+  </data>
+  <data name="folderBrowserDialog.Description" xml:space="preserve">
+    <value>Válasszon ki egy üres könyvtárat a mentéshez.</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>Indítópult kezelő</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Érvénytelen útvonal</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Betöltés...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Ezek már nem lesznek megnyithatók a rendszerindítás közben. Ellenőrizze, hogy a kiválasztott elemek nem szükségesek-e, mielőtt törli azokat.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Eltávolítja a kijelölt programokat az Indítópultból?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Indítópult kezelő</value>
+  </data>
 </root>

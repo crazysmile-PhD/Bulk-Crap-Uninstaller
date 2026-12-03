@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Net.Http;
 using System.Text.Json;
 
 namespace BulkCrapUninstaller.Functions.Ratings
@@ -15,10 +16,12 @@ namespace BulkCrapUninstaller.Functions.Ratings
         private readonly Dictionary<ulong, int> _ratingsToSend = new();
         private readonly Dictionary<ulong, int> _avgRatings = new();
         private readonly Dictionary<ulong, int> _myRatings = new();
+        private readonly Func<HttpClient> _createClient;
 
-        public UninstallerRatingManager(ulong userId)
+        public UninstallerRatingManager(ulong userId, Func<HttpClient> createClient)
         {
             if (userId == 0) throw new ArgumentOutOfRangeException(nameof(userId));
+            _createClient = createClient ?? throw new ArgumentNullException(nameof(createClient));
             UserId = userId;
         }
 
@@ -30,7 +33,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
         
         public void FetchRatings()
         {
-            using var cl = Program.HomeServerClient;
+            using var cl = _createClient();
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
@@ -58,7 +61,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
             lock (_ratingsToSend)
                 if (_ratingsToSend.Count < 1) return;
 
-            using var cl = Program.HomeServerClient;
+            using var cl = _createClient();
 
             lock (_ratingsToSend)
             {

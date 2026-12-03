@@ -40,7 +40,7 @@ namespace UninstallTools.Factory.InfoAdders
                     }
                 }
 
-                var icon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(resultFilename);
+                var icon = DrawingTools.TryExtractAssociatedIcon(resultFilename);
                 if (icon != null)
                 {
                     entry.DisplayIcon = resultFilename;

@@ -31,7 +31,6 @@ using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using UninstallTools;
-using UninstallTools.Dialogs;
 using UninstallTools.Factory;
 using UninstallTools.Lists;
 using UninstallTools.Uninstaller;

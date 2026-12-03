@@ -118,84 +118,99 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Mostrar todo</value>
+    <value>Alles weergeven</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Mostrar entradas de inicio</value>
+    <value>Autostart registraties weergeven</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Mostrar tareas</value>
+    <value>Taken weergeven</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Mostrar extensiones del navegador</value>
-  </data>
-  <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Refrescar</value>
-  </data>
-  <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Cerrar</value>
-  </data>
-  <data name="buttonExport.Text" xml:space="preserve">
-    <value>Exportar...</value>
-  </data>
-  <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Nombre del programa</value>
-  </data>
-  <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Habilitado</value>
-  </data>
-  <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Editor</value>
-  </data>
-  <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Ubicación</value>
-  </data>
-  <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Comando</value>
-  </data>
-  <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Abrir ubicación del ejecutable</value>
-  </data>
-  <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Abrir ubicación del enlace</value>
-  </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Ejecutar comando</value>
-  </data>
-  <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Copiar al portapapeles</value>
-  </data>
-  <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Crear &amp;copia de seguridad...</value>
-  </data>
-  <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Mover al registro...</value>
-  </data>
-  <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ejecutar para todos los usuarios</value>
-  </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Habilitado</value>
-  </data>
-  <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Eliminar</value>
-  </data>
-  <data name="groupBox1.Text" xml:space="preserve">
-    <value>Lista de comandos que se pueden ejecutar automáticamente sin intervención del usuario</value>
-  </data>
-  <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Archivos de texto|*.txt</value>
-  </data>
-  <data name="exportDialog.Title" xml:space="preserve">
-    <value>Exportar entradas de inicio...</value>
-  </data>
-  <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Seleccione un directorio vacío para la copia de seguridad.</value>
-  </data>
-  <data name="$this.Text" xml:space="preserve">
-    <value>Administrador de inicio</value>
+    <value>Browser extensies wergeven</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Mostrar servicios</value>
+    <value>Services weergeven</value>
+  </data>
+  <data name="buttonRefresh.Text" xml:space="preserve">
+    <value>Verversen</value>
+  </data>
+  <data name="buttonCancel.Text" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="buttonExport.Text" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="columnHeader1.Text" xml:space="preserve">
+    <value>Programma naam</value>
+  </data>
+  <data name="columnHeader5.Text" xml:space="preserve">
+    <value>Ingeschakeld</value>
+  </data>
+  <data name="columnHeader2.Text" xml:space="preserve">
+    <value>Uitgever</value>
+  </data>
+  <data name="columnHeader3.Text" xml:space="preserve">
+    <value>Opslag locatie</value>
+  </data>
+  <data name="columnHeader4.Text" xml:space="preserve">
+    <value>Opdracht</value>
+  </data>
+  <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
+    <value>EXE-opslag locatie openen</value>
+  </data>
+  <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
+    <value>Link opslag locatie openen</value>
+  </data>
+  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Opdracht uitvoeren</value>
+  </data>
+  <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Kopieer naar klembord</value>
+  </data>
+  <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Back-up van register maken...</value>
+  </data>
+  <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
+    <value>Verplaatsen naar het register</value>
+  </data>
+  <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
+    <value>Voor alle gebruikers uitvoeren</value>
+  </data>
+  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Ingeschakeld</value>
+  </data>
+  <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
+    <value>&amp;Verwijderen</value>
+  </data>
+  <data name="groupBox1.Text" xml:space="preserve">
+    <value>Opdrachten die automatisch kunnen worden uitgevoerd, zonder gebruikersinterventie</value>
+  </data>
+  <data name="exportDialog.Filter" xml:space="preserve">
+    <value>Tekst bestanden|*.txt</value>
+  </data>
+  <data name="exportDialog.Title" xml:space="preserve">
+    <value>Opstart registraties exporteren...</value>
+  </data>
+  <data name="folderBrowserDialog.Description" xml:space="preserve">
+    <value>Selecteer een lege map voor de back-up</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>Opstartmanager starten</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Ongeldig pad</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Laden...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Deze worden bij het 'opstarten' niet meer geopend. Overtuig u ervan, dat de gekozen onderdelen niet langer vereist zijn, voordat deze zijn verwijderd.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Gekozen programma's verwijderen uit opstarten?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Opstartmanager</value>
   </data>
 </root>

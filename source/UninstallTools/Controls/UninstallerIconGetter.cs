@@ -11,6 +11,8 @@ using System.Linq;
 using System.Windows.Forms;
 using Klocman.Extensions;
 
+using Klocman.Tools;
+
 namespace UninstallTools.Controls
 {
     public class UninstallerIconGetter : Component
@@ -67,7 +69,7 @@ namespace UninstallTools.Controls
             IconList.Images.Add(InvalidIconKey, SystemIcons.Exclamation);
             IconList.Images.Add(WindowsIconKey, SystemIcons.Shield); //SystemIcons.WinLogo); winlogo not working on xp?
             IconList.Images.Add(UpdateIconKey, SystemIcons.Shield);
-            var msiIcon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(windowsPath + @"\msiexec.exe");
+            var msiIcon = DrawingTools.TryExtractAssociatedIcon(windowsPath + @"\msiexec.exe");
             IconList.Images.Add(MsiexecIconKey, msiIcon ?? SystemIcons.Application);
 
             foreach (var obj in objList)

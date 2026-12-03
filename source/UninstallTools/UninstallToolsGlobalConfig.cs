@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -187,6 +186,21 @@ namespace UninstallTools
         public static bool ScanChocolatey { get; set; } = true;
         public static bool ScanScoop { get; set; } = true;
 
+        /// <summary>Capture the enabled discovery sources for a single scan.</summary>
+        public static ApplicationDiscoveryOptions CaptureDiscoveryOptions() => new()
+        {
+            ScanRegistry = ScanRegistry,
+            ScanDrives = ScanDrives,
+            ScanPreDefined = ScanPreDefined,
+            ScanSteam = ScanSteam,
+            ScanStoreApps = ScanStoreApps,
+            ScanOculus = ScanOculus,
+            ScanWinFeatures = ScanWinFeatures,
+            ScanWinUpdates = ScanWinUpdates,
+            ScanChocolatey = ScanChocolatey,
+            ScanScoop = ScanScoop
+        };
+
         /// <summary>
         ///     Built-in program files paths.
         /// </summary>
@@ -296,25 +310,6 @@ namespace UninstallTools
                 // Treat this as a no-touch directory just to be safe
                 return true;
             }
-        }
-
-        /// <summary>
-        ///     Safely try to extract icon from specified file. Return null if failed.
-        /// </summary>
-        internal static Icon TryExtractAssociatedIcon(string path)
-        {
-            if (path != null && File.Exists(path))
-            {
-                try
-                {
-                    return DrawingTools.ExtractAssociatedIcon(path);
-                }
-                catch (Exception ex)
-                {
-                    Debug.Fail(ex.Message);
-                }
-            }
-            return null;
         }
 
         public static string UninstallerAutomatizerPath { get; }

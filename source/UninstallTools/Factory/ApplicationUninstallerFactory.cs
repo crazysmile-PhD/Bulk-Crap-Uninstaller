@@ -20,14 +20,23 @@ namespace UninstallTools.Factory
 {
     public static class ApplicationUninstallerFactory
     {
-        private static readonly InfoAdderManager InfoAdder = new();
+        public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
+            ApplicationDiscoveryOptions options)
+            => GetUninstallerEntries(callback, options, CreateDefaultIndependentFactories(options));
 
-        public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback)
+        /// <summary>Find applications using the supplied independent discovery sources.</summary>
+        public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
+            ApplicationDiscoveryOptions options, IEnumerable<IIndependantUninstallerFactory> independentFactories)
         {
+            if (callback == null) throw new ArgumentNullException(nameof(callback));
+            if (options == null) throw new ArgumentNullException(nameof(options));
+            if (independentFactories == null) throw new ArgumentNullException(nameof(independentFactories));
+
             const int totalStepCount = 8;
             var currentStep = 1;
+            var infoAdder = new InfoAdderManager();
 
-            var concurrentFactory = new ConcurrentApplicationFactory(GetMiscUninstallerEntries);
+            var concurrentFactory = new ConcurrentApplicationFactory(progress => GetMiscUninstallerEntries(progress, independentFactories));
 
             try
             {
@@ -48,7 +57,7 @@ namespace UninstallTools.Factory
 
                 // Find stuff mentioned in registry ------------------------------------------------------------------------
                 IList<ApplicationUninstallerEntry> registryResults;
-                if (UninstallToolsGlobalConfig.ScanRegistry)
+                if (options.ScanRegistry)
                 {
                     var regProgress = new ListGenerationProgress(currentStep++, totalStepCount,
                         Localisation.Progress_Registry);
@@ -65,12 +74,12 @@ namespace UninstallTools.Factory
 
                     // Fill in install llocations for DirectoryFactory to improve speed and quality of results
                     if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
-                        ApplyCache(registryResults, UninstallToolsGlobalConfig.UninstallerFactoryCache, InfoAdder);
+                        ApplyCache(registryResults, UninstallToolsGlobalConfig.UninstallerFactoryCache);
 
                     var installLocAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GatherUninstallerInfo);
                     callback(installLocAddProgress);
 
-                    FactoryThreadedHelpers.GenerateMissingInformation(registryResults, InfoAdder, null, true, report =>
+                    FactoryThreadedHelpers.GenerateMissingInformation(registryResults, infoAdder, null, true, report =>
                     {
                         installLocAddProgress.Inner = report;
                         callback(installLocAddProgress);
@@ -84,7 +93,7 @@ namespace UninstallTools.Factory
                 // Look for entries on drives, based on info in registry. ----------------------------------------------------
                 // Will introduce duplicates to already detected stuff. Need to check for duplicates with other entries later.
                 IList<ApplicationUninstallerEntry> driveResults;
-                if (UninstallToolsGlobalConfig.ScanDrives)
+                if (options.ScanDrives)
                 {
                     var driveProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_DriveScan);
                     callback(driveProgress);
@@ -112,7 +121,7 @@ namespace UninstallTools.Factory
                 var mergeProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_Merging);
                 callback(mergeProgress);
                 var mergedResults = registryResults.ToList();
-                MergeResults(mergedResults, otherResults, report =>
+                ApplicationEntryMerger.MergeResults(mergedResults, otherResults, report =>
                 {
                     mergeProgress.Inner = report;
                     report.TotalCount *= 2;
@@ -120,7 +129,7 @@ namespace UninstallTools.Factory
                     callback(mergeProgress);
                 });
                 // Make sure to merge driveResults last
-                MergeResults(mergedResults, driveResults, report =>
+                ApplicationEntryMerger.MergeResults(mergedResults, driveResults, report =>
                 {
                     mergeProgress.Inner = report;
                     report.CurrentCount += report.TotalCount;
@@ -131,11 +140,11 @@ namespace UninstallTools.Factory
 
                 // Fill in any missing information -------------------------------------------------------------------------
                 if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
-                    ApplyCache(mergedResults, UninstallToolsGlobalConfig.UninstallerFactoryCache, InfoAdder);
+                    ApplyCache(mergedResults, UninstallToolsGlobalConfig.UninstallerFactoryCache);
 
                 var infoAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GeneratingInfo);
                 callback(infoAddProgress);
-                FactoryThreadedHelpers.GenerateMissingInformation(mergedResults, InfoAdder, msiProducts, false, report =>
+                FactoryThreadedHelpers.GenerateMissingInformation(mergedResults, infoAdder, msiProducts, false, report =>
                 {
                     infoAddProgress.Inner = report;
                     callback(infoAddProgress);
@@ -195,43 +204,7 @@ namespace UninstallTools.Factory
             }
         }
 
-        /// <summary>
-        /// Merge new results into the base list
-        /// </summary>
-        internal static void MergeResults(ICollection<ApplicationUninstallerEntry> baseEntries,
-            ICollection<ApplicationUninstallerEntry> newResults, ListGenerationProgress.ListGenerationCallback progressCallback)
-        {
-            var newToAdd = new List<ApplicationUninstallerEntry>();
-            var progress = 0;
-            foreach (var entry in newResults)
-            {
-                progressCallback?.Invoke(new ListGenerationProgress(progress++, newResults.Count, null));
-
-                var matchedEntry = baseEntries.Select(x => new { x, score = ApplicationEntryTools.AreEntriesRelated(x, entry) })
-                    .Where(x => x.score >= 1)
-                    .OrderByDescending(x => x.score)
-                    .Select(x => x.x)
-                    .FirstOrDefault();
-
-                if (matchedEntry != null)
-                {
-                    // Prevent setting incorrect UninstallerType
-                    if (matchedEntry.UninstallPossible)
-                        entry.UninstallerKind = UninstallerType.Unknown;
-
-                    InfoAdder.CopyMissingInformation(matchedEntry, entry);
-                    continue;
-                }
-
-                // If the entry failed to match to anything, add it to the base results as new
-                newToAdd.Add(entry);
-            }
-
-            foreach (var newEntry in newToAdd)
-                baseEntries.Add(newEntry);
-        }
-
-        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, ApplicationUninstallerFactoryCache cache, InfoAdderManager infoAdder)
+        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, ApplicationUninstallerFactoryCache cache)
         {
             var hits = 0;
             foreach (var entry in baseEntries)
@@ -239,7 +212,7 @@ namespace UninstallTools.Factory
                 var matchedEntry = cache.TryGetCachedItem(entry);
                 if (matchedEntry != null)
                 {
-                    infoAdder.CopyMissingInformation(entry, matchedEntry);
+                    ApplicationEntryMerger.CopyMissingInformation(entry, matchedEntry);
                     hits++;
                 }
                 else
@@ -250,15 +223,33 @@ namespace UninstallTools.Factory
             Trace.WriteLine($@"Cache hits: {hits}/{baseEntries.Count}");
         }
 
-        private static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+        /// <summary>Create the built-in independent sources in their merge order.</summary>
+        public static IEnumerable<IIndependantUninstallerFactory> CreateDefaultIndependentFactories(ApplicationDiscoveryOptions options)
+        {
+            if (options == null) throw new ArgumentNullException(nameof(options));
+
+            (bool Enabled, Func<IIndependantUninstallerFactory> Create)[] creators =
+            {
+                (options.ScanChocolatey, () => new ChocolateyFactory()),
+                (options.ScanOculus, () => new OculusFactory()),
+                (options.ScanPreDefined, () => new PredefinedFactory()),
+                (options.ScanScoop, () => new ScoopFactory()),
+                (options.ScanPreDefined, () => new ScriptFactory()),
+                (options.ScanSteam, () => new SteamFactory()),
+                (options.ScanStoreApps, () => new StoreAppFactory()),
+                (options.ScanWinFeatures, () => new WindowsFeatureFactory()),
+                (options.ScanWinUpdates, () => new WindowsUpdateFactory())
+            };
+            return creators.Where(x => x.Enabled).Attempt(x => x.Create());
+        }
+
+        internal static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(
+            ListGenerationProgress.ListGenerationCallback progressCallback,
+            IEnumerable<IIndependantUninstallerFactory> independentFactories)
         {
             var otherResults = new List<ApplicationUninstallerEntry>();
 
-            var miscFactories = ReflectionTools.GetTypesImplementingBase<IIndependantUninstallerFactory>()
-                .Attempt(Activator.CreateInstance)
-                .Cast<IIndependantUninstallerFactory>()
-                .Where(x => x.IsEnabled())
-                .ToList();
+            var miscFactories = independentFactories.ToList();
 
             var progress = 0;
             foreach (var kvp in miscFactories)
@@ -267,7 +258,7 @@ namespace UninstallTools.Factory
                 try
                 {
                     var sw = Stopwatch.StartNew();
-                    MergeResults(otherResults, kvp.GetUninstallerEntries(null), null);
+                    ApplicationEntryMerger.MergeResults(otherResults, kvp.GetUninstallerEntries(null), null);
                     Trace.WriteLine($"[Performance] Factory {kvp.GetType().Name} took {sw.ElapsedMilliseconds}ms to finish");
                 }
                 catch (Exception ex)

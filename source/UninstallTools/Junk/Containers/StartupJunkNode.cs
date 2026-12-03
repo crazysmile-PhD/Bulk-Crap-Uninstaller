@@ -42,7 +42,7 @@ namespace UninstallTools.Junk.Containers
             return Entry.ToString();
         }
 
-        public StartupJunkNode(StartupEntryBase entry, ApplicationUninstallerEntry application, IJunkCreator source) 
+        public StartupJunkNode(StartupEntryBase entry, ApplicationUninstallerEntry application, IJunkSource source)
             : base(application, source)
         {
             Entry = entry ?? throw new ArgumentNullException(nameof(entry));

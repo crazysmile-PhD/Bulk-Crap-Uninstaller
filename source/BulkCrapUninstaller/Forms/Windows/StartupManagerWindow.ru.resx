@@ -118,85 +118,111 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Mostrar tudo</value>
+    <value>Показать все</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Mostrar entradas de inicialização</value>
+    <value>Показать записи автозагрузки</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Mostrar tarefas</value>
+    <value>Показать задачи</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Mostrar extensões de navegador</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Mostrar serviços</value>
+    <value>Показать расширения браузера</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Atualizar</value>
-    <comment>更新</comment>
+    <value>Обновить</value>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Fechar</value>
+    <value>Закрыть</value>
   </data>
   <data name="buttonExport.Text" xml:space="preserve">
-    <value>Exportar...</value>
+    <value>Экспорт...</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Nome do programa</value>
+    <value>Имя программы</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Ativado</value>
+    <value>Включено</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Editor</value>
+    <value>Издатель</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Local</value>
+    <value>Расположение</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Comando</value>
+    <value>Команда</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Abrir local do executável</value>
+    <value>&amp;Открыть расположение</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Abrir a local do link</value>
+    <value>Открыть папку ссылки</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Executar o comando</value>
+    <value>&amp;Выполнить команду</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Copiar para a área de transferência</value>
+    <value>&amp;Копировать в буфер</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Criar &amp;cópia de segurança...</value>
+    <value>Создать &amp;бэкап...</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Mover para o registro</value>
+    <value>Перейти в реестр</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Executar para todos os usuários</value>
+    <value>Запуск для всех пользователей</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Ativado</value>
+    <value>&amp;Включено</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>E&amp;xcluir</value>
+    <value>&amp;Удалить</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>Lista de comandos que podem ser executados automaticamente sem a intervenção do usuário</value>
+    <value>Список автозагружаемых программ при запуске ОС или входе в систему</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Arquivos texto|*.txt</value>
+    <value>Текстровые файлы|*.txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>Exportar as entradas de inicialização...</value>
+    <value>Экспорт записей автозагрузки...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Selecione um diretório vazio para o backup.</value>
+    <value>Выберите пустой каталог для резервного копирования.</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Gerenciador de Inicialização</value>
+    <value>Менеджер автозагрузки</value>
+  </data>
+  <data name="comboBoxFilter.Items4" xml:space="preserve">
+    <value>Показать службы</value>
+  </data>
+  <metadata name="contextMenuStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>12, 17</value>
+  </metadata>
+  <metadata name="exportDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>157, 17</value>
+  </metadata>
+  <metadata name="folderBrowserDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>279, 17</value>
+  </metadata>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Недопустимый путь</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Загрузка...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Они больше не будут стартовать при запуске системы. Убедитесь, что выбранные элементы не обязательные перед их удалением.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Удалить выбранные программы из автозагрузки?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Менеджер автозагрузки</value>
   </data>
 </root>

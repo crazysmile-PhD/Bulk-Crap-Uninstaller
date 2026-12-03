@@ -27,7 +27,7 @@ namespace UninstallTools.Junk.Containers
         /// <summary>
         ///     Origin of this junk
         /// </summary>
-        IJunkCreator Source { get; }
+        IJunkSource Source { get; }
 
         /// <summary>
         ///     Uninstaller this entry belongs to

@@ -69,7 +69,6 @@ namespace UninstallTools.Factory
             };
         }
 
-        public bool IsEnabled() => UninstallToolsGlobalConfig.ScanWinFeatures;
         public string DisplayName => Localisation.Progress_AppStores_WinFeatures;
     }
 }

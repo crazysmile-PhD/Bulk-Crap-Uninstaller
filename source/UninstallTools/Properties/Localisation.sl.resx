@@ -198,9 +198,6 @@
   <data name="DisplayIcon" xml:space="preserve">
     <value>Prikazana ikona</value>
   </data>
-  <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Neveljavna pot</value>
-  </data>
   <data name="JunkRemover_Confidence" xml:space="preserve">
     <value>Zaupanje</value>
   </data>
@@ -344,18 +341,6 @@
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Zagonski ukazi</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
-    <value>Ne bodo več odprti med zagonom sistema. Preden jih odstranite se prepričajte, da izbrani vnosi niso potrebni.</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
-    <value>Ob zagonu, naj odstranim izbrane programe?</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
-    <value>Upravitelj zagona</value>
-  </data>
-  <data name="StartupManager_Loading" xml:space="preserve">
-    <value>Nalaganje...</value>
   </data>
   <data name="Confidence_PF_EmptyFolder" xml:space="preserve">
     <value>Prazna mapa</value>

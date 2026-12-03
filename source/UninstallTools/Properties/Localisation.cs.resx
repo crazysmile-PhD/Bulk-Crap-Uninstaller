@@ -198,9 +198,6 @@
   <data name="DisplayIcon" xml:space="preserve">
     <value>Zobrazí se ikona</value>
   </data>
-  <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Neplatná cesta</value>
-  </data>
   <data name="JunkRemover_Confidence" xml:space="preserve">
     <value>Spolehlivost</value>
   </data>
@@ -344,18 +341,6 @@
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Příkaz po spuštění</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
-    <value>Tyto již nebudou otevřeny během startu. Ujistěte se, že vybrané položky nejsou vyžadovány před jejich odstraněním.</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
-    <value>Vyjmout vybrané programy z po spouštění?</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
-    <value>Správce po spuštění</value>
-  </data>
-  <data name="StartupManager_Loading" xml:space="preserve">
-    <value>Načítání...</value>
   </data>
   <data name="Confidence_PF_EmptyFolder" xml:space="preserve">
     <value>Prázdné složky</value>

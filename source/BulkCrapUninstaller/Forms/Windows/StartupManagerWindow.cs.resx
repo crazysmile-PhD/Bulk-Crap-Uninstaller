@@ -118,85 +118,99 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Afficher tout</value>
+    <value>Zobrazit vše</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Afficher les entrées de démarrage</value>
+    <value>Zobrazit položky po spustění</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Afficher les tâches</value>
+    <value>Zobrazit úlohy</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Afficher les extensions de navigateur</value>
+    <value>Zobrazit rozšíření prohlížeče</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Rafraîchir</value>
-    <comment>更新</comment>
+    <value>Obnovit</value>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Fermer</value>
-  </data>
-  <data name="buttonExport.Text" xml:space="preserve">
-    <value>Exporter...</value>
-  </data>
-  <data name="groupBox1.Text" xml:space="preserve">
-    <value>Liste de commandes pouvant s'exécuter automatiquement sans intervention uyilisateur</value>
+    <value>Zavřit</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Nom du programme</value>
+    <value>Název programu</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Activé</value>
+    <value>Povolen</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Éditeur</value>
+    <value>Vydavatel</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Emplacement</value>
+    <value>Umístění</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Commande</value>
+    <value>Příkaz</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Ouvrir l'emplacement de l'exécutable</value>
+    <value>&amp;Otevřete umístění aplikace</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ouvrir l'emplacement du lien</value>
+    <value>Otevřená umístění odkazu</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>Lance&amp;r la commande</value>
+    <value>&amp;Spustit příkaz</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Copier dans le presse-papiers</value>
+    <value>&amp;Zkopírovat do schránky</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Créer une &amp;sauvegarde...</value>
+    <value>Vytvořit &amp; zálohu ...</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Déplacer vers le registre</value>
+    <value>Přesnuout do registrů</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Lancer pour tous utilisateurs</value>
+    <value>Pro všechny uživatele</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Activé</value>
+    <value>&amp;Vybrán</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Supprimer</value>
+    <value>&amp;Odstranit</value>
+  </data>
+  <data name="groupBox1.Text" xml:space="preserve">
+    <value>Příkazy spuštěné při startu systému nebo přihlášení</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Fichiers texte|*.txt</value>
+    <value>Textové soubory|*.txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>Exporter les entrées de démarrage...</value>
+    <value>Export položek po spuštění...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Sélectionner un dossier vide pour la sauvegarde.</value>
+    <value>Vyberte prázdný adresář pro zálohování.</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Gestionnaire de Démarrage</value>
+    <value>Manager po spuštění</value>
+  </data>
+  <data name="buttonExport.Text" xml:space="preserve">
+    <value>Export...</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Afficher les services</value>
+    <value>Zobrazit služby</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Neplatná cesta</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Načítání...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Tyto již nebudou otevřeny během startu. Ujistěte se, že vybrané položky nejsou vyžadovány před jejich odstraněním.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Vyjmout vybrané programy z po spouštění?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Správce po spuštění</value>
   </data>
 </root>

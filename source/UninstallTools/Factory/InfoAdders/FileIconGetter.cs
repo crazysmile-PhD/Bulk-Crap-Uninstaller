@@ -5,6 +5,8 @@
 
 using System.Linq;
 
+using Klocman.Tools;
+
 namespace UninstallTools.Factory.InfoAdders
 {
     public class FileIconGetter : IMissingInfoAdder
@@ -40,7 +42,7 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 foreach (var executablePath in entry.SortedExecutables.Take(2))
                 {
-                    var exeIcon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(executablePath);
+                    var exeIcon = DrawingTools.TryExtractAssociatedIcon(executablePath);
                     if (exeIcon != null)
                     {
                         entry.DisplayIcon = executablePath;
@@ -50,7 +52,7 @@ namespace UninstallTools.Factory.InfoAdders
                 }
             }
 
-            var uninsIcon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(entry.UninstallerFullFilename);
+            var uninsIcon = DrawingTools.TryExtractAssociatedIcon(entry.UninstallerFullFilename);
             if (uninsIcon != null)
             {
                 entry.DisplayIcon = entry.UninstallerFullFilename;

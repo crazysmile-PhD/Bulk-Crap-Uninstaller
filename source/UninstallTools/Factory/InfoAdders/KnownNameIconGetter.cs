@@ -8,6 +8,8 @@ using System.IO;
 using System.Linq;
 using System.Security;
 
+using Klocman.Tools;
+
 namespace UninstallTools.Factory.InfoAdders
 {
     public class KnownNameIconGetter : IMissingInfoAdder
@@ -54,7 +56,7 @@ namespace UninstallTools.Factory.InfoAdders
 
                 foreach (var iconPath in query)
                 {
-                    var icon = UninstallToolsGlobalConfig.TryExtractAssociatedIcon(iconPath);
+                    var icon = DrawingTools.TryExtractAssociatedIcon(iconPath);
                     if (icon != null)
                     {
                         entry.IconBitmap = icon;

@@ -198,9 +198,6 @@
   <data name="DisplayIcon" xml:space="preserve">
     <value>Иконка</value>
   </data>
-  <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Недопустимый путь</value>
-  </data>
   <data name="JunkRemover_Confidence" xml:space="preserve">
     <value>Уверенность</value>
   </data>
@@ -344,18 +341,6 @@
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Команда запуска</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
-    <value>Они больше не будут стартовать при запуске системы. Убедитесь, что выбранные элементы не обязательные перед их удалением.</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
-    <value>Удалить выбранные программы из автозагрузки?</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
-    <value>Менеджер автозагрузки</value>
-  </data>
-  <data name="StartupManager_Loading" xml:space="preserve">
-    <value>Загрузка...</value>
   </data>
   <data name="Confidence_PF_EmptyFolder" xml:space="preserve">
     <value>Пустая папка</value>

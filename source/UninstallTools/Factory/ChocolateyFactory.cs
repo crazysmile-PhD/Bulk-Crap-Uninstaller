@@ -176,7 +176,6 @@ namespace UninstallTools.Factory
             return kvps;
         }
 
-        public bool IsEnabled() => UninstallToolsGlobalConfig.ScanChocolatey;
         public string DisplayName => Localisation.Progress_AppStores_Chocolatey;
 
         private static string StartProcessAndReadOutput(string filename, string args)

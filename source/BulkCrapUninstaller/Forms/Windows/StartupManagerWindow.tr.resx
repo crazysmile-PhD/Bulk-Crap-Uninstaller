@@ -118,85 +118,99 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Hiển thị tất cả mọi thứ</value>
+    <value>Her şeyi göster</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Hiển thị các mục khởi động cùng hệ thống (Startup)</value>
+    <value>Başlangıç girişlerini göster</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Hiển thị các tác vụ lịch trình (Tasks)</value>
+    <value>Görevleri göster</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Hiển thị các tiện ích mở rộng trình duyệt (Extensions)</value>
+    <value>Tarayıcı eklentilerini göster</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Hiển thị các dịch vụ hệ thống (Services)</value>
+    <value>Servisleri göster</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Tải lại</value>
-    <comment>更新</comment>
+    <value>Yenile</value>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Đóng</value>
+    <value>Kapat</value>
   </data>
   <data name="buttonExport.Text" xml:space="preserve">
-    <value>Xuất...</value>
+    <value>Dışarıya aktar...</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Tên chương trình</value>
+    <value>Program adı</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Đang bật</value>
+    <value>Etkin</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Nhà phát hành</value>
+    <value>Yayıncı</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Vị trí</value>
+    <value>Yer</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Lệnh thực thi</value>
+    <value>Komut</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Mở vị trí tệp thực thi (&amp;O)</value>
+    <value>&amp;Çalıştırılabilir konumu aç</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Mở vị trí liên kết (Shortcut)</value>
+    <value>Bağlantı konumunu aç</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chạy lệnh này (&amp;R)</value>
+    <value>&amp;Çalıştır komutu</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Sao chép vào bảng nhớ tạm (&amp;C)</value>
+    <value>&amp;Panoya kopyala</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Tạo bản sao lưu (&amp;B)</value>
+    <value>Oluştur ve &amp;yedekle ...</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chuyển vào Registry</value>
+    <value>Kayıt defterine taşı</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chạy cho tất cả người dùng</value>
+    <value>Tüm kullanıcılar için çalıştır</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kích hoạt (&amp;E)</value>
+    <value>&amp;Etkin</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>Xoá (&amp;D)</value>
+    <value>&amp;Sil</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>Danh sách các lệnh có thể tự động thực thi mà không cần sự can thiệp của người dùng</value>
+    <value>Kullanıcı müdahalesi olmadan otomatik olarak çalıştırılabilen komutların listesi</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Tệp văn bản|*.txt</value>
+    <value>Metin dosyaları|* .txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>Xuất các mục khởi động...</value>
+    <value>Başlangıç girişlerini dışa aktar ...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Vui lòng chọn một thư mục trống để lưu bản sao lưu.</value>
+    <value>Yedekleme için boş bir dizin seçin.</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Trình quản lý khởi động (Startup Manager)</value>
+    <value>Başlangıç Yöneticisi</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Geçersiz yol</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Yükleniyor...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Artık önyükleme sırasında açılmayacaklar. Çıkarmadan önce seçilen öğelerin gerekli olmadığından emin olun.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Seçilen programlar başlangıçtan kaldırılsın mı?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Başlangıç Yöneticisi</value>
   </data>
 </root>

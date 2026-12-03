@@ -413,6 +413,7 @@ Return codes:
         private static IList<ApplicationUninstallerEntry> QueryApps(bool isQuiet, bool isUnattended, bool isVerbose)
         {
             ConfigureUninstallTools();
+            var discoveryOptions = UninstallToolsGlobalConfig.CaptureDiscoveryOptions();
 
             Console.WriteLine(@"Looking for applications...");
             string previousMain = null;
@@ -420,7 +421,7 @@ Return codes:
             IList<ApplicationUninstallerEntry> result;
             if (isQuiet || isUnattended)
             {
-                result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { });
+                result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, discoveryOptions);
             }
             else
             {
@@ -439,7 +440,7 @@ Return codes:
                                         Console.WriteLine(report.Inner.Message);
                                     }
                                 }
-                            });
+                            }, discoveryOptions);
             }
 
             Console.WriteLine("Found {0} applications.", result.Count);

@@ -248,7 +248,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
                 if (dialogInterface.Abort)
                     throw new OperationCanceledException();
-            });
+            }, UninstallToolsGlobalConfig.CaptureDiscoveryOptions());
 
             dialogInterface.SetProgress(progressMax, Localisable.Progress_Finishing, true);
             dialogInterface.SetSubMaximum(2);

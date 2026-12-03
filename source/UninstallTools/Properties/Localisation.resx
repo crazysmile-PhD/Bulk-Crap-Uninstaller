@@ -198,9 +198,6 @@
   <data name="DisplayIcon" xml:space="preserve">
     <value>Displayed icon</value>
   </data>
-  <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Invalid path</value>
-  </data>
   <data name="JunkRemover_Confidence" xml:space="preserve">
     <value>Confidence</value>
   </data>
@@ -344,18 +341,6 @@
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Startup commands</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
-    <value>They will no longer be opened during boot. Make sure the selected items are not required before removing them.</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
-    <value>Remove selected programs from startup?</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
-    <value>Startup Manager</value>
-  </data>
-  <data name="StartupManager_Loading" xml:space="preserve">
-    <value>Loading...</value>
   </data>
   <data name="Confidence_PF_EmptyFolder" xml:space="preserve">
     <value>Empty folder</value>

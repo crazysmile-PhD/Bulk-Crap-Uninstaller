@@ -21,13 +21,13 @@
   <Comment CommentText="Priority is used to make it possible to have multiple sources for a single data point. More expensive sources would have a lower priority so they will only be tried if necessary.">
     <Position X="13.75" Y="16.5" Height="1.043" Width="2.616" />
   </Comment>
-  <Comment CommentText="IJunkCreator implementations are found by JunkManager with reflection.">
+  <Comment CommentText="JunkManager explicitly configures built-in IJunkCreator scanners; callers can supply other scanners.">
     <Position X="11.168" Y="26.722" Height="0.75" Width="1.958" />
   </Comment>
-  <Comment CommentText="IMissingInfoAdder implementations are found by InfoAdderManager with reflection.">
+  <Comment CommentText="InfoAdderManager explicitly configures built-in IMissingInfoAdder implementations and accepts a caller-supplied set.">
     <Position X="13.527" Y="15.666" Height="0.528" Width="2.677" />
   </Comment>
-  <Comment CommentText="IIndependantUninstallerFactory implementations are found by ApplicationUninstallerFactory with reflection. Hovewer, IUninstallerFactory implementations are NOT - they have to be added manually to GetUninstallerEntries!">
+  <Comment CommentText="ApplicationUninstallerFactory explicitly configures built-in IIndependantUninstallerFactory sources; callers can supply other sources.">
     <Position X="13.753" Y="5.796" Height="1.232" Width="2.677" />
   </Comment>
   <Comment CommentText="This class contains everything that BCU knows about an application. It's used all over the place.">

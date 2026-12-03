@@ -118,85 +118,100 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>すべてを表示</value>
+    <value>Hiển thị tất cả mọi thứ</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>スタートアップエントリーを表示</value>
+    <value>Hiển thị các mục khởi động cùng hệ thống (Startup)</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>タスクの表示</value>
+    <value>Hiển thị các tác vụ lịch trình (Tasks)</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>ブラウザ拡張機能を表示</value>
+    <value>Hiển thị các tiện ích mở rộng trình duyệt (Extensions)</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>サービスを表示</value>
-  </data>
-  <data name="buttonCancel.Text" xml:space="preserve">
-    <value>閉じる</value>
-  </data>
-  <data name="buttonExport.Text" xml:space="preserve">
-    <value>エクスポート...</value>
-  </data>
-  <data name="columnHeader1.Text" xml:space="preserve">
-    <value>プログラム名</value>
-  </data>
-  <data name="columnHeader5.Text" xml:space="preserve">
-    <value>有効</value>
-  </data>
-  <data name="columnHeader2.Text" xml:space="preserve">
-    <value>発行者</value>
-  </data>
-  <data name="columnHeader3.Text" xml:space="preserve">
-    <value>位置</value>
-  </data>
-  <data name="columnHeader4.Text" xml:space="preserve">
-    <value>コマンド</value>
-  </data>
-  <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;実行可能ファイルの場所を開く</value>
-  </data>
-  <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>リンクの場所を開く</value>
-  </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;コマンドを実行</value>
-  </data>
-  <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;クリップボードにコピー</value>
-  </data>
-  <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;バックアップを作成...</value>
-  </data>
-  <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>レジストリに移動</value>
-  </data>
-  <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>すべてのユーザーのために実行</value>
-  </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;有効</value>
-  </data>
-  <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;削除</value>
-  </data>
-  <data name="groupBox1.Text" xml:space="preserve">
-    <value>ユーザーの介入なしに自動的に実行できるコマンドのリスト</value>
-  </data>
-  <data name="exportDialog.Filter" xml:space="preserve">
-    <value>テキストファイル|*.txt</value>
-  </data>
-  <data name="exportDialog.Title" xml:space="preserve">
-    <value>スタートアップエントリをエクスポート...</value>
-  </data>
-  <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>バックアップ用の空のディレクトリを選択してください。</value>
-  </data>
-  <data name="$this.Text" xml:space="preserve">
-    <value>スタートアップマネージャー</value>
+    <value>Hiển thị các dịch vụ hệ thống (Services)</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>更新</value>
+    <value>Tải lại</value>
     <comment>更新</comment>
+  </data>
+  <data name="buttonCancel.Text" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="buttonExport.Text" xml:space="preserve">
+    <value>Xuất...</value>
+  </data>
+  <data name="columnHeader1.Text" xml:space="preserve">
+    <value>Tên chương trình</value>
+  </data>
+  <data name="columnHeader5.Text" xml:space="preserve">
+    <value>Đang bật</value>
+  </data>
+  <data name="columnHeader2.Text" xml:space="preserve">
+    <value>Nhà phát hành</value>
+  </data>
+  <data name="columnHeader3.Text" xml:space="preserve">
+    <value>Vị trí</value>
+  </data>
+  <data name="columnHeader4.Text" xml:space="preserve">
+    <value>Lệnh thực thi</value>
+  </data>
+  <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
+    <value>Mở vị trí tệp thực thi (&amp;O)</value>
+  </data>
+  <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
+    <value>Mở vị trí liên kết (Shortcut)</value>
+  </data>
+  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
+    <value>Chạy lệnh này (&amp;R)</value>
+  </data>
+  <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
+    <value>Sao chép vào bảng nhớ tạm (&amp;C)</value>
+  </data>
+  <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
+    <value>Tạo bản sao lưu (&amp;B)</value>
+  </data>
+  <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
+    <value>Chuyển vào Registry</value>
+  </data>
+  <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
+    <value>Chạy cho tất cả người dùng</value>
+  </data>
+  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
+    <value>Kích hoạt (&amp;E)</value>
+  </data>
+  <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
+    <value>Xoá (&amp;D)</value>
+  </data>
+  <data name="groupBox1.Text" xml:space="preserve">
+    <value>Danh sách các lệnh có thể tự động thực thi mà không cần sự can thiệp của người dùng</value>
+  </data>
+  <data name="exportDialog.Filter" xml:space="preserve">
+    <value>Tệp văn bản|*.txt</value>
+  </data>
+  <data name="exportDialog.Title" xml:space="preserve">
+    <value>Xuất các mục khởi động...</value>
+  </data>
+  <data name="folderBrowserDialog.Description" xml:space="preserve">
+    <value>Vui lòng chọn một thư mục trống để lưu bản sao lưu.</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>Trình quản lý khởi động (Startup Manager)</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Đường dẫn không hợp lệ</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Đang tải...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Các mục này sẽ không còn được mở khi máy tính khởi động. Hãy đảm bảo rằng các mục được chọn là không cần thiết trước khi xóa chúng.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Xóa các chương trình được chọn khỏi danh sách khởi động?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Trình quản lý hởi động (Startup Manager)</value>
   </data>
 </root>

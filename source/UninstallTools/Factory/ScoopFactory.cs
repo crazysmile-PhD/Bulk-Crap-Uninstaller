@@ -390,7 +390,6 @@ namespace UninstallTools.Factory
             return entry;
         }
 
-        public bool IsEnabled() => UninstallToolsGlobalConfig.ScanScoop;
         public string DisplayName => Localisation.Progress_AppStores_Scoop;
 
         private static string RunScoopCommand(string scoopArgs)

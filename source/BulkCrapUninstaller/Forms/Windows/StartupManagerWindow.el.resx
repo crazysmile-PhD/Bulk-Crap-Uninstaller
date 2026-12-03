@@ -118,84 +118,100 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>顯示所有</value>
+    <value>Εμφάνιση όλων</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>顯示開機啟動項目</value>
+    <value>Εμφάνιση των καταχωρήσεων εκκίνησης</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>顯示任務</value>
+    <value>Εμφάνιση εργασιών</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>顯示瀏覽器元件</value>
+    <value>Εμφάνιση των επεκτάσεων περιηγητή</value>
   </data>
   <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>顯示服務</value>
+    <value>Εμφάνιση των υπηρεσιών</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>重整</value>
+    <value>Ανανέωση</value>
+    <comment>更新</comment>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>關閉</value>
+    <value>Κλείσιμο</value>
   </data>
   <data name="buttonExport.Text" xml:space="preserve">
-    <value>匯出...</value>
+    <value>Εξαγωγή...</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>程式名稱</value>
+    <value>Όνομα προγράμματος</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>啟用</value>
+    <value>Ενεργοποιημένο</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>發布人員</value>
+    <value>Εκδότης</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>位置</value>
+    <value>Τοποθεσία</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>指令</value>
+    <value>Εντολή</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>開啟可執行程式位置</value>
+    <value>&amp;Άνοιγμα τοποθεσίας εκτελέσιμου</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>開啟連結位置</value>
+    <value>Άνοιγμα τοποθεσίας συνδέσμου</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>執行指令</value>
+    <value>&amp;Εκτέλεση εντολή</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>複製到剪貼簿</value>
+    <value>&amp;Αντιγραφή στο πρόχειρο</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>建立備份</value>
+    <value>Δημιουργία &amp;Αντιγράφουυασφαλείας</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>移動到登錄項目</value>
+    <value>Μετάβαση στο μητρώο</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>為所有使用者執行</value>
+    <value>Εκτέλεση για όλους τους χρήστες</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>啟用</value>
+    <value>&amp;Ενεργοποιημένο</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>刪除</value>
+    <value>&amp;Διαγραφή</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>無需使用者干預即可自動執行的指令清單</value>
+    <value>Λίστα των εντολών που μπορούν να εκτελεστούν αυτόματα χωρίς παρέμβαση του χρήστη</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>文字文件|*.txt</value>
+    <value>Αρχεία κειμένου|*.txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>匯出開機啟動項目...</value>
+    <value>Εξαγωγή των καταχωρήσεων εκκίνησης...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>選擇空目錄用於備份。</value>
+    <value>Επιλέξετε έναν άδειο κατάλογο για το αντίγραφο ασφαλείας.</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>開機啟動項目管理員</value>
+    <value>Διαχειριστή Εκκίνησης</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Λάθος διαδρομή</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Φορτώνει...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Δεν θα εκτελούνται πλέον κατά την εκκίνηση. Σιγουρευτείτε ότι τα επιλεγμένα στοιχεία δεν είναι απαραίτητα πριν τα αφαιρέσετε.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>Αφαίρεση των επιλεγμένων προγραμμάτων από την εκκίνηση ?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Διαχειριστή εκκίνησης</value>
   </data>
 </root>

@@ -15,7 +15,7 @@ namespace UninstallTools.Junk.Containers
     public class RegistryValueJunk : RegistryKeyJunk
     {
         public RegistryValueJunk(string containingKeyPath, string valueName, ApplicationUninstallerEntry application,
-            IJunkCreator source) : base(containingKeyPath, application, source)
+            IJunkSource source) : base(containingKeyPath, application, source)
         {
             ValueName = valueName;
         }

@@ -384,14 +384,6 @@ namespace UninstallTools.Properties {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Invalid path.
-        /// </summary>
-        internal static string Error_InvalidPath {
-            get {
-                return ResourceManager.GetString("Error_InvalidPath", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Invalid or unknown startup registry key(s):.
@@ -1077,41 +1069,9 @@ namespace UninstallTools.Properties {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Loading....
-        /// </summary>
-        internal static string StartupManager_Loading {
-            get {
-                return ResourceManager.GetString("StartupManager_Loading", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to They will no longer be opened during boot. Make sure the selected items are not required before removing them..
-        /// </summary>
-        internal static string StartupManager_Message_Delete_Details {
-            get {
-                return ResourceManager.GetString("StartupManager_Message_Delete_Details", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Remove selected programs from startup?.
-        /// </summary>
-        internal static string StartupManager_Message_Delete_Header {
-            get {
-                return ResourceManager.GetString("StartupManager_Message_Delete_Header", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Startup Manager.
-        /// </summary>
-        internal static string StartupManager_Message_Delete_Title {
-            get {
-                return ResourceManager.GetString("StartupManager_Message_Delete_Title", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Is a system component.

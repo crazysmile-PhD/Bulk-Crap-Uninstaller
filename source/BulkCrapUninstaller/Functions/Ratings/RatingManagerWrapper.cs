@@ -22,7 +22,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
 {
     internal class RatingManagerWrapper
     {
-        private readonly UninstallerRatingManager _ratingManager = new(Settings.Default.MiscUserId);
+        private readonly UninstallerRatingManager _ratingManager = new(Settings.Default.MiscUserId, () => Program.HomeServerClient);
 
 
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;

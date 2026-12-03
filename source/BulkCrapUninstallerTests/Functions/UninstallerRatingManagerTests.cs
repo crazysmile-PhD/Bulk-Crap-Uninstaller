@@ -1,6 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
-using BulkCrapUninstaller;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using BulkCrapUninstaller.Functions.Ratings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -11,91 +16,119 @@ namespace BulkCrapUninstallerTests.Functions
     {
         private static readonly string[] TestEntryNames = ["Test_1", "Test_2", "Test_3", "Test_4"];
         private UninstallerRatingManager _manager;
+        private FakeRatingServer _server;
 
         [TestInitialize]
         public void TestInitialize()
         {
-            _manager = new UninstallerRatingManager(1);
+            _server = new FakeRatingServer();
+            _manager = new UninstallerRatingManager(1, () => new HttpClient(_server, false)
+            {
+                BaseAddress = new Uri("https://ratings.example/")
+            });
         }
 
         [TestCleanup]
         public void TestCleanup()
         {
             _manager?.ClearRatings();
+            _server?.Dispose();
         }
 
         [TestMethod]
         public void RefreshStatsTest()
         {
-            Assert.Inconclusive("Expensive, no need to always test");
-
             _manager.FetchRatings();
-            if (_manager.RemoteRatingCount == 0)
-                Assert.Fail();
+            Assert.AreEqual(TestEntryNames.Length, _manager.RemoteRatingCount);
         }
 
         [TestMethod]
         public void GetRatingTest()
         {
             _manager.FetchRatings();
-            var rating = _manager.GetRating(TestEntryNames[0]);
-
-            if (rating.IsEmpty)
-                Assert.Fail();
+            Assert.IsTrue(_manager.GetRating(TestEntryNames[0]).HasValue);
+            Assert.IsFalse(_manager.GetRating("Not in the server data").HasValue);
         }
 
         [TestMethod]
         public void SetMyRatingTest()
         {
             _manager.FetchRatings();
-
-            try
-            {
-                _manager.SetMyRating(null, UninstallerRating.Bad);
-                Assert.Fail();
-            }
-            catch (ArgumentNullException)
-            {
-            }
-            try
-            {
-                _manager.SetMyRating(TestEntryNames[0], UninstallerRating.Unknown);
-                Assert.Fail();
-            }
-            catch (ArgumentException)
-            {
-            }
+            Assert.Throws<ArgumentNullException>(() => _manager.SetMyRating(null, UninstallerRating.Bad));
+            Assert.Throws<ArgumentException>(() => _manager.SetMyRating(TestEntryNames[0], UninstallerRating.Unknown));
 
             _manager.SetMyRating(TestEntryNames[0], UninstallerRating.Good);
             Assert.AreEqual((int)UninstallerRating.Good, _manager.GetRating(TestEntryNames[0]).MyRating);
 
-            var rating = _manager.GetRating("Test_SetMyRatingTest");
-            var newRating = rating.MyRating == (int)UninstallerRating.Bad
-                ? UninstallerRating.Good
-                : UninstallerRating.Bad;
-            _manager.SetMyRating("Test_SetMyRatingTest", newRating);
-            Assert.AreEqual((int)newRating, _manager.GetRating("Test_SetMyRatingTest").MyRating);
+            _manager.SetMyRating("Test_SetMyRatingTest", UninstallerRating.Bad);
+            Assert.AreEqual((int)UninstallerRating.Bad, _manager.GetRating("Test_SetMyRatingTest").MyRating);
         }
 
         [TestMethod]
-        public void SerializeDeserializeCasheTest()
+        public void UploadRatingsUsesTheSuppliedClientAndClearsThePendingQueue()
+        {
+            _manager.SetMyRating(TestEntryNames[0], UninstallerRating.Good);
+            _manager.UploadRatings();
+            _manager.UploadRatings();
+
+            Assert.AreEqual(1, _server.Uploads.Count);
+            var query = _server.Uploads[0].Query;
+            StringAssert.Contains(query, "userId=1");
+            StringAssert.Contains(query, "appId=" + UninstallerRatingManager.Utils.StableHash(TestEntryNames[0]));
+            StringAssert.Contains(query, "rating=" + (int)UninstallerRating.Good);
+        }
+
+        [TestMethod]
+        public void SerializeDeserializeCacheTest()
         {
             _manager.FetchRatings();
+            _manager.SetMyRating(TestEntryNames[0], UninstallerRating.Good);
             var count = _manager.RemoteRatingCount + _manager.UserRatingCount;
-            if (count == 0)
-                Assert.Fail("No items received");
+            var directory = Directory.CreateTempSubdirectory("bcu-rating-tests-");
 
-            var filename = Path.Combine(Program.AssemblyLocation.FullName, "TestTempDir");
+            try
+            {
+                _manager.SerializeCache(directory);
+                _manager.ClearRatings();
+                _manager.DeserializeCache(directory);
+                Assert.AreEqual(count, _manager.RemoteRatingCount + _manager.UserRatingCount);
+                Assert.AreEqual((int)UninstallerRating.Good, _manager.GetRating(TestEntryNames[0]).MyRating);
+            }
+            finally
+            {
+                UninstallerRatingManager.DeleteCache(directory);
+                directory.Delete();
+            }
+        }
 
-            var dir = new DirectoryInfo(filename);
-            dir.Create();
-            _manager.SerializeCache(dir);
+        private sealed class FakeRatingServer : HttpMessageHandler
+        {
+            public List<Uri> Uploads { get; } = new();
 
-            TestCleanup();
-            TestInitialize();
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                var path = request.RequestUri.AbsolutePath;
+                string response;
+                if (request.Method == HttpMethod.Get && path.EndsWith("/GetAverageRatingsComp", StringComparison.Ordinal))
+                {
+                    var ratings = TestEntryNames.Select(name => new UninstallerRatingManager.Utils.AverageRatingEntry
+                    {
+                        AppId = UninstallerRatingManager.Utils.StableHash(name), AverageRating = 4
+                    }).ToArray();
+                    response = Convert.ToBase64String(UninstallerRatingManager.Utils.SerializeAndCompress(ratings));
+                }
+                else if (request.Method == HttpMethod.Get && path.EndsWith("/GetUserRatings", StringComparison.Ordinal))
+                    response = "[]";
+                else if (request.Method == HttpMethod.Put && path.EndsWith("/SetUserRating", StringComparison.Ordinal))
+                {
+                    Uploads.Add(request.RequestUri);
+                    response = string.Empty;
+                }
+                else
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
 
-            _manager.DeserializeCache(dir);
-            Assert.AreEqual(count, _manager.RemoteRatingCount + _manager.UserRatingCount);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(response) });
+            }
         }
     }
 }

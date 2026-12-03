@@ -12,7 +12,7 @@ namespace UninstallTools.Junk.Containers
 {
     public class FileSystemJunk : JunkResultBase
     {
-        public FileSystemJunk(FileSystemInfo path, ApplicationUninstallerEntry application, IJunkCreator source) : base(application, source)
+        public FileSystemJunk(FileSystemInfo path, ApplicationUninstallerEntry application, IJunkSource source) : base(application, source)
         {
             Path = path;
         }

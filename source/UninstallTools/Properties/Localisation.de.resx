@@ -198,9 +198,6 @@
   <data name="DisplayIcon" xml:space="preserve">
     <value>Angezeigtes Symbol</value>
   </data>
-  <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Ungültiger Pfad</value>
-  </data>
   <data name="JunkRemover_Confidence" xml:space="preserve">
     <value>Vertrauensgrad</value>
   </data>
@@ -344,18 +341,6 @@
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Autostart Befehle</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
-    <value>Sie werden beim Booten nicht mehr geöffnet. Stellen Sie sicher, dass die ausgewählten Elemente nicht mehr erforderlich sind, bevor sie entfernt werden.</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
-    <value>Ausgewählte Programme aus dem Autostart entfernen?</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
-    <value>Autostart Manager</value>
-  </data>
-  <data name="StartupManager_Loading" xml:space="preserve">
-    <value>Laden...</value>
   </data>
   <data name="Confidence_PF_EmptyFolder" xml:space="preserve">
     <value>Leerer Ordner</value>

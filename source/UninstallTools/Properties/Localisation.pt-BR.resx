@@ -198,9 +198,6 @@
   <data name="DisplayIcon" xml:space="preserve">
     <value>Ícone exibido</value>
   </data>
-  <data name="Error_InvalidPath" xml:space="preserve">
-    <value>Caminho inválido</value>
-  </data>
   <data name="JunkRemover_Confidence" xml:space="preserve">
     <value>Confiança</value>
   </data>
@@ -344,18 +341,6 @@
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Comandos de inicialização</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
-    <value>Eles não serão mais abertos durante a inicialização. Verifique se os itens selecionados não são necessários antes de removê-los.</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
-    <value>Remover programas selecionados da inicialização?</value>
-  </data>
-  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
-    <value>Gerenciador de Inicialização</value>
-  </data>
-  <data name="StartupManager_Loading" xml:space="preserve">
-    <value>Carregando...</value>
   </data>
   <data name="Confidence_PF_EmptyFolder" xml:space="preserve">
     <value>Pasta vazia</value>

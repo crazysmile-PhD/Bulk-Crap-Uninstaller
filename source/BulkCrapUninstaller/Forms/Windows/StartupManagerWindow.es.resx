@@ -118,84 +118,99 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxFilter.Items" xml:space="preserve">
-    <value>Minden tartalom mutatása</value>
+    <value>Mostrar todo</value>
   </data>
   <data name="comboBoxFilter.Items1" xml:space="preserve">
-    <value>Indítópult bejegyzések mutatása</value>
+    <value>Mostrar entradas de inicio</value>
   </data>
   <data name="comboBoxFilter.Items2" xml:space="preserve">
-    <value>Feladatok mutatása</value>
+    <value>Mostrar tareas</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Böngésző kiterjesztések mutatása</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
-    <value>Show szolgáltatások</value>
+    <value>Mostrar extensiones del navegador</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
-    <value>Frissítés</value>
+    <value>Refrescar</value>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
-    <value>Bezárás</value>
+    <value>Cerrar</value>
   </data>
   <data name="buttonExport.Text" xml:space="preserve">
-    <value>Exportálás...</value>
+    <value>Exportar...</value>
   </data>
   <data name="columnHeader1.Text" xml:space="preserve">
-    <value>Program neve</value>
+    <value>Nombre del programa</value>
   </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Engedélyezve</value>
+    <value>Habilitado</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
-    <value>Kiadó</value>
+    <value>Editor</value>
   </data>
   <data name="columnHeader3.Text" xml:space="preserve">
-    <value>Hely</value>
+    <value>Ubicación</value>
   </data>
   <data name="columnHeader4.Text" xml:space="preserve">
-    <value>Parancs</value>
+    <value>Comando</value>
   </data>
   <data name="openFileLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>F&amp;uttatható helyének megnyitása</value>
+    <value>&amp;Abrir ubicación del ejecutable</value>
   </data>
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
-    <value>Hivatkozás helyének megnyitása</value>
+    <value>Abrir ubicación del enlace</value>
   </data>
   <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Parancs futtatása</value>
+    <value>&amp;Ejecutar comando</value>
   </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Másolás a &amp;Vágólapra</value>
+    <value>&amp;Copiar al portapapeles</value>
   </data>
   <data name="createBackupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Me&amp;ntés létrehozása...</value>
+    <value>Crear &amp;copia de seguridad...</value>
   </data>
   <data name="moveToRegistryToolStripMenuItem.Text" xml:space="preserve">
-    <value>Áthelyezés a registry-be</value>
+    <value>Mover al registro...</value>
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
-    <value>Futtatás az összes felhasználó részére</value>
+    <value>Ejecutar para todos los usuarios</value>
   </data>
   <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Engedélyezve</value>
+    <value>&amp;Habilitado</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Törlés</value>
+    <value>&amp;Eliminar</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>Felhasználói beavatkozás nélkül automatikusan végrehajtható parancsok listája</value>
+    <value>Lista de comandos que se pueden ejecutar automáticamente sin intervención del usuario</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
-    <value>Szövegfájlok|*.txt</value>
+    <value>Archivos de texto|*.txt</value>
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
-    <value>Indítópult bejegyzések exportálása...</value>
+    <value>Exportar entradas de inicio...</value>
   </data>
   <data name="folderBrowserDialog.Description" xml:space="preserve">
-    <value>Válasszon ki egy üres könyvtárat a mentéshez.</value>
+    <value>Seleccione un directorio vacío para la copia de seguridad.</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Indítópult kezelő</value>
+    <value>Administrador de inicio</value>
+  </data>
+  <data name="comboBoxFilter.Items4" xml:space="preserve">
+    <value>Mostrar servicios</value>
+  </data>
+  <data name="Error_InvalidPath" xml:space="preserve">
+    <value>Ruta inválida</value>
+  </data>
+  <data name="StartupManager_Loading" xml:space="preserve">
+    <value>Cargando...</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Details" xml:space="preserve">
+    <value>Ya no se abrirán durante el arranque. Asegúrese de que los elementos seleccionados no sean necesarios antes de quitarlos.</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Header" xml:space="preserve">
+    <value>¿Eliminar los programas seleccionados del inicio?</value>
+  </data>
+  <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
+    <value>Administrador del Inicio</value>
   </data>
 </root>

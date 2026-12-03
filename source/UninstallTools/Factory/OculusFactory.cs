@@ -65,7 +65,6 @@ namespace UninstallTools.Factory
             return results;
         }
 
-        public bool IsEnabled() => UninstallToolsGlobalConfig.ScanOculus;
         public string DisplayName => Localisation.Progress_AppStores_Oculus;
     }
 }

@@ -97,7 +97,6 @@ namespace UninstallTools.Factory
             return results;
         }
 
-        public bool IsEnabled() => UninstallToolsGlobalConfig.ScanStoreApps;
         public string DisplayName => Localisation.Progress_AppStores_WinStore;
     }
 }
