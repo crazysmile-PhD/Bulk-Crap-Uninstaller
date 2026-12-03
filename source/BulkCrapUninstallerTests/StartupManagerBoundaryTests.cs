@@ -47,5 +47,16 @@ namespace BulkCrapUninstallerTests
             Assert.IsNull(DrawingTools.TryExtractAssociatedIcon(null));
             Assert.IsNull(DrawingTools.TryExtractAssociatedIcon(string.Empty));
         }
+
+        [TestMethod]
+        public void StartupManagerMenuIconsAreEmbeddedInTheDesktopApplication()
+        {
+            Assert.IsNotNull(BulkCrapUninstaller.Properties.Resources.folderopen);
+            Assert.IsNotNull(BulkCrapUninstaller.Properties.Resources.pagecopy);
+            Assert.IsNotNull(BulkCrapUninstaller.Properties.Resources.link);
+            Assert.IsNotNull(BulkCrapUninstaller.Properties.Resources.app);
+            Assert.IsNotNull(BulkCrapUninstaller.Properties.Resources.page_duplicate);
+            Assert.IsNotNull(BulkCrapUninstaller.Properties.Resources.arrow_right);
+        }
     }
 }
