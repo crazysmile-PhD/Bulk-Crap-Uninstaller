@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AdvancedFilters));
-            this.uninstallListEditor1 = new UninstallTools.Controls.UninstallListEditor();
+            this.uninstallListEditor1 = new BulkCrapUninstaller.Controls.Filtering.UninstallListEditor();
             this.toolStripUninstallerList = new System.Windows.Forms.ToolStrip();
             this.toolStripButtonToBasicFilters = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
@@ -144,7 +144,7 @@
 
         #endregion
 
-        private UninstallTools.Controls.UninstallListEditor uninstallListEditor1;
+        private BulkCrapUninstaller.Controls.Filtering.UninstallListEditor uninstallListEditor1;
         private System.Windows.Forms.ToolStrip toolStripUninstallerList;
         private System.Windows.Forms.ToolStripButton toolStripButtonToBasicFilters;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;

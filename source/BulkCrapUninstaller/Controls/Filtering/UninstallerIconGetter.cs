@@ -12,8 +12,9 @@ using System.Windows.Forms;
 using Klocman.Extensions;
 
 using Klocman.Tools;
+using UninstallTools;
 
-namespace UninstallTools.Controls
+namespace BulkCrapUninstaller.Controls.Filtering
 {
     public class UninstallerIconGetter : Component
     {

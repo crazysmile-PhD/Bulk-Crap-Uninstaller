@@ -18,7 +18,7 @@ using Klocman.Forms.Tools;
 using Klocman.IO;
 using Klocman.Tools;
 using UninstallTools;
-using UninstallTools.Controls;
+using BulkCrapUninstaller.Controls.Filtering;
 using UninstallTools.Factory;
 using UninstallTools.Startup;
 
@@ -248,7 +248,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
                 if (dialogInterface.Abort)
                     throw new OperationCanceledException();
-            }, UninstallToolsGlobalConfig.CaptureDiscoveryOptions());
+            }, DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture()), PremadeDialogs.GenericError);
 
             dialogInterface.SetProgress(progressMax, Localisable.Progress_Finishing, true);
             dialogInterface.SetSubMaximum(2);
@@ -282,7 +282,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         internal void ReassignStartupEntries(bool refreshListView, IEnumerable<StartupEntryBase> items)
         {
-            ApplicationUninstallerFactory.AttachStartupEntries(AllUninstallers, items);
+            ApplicationUninstallerFactory.AttachStartupEntries(AllUninstallers, items,
+                UninstallToolsGlobalConfig.CaptureProgramFileRoots(DesktopDiscoverySettings.CustomProgramFiles(_settings.Settings)));
 
             if (refreshListView)
                 RefreshList();

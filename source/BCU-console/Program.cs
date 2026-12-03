@@ -15,6 +15,7 @@ using System.Text;
 using System.Threading;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
@@ -321,7 +322,12 @@ Return codes:
             var targets = apps.Select(a => new BulkUninstallEntry(a, a.QuietUninstallPossible, UninstallStatus.Waiting))
                 .ToList();
             var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(false, isQuiet, isDryRun, true, true));
+                new BulkUninstallConfiguration(false, isQuiet, isDryRun, true, true, new AutomationDaemonOptions
+                {
+                    Enabled = true,
+                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
+                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
+                }));
             var isDone = false;
             task.OnStatusChanged += (sender, args) =>
             {
@@ -355,7 +361,8 @@ Return codes:
                 Console.WriteLine($"Starting junk cleanup with a minimum confidence level of {junkConfidenceLevel}");
                 if (isDryRun)
                     Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
-                List<IJunkResult> remainingJunk = JunkManager.FindJunk(apps, apps, _ => { })
+                List<IJunkResult> remainingJunk = JunkManager.FindJunk(apps, apps, _ => { },
+                    UninstallToolsGlobalConfig.CaptureProgramFileRoots(Array.Empty<string>()), Console.Error.WriteLine)
                     .Where(j => j.Confidence.GetConfidence() >= junkConfidenceLevel)
                     .ToList();
 
@@ -412,8 +419,18 @@ Return codes:
 
         private static IList<ApplicationUninstallerEntry> QueryApps(bool isQuiet, bool isUnattended, bool isVerbose)
         {
-            ConfigureUninstallTools();
-            var discoveryOptions = UninstallToolsGlobalConfig.CaptureDiscoveryOptions();
+            var discoveryOptions = new ApplicationDiscoveryOptions
+            {
+                ScanWinUpdates = false,
+                AutoDetectCustomProgramFiles = true,
+                Automation = new UninstallAutomationOptions
+                {
+                    Enabled = true,
+                    KillStuck = true,
+                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
+                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
+                }
+            };
 
             Console.WriteLine(@"Looking for applications...");
             string previousMain = null;
@@ -421,7 +438,7 @@ Return codes:
             IList<ApplicationUninstallerEntry> result;
             if (isQuiet || isUnattended)
             {
-                result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, discoveryOptions);
+                result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, discoveryOptions, Console.Error.WriteLine);
             }
             else
             {
@@ -440,21 +457,11 @@ Return codes:
                                         Console.WriteLine(report.Inner.Message);
                                     }
                                 }
-                            }, discoveryOptions);
+                            }, discoveryOptions, Console.Error.WriteLine);
             }
 
             Console.WriteLine("Found {0} applications.", result.Count);
             return result;
-        }
-
-        private static void ConfigureUninstallTools()
-        {
-            UninstallToolsGlobalConfig.ScanWinUpdates = false;
-            UninstallToolsGlobalConfig.QuietAutomatizationKillStuck = true;
-            UninstallToolsGlobalConfig.QuietAutomatization = true;
-            UninstallToolsGlobalConfig.UseQuietUninstallDaemon = true;
-            UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles = true;
-            UninstallToolsGlobalConfig.EnableAppInfoCache = false;
         }
 
         private static int ShowInvalidSyntaxError(string message)

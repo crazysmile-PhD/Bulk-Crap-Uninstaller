@@ -21,6 +21,7 @@ namespace UninstallTools
         private static readonly PropertyInfo[] SanitizableProperties = typeof(ApplicationUninstallerEntry)
             .GetProperties(BindingFlags.Instance | BindingFlags.Public)
             .Where(x => x.CanRead && x.CanWrite && x.GetIndexParameters().Length == 0 &&
+                        !x.IsDefined(typeof(XmlIgnoreAttribute), true) &&
                         (x.PropertyType == typeof(string) || x.PropertyType == typeof(string[])))
             .ToArray();
         private static readonly MethodInfo MemberwiseCloneMethod = typeof(object)

@@ -12,12 +12,9 @@ namespace UninstallTools.Factory.InfoAdders
 {
     public class InfoAdderManager
     {
-        private static readonly Lazy<IMissingInfoAdder[]> DefaultAdders = new(() =>
-            CreateDefaultInfoAdders().OrderByDescending(x => x.Priority).ToArray());
-
         private readonly IMissingInfoAdder[] _infoAdders;
 
-        public InfoAdderManager() : this(DefaultAdders.Value) { }
+        public InfoAdderManager(UninstallAutomationOptions automation) : this(CreateDefaultInfoAdders(automation)) { }
 
         public InfoAdderManager(IEnumerable<IMissingInfoAdder> infoAdders)
         {
@@ -26,8 +23,9 @@ namespace UninstallTools.Factory.InfoAdders
         }
 
         /// <summary>Create the built-in adders in their equal-priority order.</summary>
-        public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders()
+        public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(UninstallAutomationOptions automation)
         {
+            if (automation == null) throw new ArgumentNullException(nameof(automation));
             // Preserve the previous discovery order for adders with the same priority.
             Func<IMissingInfoAdder>[] creators =
             {
@@ -36,15 +34,16 @@ namespace UninstallTools.Factory.InfoAdders
                 () => new ExecutableAttributeExtractor(),
                 () => new FastSizeGenerator(),
                 () => new FileIconGetter(),
-                () => new GenerateSteamHelperStrings(),
-                () => new InnoSetupQuietUninstallStringGenerator(),
+                () => new GenerateSteamHelperStrings(automation.Enabled),
+                () => new InnoSetupQuietUninstallStringGenerator(automation.Enabled),
                 () => new InstallDateAdder(),
                 () => new InstallLocationGenerator(),
                 () => new Is64BitGetter(),
                 () => new KnownNameIconGetter(),
                 () => new MsiInfoAdder(),
                 () => new MsiUninstallStringGenerator(),
-                () => new NsisQuietUninstallStringGenerator(),
+                () => new NsisQuietUninstallStringGenerator(automation.Enabled, automation.KillStuck,
+                    automation.HelperExists, automation.HelperPath),
                 () => new PredefinedAppQuietUninstallStringGenerator(),
                 () => new QuietUninstallStringCopier(),
                 () => new SimpleDeleteUninstallStringGenerator(),

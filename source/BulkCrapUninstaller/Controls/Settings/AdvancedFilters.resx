@@ -139,7 +139,7 @@
     <value>uninstallListEditor1</value>
   </data>
   <data name="&gt;&gt;uninstallListEditor1.Type" xml:space="preserve">
-    <value>UninstallTools.Controls.UninstallListEditor, UninstallTools, Version=4.3.0.34856, Culture=neutral, PublicKeyToken=null</value>
+    <value>BulkCrapUninstaller.Controls.Filtering.UninstallListEditor, BCUninstaller, Culture=neutral, PublicKeyToken=null</value>
   </data>
   <data name="&gt;&gt;uninstallListEditor1.Parent" xml:space="preserve">
     <value>$this</value>

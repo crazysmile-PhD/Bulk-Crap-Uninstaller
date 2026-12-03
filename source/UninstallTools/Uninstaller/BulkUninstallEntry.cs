@@ -347,7 +347,7 @@ namespace UninstallTools.Uninstaller
 
                         // Only try to automate first try. If it fails, don't try to automate 
                         // the rerun in case user or app itself can resolve the issue.
-                        if (IsSilentPossible && UninstallToolsGlobalConfig.UseQuietUninstallDaemon && _canRetry)
+                        if (IsSilentPossible && options.Owner.QuietAutomationEnabled && _canRetry)
                         {
                             // There is no point in trying to automatize command line interface programs, or our own helpers
                             if (!UninstallerEntry.QuietUninstallerIsCLI() && !UninstallerEntry.QuietUninstallString

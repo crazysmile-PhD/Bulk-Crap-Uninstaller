@@ -7,7 +7,6 @@ using System.Reflection;
 using Klocman.Extensions;
 using Klocman.Native;
 using Klocman.Tools;
-using UninstallTools.Factory;
 
 namespace UninstallTools
 {
@@ -32,18 +31,6 @@ namespace UninstallTools
                 "install", "settings", "config", "configuration", "users", "data"
             };
 
-            var allKnownFolders = Enum.GetValues<CSIDL>().Attempt(WindowsTools.GetEnvironmentPath)
-                                      .Where(x => !string.IsNullOrWhiteSpace(x)).Attempt(Path.GetFullPath)
-                                      .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            _downloadsDir = KnownFolders.GetKnownFolderPath(new Guid("374DE290-123F-4565-9164-39C4925E467B"));
-            if (!string.IsNullOrWhiteSpace(_downloadsDir))
-            {
-                _downloadsDir = Path.GetFullPath(_downloadsDir);
-                allKnownFolders.Add(_downloadsDir);
-            }
-            else _downloadsDir = null;
-            KnownFolderList = allKnownFolders;
-
             DirectoryNameBlacklist = new[]
             {
                 "Microsoft", "Microsoft Games", "Temp", "Programs", "Common", "Common Files", "Clients", "Downloads",
@@ -60,84 +47,11 @@ namespace UninstallTools
                 WindowsTools.GetProgramFilesX86Path()
             }.Distinct().ToList();
 
-            // JunkSearchDirs --------------
-            var localData = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_LOCAL_APPDATA);
-            var paths = new List<string>
-            {
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROGRAMS),
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_PROGRAMS),
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_APPDATA),
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_APPDATA),
-                localData
-                //Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) danger?
-            };
-
-            var appDataParentDir = Path.GetDirectoryName(localData.TrimEnd('\\', '/', ' '));
-            if (!string.IsNullOrEmpty(appDataParentDir))
-            {
-                var lowDir = Path.Combine(appDataParentDir, "LocalLow");
-                if (Directory.Exists(lowDir))
-                    paths.Add(lowDir);
-            }
-
-            var vsPath = Path.Combine(localData, "VirtualStore");
-            if (Directory.Exists(vsPath))
-                paths.AddRange(Directory.GetDirectories(vsPath));
-
-            JunkSearchDirs = paths.Distinct().ToList();
-
             AppInfoCachePath = Path.Combine(AssemblyLocation, "InfoCache.xml");
 
             _pf32 = WindowsTools.GetProgramFilesX86Path();
             _pf64 = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROGRAM_FILES);
             if (string.IsNullOrWhiteSpace(_pf64) || PathTools.PathsEqual(_pf32, _pf64)) _pf64 = null;
-        }
-
-        private static readonly object CacheStateLock = new();
-        private static ApplicationUninstallerFactoryCache _appInfoCache;
-
-        public static bool EnableAppInfoCache
-        {
-            get
-            {
-                lock (CacheStateLock) return _appInfoCache != null;
-            }
-            set
-            {
-                lock (CacheStateLock)
-                {
-                    if (value == (_appInfoCache != null)) return;
-
-                    if (value) ReloadCache();
-                    else ClearChache();
-                }
-            }
-        }
-
-        private static void ReloadCache()
-        {
-            var cachePath = AppInfoCachePath;
-            try
-            {
-                var cache = new ApplicationUninstallerFactoryCache(cachePath);
-                if (File.Exists(cachePath)) cache.Read();
-                _appInfoCache = cache;
-            }
-            catch (SystemException e)
-            {
-                _appInfoCache = new ApplicationUninstallerFactoryCache(cachePath);
-                Trace.WriteLine("Cache reload failed: " + e);
-            }
-        }
-
-        public static void ClearChache()
-        {
-            lock (CacheStateLock)
-            {
-                var cache = _appInfoCache;
-                _appInfoCache = null;
-                cache?.RetireAndDelete();
-            }
         }
 
         public static string AppInfoCachePath { get; }
@@ -148,28 +62,19 @@ namespace UninstallTools
         internal static string AssemblyLocation { get; }
         internal static string AppLocation { get; }
 
-        public static bool AutoDetectCustomProgramFiles { get; set; }
-
-        public static bool AutoDetectScanRemovable { get; set; }
-
-        /// <summary>
-        ///     Custom "Program Files" directories. Use with dirs that get used to install applications to.
-        /// </summary>
-        public static string[] CustomProgramFiles { get; set; }
-
         /// <summary>
         ///     Directory names that should be ignored for safety.
         /// </summary>
         internal static IEnumerable<string> DirectoryNameBlacklist { get; }
 
-        internal static IEnumerable<string> KnownFolderList { get; }
+        internal static IEnumerable<string> KnownFolderList => KnownDirectorySnapshot.Folders;
 
         internal static string WindowsDirectory { get; }
 
         /// <summary>
         ///     Directories that can contain program junk.
         /// </summary>
-        internal static IEnumerable<string> JunkSearchDirs { get; }
+        internal static IEnumerable<string> JunkSearchDirs => JunkDirectorySnapshot.Folders;
 
         /// <summary>
         ///     Directory names that probably aren't top-level or contain applications.
@@ -177,87 +82,44 @@ namespace UninstallTools
         internal static IEnumerable<string> QuestionableDirectoryNames { get; }
 
         /// <summary>
-        ///     Automatize non-quiet uninstallers.
-        /// </summary>
-        public static bool QuietAutomatization { get; set; }
-
-        /// <summary>
-        ///     Kill stuck automatized uninstallers.
-        /// </summary>
-        public static bool QuietAutomatizationKillStuck { get; set; }
-
-        public static bool ScanRegistry { get; set; } = true;
-        public static bool ScanDrives { get; set; } = true;
-        public static bool ScanPreDefined { get; set; } = true;
-
-        public static bool ScanSteam { get; set; } = true;
-        public static bool ScanStoreApps { get; set; } = true;
-        public static bool ScanOculus { get; set; } = true;
-        public static bool ScanWinFeatures { get; set; } = true;
-        public static bool ScanWinUpdates { get; set; } = true;
-        public static bool ScanChocolatey { get; set; } = true;
-        public static bool ScanScoop { get; set; } = true;
-
-        /// <summary>Capture the enabled discovery sources for a single scan.</summary>
-        public static ApplicationDiscoveryOptions CaptureDiscoveryOptions()
-        {
-            lock (CacheStateLock)
-            {
-                return new ApplicationDiscoveryOptions
-                {
-                    ScanRegistry = ScanRegistry,
-                    ScanDrives = ScanDrives,
-                    ScanPreDefined = ScanPreDefined,
-                    ScanSteam = ScanSteam,
-                    ScanStoreApps = ScanStoreApps,
-                    ScanOculus = ScanOculus,
-                    ScanWinFeatures = ScanWinFeatures,
-                    ScanWinUpdates = ScanWinUpdates,
-                    ScanChocolatey = ScanChocolatey,
-                    ScanScoop = ScanScoop,
-                    AutoDetectCustomProgramFiles = AutoDetectCustomProgramFiles,
-                    AutoDetectScanRemovable = AutoDetectScanRemovable,
-                    AppInfoCache = _appInfoCache
-                };
-            }
-        }
-
-        /// <summary>
         ///     Built-in program files paths.
         /// </summary>
         internal static IEnumerable<string> StockProgramFiles { get; }
 
-        public static bool UseQuietUninstallDaemon { get; set; }
-
         /// <summary>
         ///     Directiories containing programs, both built in "Program Files" and user-defined ones. Fast.
         /// </summary>
-        internal static IEnumerable<string> GetAllProgramFiles()
+        internal static IEnumerable<string> GetAllProgramFiles(IEnumerable<string> customProgramFiles)
         {
-            if (CustomProgramFiles == null || CustomProgramFiles.Length == 0)
+            if (customProgramFiles == null)
                 return StockProgramFiles;
 
-            // Create copy of custom dirs in case they change
-            return StockProgramFiles.Concat(CustomProgramFiles).ToList();
+            return StockProgramFiles.Concat(customProgramFiles).ToList();
+        }
+
+        /// <summary>Capture program roots used to protect shared install directories.</summary>
+        public static IReadOnlyList<string> CaptureProgramFileRoots(IEnumerable<string> customProgramFiles)
+        {
+            if (customProgramFiles == null) throw new ArgumentNullException(nameof(customProgramFiles));
+            return GetAllProgramFiles(customProgramFiles).ToArray();
         }
 
         private static readonly string _pf64, _pf32;
-        private static readonly string _downloadsDir;
 
         /// <summary>
         ///     Get a list of directiories containing programs. Optionally user-defined directories are added.
         ///     The boolean value is true if the directory is confirmed to contain 64bit applications, false if 32bit.
         /// </summary>
-        /// <param name="includeUserDirectories">Add user-defined directories.</param>
-        internal static List<DirectoryInfo> GetProgramFilesDirectories(bool includeUserDirectories)
+        /// <param name="customProgramFiles">User-defined directories for this operation.</param>
+        internal static List<DirectoryInfo> GetProgramFilesDirectories(IEnumerable<string> customProgramFiles)
         {
             var pfDirectories = new List<string>(2);
 
             pfDirectories.Add(_pf32);
             if (_pf64 != null) pfDirectories.Add(_pf64);
 
-            if (includeUserDirectories && CustomProgramFiles != null)
-                pfDirectories.AddRange(CustomProgramFiles.Where(x => !pfDirectories.Any(y => PathTools.PathsEqual(x, y))));
+            if (customProgramFiles != null)
+                pfDirectories.AddRange(customProgramFiles.Where(x => !pfDirectories.Any(y => PathTools.PathsEqual(x, y))));
 
             pfDirectories.Add(Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_APPDATA), "Programs"));
             pfDirectories.Add(Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_LOCAL_APPDATA), "Programs"));
@@ -304,7 +166,7 @@ namespace UninstallTools
         {
             return (dir.Attributes & FileAttributes.System) == FileAttributes.System
                    || dir.FullName.StartsWith(WindowsDirectory, StringComparison.OrdinalIgnoreCase)
-                   || _downloadsDir != null && dir.FullName.StartsWith(_downloadsDir, StringComparison.OrdinalIgnoreCase)
+                   || KnownDirectorySnapshot.DownloadsDirectory != null && dir.FullName.StartsWith(KnownDirectorySnapshot.DownloadsDirectory, StringComparison.OrdinalIgnoreCase)
                    || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));
         }
 
@@ -335,5 +197,53 @@ namespace UninstallTools
 
         public static string UninstallerAutomatizerPath { get; }
         public static bool UninstallerAutomatizerExists { get; }
+
+        // These environment snapshots perform filesystem or shell work and are independent of settings capture.
+        private static class KnownDirectorySnapshot
+        {
+            internal static readonly string DownloadsDirectory;
+            internal static readonly IReadOnlyList<string> Folders;
+
+            static KnownDirectorySnapshot()
+            {
+                var folders = Enum.GetValues<CSIDL>().Attempt(WindowsTools.GetEnvironmentPath)
+                    .Where(x => !string.IsNullOrWhiteSpace(x)).Attempt(Path.GetFullPath)
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                var downloads = KnownFolders.GetKnownFolderPath(new Guid("374DE290-123F-4565-9164-39C4925E467B"));
+                if (!string.IsNullOrWhiteSpace(downloads))
+                {
+                    DownloadsDirectory = Path.GetFullPath(downloads);
+                    folders.Add(DownloadsDirectory);
+                }
+                Folders = folders;
+            }
+        }
+
+        private static class JunkDirectorySnapshot
+        {
+            internal static readonly IReadOnlyList<string> Folders;
+
+            static JunkDirectorySnapshot()
+            {
+                var localData = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_LOCAL_APPDATA);
+                var paths = new List<string>
+                {
+                    WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROGRAMS),
+                    WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_PROGRAMS),
+                    WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_APPDATA),
+                    WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_APPDATA),
+                    localData
+                };
+                var appDataParentDir = Path.GetDirectoryName(localData.TrimEnd('\\', '/', ' '));
+                if (!string.IsNullOrEmpty(appDataParentDir))
+                {
+                    var lowDir = Path.Combine(appDataParentDir, "LocalLow");
+                    if (Directory.Exists(lowDir)) paths.Add(lowDir);
+                }
+                var virtualStore = Path.Combine(localData, "VirtualStore");
+                if (Directory.Exists(virtualStore)) paths.AddRange(Directory.GetDirectories(virtualStore));
+                Folders = paths.Distinct().ToList();
+            }
+        }
     }
 }

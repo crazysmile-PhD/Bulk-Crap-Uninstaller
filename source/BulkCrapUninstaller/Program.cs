@@ -31,6 +31,9 @@ namespace BulkCrapUninstaller
         private static DirectoryInfo _assemblyLocation;
         private static string _installedRegistryKeyName;
         private static bool? _isInstalled;
+        private static readonly Lazy<ApplicationInfoCacheSession> InfoCacheSession =
+            new(() => new ApplicationInfoCacheSession(UninstallToolsGlobalConfig.AppInfoCachePath));
+        internal static ApplicationInfoCacheSession AppInfoCache => InfoCacheSession.Value;
 
         public static DirectoryInfo AssemblyLocation
         {
@@ -267,7 +270,7 @@ namespace BulkCrapUninstaller
             try
             {
                 MainWindow.CertificateCache.ClearChache();
-                UninstallToolsGlobalConfig.ClearChache();
+                AppInfoCache.Clear();
             }
             catch (SystemException systemException)
             {

@@ -13,6 +13,70 @@ namespace BulkCrapUninstallerTests
     public class ApplicationInfoCacheTests
     {
         [TestMethod]
+        public void CacheSessionsHaveIndependentLifetimes()
+        {
+            using var firstFolder = new CacheFolder();
+            using var secondFolder = new CacheFolder();
+            var first = new ApplicationInfoCacheSession(firstFolder.FilePath) { Enabled = true };
+            var second = new ApplicationInfoCacheSession(secondFolder.FilePath) { Enabled = true };
+            var firstSnapshot = first.Capture();
+            var secondSnapshot = second.Capture();
+            var entry = CreateEntry("independent");
+            firstSnapshot.TryCacheItem(entry);
+            secondSnapshot.TryCacheItem(entry);
+            firstSnapshot.Save();
+            secondSnapshot.Save();
+
+            first.Enabled = false;
+            firstSnapshot.TryCacheItem(entry);
+            firstSnapshot.Save();
+
+            Assert.IsNull(first.Capture());
+            Assert.IsFalse(File.Exists(firstFolder.FilePath));
+            Assert.IsTrue(File.Exists(secondFolder.FilePath));
+            Assert.IsNotNull(secondSnapshot.TryGetCachedItem(entry));
+            second.Enabled = false;
+        }
+
+        [TestMethod]
+        public void ClearingAnEnabledSessionKeepsItEnabledAndRetiresOldSnapshots()
+        {
+            using var folder = new CacheFolder();
+            var session = new ApplicationInfoCacheSession(folder.FilePath) { Enabled = true };
+            var old = session.Capture();
+            var entry = CreateEntry("before-clear");
+            old.TryCacheItem(entry);
+            old.Save();
+
+            session.Clear();
+            var current = session.Capture();
+            old.TryCacheItem(entry);
+            old.Save();
+
+            Assert.IsTrue(session.Enabled);
+            Assert.AreNotSame(old, current);
+            Assert.IsFalse(File.Exists(folder.FilePath));
+            Assert.IsNull(current.TryGetCachedItem(entry));
+            current.TryCacheItem(CreateEntry("after-clear"));
+            current.Save();
+            Assert.IsTrue(File.Exists(folder.FilePath));
+            session.Enabled = false;
+        }
+
+        [TestMethod]
+        public void ClearingADisabledSessionRemovesTheStoredCache()
+        {
+            using var folder = new CacheFolder();
+            File.WriteAllText(folder.FilePath, "old cache");
+            var session = new ApplicationInfoCacheSession(folder.FilePath);
+
+            session.Clear();
+
+            Assert.IsFalse(File.Exists(folder.FilePath));
+            Assert.IsFalse(session.Enabled);
+        }
+
+        [TestMethod]
         public void RetiredCacheCannotBeRecreatedByAnExistingScan()
         {
             using var folder = new CacheFolder();

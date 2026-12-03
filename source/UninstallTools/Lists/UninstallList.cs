@@ -145,12 +145,6 @@ namespace UninstallTools.Lists
             }
         }
 
-        internal void Remove(Filter item)
-        {
-            if (Filters.Contains(item))
-                Filters.Remove(item);
-        }
-
         private static UninstallList Deserialize(XmlSerializer serializer, XmlReader reader)
         {
             using (reader)

@@ -76,7 +76,7 @@ namespace BulkCrapUninstaller.Forms
             label1 = new Label();
             groupBox1 = new GroupBox();
             buttonAdvFiltering = new Button();
-            filterEditor1 = new UninstallTools.Controls.FilterEditor();
+            filterEditor1 = new BulkCrapUninstaller.Controls.Filtering.FilterEditor();
             uninstallListContextMenuStrip = new ContextMenuStrip(components);
             uninstallContextMenuStripItem = new ToolStripMenuItem();
             quietUninstallContextMenuStripItem = new ToolStripMenuItem();
@@ -1769,7 +1769,7 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripButton toolStripButtonTarget;
         private ToolStripSeparator toolStripSeparator23;
         private ToolStripMenuItem viewWindowsStoreAppsToolStripMenuItem;
-        internal UninstallTools.Controls.FilterEditor filterEditor1;
+        internal BulkCrapUninstaller.Controls.Filtering.FilterEditor filterEditor1;
         private Button buttonAdvFiltering;
         private ToolStripSeparator toolStripSeparator24;
         private ToolStripButton toolStripButton7;

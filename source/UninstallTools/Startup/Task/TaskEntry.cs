@@ -5,7 +5,6 @@
 
 using System;
 using System.IO;
-using Klocman.Forms.Tools;
 using Microsoft.Win32.TaskScheduler;
 using UninstallTools.Properties;
 
@@ -39,17 +38,7 @@ namespace UninstallTools.Startup.Task
                 // If it's impossible to check disabled state, assume not disabled
                 return false;
             }
-            set
-            {
-                try
-                {
-                    SourceTask.Enabled = !value;
-                }
-                catch (Exception e)
-                {
-                    PremadeDialogs.GenericError(e);
-                }
-            }
+            set => SourceTask.Enabled = !value;
         }
 
         public override string ParentShortName

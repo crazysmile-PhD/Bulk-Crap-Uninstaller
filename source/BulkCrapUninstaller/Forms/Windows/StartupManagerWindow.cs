@@ -267,7 +267,7 @@ namespace BulkCrapUninstaller.Forms
 
             listView1.BeginUpdate();
 
-            AllItems = StartupManager.GetAllStartupItems().ToList();
+            AllItems = StartupManager.GetAllStartupItems(StartupManager.CreateDefaultSources(), PremadeDialogs.GenericError).ToList();
 
             // Get icons
             if (listView1.SmallImageList == null)

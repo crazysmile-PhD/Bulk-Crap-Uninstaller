@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BulkCrapUninstaller.Functions.ApplicationList;
+using BulkCrapUninstaller.Properties;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -21,7 +23,7 @@ namespace BulkCrapUninstallerTests
             var notSupplied = new FakeFactory("Not supplied");
             var nestedReports = new List<bool>();
             var results = ApplicationUninstallerFactory.GetMiscUninstallerEntries(
-                report => nestedReports.Add(report.Inner != null), new[] { enabled });
+                report => nestedReports.Add(report.Inner != null), new[] { enabled }, _ => { });
 
             Assert.AreEqual(1, results.Count);
             Assert.AreEqual("Enabled", results[0].DisplayName);
@@ -35,7 +37,21 @@ namespace BulkCrapUninstallerTests
         {
             var source = new FakeFactory("Source");
             Assert.Throws<OperationCanceledException>(() => ApplicationUninstallerFactory.GetMiscUninstallerEntries(
-                report => { if (report.Inner != null) throw new OperationCanceledException(); }, new[] { source }));
+                report => { if (report.Inner != null) throw new OperationCanceledException(); }, new[] { source }, _ => { }));
+        }
+
+        [TestMethod]
+        public void DiscoveryReportsSourceErrorsAndContinuesWithOtherSources()
+        {
+            var failure = new InvalidOperationException("Synthetic failure");
+            var errors = new List<Exception>();
+            var sources = new IIndependantUninstallerFactory[] { new ThrowingFactory(failure), new FakeFactory("Survivor") };
+
+            var results = ApplicationUninstallerFactory.GetMiscUninstallerEntries(_ => { }, sources, errors.Add);
+
+            Assert.AreEqual(1, errors.Count);
+            Assert.AreSame(failure, errors[0]);
+            Assert.AreEqual("Survivor", results.Single().DisplayName);
         }
 
         [TestMethod]
@@ -64,30 +80,63 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void DiscoveryRejectsMissingCustomDirectoryChoicesBeforeScanning()
+        {
+            var options = new ApplicationDiscoveryOptions { CustomProgramFiles = null! };
+            Assert.Throws<ArgumentException>(() => ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, options, _ => { }));
+        }
+
+        [TestMethod]
         public void DirectorySettingsAreCapturedForEachScan()
         {
-            var originalCustom = UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles;
-            var originalRemovable = UninstallToolsGlobalConfig.AutoDetectScanRemovable;
-            try
-            {
-                UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles = true;
-                UninstallToolsGlobalConfig.AutoDetectScanRemovable = false;
-                var first = UninstallToolsGlobalConfig.CaptureDiscoveryOptions();
+            var settings = new Settings { FoldersAutoDetect = true, FoldersScanRemovable = false,
+                ScanRegistry = false, ScanDrives = true, QuietAutomatization = true, QuietAutomatizationKillStuck = false };
+            var first = DesktopDiscoverySettings.Capture(settings, null);
+            settings.FoldersAutoDetect = false;
+            settings.FoldersScanRemovable = true;
+            settings.ScanRegistry = true;
+            settings.ScanDrives = false;
+            settings.QuietAutomatization = false;
+            settings.QuietAutomatizationKillStuck = true;
+            var second = DesktopDiscoverySettings.Capture(settings, null);
 
-                UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles = false;
-                UninstallToolsGlobalConfig.AutoDetectScanRemovable = true;
-                var second = UninstallToolsGlobalConfig.CaptureDiscoveryOptions();
+            Assert.IsTrue(first.AutoDetectCustomProgramFiles);
+            Assert.IsFalse(first.AutoDetectScanRemovable);
+            Assert.IsFalse(first.ScanRegistry);
+            Assert.IsTrue(first.ScanDrives);
+            Assert.IsTrue(first.Automation.Enabled);
+            Assert.IsFalse(first.Automation.KillStuck);
+            Assert.IsFalse(second.AutoDetectCustomProgramFiles);
+            Assert.IsTrue(second.AutoDetectScanRemovable);
+            Assert.IsTrue(second.ScanRegistry);
+            Assert.IsFalse(second.ScanDrives);
+            Assert.IsFalse(second.Automation.Enabled);
+            Assert.IsTrue(second.Automation.KillStuck);
+        }
 
-                Assert.IsTrue(first.AutoDetectCustomProgramFiles);
-                Assert.IsFalse(first.AutoDetectScanRemovable);
-                Assert.IsFalse(second.AutoDetectCustomProgramFiles);
-                Assert.IsTrue(second.AutoDetectScanRemovable);
-            }
-            finally
+        [TestMethod]
+        public void CustomDirectoriesAreCopiedWhenScanOptionsAreCaptured()
+        {
+            var settings = new Settings { FoldersCustomProgramDirs = "  \"C:\\Synthetic\\Shared\"  \r\n D:\\Applications " };
+            var snapshot = DesktopDiscoverySettings.Capture(settings, null);
+            settings.FoldersCustomProgramDirs = @"C:\Synthetic\Changed";
+            CollectionAssert.AreEqual(new[] { @"C:\Synthetic\Shared", @"D:\Applications" }, snapshot.CustomProgramFiles.ToArray());
+        }
+
+        [TestMethod]
+        public void DesktopSettingsSelectTheCorrespondingDiscoverySources()
+        {
+            var settings = new Settings
             {
-                UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles = originalCustom;
-                UninstallToolsGlobalConfig.AutoDetectScanRemovable = originalRemovable;
-            }
+                ScanRegistry = false, ScanDrives = true, ScanPreDefined = false, ScanSteam = true,
+                ScanStoreApps = false, ScanOculus = true, ScanWinFeatures = false, ScanWinUpdates = true,
+                ScanChocolatey = false, ScanScoop = true
+            };
+            var options = DesktopDiscoverySettings.Capture(settings, null);
+            CollectionAssert.AreEqual(new[] { false, true, false, true, false, true, false, true, false, true },
+                new[] { options.ScanRegistry, options.ScanDrives, options.ScanPreDefined, options.ScanSteam,
+                    options.ScanStoreApps, options.ScanOculus, options.ScanWinFeatures, options.ScanWinUpdates,
+                    options.ScanChocolatey, options.ScanScoop });
         }
 
         [TestMethod]
@@ -95,7 +144,7 @@ namespace BulkCrapUninstallerTests
         {
             var target = new ApplicationUninstallerEntry { DisplayName = "Test application" };
             var scanner = new FakeJunkScanner();
-            var results = JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, new[] { scanner }).ToList();
+            var results = JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, new[] { scanner }, _ => { }).ToList();
 
             Assert.AreEqual(0, results.Count);
             Assert.AreEqual(1, scanner.SetupCalls);
@@ -104,9 +153,25 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void JunkScanReportsScannerErrorsAndContinues()
+        {
+            var target = new ApplicationUninstallerEntry { DisplayName = "Test application" };
+            var failure = new InvalidOperationException("Synthetic scanner failure");
+            var reported = new List<Exception>();
+            var next = new FakeJunkScanner();
+            var scanners = new IJunkCreator[] { new ThrowingJunkScanner(failure), next };
+
+            JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList();
+
+            Assert.AreEqual(1, reported.Count);
+            Assert.AreSame(failure, reported[0]);
+            Assert.AreEqual(1, next.ScanCalls);
+        }
+
+        [TestMethod]
         public void OrdinaryJunkScanDoesNotIncludeOrphanDirectoryScanner()
         {
-            var scanners = JunkManager.CreateDefaultJunkScanners().ToArray();
+            var scanners = JunkManager.CreateDefaultJunkScanners(Array.Empty<string>()).ToArray();
             Assert.AreEqual(22, scanners.Length);
             Assert.IsFalse(scanners.Any(x => x is ProgramFilesOrphans));
             Assert.IsFalse(typeof(IJunkCreator).IsAssignableFrom(typeof(ProgramFilesOrphans)));
@@ -156,6 +221,14 @@ namespace BulkCrapUninstallerTests
             }
         }
 
+        private sealed class ThrowingFactory : IIndependantUninstallerFactory
+        {
+            private readonly Exception _failure;
+            public ThrowingFactory(Exception failure) => _failure = failure;
+            public string DisplayName => "Failing source";
+            public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback) => throw _failure;
+        }
+
         private sealed class FakeJunkScanner : IJunkCreator
         {
             public int SetupCalls { get; private set; }
@@ -174,6 +247,15 @@ namespace BulkCrapUninstallerTests
         private sealed class FakeJunkSource : IJunkSource
         {
             public string CategoryName => "Separate source";
+        }
+
+        private sealed class ThrowingJunkScanner : IJunkCreator
+        {
+            private readonly Exception _failure;
+            public ThrowingJunkScanner(Exception failure) => _failure = failure;
+            public string CategoryName => "Failing scanner";
+            public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) { }
+            public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target) => throw _failure;
         }
 
         private sealed class FakeInfoAdder : IMissingInfoAdder

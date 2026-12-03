@@ -1,4 +1,4 @@
-﻿namespace UninstallTools.Controls
+﻿namespace BulkCrapUninstaller.Controls.Filtering
 {
     partial class UninstallListEditor
     {
@@ -53,7 +53,7 @@
             this.toolStripButtonAddCondition = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonRemoveCondition = new System.Windows.Forms.ToolStripButton();
             this.groupBoxConditionEditor = new System.Windows.Forms.GroupBox();
-            this.filterEditor = new UninstallTools.Controls.FilterEditor();
+            this.filterEditor = new BulkCrapUninstaller.Controls.Filtering.FilterEditor();
             this.openFileDialog = new System.Windows.Forms.OpenFileDialog();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
@@ -141,21 +141,21 @@
             // 
             // toolStripButtonAddFilter
             // 
-            this.toolStripButtonAddFilter.Image = global::UninstallTools.Properties.Resources.add;
+            this.toolStripButtonAddFilter.Image = global::BulkCrapUninstaller.Properties.Resources.filter_editor_add;
             resources.ApplyResources(this.toolStripButtonAddFilter, "toolStripButtonAddFilter");
             this.toolStripButtonAddFilter.Name = "toolStripButtonAddFilter";
             this.toolStripButtonAddFilter.Click += new System.EventHandler(this.buttonAdd_Click);
             // 
             // toolStripButtonRemoveFilter
             // 
-            this.toolStripButtonRemoveFilter.Image = global::UninstallTools.Properties.Resources.minus;
+            this.toolStripButtonRemoveFilter.Image = global::BulkCrapUninstaller.Properties.Resources.filter_editor_minus;
             resources.ApplyResources(this.toolStripButtonRemoveFilter, "toolStripButtonRemoveFilter");
             this.toolStripButtonRemoveFilter.Name = "toolStripButtonRemoveFilter";
             this.toolStripButtonRemoveFilter.Click += new System.EventHandler(this.buttonRemove_Click);
             // 
             // toolStripButtonAddFiltersFromList
             // 
-            this.toolStripButtonAddFiltersFromList.Image = global::UninstallTools.Properties.Resources.folder_open;
+            this.toolStripButtonAddFiltersFromList.Image = global::BulkCrapUninstaller.Properties.Resources.folderopen;
             resources.ApplyResources(this.toolStripButtonAddFiltersFromList, "toolStripButtonAddFiltersFromList");
             this.toolStripButtonAddFiltersFromList.Name = "toolStripButtonAddFiltersFromList";
             this.toolStripButtonAddFiltersFromList.Click += new System.EventHandler(this.buttonImport_Click);
@@ -248,14 +248,14 @@
             // 
             // toolStripButtonAddCondition
             // 
-            this.toolStripButtonAddCondition.Image = global::UninstallTools.Properties.Resources.add;
+            this.toolStripButtonAddCondition.Image = global::BulkCrapUninstaller.Properties.Resources.filter_editor_add;
             resources.ApplyResources(this.toolStripButtonAddCondition, "toolStripButtonAddCondition");
             this.toolStripButtonAddCondition.Name = "toolStripButtonAddCondition";
             this.toolStripButtonAddCondition.Click += new System.EventHandler(this.toolStripButtonAddCondition_Click);
             // 
             // toolStripButtonRemoveCondition
             // 
-            this.toolStripButtonRemoveCondition.Image = global::UninstallTools.Properties.Resources.minus;
+            this.toolStripButtonRemoveCondition.Image = global::BulkCrapUninstaller.Properties.Resources.filter_editor_minus;
             resources.ApplyResources(this.toolStripButtonRemoveCondition, "toolStripButtonRemoveCondition");
             this.toolStripButtonRemoveCondition.Name = "toolStripButtonRemoveCondition";
             this.toolStripButtonRemoveCondition.Click += new System.EventHandler(this.toolStripButtonRemoveCondition_Click);

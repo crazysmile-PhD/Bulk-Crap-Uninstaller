@@ -9,7 +9,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Klocman.Extensions;
-using Klocman.Forms.Tools;
 using Klocman.IO;
 using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
@@ -21,23 +20,28 @@ namespace UninstallTools.Factory
     public static class ApplicationUninstallerFactory
     {
         public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
-            ApplicationDiscoveryOptions options)
-            => GetUninstallerEntries(callback, options, CreateDefaultIndependentFactories(options));
+            ApplicationDiscoveryOptions options, Action<Exception> reportError)
+            => GetUninstallerEntries(callback, options, CreateDefaultIndependentFactories(options), reportError);
 
         /// <summary>Find applications using the supplied independent discovery sources.</summary>
         public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
-            ApplicationDiscoveryOptions options, IEnumerable<IIndependantUninstallerFactory> independentFactories)
+            ApplicationDiscoveryOptions options, IEnumerable<IIndependantUninstallerFactory> independentFactories,
+            Action<Exception> reportError)
         {
             if (callback == null) throw new ArgumentNullException(nameof(callback));
             if (options == null) throw new ArgumentNullException(nameof(options));
             if (independentFactories == null) throw new ArgumentNullException(nameof(independentFactories));
+            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
 
             const int totalStepCount = 8;
             var currentStep = 1;
-            var infoAdder = new InfoAdderManager();
+            var customProgramFiles = options.CustomProgramFiles?.ToArray()
+                ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));
+            var startupSources = options.StartupSources?.ToArray() ?? throw new ArgumentException("Startup sources are required", nameof(options));
+            var infoAdder = new InfoAdderManager(options.Automation);
             var appInfoCache = options.AppInfoCache;
 
-            var concurrentFactory = new ConcurrentApplicationFactory(progress => GetMiscUninstallerEntries(progress, independentFactories));
+            var concurrentFactory = new ConcurrentApplicationFactory(progress => GetMiscUninstallerEntries(progress, independentFactories, reportError));
 
             try
             {
@@ -101,7 +105,7 @@ namespace UninstallTools.Factory
 
                     var sw = Stopwatch.StartNew();
                     var driveFactory = new DirectoryFactory(registryResults,
-                        options.AutoDetectCustomProgramFiles, options.AutoDetectScanRemovable);
+                        options.AutoDetectCustomProgramFiles, options.AutoDetectScanRemovable, customProgramFiles);
                     driveResults = driveFactory.GetUninstallerEntries(report =>
                     {
                         driveProgress.Inner = report;
@@ -173,17 +177,17 @@ namespace UninstallTools.Factory
                 callback(startupsProgress);
                 var i = 0;
                 var startupEntries = new List<StartupEntryBase>();
-                foreach (var factory in StartupManager.Factories)
+                foreach (var source in startupSources)
                 {
-                    startupsProgress.Inner = new ListGenerationProgress(i++, StartupManager.Factories.Count, factory.Key);
+                    startupsProgress.Inner = new ListGenerationProgress(i++, startupSources.Length, source.Name);
                     callback(startupsProgress);
                     try
                     {
-                        startupEntries.AddRange(factory.Value());
+                        startupEntries.AddRange(source.GetEntries(reportError));
                     }
                     catch (Exception ex)
                     {
-                        PremadeDialogs.GenericError(ex);
+                        reportError(ex);
                     }
                 }
 
@@ -191,11 +195,12 @@ namespace UninstallTools.Factory
                 callback(startupsProgress);
                 try
                 {
-                    AttachStartupEntries(mergedResults, startupEntries);
+                    AttachStartupEntries(mergedResults, startupEntries,
+                        UninstallToolsGlobalConfig.GetAllProgramFiles(customProgramFiles).ToArray());
                 }
                 catch (Exception ex)
                 {
-                    PremadeDialogs.GenericError(ex);
+                    reportError(ex);
                 }
 
                 return mergedResults;
@@ -247,7 +252,7 @@ namespace UninstallTools.Factory
 
         internal static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback,
-            IEnumerable<IIndependantUninstallerFactory> independentFactories)
+            IEnumerable<IIndependantUninstallerFactory> independentFactories, Action<Exception> reportError)
         {
             var otherResults = new List<ApplicationUninstallerEntry>();
 
@@ -275,7 +280,7 @@ namespace UninstallTools.Factory
                 }
                 catch (Exception ex)
                 {
-                    PremadeDialogs.GenericError(ex);
+                    reportError(ex);
                 }
             }
 
@@ -285,11 +290,12 @@ namespace UninstallTools.Factory
         /// <summary>
         /// Attach startup entries to uninstaller entries that are automatically detected as related.
         /// </summary>
-        public static void AttachStartupEntries(IEnumerable<ApplicationUninstallerEntry> uninstallers, IEnumerable<StartupEntryBase> startupEntries)
+        public static void AttachStartupEntries(IEnumerable<ApplicationUninstallerEntry> uninstallers,
+            IEnumerable<StartupEntryBase> startupEntries, IReadOnlyCollection<string> programFileRoots)
         {
             // Using DoForEach to avoid multiple enumerations
             StartupManager.AssignStartupEntries(uninstallers
-                .DoForEach(x => { if (x != null) x.StartupEntries = null; }), startupEntries);
+                .DoForEach(x => { if (x != null) x.StartupEntries = null; }), startupEntries, programFileRoots);
         }
     }
 }

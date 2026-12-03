@@ -9,9 +9,8 @@ using System.Linq;
 using System.Windows.Forms;
 using Klocman.Forms.Tools;
 using UninstallTools.Lists;
-using UninstallTools.Properties;
 
-namespace UninstallTools.Controls
+namespace BulkCrapUninstaller.Controls.Filtering
 {
     public partial class UninstallListEditor : UserControl
     {
@@ -69,7 +68,8 @@ namespace UninstallTools.Controls
             Filter newItem;
             try
             {
-                newItem = new Filter(Localisation.UninstallListEditor_NewFilter, Localisation.UninstallListEditor_NewFilter);
+                var defaultName = new Filter().Name;
+                newItem = new Filter(defaultName, defaultName);
             }
             catch (Exception ex)
             {
@@ -93,7 +93,7 @@ namespace UninstallTools.Controls
             if (item == null)
                 return;
 
-            CurrentList.Remove(item);
+            CurrentList.Filters.Remove(item);
             PopulateList();
             OnFiltersChanged(sender, e);
         }

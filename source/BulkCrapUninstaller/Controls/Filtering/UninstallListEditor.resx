@@ -608,7 +608,7 @@
     <value>filterEditor</value>
   </data>
   <data name="&gt;&gt;filterEditor.Type" xml:space="preserve">
-    <value>UninstallTools.Controls.FilterEditor, UninstallTools, Culture=neutral, PublicKeyToken=null</value>
+    <value>BulkCrapUninstaller.Controls.Filtering.FilterEditor, BCUninstaller, Culture=neutral, PublicKeyToken=null</value>
   </data>
   <data name="&gt;&gt;filterEditor.Parent" xml:space="preserve">
     <value>groupBoxConditionEditor</value>

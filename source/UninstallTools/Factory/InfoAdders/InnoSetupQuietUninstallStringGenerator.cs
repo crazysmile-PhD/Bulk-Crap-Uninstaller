@@ -7,12 +7,16 @@ namespace UninstallTools.Factory.InfoAdders
 {
     public class InnoSetupQuietUninstallStringGenerator : IMissingInfoAdder
     {
+        private readonly bool _automationEnabled;
+
+        public InnoSetupQuietUninstallStringGenerator(bool automationEnabled) => _automationEnabled = automationEnabled;
+
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
             if (target.UninstallerKind != UninstallerType.InnoSetup || string.IsNullOrEmpty(target.UninstallerFullFilename))
                 return;
 
-            if (!UninstallToolsGlobalConfig.QuietAutomatization)
+            if (!_automationEnabled)
                 return;
 
             /* Use UninstallerFullFilename to get rid of quotes and arguments (InnoSetup doesn't need any arguments)

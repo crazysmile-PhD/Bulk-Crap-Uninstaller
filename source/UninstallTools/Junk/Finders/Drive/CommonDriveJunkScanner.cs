@@ -18,14 +18,19 @@ namespace UninstallTools.Junk.Finders.Drive
 {
     public class CommonDriveJunkScanner : JunkCreatorBase
     {
-        private static IEnumerable<DirectoryInfo> _foldersToCheck;
+        private readonly string[] _searchRoots;
+        private IEnumerable<DirectoryInfo> _foldersToCheck;
+
+        public CommonDriveJunkScanner(IEnumerable<string> searchRoots)
+        {
+            _searchRoots = searchRoots?.ToArray() ?? throw new ArgumentNullException(nameof(searchRoots));
+        }
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
             base.Setup(allUninstallers);
 
-            var allDirs = UninstallToolsGlobalConfig.JunkSearchDirs.Concat(UninstallToolsGlobalConfig.GetAllProgramFiles());
-            var validDirs = allDirs.Attempt(dir =>
+            var validDirs = _searchRoots.Attempt(dir =>
                             {
                                 var dirinfo = new DirectoryInfo(dir);
                                 return dirinfo.Exists ? dirinfo : null;

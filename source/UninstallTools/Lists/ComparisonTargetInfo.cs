@@ -38,7 +38,7 @@ namespace UninstallTools.Lists
                     entry => propertyInfo.GetValue(entry, null)?.ToString(), possibleStrings));
             }
 
-            ComparisonTargets = results;
+            ComparisonTargets = results.AsReadOnly();
 
             AllTargetComparison = new ComparisonTargetInfo(null, Localisation.ComparisonTargetInfo_AllProperties, null);
         }
@@ -52,8 +52,8 @@ namespace UninstallTools.Lists
             DisplayName = displayName;
         }
 
-        internal static ComparisonTargetInfo AllTargetComparison { get; }
-        internal static IEnumerable<ComparisonTargetInfo> ComparisonTargets { get; }
+        public static ComparisonTargetInfo AllTargetComparison { get; }
+        public static IReadOnlyList<ComparisonTargetInfo> ComparisonTargets { get; }
 
         public string Id { get; }
         public string DisplayName { get; }

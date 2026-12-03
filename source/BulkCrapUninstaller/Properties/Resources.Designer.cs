@@ -79,6 +79,20 @@ namespace BulkCrapUninstaller.Properties {
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
+
+        internal static System.Drawing.Bitmap filter_editor_add {
+            get {
+                object obj = ResourceManager.GetObject("filter_editor_add", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+
+        internal static System.Drawing.Bitmap filter_editor_minus {
+            get {
+                object obj = ResourceManager.GetObject("filter_editor_minus", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.

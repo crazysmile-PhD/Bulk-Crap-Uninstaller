@@ -10,7 +10,6 @@ using System.IO;
 using System.Linq;
 using System.Security;
 using Klocman.Extensions;
-using Klocman.Forms.Tools;
 using Klocman.Native;
 using Klocman.Tools;
 
@@ -50,12 +49,13 @@ namespace UninstallTools.Startup.Normal
         /// <summary>
         ///     Look for and return all of the startup entries stored in Startup folders and Run/RunOnce registry keys.
         /// </summary>
-        public static IEnumerable<StartupEntry> GetStartupItems()
+        public static IEnumerable<StartupEntry> GetStartupItems(Action<Exception> reportError)
         {
+            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
             var results = new List<StartupEntry>();
             foreach (var point in RunLocations)
             {
-                results.AddRange(point.IsRegKey ? GetRegStartupItems(point) : GetDriveStartupItems(point));
+                results.AddRange(point.IsRegKey ? GetRegStartupItems(point, reportError) : GetDriveStartupItems(point, reportError));
             }
             return StartupEntryManager.DisableFunctions.AddDisableInfo(results);
         }
@@ -63,7 +63,7 @@ namespace UninstallTools.Startup.Normal
         /// <summary>
         ///     Look for links in startup folders
         /// </summary>
-        private static IEnumerable<StartupEntry> GetDriveStartupItems(StartupPointData point)
+        private static IEnumerable<StartupEntry> GetDriveStartupItems(StartupPointData point, Action<Exception> reportError)
         {
             if (!Directory.Exists(point.Path))
                 yield break;
@@ -78,7 +78,7 @@ namespace UninstallTools.Startup.Normal
                 }
                 catch (Exception ex)
                 {
-                    PremadeDialogs.GenericError(ex);
+                    reportError(ex);
                     continue;
                 }
                 yield return result;
@@ -88,7 +88,7 @@ namespace UninstallTools.Startup.Normal
         /// <summary>
         ///     Look for registry values in the run keys
         /// </summary>
-        private static IEnumerable<StartupEntry> GetRegStartupItems(StartupPointData point)
+        private static IEnumerable<StartupEntry> GetRegStartupItems(StartupPointData point, Action<Exception> reportError)
         {
             var results = new List<StartupEntry>();
             try
@@ -109,7 +109,7 @@ namespace UninstallTools.Startup.Normal
                             }
                             catch (Exception ex)
                             {
-                                PremadeDialogs.GenericError(ex);
+                                reportError(ex);
                             }
                         }
                     }

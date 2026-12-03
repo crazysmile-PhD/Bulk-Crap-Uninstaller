@@ -12,7 +12,7 @@ using Klocman.Controls;
 using Klocman.Localising;
 using UninstallTools.Lists;
 
-namespace UninstallTools.Controls
+namespace BulkCrapUninstaller.Controls.Filtering
 {
     public partial class FilterEditor : UserControl
     {

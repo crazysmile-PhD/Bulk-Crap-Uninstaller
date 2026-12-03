@@ -1,95 +1,125 @@
 # Discovery and cleanup architecture
 
-The desktop application owns its windows, including the startup manager and its
-localized resources. `UninstallTools` owns application discovery, entry merging,
-startup data and leftover detection. It no longer needs `ObjectListView`; the
-desktop application uses that UI library directly. Shared icon extraction lives
-in `KlocTools`.
+The desktop application owns its windows, filter editors, icon lists, their
+localized resources, and the choice of how to present errors. `UninstallTools`
+owns application discovery, entry merging, startup data, uninstallation and
+leftover detection. It no longer implements WinForms controls or calls dialog
+helpers. Shared icon extraction lives in `KlocTools`.
 
-## Discovery and enrichment
+This is a boundary around presentation, not a cross-platform claim. Discovery
+and cleanup still use Windows APIs, registry data, COM, `System.Drawing`, and
+shared utilities in `KlocTools`, which itself includes Windows UI components.
+
+## Settings, discovery and enrichment
+
+The desktop application translates its current settings into an
+`ApplicationDiscoveryOptions` for each scan. The console constructs its own
+options. Scan choices, custom program directories, quiet-command generation
+settings, startup sources, and the optional application-info cache are explicit
+inputs. The scanner snapshots mutable collections before using them. Source,
+directory and command-generation choices stay fixed for the scan; a cache can
+still be retired when the user disables or clears it.
 
 `ApplicationUninstallerFactory` coordinates registry and drive discovery with
-independent sources. Each scan receives `ApplicationDiscoveryOptions`, a
-snapshot of which sources to enable. The GUI and console explicitly capture
-the current settings before starting the scan. `CreateDefaultIndependentFactories`
-maps those options to the built-in sources and their merge order. A caller can
-pass an explicit sequence to the `GetUninstallerEntries` overload, for example
-by appending a custom source to the default sequence. Every supplied source is
-run, and the sequence is enumerated on the discovery worker thread. Discovery
-sources receive a non-null progress callback; their reports are nested beneath
-the current source, and cancellation propagates to the scan coordinator.
+independent sources. `CreateDefaultIndependentFactories` maps the options to
+built-in sources and their merge order; callers can supply another sequence.
+Each source receives a non-null progress callback, and cancellation propagates.
+Startup discovery likewise accepts named `StartupDiscoverySource` objects;
+`StartupManager.CreateDefaultSources` creates the built-ins in order. Callers
+can replace or extend the list without mutating a process-wide registry.
 
-The scan's cache is also supplied through `ApplicationDiscoveryOptions` as an
-`IApplicationInfoCache`; a caller that constructs options directly chooses a
-cache explicitly, or leaves it null to disable caching for that scan. Capturing
-global settings supplies the currently configured cache. Disabling that built-in
-cache retires it, so an in-progress scan holding an older reference cannot write
-it back after deletion. Cache operations synchronize their storage and lifetime;
-the returned mutable entries and all other settings are not made thread-safe by
-this boundary.
+Discovery, startup enumeration and leftover scanning receive an error callback.
+The desktop supplies a dialog handler and the console writes to standard error.
+Failures that were displayed directly by discovery helpers are reported through
+that boundary; some best-effort operations still log or skip errors as before.
 
-Directory discovery also receives the custom-directory and removable-drive
-settings captured for that scan. Removable drives are considered only while
-custom program-directory detection is enabled. `DirectoryFactory` callers
-provide both choices in its constructor; changes to global settings during a
-scan do not change those choices.
+`ApplicationInfoCacheSession` owns one cache lifetime. The desktop owns its
+session and passes a captured `IApplicationInfoCache` to discovery. Disabling or
+clearing the session retires old snapshots, preventing a running scan from
+recreating a deleted cache. Clearing an enabled session creates a fresh cache
+without switching off the user's setting. Cache operations synchronize storage
+and lifetime; returned entries remain mutable.
 
-`InfoAdderManager` runs its configured `IMissingInfoAdder` instances in priority
-order and retries unmet requirements when another adder produces information.
-The default constructor uses the explicitly registered built-ins; its other
-constructor accepts an explicit sequence. Use `CreateDefaultInfoAdders` to
-extend the built-ins. Equal-priority built-ins retain their previous order.
-`FastSizeGenerator` initializes its shared size providers only when an eligible
-entry actually needs a size. It still tries Everything first and falls back to
-the Windows filesystem provider if Everything is unavailable.
+`InfoAdderManager` takes explicit `UninstallAutomationOptions` or a supplied
+sequence of adders. `CreateDefaultInfoAdders` builds the built-ins in their
+equal-priority order. Steam, Inno Setup and NSIS command generators use the
+captured automation choices rather than rereading settings per entry.
+`FastSizeGenerator` initializes its shared providers only when an eligible entry
+needs a size; it still tries Everything first and falls back to the Windows
+filesystem provider.
 
-`ApplicationEntryMerger` combines matching entries independently of the scan
-orchestrator or the enrichment manager. `ApplicationEntryPropertyMetadata`
-lists the properties used by both operations, their copy order, and the
-uninstaller fields that must travel with `UninstallerKind`. When adding a
-property, decide explicitly whether it participates and whether it belongs to
-the uninstaller group; setters can update other properties.
-The merger reuses trimmed names only for one merge operation, checking for name
-changes after every earlier merge. It retains the existing score, first-match
-tie order, and delayed addition of unmatched entries.
+`ApplicationEntryMerger` combines entries independently of the orchestrator or
+enrichment manager. `ApplicationEntryPropertyMetadata` defines copy order and
+the uninstaller fields that must travel with `UninstallerKind`. The merger
+reuses trimmed names only for one operation and refreshes them after a name
+change. It retains the existing scoring, first-match tie order and delayed
+addition of unmatched entries.
 
-## Leftover scanning
+## Paths, startup matching and leftovers
 
-`JunkManager.CreateDefaultJunkScanners` lists the application-specific
-scanners in order. The `FindJunk` overload can instead receive a caller-supplied
-sequence. `ProgramFilesOrphans` remains a separate operation through
-`FindProgramFilesJunk`: it does not return application-specific results and is
-not initialized in that scan. A leftover's `IJunkSource` supplies its display
-category; only an `IJunkCreator` additionally needs to scan applications. The
-orphan scanner can therefore report its results without implementing a no-op
-application scanner.
+Program roots are supplied to install-location validation, startup assignment
+and leftover scanners. They include the user's custom program directories:
+protecting a shared program root is necessary to avoid treating it as an
+individual application's install directory. Directory discovery receives its
+own custom-directory snapshot. The legacy `UninstallToolsGlobalConfig` name now
+holds environment paths and safety policies rather than mutable UI settings.
+Known folders and leftover-search locations are initialized independently when
+needed; obtaining settings or program roots does not enumerate leftover paths.
 
-## Extension and migration
+Startup matching retains name matches, the original path-prefix rules, ties at
+the most specific path, and existing associations when no match is found. It
+calculates names and deepest matching paths once per assignment instead of
+rechecking mutable global roots for every pair.
 
-Independent discovery sources and leftover scanners are no longer found merely
-because their assembly happens to be loaded. Existing integrations that relied
-on that behavior must supply their `IIndependantUninstallerFactory` or
-`IJunkCreator` objects explicitly, using the overloads above. Discovery now
-requires `ApplicationDiscoveryOptions`; `IsEnabled` was removed from the
-independent-source interface, so callers choose which sources to supply. The startup
-manager window moved from `UninstallTools.Dialogs` to
-`BulkCrapUninstaller.Forms` in the desktop assembly; integrations referring
-to the old window type must update their reference. `IJunkResult.Source` and
-the built-in result constructors now accept the narrower `IJunkSource`
-contract; implementations of `IJunkResult` need to update the property type.
+`JunkManager.CreateDefaultJunkScanners` receives protected program roots and
+creates application-specific scanners in order. Its custom-scanner overload
+allows callers to supply another sequence. Each `CommonDriveJunkScanner` owns
+its search directories; another scan cannot overwrite them. `ProgramFilesOrphans`
+remains separate through `FindProgramFilesJunk`, which receives custom program
+directories explicitly. A leftover's `IJunkSource` identifies its category;
+only an `IJunkCreator` also needs to scan applications.
 
-`UninstallerRatingManager` takes a factory for its HTTP client. The desktop
-application supplies the home-server client; tests supply an in-memory handler,
-so rating behavior can be verified without depending on an external server.
+## Uninstall task lifetime
 
-These boundaries follow the principle of hiding independently changeable design
-decisions, rather than adding modules for their own sake ([Parnas, 1972](https://ckrybus.com/static/papers/decomposing_systems_into_modules_1972.pdf)).
-Dependency and cochange counts can suggest where to investigate, but neither
-alone proves a defect ([Geipel and Schweitzer, 2012](https://www.sg.ethz.ch/publications/2012/geipel2012the-link-between/06363462.pdf)).
-Faster execution is also not a direct measurement of energy consumption
+Each `BulkUninstallConfiguration` supplies `AutomationDaemonOptions`. A task
+owns the state of its daemon connection and a failure disables that task's
+daemon only. A later task may retry if the setting is still enabled. This
+changes the previous process-wide failure flag, which silently disabled the
+feature for subsequent tasks. The helper path and availability are captured at
+task creation. Simulated tests use a missing helper and never run uninstallers.
+
+## Remaining note-store coupling
+
+`ApplicationUninstallerEntry.CustomNote` still accesses the process-wide
+`CustomNotesManager`. In particular, merging two entries can copy a note from
+one cache ID to another and save the notes file. Reads and writes are synchronized,
+but that persistence is still an implicit effect of merging. Replacing it needs a
+data migration that preserves existing note IDs and merge behavior; this change
+does not remove or rewrite that data. XML export skips properties marked
+`XmlIgnore` so it no longer sanitizes and writes back the ignored note field.
+
+## Migration notes
+
+- Filter controls and `UninstallerIconGetter` moved from `UninstallTools.Controls`
+  to `BulkCrapUninstaller.Controls.Filtering`; the startup manager window lives
+  in `BulkCrapUninstaller.Forms`.
+- Construct `ApplicationDiscoveryOptions` explicitly and pass error handlers to
+  discovery, startup enumeration and junk scanning. The old global scan settings,
+  mutable startup factory dictionary and global daemon flag were removed.
+- Supply automation options to `InfoAdderManager`, program roots to location
+  validation and startup association, and custom roots to directory and orphan
+  scanning. `BulkUninstallConfiguration` now also needs daemon options.
+- The desktop owns an `ApplicationInfoCacheSession`; callers can own separate
+  sessions or supply their own `IApplicationInfoCache`.
+- `NotSendableException` moved from the dialog helper to `Klocman.Tools`, keeping
+  the error-reporting marker independent of the presentation layer.
+- Independent discovery sources and leftover scanners are no longer discovered
+  merely because their assembly is loaded. Supply custom implementations
+  explicitly. `IJunkResult.Source` uses the narrower `IJunkSource` contract.
+
+These changes apply information hiding to independently changeable decisions
+([Parnas, 1972](https://ckrybus.com/static/papers/decomposing_systems_into_modules_1972.pdf)).
+Cochange can suggest where to investigate but does not prove a defect
+([Geipel and Schweitzer, 2012](https://www.sg.ethz.ch/publications/2012/geipel2012the-link-between/06363462.pdf)).
+Faster execution is not a direct measurement of energy consumption
 ([Weber et al., 2023](https://sws.informatik.uni-leipzig.de/wp-content/uploads/2023/01/icse23-Twins_or_False_Friends.pdf)).
-
-This boundary cleanup does not remove every coupling.
-In particular, `UninstallToolsGlobalConfig` still holds mutable process-wide
-scan settings and paths, and `UninstallTools` still contains other Windows
-dialogs and controls. Separating those requires further changes and validation.

@@ -20,13 +20,15 @@ namespace UninstallTools.Factory
         private readonly IEnumerable<ApplicationUninstallerEntry> _existingUninstallerEntries;
         private readonly bool _autoDetectCustomProgramFiles;
         private readonly bool _autoDetectScanRemovable;
+        private readonly string[] _customProgramFiles;
 
         public DirectoryFactory(IEnumerable<ApplicationUninstallerEntry> existing,
-            bool autoDetectCustomProgramFiles, bool autoDetectScanRemovable)
+            bool autoDetectCustomProgramFiles, bool autoDetectScanRemovable, IEnumerable<string> customProgramFiles)
         {
             _existingUninstallerEntries = existing;
             _autoDetectCustomProgramFiles = autoDetectCustomProgramFiles;
             _autoDetectScanRemovable = autoDetectScanRemovable;
+            _customProgramFiles = customProgramFiles?.ToArray() ?? throw new ArgumentNullException(nameof(customProgramFiles));
         }
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
@@ -35,7 +37,7 @@ namespace UninstallTools.Factory
 
             var existingUninstallers = _existingUninstallerEntries.ToList();
 
-            var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(true);
+            var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(_customProgramFiles);
             var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
 
             var itemsToScan = GetDirectoriesToScan(existingUninstallers, pfDirs, dirsToSkip).ToList();
@@ -287,9 +289,10 @@ namespace UninstallTools.Factory
         }
 
         public static IEnumerable<ApplicationUninstallerEntry> TryCreateFromDirectory(
-            DirectoryInfo directoryToScan, IEnumerable<ApplicationUninstallerEntry> existingUninstallers)
+            DirectoryInfo directoryToScan, IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
+            IEnumerable<string> customProgramFiles)
         {
-            var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(true);
+            var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(customProgramFiles);
             var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
 
             if (UninstallToolsGlobalConfig.IsSystemDirectory(directoryToScan) ||

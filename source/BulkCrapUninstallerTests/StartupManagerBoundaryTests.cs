@@ -5,6 +5,7 @@ using BulkCrapUninstaller.Forms;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
+using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests
 {
@@ -16,6 +17,7 @@ namespace BulkCrapUninstallerTests
         {
             var referencedNames = typeof(ApplicationUninstallerEntry).Assembly.GetReferencedAssemblies();
             Assert.IsFalse(referencedNames.Any(x => x.Name == "ObjectListView"));
+            Assert.IsFalse(referencedNames.Any(x => x.Name == "System.Windows.Forms"));
             Assert.AreEqual("BCUninstaller", typeof(StartupManagerWindow).Assembly.GetName().Name);
         }
 
@@ -46,6 +48,12 @@ namespace BulkCrapUninstallerTests
         {
             Assert.IsNull(DrawingTools.TryExtractAssociatedIcon(null));
             Assert.IsNull(DrawingTools.TryExtractAssociatedIcon(string.Empty));
+        }
+
+        [TestMethod]
+        public void ExpectedUninstallErrorsKeepTheirErrorReportingMarker()
+        {
+            Assert.IsInstanceOfType<NotSendableException>(new NoWayToUninstallException());
         }
 
         [TestMethod]

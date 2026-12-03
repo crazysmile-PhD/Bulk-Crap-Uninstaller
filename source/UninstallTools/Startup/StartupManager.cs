@@ -13,18 +13,14 @@ namespace UninstallTools.Startup
 {
     public static class StartupManager
     {
-        static StartupManager()
+        /// <summary>Create the built-in startup sources in their discovery order.</summary>
+        public static IReadOnlyList<StartupDiscoverySource> CreateDefaultSources() => new[]
         {
-            Factories = new Dictionary<string, Func<IEnumerable<StartupEntryBase>>>
-            {
-                { Localisation.StartupEntries, StartupEntryFactory.GetStartupItems },
-                { Localisation.Startup_ShortName_Task, TaskEntryFactory.GetTaskStartupEntries },
-                { Localisation.Startup_Shortname_BrowserHelper, BrowserEntryFactory.GetBrowserHelpers },
-                { Localisation.Startup_ShortName_Service, ServiceEntryFactory.GetServiceEntries }
-            };
-        }
-
-        public static Dictionary<string, Func<IEnumerable<StartupEntryBase>>> Factories { get; }
+            new StartupDiscoverySource(Localisation.StartupEntries, reportError => StartupEntryFactory.GetStartupItems(reportError)),
+            new StartupDiscoverySource(Localisation.Startup_ShortName_Task, _ => TaskEntryFactory.GetTaskStartupEntries()),
+            new StartupDiscoverySource(Localisation.Startup_Shortname_BrowserHelper, _ => BrowserEntryFactory.GetBrowserHelpers()),
+            new StartupDiscoverySource(Localisation.Startup_ShortName_Service, _ => ServiceEntryFactory.GetServiceEntries())
+        };
 
         /// <summary>
         /// Fill in the ApplicationUninstallerEntry.StartupEntries property with a list of related StartupEntry objects.
@@ -33,68 +29,76 @@ namespace UninstallTools.Startup
         /// <param name="allUninstallerEntries">Uninstaller entries to assign to</param>
         /// <param name="allStartupEntries">Startup entries to assign</param>
         public static void AssignStartupEntries(IEnumerable<ApplicationUninstallerEntry> allUninstallerEntries,
-            IEnumerable<StartupEntryBase> allStartupEntries)
+            IEnumerable<StartupEntryBase> allStartupEntries, IReadOnlyCollection<string> programFileRoots)
         {
-            //if (startupEntries == null || uninstallers == null)
-            //    return;
-
+            if (programFileRoots == null) throw new ArgumentNullException(nameof(programFileRoots));
             var startups = allStartupEntries.ToList();
             var uninstallers = allUninstallerEntries.ToList();
 
             if (startups.Count == 0)
                 return;
 
-            foreach (var uninstaller in uninstallers)
+            // Both the protected roots and the derived matching data are scoped to this assignment.
+            var roots = programFileRoots.ToArray();
+            var candidates = uninstallers.Select(entry =>
+                (Entry: entry, Name: entry.DisplayNameTrimmed,
+                 Install: entry.IsInstallLocationValid(roots) ? entry.InstallLocation : null,
+                 Uninstall: entry.UninstallerLocation)).ToArray();
+            var inputs = new (StartupEntryBase Entry, string Name, string Path, int DeepestInstall, int DeepestUninstall)[startups.Count];
+
+            for (var index = 0; index < startups.Count; index++)
             {
-                var positives = startups.Where(startup =>
+                var startup = startups[index];
+                var path = startup.CommandFilePath;
+                var deepestInstall = 0;
+                var deepestUninstall = 0;
+                if (path != null)
                 {
-                    if (startup.ProgramNameTrimmed?.Equals(uninstaller.DisplayNameTrimmed, StringComparison.OrdinalIgnoreCase) == true)
-                        return true;
-
-                    if (startup.CommandFilePath == null)
-                        return false;
-                    
-                    var instLoc = uninstaller.InstallLocation;
-                    if (uninstaller.IsInstallLocationValid() && startup.CommandFilePath.StartsWith(instLoc, StringComparison.OrdinalIgnoreCase))
+                    foreach (var candidate in candidates)
                     {
-                        // Don't assign if there are any applications with more specific/deep install locations (same depth is fine)
-                        var instLocations = uninstallers
-                            .Where(e => e.IsInstallLocationValid())
-                            .Select(e => e.InstallLocation)
-                            .Where(i=>startup.CommandFilePath.StartsWith(i, StringComparison.OrdinalIgnoreCase));
-
-                        if (!instLocations.Any(i => i.Length > instLoc.Length))
-                            return true;
+                        if (candidate.Install != null && path.StartsWith(candidate.Install, StringComparison.OrdinalIgnoreCase))
+                            deepestInstall = Math.Max(deepestInstall, candidate.Install.Length);
+                        if (!string.IsNullOrEmpty(candidate.Uninstall) && path.StartsWith(candidate.Uninstall, StringComparison.OrdinalIgnoreCase))
+                            deepestUninstall = Math.Max(deepestUninstall, candidate.Uninstall.Length);
                     }
+                }
+                inputs[index] = (startup, startup.ProgramNameTrimmed, path, deepestInstall, deepestUninstall);
+            }
 
-                    var uninLoc = uninstaller.UninstallerLocation;
-                    if (!string.IsNullOrEmpty(uninLoc) && startup.CommandFilePath.StartsWith(uninLoc, StringComparison.OrdinalIgnoreCase))
+            foreach (var candidate in candidates)
+            {
+                var positives = new List<StartupEntryBase>();
+                foreach (var startup in inputs)
+                {
+                    if (startup.Name?.Equals(candidate.Name, StringComparison.OrdinalIgnoreCase) == true)
                     {
-                        // Don't assign if there are any applications with more specific/deep install locations (same depth is fine)
-                        var uninLocations = uninstallers
-                            .Where(e => !string.IsNullOrEmpty(e.UninstallerLocation))
-                            .Select(e => e.UninstallerLocation)
-                            .Where(i => startup.CommandFilePath.StartsWith(i, StringComparison.OrdinalIgnoreCase)); 
-
-                        if (!uninLocations.Any(i => i.Length > uninLoc.Length))
-                            return true;
+                        positives.Add(startup.Entry);
+                        continue;
                     }
+                    if (startup.Path == null) continue;
 
-                    return false;
-                }).ToList();
+                    // Preserve the original prefix rules and allow ties at the deepest length.
+                    if (candidate.Install != null && candidate.Install.Length == startup.DeepestInstall &&
+                        startup.Path.StartsWith(candidate.Install, StringComparison.OrdinalIgnoreCase) ||
+                        !string.IsNullOrEmpty(candidate.Uninstall) && candidate.Uninstall.Length == startup.DeepestUninstall &&
+                        startup.Path.StartsWith(candidate.Uninstall, StringComparison.OrdinalIgnoreCase))
+                        positives.Add(startup.Entry);
+                }
 
                 if (positives.Count > 0)
-                    uninstaller.StartupEntries = positives;
+                    candidate.Entry.StartupEntries = positives;
             }
         }
 
         /// <summary>
         /// Look for and return all of the startup items present on this computer.
         /// </summary>
-        public static IEnumerable<StartupEntryBase> GetAllStartupItems()
+        public static IEnumerable<StartupEntryBase> GetAllStartupItems(IEnumerable<StartupDiscoverySource> sources,
+            Action<Exception> reportError)
         {
-            return Factories.Values.Aggregate(Enumerable.Empty<StartupEntryBase>(),
-                (result, factory) => result.Concat(factory()));
+            if (sources == null) throw new ArgumentNullException(nameof(sources));
+            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
+            return sources.SelectMany(source => source.GetEntries(reportError));
         }
 
         /// <summary>

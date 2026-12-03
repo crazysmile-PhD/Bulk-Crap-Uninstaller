@@ -17,11 +17,15 @@ namespace UninstallTools.Junk.Finders.Drive
 {
     public class UninstallerLocationScanner : JunkCreatorBase
     {
-        private IEnumerable<string> _allProgramFiles;
+        private readonly string[] _allProgramFiles;
+
+        public UninstallerLocationScanner(IEnumerable<string> programFileRoots)
+        {
+            _allProgramFiles = programFileRoots?.ToArray() ?? throw new ArgumentNullException(nameof(programFileRoots));
+        }
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
-            _allProgramFiles = UninstallToolsGlobalConfig.GetAllProgramFiles().ToList();
             base.Setup(allUninstallers);
         }
 

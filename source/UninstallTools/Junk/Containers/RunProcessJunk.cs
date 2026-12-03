@@ -5,7 +5,6 @@
 
 using System;
 using System.Diagnostics;
-using Klocman.Forms.Tools;
 using Klocman.Tools;
 
 namespace UninstallTools.Junk.Containers
@@ -49,14 +48,7 @@ namespace UninstallTools.Junk.Containers
 
         public override void Open()
         {
-            try
-            {
-                WindowsTools.OpenExplorerFocusedOnObject(ProcessToStart.FileName);
-            }
-            catch (SystemException ex)
-            {
-                PremadeDialogs.GenericError(ex);
-            }
+            WindowsTools.OpenExplorerFocusedOnObject(ProcessToStart.FileName);
         }
     }
 }

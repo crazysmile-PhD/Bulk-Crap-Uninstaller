@@ -22,6 +22,12 @@ namespace UninstallTools.Junk
         private string[] _otherNames;
         private string[] _otherPublishers;
         private List<DirectoryInfo> _programFilesDirectories;
+        private readonly string[] _customProgramFiles;
+
+        public ProgramFilesOrphans(IEnumerable<string> customProgramFiles)
+        {
+            _customProgramFiles = customProgramFiles?.ToArray() ?? throw new ArgumentNullException(nameof(customProgramFiles));
+        }
 
         public IEnumerable<IJunkResult> FindAllJunk()
         {
@@ -117,7 +123,7 @@ namespace UninstallTools.Junk
 
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
-            _programFilesDirectories = UninstallToolsGlobalConfig.GetProgramFilesDirectories(true);
+            _programFilesDirectories = UninstallToolsGlobalConfig.GetProgramFilesDirectories(_customProgramFiles);
 
             var applicationUninstallerEntries = allUninstallers as IList<ApplicationUninstallerEntry> ?? allUninstallers.ToList();
 

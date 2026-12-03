@@ -11,6 +11,7 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Forms;
+using BulkCrapUninstaller.Functions.ApplicationList;
 using BulkCrapUninstaller.Functions.Tools;
 using BulkCrapUninstaller.Properties;
 using Klocman;
@@ -108,9 +109,10 @@ namespace BulkCrapUninstaller.Functions
             if (targetProcess.MainModule?.FileName == null) throw new ArgumentException("MainModule is null");
 
             var mainFilename = targetProcess.MainModule.FileName;
+            var programFileRoots = UninstallToolsGlobalConfig.CaptureProgramFileRoots(DesktopDiscoverySettings.CustomProgramFiles(Settings.Default));
             return from app in allApplications
                    where
-                       (app.IsInstallLocationValid() &&
+                       (app.IsInstallLocationValid(programFileRoots) &&
                         mainFilename.Contains(app.InstallLocation, StringComparison.InvariantCultureIgnoreCase))
                        ||
                        (!string.IsNullOrEmpty(app.UninstallerLocation) &&
@@ -344,6 +346,7 @@ namespace BulkCrapUninstaller.Functions
             IEnumerable<ApplicationUninstallerEntry> allUninstallers)
         {
             var junk = new List<IJunkResult>();
+            var programFileRoots = UninstallToolsGlobalConfig.CaptureProgramFileRoots(DesktopDiscoverySettings.CustomProgramFiles(_settings));
             var error = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleLookingForJunk,
                 dialogInterface =>
                 {
@@ -377,7 +380,7 @@ namespace BulkCrapUninstaller.Functions
 
                         if (dialogInterface.Abort)
                             throw new OperationCanceledException();
-                    }));
+                    }, programFileRoots, PremadeDialogs.GenericError));
                 });
 
             if (error != null)
@@ -454,8 +457,9 @@ namespace BulkCrapUninstaller.Functions
                 _lockApplication(true);
 
                 var junk = new List<IJunkResult>();
+                var customProgramFiles = DesktopDiscoverySettings.CustomProgramFiles(_settings);
                 var error = LoadingDialog.ShowDialog(null, Localisable.LoadingDialogTitleLookingForJunk,
-                    x => junk.AddRange(JunkManager.FindProgramFilesJunk(allUninstallers.Where(y => y.RegKeyStillExists()).ToList())));
+                    x => junk.AddRange(JunkManager.FindProgramFilesJunk(allUninstallers.Where(y => y.RegKeyStillExists()).ToList(), customProgramFiles)));
 
                 if (error != null)
                     PremadeDialogs.GenericError(error);
@@ -629,7 +633,12 @@ namespace BulkCrapUninstaller.Functions
         private BulkUninstallConfiguration GetConfiguration(bool quiet)
         {
             return new BulkUninstallConfiguration(_settings.AdvancedDisableProtection, quiet, _settings.AdvancedSimulate,
-                _settings.QuietAutoKillStuck, _settings.QuietRetryFailedOnce);
+                _settings.QuietAutoKillStuck, _settings.QuietRetryFailedOnce, new AutomationDaemonOptions
+                {
+                    Enabled = _settings.QuietUseDaemon,
+                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
+                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
+                });
         }
 
         private void ReleaseUninstallLock()
@@ -697,7 +706,9 @@ namespace BulkCrapUninstaller.Functions
 
             var exceptions = allUninstallers.Where(x => x.InstallLocation != null).ToList();
 
-            var infoAdder = new InfoAdderManager();
+            var discoveryOptions = DesktopDiscoverySettings.Capture(Settings.Default, null);
+            var infoAdder = new InfoAdderManager(discoveryOptions.Automation);
+            var customProgramFiles = discoveryOptions.CustomProgramFiles;
             foreach (var dir in processed)
             {
                 var items = exceptions.Where(
@@ -710,7 +721,7 @@ namespace BulkCrapUninstaller.Functions
                     continue;
                 }
 
-                var res = DirectoryFactory.TryCreateFromDirectory(dir, exceptions).ToList();
+                var res = DirectoryFactory.TryCreateFromDirectory(dir, exceptions, customProgramFiles).ToList();
                 if (res.Count == 0)
                 {
                     MessageBox.Show(

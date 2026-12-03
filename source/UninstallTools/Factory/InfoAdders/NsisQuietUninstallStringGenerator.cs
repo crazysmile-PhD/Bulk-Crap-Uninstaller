@@ -9,18 +9,31 @@ namespace UninstallTools.Factory.InfoAdders
 {
     public class NsisQuietUninstallStringGenerator : IMissingInfoAdder
     {
+        private readonly bool _automationEnabled;
+        private readonly bool _killStuck;
+        private readonly bool _helperExists;
+        private readonly string _helperPath;
+
+        public NsisQuietUninstallStringGenerator(bool automationEnabled, bool killStuck, bool helperExists, string helperPath)
+        {
+            _automationEnabled = automationEnabled;
+            _killStuck = killStuck;
+            _helperExists = helperExists;
+            _helperPath = helperPath ?? throw new System.ArgumentNullException(nameof(helperPath));
+        }
+
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
             if (target.QuietUninstallPossible || target.UninstallerKind != UninstallerType.Nsis ||
                 string.IsNullOrEmpty(target.UninstallString))
                 return;
 
-            if (!UninstallToolsGlobalConfig.QuietAutomatization || !UninstallToolsGlobalConfig.UninstallerAutomatizerExists)
+            if (!_automationEnabled || !_helperExists)
                 return;
 
-            var nsisCommandStart = $"\"{UninstallToolsGlobalConfig.UninstallerAutomatizerPath}\" {nameof(UninstallerType.Nsis)} ";
+            var nsisCommandStart = $"\"{_helperPath}\" {nameof(UninstallerType.Nsis)} ";
 
-            nsisCommandStart = nsisCommandStart.AppendIf(UninstallToolsGlobalConfig.QuietAutomatizationKillStuck, "/K ");
+            nsisCommandStart = nsisCommandStart.AppendIf(_killStuck, "/K ");
 
             target.QuietUninstallString = nsisCommandStart.Append(target.UninstallString);
         }

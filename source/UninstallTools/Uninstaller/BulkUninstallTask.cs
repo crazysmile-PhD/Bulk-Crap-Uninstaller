@@ -22,6 +22,7 @@ namespace UninstallTools.Uninstaller
         private int _concurrentUninstallerCount = 1;
         private bool _finished;
         private Thread _workerThread;
+        private volatile bool _quietAutomationEnabled;
 
         /// <exception cref="ArgumentNullException"><paramref name="taskList" /> is null.</exception>
         /// <exception cref="OverflowException">
@@ -31,6 +32,7 @@ namespace UninstallTools.Uninstaller
         internal BulkUninstallTask(IReadOnlyList<BulkUninstallEntry> taskList, BulkUninstallConfiguration configuration)
         {
             Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _quietAutomationEnabled = configuration.Daemon.Enabled;
 
             if (taskList == null) throw new ArgumentNullException(nameof(taskList));
             if (taskList.Count < 1) throw new ArgumentException("Task list can't be empty");
@@ -49,6 +51,7 @@ namespace UninstallTools.Uninstaller
 
         public bool Aborted { get; set; }
         public BulkUninstallConfiguration Configuration { get; }
+        internal bool QuietAutomationEnabled => _quietAutomationEnabled;
 
         public bool Finished
         {
@@ -137,7 +140,7 @@ namespace UninstallTools.Uninstaller
             if (targetList == null || configuration == null)
                 throw new ArgumentException("BulkUninstallTask is incomplete, this should not have happened.");
 
-            if (UninstallToolsGlobalConfig.UseQuietUninstallDaemon && configuration.PreferQuiet 
+            if (_quietAutomationEnabled && configuration.PreferQuiet
                 && AllUninstallersList.Any(x => x.IsSilentPossible))
                 StartAutomationDaemon();
 
@@ -228,13 +231,13 @@ namespace UninstallTools.Uninstaller
 
         private void StartAutomationDaemon()
         {
-            if (!UninstallToolsGlobalConfig.UninstallerAutomatizerExists)
-                UninstallToolsGlobalConfig.UseQuietUninstallDaemon = false;
+            if (!Configuration.Daemon.HelperExists)
+                _quietAutomationEnabled = false;
             else
             {
                 try
                 {
-                    _quietUninstallDaemonProcess = Process.Start(UninstallToolsGlobalConfig.UninstallerAutomatizerPath, "/d");
+                    _quietUninstallDaemonProcess = Process.Start(Configuration.Daemon.HelperPath, "/d");
 
                     try
                     {
@@ -246,7 +249,7 @@ namespace UninstallTools.Uninstaller
                     }
                     catch (SystemException ex)
                     {
-                        UninstallToolsGlobalConfig.UseQuietUninstallDaemon = false;
+                        _quietAutomationEnabled = false;
 
                         Trace.WriteLine(@"Failed to connect to automatization daemon: " + ex);
 
@@ -255,7 +258,7 @@ namespace UninstallTools.Uninstaller
                 }
                 catch (SystemException ex)
                 {
-                    UninstallToolsGlobalConfig.UseQuietUninstallDaemon = false;
+                    _quietAutomationEnabled = false;
 
                     Trace.WriteLine(@"Failed to start automatization daemon:" + ex);
                 }

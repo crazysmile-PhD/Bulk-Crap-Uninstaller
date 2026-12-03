@@ -16,7 +16,7 @@ namespace UninstallTools.Factory
 {
     internal static class FactoryThreadedHelpers
     {
-        public static int MaxThreadsPerDrive = 2;
+        internal const int MaxThreadsPerDrive = 2;
 
         public static IList<ApplicationUninstallerEntry> DriveApplicationScan(
             ListGenerationProgress.ListGenerationCallback progressCallback,

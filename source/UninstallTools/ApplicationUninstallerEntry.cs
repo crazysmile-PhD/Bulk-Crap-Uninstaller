@@ -330,11 +330,12 @@ namespace UninstallTools
         /// <summary>
         ///     Check if the install location is not empty and is not a system directory
         /// </summary>
-        public bool IsInstallLocationValid()
+        public bool IsInstallLocationValid(IEnumerable<string> programFileRoots)
         {
+            if (programFileRoots == null) throw new ArgumentNullException(nameof(programFileRoots));
             if (string.IsNullOrEmpty(InstallLocation?.Trim()))
                 return false;
-            return !UninstallToolsGlobalConfig.GetAllProgramFiles().Any(x => PathTools.PathsEqual(x, InstallLocation));
+            return !programFileRoots.Any(x => PathTools.PathsEqual(x, InstallLocation));
         }
 
         /*/// <summary>

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace UninstallTools.Controls
+namespace BulkCrapUninstaller.Controls.Filtering
 {
     partial class FilterEditor
     {

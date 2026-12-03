@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Klocman.Extensions;
-using Klocman.Forms.Tools;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
@@ -120,12 +119,16 @@ namespace UninstallTools.Junk
         }
 
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
-            ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback)
-            => FindJunk(targets, allUninstallers, progressCallback, CreateDefaultJunkScanners());
+            ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
+            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError)
+            => FindJunk(targets, allUninstallers, progressCallback, CreateDefaultJunkScanners(programFileRoots), reportError);
 
         /// <summary>Create the scanners used for application-specific leftovers.</summary>
-        public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners()
+        public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners(IReadOnlyCollection<string> programFileRoots)
         {
+            if (programFileRoots == null) throw new ArgumentNullException(nameof(programFileRoots));
+            var roots = programFileRoots.ToArray();
+            var searchRoots = UninstallToolsGlobalConfig.JunkSearchDirs.Concat(roots).ToArray();
             Func<IJunkCreator>[] creators =
             {
                 () => new AppCompatFlagScanner(),
@@ -143,11 +146,11 @@ namespace UninstallTools.Junk
                 () => new UserAssistScanner(),
                 () => new ShortcutJunk(),
                 () => new StartupJunk(),
-                () => new CommonDriveJunkScanner(),
-                () => new InstallLocationScanner(),
+                () => new CommonDriveJunkScanner(searchRoots),
+                () => new InstallLocationScanner(roots),
                 () => new PrefetchScanner(),
                 () => new SpecificUninstallerKindScanner(),
-                () => new UninstallerLocationScanner(),
+                () => new UninstallerLocationScanner(roots),
                 () => new WerScanner(),
                 () => new SteamFactory()
             };
@@ -157,10 +160,11 @@ namespace UninstallTools.Junk
         /// <summary>Find application-specific leftovers with the supplied scanners.</summary>
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
-            IEnumerable<IJunkCreator> junkScanners)
+            IEnumerable<IJunkCreator> junkScanners, Action<Exception> reportError)
         {
             if (progressCallback == null) throw new ArgumentNullException(nameof(progressCallback));
             if (junkScanners == null) throw new ArgumentNullException(nameof(junkScanners));
+            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
 
             progressCallback(new ListGenerationProgress(-1, 0, Localisation.Junk_Progress_Startup));
 
@@ -185,7 +189,7 @@ namespace UninstallTools.Junk
                     progressCallback(scannerProgress);
 
                     try { results.AddRange(junkCreator.FindJunk(target)); }
-                    catch (SystemException ex) { PremadeDialogs.GenericError(ex); }
+                    catch (SystemException ex) { reportError(ex); }
                 }
             }
 
@@ -198,9 +202,9 @@ namespace UninstallTools.Junk
         }
 
         public static IEnumerable<IJunkResult> FindProgramFilesJunk(
-            ICollection<ApplicationUninstallerEntry> allUninstallers)
+            ICollection<ApplicationUninstallerEntry> allUninstallers, IEnumerable<string> customProgramFiles)
         {
-            var pfScanner = new ProgramFilesOrphans();
+            var pfScanner = new ProgramFilesOrphans(customProgramFiles);
             pfScanner.Setup(allUninstallers);
             return CleanUpResults(pfScanner.FindAllJunk().ToList());
         }
