@@ -18,7 +18,8 @@ namespace Klocman.Tools
     public static class DrawingTools
     {
         /// <summary>Try to extract the icon from an existing file.</summary>
-        public static Icon TryExtractAssociatedIcon(string path)
+#nullable enable
+        public static Icon? TryExtractAssociatedIcon(string? path)
         {
             if (path != null && File.Exists(path))
             {
@@ -33,6 +34,7 @@ namespace Klocman.Tools
             }
             return null;
         }
+#nullable restore
 
         /// <summary>
         /// Returns an icon representation of an image contained in the specified file.

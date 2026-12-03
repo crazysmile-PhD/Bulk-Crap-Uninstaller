@@ -36,7 +36,8 @@ namespace BulkCrapUninstaller.Forms
 
         private static readonly ComponentResourceManager TextResources = new(typeof(StartupManagerWindow));
 
-        private static string GetText(WindowText text) => TextResources.GetString(text.ToString());
+        private static string GetText(WindowText text) => TextResources.GetString(text.ToString())
+            ?? throw new InvalidOperationException($"Missing startup manager text: {text}");
 
         private StartupManagerWindow()
         {

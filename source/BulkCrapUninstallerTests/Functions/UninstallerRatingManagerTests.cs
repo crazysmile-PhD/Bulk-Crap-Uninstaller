@@ -15,8 +15,8 @@ namespace BulkCrapUninstallerTests.Functions
     public class UninstallerRatingManagerTests
     {
         private static readonly string[] TestEntryNames = ["Test_1", "Test_2", "Test_3", "Test_4"];
-        private UninstallerRatingManager _manager;
-        private FakeRatingServer _server;
+        private UninstallerRatingManager _manager = null!;
+        private FakeRatingServer _server = null!;
 
         [TestInitialize]
         public void TestInitialize()
@@ -54,7 +54,7 @@ namespace BulkCrapUninstallerTests.Functions
         public void SetMyRatingTest()
         {
             _manager.FetchRatings();
-            Assert.Throws<ArgumentNullException>(() => _manager.SetMyRating(null, UninstallerRating.Bad));
+            Assert.Throws<ArgumentNullException>(() => _manager.SetMyRating(null!, UninstallerRating.Bad));
             Assert.Throws<ArgumentException>(() => _manager.SetMyRating(TestEntryNames[0], UninstallerRating.Unknown));
 
             _manager.SetMyRating(TestEntryNames[0], UninstallerRating.Good);
@@ -107,7 +107,8 @@ namespace BulkCrapUninstallerTests.Functions
 
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
-                var path = request.RequestUri.AbsolutePath;
+                var uri = request.RequestUri ?? throw new InvalidOperationException("A rating request needs an address.");
+                var path = uri.AbsolutePath;
                 string response;
                 if (request.Method == HttpMethod.Get && path.EndsWith("/GetAverageRatingsComp", StringComparison.Ordinal))
                 {
@@ -121,7 +122,7 @@ namespace BulkCrapUninstallerTests.Functions
                     response = "[]";
                 else if (request.Method == HttpMethod.Put && path.EndsWith("/SetUserRating", StringComparison.Ordinal))
                 {
-                    Uploads.Add(request.RequestUri);
+                    Uploads.Add(uri);
                     response = string.Empty;
                 }
                 else

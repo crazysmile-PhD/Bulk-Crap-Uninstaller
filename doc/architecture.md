@@ -15,7 +15,9 @@ the current settings before starting the scan. `CreateDefaultIndependentFactorie
 maps those options to the built-in sources and their merge order. A caller can
 pass an explicit sequence to the `GetUninstallerEntries` overload, for example
 by appending a custom source to the default sequence. Every supplied source is
-run, and the sequence is enumerated on the discovery worker thread.
+run, and the sequence is enumerated on the discovery worker thread. Discovery
+sources receive a non-null progress callback; their reports are nested beneath
+the current source, and cancellation propagates to the scan coordinator.
 
 `InfoAdderManager` runs its configured `IMissingInfoAdder` instances in priority
 order and retries unmet requirements when another adder produces information.

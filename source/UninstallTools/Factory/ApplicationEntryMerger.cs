@@ -12,8 +12,9 @@ namespace UninstallTools.Factory
 {
     internal static class ApplicationEntryMerger
     {
+#nullable enable
         internal static void MergeResults(ICollection<ApplicationUninstallerEntry> baseEntries,
-            ICollection<ApplicationUninstallerEntry> newResults, ListGenerationProgress.ListGenerationCallback progressCallback)
+            ICollection<ApplicationUninstallerEntry> newResults, ListGenerationProgress.ListGenerationCallback? progressCallback)
         {
             var newToAdd = new List<ApplicationUninstallerEntry>();
             var progress = 0;
@@ -42,6 +43,7 @@ namespace UninstallTools.Factory
             foreach (var newEntry in newToAdd)
                 baseEntries.Add(newEntry);
         }
+#nullable restore
 
         internal static void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge)
         {

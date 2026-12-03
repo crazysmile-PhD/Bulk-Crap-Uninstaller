@@ -19,12 +19,23 @@ namespace BulkCrapUninstallerTests
         {
             var enabled = new FakeFactory("Enabled");
             var notSupplied = new FakeFactory("Not supplied");
-            var results = ApplicationUninstallerFactory.GetMiscUninstallerEntries(_ => { }, new[] { enabled });
+            var nestedReports = new List<bool>();
+            var results = ApplicationUninstallerFactory.GetMiscUninstallerEntries(
+                report => nestedReports.Add(report.Inner != null), new[] { enabled });
 
             Assert.AreEqual(1, results.Count);
             Assert.AreEqual("Enabled", results[0].DisplayName);
             Assert.AreEqual(1, enabled.Calls);
             Assert.AreEqual(0, notSupplied.Calls);
+            CollectionAssert.AreEqual(new[] { false, true }, nestedReports);
+        }
+
+        [TestMethod]
+        public void IndependentDiscoveryPropagatesCancellationFromSourceProgress()
+        {
+            var source = new FakeFactory("Source");
+            Assert.Throws<OperationCanceledException>(() => ApplicationUninstallerFactory.GetMiscUninstallerEntries(
+                report => { if (report.Inner != null) throw new OperationCanceledException(); }, new[] { source }));
         }
 
         [TestMethod]
@@ -79,7 +90,7 @@ namespace BulkCrapUninstallerTests
         public void JunkResultCanIdentifyItsSourceWithoutRequiringAnApplicationScanner()
         {
             var source = new FakeJunkSource();
-            var result = new FileSystemJunk(new DirectoryInfo(@"C:\Example"), null, source);
+            var result = new FileSystemJunk(new DirectoryInfo(@"C:\Example"), null!, source);
             Assert.AreSame(source, result.Source);
             Assert.AreEqual("Separate source", result.Source.CategoryName);
         }
@@ -113,6 +124,7 @@ namespace BulkCrapUninstallerTests
             public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback)
             {
                 Calls++;
+                callback(new ListGenerationProgress(0, 1, DisplayName));
                 return new[] { new ApplicationUninstallerEntry { DisplayName = DisplayName } };
             }
         }
@@ -121,7 +133,7 @@ namespace BulkCrapUninstallerTests
         {
             public int SetupCalls { get; private set; }
             public int ScanCalls { get; private set; }
-            public ApplicationUninstallerEntry ScannedTarget { get; private set; }
+            public ApplicationUninstallerEntry ScannedTarget { get; private set; } = null!;
             public string CategoryName => "Test";
             public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) => SetupCalls++;
             public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)

@@ -14,6 +14,7 @@ namespace UninstallTools.Factory
 
     public interface IUninstallerFactory
     {
+        /// <summary>Discover entries; the progress callback is always supplied.</summary>
         IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback);
     }
 }

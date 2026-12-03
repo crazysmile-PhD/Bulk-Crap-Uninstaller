@@ -254,12 +254,22 @@ namespace UninstallTools.Factory
             var progress = 0;
             foreach (var kvp in miscFactories)
             {
-                progressCallback(new ListGenerationProgress(progress++, miscFactories.Count, kvp.DisplayName));
+                var sourceProgress = new ListGenerationProgress(progress++, miscFactories.Count, kvp.DisplayName);
+                progressCallback(sourceProgress);
                 try
                 {
                     var sw = Stopwatch.StartNew();
-                    ApplicationEntryMerger.MergeResults(otherResults, kvp.GetUninstallerEntries(null), null);
+                    var entries = kvp.GetUninstallerEntries(report =>
+                    {
+                        sourceProgress.Inner = report;
+                        progressCallback(sourceProgress);
+                    });
+                    ApplicationEntryMerger.MergeResults(otherResults, entries, null);
                     Trace.WriteLine($"[Performance] Factory {kvp.GetType().Name} took {sw.ElapsedMilliseconds}ms to finish");
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
