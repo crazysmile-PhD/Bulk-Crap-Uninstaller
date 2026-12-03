@@ -32,9 +32,10 @@ jobs:
       shell: pwsh
       run: |
         msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /verbosity:minimal
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $solutionResult = $LASTEXITCODE
         msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
-        exit $LASTEXITCODE
+        $testResult = $LASTEXITCODE
+        if ($solutionResult -ne 0 -or $testResult -ne 0) { exit 1 }
     - name: Restore assets for full analysis
       shell: pwsh
       run: |
