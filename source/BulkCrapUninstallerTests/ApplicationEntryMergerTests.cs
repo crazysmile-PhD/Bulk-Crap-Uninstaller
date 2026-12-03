@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -7,6 +10,109 @@ namespace BulkCrapUninstallerTests
     [TestClass]
     public class ApplicationEntryMergerTests
     {
+        [TestMethod]
+        public void MergeMatchesPreviousSelectionOnVariedInputs()
+        {
+            for (var seed = 0; seed < 30; seed++)
+            {
+                (List<ApplicationUninstallerEntry> Existing, List<ApplicationUninstallerEntry> Incoming) Fixture()
+                {
+                    var random = new Random(seed);
+                    ApplicationUninstallerEntry Entry(int index) => new()
+                    {
+                        DisplayName = random.Next(5) == 0 ? null : $"Product {random.Next(6)} {random.Next(4)}.0",
+                        InstallLocation = random.Next(4) == 0 ? null : $@"C:\Apps\Product{random.Next(6)}",
+                        Publisher = random.Next(3) == 0 ? null : $"Publisher {random.Next(3)}",
+                        RatingId = random.Next(4) == 0 ? $"id-{random.Next(6)}" : null,
+                        DisplayVersion = random.Next(2) == 0 ? null : $"{random.Next(4)}.0",
+                        Comment = $"input-{index}"
+                    };
+                    return (Enumerable.Range(0, 12).Select(Entry).ToList(),
+                        Enumerable.Range(12, 9).Select(Entry).ToList());
+                }
+
+                var expected = Fixture();
+                var added = new List<ApplicationUninstallerEntry>();
+                foreach (var entry in expected.Incoming)
+                {
+                    var match = expected.Existing.Select(x => new { Entry = x, Score = ApplicationEntryTools.AreEntriesRelated(x, entry) })
+                        .Where(x => x.Score >= 1).OrderByDescending(x => x.Score).Select(x => x.Entry).FirstOrDefault();
+                    if (match == null) added.Add(entry);
+                    else
+                    {
+                        if (match.UninstallPossible) entry.UninstallerKind = UninstallerType.Unknown;
+                        ApplicationEntryMerger.CopyMissingInformation(match, entry);
+                    }
+                }
+                expected.Existing.AddRange(added);
+
+                var actual = Fixture();
+                ApplicationEntryMerger.MergeResults(actual.Existing, actual.Incoming, null);
+                string[] Snapshot(IEnumerable<ApplicationUninstallerEntry> entries) => entries.Select(x =>
+                    $"{x.DisplayName}|{x.InstallLocation}|{x.Publisher}|{x.RatingId}|{x.DisplayVersion}|{x.Comment}|{x.UninstallerKind}").ToArray();
+                CollectionAssert.AreEqual(Snapshot(expected.Existing), Snapshot(actual.Existing), $"seed {seed}");
+                CollectionAssert.AreEqual(Snapshot(expected.Incoming), Snapshot(actual.Incoming), $"incoming, seed {seed}");
+            }
+        }
+
+        [TestMethod]
+        public void EqualScoresMergeIntoTheFirstExistingEntry()
+        {
+            var first = new ApplicationUninstallerEntry { DisplayName = "First", InstallLocation = @"C:\Shared" };
+            var second = new ApplicationUninstallerEntry { DisplayName = "Second", InstallLocation = @"C:\Shared" };
+            var incoming = new ApplicationUninstallerEntry { InstallLocation = @"C:\Shared", Comment = "merged here" };
+            var existing = new List<ApplicationUninstallerEntry> { first, second };
+
+            ApplicationEntryMerger.MergeResults(existing, new[] { incoming }, null);
+
+            Assert.AreEqual(2, existing.Count);
+            Assert.AreEqual("merged here", first.Comment);
+            Assert.IsNull(second.Comment);
+        }
+
+        [TestMethod]
+        public void NewlyAddedEntriesAreNotMatchedAgainstOthersInTheSameBatch()
+        {
+            var first = new ApplicationUninstallerEntry { InstallLocation = @"C:\Shared" };
+            var second = new ApplicationUninstallerEntry { InstallLocation = @"C:\Shared" };
+            var existing = new List<ApplicationUninstallerEntry>();
+
+            ApplicationEntryMerger.MergeResults(existing, new[] { first, second }, null);
+
+            CollectionAssert.AreEqual(new[] { first, second }, existing);
+        }
+
+        [TestMethod]
+        public void NameDerivedMatchIsRecalculatedAfterAnEarlierMergeChangesTheName()
+        {
+            ApplicationUninstallerEntry BaseEntry() => new()
+            {
+                DisplayName = "Alpha 1", RatingId = "shared-id", Publisher = "Publisher Ltd", DisplayVersion = "1.2.3.4"
+            };
+            ApplicationUninstallerEntry FirstIncoming() => new()
+            {
+                DisplayName = "Alpha Longer 2", RatingId = "shared-id", Publisher = "Publisher Ltd", DisplayVersion = "1.2.3.4"
+            };
+            ApplicationUninstallerEntry SecondIncoming() => new()
+            {
+                InstallLocation = @"C:\Alpha Longer", Publisher = "Publisher Ltd", Comment = "matched after name change"
+            };
+
+            var reference = BaseEntry();
+            var firstReference = FirstIncoming();
+            Assert.IsTrue(ApplicationEntryTools.AreEntriesRelated(reference, firstReference) >= 1);
+            ApplicationEntryMerger.CopyMissingInformation(reference, firstReference);
+            Assert.AreEqual("Alpha Longer 2", reference.DisplayName);
+            Assert.IsTrue(ApplicationEntryTools.AreEntriesRelated(reference, SecondIncoming()) >= 1);
+
+            var actual = BaseEntry();
+            var entries = new List<ApplicationUninstallerEntry> { actual };
+            ApplicationEntryMerger.MergeResults(entries, new[] { FirstIncoming(), SecondIncoming() }, null);
+
+            Assert.AreEqual(1, entries.Count);
+            Assert.AreEqual("matched after name change", actual.Comment);
+        }
+
         [TestMethod]
         public void ExistingUninstallerKeepsItsKindAndCommandsWhenAnotherEntryIsMerged()
         {

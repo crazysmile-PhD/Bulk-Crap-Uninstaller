@@ -30,6 +30,10 @@ namespace UninstallTools.Factory
         /// Values above 0 mean there is good confidence
         /// </summary>
         public static int AreEntriesRelated(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry)
+            => AreEntriesRelated(baseEntry, otherEntry, static entry => entry.DisplayNameTrimmed);
+
+        internal static int AreEntriesRelated(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry,
+            Func<ApplicationUninstallerEntry, string> getTrimmedName)
         {
             if (PathTools.PathsEqual(baseEntry.InstallLocation, otherEntry.InstallLocation))
                 return 100;
@@ -77,7 +81,7 @@ namespace UninstallTools.Factory
             AddScore(ref score, -5, -2, 8, nameSimilarity);
             if (!nameSimilarity.HasValue || nameSimilarity == false)
             {
-                var trimmedSimilarity = CompareStrings(baseEntry.DisplayNameTrimmed, otherEntry.DisplayNameTrimmed);
+                var trimmedSimilarity = CompareStrings(getTrimmedName(baseEntry), getTrimmedName(otherEntry));
                 // Don't risk it if names can't be compared at all
                 //if (!trimmedSimilarity.HasValue && !nameSimilarity.HasValue) return false;
                 AddScore(ref score, -5, -2, 8, trimmedSimilarity);
@@ -85,8 +89,9 @@ namespace UninstallTools.Factory
 
             try
             {
-                AddScore(ref score, -2, -2, 5, CompareStrings(baseEntry.DisplayNameTrimmed.Length < 5 ? 
-                    baseEntry.DisplayName : baseEntry.DisplayNameTrimmed, Path.GetFileName(otherEntry.InstallLocation)));
+                var trimmedName = getTrimmedName(baseEntry);
+                AddScore(ref score, -2, -2, 5, CompareStrings(trimmedName.Length < 5 ?
+                    baseEntry.DisplayName : trimmedName, Path.GetFileName(otherEntry.InstallLocation)));
             }
             catch (Exception ex)
             {

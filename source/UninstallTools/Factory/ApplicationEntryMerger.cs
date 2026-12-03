@@ -18,15 +18,35 @@ namespace UninstallTools.Factory
         {
             var newToAdd = new List<ApplicationUninstallerEntry>();
             var progress = 0;
+            var trimmedNames = new Dictionary<ApplicationUninstallerEntry, (string Name, string Trimmed)>(ReferenceEqualityComparer.Instance);
+
+            // Cache only for this merge and refresh when copying changes a name.
+            string GetTrimmedName(ApplicationUninstallerEntry item)
+            {
+                var name = item.DisplayName;
+                if (trimmedNames.TryGetValue(item, out var cached) && string.Equals(cached.Name, name, StringComparison.Ordinal))
+                    return cached.Trimmed;
+
+                var trimmed = StringTools.StripStringFromVersionNumber(name);
+                trimmedNames[item] = (name, trimmed);
+                return trimmed;
+            }
+            Func<ApplicationUninstallerEntry, string> getTrimmedName = GetTrimmedName;
+
             foreach (var entry in newResults)
             {
                 progressCallback?.Invoke(new ListGenerationProgress(progress++, newResults.Count, null));
 
-                var matchedEntry = baseEntries.Select(x => new { x, score = ApplicationEntryTools.AreEntriesRelated(x, entry) })
-                    .Where(x => x.score >= 1)
-                    .OrderByDescending(x => x.score)
-                    .Select(x => x.x)
-                    .FirstOrDefault();
+                ApplicationUninstallerEntry? matchedEntry = null;
+                var bestScore = 0;
+                foreach (var candidate in baseEntries)
+                {
+                    var score = ApplicationEntryTools.AreEntriesRelated(candidate, entry, getTrimmedName);
+                    // Keep the first candidate when scores are equal, as before.
+                    if (score <= bestScore) continue;
+                    bestScore = score;
+                    matchedEntry = candidate;
+                }
 
                 if (matchedEntry != null)
                 {

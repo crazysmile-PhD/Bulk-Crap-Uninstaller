@@ -13,8 +13,11 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory
 {
-    public class ApplicationUninstallerFactoryCache
+    public class ApplicationUninstallerFactoryCache : IApplicationInfoCache
     {
+        private readonly object _sync = new();
+        private bool _retired;
+
         private ApplicationUninstallerFactoryCache(string filename, Dictionary<string, ApplicationUninstallerEntry> cacheData)
         {
             Filename = filename;
@@ -25,22 +28,32 @@ namespace UninstallTools.Factory
         {
         }
 
-        public ApplicationUninstallerEntry TryGetCachedItem(ApplicationUninstallerEntry notCachedEntry)
+#nullable enable
+        public ApplicationUninstallerEntry? TryGetCachedItem(ApplicationUninstallerEntry? notCachedEntry)
         {
-            var id = notCachedEntry?.GetCacheId();
+            lock (_sync)
+            {
+                if (_retired) return null;
+                var id = notCachedEntry?.GetCacheId();
 
-            if (!string.IsNullOrEmpty(id) && Cache.TryGetValue(id, out var matchedEntry))
-                return matchedEntry;
+                if (!string.IsNullOrEmpty(id) && Cache.TryGetValue(id, out var matchedEntry))
+                    return matchedEntry;
 
-            return null;
+                return null;
+            }
         }
 
-        public void TryCacheItem(ApplicationUninstallerEntry item)
+        public void TryCacheItem(ApplicationUninstallerEntry? item)
         {
-            var id = item?.GetCacheId();
-            if (!string.IsNullOrEmpty(id))
-                Cache[id] = item;
+            lock (_sync)
+            {
+                if (_retired) return;
+                var id = item?.GetCacheId();
+                if (!string.IsNullOrEmpty(id) && item != null)
+                    Cache[id] = item;
+            }
         }
+#nullable restore
 
         private Dictionary<string, ApplicationUninstallerEntry> Cache { get; }
 
@@ -64,39 +77,47 @@ namespace UninstallTools.Factory
 
         public void Read()
         {
-            try
+            lock (_sync)
             {
-                var result = SerializationTools.DeserializeFromXml<List<CacheEntry>>(Filename);
-
-                Cache.Clear();
-
-                // Ignore entries if more than 1 have the same cache id
-                foreach (var group in result
-                                      .GroupBy(x => x.Entry.GetCacheId())
-                                      .Where(g => g.Key != null && g.CountEquals(1)))
+                if (_retired) return;
+                try
                 {
-                    var cacheEntry = group.Single();
+                    var result = SerializationTools.DeserializeFromXml<List<CacheEntry>>(Filename);
 
-                    if (SerializeIcons && cacheEntry.Icon != null)
-                        cacheEntry.Entry.IconBitmap = DeserializeIcon(cacheEntry.Icon);
+                    Cache.Clear();
 
-                    Cache.Add(group.Key, cacheEntry.Entry);
+                    // Ignore entries if more than 1 have the same cache id
+                    foreach (var group in result
+                                          .GroupBy(x => x.Entry.GetCacheId())
+                                          .Where(g => g.Key != null && g.CountEquals(1)))
+                    {
+                        var cacheEntry = group.Single();
+
+                        if (SerializeIcons && cacheEntry.Icon != null)
+                            cacheEntry.Entry.IconBitmap = DeserializeIcon(cacheEntry.Icon);
+
+                        Cache.Add(group.Key, cacheEntry.Entry);
+                    }
                 }
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine($@"Failed to load cache from {Filename} - {e}");
-                Cache.Clear();
-                File.Delete(Filename);
+                catch (Exception e)
+                {
+                    Console.WriteLine($@"Failed to load cache from {Filename} - {e}");
+                    Cache.Clear();
+                    File.Delete(Filename);
+                }
             }
         }
 
         public void Save()
         {
-            SerializationTools.SerializeToXml(Filename, Cache.Select(x => new CacheEntry(
-                x.Value,
-                SerializeIcons && x.Value.IconBitmap != null ? SerializeIcon(x.Value.IconBitmap) : null))
-                .ToList());
+            lock (_sync)
+            {
+                if (_retired) return;
+                SerializationTools.SerializeToXml(Filename, Cache.Select(x => new CacheEntry(
+                    x.Value,
+                    SerializeIcons && x.Value.IconBitmap != null ? SerializeIcon(x.Value.IconBitmap) : null))
+                    .ToList());
+            }
         }
 
         public class CacheEntry
@@ -116,6 +137,26 @@ namespace UninstallTools.Factory
         }
 
         public void Delete()
+        {
+            lock (_sync)
+            {
+                if (_retired) return;
+                DeleteContents();
+            }
+        }
+
+        /// <summary>Prevent snapshots held by active scans from recreating a disabled cache.</summary>
+        internal void RetireAndDelete()
+        {
+            lock (_sync)
+            {
+                if (_retired) return;
+                _retired = true;
+                DeleteContents();
+            }
+        }
+
+        private void DeleteContents()
         {
             Cache.Clear();
 

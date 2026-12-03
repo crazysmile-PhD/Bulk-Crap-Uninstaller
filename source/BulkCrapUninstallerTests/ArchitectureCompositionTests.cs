@@ -64,6 +64,33 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void DirectorySettingsAreCapturedForEachScan()
+        {
+            var originalCustom = UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles;
+            var originalRemovable = UninstallToolsGlobalConfig.AutoDetectScanRemovable;
+            try
+            {
+                UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles = true;
+                UninstallToolsGlobalConfig.AutoDetectScanRemovable = false;
+                var first = UninstallToolsGlobalConfig.CaptureDiscoveryOptions();
+
+                UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles = false;
+                UninstallToolsGlobalConfig.AutoDetectScanRemovable = true;
+                var second = UninstallToolsGlobalConfig.CaptureDiscoveryOptions();
+
+                Assert.IsTrue(first.AutoDetectCustomProgramFiles);
+                Assert.IsFalse(first.AutoDetectScanRemovable);
+                Assert.IsFalse(second.AutoDetectCustomProgramFiles);
+                Assert.IsTrue(second.AutoDetectScanRemovable);
+            }
+            finally
+            {
+                UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles = originalCustom;
+                UninstallToolsGlobalConfig.AutoDetectScanRemovable = originalRemovable;
+            }
+        }
+
+        [TestMethod]
         public void JunkScanUsesSuppliedScanners()
         {
             var target = new ApplicationUninstallerEntry { DisplayName = "Test application" };

@@ -93,15 +93,24 @@ namespace UninstallTools
             if (string.IsNullOrWhiteSpace(_pf64) || PathTools.PathsEqual(_pf32, _pf64)) _pf64 = null;
         }
 
+        private static readonly object CacheStateLock = new();
+        private static ApplicationUninstallerFactoryCache _appInfoCache;
+
         public static bool EnableAppInfoCache
         {
-            get => UninstallerFactoryCache != null;
+            get
+            {
+                lock (CacheStateLock) return _appInfoCache != null;
+            }
             set
             {
-                if (value == EnableAppInfoCache) return;
+                lock (CacheStateLock)
+                {
+                    if (value == (_appInfoCache != null)) return;
 
-                if (value) ReloadCache();
-                else ClearChache();
+                    if (value) ReloadCache();
+                    else ClearChache();
+                }
             }
         }
 
@@ -110,25 +119,28 @@ namespace UninstallTools
             var cachePath = AppInfoCachePath;
             try
             {
-                UninstallerFactoryCache = new ApplicationUninstallerFactoryCache(cachePath);
-                if (File.Exists(cachePath)) UninstallerFactoryCache.Read();
+                var cache = new ApplicationUninstallerFactoryCache(cachePath);
+                if (File.Exists(cachePath)) cache.Read();
+                _appInfoCache = cache;
             }
             catch (SystemException e)
             {
-                UninstallerFactoryCache = new ApplicationUninstallerFactoryCache(cachePath);
+                _appInfoCache = new ApplicationUninstallerFactoryCache(cachePath);
                 Trace.WriteLine("Cache reload failed: " + e);
             }
         }
 
         public static void ClearChache()
         {
-            UninstallerFactoryCache?.Delete();
-            UninstallerFactoryCache = null;
+            lock (CacheStateLock)
+            {
+                var cache = _appInfoCache;
+                _appInfoCache = null;
+                cache?.RetireAndDelete();
+            }
         }
 
         public static string AppInfoCachePath { get; }
-
-        internal static ApplicationUninstallerFactoryCache UninstallerFactoryCache { get; private set; }
 
         /// <summary>
         ///     Path to directory this assembly sits in.
@@ -187,19 +199,28 @@ namespace UninstallTools
         public static bool ScanScoop { get; set; } = true;
 
         /// <summary>Capture the enabled discovery sources for a single scan.</summary>
-        public static ApplicationDiscoveryOptions CaptureDiscoveryOptions() => new()
+        public static ApplicationDiscoveryOptions CaptureDiscoveryOptions()
         {
-            ScanRegistry = ScanRegistry,
-            ScanDrives = ScanDrives,
-            ScanPreDefined = ScanPreDefined,
-            ScanSteam = ScanSteam,
-            ScanStoreApps = ScanStoreApps,
-            ScanOculus = ScanOculus,
-            ScanWinFeatures = ScanWinFeatures,
-            ScanWinUpdates = ScanWinUpdates,
-            ScanChocolatey = ScanChocolatey,
-            ScanScoop = ScanScoop
-        };
+            lock (CacheStateLock)
+            {
+                return new ApplicationDiscoveryOptions
+                {
+                    ScanRegistry = ScanRegistry,
+                    ScanDrives = ScanDrives,
+                    ScanPreDefined = ScanPreDefined,
+                    ScanSteam = ScanSteam,
+                    ScanStoreApps = ScanStoreApps,
+                    ScanOculus = ScanOculus,
+                    ScanWinFeatures = ScanWinFeatures,
+                    ScanWinUpdates = ScanWinUpdates,
+                    ScanChocolatey = ScanChocolatey,
+                    ScanScoop = ScanScoop,
+                    AutoDetectCustomProgramFiles = AutoDetectCustomProgramFiles,
+                    AutoDetectScanRemovable = AutoDetectScanRemovable,
+                    AppInfoCache = _appInfoCache
+                };
+            }
+        }
 
         /// <summary>
         ///     Built-in program files paths.

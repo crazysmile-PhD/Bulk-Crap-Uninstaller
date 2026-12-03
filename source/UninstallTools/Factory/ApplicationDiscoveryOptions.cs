@@ -18,5 +18,13 @@ namespace UninstallTools.Factory
         public bool ScanWinUpdates { get; init; } = true;
         public bool ScanChocolatey { get; init; } = true;
         public bool ScanScoop { get; init; } = true;
+        public bool AutoDetectCustomProgramFiles { get; init; }
+        /// <summary>Include removable drives when detecting custom program directories.</summary>
+        public bool AutoDetectScanRemovable { get; init; }
+
+#nullable enable
+        /// <summary>The cache used by this scan, or null when caching is disabled.</summary>
+        public IApplicationInfoCache? AppInfoCache { get; init; }
+#nullable restore
     }
 }

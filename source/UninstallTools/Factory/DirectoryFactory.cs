@@ -18,10 +18,15 @@ namespace UninstallTools.Factory
     public class DirectoryFactory : IUninstallerFactory
     {
         private readonly IEnumerable<ApplicationUninstallerEntry> _existingUninstallerEntries;
+        private readonly bool _autoDetectCustomProgramFiles;
+        private readonly bool _autoDetectScanRemovable;
 
-        public DirectoryFactory(IEnumerable<ApplicationUninstallerEntry> existing)
+        public DirectoryFactory(IEnumerable<ApplicationUninstallerEntry> existing,
+            bool autoDetectCustomProgramFiles, bool autoDetectScanRemovable)
         {
             _existingUninstallerEntries = existing;
+            _autoDetectCustomProgramFiles = autoDetectCustomProgramFiles;
+            _autoDetectScanRemovable = autoDetectScanRemovable;
         }
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
@@ -40,12 +45,12 @@ namespace UninstallTools.Factory
         /// <summary>
         /// Get directories to scan for applications
         /// </summary>
-        private static IEnumerable<DirectoryInfo> GetDirectoriesToScan(IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
+        private IEnumerable<DirectoryInfo> GetDirectoriesToScan(IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
             IEnumerable<DirectoryInfo> pfDirs, IEnumerable<string> dirsToSkip)
         {
             var pfDirectories = pfDirs.ToList();
 
-            if (UninstallToolsGlobalConfig.AutoDetectCustomProgramFiles)
+            if (_autoDetectCustomProgramFiles)
             {
                 var extraPfDirectories = FindExtraPfDirectories(existingUninstallers)
                   .Where(extraDir => !extraDir.FullName.Contains(@"\Common Files", StringComparison.InvariantCultureIgnoreCase))
@@ -83,7 +88,7 @@ namespace UninstallTools.Factory
                             break;
 
                         case DriveType.Removable:
-                            if (UninstallToolsGlobalConfig.AutoDetectScanRemovable)
+                            if (_autoDetectScanRemovable)
                                 goto case DriveType.Fixed;
                             break;
 

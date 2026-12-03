@@ -17,65 +17,92 @@ namespace UninstallTools.Factory.InfoAdders
 {
     public class FastSizeGenerator : IMissingInfoAdder
     {
-        private static readonly FileSystemObjectClass _fileSystemObject;
-        private static bool _everythingAvailable;
+        private static readonly Lazy<Func<string, FileSize?>> DefaultSizeProvider = new(() =>
+            new SizeProviders().GetSize);
 
-        static FastSizeGenerator()
+        private readonly Func<string, bool> _canMeasure;
+        private readonly Lazy<Func<string, FileSize?>> _sizeProvider;
+
+        public FastSizeGenerator() : this(
+            path => Directory.Exists(path) && !UninstallToolsGlobalConfig.IsSystemDirectory(path),
+            DefaultSizeProvider)
         {
-            try
-            {
-                _fileSystemObject = new FileSystemObjectClass();
-            }
-            catch (Exception ex)
-            {
-                Trace.WriteLine(@"FastSizeGenerator: Scripting.FileSystemObjectClass is not available - " + ex.Message);
-            }
+        }
 
-            try
-            {
-                if (EvGetSize(UninstallToolsGlobalConfig.AssemblyLocation).GetKbSize() == 0)
-                    throw new SystemException("Test failed to get valid BCU directory size");
-
-                _everythingAvailable = true;
-            }
-            catch (Exception ex)
-            {
-                _everythingAvailable = false;
-                Trace.WriteLine(@"FastSizeGenerator: Everything search engine is not available - " + ex.Message);
-            }
+        internal FastSizeGenerator(Func<string, bool> canMeasure, Lazy<Func<string, FileSize?>> sizeProvider)
+        {
+            _canMeasure = canMeasure ?? throw new ArgumentNullException(nameof(canMeasure));
+            _sizeProvider = sizeProvider ?? throw new ArgumentNullException(nameof(sizeProvider));
         }
 
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
-            if (!Directory.Exists(target.InstallLocation) || UninstallToolsGlobalConfig.IsSystemDirectory(target.InstallLocation))
-                return;
+            if (!_canMeasure(target.InstallLocation)) return;
 
-            if (_everythingAvailable)
+            var size = _sizeProvider.Value(target.InstallLocation);
+            if (size.HasValue)
+                target.EstimatedSize = size.Value;
+        }
+
+        private sealed class SizeProviders
+        {
+            private readonly FileSystemObjectClass _fileSystemObject;
+            private volatile bool _everythingAvailable;
+
+            public SizeProviders()
             {
                 try
                 {
-                    target.EstimatedSize = EvGetSize(target.InstallLocation);
-                    return;
+                    _fileSystemObject = new FileSystemObjectClass();
                 }
                 catch (Exception ex)
                 {
-                    Trace.WriteLine(ex);
+                    Trace.WriteLine(@"FastSizeGenerator: Scripting.FileSystemObjectClass is not available - " + ex.Message);
+                }
+
+                try
+                {
+                    if (EvGetSize(UninstallToolsGlobalConfig.AssemblyLocation).GetKbSize() == 0)
+                        throw new SystemException("Test failed to get valid BCU directory size");
+
+                    _everythingAvailable = true;
+                }
+                catch (Exception ex)
+                {
                     _everythingAvailable = false;
+                    Trace.WriteLine(@"FastSizeGenerator: Everything search engine is not available - " + ex.Message);
                 }
             }
 
-            if (_fileSystemObject != null)
+            public FileSize? GetSize(string path)
             {
-                try
+                if (_everythingAvailable)
                 {
-                    var folder = _fileSystemObject.GetFolder(target.InstallLocation);
-                    var size = new FileSize(Convert.ToInt64(folder.Size) / 1024);
-                    target.EstimatedSize = size;
+                    try
+                    {
+                        return EvGetSize(path);
+                    }
+                    catch (Exception ex)
+                    {
+                        Trace.WriteLine(ex);
+                        _everythingAvailable = false;
+                    }
                 }
-                catch (Exception ex)
+
+                if (_fileSystemObject != null)
                 {
-                    Trace.WriteLine(ex);
+                    try
+                    {
+                        var folder = _fileSystemObject.GetFolder(path);
+                        return new FileSize(Convert.ToInt64(folder.Size) / 1024);
+                    }
+                    catch (Exception ex)
+                    {
+                        Trace.WriteLine(ex);
+                    }
                 }
+
+                return null;
             }
         }
 

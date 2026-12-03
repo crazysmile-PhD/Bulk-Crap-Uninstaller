@@ -35,6 +35,7 @@ namespace UninstallTools.Factory
             const int totalStepCount = 8;
             var currentStep = 1;
             var infoAdder = new InfoAdderManager();
+            var appInfoCache = options.AppInfoCache;
 
             var concurrentFactory = new ConcurrentApplicationFactory(progress => GetMiscUninstallerEntries(progress, independentFactories));
 
@@ -73,8 +74,8 @@ namespace UninstallTools.Factory
                     Trace.WriteLine($"[Performance] Factory {nameof(RegistryFactory)} took {sw.ElapsedMilliseconds}ms to finish");
 
                     // Fill in install llocations for DirectoryFactory to improve speed and quality of results
-                    if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
-                        ApplyCache(registryResults, UninstallToolsGlobalConfig.UninstallerFactoryCache);
+                    if (appInfoCache != null)
+                        ApplyCache(registryResults, appInfoCache);
 
                     var installLocAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GatherUninstallerInfo);
                     callback(installLocAddProgress);
@@ -99,7 +100,8 @@ namespace UninstallTools.Factory
                     callback(driveProgress);
 
                     var sw = Stopwatch.StartNew();
-                    var driveFactory = new DirectoryFactory(registryResults);
+                    var driveFactory = new DirectoryFactory(registryResults,
+                        options.AutoDetectCustomProgramFiles, options.AutoDetectScanRemovable);
                     driveResults = driveFactory.GetUninstallerEntries(report =>
                     {
                         driveProgress.Inner = report;
@@ -139,8 +141,8 @@ namespace UninstallTools.Factory
                 });
 
                 // Fill in any missing information -------------------------------------------------------------------------
-                if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
-                    ApplyCache(mergedResults, UninstallToolsGlobalConfig.UninstallerFactoryCache);
+                if (appInfoCache != null)
+                    ApplyCache(mergedResults, appInfoCache);
 
                 var infoAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GeneratingInfo);
                 callback(infoAddProgress);
@@ -151,14 +153,14 @@ namespace UninstallTools.Factory
                 });
 
                 // Cache missing information to speed up future scans
-                if (UninstallToolsGlobalConfig.UninstallerFactoryCache != null)
+                if (appInfoCache != null)
                 {
                     foreach (var entry in mergedResults)
-                        UninstallToolsGlobalConfig.UninstallerFactoryCache.TryCacheItem(entry);
+                        appInfoCache.TryCacheItem(entry);
 
                     try
                     {
-                        UninstallToolsGlobalConfig.UninstallerFactoryCache.Save();
+                        appInfoCache.Save();
                     }
                     catch (SystemException e)
                     {
@@ -204,7 +206,7 @@ namespace UninstallTools.Factory
             }
         }
 
-        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, ApplicationUninstallerFactoryCache cache)
+        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, IApplicationInfoCache cache)
         {
             var hits = 0;
             foreach (var entry in baseEntries)
