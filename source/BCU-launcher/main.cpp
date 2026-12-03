@@ -96,7 +96,7 @@ bool isWin7orLater()
     return IsWindowsVersionOrGreater(HIBYTE(_WIN32_WINNT_WIN7), LOBYTE(_WIN32_WINNT_WIN7), 1);
 }
 
-// Needed to get MessageBox working with MFC
+// MessageBox is provided by the Win32 user interface library.
 #pragma comment(lib, "user32.lib")
 
 int main()
