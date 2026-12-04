@@ -33,7 +33,7 @@ namespace BulkCrapUninstallerTests
                 var store = new CustomNotesManager(filename);
                 var source = new ApplicationUninstallerEntry { DisplayName = "Longer product name", InstallLocation = @"C:\A much longer location" };
                 var target = new ApplicationUninstallerEntry { DisplayName = "Short", InstallLocation = @"C:\Old" };
-                var sourceId = source.GetCacheId();
+                var sourceId = source.GetCacheId() ?? throw new InvalidOperationException("The fixture requires an ID");
                 var intermediateId = source.DisplayName + target.InstallLocation;
                 store.SetNotes(new[] { sourceId }, "source note");
                 var before = File.ReadAllBytes(filename);
