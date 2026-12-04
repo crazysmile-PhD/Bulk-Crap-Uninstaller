@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -47,7 +48,7 @@ namespace UninstallTools.Factory
                 try { noteSession = notes.BeginTransferSession(); }
                 catch (Exception ex) { reportError(ex); }
             }
-            Action<string, string> recordNoteTransfer = noteSession == null ? null : noteSession.Record;
+            Action<string?, string?>? recordNoteTransfer = noteSession == null ? null : noteSession.Record;
 
             var concurrentFactory = new ConcurrentApplicationFactory(progress => GetMiscUninstallerEntries(progress, independentFactories, reportError, recordNoteTransfer));
 
@@ -235,7 +236,7 @@ namespace UninstallTools.Factory
         }
 
         private static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, IApplicationInfoCache cache,
-            Action<string, string> recordNoteTransfer)
+            Action<string?, string?>? recordNoteTransfer)
         {
             var hits = 0;
             foreach (var entry in baseEntries)
@@ -277,7 +278,7 @@ namespace UninstallTools.Factory
         internal static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback,
             IEnumerable<IIndependantUninstallerFactory> independentFactories, Action<Exception> reportError,
-            Action<string, string> recordNoteTransfer = null)
+            Action<string?, string?>? recordNoteTransfer = null)
         {
             var otherResults = new List<ApplicationUninstallerEntry>();
 

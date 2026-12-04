@@ -15,7 +15,7 @@ namespace UninstallTools.Factory
 #nullable enable
         internal static void MergeResults(ICollection<ApplicationUninstallerEntry> baseEntries,
             ICollection<ApplicationUninstallerEntry> newResults, ListGenerationProgress.ListGenerationCallback? progressCallback,
-            Action<string, string>? recordNoteTransfer = null)
+            Action<string?, string?>? recordNoteTransfer = null)
         {
             var newToAdd = new List<ApplicationUninstallerEntry>();
             var progress = 0;
@@ -66,8 +66,10 @@ namespace UninstallTools.Factory
         }
 #nullable restore
 
+#nullable enable annotations
         internal static void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge,
-            Action<string, string> recordNoteTransfer = null, bool copyNoteValue = true)
+            Action<string?, string?>? recordNoteTransfer = null, bool copyNoteValue = true)
+#nullable restore annotations
         {
             if (baseEntry.StartupEntries != null && entryToMerge.StartupEntries != null)
                 baseEntry.StartupEntries = baseEntry.StartupEntries.Concat(entryToMerge.StartupEntries);

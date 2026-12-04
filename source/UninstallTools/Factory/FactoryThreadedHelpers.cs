@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,7 +22,7 @@ namespace UninstallTools.Factory
         public static IList<ApplicationUninstallerEntry> DriveApplicationScan(
             ListGenerationProgress.ListGenerationCallback progressCallback,
             List<string> dirsToSkip,
-            List<DirectoryInfo> itemsToScan, Action<string, string> recordNoteTransfer)
+            List<DirectoryInfo> itemsToScan, Action<string?, string?>? recordNoteTransfer)
         {
             var dividedItems = SplitByPhysicalDrives(itemsToScan, d => d);
 

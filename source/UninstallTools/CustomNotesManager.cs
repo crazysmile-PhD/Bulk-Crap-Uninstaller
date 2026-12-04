@@ -34,10 +34,12 @@ namespace UninstallTools
         }
 
 
-        public IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string> ids, string note)
+#nullable enable annotations
+        public IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string?> ids, string? note)
+#nullable restore annotations
         {
             if (ids == null) throw new ArgumentNullException(nameof(ids));
-            var keys = ids.Where(x => !string.IsNullOrEmpty(x)).Distinct(StringComparer.Ordinal).ToArray();
+            var keys = ids.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).Distinct(StringComparer.Ordinal).ToArray();
             if (keys.Length == 0) return ReadNotes();
 
             using (AcquireWriteLock())
@@ -105,7 +107,9 @@ namespace UninstallTools
 
             internal IReadOnlyDictionary<string, string> InitialSnapshot => _original;
 
-            internal void Record(string source, string target)
+#nullable enable annotations
+            internal void Record(string? source, string? target)
+#nullable restore annotations
             {
                 if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(target)) return;
                 lock (_sync)

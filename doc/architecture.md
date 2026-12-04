@@ -105,7 +105,9 @@ transient note, a saved user note for the same ID takes precedence; if there is
 no saved note, the factory value remains visible. Cache enrichment never copies
 an old note value. After a saved note is deleted, a factory value hidden by it
 may reappear on the next scan. A factory that wants to persist a note must do so
-explicitly through the store.
+explicitly through the store. `GetCacheId` can return null when there is not
+enough information for an ID; such entries cannot have persisted notes until an
+ID is available. Passing a null or empty note to `SetNotes` removes it.
 
 Writers using this version coordinate with a persistent `.lock` file, reload the
 latest XML under that lock, and replace the file only after successful

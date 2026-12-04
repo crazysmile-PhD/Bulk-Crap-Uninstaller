@@ -227,7 +227,9 @@ namespace UninstallTools
 
 
 
-        public string GetCacheId()
+#nullable enable annotations
+        public string? GetCacheId()
+#nullable restore annotations
         {
             if (!string.IsNullOrEmpty(CacheIdOverride))
                 return CacheIdOverride;

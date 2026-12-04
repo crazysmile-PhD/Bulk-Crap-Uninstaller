@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,11 +22,11 @@ namespace UninstallTools.Factory
         private readonly bool _autoDetectCustomProgramFiles;
         private readonly bool _autoDetectScanRemovable;
         private readonly string[] _customProgramFiles;
-        private readonly Action<string, string> _recordNoteTransfer;
+        private readonly Action<string?, string?>? _recordNoteTransfer;
 
         public DirectoryFactory(IEnumerable<ApplicationUninstallerEntry> existing,
             bool autoDetectCustomProgramFiles, bool autoDetectScanRemovable, IEnumerable<string> customProgramFiles,
-            Action<string, string> recordNoteTransfer = null)
+            Action<string?, string?>? recordNoteTransfer = null)
         {
             _existingUninstallerEntries = existing;
             _autoDetectCustomProgramFiles = autoDetectCustomProgramFiles;

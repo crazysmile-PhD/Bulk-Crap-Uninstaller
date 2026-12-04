@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -36,7 +37,7 @@ namespace BulkCrapUninstallerTests
                 var intermediateId = source.DisplayName + target.InstallLocation;
                 store.SetNotes(new[] { sourceId }, "source note");
                 var before = File.ReadAllBytes(filename);
-                var transfers = new List<(string Source, string Target)>();
+                var transfers = new List<(string? Source, string? Target)>();
                 var session = store.BeginTransferSession();
 
                 ApplicationEntryMerger.CopyMissingInformation(target, source, (from, to) =>
@@ -71,7 +72,7 @@ namespace BulkCrapUninstallerTests
                 store.SetNotes(new[] { "b" }, "old");
                 store.SetNotes(new[] { "d" }, "an even longer note");
                 var session = store.BeginTransferSession();
-                foreach (var (source, target) in new[] { ("a", "b"), ("b", "c"), ("c", "d"), ("missing", "e"), ("a", (string)null) })
+                foreach (var (source, target) in new[] { ("a", "b"), ("b", "c"), ("c", "d"), ("missing", "e"), ("a", (string?)null) })
                     session.Record(source, target);
                 var result = session.Commit();
                 Assert.AreEqual("a long note", result["b"]);
