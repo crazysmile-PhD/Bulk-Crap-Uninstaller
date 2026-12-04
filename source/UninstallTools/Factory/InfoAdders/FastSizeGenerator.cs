@@ -151,7 +151,7 @@ namespace UninstallTools.Factory.InfoAdders
                     }
                     catch
                     {
-                        // Ignore exceptions from killing the process
+
                     }
                     throw new TimeoutException("es.exe appears to have hung");
                 }

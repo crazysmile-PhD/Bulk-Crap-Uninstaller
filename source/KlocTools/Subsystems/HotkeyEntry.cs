@@ -9,9 +9,9 @@ using Klocman.Extensions;
 
 namespace Klocman.Subsystems
 {
-    /// <summary>
-    ///     Represents a single hotkey. It gets disposed when removed from main hotkey collection, so don't use it outside
-    /// </summary>
+
+
+
     public sealed class HotkeyEntry : IDisposable
     {
         private readonly Func<bool> _isEnabled;
@@ -81,7 +81,7 @@ namespace Klocman.Subsystems
         public bool Alt { get; }
         public bool Ctrl { get; }
         public string Description { get; set; }
-        //Action<object, EventArgs> _eventHandler;
+
         public Action<object, EventArgs> EventHandler { get; set; }
 
         public bool IsEnabled

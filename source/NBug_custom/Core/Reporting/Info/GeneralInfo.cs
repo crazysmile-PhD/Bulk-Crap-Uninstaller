@@ -15,24 +15,24 @@ namespace NBug.Core.Reporting.Info
     [Serializable]
     public class GeneralInfo
     {
-        /// <summary>
-        ///     Initializes a new instance of the <see cref="GeneralInfo" /> class. This is the default constructor provided for
-        ///     XML
-        ///     serialization and de-serialization.
-        /// </summary>
+
+
+
+
+
         public GeneralInfo()
         {
         }
 
         internal GeneralInfo(SerializableException serializableException)
         {
-            // this.HostApplication = Settings.EntryAssembly.GetName().Name; // Does not get the extensions of the file!
+
             HostApplication = Settings.EntryAssembly.GetLoadedModules()[0].Name;
 
-            // this.HostApplicationVersion = Settings.EntryAssembly.GetName().Version.ToString(); // Gets AssemblyVersion not AssemblyFileVersion
+
             HostApplicationVersion = NBugVersion = FileVersionInfo.GetVersionInfo(Settings.EntryAssembly.Location).FileVersion;
 
-            // this.NBugVersion = System.Reflection.Assembly.GetCallingAssembly().GetName().Version.ToString(); // Gets AssemblyVersion not AssemblyFileVersion
+
             NBugVersion = FileVersionInfo.GetVersionInfo(Assembly.GetCallingAssembly().Location).FileVersion;
 
             CLRVersion = Environment.Version.ToString();
@@ -63,14 +63,14 @@ namespace NBug.Core.Reporting.Info
         public string ExceptionType { get; set; }
         public string HostApplication { get; set; }
 
-        /// <summary>
-        ///     Gets or sets AssemblyFileVersion of host assembly.
-        /// </summary>
+
+
+
         public string HostApplicationVersion { get; set; }
 
-        /// <summary>
-        ///     Gets or sets AssemblyFileVersion of NBug.dll assembly.
-        /// </summary>
+
+
+
         public string NBugVersion { get; set; }
 
         public string TargetSite { get; set; }

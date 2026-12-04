@@ -2,15 +2,15 @@
 {
     partial class AdvancedClipboardCopyWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -35,36 +35,36 @@
             advancedClipboardCopy1 = new BulkCrapUninstaller.Controls.AdvancedClipboardCopy();
             panel1.SuspendLayout();
             SuspendLayout();
-            // 
-            // panel1
-            // 
+
+
+
             panel1.Controls.Add(buttonClose);
             panel1.Controls.Add(buttonCopyAll);
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // buttonClose
-            // 
+
+
+
             resources.ApplyResources(buttonClose, "buttonClose");
             buttonClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonClose.Name = "buttonClose";
             buttonClose.UseVisualStyleBackColor = true;
             buttonClose.Click += button2_Click;
-            // 
-            // buttonCopyAll
-            // 
+
+
+
             resources.ApplyResources(buttonCopyAll, "buttonCopyAll");
             buttonCopyAll.Name = "buttonCopyAll";
             buttonCopyAll.UseVisualStyleBackColor = true;
             buttonCopyAll.Click += button1_Click;
-            // 
-            // advancedClipboardCopy1
-            // 
+
+
+
             resources.ApplyResources(advancedClipboardCopy1, "advancedClipboardCopy1");
             advancedClipboardCopy1.Name = "advancedClipboardCopy1";
-            // 
-            // AdvancedClipboardCopyWindow
-            // 
+
+
+
             AcceptButton = buttonCopyAll;
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

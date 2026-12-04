@@ -30,13 +30,13 @@ namespace Klocman.Forms
             Close();
         }
         
-        /// <summary>
-        ///     Returns flase if user cancels the operation.
-        /// </summary>
-        /// <param name="owner"></param>
-        /// <param name="processIDs">IDs of processes to check</param>
-        /// <param name="processChildren">Check child processes as well</param>
-        /// <returns></returns>
+
+
+
+
+
+
+
         public static bool ShowDialog(Form owner, int[] processIDs, bool processChildren)
         {
             using (var pw = new ProcessWaiter())

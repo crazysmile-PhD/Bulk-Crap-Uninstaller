@@ -2,15 +2,15 @@
 {
     sealed partial class UninstallSelection
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -41,9 +41,9 @@
             this.flowLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
-            // 
-            // panel1
-            // 
+
+
+
             this.panel1.Controls.Add(this.buttonDelete);
             this.panel1.Controls.Add(this.panel2);
             this.panel1.Controls.Add(this.buttonCancel);
@@ -53,9 +53,9 @@
             this.panel1.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
             this.panel1.Size = new System.Drawing.Size(442, 36);
             this.panel1.TabIndex = 1;
-            // 
-            // buttonDelete
-            // 
+
+
+
             this.buttonDelete.AutoSize = true;
             this.buttonDelete.Dock = System.Windows.Forms.DockStyle.Right;
             this.buttonDelete.Location = new System.Drawing.Point(284, 8);
@@ -65,17 +65,17 @@
             this.buttonDelete.Text = "Delete";
             this.buttonDelete.UseVisualStyleBackColor = true;
             this.buttonDelete.Click += new System.EventHandler(this.buttonDelete_Click);
-            // 
-            // panel2
-            // 
+
+
+
             this.panel2.Dock = System.Windows.Forms.DockStyle.Right;
             this.panel2.Location = new System.Drawing.Point(359, 8);
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(8, 28);
             this.panel2.TabIndex = 2;
-            // 
-            // buttonCancel
-            // 
+
+
+
             this.buttonCancel.AutoSize = true;
             this.buttonCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.buttonCancel.Dock = System.Windows.Forms.DockStyle.Right;
@@ -86,9 +86,9 @@
             this.buttonCancel.Text = "Cancel";
             this.buttonCancel.UseVisualStyleBackColor = true;
             this.buttonCancel.Click += new System.EventHandler(this.buttonCancel_Click);
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             this.flowLayoutPanel1.AutoSize = true;
             this.flowLayoutPanel1.Controls.Add(this.labelMessage);
             this.flowLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Top;
@@ -98,18 +98,18 @@
             this.flowLayoutPanel1.Padding = new System.Windows.Forms.Padding(40, 0, 0, 8);
             this.flowLayoutPanel1.Size = new System.Drawing.Size(442, 47);
             this.flowLayoutPanel1.TabIndex = 2;
-            // 
-            // labelMessage
-            // 
+
+
+
             this.labelMessage.AutoSize = true;
             this.labelMessage.Location = new System.Drawing.Point(43, 0);
             this.labelMessage.Name = "labelMessage";
             this.labelMessage.Size = new System.Drawing.Size(393, 39);
             this.labelMessage.TabIndex = 0;
             this.labelMessage.Text = resources.GetString("labelMessage.Text");
-            // 
-            // pictureBox1
-            // 
+
+
+
             this.pictureBox1.Image = global::UniversalUninstaller.Properties.Resources.icon;
             this.pictureBox1.Location = new System.Drawing.Point(8, 8);
             this.pictureBox1.Name = "pictureBox1";
@@ -117,17 +117,17 @@
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.pictureBox1.TabIndex = 1;
             this.pictureBox1.TabStop = false;
-            // 
-            // targetList1
-            // 
+
+
+
             this.targetList1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.targetList1.Location = new System.Drawing.Point(8, 55);
             this.targetList1.Name = "targetList1";
             this.targetList1.Size = new System.Drawing.Size(442, 316);
             this.targetList1.TabIndex = 0;
-            // 
-            // UninstallSelection
-            // 
+
+
+
             this.AcceptButton = this.buttonDelete;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

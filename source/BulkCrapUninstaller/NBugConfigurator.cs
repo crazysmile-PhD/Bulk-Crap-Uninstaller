@@ -17,9 +17,9 @@ using Settings = NBug.Settings;
 
 namespace BulkCrapUninstaller
 {
-    /// <summary>
-    ///     Can not be contained inside of a static class as it needs to be serialized
-    /// </summary>
+
+
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Used during serialization")]
     public class BugReportExtraInfo
     {

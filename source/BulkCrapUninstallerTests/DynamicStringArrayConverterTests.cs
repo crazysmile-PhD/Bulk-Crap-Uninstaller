@@ -18,7 +18,7 @@ namespace BulkCrapUninstallerTests
             return JsonSerializer.Deserialize<string[]>(json, Options);
         }
 
-        // --- 0-dimension (bare string) ---
+
 
         [TestMethod]
         public void BareString_ReturnsSingleElementArray()
@@ -27,7 +27,7 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(new[] { "foo" }, result);
         }
 
-        // --- Flat arrays ---
+
 
         [TestMethod]
         public void FlatArray_ReturnsAllStrings()
@@ -50,7 +50,7 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(new[] { "a" }, result);
         }
 
-        // --- One-level nested arrays ---
+
 
         [TestMethod]
         public void NestedArray_TakesFirstStringOnly()
@@ -80,7 +80,7 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(Array.Empty<string>(), result);
         }
 
-        // --- Non-string tokens ---
+
 
         [TestMethod]
         public void NonStringFirstInNested_SkipsToFirstString()
@@ -110,7 +110,7 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(new[] { "a" }, result);
         }
 
-        // --- Deep nesting ---
+
 
         [TestMethod]
         public void TwoDeepNesting_RecursivelyUnwraps()
@@ -140,7 +140,7 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(new[] { "x", "y" }, result);
         }
 
-        // --- Mixed flat and nested ---
+
 
         [TestMethod]
         public void MixedFlatAndNested_CollectsAll()
@@ -149,7 +149,7 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(new[] { "a", "b", "c", "d" }, result);
         }
 
-        // --- Objects ---
+
 
         [TestMethod]
         public void ObjectAtTopLevel_IsSkipped()
@@ -165,7 +165,7 @@ namespace BulkCrapUninstallerTests
             CollectionAssert.AreEqual(new[] { "a" }, result);
         }
 
-        // --- Invalid root token ---
+
 
         [TestMethod]
         public void InvalidRootToken_ThrowsJsonException()
@@ -186,7 +186,7 @@ namespace BulkCrapUninstallerTests
             Assert.IsNull(result);
         }
 
-        // --- Additional adversarial edge cases ---
+
 
         [TestMethod]
         public void EmptyStringPreserved_TopLevel()
@@ -219,7 +219,7 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void ScoopRealisticBinFormat()
         {
-            // Scoop manifests: ["app.exe", ["tool.exe", "alias", "--args"]]
+
             var result = Deserialize("[\"app.exe\", [\"tool.exe\", \"alias\", \"--args\"]]");
             CollectionAssert.AreEqual(new[] { "app.exe", "tool.exe" }, result);
         }
@@ -234,7 +234,7 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void RecursiveNullThenNestedString()
         {
-            // ReadFirstString must continue past null recursive result
+
             var result = Deserialize("[[[],  [\"x\"]], \"y\"]");
             CollectionAssert.AreEqual(new[] { "x", "y" }, result);
         }
@@ -249,7 +249,7 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void NestedWithNonStringsThenDeeperString()
         {
-            // ReadFirstString must skip 42, skip empty inner, then find "x" in deeper array
+
             var result = Deserialize("[[42, [], [\"x\"]], \"y\"]");
             CollectionAssert.AreEqual(new[] { "x", "y" }, result);
         }

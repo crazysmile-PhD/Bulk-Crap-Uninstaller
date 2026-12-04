@@ -40,13 +40,13 @@ namespace UninstallTools.Factory.InfoAdders
             if (entry.IconBitmap != null)
                 return;
 
-            // SdbInst uninstallers do not have any executables to check
+
             if (entry.UninstallerKind == UninstallerType.SdbInst)
                 return;
 
             try
             {
-                // Look for icons with known names in InstallLocation and UninstallerLocation
+
                 var query = from targetDir in new[] {entry.InstallLocation, entry.UninstallerLocation}
                     where !string.IsNullOrEmpty(targetDir) && Directory.Exists(targetDir)
                     from iconName in IconNames

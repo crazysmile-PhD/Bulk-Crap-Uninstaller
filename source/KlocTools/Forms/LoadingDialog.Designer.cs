@@ -5,15 +5,15 @@ namespace Klocman.Forms
 {
     sealed partial class LoadingDialog
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -38,9 +38,9 @@ namespace Klocman.Forms
             label2 = new Label();
             panel1.SuspendLayout();
             SuspendLayout();
-            // 
-            // progressBar
-            // 
+
+
+
             progressBar.Dock = DockStyle.Top;
             progressBar.Location = new System.Drawing.Point(7, 28);
             progressBar.Margin = new Padding(4, 3, 4, 3);
@@ -49,9 +49,9 @@ namespace Klocman.Forms
             progressBar.Style = ProgressBarStyle.Marquee;
             progressBar.TabIndex = 0;
             progressBar.Value = 100;
-            // 
-            // label1
-            // 
+
+
+
             label1.AutoEllipsis = true;
             label1.AutoSize = true;
             label1.Dock = DockStyle.Top;
@@ -62,9 +62,9 @@ namespace Klocman.Forms
             label1.Size = new System.Drawing.Size(59, 21);
             label1.TabIndex = 1;
             label1.Text = "Loading...";
-            // 
-            // panel1
-            // 
+
+
+
             panel1.AutoSize = true;
             panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             panel1.BorderStyle = BorderStyle.FixedSingle;
@@ -80,9 +80,9 @@ namespace Klocman.Forms
             panel1.Size = new System.Drawing.Size(408, 113);
             panel1.TabIndex = 2;
             panel1.Resize += panel1_Resize;
-            // 
-            // progressBar2
-            // 
+
+
+
             progressBar2.Dock = DockStyle.Top;
             progressBar2.Location = new System.Drawing.Point(7, 80);
             progressBar2.Margin = new Padding(4, 3, 4, 3);
@@ -92,9 +92,9 @@ namespace Klocman.Forms
             progressBar2.TabIndex = 2;
             progressBar2.Value = 100;
             progressBar2.Visible = false;
-            // 
-            // label2
-            // 
+
+
+
             label2.AutoEllipsis = true;
             label2.AutoSize = true;
             label2.Dock = DockStyle.Top;
@@ -106,9 +106,9 @@ namespace Klocman.Forms
             label2.TabIndex = 3;
             label2.Text = "Loading...";
             label2.Visible = false;
-            // 
-            // LoadingDialog
-            // 
+
+
+
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;

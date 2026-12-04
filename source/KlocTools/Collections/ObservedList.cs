@@ -10,10 +10,10 @@ using System.Linq;
 
 namespace Klocman.Collections
 {
-    /// <summary>
-    ///     Generic list with an ListChanged event that fires whenever items get added or removed (not modified).
-    /// </summary>
-    //[Serializable]
+
+
+
+
     public class ObservedList<T> : IList<T>
     {
         private readonly List<T> _itemList = new();
@@ -98,11 +98,11 @@ namespace Klocman.Collections
             }
             catch (Exception)
             {
-                // ignored
+
             }
         }
 
-        /// <exception cref="Exception">A delegate callback throws an exception. </exception>
+
         public void OnListChangedEvent()
         {
             var handler = ListChanged;

@@ -10,10 +10,10 @@ namespace Klocman.Extensions
 {
     public static class IconExtensions
     {
-        /// <summary>
-        ///     Useful only with icons from the SystemIcons class. Plays sounds from the SystemSounds class.
-        /// </summary>
-        /// <param name="iconSet"></param>
+
+
+
+
         public static void PlayCorrespondingSystemSound(this Icon iconSet)
         {
             if (iconSet.Equals(SystemIcons.Error) || iconSet.Equals(SystemIcons.Hand))

@@ -115,8 +115,8 @@ namespace BulkCrapUninstaller.Forms
         private void checkBoxEnableExternal_CheckedChanged(object sender, EventArgs e)
         {
             splitContainer1.Enabled = checkBoxEnableExternal.Checked;
-            //textBoxPreUninstall.Enabled = checkBoxEnableExternal.Checked;
-            //textBoxPostUninstall.Enabled = checkBoxEnableExternal.Checked;
+
+
         }
 
         private void comboBoxJunk_SelectedIndexChanged(object sender, EventArgs e)

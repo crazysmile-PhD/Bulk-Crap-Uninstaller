@@ -76,14 +76,14 @@ namespace BulkCrapUninstaller.Functions.Tracking
             }
         }
 
-        /// <summary>
-        ///     Object used to send the usage data.
-        /// </summary>
+
+
+
         public static DatabaseStatSender DataSender { get; set; }
 
-        /// <summary>
-        ///     Finish tracking data and save results to the hard drive
-        /// </summary>
+
+
+
         public static void FinishCollectingData()
         {
             lock (Trackers)
@@ -95,14 +95,14 @@ namespace BulkCrapUninstaller.Functions.Tracking
                     SerializeToXml(tracker.Hooks);
                 }
 
-                // Save to disk
+
                 try
                 {
                     CurrentData.Save(StatsFilename);
                 }
                 catch
                 {
-                    /*PremadeDialogs.GenericError(ex); // No need, not critical*/
+
                 }
             }
         }
@@ -115,13 +115,13 @@ namespace BulkCrapUninstaller.Functions.Tracking
             }
             catch
             {
-                //Ignore permission and read errors
+
             }
         }
 
-        /// <summary>
-        ///     Send usage data specified mail address
-        /// </summary>
+
+
+
         public static void SendUsageData()
         {
             if (DataSender == null)
@@ -154,7 +154,7 @@ namespace BulkCrapUninstaller.Functions.Tracking
             metadata.Add(new XElement("SystemVersion", Environment.OSVersion.VersionString));
             metadata.Add(new XElement("Is64Bit", ProcessTools.Is64BitProcess));
             metadata.Add(new XElement("Locale", CultureInfo.InstalledUICulture.ToString()));
-            //metadata.Add(new XElement("UserId", WindowsTools.GetUserSid()));
+
 
             var net = new XElement("Net", string.Join("; ", NetFrameworkTools.GetInstalledFrameworkVersions()));
             metadata.Add(net);

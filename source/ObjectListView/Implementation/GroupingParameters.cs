@@ -30,23 +30,23 @@ using System.Windows.Forms;
 
 namespace BrightIdeasSoftware {
 
-    /// <summary>
-    /// This class contains all the settings used when groups are created
-    /// </summary>
+
+
+
     public class GroupingParameters {
-        /// <summary>
-        /// Create a GroupingParameters
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="groupByColumn"></param>
-        /// <param name="groupByOrder"></param>
-        /// <param name="column"></param>
-        /// <param name="order"></param>
-        /// <param name="secondaryColumn"></param>
-        /// <param name="secondaryOrder"></param>
-        /// <param name="titleFormat"></param>
-        /// <param name="titleSingularFormat"></param>
-        /// <param name="sortItemsByPrimaryColumn"></param>
+
+
+
+
+
+
+
+
+
+
+
+
+
         public GroupingParameters(ObjectListView olv, OLVColumn groupByColumn, SortOrder groupByOrder,
             OLVColumn column, SortOrder order, OLVColumn secondaryColumn, SortOrder secondaryOrder,
             string titleFormat, string titleSingularFormat, bool sortItemsByPrimaryColumn) {
@@ -62,108 +62,108 @@ namespace BrightIdeasSoftware {
             TitleSingularFormat = titleSingularFormat;
         }
 
-        /// <summary>
-        /// Gets or sets the ObjectListView being grouped
-        /// </summary>
+
+
+
         public ObjectListView ListView {
             get { return listView; }
             set { listView = value; }
         }
         private ObjectListView listView;
 
-        /// <summary>
-        /// Gets or sets the column used to create groups
-        /// </summary>
+
+
+
         public OLVColumn GroupByColumn {
             get { return groupByColumn; }
             set { groupByColumn = value; }
         }
         private OLVColumn groupByColumn;
 
-        /// <summary>
-        /// In what order will the groups themselves be sorted?
-        /// </summary>
+
+
+
         public SortOrder GroupByOrder {
             get { return groupByOrder; }
             set { groupByOrder = value; }
         }
         private SortOrder groupByOrder;
 
-        /// <summary>
-        /// If this is set, this comparer will be used to order the groups
-        /// </summary>
+
+
+
         public IComparer<OLVGroup> GroupComparer {
             get { return groupComparer; }
             set { groupComparer = value; }
         }
         private IComparer<OLVGroup> groupComparer;
 
-        /// <summary>
-        /// If this is set, this comparer will be used to order items within each group
-        /// </summary>
+
+
+
         public IComparer<OLVListItem> ItemComparer {
             get { return itemComparer; }
             set { itemComparer = value; }
         }
         private IComparer<OLVListItem> itemComparer;
 
-        /// <summary>
-        /// Gets or sets the column that will be the primary sort
-        /// </summary>
+
+
+
         public OLVColumn PrimarySort {
             get { return primarySort; }
             set { primarySort = value; }
         }
         private OLVColumn primarySort;
 
-        /// <summary>
-        /// Gets or sets the ordering for the primary sort
-        /// </summary>
+
+
+
         public SortOrder PrimarySortOrder {
             get { return primarySortOrder; }
             set { primarySortOrder = value; }
         }
         private SortOrder primarySortOrder;
 
-        /// <summary>
-        /// Gets or sets the column used for secondary sorting
-        /// </summary>
+
+
+
         public OLVColumn SecondarySort {
             get { return secondarySort; }
             set { secondarySort = value; }
         }
         private OLVColumn secondarySort;
 
-        /// <summary>
-        /// Gets or sets the ordering for the secondary sort
-        /// </summary>
+
+
+
         public SortOrder SecondarySortOrder {
             get { return secondarySortOrder; }
             set { secondarySortOrder = value; }
         }
         private SortOrder secondarySortOrder;
 
-        /// <summary>
-        /// Gets or sets the title format used for groups with zero or more than one element
-        /// </summary>
+
+
+
         public string TitleFormat {
             get { return titleFormat; }
             set { titleFormat = value; }
         }
         private string titleFormat;
 
-        /// <summary>
-        /// Gets or sets the title format used for groups with only one element
-        /// </summary>
+
+
+
         public string TitleSingularFormat {
             get { return titleSingularFormat; }
             set { titleSingularFormat = value; }
         }
         private string titleSingularFormat;
 
-        /// <summary>
-        /// Gets or sets whether the items should be sorted by the primary column
-        /// </summary>
+
+
+
         public bool SortItemsByPrimaryColumn {
             get { return sortItemsByPrimaryColumn; }
             set { sortItemsByPrimaryColumn = value; }

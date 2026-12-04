@@ -181,9 +181,9 @@ namespace BulkCrapUninstaller.Controls.Filtering
             FiltersChanged?.Invoke(sender, e);
         }
 
-        /// <summary>
-        /// Fires whenever the filters can potentially give a different result
-        /// </summary>
+
+
+
         public event EventHandler FiltersChanged;
 
         private void RefreshSelectedFilter()

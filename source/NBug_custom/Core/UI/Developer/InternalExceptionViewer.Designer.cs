@@ -4,15 +4,15 @@
 
 	partial class InternalExceptionViewer
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -54,9 +54,9 @@
 			this.exceptionStackGroupBox.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.warningPictureBox)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// quitButton
-			// 
+
+
+
             this.quitButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.quitButton.Location = new System.Drawing.Point(455, 511);
 			this.quitButton.Name = "quitButton";
@@ -65,9 +65,9 @@
 			this.quitButton.Text = "&Quit";
 			this.quitButton.UseVisualStyleBackColor = true;
 			this.quitButton.Click += new System.EventHandler(this.QuitButton_Click);
-			// 
-			// debugButton
-			// 
+
+
+
             this.debugButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.debugButton.Image = global::NBug.Properties.Resources.VS2010_16;
 			this.debugButton.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -78,9 +78,9 @@
 			this.debugButton.Text = "  &Debug";
 			this.debugButton.UseVisualStyleBackColor = true;
 			this.debugButton.Click += new System.EventHandler(this.DebugButton_Click);
-			// 
-			// bugReportButton
-			// 
+
+
+
             this.bugReportButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.bugReportButton.Enabled = false;
 			this.bugReportButton.Image = global::NBug.Properties.Resources.Send;
@@ -92,9 +92,9 @@
 			this.bugReportButton.Text = "    &Send Bug Report";
 			this.bugReportButton.UseVisualStyleBackColor = true;
 			this.bugReportButton.Click += new System.EventHandler(this.BugReportButton_Click);
-			// 
-			// messageLabel
-			// 
+
+
+
 			this.messageLabel.AutoSize = true;
 			this.messageLabel.Location = new System.Drawing.Point(56, 38);
 			this.messageLabel.MaximumSize = new System.Drawing.Size(465, 39);
@@ -103,9 +103,9 @@
 			this.messageLabel.Size = new System.Drawing.Size(465, 39);
 			this.messageLabel.TabIndex = 3;
 			this.messageLabel.Text = "A configuration or runtime exception has occured.";
-			// 
-			// topToolStrip
-			// 
+
+
+
 			this.topToolStrip.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
 			this.topToolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.documentationToolStripButton,
@@ -117,9 +117,9 @@
 			this.topToolStrip.Name = "topToolStrip";
 			this.topToolStrip.Size = new System.Drawing.Size(541, 25);
 			this.topToolStrip.TabIndex = 5;
-			// 
-			// documentationToolStripButton
-			// 
+
+
+
 			this.documentationToolStripButton.Image = global::NBug.Properties.Resources.Help_16;
 			this.documentationToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;
 			this.documentationToolStripButton.Name = "documentationToolStripButton";
@@ -127,14 +127,14 @@
 			this.documentationToolStripButton.Tag = "http://www.nbusy.com/projects/nbug/documentation";
 			this.documentationToolStripButton.Text = "Online &Documentation";
 			this.documentationToolStripButton.Click += new System.EventHandler(this.DocumentationToolStripButton_Click);
-			// 
-			// toolStripSeparator1
-			// 
+
+
+
 			this.toolStripSeparator1.Name = "toolStripSeparator1";
 			this.toolStripSeparator1.Size = new System.Drawing.Size(6, 25);
-			// 
-			// forumToolStripLabel
-			// 
+
+
+
 			this.forumToolStripLabel.Image = global::NBug.Properties.Resources.Forum_16;
 			this.forumToolStripLabel.IsLink = true;
 			this.forumToolStripLabel.Name = "forumToolStripLabel";
@@ -142,14 +142,14 @@
 			this.forumToolStripLabel.Tag = "http://www.nbusy.com/forum/f11/";
 			this.forumToolStripLabel.Text = "Discussion Forum";
 			this.forumToolStripLabel.Click += new System.EventHandler(this.ForumToolStripLabel_Click);
-			// 
-			// toolStripSeparator2
-			// 
+
+
+
 			this.toolStripSeparator2.Name = "toolStripSeparator2";
 			this.toolStripSeparator2.Size = new System.Drawing.Size(6, 25);
-			// 
-			// trackerToolStripLabel
-			// 
+
+
+
 			this.trackerToolStripLabel.Image = global::NBug.Properties.Resources.Error_16;
 			this.trackerToolStripLabel.IsLink = true;
 			this.trackerToolStripLabel.Name = "trackerToolStripLabel";
@@ -157,27 +157,27 @@
 			this.trackerToolStripLabel.Tag = "http://www.nbusy.com/tracker/projects/nbug";
 			this.trackerToolStripLabel.Text = "Bug Tracker";
 			this.trackerToolStripLabel.Click += new System.EventHandler(this.TrackerToolStripLabel_Click);
-			// 
-			// exceptionLabel
-			// 
+
+
+
 			this.exceptionLabel.AutoSize = true;
 			this.exceptionLabel.Location = new System.Drawing.Point(11, 96);
 			this.exceptionLabel.Name = "exceptionLabel";
 			this.exceptionLabel.Size = new System.Drawing.Size(57, 13);
 			this.exceptionLabel.TabIndex = 6;
 			this.exceptionLabel.Text = "Exception:";
-			// 
-			// exceptionTextBox
-			// 
+
+
+
             this.exceptionTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.exceptionTextBox.Location = new System.Drawing.Point(74, 93);
 			this.exceptionTextBox.Name = "exceptionTextBox";
 			this.exceptionTextBox.Size = new System.Drawing.Size(226, 20);
 			this.exceptionTextBox.TabIndex = 7;
-			// 
-			// invalidSettingLabel
-			// 
+
+
+
             this.invalidSettingLabel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.invalidSettingLabel.AutoSize = true;
 			this.invalidSettingLabel.Enabled = false;
@@ -186,36 +186,36 @@
 			this.invalidSettingLabel.Size = new System.Drawing.Size(77, 13);
 			this.invalidSettingLabel.TabIndex = 8;
 			this.invalidSettingLabel.Text = "Invalid Setting:";
-			// 
-			// invalidSettingTextBox
-			// 
+
+
+
             this.invalidSettingTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
 			this.invalidSettingTextBox.Enabled = false;
 			this.invalidSettingTextBox.Location = new System.Drawing.Point(403, 93);
 			this.invalidSettingTextBox.Name = "invalidSettingTextBox";
 			this.invalidSettingTextBox.Size = new System.Drawing.Size(121, 20);
 			this.invalidSettingTextBox.TabIndex = 9;
-			// 
-			// targetSiteTextBox
-			// 
+
+
+
             this.targetSiteTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.targetSiteTextBox.Location = new System.Drawing.Point(74, 122);
 			this.targetSiteTextBox.Name = "targetSiteTextBox";
 			this.targetSiteTextBox.Size = new System.Drawing.Size(450, 20);
 			this.targetSiteTextBox.TabIndex = 11;
-			// 
-			// targetSiteLabel
-			// 
+
+
+
 			this.targetSiteLabel.AutoSize = true;
 			this.targetSiteLabel.Location = new System.Drawing.Point(10, 125);
 			this.targetSiteLabel.Name = "targetSiteLabel";
 			this.targetSiteLabel.Size = new System.Drawing.Size(62, 13);
 			this.targetSiteLabel.TabIndex = 10;
 			this.targetSiteLabel.Text = "Target Site:";
-			// 
-			// exceptionMessageTextBox
-			// 
+
+
+
             this.exceptionMessageTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
 			this.exceptionMessageTextBox.Location = new System.Drawing.Point(14, 151);
@@ -224,9 +224,9 @@
 			this.exceptionMessageTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
 			this.exceptionMessageTextBox.Size = new System.Drawing.Size(510, 35);
 			this.exceptionMessageTextBox.TabIndex = 12;
-			// 
-			// exceptionStackGroupBox
-			// 
+
+
+
             this.exceptionStackGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -237,9 +237,9 @@
 			this.exceptionStackGroupBox.TabIndex = 13;
 			this.exceptionStackGroupBox.TabStop = false;
 			this.exceptionStackGroupBox.Text = "Full Exception Stack";
-			// 
-			// exceptionDetails
-			// 
+
+
+
             this.exceptionDetails.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -249,17 +249,17 @@
 			this.exceptionDetails.PropertyColumnWidth = 144;
 			this.exceptionDetails.Size = new System.Drawing.Size(504, 282);
 			this.exceptionDetails.TabIndex = 0;
-			// 
-			// warningPictureBox
-			// 
+
+
+
 			this.warningPictureBox.Location = new System.Drawing.Point(13, 41);
 			this.warningPictureBox.Name = "warningPictureBox";
 			this.warningPictureBox.Size = new System.Drawing.Size(32, 32);
 			this.warningPictureBox.TabIndex = 14;
 			this.warningPictureBox.TabStop = false;
-			// 
-			// InternalExceptionViewer
-			// 
+
+
+
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(541, 542);

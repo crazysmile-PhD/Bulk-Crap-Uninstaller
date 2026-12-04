@@ -22,9 +22,9 @@ namespace UninstallTools.Junk.Containers
 
         public string ValueName { get; }
 
-        /// <summary>
-        /// If not null, overrides ValueName in GetDisplayName
-        /// </summary>
+
+
+
         public string DisplayValueName { get; set; }
 
         public override void Backup(string backupDirectory)

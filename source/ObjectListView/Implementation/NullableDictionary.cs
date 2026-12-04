@@ -30,13 +30,13 @@ using System.Collections;
 
 namespace BrightIdeasSoftware {
 
-    /// <summary>
-    /// A simple-minded implementation of a Dictionary that can handle null as a key.
-    /// </summary>
-    /// <typeparam name="TKey">The type of the dictionary key</typeparam>
-    /// <typeparam name="TValue">The type of the values to be stored</typeparam>
-    /// <remarks>This is not a full implementation and is only meant to handle
-    /// collecting groups by their keys, since groups can have null as a key value.</remarks>
+
+
+
+
+
+
+
     internal class NullableDictionary<TKey, TValue> : Dictionary<TKey, TValue> {
         private bool hasNullKey;
         private TValue nullValue;

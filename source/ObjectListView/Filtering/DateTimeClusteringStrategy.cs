@@ -30,68 +30,68 @@ using System.Globalization;
 
 namespace BrightIdeasSoftware {
 
-    /// <summary>
-    /// This enum is used to indicate various portions of a datetime
-    /// </summary>
+
+
+
     [Flags]
     public enum DateTimePortion {
-        /// <summary>
-        /// Year
-        /// </summary>
+
+
+
         Year = 0x01,
         
-        /// <summary>
-        /// Month
-        /// </summary>
+
+
+
         Month = 0x02,
         
-        /// <summary>
-        /// Day of the month
-        /// </summary>
+
+
+
         Day = 0x04,
         
-        /// <summary>
-        /// Hour
-        /// </summary>
+
+
+
         Hour = 0x08,
         
-        /// <summary>
-        /// Minute
-        /// </summary>
+
+
+
         Minute = 0x10,
 
-        /// <summary>
-        /// Second
-        /// </summary>
+
+
+
         Second = 0x20
     }
 
-    /// <summary>
-    /// This class implements a strategy where the model objects are clustered
-    /// according to some portion of the datetime value in the configured column.
-    /// </summary>
-    /// <remarks>To create a strategy that grouped people who were born in
-    /// the same month, you would create a strategy that extracted just
-    /// the month, and formatted it to show just the month's name. Like this:
-    /// </remarks>
-    /// <example>
-    /// someColumn.ClusteringStrategy = new DateTimeClusteringStrategy(DateTimePortion.Month, "MMMM");
-    /// </example>
+
+
+
+
+
+
+
+
+
+
+
     public class DateTimeClusteringStrategy : ClusteringStrategy {
         #region Life and death
 
-        /// <summary>
-        /// Create a strategy that clusters by month/year
-        /// </summary>
+
+
+
         public DateTimeClusteringStrategy()
             : this(DateTimePortion.Year | DateTimePortion.Month, "MMMM yyyy") {
         }
 
-        /// <summary>
-        /// Create a strategy that clusters around the given parts
-        /// </summary>
-        /// <param name="portions"></param>
-        /// <param name="format"></param>
+
+
+
+
+
         public DateTimeClusteringStrategy(DateTimePortion portions, string format) {
             Portions = portions;
             Format = format;
@@ -101,24 +101,24 @@ namespace BrightIdeasSoftware {
 
         #region Properties
 
-        /// <summary>
-        /// Gets or sets the format string will will be used to create a user-presentable
-        /// version of the cluster key.
-        /// </summary>
-        /// <remarks>The format should use the date/time format strings, as documented
-        /// in the Windows SDK. Both standard formats and custom format will work.</remarks>
-        /// <example>"D" - long date pattern</example>
-        /// <example>"MMMM, yyyy" - "January, 1999"</example>
+
+
+
+
+
+
+
+
         public string Format {
             get { return format;  }
             set { format = value;  }
         }
         private string format;
 
-        /// <summary>
-        /// Gets or sets the parts of the DateTime that will be extracted when
-        /// determining the clustering key for an object.
-        /// </summary>
+
+
+
+
         public DateTimePortion Portions {
             get { return portions;  }
             set { portions = value;  }
@@ -129,20 +129,20 @@ namespace BrightIdeasSoftware {
 
         #region IClusterStrategy implementation
 
-        /// <summary>
-        /// Get the cluster key by which the given model will be partitioned by this strategy
-        /// </summary>
-        /// <param name="model"></param>
-        /// <returns></returns>
+
+
+
+
+
         public override object GetClusterKey(object model) {
-            // Get the data attribute we want from the given model
-            // Make sure the returned value is a DateTime
+
+
             if (Column.GetValue(model) is not DateTime dateTime)
                 return null;
 
-            // Extract the parts of the datetime that we are intereted in.
-            // Even if we aren't interested in a particular portion, we still have to give it a reasonable default
-            // otherwise we won't be able to build a DateTime object for it
+
+
+
             int year = ((Portions & DateTimePortion.Year) == DateTimePortion.Year) ? dateTime.Year : 1;
             int month = ((Portions & DateTimePortion.Month) == DateTimePortion.Month) ? dateTime.Month : 1;
             int day = ((Portions & DateTimePortion.Day) == DateTimePortion.Day) ? dateTime.Day : 1;
@@ -153,22 +153,22 @@ namespace BrightIdeasSoftware {
             return new DateTime(year, month, day, hour, minute, second);
         }
 
-        /// <summary>
-        /// Gets the display label that the given cluster should use
-        /// </summary>
-        /// <param name="cluster"></param>
-        /// <returns></returns>
+
+
+
+
+
         public override string GetClusterDisplayLabel(ICluster cluster) {
             DateTime? dateTime = cluster.ClusterKey as DateTime?; 
 
             return ApplyDisplayFormat(cluster, dateTime.HasValue ? DateToString(dateTime.Value) : NULL_LABEL);
         }
 
-        /// <summary>
-        /// Convert the given date into a user presentable string
-        /// </summary>
-        /// <param name="dateTime"></param>
-        /// <returns></returns>
+
+
+
+
+
         protected virtual string DateToString(DateTime dateTime) {
             if (String.IsNullOrEmpty(Format))
                 return dateTime.ToString(CultureInfo.CurrentUICulture);

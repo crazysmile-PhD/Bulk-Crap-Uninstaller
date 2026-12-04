@@ -60,7 +60,7 @@ namespace WinUpdateHelper
         private static void WaitForInstallerBusy(IUpdateInstaller wuaInstaller)
         {
             var count = 0;
-            // Wait for some seconds
+
             while (wuaInstaller.IsBusy && count++ < 30) Thread.Sleep(250);
             if (count >= 20)
                 throw new TimeoutException("Update installer is busy");

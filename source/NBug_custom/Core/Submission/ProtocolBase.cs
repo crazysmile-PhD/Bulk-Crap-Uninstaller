@@ -16,10 +16,10 @@ namespace NBug.Core.Submission
 {
     public abstract class ProtocolBase : IProtocol
     {
-        /// <summary>
-        ///     Initializes a new instance of the ProtocolBase class to be extended by derived types.
-        /// </summary>
-        /// <param name="connectionString">Connection string to be parsed.</param>
+
+
+
+
         protected ProtocolBase(string connectionString)
         {
             var fields = ConnectionStringParser.Parse(connectionString);
@@ -52,9 +52,9 @@ namespace NBug.Core.Submission
         {
         }
 
-        /// <summary>
-        ///     Gets serialized representation of the connection string.
-        /// </summary>
+
+
+
         public string ConnectionString
         {
             get
@@ -75,7 +75,7 @@ namespace NBug.Core.Submission
 
                         if (!string.IsNullOrEmpty(val))
                         {
-                            // Escape = and ; characters
+
                             connectionString += string.Format(
                                 "{0}={1};", property.Name.Replace(";", @"\;").Replace("=", @"\="),
                                 val.Replace(";", @"\;").Replace("=", @"\="));
@@ -87,7 +87,7 @@ namespace NBug.Core.Submission
             }
         }
 
-        // Password field may contain the illegal ';' character so it is always the last field and isolated
+
         public abstract bool Send(string fileName, Stream file, Report report, SerializableException exception);
 
         internal string GetSettingsPasswordField(string connectionString)

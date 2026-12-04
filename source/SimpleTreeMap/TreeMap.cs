@@ -82,17 +82,17 @@ namespace SimpleTreeMap
             SetStyle(ControlStyles.DoubleBuffer, true);
         }
 
-        /// <summary>
-        /// Calculate area to be drawn for this rectangle.
-        /// Make sure to leave a 1px border around the map and between other rectangles.
-        /// </summary>
+
+
+
+
         private void CalculatePaintRect(SliceRectangle<object> r)
         {
             r.PaintRect = new Rectangle(r.X == 0 ? 1 : r.X, r.Y == 0 ? 1 : r.Y, r.Width - (r.X == 0 ? 2 : 1), r.Height - (r.Y == 0 ? 2 : 1));
 
             r.PaintRect.Offset(ClientRectangle.Location);
 
-            // Avoid unnecessary drawing
+
             if (r.PaintRect.Height < 2 || r.PaintRect.Width < 2)
                 r.PaintRect = Rectangle.Empty;
         }
@@ -164,9 +164,9 @@ namespace SimpleTreeMap
         {
             base.OnPaint(e);
 
-            // todo draw whole thing based on input, input is set by populate
 
-            //var font = new Font("Arial", 8);
+
+
             var gfx = e.Graphics;
 
             gfx.FillRectangle(new SolidBrush(Color.Black), ClientRectangle);
@@ -188,8 +188,8 @@ namespace SimpleTreeMap
                 else
                     gfx.FillRectangle(_brushCache[r.Slice.Elements.First().Color], r.PaintRect);
 
-                //gfx.DrawString(r.Slice.Elements.First().Object.ToString(), font,
-                //    new SolidBrush(Control.DefaultForeColor), r.X, r.Y);
+
+
             }
         }
 

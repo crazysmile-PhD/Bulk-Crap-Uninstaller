@@ -86,7 +86,7 @@ namespace UninstallTools.Factory
 
                     Cache.Clear();
 
-                    // Ignore entries if more than 1 have the same cache id
+
                     foreach (var group in result
                                           .GroupBy(x => x.Entry.GetCacheId())
                                           .Where(g => g.Key != null && g.CountEquals(1)))
@@ -145,7 +145,7 @@ namespace UninstallTools.Factory
             }
         }
 
-        /// <summary>Prevent snapshots held by active scans from recreating a disabled cache.</summary>
+
         internal void RetireAndDelete()
         {
             lock (_sync)

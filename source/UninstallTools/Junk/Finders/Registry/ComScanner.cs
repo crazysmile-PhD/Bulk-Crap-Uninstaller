@@ -29,7 +29,7 @@ namespace UninstallTools.Junk.Finders.Registry
         private List<ComEntry> _comEntries;
         private Dictionary<string, string[]> _extensionKeyNames;
 
-        public override string CategoryName => Localisation.Junk_Clsid_GroupName; // "COM Objects";
+        public override string CategoryName => Localisation.Junk_Clsid_GroupName;
 
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
@@ -77,7 +77,7 @@ namespace UninstallTools.Junk.Finders.Registry
                             {
                                 if (extensionKey == null) continue;
 
-                                // Contains subkeys with default values containing class guids of the extensions
+
                                 using (var shellExKey = extensionKey.OpenSubKey("ShellEx"))
                                 {
                                     if (shellExKey != null)
@@ -93,7 +93,7 @@ namespace UninstallTools.Junk.Finders.Registry
                                     }
                                 }
 
-                                // Contains default value pointing to a class guid
+
                                 using (var persistentHandlerKey = extensionKey.OpenSubKey("PersistentHandler"))
                                 {
                                     if (string.Equals(persistentHandlerKey?.GetValue(null, null) as string, comEntry.Guid, StringComparison.OrdinalIgnoreCase))
@@ -102,7 +102,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
                                 if (comEntry.ProgId != null || comEntry.VersionIndependentProgId != null)
                                 {
-                                    // Contains values with names corresponding to ProgIDs
+
                                     using (var openWithProgidsKey = extensionKey.OpenSubKey("OpenWithProgIDs"))
                                     {
                                         if (openWithProgidsKey != null)
@@ -151,8 +151,8 @@ namespace UninstallTools.Junk.Finders.Registry
                 }
             }
 
-            // Gather com interface info
-            // https://docs.microsoft.com/en-us/windows/desktop/com/interface-key
+
+
             foreach (var classesKeyPath in _classesKeys)
             {
                 using (var interfacesKey = RegistryTools.OpenRegistryKey(Path.Combine(classesKeyPath, "Interface"), false, true))
@@ -176,14 +176,14 @@ namespace UninstallTools.Junk.Finders.Registry
 
         private static void GetClsidEntries(ICollection<ComEntry> results, RegistryKey classes)
         {
-            // https://docs.microsoft.com/en-us/windows/desktop/com/clsid-key-hklm
+
             using (var clsid = RegistryTools.OpenRegistryKey(Path.Combine(classes.Name, "CLSID"), false, true))
             {
                 if (clsid == null) return;
 
                 foreach (var clsidGuid in clsid.GetSubKeyNames())
                 {
-                    // This catches most system classes, rest is caught by IsSystemDirectory check later
+
                     if (IsSystemGuid(clsidGuid)) continue;
 
                     RegistryKey guidKey = null;
@@ -270,7 +270,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
         private static bool IsSystemGuid(string guid)
         {
-            // Treat missing/invalid GUID text as non-target so callers can safely skip it.
+
             if (string.IsNullOrEmpty(guid)) return true;
             return guid.Contains("-0000-") || guid[0] != '{';
         }
@@ -310,7 +310,7 @@ namespace UninstallTools.Junk.Finders.Registry
             public readonly List<string> InterfaceNames = new();
 
             public string FullFilename;
-            //https://docs.microsoft.com/en-us/windows/desktop/com/-progid--key
+
             public string ProgId;
             public string VersionIndependentProgId;
 

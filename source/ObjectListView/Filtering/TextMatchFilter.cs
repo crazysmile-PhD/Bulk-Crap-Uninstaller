@@ -39,78 +39,78 @@ using System.Drawing;
 
 namespace BrightIdeasSoftware {
 
-    /// <summary>
-    /// Instances of this class include only those rows of the listview
-    /// that match one or more given strings.
-    /// </summary>
-    /// <remarks>This class can match strings by prefix, regex, or simple containment.
-    /// There are factory methods for each of these matching strategies.</remarks>
+
+
+
+
+
+
     public class TextMatchFilter : AbstractModelFilter {
 
         #region Life and death
 
-        /// <summary>
-        /// Create a text filter that will include rows where any cell matches 
-        /// any of the given regex expressions.
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="texts"></param>
-        /// <returns></returns>
-        /// <remarks>Any string that is not a valid regex expression will be ignored.</remarks>
+
+
+
+
+
+
+
+
         public static TextMatchFilter Regex(ObjectListView olv, params string[] texts) {
             TextMatchFilter filter = new TextMatchFilter(olv);
             filter.RegexStrings = texts;
             return filter;
         }
 
-        /// <summary>
-        /// Create a text filter that includes rows where any cell begins with one of the given strings
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="texts"></param>
-        /// <returns></returns>
+
+
+
+
+
+
         public static TextMatchFilter Prefix(ObjectListView olv, params string[] texts) {
             TextMatchFilter filter = new TextMatchFilter(olv);
             filter.PrefixStrings = texts;
             return filter;
         }
 
-        /// <summary>
-        /// Create a text filter that includes rows where any cell contains any of the given strings.
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="texts"></param>
-        /// <returns></returns>
+
+
+
+
+
+
         public static TextMatchFilter Contains(ObjectListView olv, params string[] texts) {
             TextMatchFilter filter = new TextMatchFilter(olv);
             filter.ContainsStrings = texts;
             return filter;
         }
 
-        /// <summary>
-        /// Create a TextFilter
-        /// </summary>
-        /// <param name="olv"></param>
+
+
+
+
         public TextMatchFilter(ObjectListView olv) {
             ListView = olv;
         }
 
-        /// <summary>
-        /// Create a TextFilter that finds the given string
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="text"></param>
+
+
+
+
+
         public TextMatchFilter(ObjectListView olv, string text) {
             ListView = olv;
             ContainsStrings = new string[] { text };
         }
 
-        /// <summary>
-        /// Create a TextFilter that finds the given string using the given comparison
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="text"></param>
-        /// <param name="comparison"></param>
+
+
+
+
+
+
         public TextMatchFilter(ObjectListView olv, string text, StringComparison comparison) {
             ListView = olv;
             ContainsStrings = new string[] { text };
@@ -121,30 +121,30 @@ namespace BrightIdeasSoftware {
 
         #region Public properties
 
-        /// <summary>
-        /// Gets or sets which columns will be used for the comparisons? If this is null, all columns will be used
-        /// </summary>
+
+
+
         public OLVColumn[] Columns {
             get { return columns; }
             set { columns = value; }
         }
         private OLVColumn[] columns;
 
-        /// <summary>
-        /// Gets or sets additional columns which will be used in the comparison. These will be used
-        /// in addition to either the Columns property or to all columns taken from the control.
-        /// </summary>
+
+
+
+
         public OLVColumn[] AdditionalColumns {
             get { return additionalColumns; }
             set { additionalColumns = value; }
         }
         private OLVColumn[] additionalColumns;
 
-        /// <summary>
-        /// Gets or sets the collection of strings that will be used for 
-        /// contains matching. Setting this replaces all previous texts
-        /// of any kind.
-        /// </summary>
+
+
+
+
+
         public IEnumerable<string> ContainsStrings {
             get {
                 foreach (TextMatchingStrategy component in MatchingStrategies)
@@ -159,33 +159,33 @@ namespace BrightIdeasSoftware {
             }
         }
 
-        /// <summary>
-        /// Gets whether or not this filter has any search criteria
-        /// </summary>
+
+
+
         public bool HasComponents {
             get {
                 return MatchingStrategies.Count > 0;
             }
         }
 
-        /// <summary>
-        /// Gets or set the ObjectListView upon which this filter will work
-        /// </summary>
-        /// <remarks>
-        /// You cannot really rebase a filter after it is created, so do not change this value.
-        /// It is included so that it can be set in an object initializer.
-        /// </remarks>
+
+
+
+
+
+
+
         public ObjectListView ListView {
             get { return listView; }
             set { listView = value; }
         }
         private ObjectListView listView;
 
-        /// <summary>
-        /// Gets or sets the collection of strings that will be used for 
-        /// prefix matching. Setting this replaces all previous texts
-        /// of any kind.
-        /// </summary>
+
+
+
+
+
         public IEnumerable<string> PrefixStrings {
             get {
                 foreach (TextMatchingStrategy component in MatchingStrategies)
@@ -200,14 +200,14 @@ namespace BrightIdeasSoftware {
             }
         }
 
-        /// <summary>
-        /// Gets or sets the options that will be used when compiling the regular expression.
-        /// </summary>
-        /// <remarks>
-        /// This is only used when doing Regex matching (obviously).
-        /// If this is not set specifically, the appropriate options are chosen to match the
-        /// StringComparison setting (culture invariant, case sensitive).
-        /// </remarks>
+
+
+
+
+
+
+
+
         public RegexOptions RegexOptions {
             get {
                 if (!regexOptions.HasValue) {
@@ -239,11 +239,11 @@ namespace BrightIdeasSoftware {
         }
         private RegexOptions? regexOptions;
 
-        /// <summary>
-        /// Gets or sets the collection of strings that will be used for 
-        /// regex pattern matching. Setting this replaces all previous texts
-        /// of any kind.
-        /// </summary>
+
+
+
+
+
         public IEnumerable<string> RegexStrings {
             get {
                 foreach (TextMatchingStrategy component in MatchingStrategies)
@@ -258,9 +258,9 @@ namespace BrightIdeasSoftware {
             }
         }
 
-        /// <summary>
-        /// Gets or  sets how the filter will match text
-        /// </summary>
+
+
+
         public StringComparison StringComparison {
             get { return stringComparison; }
             set { stringComparison = value; }
@@ -271,10 +271,10 @@ namespace BrightIdeasSoftware {
 
         #region Implementation
 
-        /// <summary>
-        /// Loop over the columns that are being considering by the filter
-        /// </summary>
-        /// <returns></returns>
+
+
+
+
         protected virtual IEnumerable<OLVColumn> IterateColumns() {
             if (Columns == null) {
                 foreach (OLVColumn column in ListView.Columns)
@@ -293,11 +293,11 @@ namespace BrightIdeasSoftware {
 
         #region Public interface
 
-        /// <summary>
-        /// Do the actual work of filtering
-        /// </summary>
-        /// <param name="modelObject"></param>
-        /// <returns></returns>
+
+
+
+
+
         public override bool Filter(object modelObject) {
             if (ListView == null || !HasComponents)
                 return true;
@@ -321,13 +321,13 @@ namespace BrightIdeasSoftware {
             return false;
         }
 
-        /// <summary>
-        /// Find all the ways in which this filter matches the given string.
-        /// </summary>
-        /// <remarks>This is used by the renderer to decide which bits of
-        /// the string should be highlighted</remarks>
-        /// <param name="cellText"></param>
-        /// <returns>A list of character ranges indicating the matched substrings</returns>
+
+
+
+
+
+
+
         public IEnumerable<CharacterRange> FindAllMatchedRanges(string cellText) {
             List<CharacterRange> ranges = new List<CharacterRange>();
 
@@ -339,11 +339,11 @@ namespace BrightIdeasSoftware {
             return ranges;
         }
 
-        /// <summary>
-        /// Is the given column one of the columns being used by this filter?
-        /// </summary>
-        /// <param name="column"></param>
-        /// <returns></returns>
+
+
+
+
+
         public bool IsIncluded(OLVColumn column) {
             if (Columns == null) {
                 return column.ListView == ListView;
@@ -367,100 +367,100 @@ namespace BrightIdeasSoftware {
 
         #region Components
 
-        /// <summary>
-        /// Base class for the various types of string matching that TextMatchFilter provides
-        /// </summary>
+
+
+
         abstract protected class TextMatchingStrategy {
 
-            /// <summary>
-            /// Gets how the filter will match text
-            /// </summary>
+
+
+
             public StringComparison StringComparison {
                 get { return TextFilter.StringComparison; }
             }
 
-            /// <summary>
-            /// Gets the text filter to which this component belongs
-            /// </summary>
+
+
+
             public TextMatchFilter TextFilter {
                 get { return textFilter; }
                 set { textFilter = value; }
             }
             private TextMatchFilter textFilter;
 
-            /// <summary>
-            /// Gets or sets the text that will be matched
-            /// </summary>
+
+
+
             public string Text {
                 get { return text; }
                 set { text = value; }
             }
             private string text;
 
-            /// <summary>
-            /// Find all the ways in which this filter matches the given string.
-            /// </summary>
-            /// <remarks>
-            /// <para>
-            /// This is used by the renderer to decide which bits of
-            /// the string should be highlighted.
-            /// </para>
-            /// <para>this.Text will not be null or empty when this is called.</para>
-            /// </remarks>
-            /// <param name="cellText">The text of the cell we want to search</param>
-            /// <returns>A list of character ranges indicating the matched substrings</returns>
+
+
+
+
+
+
+
+
+
+
+
+
             abstract public IEnumerable<CharacterRange> FindAllMatchedRanges(string cellText);
 
-            /// <summary>
-            /// Does the given text match the filter
-            /// </summary>
-            /// <remarks>
-            /// <para>this.Text will not be null or empty when this is called.</para>
-            /// </remarks>
-            /// <param name="cellText">The text of the cell we want to search</param>
-            /// <returns>Return true if the given cellText matches our strategy</returns>
+
+
+
+
+
+
+
+
             abstract public bool MatchesText(string cellText);
         }
 
-        /// <summary>
-        /// This component provides text contains matching strategy.
-        /// </summary>
+
+
+
         protected class TextContainsMatchingStrategy : TextMatchingStrategy {
 
-            /// <summary>
-            /// Create a text contains strategy
-            /// </summary>
-            /// <param name="filter"></param>
-            /// <param name="text"></param>
+
+
+
+
+
             public TextContainsMatchingStrategy(TextMatchFilter filter, string text) {
                 TextFilter = filter;
                 Text = text;
             }
 
-            /// <summary>
-            /// Does the given text match the filter
-            /// </summary>
-            /// <remarks>
-            /// <para>this.Text will not be null or empty when this is called.</para>
-            /// </remarks>
-            /// <param name="cellText">The text of the cell we want to search</param>
-            /// <returns>Return true if the given cellText matches our strategy</returns>
+
+
+
+
+
+
+
+
             override public bool MatchesText(string cellText) {
                 return cellText.IndexOf(Text, StringComparison) != -1;
             }
 
-            /// <summary>
-            /// Find all the ways in which this filter matches the given string.
-            /// </summary>
-            /// <remarks>
-            /// <para>
-            /// This is used by the renderer to decide which bits of
-            /// the string should be highlighted.
-            /// </para>
-            /// <para>this.Text will not be null or empty when this is called.</para>
-            /// </remarks>
-            /// <param name="cellText">The text of the cell we want to search</param>
-            /// <returns>A list of character ranges indicating the matched substrings</returns>
+
+
+
+
+
+
+
+
+
+
+
+
             override public IEnumerable<CharacterRange> FindAllMatchedRanges(string cellText) {
                 List<CharacterRange> ranges = new List<CharacterRange>();
 
@@ -474,45 +474,45 @@ namespace BrightIdeasSoftware {
             }
         }
 
-        /// <summary>
-        /// This component provides text begins with matching strategy.
-        /// </summary>
+
+
+
         protected class TextBeginsMatchingStrategy : TextMatchingStrategy {
 
-            /// <summary>
-            /// Create a text begins strategy
-            /// </summary>
-            /// <param name="filter"></param>
-            /// <param name="text"></param>
+
+
+
+
+
             public TextBeginsMatchingStrategy(TextMatchFilter filter, string text) {
                 TextFilter = filter;
                 Text = text;
             }
 
-            /// <summary>
-            /// Does the given text match the filter
-            /// </summary>
-            /// <remarks>
-            /// <para>this.Text will not be null or empty when this is called.</para>
-            /// </remarks>
-            /// <param name="cellText">The text of the cell we want to search</param>
-            /// <returns>Return true if the given cellText matches our strategy</returns>
+
+
+
+
+
+
+
+
             override public bool MatchesText(string cellText) {
                 return cellText.StartsWith(Text, StringComparison);
             }
 
-            /// <summary>
-            /// Find all the ways in which this filter matches the given string.
-            /// </summary>
-            /// <remarks>
-            /// <para>
-            /// This is used by the renderer to decide which bits of
-            /// the string should be highlighted.
-            /// </para>
-            /// <para>this.Text will not be null or empty when this is called.</para>
-            /// </remarks>
-            /// <param name="cellText">The text of the cell we want to search</param>
-            /// <returns>A list of character ranges indicating the matched substrings</returns>
+
+
+
+
+
+
+
+
+
+
+
+
             override public IEnumerable<CharacterRange> FindAllMatchedRanges(string cellText) {
                 List<CharacterRange> ranges = new List<CharacterRange>();
 
@@ -524,37 +524,37 @@ namespace BrightIdeasSoftware {
 
         }
 
-        /// <summary>
-        /// This component provides regex matching strategy.
-        /// </summary>
+
+
+
         protected class TextRegexMatchingStrategy : TextMatchingStrategy {
 
-            /// <summary>
-            /// Creates a regex strategy
-            /// </summary>
-            /// <param name="filter"></param>
-            /// <param name="text"></param>
+
+
+
+
+
             public TextRegexMatchingStrategy(TextMatchFilter filter, string text) {
                 TextFilter = filter;
                 Text = text;
             }
 
-            /// <summary>
-            /// Gets or sets the options that will be used when compiling the regular expression.
-            /// </summary>
+
+
+
             public RegexOptions RegexOptions {
                 get {
                     return TextFilter.RegexOptions;
                 }
             }
 
-            /// <summary>
-            /// Gets or sets a compilex regular expression, based on our current Text and RegexOptions.
-            /// </summary>
-            /// <remarks>
-            /// If Text fails to compile as a regular expression, this will return a Regex object
-            /// that will match all strings.
-            /// </remarks>
+
+
+
+
+
+
+
             protected Regex Regex {
                 get {
                     if (regex == null) {
@@ -573,9 +573,9 @@ namespace BrightIdeasSoftware {
             }
             private Regex regex;
 
-            /// <summary>
-            /// Gets whether or not our current regular expression is a valid regex
-            /// </summary>
+
+
+
             protected bool IsRegexInvalid {
                 get {
                     return Regex == InvalidRegexMarker;
@@ -583,32 +583,32 @@ namespace BrightIdeasSoftware {
             }
             static private Regex InvalidRegexMarker = new(".*");
 
-            /// <summary>
-            /// Does the given text match the filter
-            /// </summary>
-            /// <remarks>
-            /// <para>this.Text will not be null or empty when this is called.</para>
-            /// </remarks>
-            /// <param name="cellText">The text of the cell we want to search</param>
-            /// <returns>Return true if the given cellText matches our strategy</returns>
+
+
+
+
+
+
+
+
             public override bool MatchesText(string cellText) {
                 if (IsRegexInvalid)
                     return true;
                 return Regex.Match(cellText).Success;
             }
 
-            /// <summary>
-            /// Find all the ways in which this filter matches the given string.
-            /// </summary>
-            /// <remarks>
-            /// <para>
-            /// This is used by the renderer to decide which bits of
-            /// the string should be highlighted.
-            /// </para>
-            /// <para>this.Text will not be null or empty when this is called.</para>
-            /// </remarks>
-            /// <param name="cellText">The text of the cell we want to search</param>
-            /// <returns>A list of character ranges indicating the matched substrings</returns>
+
+
+
+
+
+
+
+
+
+
+
+
             override public IEnumerable<CharacterRange> FindAllMatchedRanges(string cellText) {
                 List<CharacterRange> ranges = new List<CharacterRange>();
 

@@ -10,16 +10,16 @@ namespace SteamHelper
 {
     public static class Misc
     {
-        /// <summary>
-        ///     Attempts to separate filename (or filename with path) from the supplied arguments.
-        ///     KeyValuePair(filename, arguments)
-        /// </summary>
+
+
+
+
         public static KeyValuePair<string, string> SeparateArgsFromCommand(string fullCommand)
         {
             if (fullCommand == null)
                 throw new ArgumentNullException(nameof(fullCommand));
 
-            // Get rid of whitespaces
+
             fullCommand = fullCommand.Trim();
 
             if (string.IsNullOrEmpty(fullCommand))
@@ -29,25 +29,25 @@ namespace SteamHelper
             if (firstDot < 0)
                 throw new FormatException();
 
-            // Check if the path is contained inside of quotation marks.
-            // Assume that the quotation mark must come before the dot. Otherwise, it is likely that the arguments use quotations.
+
+
             var pathEnd = fullCommand.IndexOf('"', 0, firstDot);
 
             if (pathEnd >= 0)
             {
-                // If yes, find the closing quotation mark and set its index as path end
+
                 pathEnd = fullCommand.IndexOf('"', pathEnd + 1);
 
                 if (pathEnd < 0)
                 {
-                    // If no ending quote has been found, explode gracefully.
+
                     throw new FormatException();
                 }
-                pathEnd += 1; //?
+                pathEnd += 1;
             }
 
-            // If quotation marks were missing, check for any invalid characters after last dot
-            // in case of eg: c:\test.dir thing\filename.exe?0 used to get icons
+
+
             if (pathEnd < 0)
             {
                 var endIndex = 0;
@@ -71,23 +71,23 @@ namespace SteamHelper
                 }
             }
 
-            // Begin extracting filename and arguments
+
             string filename;
             var args = string.Empty;
 
             if (pathEnd < 0 || pathEnd >= fullCommand.Length)
             {
-                // Looks like there were no arguments, assume whole command is a filename
+
                 filename = fullCommand;
             }
             else
             {
-                // pathEnd shows the end of the filename (and start of the arguments)
+
                 filename = fullCommand.Substring(0, pathEnd).TrimEnd();
                 args = fullCommand.Substring(pathEnd).TrimStart();
             }
 
-            filename = filename.Trim('"'); // Get rid of the quotation marks
+            filename = filename.Trim('"');
             return new KeyValuePair<string, string>(filename, args);
         }
 

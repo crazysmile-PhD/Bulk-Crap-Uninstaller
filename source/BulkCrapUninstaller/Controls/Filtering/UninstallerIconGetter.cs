@@ -22,7 +22,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
         private static readonly string InvalidIconKey = "invalidIcon";
         private static readonly string MsiexecIconKey = "msiexecIcon";
         private static readonly string UpdateIconKey = "updateIcon";
-        // The name "OperatingSystem" is important
+
         private static readonly string WindowsIconKey = "OperatingSystem";
 
         public UninstallerIconGetter()
@@ -61,14 +61,14 @@ namespace BulkCrapUninstaller.Controls.Filtering
             return InvalidIconKey;
         }
 
-        /// <exception cref="PlatformNotSupportedException">The current platform is not supported.</exception>
+
         public void UpdateIconList(IEnumerable<ApplicationUninstallerEntry> objList)
         {
             IconList = new ImageList();
             var windowsPath = Environment.GetFolderPath(Environment.SpecialFolder.System);
             IconList.Images.Add(ApplicationIconKey, SystemIcons.Application);
             IconList.Images.Add(InvalidIconKey, SystemIcons.Exclamation);
-            IconList.Images.Add(WindowsIconKey, SystemIcons.Shield); //SystemIcons.WinLogo); winlogo not working on xp?
+            IconList.Images.Add(WindowsIconKey, SystemIcons.Shield);
             IconList.Images.Add(UpdateIconKey, SystemIcons.Shield);
             var msiIcon = DrawingTools.TryExtractAssociatedIcon(windowsPath + @"\msiexec.exe");
             IconList.Images.Add(MsiexecIconKey, msiIcon ?? SystemIcons.Application);
@@ -88,7 +88,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
                 }
                 catch
                 {
-                    // Revert to default icon
+
                 }
             }
         }

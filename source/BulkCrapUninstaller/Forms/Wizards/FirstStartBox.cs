@@ -43,21 +43,21 @@ namespace BulkCrapUninstaller.Forms
             _pages = new[] { page1, page2, page3, pageCorrupted, pageNetwork, page5 };
             _pageWidth = page1.Width + spacer4.Width;
             
-            // List view
+
             _settings.BindControl(checkBoxCheckboxes, x => x.UninstallerListUseCheckboxes, this);
             _settings.BindControl(checkBoxGroups, x => x.UninstallerListUseGroups, this);
             _settings.BindControl(checkBoxCertTest, x => x.AdvancedTestCertificates, this);
 
-            // Advanced
+
             _settings.BindControl(checkBoxDiisableProtection, x => x.AdvancedDisableProtection, this);
             _settings.BindControl(checkBoxListProtected, x => x.FilterShowProtected, this);
             _settings.BindControl(checkBoxListSysComp, x => x.FilterShowSystemComponents, this);
 
-            // Corrupted
+
             _settings.BindControl(checkBoxInvalidTest, x => x.AdvancedTestInvalid, this);
             _settings.BindControl(checkBoxOrphans, x => x.AdvancedDisplayOrphans, this);
 
-            // Network
+
             _settings.BindControl(checkBoxSendStats, x => x.MiscSendStatistics, this);
             _settings.BindControl(checkBoxUpdateSearch, x => x.MiscCheckForUpdates, this);
             _settings.BindControl(checkBoxRatings, x => x.MiscUserRatings, this);
@@ -167,11 +167,11 @@ namespace BulkCrapUninstaller.Forms
                 resultXPos = _targetXPos;
             }
 
-            //Console.WriteLine(string.Format("{0,5}{1,5}{2,5}", currentXPos, change, resultXPos));
+
 
             resultXPos = Math.Clamp(resultXPos, scrollPanel.HorizontalScroll.Minimum, scrollPanel.HorizontalScroll.Maximum);
 
-            // Double assign is needed because of a bug in the control
+
             scrollPanel.HorizontalScroll.Value = resultXPos;
             scrollPanel.HorizontalScroll.Value = resultXPos;
 
@@ -190,14 +190,14 @@ namespace BulkCrapUninstaller.Forms
 
             _targetXPos = _pageNumber * _pageWidth;
 
-            timer1.Enabled = false; // Not actually needed
+            timer1.Enabled = false;
             var currentValue = scrollPanel.HorizontalScroll.Value;
 
-            // Bug in the control: Scroll bar resets when the Enabled property is set to false
+
             buttonNext.Enabled = _pageNumber < _pages.Length - 1;
             buttonPrev.Enabled = _pageNumber > 0;
 
-            // Double assign is needed because of a bug in the control
+
             scrollPanel.HorizontalScroll.Value = currentValue;
             scrollPanel.HorizontalScroll.Value = currentValue;
 

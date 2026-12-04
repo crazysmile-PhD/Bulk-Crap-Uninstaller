@@ -18,7 +18,7 @@ namespace UninstallTools.Factory
     public class ScriptFactory : IIndependantUninstallerFactory
     {
         private static readonly PropertyInfo[] EntryProps;
-        //private static readonly PropertyInfo[] SystemIconProps;
+
         
         private static string HelperPath { get; } = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, @"ScriptHelper.exe");
         private static bool IsHelperAvailable() => File.Exists(HelperPath);
@@ -30,10 +30,10 @@ namespace UninstallTools.Factory
                 .Where(p => p.CanWrite && p.PropertyType == typeof(string))
                 .ToArray();
 
-            // SystemIconProps = typeof(SystemIcons)
-            //     .GetProperties(BindingFlags.Static | BindingFlags.Public)
-            //     .Where(p => p.CanRead)
-            //     .ToArray();
+
+
+
+
         }
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
@@ -52,7 +52,7 @@ namespace UninstallTools.Factory
             {
                 var entry = new ApplicationUninstallerEntry();
 
-                // Automatically fill in any supplied static properties
+
                 foreach (var entryProp in EntryProps)
                 {
                     if (!dataSet.TryGetValue(entryProp.Name, out var item) || string.IsNullOrEmpty(item))
@@ -73,13 +73,13 @@ namespace UninstallTools.Factory
                 if (string.IsNullOrEmpty(entry.Publisher))
                     entry.Publisher = "Script";
 
-                //if (dataSet.TryGetValue("SystemIcon", out var icon) && !string.IsNullOrEmpty(icon))
-                //{
-                //    var iconObj = SystemIconProps
-                //        .FirstOrDefault(p => p.Name.Equals(icon, StringComparison.OrdinalIgnoreCase))
-                //        ?.GetValue(null, null) as Icon;
-                //    entry.IconBitmap = iconObj;
-                //}
+
+
+
+
+
+
+
                 entry.IconBitmap = SystemIcons.Shield;
 
                 results.Add(entry);

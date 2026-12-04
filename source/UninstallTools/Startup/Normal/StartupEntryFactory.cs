@@ -17,16 +17,16 @@ namespace UninstallTools.Startup.Normal
 {
     public static class StartupEntryFactory
     {
-        /// <summary>
-        ///     Ordinal locations that contain startup entries
-        /// </summary>
+
+
+
         internal static readonly IEnumerable<StartupPointData> RunLocations = new[]
         {
-            // Normally those keys should not exist, they are not scanned by windows
-            /*new StartupPointData(false, true, false, true, @"HKCU\Wow\Run",
-                @"HKEY_CURRENT_USER\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run\"),
-            new StartupPointData(false, true, true, true, @"HKCU\Wow\RunOnce",
-                @"HKEY_CURRENT_USER\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\RunOnce\"),*/
+
+
+
+
+
 
             new StartupPointData(true, true, false, true, @"HKLM\Wow\Run",
                 @"HKEY_LOCAL_MACHINE\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run"),
@@ -46,9 +46,9 @@ namespace UninstallTools.Startup.Normal
                 WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_STARTUP))
         }.AsEnumerable();
         
-        /// <summary>
-        ///     Look for and return all of the startup entries stored in Startup folders and Run/RunOnce registry keys.
-        /// </summary>
+
+
+
         public static IEnumerable<StartupEntry> GetStartupItems(Action<Exception> reportError)
         {
             if (reportError == null) throw new ArgumentNullException(nameof(reportError));
@@ -60,9 +60,9 @@ namespace UninstallTools.Startup.Normal
             return StartupEntryManager.DisableFunctions.AddDisableInfo(results);
         }
 
-        /// <summary>
-        ///     Look for links in startup folders
-        /// </summary>
+
+
+
         private static IEnumerable<StartupEntry> GetDriveStartupItems(StartupPointData point, Action<Exception> reportError)
         {
             if (!Directory.Exists(point.Path))
@@ -85,9 +85,9 @@ namespace UninstallTools.Startup.Normal
             }
         }
 
-        /// <summary>
-        ///     Look for registry values in the run keys
-        /// </summary>
+
+
+
         private static IEnumerable<StartupEntry> GetRegStartupItems(StartupPointData point, Action<Exception> reportError)
         {
             var results = new List<StartupEntry>();
@@ -117,7 +117,7 @@ namespace UninstallTools.Startup.Normal
             }
             catch (ArgumentException)
             {
-                // Key doesn't exist, create it
+
                 RegistryTools.CreateSubKeyRecursively(point.Path)?.Close();
             }
             catch (SecurityException ex)

@@ -15,20 +15,20 @@ using NBug.Core.Util.Storage;
 
 namespace NBug.Core.Submission
 {
-    //using System.Threading.Tasks;
+
 
     internal class Dispatcher
     {
-        /// <summary>
-        ///     Initializes a new instance of the Dispatcher class to send queued reports.
-        /// </summary>
-        /// <param name="isAsynchronous">
-        ///     Decides whether to start the dispatching process asynchronously on a background thread.
-        /// </param>
+
+
+
+
+
+
         internal Dispatcher(bool isAsynchronous)
         {
-            // Test if it has NOT been more than x many days since entry assembly was last modified)
-            // This is the exact verifier code in the BugReport.cs of CreateReportZip() function
+
+
             if (Settings.StopReportingAfter < 0
                 ||
                 File.GetLastWriteTime(Settings.EntryAssembly.Location)
@@ -37,13 +37,13 @@ namespace NBug.Core.Submission
             {
                 if (isAsynchronous)
                 {
-                    // Log and swallow NBug's internal exceptions by default
+
                     new Thread(Dispatch).Start();
-                    /*
-					Task.Factory.StartNew(this.Dispatch)
-					    .ContinueWith(
-						    t => Logger.Error("An exception occurred while dispatching bug report. Check the inner exception for details", t.Exception), 
-						    TaskContinuationOptions.OnlyOnFaulted);*/
+
+
+
+
+
                 }
                 else
                 {
@@ -63,16 +63,16 @@ namespace NBug.Core.Submission
 
         private void Dispatch()
         {
-            // Make sure that we are not interfering with the crucial startup work);
+
             if (!Settings.RemoveThreadSleep)
             {
                 Thread.Sleep(Settings.SleepBeforeSend*1000);
             }
 
-            // Truncate extra report files and try to send the first one in the queue
+
             Storer.TruncateReportFiles();
 
-            // Now go through configured destinations and submit to all automatically
+
             for (var hasReport = true; hasReport;)
             {
                 using (var storer = new Storer())
@@ -80,7 +80,7 @@ namespace NBug.Core.Submission
                 {
                     if (stream != null)
                     {
-                        // Extract crash/exception report data from the zip file. Delete the zip file if no data can be retrieved (i.e. corrupt file)
+
                         ExceptionData exceptionData;
                         try
                         {
@@ -95,13 +95,13 @@ namespace NBug.Core.Submission
                             return;
                         }
 
-                        // Now submit the report file to all configured bug report submission targets
+
                         if (EnumerateDestinations(stream, exceptionData) == false)
                         {
                             break;
                         }
 
-                        // Delete the file after it was sent
+
                         storer.DeleteCurrentReportFile();
                     }
                     else
@@ -112,15 +112,15 @@ namespace NBug.Core.Submission
             }
         }
 
-        /// <summary>
-        ///     Enumerate all protocols to see if they are properly configured and send using the ones that are configured
-        ///     as many times as necessary.
-        /// </summary>
-        /// <param name="reportFile">The file to read the report from.</param>
-        /// <returns>
-        ///     Returns <see langword="true" /> if the sending was successful.
-        ///     Returns <see langword="true" /> if the report was submitted to at least one destination.
-        /// </returns>
+
+
+
+
+
+
+
+
+
         private bool EnumerateDestinations(Stream reportFile, ExceptionData exceptionData)
         {
             var sentSuccessfullyAtLeastOnce = false;
@@ -163,7 +163,7 @@ namespace NBug.Core.Submission
                         zipStorer.ExtractFile(entry, zipItemStream);
                         zipItemStream.Position = 0;
                         var deserializer = XmlSerializer.FromTypes(new[] {typeof (SerializableException)})[0];
-                        //var deserializer = new XmlSerializer(typeof(SerializableException));
+
                         results.Exception = (SerializableException) deserializer.Deserialize(zipItemStream);
                         zipItemStream.Position = 0;
                     }
@@ -173,7 +173,7 @@ namespace NBug.Core.Submission
                         zipStorer.ExtractFile(entry, zipItemStream);
                         zipItemStream.Position = 0;
                         var deserializer = XmlSerializer.FromTypes(new[] {typeof (Report)})[0];
-                        //var deserializer = new XmlSerializer(typeof(Report));
+
                         results.Report = (Report) deserializer.Deserialize(zipItemStream);
                         zipItemStream.Position = 0;
                     }

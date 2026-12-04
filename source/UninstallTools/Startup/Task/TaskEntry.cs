@@ -35,7 +35,7 @@ namespace UninstallTools.Startup.Task
                 catch (FileNotFoundException) { }
                 catch (InvalidCastException) { }
                 catch (System.Runtime.InteropServices.COMException) { }
-                // If it's impossible to check disabled state, assume not disabled
+
                 return false;
             }
             set => SourceTask.Enabled = !value;

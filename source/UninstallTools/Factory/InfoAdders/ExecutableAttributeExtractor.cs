@@ -30,17 +30,17 @@ namespace UninstallTools.Factory.InfoAdders
             nameof(ApplicationUninstallerEntry.RawDisplayName),
             nameof(ApplicationUninstallerEntry.DisplayVersion),
             nameof(ApplicationUninstallerEntry.Publisher)
-            //nameof(ApplicationUninstallerEntry.Comment)
+
         };
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
 
 
-        /// <summary>
-        /// Add information from FileVersionInfo of specified file to the targetEntry
-        /// </summary>
-        /// <param name="targetEntry">Entry to update</param>
-        /// <param name="infoSourceFilename">Binary file to get the information from</param>
-        /// <param name="onlyUnpopulated">Only update unpopulated fields of the targetEntry</param>
+
+
+
+
+
+
         internal static void FillInformationFromFileAttribs(ApplicationUninstallerEntry targetEntry, string infoSourceFilename, bool onlyUnpopulated)
         {
             FileVersionInfo verInfo;

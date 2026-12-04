@@ -15,7 +15,7 @@ namespace NBug.Core.Util.Storage
         MiniDump
     }
 
-    // This class must remain internal otherwise it should not use constant strings
+
     internal static class StoredItemFile
     {
         internal const string Exception = "Exception.xml";

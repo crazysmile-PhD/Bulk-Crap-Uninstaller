@@ -22,9 +22,9 @@ namespace Klocman.Controls
             Padding = new Padding(2, 0, 2, 0);
         }
 
-        /// <summary>
-        ///     Overwrite default message text. If set ignores TargetSite.
-        /// </summary>
+
+
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public string MessageText { get; set; }
 

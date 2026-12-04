@@ -106,9 +106,9 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Warning, Buttons.ButtonOk));
         }
 
-        /// <summary>
-        ///     Used when sorted uninstall task hits the first quiet uninstaller.
-        /// </summary>
+
+
+
         internal static CustomMessageBox CanWalkAwayInfo(Form owner)
         {
             return CustomMessageBox.Show(owner, new CmbBasicSettings(Localisable.MessageBoxes_CanWalkAwayInfo_Title,
@@ -162,10 +162,10 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Warning, Buttons.ButtonOk));
         }
 
-        /// <summary>
-        ///     True if user wants to look for junk
-        /// </summary>
-        /// <returns></returns>
+
+
+
+
         internal static bool LookForJunkQuestion()
         {
             switch (Settings.Default.MessagesRemoveJunk)
@@ -194,7 +194,7 @@ namespace BulkCrapUninstaller.Functions
 
         internal static void NoJunkFoundInfo()
         {
-            // If automatically searching for junk do not show this message
+
             if (Settings.Default.MessagesRemoveJunk == YesNoAsk.Yes)
                 return;
 
@@ -302,9 +302,9 @@ namespace BulkCrapUninstaller.Functions
                 Localisable.MessageBoxes_Title_Open_urls, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.Cancel);
         }
 
-        /// <summary>
-        ///     Returns false if user wants to cancel
-        /// </summary>
+
+
+
         internal static void ProtectedItemError(string affectedKeyName)
         {
             CustomMessageBox.ShowDialog(DefaultOwner,
@@ -314,9 +314,9 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Error, Buttons.ButtonOk));
         }
 
-        /// <summary>
-        ///     Returns false if user wants to cancel
-        /// </summary>
+
+
+
         internal static PressedButton ProtectedItemsWarningQuestion(string[] affectedKeyNames)
         {
             if (!affectedKeyNames.Any())
@@ -484,9 +484,9 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        /// <summary>
-        ///     Returns true if user wants to continue even though system restore failed
-        /// </summary>
+
+
+
         internal static PressedButton SysRestoreContinueAfterError(string exMessage)
         {
             switch (
@@ -505,11 +505,11 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        /// <summary>
-        ///     Yes if the task should be killed,
-        ///     No if the process should continue without killing the task and
-        ///     Cancel if the skip should be aborted.
-        /// </summary>
+
+
+
+
+
         internal static CustomMessageBox TaskSkipCurrentKillTaskQuestion(Form parent)
         {
             return CustomMessageBox.Show(parent, new CmbBasicSettings(Localisable.MessageBoxes_TaskSkip_Title,
@@ -562,8 +562,8 @@ namespace BulkCrapUninstaller.Functions
             return CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisable.MessageBoxes_Title_Search_for_updates,
                     string.Format(CultureInfo.CurrentCulture, Localisable.MessageBoxes_UpdateAskToDownload_Message, latestVersion),
-            //      string.Format(CultureInfo.CurrentCulture, Localisable.MessageBoxes_UpdateAskToDownload_Details, string.Join("\n- ", changes)),
-                    string.Format(CultureInfo.CurrentCulture, "Do you want to open the download page to get the latest version of BCUninstaller?"), //todo localize
+
+                    string.Format(CultureInfo.CurrentCulture, "Do you want to open the download page to get the latest version of BCUninstaller?"),
                     SystemIcons.Information, Buttons.ButtonYes, Buttons.ButtonNo)) == CustomMessageBox.PressedButton.Middle;
         }
 
@@ -596,13 +596,13 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Error, Buttons.ButtonClose));
         }
 
-        //public static void Net4MissingInfo()
-        //{
-        //    CustomMessageBox.ShowDialog(DefaultOwner,
-        //        new CmbBasicSettings(Localisable.MessageBoxes_Net4Missing_Title,
-        //            Localisable.MessageBoxes_Net4Missing_Message,
-        //            Localisable.MessageBoxes_Net4Missing_Details, SystemIcons.Warning, Buttons.ButtonOk));
-        //}
+
+
+
+
+
+
+
 
         public static void DisplayHelp()
         {

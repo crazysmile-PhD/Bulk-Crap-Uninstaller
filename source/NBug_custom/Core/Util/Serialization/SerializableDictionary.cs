@@ -17,10 +17,10 @@ namespace NBug.Core.Util.Serialization
     [XmlRoot("dictionary")]
     public class SerializableDictionary<TKey, TValue> : Dictionary<TKey, TValue>, IXmlSerializable
     {
-        /// <summary>
-        ///     Initializes a new instance of the <see cref="SerializableDictionary{TKey,TValue}" /> class.
-        ///     This is the default constructor provided for XML serializer.
-        /// </summary>
+
+
+
+
         public SerializableDictionary()
         {
         }
@@ -45,10 +45,10 @@ namespace NBug.Core.Util.Serialization
 
         public void ReadXml(XmlReader reader)
         {
-            /*if (reader.IsEmptyElement)
-            {
-                return;
-            }*/
+
+
+
+
             var inner = reader.ReadSubtree();
 
             var xElement = XElement.Load(inner);
@@ -72,24 +72,24 @@ namespace NBug.Core.Util.Serialization
             foreach (var key in Keys)
             {
                 writer.WriteStartElement(key.ToString().Replace(" ", ""));
-                // Check to see if we can actually serialize element
+
                 if (this[key].GetType().IsSerializable)
                 {
-                    // if it's Serializable doesn't mean serialization will succeed (IE. GUID and SQLError types)
+
                     try
                     {
                         writer.WriteValue(this[key]);
                     }
                     catch (Exception)
                     {
-                        // we're not Throwing anything here, otherwise evil thing will happen
+
                         writer.WriteValue(this[key].ToString());
                     }
                 }
                 else
                 {
-                    // If Type has custom implementation of ToString() we'll get something useful here
-                    // Otherwise we'll get Type string. (Still better than crashing).
+
+
                     writer.WriteValue(this[key].ToString());
                 }
                 writer.WriteEndElement();

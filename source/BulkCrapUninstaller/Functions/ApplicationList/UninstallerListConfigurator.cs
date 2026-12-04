@@ -66,10 +66,10 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1713:Events should not have 'Before' or 'After' prefix", Justification = "<Pending>")]
         public event EventHandler AfterFiltering;
 
-        /// <summary>
-        /// Return a filter equivalent to current basic filtering settings
-        /// </summary>
-        /// <returns></returns>
+
+
+
+
         public IEnumerable<Filter> GenerateEquivalentFilter()
         {
             var results = new List<Filter>();
@@ -180,7 +180,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 var obj = x as ApplicationUninstallerEntry;
                 return obj?.InstallDate.Date ?? DateTime.MinValue;
             };
-            //_reference.olvColumnInstallDate.AspectName = ApplicationUninstallerEntry.RegistryNameInstallDate;
+
             _reference.olvColumnInstallDate.AspectToStringConverter = x =>
             {
                 if (x is not DateTime time) return Localisable.Empty;

@@ -1,6 +1,6 @@
 namespace UninstallTools.Uninstaller
 {
-    /// <summary>Daemon settings and helper availability for one uninstall task.</summary>
+
     public sealed class AutomationDaemonOptions
     {
         public bool Enabled { get; init; }

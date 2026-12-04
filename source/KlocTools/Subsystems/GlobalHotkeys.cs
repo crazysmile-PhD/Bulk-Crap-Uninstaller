@@ -42,15 +42,15 @@ namespace Klocman.Subsystems
             }
         }
 
-        /// <summary>
-        ///     Stop responding to keystrokes when the parent form is disabled
-        /// </summary>
+
+
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool StopWhenFormIsDisabled { get; set; }
 
-        /// <summary>
-        ///     Set SuppressKeyPress to true in the keypress eventargs if a hotkey was pressed.
-        /// </summary>
+
+
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool SuppressKeyPresses { get; set; } = true;
 
@@ -60,7 +60,7 @@ namespace Klocman.Subsystems
         [Browsable(false)]
         public bool IsReadOnly => false;
 
-        /// <exception cref="ArgumentNullException">The value of 'item' cannot be null. </exception>
+
         public void Add(HotkeyEntry item)
         {
             if (item == null)
@@ -142,17 +142,17 @@ namespace Klocman.Subsystems
 
                     hotkey.EventHandler(_parentForm, EventArgs.Empty);
 
-                    // Stops default windows "wtfding" sound and prevents event bubbling
+
                     if (SuppressKeyPresses)
                         e.SuppressKeyPress = true;
 
-                    // Do not process any more hotkeys
+
                     return;
                 }
             }
         }
 
-        //TODO does not work very well, need to ask for description at hotkey creation
+
         public HotkeyInfo[] GetHotkeyList()
         {
             var query = from hotkey in _registeredHotkeys
@@ -167,7 +167,7 @@ namespace Klocman.Subsystems
             return query.OrderBy(x => x.Name).ToArray();
         }
 
-        //TODO does not work very well, need to ask for description at hotkey creation
+
         public class HotkeyInfo
         {
             public string[] Hotkeys;

@@ -2,15 +2,15 @@
 {
     partial class UninstallListEditor
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -71,33 +71,33 @@
             this.toolStrip2.SuspendLayout();
             this.groupBoxConditionEditor.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // splitContainer1
-            // 
+
+
+
             resources.ApplyResources(this.splitContainer1, "splitContainer1");
             this.splitContainer1.Name = "splitContainer1";
-            // 
-            // splitContainer1.Panel1
-            // 
+
+
+
             this.splitContainer1.Panel1.Controls.Add(this.groupBoxFilterList);
             this.splitContainer1.Panel1.Controls.Add(this.panel2);
             this.splitContainer1.Panel1.Controls.Add(this.groupBoxFilterSettings);
             resources.ApplyResources(this.splitContainer1.Panel1, "splitContainer1.Panel1");
-            // 
-            // splitContainer1.Panel2
-            // 
+
+
+
             this.splitContainer1.Panel2.Controls.Add(this.splitContainer2);
-            // 
-            // groupBoxFilterList
-            // 
+
+
+
             this.groupBoxFilterList.Controls.Add(this.listView1);
             this.groupBoxFilterList.Controls.Add(this.toolStrip1);
             resources.ApplyResources(this.groupBoxFilterList, "groupBoxFilterList");
             this.groupBoxFilterList.Name = "groupBoxFilterList";
             this.groupBoxFilterList.TabStop = false;
-            // 
-            // listView1
-            // 
+
+
+
             this.listView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.columnHeaderName,
             this.columnHeaderType,
@@ -115,21 +115,21 @@
             this.listView1.UseCompatibleStateImageBehavior = false;
             this.listView1.View = System.Windows.Forms.View.Details;
             this.listView1.SelectedIndexChanged += new System.EventHandler(this.OnSelectedFilterChanged);
-            // 
-            // columnHeaderName
-            // 
+
+
+
             resources.ApplyResources(this.columnHeaderName, "columnHeaderName");
-            // 
-            // columnHeaderType
-            // 
+
+
+
             resources.ApplyResources(this.columnHeaderType, "columnHeaderType");
-            // 
-            // columnHeaderConditions
-            // 
+
+
+
             resources.ApplyResources(this.columnHeaderConditions, "columnHeaderConditions");
-            // 
-            // toolStrip1
-            // 
+
+
+
             this.toolStrip1.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
             this.toolStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -138,35 +138,35 @@
             this.toolStripButtonAddFiltersFromList});
             resources.ApplyResources(this.toolStrip1, "toolStrip1");
             this.toolStrip1.Name = "toolStrip1";
-            // 
-            // toolStripButtonAddFilter
-            // 
+
+
+
             this.toolStripButtonAddFilter.Image = global::BulkCrapUninstaller.Properties.Resources.filter_editor_add;
             resources.ApplyResources(this.toolStripButtonAddFilter, "toolStripButtonAddFilter");
             this.toolStripButtonAddFilter.Name = "toolStripButtonAddFilter";
             this.toolStripButtonAddFilter.Click += new System.EventHandler(this.buttonAdd_Click);
-            // 
-            // toolStripButtonRemoveFilter
-            // 
+
+
+
             this.toolStripButtonRemoveFilter.Image = global::BulkCrapUninstaller.Properties.Resources.filter_editor_minus;
             resources.ApplyResources(this.toolStripButtonRemoveFilter, "toolStripButtonRemoveFilter");
             this.toolStripButtonRemoveFilter.Name = "toolStripButtonRemoveFilter";
             this.toolStripButtonRemoveFilter.Click += new System.EventHandler(this.buttonRemove_Click);
-            // 
-            // toolStripButtonAddFiltersFromList
-            // 
+
+
+
             this.toolStripButtonAddFiltersFromList.Image = global::BulkCrapUninstaller.Properties.Resources.folderopen;
             resources.ApplyResources(this.toolStripButtonAddFiltersFromList, "toolStripButtonAddFiltersFromList");
             this.toolStripButtonAddFiltersFromList.Name = "toolStripButtonAddFiltersFromList";
             this.toolStripButtonAddFiltersFromList.Click += new System.EventHandler(this.buttonImport_Click);
-            // 
-            // panel2
-            // 
+
+
+
             resources.ApplyResources(this.panel2, "panel2");
             this.panel2.Name = "panel2";
-            // 
-            // groupBoxFilterSettings
-            // 
+
+
+
             this.groupBoxFilterSettings.Controls.Add(this.textBoxFilterName);
             this.groupBoxFilterSettings.Controls.Add(this.labelFilterType);
             this.groupBoxFilterSettings.Controls.Add(this.comboBoxFilterType);
@@ -174,20 +174,20 @@
             resources.ApplyResources(this.groupBoxFilterSettings, "groupBoxFilterSettings");
             this.groupBoxFilterSettings.Name = "groupBoxFilterSettings";
             this.groupBoxFilterSettings.TabStop = false;
-            // 
-            // textBoxFilterName
-            // 
+
+
+
             resources.ApplyResources(this.textBoxFilterName, "textBoxFilterName");
             this.textBoxFilterName.Name = "textBoxFilterName";
             this.textBoxFilterName.TextChanged += new System.EventHandler(this.textBoxFilterName_TextChanged);
-            // 
-            // labelFilterType
-            // 
+
+
+
             resources.ApplyResources(this.labelFilterType, "labelFilterType");
             this.labelFilterType.Name = "labelFilterType";
-            // 
-            // comboBoxFilterType
-            // 
+
+
+
             resources.ApplyResources(this.comboBoxFilterType, "comboBoxFilterType");
             this.comboBoxFilterType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxFilterType.FormattingEnabled = true;
@@ -196,48 +196,48 @@
             resources.GetString("comboBoxFilterType.Items1")});
             this.comboBoxFilterType.Name = "comboBoxFilterType";
             this.comboBoxFilterType.SelectedIndexChanged += new System.EventHandler(this.comboBoxFilterType_SelectedIndexChanged);
-            // 
-            // labelFilterName
-            // 
+
+
+
             resources.ApplyResources(this.labelFilterName, "labelFilterName");
             this.labelFilterName.Name = "labelFilterName";
-            // 
-            // splitContainer2
-            // 
+
+
+
             resources.ApplyResources(this.splitContainer2, "splitContainer2");
             this.splitContainer2.Name = "splitContainer2";
-            // 
-            // splitContainer2.Panel1
-            // 
+
+
+
             this.splitContainer2.Panel1.Controls.Add(this.groupBoxConditions);
-            // 
-            // splitContainer2.Panel2
-            // 
+
+
+
             this.splitContainer2.Panel2.Controls.Add(this.groupBoxConditionEditor);
-            // 
-            // groupBoxConditions
-            // 
+
+
+
             this.groupBoxConditions.Controls.Add(this.panel1);
             resources.ApplyResources(this.groupBoxConditions, "groupBoxConditions");
             this.groupBoxConditions.Name = "groupBoxConditions";
             this.groupBoxConditions.TabStop = false;
-            // 
-            // panel1
-            // 
+
+
+
             resources.ApplyResources(this.panel1, "panel1");
             this.panel1.Controls.Add(this.listBoxConditions);
             this.panel1.Controls.Add(this.toolStrip2);
             this.panel1.Name = "panel1";
-            // 
-            // listBoxConditions
-            // 
+
+
+
             resources.ApplyResources(this.listBoxConditions, "listBoxConditions");
             this.listBoxConditions.FormattingEnabled = true;
             this.listBoxConditions.Name = "listBoxConditions";
             this.listBoxConditions.SelectedIndexChanged += new System.EventHandler(this.listBox1_SelectedIndexChanged);
-            // 
-            // toolStrip2
-            // 
+
+
+
             this.toolStrip2.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
             this.toolStrip2.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.toolStrip2.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -245,41 +245,41 @@
             this.toolStripButtonRemoveCondition});
             resources.ApplyResources(this.toolStrip2, "toolStrip2");
             this.toolStrip2.Name = "toolStrip2";
-            // 
-            // toolStripButtonAddCondition
-            // 
+
+
+
             this.toolStripButtonAddCondition.Image = global::BulkCrapUninstaller.Properties.Resources.filter_editor_add;
             resources.ApplyResources(this.toolStripButtonAddCondition, "toolStripButtonAddCondition");
             this.toolStripButtonAddCondition.Name = "toolStripButtonAddCondition";
             this.toolStripButtonAddCondition.Click += new System.EventHandler(this.toolStripButtonAddCondition_Click);
-            // 
-            // toolStripButtonRemoveCondition
-            // 
+
+
+
             this.toolStripButtonRemoveCondition.Image = global::BulkCrapUninstaller.Properties.Resources.filter_editor_minus;
             resources.ApplyResources(this.toolStripButtonRemoveCondition, "toolStripButtonRemoveCondition");
             this.toolStripButtonRemoveCondition.Name = "toolStripButtonRemoveCondition";
             this.toolStripButtonRemoveCondition.Click += new System.EventHandler(this.toolStripButtonRemoveCondition_Click);
-            // 
-            // groupBoxConditionEditor
-            // 
+
+
+
             this.groupBoxConditionEditor.Controls.Add(this.filterEditor);
             resources.ApplyResources(this.groupBoxConditionEditor, "groupBoxConditionEditor");
             this.groupBoxConditionEditor.Name = "groupBoxConditionEditor";
             this.groupBoxConditionEditor.TabStop = false;
-            // 
-            // filterEditor
-            // 
+
+
+
             resources.ApplyResources(this.filterEditor, "filterEditor");
             this.filterEditor.Name = "filterEditor";
-            // 
-            // openFileDialog
-            // 
+
+
+
             resources.ApplyResources(this.openFileDialog, "openFileDialog");
             this.openFileDialog.Multiselect = true;
             this.openFileDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.openFileDialog_FileOk);
-            // 
-            // UninstallListEditor
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.splitContainer1);

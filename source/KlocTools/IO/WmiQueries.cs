@@ -12,9 +12,9 @@ namespace Klocman.IO
 {
     public static class WmiQueries
     {
-        /// <summary>
-        /// Get information about enabled and disabled windows features. Works on Windows 7 and newer.
-        /// </summary>
+
+
+
         public static ICollection<WindowsFeatureInfo> GetWindowsFeatures()
         {
             var features = new List<WindowsFeatureInfo>();

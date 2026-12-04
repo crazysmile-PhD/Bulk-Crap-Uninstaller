@@ -14,28 +14,28 @@ using NBug.Enums;
 
 namespace NBug.Core.Util.Logging
 {
-    /// <summary>
-    ///     Uses <see cref="System.Diagnostics.Trace.Write(string, string)" /> method to log important messages. Also provides
-    ///     a <see cref="LogWritten" />
-    ///     event. If <see cref="NBug.Settings.WriteLogToDisk" /> is set to true, a default "NBug.log" file is written to disk.
-    /// </summary>
-    /// <example>
-    ///     A sample trace listener can easily be added to the current application with an app.config file looking as below:
-    ///     <code>
-    /// {?xml version="1.0"?}
-    /// {configuration}
-    ///  {configSections}
-    ///  {/configSections}
-    ///  {system.diagnostics}
-    ///    {trace autoflush="true" indentsize="2"}
-    ///      {listeners}
-    ///        {add name="testAppListener" type="System.Diagnostics.TextWriterTraceListener" initializeData="MyApplication.log" /}
-    ///      {/listeners}
-    ///    {/trace}
-    ///  {/system.diagnostics}
-    /// {/configuration}
-    /// </code>
-    /// </example>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     internal static class Logger
     {
         [DebuggerStepThrough]
@@ -50,9 +50,9 @@ namespace NBug.Core.Util.Logging
             }
         }
 
-        /// <summary>
-        ///     First parameters is message string, second one is the category.
-        /// </summary>
+
+
+
         internal static event Action<string, LoggerCategory> LogWritten;
 
         [DebuggerStepThrough]
@@ -138,7 +138,7 @@ namespace NBug.Core.Util.Logging
 
             if (Settings.DisplayDeveloperUI)
             {
-                // InternalLogViewer.LogEntry(message, category);
+
             }
 
             var handler = LogWritten;

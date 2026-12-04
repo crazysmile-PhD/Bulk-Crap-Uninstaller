@@ -2,15 +2,15 @@
 {
 	partial class InternalLogViewer
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -40,9 +40,9 @@
 			this.notifyIcon = new System.Windows.Forms.NotifyIcon(this.components);
 			this.hideButton = new System.Windows.Forms.Button();
 			this.SuspendLayout();
-			// 
-			// detailsTextBox
-			// 
+
+
+
 			this.detailsTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
 			| System.Windows.Forms.AnchorStyles.Right)));
 			this.detailsTextBox.Location = new System.Drawing.Point(5, 261);
@@ -51,9 +51,9 @@
 			this.detailsTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
 			this.detailsTextBox.Size = new System.Drawing.Size(526, 80);
 			this.detailsTextBox.TabIndex = 7;
-			// 
-			// detailsLabel
-			// 
+
+
+
 			this.detailsLabel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.detailsLabel.AutoSize = true;
 			this.detailsLabel.Location = new System.Drawing.Point(5, 245);
@@ -61,9 +61,9 @@
 			this.detailsLabel.Size = new System.Drawing.Size(42, 13);
 			this.detailsLabel.TabIndex = 6;
 			this.detailsLabel.Text = "Details:";
-			// 
-			// loggerListView
-			// 
+
+
+
 			this.loggerListView.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
 			| System.Windows.Forms.AnchorStyles.Left) 
 			| System.Windows.Forms.AnchorStyles.Right)));
@@ -81,31 +81,31 @@
 			this.loggerListView.UseCompatibleStateImageBehavior = false;
 			this.loggerListView.View = System.Windows.Forms.View.Details;
 			this.loggerListView.Click += new System.EventHandler(this.LoggerListView_Click);
-			// 
-			// categoryColumnHeader
-			// 
+
+
+
 			this.categoryColumnHeader.Text = "Category";
-			// 
-			// timeColumnHeader
-			// 
+
+
+
 			this.timeColumnHeader.Text = "Time";
-			// 
-			// messageColumnHeader
-			// 
+
+
+
 			this.messageColumnHeader.Text = "Message";
 			this.messageColumnHeader.Width = 402;
-			// 
-			// entriesLabel
-			// 
+
+
+
 			this.entriesLabel.AutoSize = true;
 			this.entriesLabel.Location = new System.Drawing.Point(5, 5);
 			this.entriesLabel.Name = "entriesLabel";
 			this.entriesLabel.Size = new System.Drawing.Size(42, 13);
 			this.entriesLabel.TabIndex = 5;
 			this.entriesLabel.Text = "Entries:";
-			// 
-			// quitButton
-			// 
+
+
+
 			this.quitButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.quitButton.Location = new System.Drawing.Point(366, 347);
 			this.quitButton.Name = "quitButton";
@@ -114,17 +114,17 @@
 			this.quitButton.Text = "&Quit";
 			this.quitButton.UseVisualStyleBackColor = true;
 			this.quitButton.Click += new System.EventHandler(this.QuitButton_Click);
-			// 
-			// notifyIcon
-			// 
+
+
+
 			this.notifyIcon.BalloonTipText = "NBug Developer Interface";
 			this.notifyIcon.BalloonTipTitle = "NBug (Debug Mode)";
 			this.notifyIcon.Text = "NBug Developer Interface";
 			this.notifyIcon.Visible = true;
 			this.notifyIcon.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.NotifyIcon_MouseDoubleClick);
-			// 
-			// hideButton
-			// 
+
+
+
 			this.hideButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.hideButton.Location = new System.Drawing.Point(456, 347);
 			this.hideButton.Name = "hideButton";
@@ -133,9 +133,9 @@
 			this.hideButton.Text = "&Hide";
 			this.hideButton.UseVisualStyleBackColor = true;
 			this.hideButton.Click += new System.EventHandler(this.HideButton_Click);
-			// 
-			// InternalLogViewer
-			// 
+
+
+
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(536, 373);

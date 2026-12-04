@@ -5,7 +5,7 @@
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    /// <summary>Automation choices and helper availability for one enrichment operation.</summary>
+
     public sealed class UninstallAutomationOptions
     {
         public bool Enabled { get; init; }

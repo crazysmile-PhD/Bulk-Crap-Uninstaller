@@ -42,24 +42,24 @@ namespace NBug.Core.Submission.Tracker
         public string ApiKey { get; set; }
         public string AssignedToId { get; set; }
         public string AuthorId { get; set; }
-        // Connection string format (single line)
-        // Warning: There should be no semicolon (;) or equals sign (=) used in any field except for password
-        // Note: Url should be a full url with a trailing slash (/), like: http://....../
 
-        /* Type=Redmine;
-		 * Url=http://tracker.mydomain.com/;
-		 * ProjectId=myproject;
-		 * TrackerId=;
-		 * PriorityId=;
-		 * CategoryId=;
-		 * CustomSubject=;
-		 * FixedVersionId=;
-		 * AssignedToId=;
-		 * ParentId=;
-		 * StatusId=;
-		 * AuthorId=;
-		 * ApiKey=myapikey;
-		 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         public string CategoryId { get; set; }
         public string CustomSubject { get; set; }
         public string FixedVersionId { get; set; }
@@ -83,37 +83,37 @@ namespace NBug.Core.Submission.Tracker
                 request = (HttpWebRequest) WebRequest.Create(new Uri(Url + "issues.xml?key=" + ApiKey));
             }
 
-            // Used POST as per http://www.redmine.org/projects/redmine/wiki/Rest_Issues#Creating-an-issue
+
             request.Method = "POST";
             request.ContentType = "application/xml";
             request.Accept = "application/xml";
             request.ServicePoint.Expect100Continue = false;
-                // Patch #11593. Some servers seem to have problem accepting the Expect: 100-continue header
 
-            // Redmine v1.1.1 REST XML templates (* indicate required fields)
-            // Note: <*_id> fields always ask for numeric values
 
-            /* <?xml version="1.0"?>
-			 * <issue>
-			 *   *<subject>Example</subject>
-			 *   *<project_id>myproject</project_id>
-			 *   <tracker_id></tracker_id> <!-- Bug=1/Issue=2/etc. -->
-			 *   <priority_id></priority_id> <!-- Normal=4 -->
-			 *   <category_id></category_id>
-			 *   <description></description>
-			 *   <fixed_version_id></fixed_version_id>
-			 *   <assigned_to_id></assigned_to_id>
-			 *   <parent_id></parent_id>
-			 *   <status_id></status_id>
-			 *   <author_id></author_id>
-			 *   <start_date></start_date>
-			 *   <due_date></due_date>
-			 *   <done_ratio></done_ratio>
-			 *   <estimated_hours></estimated_hours>
-			 *   <created_on></created_on>
-			 *   <updated_on></updated_on>
-			 * </issue>
-			 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             var subject = "NBug: " + report.GeneralInfo.HostApplication + " (" +
                           report.GeneralInfo.HostApplicationVersion + "): "
                           + report.GeneralInfo.ExceptionType + " @ " + report.GeneralInfo.TargetSite;
@@ -137,7 +137,7 @@ namespace NBug.Core.Submission.Tracker
                 redmineRequestXml.Add(new XElement("category_id", CategoryId));
             }
 
-            // Add the subject and make sure that it is less than 255 characters or Redmine trows an HTTP error code 422 : Unprocessable Entity
+
             if (!string.IsNullOrEmpty(CustomSubject))
             {
                 var sbj = CustomSubject + " : " + subject;
@@ -191,7 +191,7 @@ namespace NBug.Core.Submission.Tracker
                 putStream.Write(bytes, 0, bytes.Length);
             }
 
-            // Log the response from Redmine RESTful service
+
             using (var response = (HttpWebResponse) request.GetResponse())
             using (var reader = new StreamReader(response.GetResponseStream()))
             {

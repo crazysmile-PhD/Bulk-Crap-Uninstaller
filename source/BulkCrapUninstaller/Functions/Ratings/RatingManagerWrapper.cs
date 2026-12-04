@@ -27,9 +27,9 @@ namespace BulkCrapUninstaller.Functions.Ratings
 
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
         
-        /// <summary>
-        /// Upload or discard user ratings based on current settings.
-        /// </summary>
+
+
+
         public void ProcessGatheredRatings()
         {
             if (_settings.Settings.MiscUserRatings)
@@ -42,7 +42,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
                     }
                     catch
                     {
-                        //TODO: Handle this better?
+
                     }
                     try
                     {
@@ -147,8 +147,8 @@ namespace BulkCrapUninstaller.Functions.Ratings
                         PremadeDialogs.GenericError(ex);
                     }
 
-                    // If _ratingManager has no ratings it means that deserialization failed so we need to fetch from db
-                    // Otherwise fetch at most every few hours, unless user manually clears the cache
+
+
                     if (_ratingManager.RemoteRatingCount > 0 &&
                         (DateTime.Now - _settings.Settings.MiscRatingCacheDate).Duration() < _settings.Settings._CacheUpdateRate)
                         return;
@@ -183,7 +183,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
             }
             catch
             {
-                //Ignore errors, the cashe won't be accessed anyways
+
             }
 
             _settings.Settings.MiscRatingCacheDate = DateTime.MinValue;

@@ -19,11 +19,11 @@ namespace NBug.Core.Reporting
 {
     internal class BugReport
     {
-        /// <summary>
-        ///     First parameters is the serializable exception object that is about to be processed, second parameter is any custom
-        ///     data
-        ///     object that the user wants to include in the report.
-        /// </summary>
+
+
+
+
+
         internal static event Action<Exception, Report> ProcessingException;
 
         internal ExecutionFlow Report(Exception exception, ExceptionThread exceptionThread)
@@ -39,7 +39,7 @@ namespace NBug.Core.Reporting
                 {
                     Logger.Trace("Notifying the user before handling the exception.");
 
-                    // Allowing user to add any custom information to the report
+
                     handler(exception, report);
                 }
 
@@ -56,7 +56,7 @@ namespace NBug.Core.Reporting
                 Logger.Error(
                     "An exception occurred during bug report generation process. See the inner exception for details.",
                     ex);
-                return ExecutionFlow.BreakExecution; // Since an internal exception occured
+                return ExecutionFlow.BreakExecution;
             }
         }
         
@@ -64,7 +64,7 @@ namespace NBug.Core.Reporting
         {
             foreach (var mask in Settings.AdditionalReportFiles)
             {
-                // Join before spliting because the mask may have some folders inside it
+
                 var fullPath = Path.Combine(Settings.NBugDirectory, mask);
                 var dir = Path.GetDirectoryName(fullPath);
                 var file = Path.GetFileName(fullPath);
@@ -92,7 +92,7 @@ namespace NBug.Core.Reporting
         {
             path = Path.GetFullPath(path);
 
-            // If this is not inside basePath, lets change the basePath so at least some directories are kept
+
             if (!path.StartsWith(basePath))
             {
                 basePath = Path.GetDirectoryName(path);
@@ -126,14 +126,14 @@ namespace NBug.Core.Reporting
 
         private void CreateReportZip(SerializableException serializableException, Report report)
         {
-            // Test if it has NOT been more than x many days since entry assembly was last modified)
+
             if (Settings.StopReportingAfter < 0
                 ||
                 File.GetLastWriteTime(Settings.EntryAssembly.Location)
                     .AddDays(Settings.StopReportingAfter)
                     .CompareTo(DateTime.Now) > 0)
             {
-                // Test if there is already more than enough queued report files
+
                 if (Settings.MaxQueuedReports < 0 || Storer.GetReportCount() < Settings.MaxQueuedReports)
                 {
                     var reportFileName = "Exception_" + DateTime.UtcNow.ToFileTime() + ".zip";
@@ -145,15 +145,15 @@ namespace NBug.Core.Reporting
                     using (var zipStorer = ZipStorer.Create(storer.CreateReportFile(reportFileName), string.Empty))
                     using (var stream = new MemoryStream())
                     {
-                        // Store the exception
+
                         var serializer = XmlSerializer.FromTypes(new[] {typeof (SerializableException)})[0];
-                        //var serializer = new XmlSerializer(typeof(SerializableException));
+
                         serializer.Serialize(stream, serializableException);
                         stream.Position = 0;
                         zipStorer.AddStream(ZipStorer.Compression.Deflate, StoredItemFile.Exception, stream,
                             DateTime.UtcNow, string.Empty);
 
-                        // Store the report
+
                         stream.SetLength(0);
 
                         try
@@ -180,7 +180,7 @@ namespace NBug.Core.Reporting
                         zipStorer.AddStream(ZipStorer.Compression.Deflate, StoredItemFile.Report, stream,
                             DateTime.UtcNow, string.Empty);
 
-                        // Add the memory minidump to the report file (only if configured so)
+
                         if (DumpWriter.Write(minidumpFilePath))
                         {
                             zipStorer.AddFile(ZipStorer.Compression.Deflate, minidumpFilePath, StoredItemFile.MiniDump,
@@ -188,7 +188,7 @@ namespace NBug.Core.Reporting
                             File.Delete(minidumpFilePath);
                         }
 
-                        // Add any user supplied files in the report (if any)
+
                         if (Settings.AdditionalReportFiles.Count != 0)
                         {
                             AddAdditionalFiles(zipStorer);

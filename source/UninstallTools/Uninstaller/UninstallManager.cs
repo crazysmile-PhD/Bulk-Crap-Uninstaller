@@ -18,9 +18,9 @@ namespace UninstallTools.Uninstaller
     {
         private const int SimulationDelay = 2500;
 
-        /// <summary>
-        ///     Rename the uninstaller entry by changing registry data. The entry is not refreshed in the process.
-        /// </summary>
+
+
+
         public static bool Rename(this ApplicationUninstallerEntry entry, string newName)
         {
             if (string.IsNullOrEmpty(newName) || newName.ContainsAny(StringTools.InvalidPathChars))
@@ -33,40 +33,40 @@ namespace UninstallTools.Uninstaller
             return true;
         }
 
-        /// <summary>
-        ///     Uninstall multiple items in sequence. Items are uninstalled in order specified by the configuration.
-        ///     This is a non-blocking method, a controller object is returned for monitoring of the task.
-        ///     The task waits until an uninstaller fully exits before running the next one.
-        /// </summary>
-        /// <param name="targets">Uninstallers to run.</param>
-        /// <param name="configuration">How the uninstallers should be ran.</param>
+
+
+
+
+
+
+
         public static BulkUninstallTask CreateBulkUninstallTask(IReadOnlyList<BulkUninstallEntry> targets,
             BulkUninstallConfiguration configuration)
         {
             return new BulkUninstallTask(targets, configuration);
         }
 
-        /// <summary>
-        ///     Start the default uninstaller with normal UI
-        /// </summary>
-        /// <exception cref="IOException">Uninstaller returned error code.</exception>
-        /// <exception cref="NoWayToUninstallException">There are no usable ways of uninstalling this entry </exception>
-        /// <exception cref="FormatException">Exception while decoding or attempting to run the uninstaller command. </exception>
+
+
+
+
+
+
         public static Process RunUninstaller(this ApplicationUninstallerEntry entry)
         {
             return RunUninstaller(entry, false, false);
         }
 
-        /// <summary>
-        ///     Start selected uninstaller type. If selected type is not available, fall back to the default.
-        /// </summary>
-        /// <param name="entry">Application to uninstall</param>
-        /// <param name="silentIfAvailable">Choose quiet uninstaller if it's available.</param>
-        /// <param name="simulate">If true, nothing will actually be uninstalled</param>
-        /// <param name="safeMode">Don't modify the uninstall command to try avoid problems. Use when normal run fails.</param>
-        /// <exception cref="IOException">Uninstaller returned error code.</exception>
-        /// <exception cref="NoWayToUninstallException">There are no usable ways of uninstalling this entry </exception>
-        /// <exception cref="FormatException">Exception while decoding or attempting to run the uninstaller command. </exception>
+
+
+
+
+
+
+
+
+
+
         public static Process RunUninstaller(this ApplicationUninstallerEntry entry, bool silentIfAvailable, bool simulate, bool safeMode = false)
         {
             if (entry == null) throw new ArgumentNullException(nameof(entry));
@@ -77,14 +77,14 @@ namespace UninstallTools.Uninstaller
 
                 if (silentIfAvailable && entry.QuietUninstallPossible)
                 {
-                    // Use supplied quiet uninstaller if any
+
                     try
                     {
                         startInfo = ProcessTools.SeparateArgsFromCommand(entry.QuietUninstallString).ToProcessStartInfo();
                         Debug.Assert(!startInfo.FileName.Contains(' ') || File.Exists(startInfo.FileName));
                         if (QuietUninstallerIsCLI(entry))
                         {
-                            // Safe to minimize quiet command windows
+
                             startInfo.WindowStyle = ProcessWindowStyle.Minimized;
                         }
                     }
@@ -95,7 +95,7 @@ namespace UninstallTools.Uninstaller
                 }
                 else if (entry.UninstallPossible)
                 {
-                    // Fall back to the non-quiet uninstaller
+
                     try
                     {
                         startInfo = ProcessTools.SeparateArgsFromCommand(entry.UninstallString).ToProcessStartInfo();
@@ -111,7 +111,7 @@ namespace UninstallTools.Uninstaller
                 }
                 else
                 {
-                    // Cant do shit, capt'n
+
                     throw new NoWayToUninstallException();
                 }
 
@@ -132,7 +132,7 @@ namespace UninstallTools.Uninstaller
                     return Process.Start(startInfo);
                 }
 
-                // Cant do shit, capt'n
+
                 throw new NoWayToUninstallException();
             }
             catch (IOException)
@@ -168,15 +168,15 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        /// <summary>
-        ///     Check if NSIS needs to be executed directly to get the return code. If yes, update the ProcessStartInfo
-        ///     http://nsis.sourceforge.net/Docs/AppendixD.html#errorlevels
-        /// </summary>
+
+
+
+
         private static void UpdateNsisStartInfo(ProcessStartInfo startInfo, string entryName)
         {
             var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));
-            if (!string.IsNullOrEmpty(startInfo.Arguments) // Only works reliably if uninstaller doesn't use any Arguments already.
-                                                           // Filter out non-standard uninstallers that might pose problems
+            if (!string.IsNullOrEmpty(startInfo.Arguments)
+
                 || !Path.GetFileNameWithoutExtension(startInfo.FileName).Contains("uninst", StringComparison.InvariantCultureIgnoreCase)
                 || (dirName != null && dirName.Equals("uninstall", StringComparison.InvariantCultureIgnoreCase)))
                 return;
@@ -194,15 +194,15 @@ namespace UninstallTools.Uninstaller
             startInfo.FileName = tempPath;
         }
 
-        /// <summary>
-        ///     Uninstall using msiexec in selected mode. If no guid is present nothing is done and -1 is returned.
-        /// </summary>
-        /// <param name="entry">Application to uninstall</param>
-        /// <param name="mode">Mode of the MsiExec run.</param>
-        /// <param name="simulate">If true, nothing will be actually uninstalled</param>
-        /// <exception cref="IOException">Uninstaller returned error code.</exception>
-        /// <exception cref="NoWayToUninstallException">There are no usable ways of uninstalling this entry </exception>
-        /// <exception cref="FormatException">Exception while decoding or attempting to run the uninstaller command. </exception>
+
+
+
+
+
+
+
+
+
         public static int UninstallUsingMsi(this ApplicationUninstallerEntry entry, MsiUninstallModes mode,
             bool simulate)
         {

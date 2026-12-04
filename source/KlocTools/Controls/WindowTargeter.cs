@@ -61,7 +61,7 @@ namespace Klocman.Controls
             }
             catch (SystemException ex)
             {
-                // Getting MainModule on a 64 bit process throws if BCU is running as 32 bit
+
                 label3.Text = ex.Message;
             }
         }

@@ -63,7 +63,7 @@ namespace SteamHelper
             var output = new SteamApplicationInfo(appId);
             output.ManifestPath = manifestFile.FullName;
 
-            //"C:\Steam\steam.exe" steam://uninstall/123
+
             output.UninstallString = $"\"{SteamInstallation.Instance.MainExecutableFilename}\" steam://uninstall/{appIdStr}";
 
             var manifestStrings = File.ReadAllLines(output.ManifestPath);

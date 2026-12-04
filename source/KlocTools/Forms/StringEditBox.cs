@@ -46,7 +46,7 @@ namespace Klocman.Forms
                 }
                 catch
                 {
-                    /* Fall back to the default icon */
+
                 }
             }
         }

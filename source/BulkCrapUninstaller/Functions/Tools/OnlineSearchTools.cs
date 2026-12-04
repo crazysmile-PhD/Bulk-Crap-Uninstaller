@@ -72,7 +72,7 @@ namespace BulkCrapUninstaller.Functions.Tools
                         {
                             case SearchSeparatorType.Plus:
                                 return HttpUtility.UrlEncode(str);
-                                //return str.Replace(' ', '+');
+
                             case SearchSeparatorType.Escaped:
                                 return HttpUtility.UrlEncode(str).Replace("+", "%20");
                             default:

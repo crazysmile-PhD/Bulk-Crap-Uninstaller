@@ -61,7 +61,7 @@ namespace BulkCrapUninstaller.Functions.Tools
                 }
                 catch (Exception)
                 {
-                    // Failed to load listview state, likely old version that used binaryformatter
+
                 }
             }
         }
@@ -75,13 +75,13 @@ namespace BulkCrapUninstaller.Functions.Tools
             }
             catch
             {
-                // OLV can throw a nullref
+
             }
         }
 
-        /// <summary>
-        ///     Ask user to reset settings. If user selects yes the settings are reset and application is restarted.
-        /// </summary>
+
+
+
         public void ResetSettingsDialog()
         {
             if (MessageBoxes.ResetSettingsConfirmation() == MessageBoxes.PressedButton.Yes)
@@ -101,7 +101,7 @@ namespace BulkCrapUninstaller.Functions.Tools
                 }
                 catch (Exception ex)
                 {
-                    /*Failed to save settings, probably read only drive*/
+
                     PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
                 }
             }
@@ -128,7 +128,7 @@ namespace BulkCrapUninstaller.Functions.Tools
                 }
                 catch (Exception ex)
                 {
-                    /*Failed to save settings, probably read only drive*/
+
                     PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
                 }
             }

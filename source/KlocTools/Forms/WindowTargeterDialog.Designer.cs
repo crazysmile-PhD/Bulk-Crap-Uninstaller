@@ -2,15 +2,15 @@
 {
     partial class WindowTargeterDialog
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -31,14 +31,14 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(WindowTargeterDialog));
             windowTargeter1 = new Klocman.Controls.WindowTargeter();
             SuspendLayout();
-            // 
-            // windowTargeter1
-            // 
+
+
+
             resources.ApplyResources(windowTargeter1, "windowTargeter1");
             windowTargeter1.Name = "windowTargeter1";
-            // 
-            // WindowTargeterDialog
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             Controls.Add(windowTargeter1);

@@ -97,9 +97,9 @@ namespace Klocman.IO
             return _sizeInKb == other._sizeInKb;
         }
         
-        /// <summary>
-        ///     Empty items return long.MaxValue. For use in sorting
-        /// </summary>
+
+
+
         public long GetKbSize(bool treatEmptyAsLargest = false)
         {
             if (treatEmptyAsLargest && _sizeInKb <= 0)
@@ -107,16 +107,16 @@ namespace Klocman.IO
             return _sizeInKb;
         }
 
-        /// <summary>
-        ///     Returns string representation of the unif of this FileSize.
-        ///     (eg. Megabytes, Kilobytes)
-        /// </summary>
+
+
+
+
         public string GetUnitName()
         {
             return GetUnitName(_sizeInKb);
         }
 
-        /// <inheritdoc cref="GetUnitName()"/>
+
         public static string GetUnitName(long sizeInKb)
         {
             var tempSize = sizeInKb;
@@ -164,19 +164,19 @@ namespace Klocman.IO
             return (float)tempSize;
         }
 
-        /// <summary>
-        ///     Returns string representation of the filesize in format "Number.Decimal ShortName"
-        ///     (eg. 32,51 MB, 1021 KB)
-        /// </summary>
+
+
+
+
         public override string ToString()
         {
             return ToString(false);
         }
 
-        /// <summary>
-        ///     Returns string representation of the filesize in format "Number.Decimal LongName"
-        ///     (eg. 32,51 Megabytes, 1021 Kilobytes)
-        /// </summary>
+
+
+
+
         public string ToString(bool longFormat)
         {
             var value = GetCompactSize(out var range);

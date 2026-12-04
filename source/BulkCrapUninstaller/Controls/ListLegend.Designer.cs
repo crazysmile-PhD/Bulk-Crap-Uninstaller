@@ -2,15 +2,15 @@
 {
     partial class ListLegend
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -49,106 +49,106 @@
             flowLayoutPanellabelWinFeature.SuspendLayout();
             flowLayoutPanellabelStoreApp.SuspendLayout();
             SuspendLayout();
-            // 
-            // labelWinFeature
-            // 
+
+
+
             resources.ApplyResources(labelWinFeature, "labelWinFeature");
             labelWinFeature.Cursor = System.Windows.Forms.Cursors.Hand;
             labelWinFeature.Name = "labelWinFeature";
             labelWinFeature.MouseDown += OnMouseDown;
-            // 
-            // labelOrphaned
-            // 
+
+
+
             resources.ApplyResources(labelOrphaned, "labelOrphaned");
             labelOrphaned.Cursor = System.Windows.Forms.Cursors.Hand;
             labelOrphaned.Name = "labelOrphaned";
             labelOrphaned.MouseDown += OnMouseDown;
-            // 
-            // labelInvalid
-            // 
+
+
+
             resources.ApplyResources(labelInvalid, "labelInvalid");
             labelInvalid.Cursor = System.Windows.Forms.Cursors.Hand;
             labelInvalid.Name = "labelInvalid";
             labelInvalid.MouseDown += OnMouseDown;
-            // 
-            // labelUnverified
-            // 
+
+
+
             resources.ApplyResources(labelUnverified, "labelUnverified");
             labelUnverified.Cursor = System.Windows.Forms.Cursors.Hand;
             labelUnverified.Name = "labelUnverified";
             labelUnverified.MouseDown += OnMouseDown;
-            // 
-            // labelVerified
-            // 
+
+
+
             resources.ApplyResources(labelVerified, "labelVerified");
             labelVerified.Cursor = System.Windows.Forms.Cursors.Hand;
             labelVerified.Name = "labelVerified";
             labelVerified.MouseDown += OnMouseDown;
-            // 
-            // labelLegend
-            // 
+
+
+
             labelLegend.BackColor = System.Drawing.SystemColors.Control;
             labelLegend.Cursor = System.Windows.Forms.Cursors.Hand;
             resources.ApplyResources(labelLegend, "labelLegend");
             labelLegend.Name = "labelLegend";
             labelLegend.MouseDown += OnMouseDown;
-            // 
-            // labelStoreApp
-            // 
+
+
+
             resources.ApplyResources(labelStoreApp, "labelStoreApp");
             labelStoreApp.Cursor = System.Windows.Forms.Cursors.Hand;
             labelStoreApp.Name = "labelStoreApp";
-            // 
-            // flowLayoutPanellabelVerified
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanellabelVerified, "flowLayoutPanellabelVerified");
             flowLayoutPanellabelVerified.BackColor = System.Drawing.Color.PaleGreen;
             flowLayoutPanellabelVerified.Controls.Add(labelVerified);
             flowLayoutPanellabelVerified.Name = "flowLayoutPanellabelVerified";
             flowLayoutPanellabelVerified.MouseDown += OnMouseDown;
-            // 
-            // flowLayoutPanellabelUnverified
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanellabelUnverified, "flowLayoutPanellabelUnverified");
             flowLayoutPanellabelUnverified.BackColor = System.Drawing.Color.Aquamarine;
             flowLayoutPanellabelUnverified.Controls.Add(labelUnverified);
             flowLayoutPanellabelUnverified.Name = "flowLayoutPanellabelUnverified";
             flowLayoutPanellabelUnverified.MouseDown += OnMouseDown;
-            // 
-            // flowLayoutPanellabelInvalid
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanellabelInvalid, "flowLayoutPanellabelInvalid");
             flowLayoutPanellabelInvalid.BackColor = System.Drawing.Color.LightSteelBlue;
             flowLayoutPanellabelInvalid.Controls.Add(labelInvalid);
             flowLayoutPanellabelInvalid.Name = "flowLayoutPanellabelInvalid";
             flowLayoutPanellabelInvalid.MouseDown += OnMouseDown;
-            // 
-            // flowLayoutPanellabelOrphaned
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanellabelOrphaned, "flowLayoutPanellabelOrphaned");
             flowLayoutPanellabelOrphaned.BackColor = System.Drawing.Color.LightPink;
             flowLayoutPanellabelOrphaned.Controls.Add(labelOrphaned);
             flowLayoutPanellabelOrphaned.Name = "flowLayoutPanellabelOrphaned";
             flowLayoutPanellabelOrphaned.MouseDown += OnMouseDown;
-            // 
-            // flowLayoutPanellabelWinFeature
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanellabelWinFeature, "flowLayoutPanellabelWinFeature");
             flowLayoutPanellabelWinFeature.BackColor = System.Drawing.Color.SlateBlue;
             flowLayoutPanellabelWinFeature.Controls.Add(labelWinFeature);
             flowLayoutPanellabelWinFeature.Name = "flowLayoutPanellabelWinFeature";
             flowLayoutPanellabelWinFeature.MouseDown += OnMouseDown;
-            // 
-            // flowLayoutPanellabelStoreApp
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanellabelStoreApp, "flowLayoutPanellabelStoreApp");
             flowLayoutPanellabelStoreApp.BackColor = System.Drawing.Color.DeepSkyBlue;
             flowLayoutPanellabelStoreApp.Controls.Add(labelStoreApp);
             flowLayoutPanellabelStoreApp.Name = "flowLayoutPanellabelStoreApp";
             flowLayoutPanellabelStoreApp.MouseDown += OnMouseDown;
-            // 
-            // ListLegend
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;

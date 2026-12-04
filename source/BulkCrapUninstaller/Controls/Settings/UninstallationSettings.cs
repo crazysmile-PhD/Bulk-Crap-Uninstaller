@@ -27,7 +27,7 @@ namespace BulkCrapUninstaller.Controls
 
             var sb = Properties.Settings.Default.SettingBinder;
         
-            // Shutdown blocking not available below Windows Vista
+
             if (Environment.OSVersion.Version < new Version(6, 0))
                 checkBoxShutdown.Enabled = false;
             else

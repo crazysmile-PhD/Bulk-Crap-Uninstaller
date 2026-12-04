@@ -14,25 +14,25 @@ namespace Klocman.Tools
 {
     public static class ReflectionTools
     {
-        /// <summary>
-        ///     Get the name of a static or instance property from a property access lambda.
-        /// </summary>
-        /// <typeparam name="TProperty">Type of the property</typeparam>
-        /// <typeparam name="TClass">Type of a class that contains the property</typeparam>
-        /// <param name="memberLamda">You must pass a lambda formed like this 'x => x.Property' or this 'x => class.Property'</param>
-        /// <returns>The name of the property</returns>
+
+
+
+
+
+
+
         public static string GetPropertyName<TProperty, TClass>(Expression<Func<TClass, TProperty>> memberLamda)
         {
             return GetPropertyInfo(memberLamda).Name;
         }
 
-        /// <summary>
-        ///     Get the PropertyInfo of a static or instance property from a property access lambda.
-        /// </summary>
-        /// <typeparam name="TProperty">Type of the property</typeparam>
-        /// <typeparam name="TClass">Type of a class that contains the property</typeparam>
-        /// <param name="memberLamda">You must pass a lambda formed like this 'x => x.Property' or this 'x => class.Property'</param>
-        /// <returns>The name of the property</returns>
+
+
+
+
+
+
+
         public static PropertyInfo GetPropertyInfo<TProperty, TClass>(Expression<Func<TClass, TProperty>> memberLamda)
         {
             if (memberLamda == null)
@@ -48,14 +48,14 @@ namespace Klocman.Tools
             return property;
         }
 
-        /// <summary>
-        ///     Try to set specified property to the supplied object. Ignores setter access protection.
-        ///     Will throw an exception if the setter doesn't exist or any of the parameters is invalid.
-        /// </summary>
-        /// <typeparam name="TClass">Type of a class that contains the property</typeparam>
-        /// <param name="classInstance">Instance of the class that contains the property</param>
-        /// <param name="memberLamda">You must pass a lambda formed like this 'x => x.Property' or this 'x => class.Property'</param>
-        /// <param name="value">Value to set the property to.</param>
+
+
+
+
+
+
+
+
         public static void SetPropertyValue<TClass>(TClass classInstance, Expression<Func<TClass, object>> memberLamda,
             object value)
         {
@@ -67,34 +67,34 @@ namespace Klocman.Tools
             }
         }
 
-        /// <summary>
-        /// Create compiled get and set methods with drastically improved performance.
-        /// </summary>
-        /// <typeparam name="TInstance">Type of the class containing this property</typeparam>
-        /// <param name="propertyInfo">Property info to compile</param>
+
+
+
+
+
         public static CompiledPropertyInfo<TInstance> CompileAccessors<TInstance>(this PropertyInfo propertyInfo)
         {
             return new CompiledPropertyInfo<TInstance>(propertyInfo);
         }
 
-        /// <summary>
-        /// Search for types that implement TBase in all assemblies in current domain.
-        /// </summary>
-        /// <typeparam name="TBase">Base that returned types have to implement</typeparam>
-        /// <param name="ignoreAbstract">Filter out abstract types</param>
-        /// <param name="ignoreInterfaces">Filter out interfaces</param>
+
+
+
+
+
+
         public static IEnumerable<Type> GetTypesImplementingBase<TBase>(bool ignoreAbstract = true, bool ignoreInterfaces = true) where TBase : class
         {
             return GetTypesImplementingBase<TBase>(AppDomain.CurrentDomain.GetAssemblies(), ignoreAbstract, ignoreInterfaces);
         }
 
-        /// <summary>
-        /// Search for types that implement TBase in specified assemblies.
-        /// </summary>
-        /// <typeparam name="TBase">Base that returned types have to implement</typeparam>
-        /// <param name="assembliesToSearch">Assemblies to search for types</param>
-        /// <param name="ignoreAbstract">Filter out abstract types</param>
-        /// <param name="ignoreInterfaces">Filter out interfaces</param>
+
+
+
+
+
+
+
         public static IEnumerable<Type> GetTypesImplementingBase<TBase>(Assembly[] assembliesToSearch,
             bool ignoreAbstract = true, bool ignoreInterfaces = true) where TBase : class 
         {

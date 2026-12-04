@@ -36,7 +36,7 @@ namespace NBug.Core.UI.WinForms
         {
             Text = string.Format("{0} {1}", report.GeneralInfo.HostApplication, Settings.Resources.UI_Dialog_Full_Title);
 
-            // Fill in the 'General' tab
+
             warningPictureBox.Image = SystemIcons.Warning.ToBitmap();
             exceptionTextBox.Text = exception.Type;
             exceptionMessageTextBox.Text = exception.Message;
@@ -47,12 +47,12 @@ namespace NBug.Core.UI.WinForms
             dateTimeTextBox.Text = report.GeneralInfo.DateTime;
             clrTextBox.Text = report.GeneralInfo.CLRVersion;
 
-            // Fill in the 'Exception' tab
+
             exceptionDetails.Initialize(exception);
             
             ShowDialog();
 
-            // Write back the user description (as we passed 'report' as a reference since it is a refence object anyway)
+
             report.GeneralInfo.UserDescription = descriptionTextBox.Text;
             return uiDialogResult;
         }
@@ -65,20 +65,20 @@ namespace NBug.Core.UI.WinForms
 
         private void ReportContentsTabPage_Enter(object sender, EventArgs e)
         {
-            /*using (Storer storer = new Storer())
-			using (ZipStorer zipStorer = ZipStorer.Open(storer.GetFirstReportFile(), FileAccess.Read))
-			using (Stream zipItemStream = new MemoryStream())
-			{
-				List<ZipStorer.ZipFileEntry> zipDirectory = zipStorer.ReadCentralDir();
 
-				foreach (ZipStorer.ZipFileEntry entry in zipDirectory)
-				{
-					zipItemStream.SetLength(0);
-					zipStorer.ExtractFile(entry, zipItemStream);
-					zipItemStream.Position = 0;
-					this.reportContentsListView.Items.Add(entry.FilenameInZip);
-				}
-			}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
         }
 
         private void SendAndQuitButton_Click(object sender, EventArgs e)

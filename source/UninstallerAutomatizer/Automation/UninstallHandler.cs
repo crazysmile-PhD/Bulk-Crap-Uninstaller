@@ -110,9 +110,9 @@ namespace UninstallerAutomatizer
 
         readonly ConcurrentDictionary<int, Task> _runningHooks = new();
 
-        /// <summary>
-        /// Run in background as a daemon. Receive application PIDs to monitor, "stop" to exit.
-        /// </summary>
+
+
+
         private void DaemonThread()
         {
             try
@@ -224,7 +224,7 @@ namespace UninstallerAutomatizer
 
                 OnStatusUpdate(new UninstallHandlerUpdateArgs(UninstallHandlerUpdateKind.Failed, string.Format(Localization.Message_UninstallFailed, ex.InnerException?.Message ?? ex.Message)));
 
-                // todo grace period / move to window?
+
                 if (ex.UninstallerProcess != null && KillOnFail)
                 {
                     try
@@ -233,7 +233,7 @@ namespace UninstallerAutomatizer
                     }
                     catch
                     {
-                        // Ignore process errors, can't do anything about it
+
                     }
                 }
 
@@ -251,7 +251,7 @@ namespace UninstallerAutomatizer
 
         protected virtual void OnStatusUpdate(UninstallHandlerUpdateArgs e)
         {
-            // Filter out repeated updates
+
             if (Equals(_previousArgs, e)) return;
             _previousArgs = e;
 

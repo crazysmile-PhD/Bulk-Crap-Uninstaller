@@ -2,15 +2,15 @@
 {
     partial class OverlaySplashScreen
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -33,9 +33,9 @@
             this.timerFadeout = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.startupSplashPictureBox)).BeginInit();
             this.SuspendLayout();
-            // 
-            // startupSplashPictureBox
-            // 
+
+
+
             this.startupSplashPictureBox.BackColor = System.Drawing.SystemColors.Window;
             this.startupSplashPictureBox.Dock = System.Windows.Forms.DockStyle.Fill;
             this.startupSplashPictureBox.Image = global::Klocman.Properties.Resources.centerline;
@@ -46,14 +46,14 @@
             this.startupSplashPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.startupSplashPictureBox.TabIndex = 0;
             this.startupSplashPictureBox.TabStop = false;
-            // 
-            // timerFadeout
-            // 
+
+
+
             this.timerFadeout.Interval = 25;
             this.timerFadeout.Tick += new System.EventHandler(this.timerFadeout_Tick);
-            // 
-            // OverlaySplashScreen
-            // 
+
+
+
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Window;

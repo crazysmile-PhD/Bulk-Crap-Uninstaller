@@ -14,10 +14,10 @@ namespace Klocman.Tools
 {
     public static class StringTools
     {
-        /// <summary>
-        ///     Atetmpt to extract percentage from a string. "Test 63% of tests" returns 63. "Nope 11" returns -1;
-        /// </summary>
-        /// <param name="toParse">String to parse. Only the first percent sign is parsed.</param>
+
+
+
+
         public static int TryExtractPercentage(string toParse)
         {
             var index = toParse.IndexOf('%');
@@ -44,10 +44,10 @@ namespace Klocman.Tools
             return -1;
         }
 
-        /// <summary>
-        ///     Calculate string similarity by using Damereau-Levenshein Distance algorithm.
-        ///     The lower the score, the more similar the strings are.
-        /// </summary>
+
+
+
+
         public static int CompareSimilarity(string s, string t)
         {
             if (string.IsNullOrEmpty(s))
@@ -66,7 +66,7 @@ namespace Klocman.Tools
             var m = t.Length;
             var d = new int[n + 1, m + 1];
 
-            // initialize the top and right of the table to 0, 1, 2, ...
+
             for (var i = 0; i <= n; d[i, 0] = i++)
             {
             }
@@ -94,16 +94,16 @@ namespace Klocman.Tools
 
         public static IEnumerable<string> NewLineChars => new[] { Environment.NewLine, "\n", "\r" };
 
-        /// <summary>
-        ///     Get a unique name based on the supplied baseName. If baseName is found in the otherItems enumerable it is postfixed
-        ///     by a number.
-        ///     The number is increased by 1 if the new name with the number is in the enumerable.
-        /// </summary>
-        /// <param name="baseName"></param>
-        /// <param name="otherItems"></param>
-        /// <returns>baseName if it was not found in otherItems, or baseName(number) if it was</returns>
-        /// <exception cref="ArgumentNullException">The value of 'baseName' cannot be null. </exception>
-        /// <exception cref="ArgumentOutOfRangeException">Unique name reached int.MaxValue</exception>
+
+
+
+
+
+
+
+
+
+
         public static string GetUniqueName(string baseName, IEnumerable<string> otherItems)
         {
             if (baseName == null)
@@ -135,12 +135,12 @@ namespace Klocman.Tools
             return filters.All(str => input.IndexOf(str, StringComparison.OrdinalIgnoreCase) != -1);
         }
 
-        /// <summary>
-        ///     Strip version number from the end of a string. "MyApp 1.023.1" -> "MyApp"
-        ///     If string is null or empty, string.Empty is returned.
-        /// </summary>
-        /// <param name="input"></param>
-        /// <returns></returns>
+
+
+
+
+
+
         public static string StripStringFromVersionNumber(string input)
         {
             if (input == null)

@@ -2,15 +2,15 @@
 {
     partial class TargetWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -44,66 +44,66 @@
             flowLayoutPanel1.SuspendLayout();
             flowLayoutPanel2.SuspendLayout();
             SuspendLayout();
-            // 
-            // groupBox1
-            // 
+
+
+
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Controls.Add(windowTargeter1);
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // windowTargeter1
-            // 
+
+
+
             resources.ApplyResources(windowTargeter1, "windowTargeter1");
             windowTargeter1.Name = "windowTargeter1";
-            // 
-            // groupBox2
-            // 
+
+
+
             groupBox2.Controls.Add(fileTargeter1);
             resources.ApplyResources(groupBox2, "groupBox2");
             groupBox2.Name = "groupBox2";
             groupBox2.TabStop = false;
-            // 
-            // fileTargeter1
-            // 
+
+
+
             fileTargeter1.AllowDrop = true;
             resources.ApplyResources(fileTargeter1, "fileTargeter1");
             fileTargeter1.Name = "fileTargeter1";
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(label1);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // label1
-            // 
+
+
+
             resources.ApplyResources(label1, "label1");
             label1.Name = "label1";
-            // 
-            // flowLayoutPanel2
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Controls.Add(label2);
             flowLayoutPanel2.Name = "flowLayoutPanel2";
-            // 
-            // label2
-            // 
+
+
+
             resources.ApplyResources(label2, "label2");
             label2.Name = "label2";
-            // 
-            // panel1
-            // 
+
+
+
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // panel2
-            // 
+
+
+
             resources.ApplyResources(panel2, "panel2");
             panel2.Name = "panel2";
-            // 
-            // TargetWindow
-            // 
+
+
+
             AllowDrop = true;
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

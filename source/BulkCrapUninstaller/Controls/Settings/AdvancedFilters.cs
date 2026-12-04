@@ -96,10 +96,10 @@ namespace BulkCrapUninstaller.Controls
             uninstallListEditor1.CurrentList = list;
         }
 
-        /// <summary>
-        /// Load a list silently from filename
-        /// </summary>
-        /// <param name="fileName">Filename of the list</param>
+
+
+
+
         public void LoadUninstallList(string fileName)
         {
             try
@@ -121,9 +121,9 @@ namespace BulkCrapUninstaller.Controls
             }
         }
 
-        /// <summary>
-        /// Show file select gui
-        /// </summary>
+
+
+
         public void LoadUninstallList()
         {
             toolStripButtonOpenUl_Click(this, EventArgs.Empty);
@@ -244,7 +244,7 @@ namespace BulkCrapUninstaller.Controls
         public void RepopulateList()
         {
             uninstallListEditor1.PopulateList();
-            //OnCurrentListChanged(this, EventArgs.Empty);
+
             OnFiltersChanged(this, EventArgs.Empty);
         }
 

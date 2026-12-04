@@ -11,9 +11,9 @@ using Microsoft.Win32.Interop;
 
 namespace UninstallerAutomatizer
 {
-    /// <summary>
-    /// UninstallerAutomatizer.exe UninstallerType [/K] UninstallCommand
-    /// </summary>
+
+
+
     internal static class Program
     {
         public static readonly string AutomatizerProcessName = Process.GetCurrentProcess().ProcessName;

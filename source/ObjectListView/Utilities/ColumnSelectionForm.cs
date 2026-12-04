@@ -14,41 +14,41 @@ using System.Windows.Forms;
 
 namespace BrightIdeasSoftware
 {
-    /// <summary>
-    /// This form is an example of how an application could allows the user to select which columns 
-    /// an ObjectListView will display, as well as select which order the columns are displayed in.
-    /// </summary>
-    /// <remarks>
-    /// <para>In Tile view, ColumnHeader.DisplayIndex does nothing. To reorder the columns you have
-    /// to change the order of objects in the Columns property.</para>
-    /// <para>Remember that the first column is special!
-    /// It has to remain the first column.</para>
-    /// </remarks>
+
+
+
+
+
+
+
+
+
+
     public partial class ColumnSelectionForm : Form
     {
-    	/// <summary>
-    	/// Make a new ColumnSelectionForm
-    	/// </summary>
+
+
+
         public ColumnSelectionForm()
         {
             InitializeComponent();
         }
 
-        /// <summary>
-        /// Open this form so it will edit the columns that are available in the listview's current view
-        /// </summary>
-        /// <param name="olv">The ObjectListView whose columns are to be altered</param>
+
+
+
+
         public void OpenOn(ObjectListView olv)
         {
             OpenOn(olv, olv.View);
         }
 
-        /// <summary>
-        /// Open this form so it will edit the columns that are available in the given listview
-        /// when the listview is showing the given type of view.
-        /// </summary>
-        /// <param name="olv">The ObjectListView whose columns are to be altered</param>
-        /// <param name="view">The view that is to be altered. Must be View.Details or View.Tile</param>
+
+
+
+
+
+
         public void OpenOn(ObjectListView olv, View view)
         {
             if (view != View.Details && view != View.Tile)
@@ -59,11 +59,11 @@ namespace BrightIdeasSoftware
                 Apply(olv, view);
         }
 
-        /// <summary>
-        /// Initialize the form to show the columns of the given view
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="view"></param>
+
+
+
+
+
         protected void InitializeForm(ObjectListView olv, View view)
         {
             AllColumns = olv.AllColumns;
@@ -81,7 +81,7 @@ namespace BrightIdeasSoftware
             };
 
             objectListView1.BooleanCheckStatePutter = delegate(Object rowObject, bool newValue) {
-                // Some columns should always be shown, so ignore attempts to hide them
+
                 OLVColumn column = (OLVColumn)rowObject;
                 if (!column.CanBeHidden) 
                     return true;
@@ -98,16 +98,16 @@ namespace BrightIdeasSoftware
         private List<OLVColumn> RearrangableColumns = new();
         private Dictionary<OLVColumn, bool> MapColumnToVisible = new();
 
-        /// <summary>
-        /// The user has pressed OK. Do what's requied.
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="view"></param>
+
+
+
+
+
         protected void Apply(ObjectListView olv, View view)
         {
             olv.Freeze();
 
-            // Update the column definitions to reflect whether they have been hidden
+
             if (view == View.Details) {
                 foreach (OLVColumn col in olv.AllColumns)
                     col.IsVisible = MapColumnToVisible[col];
@@ -116,22 +116,22 @@ namespace BrightIdeasSoftware
                     col.IsTileViewColumn = MapColumnToVisible[col];
             }
 
-            // Collect the columns are still visible
+
             List<OLVColumn> visibleColumns = RearrangableColumns.FindAll(
                 delegate(OLVColumn x) { return MapColumnToVisible[x]; });
 
-            // Detail view and Tile view have to be handled in different ways.
+
             if (view == View.Details) {
-                // Of the still visible columns, change DisplayIndex to reflect their position in the rearranged list
+
                 olv.ChangeToFilteredColumns(view);
                 foreach (OLVColumn col in visibleColumns) {
                     col.DisplayIndex = visibleColumns.IndexOf((OLVColumn)col);
                     col.LastDisplayIndex = col.DisplayIndex;
                 }
             } else {
-                // In Tile view, DisplayOrder does nothing. So to change the display order, we have to change the 
-                // order of the columns in the Columns property.
-                // Remember, the primary column is special and has to remain first!
+
+
+
                 OLVColumn primaryColumn = AllColumns[0];
                 visibleColumns.Remove(primaryColumn);
 
@@ -201,9 +201,9 @@ namespace BrightIdeasSoftware
 
         #region Control enabling
 
-        /// <summary>
-        /// Enable the controls on the dialog to match the current state
-        /// </summary>
+
+
+
         protected void EnableControls()
         {
             if (objectListView1.SelectedIndices.Count == 0) {
@@ -212,23 +212,23 @@ namespace BrightIdeasSoftware
                 buttonShow.Enabled = false;
                 buttonHide.Enabled = false;
             } else {
-                // Can't move the first row up or the last row down
+
                 buttonMoveUp.Enabled = (objectListView1.SelectedIndices[0] != 0);
                 buttonMoveDown.Enabled = (objectListView1.SelectedIndices[0] < (objectListView1.GetItemCount() - 1));
 
                 OLVColumn selectedColumn = (OLVColumn)objectListView1.SelectedObject;
 
-                // Some columns cannot be hidden (and hence cannot be Shown)
+
                 buttonShow.Enabled = !MapColumnToVisible[selectedColumn] && selectedColumn.CanBeHidden;
                 buttonHide.Enabled = MapColumnToVisible[selectedColumn] && selectedColumn.CanBeHidden;
             }
         }
         #endregion
 
-        /// <summary>
-        /// A Comparer that will sort a list of columns so that visible ones come before hidden ones,
-        /// and that are ordered by their display order.
-        /// </summary>
+
+
+
+
         private class SortByDisplayOrder : IComparer<OLVColumn>
         {
             public SortByDisplayOrder(ColumnSelectionForm form)

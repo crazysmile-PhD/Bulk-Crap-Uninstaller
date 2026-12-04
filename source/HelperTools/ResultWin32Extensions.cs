@@ -7,13 +7,13 @@ namespace Microsoft.Win32.Interop
 {
     internal static class ResultWin32Extensions
     {
-        /// <summary>
-        /// Converts a ResultWin32 error code to an appropriate .Net Exception.
-        /// </summary>
-        /// <param name="errorCode">The ResultWin32 error code to convert.</param>
-        /// <param name="additionalMessage">An optional message to append to the exception message.</param>
-        /// <param name="getSystemMessage">Whether to include the system message for the error code, if any.</param>
-        /// <returns>An Exception corresponding to the specified error code.</returns>
+
+
+
+
+
+
+
         public static Exception ToException(this ResultWin32 errorCode, string additionalMessage = null, bool getSystemMessage = true)
         {
             var message = errorCode.ToString();
@@ -75,11 +75,11 @@ namespace Microsoft.Win32.Interop
         [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "FormatMessageW")]
         private static extern uint FormatMessage(uint dwFlags, IntPtr lpSource, uint dwMessageId, uint dwLanguageId, StringBuilder lpBuffer, uint nSize, IntPtr arguments);
 
-        /// <summary>
-        /// Retrieves the system error message associated with the specified Win32 error code, if any.
-        /// </summary>
-        /// <param name="errorCode">The Win32 error code for which to obtain the system message.</param>
-        /// <returns>The corresponding system error message, or null if no message is found.</returns>
+
+
+
+
+
         public static string GetSystemMessage(this ResultWin32 errorCode)
         {
             const uint FORMAT_MESSAGE_IGNORE_INSERTS = 0x00000200;
@@ -92,17 +92,17 @@ namespace Microsoft.Win32.Interop
             return formatCount != 0 ? buf.ToString().Trim() : null;
         }
 
-        /// <summary>
-        /// Determines whether the specified ResultCom value represents an error code.
-        /// </summary>
-        /// <param name="comCode">The ResultCom value to evaluate.</param>
-        /// <returns>true if the value represents an error; otherwise, false.</returns>
+
+
+
+
+
         public static bool IsError(this ResultCom comCode) => (int)comCode < 0;
-        /// <summary>
-        /// Determines whether the specified ResultCom value represents a success code.
-        /// </summary>
-        /// <param name="comCode">The ResultCom value to evaluate.</param>
-        /// <returns>true if the value is greater than or equal to zero; otherwise, false.</returns>
+
+
+
+
+
         public static bool IsSuccess(this ResultCom comCode) => (int)comCode >= 0;
     }
 }

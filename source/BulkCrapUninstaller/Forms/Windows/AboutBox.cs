@@ -30,7 +30,7 @@ namespace BulkCrapUninstaller.Forms
             if (Enum.IsDefined<ImageFileMachine>(ifmachine))
             {
                 machine = Enum.GetName<ImageFileMachine>(ifmachine);
-            } else // Work around .NET 6 not having WoA64 definitions in GetPEKind
+            } else
 
             {
                 machine = "ARM64";
@@ -40,71 +40,71 @@ namespace BulkCrapUninstaller.Forms
 
             var translationCredits = new[]
             {
-                // en - English
+
                 new {culture = CultureInfo.GetCultureInfo("en"), translator = "Marcin Szeniak"},
 
-                // ar - Arabic
+
                 new {culture =  CultureInfo.GetCultureInfo("ar"), translator = "MFM Dawdeh"},
 
-                // Czech
+
                 new {culture =  CultureInfo.GetCultureInfo("cs-CZ"), translator = "Richard Kahl"},
 
-                // de - German
+
                 new {culture =  CultureInfo.GetCultureInfo("de"), translator = "Dieter Hummel, Thomas Werk"},
 
-                // el - Greek
+
                 new {culture =  CultureInfo.GetCultureInfo("el"), translator = "buglocker"},
 
-                // es - Spanish
+
                 new {culture =  CultureInfo.GetCultureInfo("es"), translator = "MS-PC2, Freddynic159, Emilio J. Grao"},
 
-                // fr - French
+
                 new {culture =  CultureInfo.GetCultureInfo("fr"), translator = "Thierry Delaunay, Orphée V."},
 
-                // Hungarian
+
                 new {culture =  CultureInfo.GetCultureInfo("hu"), translator = "Phoenix (Döbröntei Sándor)"},
 
-                // it - Italian
+
                 new {culture =  CultureInfo.GetCultureInfo("it"), translator = "Luca Carrabba (luca.carrabba@yahoo.com)"},
                 
-                // ja - Japanese
+
                 new {culture =  CultureInfo.GetCultureInfo("ja"), translator = "KKbion"},
 
-                // ko - Korean
+
                 new {culture =  CultureInfo.GetCultureInfo("ko-KR"), translator = "ptrsk"},
 
-                // nl - Dutch
+
                 new {culture =  CultureInfo.GetCultureInfo("nl"), translator = "Jaap Kramer"},
 
-                // Polish
+
                 new {culture =  CultureInfo.GetCultureInfo("pl"), translator = "Marcin Szeniak"},
 
-                // pt - Portuguese
+
                 new {culture =  CultureInfo.GetCultureInfo("pt-PT"), translator = "Artur Álvaro Pereira"},
                 new {culture =  CultureInfo.GetCultureInfo("pt-BR"), translator = "Silvio Corral"},
 
-                // Russian
+
                 new {culture = CultureInfo.GetCultureInfo("ru"), translator = "wvxwxvw, Kommprog"},
 
-                // Slovenian
+
                 new {culture = CultureInfo.GetCultureInfo("sl"), translator = "Jadran Rudec"},
 
-                // Swedish
+
                 new {culture = CultureInfo.GetCultureInfo("sv"), translator = "@glecas"},
 
-                // Turkish
+
                 new {culture = CultureInfo.GetCultureInfo("tr"), translator = "Harun Güngör, @DogancanYr"},
 
-                // Ukrainian
+
                 new {culture = CultureInfo.GetCultureInfo("uk"), translator = "Serhii Horoshko"},
 
-                // Vietnamese
+
                 new {culture = CultureInfo.GetCultureInfo("vi"), translator = "wanwanvxt / Vũ Xuân Trường"},
                 
-                // Simplified Chinese
+
                 new {culture = CultureInfo.GetCultureInfo("zh-Hans"), translator = "cc713"},
                 
-                // Traditional Chinese
+
                 new {culture = CultureInfo.GetCultureInfo("zh-Hant"), translator = "Henryliu880922"}
             };
 

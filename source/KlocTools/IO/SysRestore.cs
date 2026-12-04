@@ -16,50 +16,50 @@ namespace Klocman.IO
     /// </summary>
     public static class SysRestore
     {
-        // Type of restorations
+
         public enum RestoreType
         {
-            ApplicationInstall = 0, // Installing a new application
-            ApplicationUninstall = 1, // An application has been uninstalled
-            ModifySettings = 12, // An application has had features added or removed
-            CancelledOperation = 13, // An application needs to delete the restore point it created
-            Restore = 6, // System Restore
-            Checkpoint = 7, // Checkpoint
-            DeviceDriverInstall = 10, // Device driver has been installed
-            FirstRun = 11, // Program used for 1st time
-            BackupRecovery = 14 // Restoring a backup
+            ApplicationInstall = 0,
+            ApplicationUninstall = 1,
+            ModifySettings = 12,
+            CancelledOperation = 13,
+            Restore = 6,
+            Checkpoint = 7,
+            DeviceDriverInstall = 10,
+            FirstRun = 11,
+            BackupRecovery = 14
         }
 
-        private const short AccessibilitySetting = 3; /* not implemented */
-        private const short ApplicationRun = 5; /* not implemented */
-        // Windows XP only - used to prevent the restore points intertwined
+        private const short AccessibilitySetting = 3;
+        private const short ApplicationRun = 5;
+
         private const short BeginNestedSystemChange = 102;
-        // Constants
-        private const short BeginSystemChange = 100; // Start of operation
-        private const short DesktopSetting = 2; /* not implemented */
+
+        private const short BeginSystemChange = 100;
+        private const short DesktopSetting = 2;
         private const short EndNestedSystemChange = 103;
-        private const short EndSystemChange = 101; // End of operation
+        private const short EndSystemChange = 101;
         private const short MaxDesc = 64;
         private const short MaxDescW = 256;
-        private const short OeSetting = 4; /* not implemented */
-        private const short WindowsBoot = 9; /* not implemented */
-        private const short WindowsShutdown = 8; /* not implemented */
+        private const short OeSetting = 4;
+        private const short WindowsBoot = 9;
+        private const short WindowsShutdown = 8;
 
-        /// <summary>
-        ///     Attempts to cancel the creation of a restore point. 
-        ///     Note: Due to Windows API limitations, the restore point will still appear in the restore point list,
-        ///     but will be marked as canceled for the application. It is not deleted.
-        /// </summary>
-        /// <param name="lSeqNum">The restore sequence number</param>
-        /// <returns>The status of the call</returns>
+
+
+
+
+
+
+
         public static int CancelRestore(long lSeqNum)
         {
             return EndOrCancelRestore(lSeqNum, RestoreType.CancelledOperation);
         }
 
-        /// <summary>
-        ///     Ends system restore call
-        /// </summary>
+
+
+
         public static int EndRestore(long lSeqNum)
         {
             return EndOrCancelRestore(lSeqNum, RestoreType.ApplicationUninstall);
@@ -96,19 +96,19 @@ namespace Klocman.IO
             return rpStatus.nStatus;
         }
 
-        /// <summary>
-        ///     Starts system restore
-        /// </summary>
-        /// <param name="strDescription">The description of the restore</param>
-        /// <param name="lSeqNum">Returns the sequence number</param>
-        /// <param name="creationFrequency">
-        ///     Under Win 8 or newer - Minimal amount of minutes since last restore point for this point to be created. 
-        ///     0 to always create, number for amount of minutes, -1 for default behaviour (24 hours).
-        /// </param>
-        /// <returns>The status of call</returns>
-        /// <seealso>
-        ///     <cref>Use EndRestore() or CancelRestore() to end the system restore</cref>
-        /// </seealso>
+
+
+
+
+
+
+
+
+
+
+
+
+
         public static int StartRestore(string strDescription, out long lSeqNum, int creationFrequency = -1)
         {
             if (strDescription == null) throw new ArgumentNullException(nameof(strDescription));
@@ -132,7 +132,7 @@ namespace Klocman.IO
                 }
             }
 
-            // Ensure description is under the max character limit
+
             if (strDescription.Length > MaxDescW)
                 strDescription = strDescription.Substring(0, MaxDescW);
 
@@ -164,19 +164,19 @@ namespace Klocman.IO
             return rpStatus.nStatus;
         }
 
-        /// <summary>
-        /// Check if system restore is supported and enabled
-        /// </summary>
+
+
+
         public static bool SysRestoreAvailable()
         {
             try
             {
-                // Check if System Protection is enabled for the system drive (usually C:)
+
                 using var searcher = new ManagementObjectSearcher("root\\default", "SELECT * FROM SystemRestore");
                 using var results = searcher.Get();
                 foreach (ManagementObject _ in results)
                 {
-                    // If we can enumerate, System Restore is available
+
                     return true;
                 }
             }
@@ -197,28 +197,28 @@ namespace Klocman.IO
         private static extern bool SRSetRestorePointW(ref RestorePointInfo pRestorePtSpec,
             out STATEMGRSTATUS pSMgrStatus);
 
-        /// <summary>
-        ///     Contains information used by the SRSetRestorePoint function
-        /// </summary>
+
+
+
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct RestorePointInfo
         {
-            public int dwEventType; // The type of event
-            public int dwRestorePtType; // The type of restore point
-            public long llSequenceNumber; // The sequence number of the restore point
+            public int dwEventType;
+            public int dwRestorePtType;
+            public long llSequenceNumber;
             [MarshalAs(UnmanagedType.ByValTStr, SizeConst = MaxDescW + 1)] public string szDescription;
 
-            // The description to be displayed so the user can easily identify a restore point
+
         }
 
-        /// <summary>
-        ///     Contains status information used by the SRSetRestorePoint function
-        /// </summary>
+
+
+
         [StructLayout(LayoutKind.Sequential)]
         private struct STATEMGRSTATUS
         {
-            public int nStatus; // The status code
-            public long llSequenceNumber; // The sequence number of the restore point
+            public int nStatus;
+            public long llSequenceNumber;
         }
     }
 }

@@ -15,7 +15,7 @@ namespace Klocman.Tools
         {
         }
 
-        /// <exception cref="ArgumentNullException">The values of 'filename' and 'args' cannot be null. </exception>
+
         public ProcessStartCommand(string filename, string args)
         {
             if (filename == null)

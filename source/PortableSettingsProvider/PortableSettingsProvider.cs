@@ -17,7 +17,7 @@ namespace PortableSettingsProvider
     /// </summary>
     public class PortableSettingsProvider : SettingsProvider
     {
-        //XML Root Node name
+
         private const string SettingsRootName = "Settings";
         
         public static string ApplicationNameOverride { get; set; }
@@ -43,8 +43,8 @@ namespace PortableSettingsProvider
         {
             get
             {
-                //If we dont hold an xml document, try opening one.  
-                //If it doesnt exist then create a new one ready.
+
+
                 if (_settingsXml == null)
                 {
                     _settingsXml = new XmlDocument();
@@ -58,7 +58,7 @@ namespace PortableSettingsProvider
                     }
                     catch (Exception)
                     {
-                        //Create new document
+
                         var dec = _settingsXml.CreateXmlDeclaration("1.0", "utf-8", string.Empty);
                         _settingsXml.AppendChild(dec);
 
@@ -89,21 +89,21 @@ namespace PortableSettingsProvider
         public virtual string GetAppSettingsPath()
         {
             if (Directory.Exists(AppSettingsPathOverride)) return AppSettingsPathOverride;
-            //Used to determine where to store the settings
+
             var fi = new FileInfo(Application.ExecutablePath);
             return fi.DirectoryName;
         }
 
         public virtual string GetAppSettingsFilename()
         {
-            //Used to determine the filename to store the settings
+
             return ApplicationName + ".settings";
         }
 
         public override void SetPropertyValues(SettingsContext context, SettingsPropertyValueCollection propvals)
         {
-            //Iterate through the settings to be stored
-            //Only dirty settings are included in propvals, and only ones relevant to this provider
+
+
             foreach (SettingsPropertyValue propval in propvals)
             {
                 SetValue(propval);
@@ -122,10 +122,10 @@ namespace PortableSettingsProvider
         public override SettingsPropertyValueCollection GetPropertyValues(SettingsContext context,
             SettingsPropertyCollection props)
         {
-            //Create new collection of values
+
             var values = new SettingsPropertyValueCollection();
 
-            //Iterate through the settings to be retrieved
+
 
             foreach (SettingsProperty setting in props)
             {
@@ -170,9 +170,9 @@ namespace PortableSettingsProvider
 
             XmlElement settingNode;
 
-            //Determine if the setting is roaming.
-            //If roaming then the value is stored as an element under the root
-            //Otherwise it is stored under a machine name node 
+
+
+
             try
             {
                 if (IsRoaming(propVal.Property))
@@ -208,10 +208,10 @@ namespace PortableSettingsProvider
             }
         }
 
-        /// <summary>
-        /// Its machine specific, store as an element of the machine name node,
-        /// creating a new machine name node if one doesnt exist.
-        /// </summary>
+
+
+
+
         private void CreateLocalValue(SettingsPropertyValue propVal)
         {
             XmlElement machineNode;
@@ -237,9 +237,9 @@ namespace PortableSettingsProvider
             machineNode.AppendChild(settingNode);
         }
 
-        /// <summary>
-        /// Store the value as an element of the Settings Root Node
-        /// </summary>
+
+
+
         private void CreateRoamingValue(SettingsPropertyValue propVal)
         {
             var serializedValue = propVal.SerializedValue;
@@ -253,9 +253,9 @@ namespace PortableSettingsProvider
             }
         }
 
-        /// <summary>
-        /// Determine if the setting is marked as Roaming
-        /// </summary>
+
+
+
         private bool IsRoaming(SettingsProperty prop)
         {
             try

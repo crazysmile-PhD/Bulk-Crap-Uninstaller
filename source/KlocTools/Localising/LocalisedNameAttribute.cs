@@ -8,9 +8,9 @@ using System.Reflection;
 
 namespace Klocman.Localising
 {
-    /// <summary>
-    ///     Used alongside GetFancyName method to give custom names to properties, fields and enums
-    /// </summary>
+
+
+
     public class LocalisedNameAttribute : Attribute
     {
         public LocalisedNameAttribute(string name)

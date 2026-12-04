@@ -72,7 +72,7 @@ namespace NBug.Core.UI.Developer
 
         private void DebugButton_Click(object sender, EventArgs e)
         {
-            // Let the exception propagate down to SEH
+
             Close();
         }
 

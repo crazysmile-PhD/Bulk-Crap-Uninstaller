@@ -38,9 +38,9 @@ using System.Windows.Forms;
 
 namespace BrightIdeasSoftware
 {
-    /// <summary>
-    /// Wrapper for all native method calls on ListView controls
-    /// </summary>
+
+
+
     internal static class NativeMethods
     {
         #region Constants
@@ -179,7 +179,7 @@ namespace BrightIdeasSoftware
             public IntPtr lParam;
             public int iImage;
             public int iOrder;
-            //if (_WIN32_IE >= 0x0500)
+
             public int type;
             public IntPtr pvFilter;
         }
@@ -244,7 +244,7 @@ namespace BrightIdeasSoftware
             public string pszText;
             public int cchTextMax;
             public int iSubItem;
-            // These are available in Common Controls >= 0x0300
+
             public int iImage;
             public int iOrder;
         };
@@ -306,10 +306,10 @@ namespace BrightIdeasSoftware
             public uint cchDescriptionBottom;
             public int iTitleImage;
             public int iExtendedImage;
-            public int iFirstItem;         // Read only
-            public int cItems;             // Read only
+            public int iFirstItem;
+            public int cItems;
             [MarshalAs(UnmanagedType.LPTStr)]
-            public string pszSubsetTitle;     // NULL if group is not subset
+            public string pszSubsetTitle;
             public uint cchSubsetTitle;
         }
 
@@ -354,9 +354,9 @@ namespace BrightIdeasSoftware
             public int cchTextMax;
             public int iImage;
             public IntPtr lParam;
-            // These are available in Common Controls >= 0x0300
+
             public int iIndent;
-            // These are available in Common Controls >= 0x056
+
             public int iGroupId;
             public int cColumns;
             public IntPtr puColumns;
@@ -393,7 +393,7 @@ namespace BrightIdeasSoftware
 
         const int MAX_LINKID_TEXT = 48;
         const int L_MAX_URL_LENGTH = 2048 + 32 + 4;
-        //#define L_MAX_URL_LENGTH    (2048 + 32 + sizeof("://"))
+
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         public struct LITEM
@@ -461,8 +461,8 @@ namespace BrightIdeasSoftware
         public struct NMLVGROUP
         {
             public NMHDR hdr;
-            public int iGroupId; // which group is changing
-            public uint uNewState; // LVGS_xxx flags
+            public int iGroupId;
+            public uint uNewState;
             public uint uOldState;
         }
 
@@ -494,7 +494,7 @@ namespace BrightIdeasSoftware
             public IntPtr hinst;
             public int uFlags;
             public IntPtr lParam;
-            //public int hbmp; This is documented but doesn't work
+
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -547,7 +547,7 @@ namespace BrightIdeasSoftware
 
         #region Entry points
 
-        // Various flavours of SendMessage: plain vanilla, and passing references to various structures
+
         [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         public static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
@@ -560,8 +560,8 @@ namespace BrightIdeasSoftware
         public static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, ref LVHITTESTINFO ht);
         [DllImport("user32.dll", EntryPoint = "SendMessage", CharSet = CharSet.Auto)]
         public static extern IntPtr SendMessageRECT(IntPtr hWnd, int msg, int wParam, ref RECT r);
-        //[DllImport("user32.dll", EntryPoint = "SendMessage", CharSet = CharSet.Auto)]
-        //private static extern IntPtr SendMessageLVColumn(IntPtr hWnd, int m, int wParam, ref LVCOLUMN lvc);
+
+
         [DllImport("user32.dll", EntryPoint = "SendMessage", CharSet = CharSet.Auto)]
         private static extern IntPtr SendMessageHDItem(IntPtr hWnd, int msg, int wParam, ref HDITEM hdi);
         [DllImport("user32.dll", EntryPoint = "SendMessage", CharSet = CharSet.Auto)]
@@ -625,41 +625,41 @@ namespace BrightIdeasSoftware
 
         #endregion
 
-        //[DllImport("user32.dll", EntryPoint = "LockWindowUpdate", CharSet = CharSet.Auto)]
-        //private static extern int LockWindowUpdateInternal(IntPtr hWnd);
 
-        //public static void LockWindowUpdate(IWin32Window window) {
-        //    if (window == null)
-        //        NativeMethods.LockWindowUpdateInternal(IntPtr.Zero);
-        //    else
-        //        NativeMethods.LockWindowUpdateInternal(window.Handle);
-        //}
 
-        /// <summary>
-        /// Put an image under the ListView.
-        /// </summary>
-        /// <remarks>
-        /// <para>
-        /// The ListView must have its handle created before calling this.
-        /// </para>
-        /// <para>
-        /// This doesn't work very well. Specifically, it doesn't play well with owner drawn, 
-        /// and grid lines are drawn over it.
-        /// </para>
-        /// </remarks>
-        /// <param name="lv"></param>
-        /// <param name="image">The image to be used as the background. If this is null, any existing background image will be cleared.</param>
-        /// <param name="isWatermark">If this is true, the image is pinned to the bottom right and does not scroll. The other parameters are ignored</param>
-        /// <param name="isTiled">If this is true, the image will be tiled to fill the whole control background. The offset parameters will be ignored.</param>
-        /// <param name="xOffset">If both watermark and tiled are false, this indicates the horizontal percentage where the image will be placed. 0 is absolute left, 100 is absolute right.</param>
-        /// <param name="yOffset">If both watermark and tiled are false, this indicates the vertical percentage where the image will be placed.</param>
-        /// <returns></returns>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         public static bool SetBackgroundImage(ListView lv, Image image, bool isWatermark, bool isTiled, int xOffset, int yOffset) {
 
             LVBKIMAGE lvbkimage = new LVBKIMAGE();
 
-            // We have to clear any pre-existing background image, otherwise the attempt to set the image will fail.
-            // We don't know which type may already have been set, so we just clear both the watermark and the image.
+
+
             lvbkimage.ulFlags = LVBKIF_TYPE_WATERMARK;
             IntPtr result = SendMessageLVBKIMAGE(lv.Handle, LVM_SETBKIMAGE, 0, ref lvbkimage);
             lvbkimage.ulFlags = LVBKIF_SOURCE_HBITMAP;
@@ -688,103 +688,103 @@ namespace BrightIdeasSoftware
             }
         }
 
-        /// <summary>
-        /// Flags controlling how the Image List item is 
-        /// drawn
-        /// </summary>
+
+
+
+
         [Flags]
         public enum ImageListDrawItemConstants 
         {
-            /// <summary>
-            /// Draw item normally.
-            /// </summary>
+
+
+
             ILD_NORMAL = 0x0,
-            /// <summary>
-            /// Draw item transparently.
-            /// </summary>
+
+
+
             ILD_TRANSPARENT = 0x1,
-            /// <summary>
-            /// Draw item blended with 25% of the specified foreground colour
-            /// or the Highlight colour if no foreground colour specified.
-            /// </summary>
+
+
+
+
             ILD_BLEND25 = 0x2,
-            /// <summary>
-            /// Draw item blended with 50% of the specified foreground colour
-            /// or the Highlight colour if no foreground colour specified.
-            /// </summary>
+
+
+
+
             ILD_SELECTED = 0x4,
-            /// <summary>
-            /// Draw the icon's mask
-            /// </summary>
+
+
+
             ILD_MASK = 0x10,
-            /// <summary>
-            /// Draw the icon image without using the mask
-            /// </summary>
+
+
+
             ILD_IMAGE = 0x20,
-            /// <summary>
-            /// Draw the icon using the ROP specified.
-            /// </summary>
+
+
+
             ILD_ROP = 0x40,
-            /// <summary>
-            /// Preserves the alpha channel in dest. XP only.
-            /// </summary>
+
+
+
             ILD_PRESERVEALPHA = 0x1000,
-            /// <summary>
-            /// Scale the image to cx, cy instead of clipping it. XP only.
-            /// </summary>
+
+
+
             ILD_SCALE = 0x2000,
-            /// <summary>
-            /// Scale the image to the current DPI of the display. XP only.
-            /// </summary>
+
+
+
             ILD_DPISCALE = 0x4000
         }
 
-        /// <summary>
-        /// Enumeration containing XP ImageList Draw State options
-        /// </summary>
+
+
+
         [Flags]
         public enum ImageListDrawStateConstants 
         {
-            /// <summary>
-            /// The image state is not modified. 
-            /// </summary>
+
+
+
             ILS_NORMAL = (0x00000000),
-            /// <summary>
-            /// Adds a glow effect to the icon, which causes the icon to appear to glow 
-            /// with a given color around the edges. (Note: does not appear to be implemented)
-            /// </summary>
-            ILS_GLOW = (0x00000001), //The color for the glow effect is passed to the IImageList::Draw method in the crEffect member of IMAGELISTDRAWPARAMS. 
-            /// <summary>
-            /// Adds a drop shadow effect to the icon. (Note: does not appear to be implemented)
-            /// </summary>
-            ILS_SHADOW = (0x00000002), //The color for the drop shadow effect is passed to the IImageList::Draw method in the crEffect member of IMAGELISTDRAWPARAMS. 
-            /// <summary>
-            /// Saturates the icon by increasing each color component 
-            /// of the RGB triplet for each pixel in the icon. (Note: only ever appears to result in a completely unsaturated icon)
-            /// </summary>
-            ILS_SATURATE = (0x00000004), // The amount to increase is indicated by the frame member in the IMAGELISTDRAWPARAMS method. 
-            /// <summary>
-            /// Alpha blends the icon. Alpha blending controls the transparency 
-            /// level of an icon, according to the value of its alpha channel. 
-            /// (Note: does not appear to be implemented).
-            /// </summary>
-            ILS_ALPHA = (0x00000008) //The value of the alpha channel is indicated by the frame member in the IMAGELISTDRAWPARAMS method. The alpha channel can be from 0 to 255, with 0 being completely transparent, and 255 being completely opaque. 
+
+
+
+
+            ILS_GLOW = (0x00000001),
+
+
+
+            ILS_SHADOW = (0x00000002),
+
+
+
+
+            ILS_SATURATE = (0x00000004),
+
+
+
+
+
+            ILS_ALPHA = (0x00000008)
         }
 
         private const uint CLR_DEFAULT = 0xFF000000;
 
-        /// <summary>
-        /// Draws an image using the specified flags and state on XP systems.
-        /// </summary>
-        /// <param name="il">The image list from which an item will be drawn</param>
-        /// <param name="hdc">Device context to draw to</param>
-        /// <param name="index">Index of image to draw</param>
-        /// <param name="x">X Position to draw at</param>
-        /// <param name="y">Y Position to draw at</param>
-        /// <param name="flags">Drawing flags</param>
-        /// <param name="cx">Width to draw</param>
-        /// <param name="cy">Height to draw</param>
-        /// <param name="stateFlags">State flags</param>
+
+
+
+
+
+
+
+
+
+
+
+
         public static bool DrawImage(ImageList il, IntPtr hdc, int index, int x, int y, ImageListDrawItemConstants flags, int cx, int cy, ImageListDrawStateConstants stateFlags) {
             IMAGELISTDRAWPARAMS pimldp = new IMAGELISTDRAWPARAMS();
             pimldp.hdcDst = hdc;
@@ -801,54 +801,54 @@ namespace BrightIdeasSoftware
             return ImageList_DrawIndirect(ref pimldp);
         }
 
-        /// <summary>
-        /// Make sure the ListView has the extended style that says to display subitem images.
-        /// </summary>
-        /// <remarks>This method must be called after any .NET call that update the extended styles
-        /// since they seem to erase this setting.</remarks>
-        /// <param name="list">The listview to send a m to</param>
+
+
+
+
+
+
         public static void ForceSubItemImagesExStyle(ListView list) {
             SendMessage(list.Handle, LVM_SETEXTENDEDLISTVIEWSTYLE, LVS_EX_SUBITEMIMAGES, LVS_EX_SUBITEMIMAGES);
         }
 
-        /// <summary>
-        /// Change the virtual list size of the given ListView (which must be in virtual mode)
-        /// </summary>
-        /// <remarks>This will not change the scroll position</remarks>
-        /// <param name="list">The listview to send a message to</param>
-        /// <param name="count">How many rows should the list have?</param>
+
+
+
+
+
+
         public static void SetItemCount(ListView list, int count) {
             SendMessage(list.Handle, LVM_SETITEMCOUNT, count, LVSICF_NOSCROLL);
         }
 
-        /// <summary>
-        /// Make sure the ListView has the extended style that says to display subitem images.
-        /// </summary>
-        /// <remarks>This method must be called after any .NET call that update the extended styles
-        /// since they seem to erase this setting.</remarks>
-        /// <param name="list">The listview to send a m to</param>
-        /// <param name="style"></param>
-        /// <param name="styleMask"></param>
+
+
+
+
+
+
+
+
         public static void SetExtendedStyle(ListView list, int style, int styleMask) {
             SendMessage(list.Handle, LVM_SETEXTENDEDLISTVIEWSTYLE, styleMask, style);
         }
 
-        /// <summary>
-        /// Calculates the number of items that can fit vertically in the visible area of a list-view (which
-        /// must be in details or list view.
-        /// </summary>
-        /// <param name="list">The listView</param>
-        /// <returns>Number of visible items per page</returns>
+
+
+
+
+
+
         public static int GetCountPerPage(ListView list) {
             return (int)SendMessage(list.Handle, LVM_GETCOUNTPERPAGE, 0, 0);
         }
-        /// <summary>
-        /// For the given item and subitem, make it display the given image
-        /// </summary>
-        /// <param name="list">The listview to send a m to</param>
-        /// <param name="itemIndex">row number (0 based)</param>
-        /// <param name="subItemIndex">subitem (0 is the item itself)</param>
-        /// <param name="imageIndex">index into the image list</param>
+
+
+
+
+
+
+
         public static void SetSubItemImage(ListView list, int itemIndex, int subItemIndex, int imageIndex) {
             LVITEM lvItem = new LVITEM();
             lvItem.mask = LVIF_IMAGE;
@@ -858,14 +858,14 @@ namespace BrightIdeasSoftware
             SendMessageLVItem(list.Handle, LVM_SETITEM, 0, ref lvItem);
         }
 
-        /// <summary>
-        /// Setup the given column of the listview to show the given image to the right of the text.
-        /// If the image index is -1, any previous image is cleared
-        /// </summary>
-        /// <param name="list">The listview to send a m to</param>
-        /// <param name="columnIndex">Index of the column to modifiy</param>
-        /// <param name="order"></param>
-        /// <param name="imageIndex">Index into the small image list</param>
+
+
+
+
+
+
+
+
         public static void SetColumnImage(ListView list, int columnIndex, SortOrder order, int imageIndex) {
             IntPtr hdrCntl = GetHeaderControl(list);
             if (hdrCntl.ToInt32() == 0)
@@ -891,69 +891,69 @@ namespace BrightIdeasSoftware
             result = SendMessageHDItem(hdrCntl, HDM_SETITEM, columnIndex, ref item);
         }
 
-        /// <summary>
-        /// Does this version of the operating system have builtin sort indicators?
-        /// </summary>
-        /// <returns>Are there builtin sort indicators</returns>
-        /// <remarks>XP and later have these</remarks>
+
+
+
+
+
         public static bool HasBuiltinSortIndicators() {
             return OSFeature.Feature.GetVersionPresent(OSFeature.Themes) != null;
         }
 
-        /// <summary>
-        /// Return the bounds of the update region on the given control.
-        /// </summary>
-        /// <remarks>The BeginPaint() system call validates the update region, effectively wiping out this information.
-        /// So this call has to be made before the BeginPaint() call.</remarks>
-        /// <param name="cntl">The control whose update region is be calculated</param>
-        /// <returns>A rectangle</returns>
+
+
+
+
+
+
+
         public static Rectangle GetUpdateRect(Control cntl) {
             Rectangle r = new Rectangle();
             GetUpdateRectInternal(cntl.Handle, ref r, false);
             return r;
         }
 
-        /// <summary>
-        /// Validate an area of the given control. A validated area will not be repainted at the next redraw.
-        /// </summary>
-        /// <param name="cntl">The control to be validated</param>
-        /// <param name="r">The area of the control to be validated</param>
+
+
+
+
+
         public static void ValidateRect(Control cntl, Rectangle r) {
             ValidatedRectInternal(cntl.Handle, ref r);
         }
 
-        /// <summary>
-        /// Select all rows on the given listview
-        /// </summary>
-        /// <param name="list">The listview whose items are to be selected</param>
+
+
+
+
         public static void SelectAllItems(ListView list) {
             SetItemState(list, -1, LVIS_SELECTED, LVIS_SELECTED);
         }
 
-        /// <summary>
-        /// Deselect all rows on the given listview
-        /// </summary>
-        /// <param name="list">The listview whose items are to be deselected</param>
+
+
+
+
         public static void DeselectAllItems(ListView list) {
             SetItemState(list, -1, LVIS_SELECTED, 0);
         }
 
-        /// <summary>
-        /// Deselect a single row
-        /// </summary>
-        /// <param name="list"></param>
-        /// <param name="index"></param>
+
+
+
+
+
         public static void DeselectOneItem(ListView list, int index) {
             SetItemState(list, index, LVIS_SELECTED, 0);
         }
 
-        /// <summary>
-        /// Set the item state on the given item
-        /// </summary>
-        /// <param name="list">The listview whose item's state is to be changed</param>
-        /// <param name="itemIndex">The index of the item to be changed</param>
-        /// <param name="mask">Which bits of the value are to be set?</param>
-        /// <param name="value">The value to be set</param>
+
+
+
+
+
+
+
         public static void SetItemState(ListView list, int itemIndex, int mask, int value) {
             LVITEM lvItem = new LVITEM();
             lvItem.stateMask = mask;
@@ -961,33 +961,33 @@ namespace BrightIdeasSoftware
             SendMessageLVItem(list.Handle, LVM_SETITEMSTATE, itemIndex, ref lvItem);
         }
 
-        /// <summary>
-        /// Scroll the given listview by the given deltas
-        /// </summary>
-        /// <param name="list"></param>
-        /// <param name="dx"></param>
-        /// <param name="dy"></param>
-        /// <returns>true if the scroll succeeded</returns>
+
+
+
+
+
+
+
         public static bool Scroll(ListView list, int dx, int dy) {
             return SendMessage(list.Handle, LVM_SCROLL, dx, dy) != IntPtr.Zero;
         }
 
-        /// <summary>
-        /// Return the handle to the header control on the given list
-        /// </summary>
-        /// <param name="list">The listview whose header control is to be returned</param>
-        /// <returns>The handle to the header control</returns>
+
+
+
+
+
         public static IntPtr GetHeaderControl(ListView list) {
             return SendMessage(list.Handle, LVM_GETHEADER, 0, 0);
         }
 
-        /// <summary>
-        /// Return the edges of the given column.
-        /// </summary>
-        /// <param name="lv"></param>
-        /// <param name="columnIndex"></param>
-        /// <returns>A Point holding the left and right co-ords of the column.
-        /// -1 means that the sides could not be retrieved.</returns>
+
+
+
+
+
+
+
         public static Point GetColumnSides(ObjectListView lv, int columnIndex) {
             Point sides = new Point(-1, -1);
             IntPtr hdr = GetHeaderControl(lv);
@@ -999,13 +999,13 @@ namespace BrightIdeasSoftware
             return new Point(r.left, r.right);
         }
 
-        /// <summary>
-        /// Return the edges of the given column.
-        /// </summary>
-        /// <param name="lv"></param>
-        /// <param name="columnIndex"></param>
-        /// <returns>A Point holding the left and right co-ords of the column.
-        /// -1 means that the sides could not be retrieved.</returns>
+
+
+
+
+
+
+
         public static Point GetScrolledColumnSides(ListView lv, int columnIndex) {
             IntPtr hdr = GetHeaderControl(lv);
             if (hdr == IntPtr.Zero)
@@ -1017,13 +1017,13 @@ namespace BrightIdeasSoftware
             return new Point(r.left - scrollH, r.right - scrollH);
         }
 
-        /// <summary>
-        /// Return the index of the column of the header that is under the given point.
-        /// Return -1 if no column is under the pt
-        /// </summary>
-        /// <param name="handle">The list we are interested in</param>
-        /// <param name="pt">The client co-ords</param>
-        /// <returns>The index of the column under the point, or -1 if no column header is under that point</returns>
+
+
+
+
+
+
+
         public static int GetColumnUnderPoint(IntPtr handle, Point pt) {
             const int HHT_ONHEADER = 2;
             const int HHT_ONDIVIDER = 4;
@@ -1041,23 +1041,23 @@ namespace BrightIdeasSoftware
                 return -1;
         }
 
-        /// <summary>
-        /// Return the index of the divider under the given point. Return -1 if no divider is under the pt
-        /// </summary>
-        /// <param name="handle">The list we are interested in</param>
-        /// <param name="pt">The client co-ords</param>
-        /// <returns>The index of the divider under the point, or -1 if no divider is under that point</returns>
+
+
+
+
+
+
         public static int GetDividerUnderPoint(IntPtr handle, Point pt) {
             const int HHT_ONDIVIDER = 4;
             return HeaderControlHitTest(handle, pt, HHT_ONDIVIDER);
         }
 
-        /// <summary>
-        /// Get the scroll position of the given scroll bar
-        /// </summary>
-        /// <param name="lv"></param>
-        /// <param name="horizontalBar"></param>
-        /// <returns></returns>
+
+
+
+
+
+
         public static int GetScrollPosition(ListView lv, bool horizontalBar) {
             int fnBar = (horizontalBar ? SB_HORZ : SB_VERT);
 
@@ -1069,55 +1069,55 @@ namespace BrightIdeasSoftware
                 return -1;
         }
 
-        /// <summary>
-        /// Change the z-order to the window 'toBeMoved' so it appear directly on top of 'reference'
-        /// </summary>
-        /// <param name="toBeMoved"></param>
-        /// <param name="reference"></param>
-        /// <returns></returns>
+
+
+
+
+
+
         public static bool ChangeZOrder(IWin32Window toBeMoved, IWin32Window reference) {
             return SetWindowPos(toBeMoved.Handle, reference.Handle, 0, 0, 0, 0, SWP_ZORDERONLY);
         }
 
-        /// <summary>
-        /// Make the given control/window a topmost window
-        /// </summary>
-        /// <param name="toBeMoved"></param>
-        /// <returns></returns>
+
+
+
+
+
         public static bool MakeTopMost(IWin32Window toBeMoved) {
             IntPtr HWND_TOPMOST = (IntPtr)(-1);
             return SetWindowPos(toBeMoved.Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_ZORDERONLY);
         }
 
-        /// <summary>
-        /// Change the size of the window without affecting any other attributes
-        /// </summary>
-        /// <param name="toBeMoved"></param>
-        /// <param name="width"></param>
-        /// <param name="height"></param>
-        /// <returns></returns>
+
+
+
+
+
+
+
         public static bool ChangeSize(IWin32Window toBeMoved, int width, int height) {
             return SetWindowPos(toBeMoved.Handle, IntPtr.Zero, 0, 0, width, height, SWP_SIZEONLY);
         }
 
-        /// <summary>
-        /// Show the given window without activating it
-        /// </summary>
-        /// <param name="win">The window to show</param>
+
+
+
+
         static public void ShowWithoutActivate(IWin32Window win) {
             const int SW_SHOWNA = 8;
             ShowWindow(win.Handle, SW_SHOWNA);
         }
 
-        /// <summary>
-        /// Mark the given column as being selected.
-        /// </summary>
-        /// <param name="objectListView"></param>
-        /// <param name="value">The OLVColumn or null to clear</param>
-        /// <remarks>
-        /// This method works, but it prevents subitems in the given column from having
-        /// back colors. 
-        /// </remarks>
+
+
+
+
+
+
+
+
+
         static public void SetSelectedColumn(ListView objectListView, ColumnHeader value) {
             SendMessage(objectListView.Handle,
                 LVM_SETSELECTEDCOLUMN, (value == null) ? -1 : value.Index, 0);

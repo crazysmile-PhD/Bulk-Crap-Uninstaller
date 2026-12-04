@@ -13,15 +13,15 @@ namespace Klocman.Extensions
 {
     public static class WebExtensions
     {
-        /// <summary>
-        /// http://stackoverflow.com/a/30049848/4309247
-        /// </summary>
+
+
+
         public static Encoding GetEncodingFrom(NameValueCollection responseHeaders, Encoding defaultEncoding = null)
         {
             if (responseHeaders == null)
                 throw new ArgumentNullException("responseHeaders");
 
-            //Note that key lookup is case-insensitive
+
             var contentType = responseHeaders["Content-Type"];
             if (contentType == null)
                 return defaultEncoding;

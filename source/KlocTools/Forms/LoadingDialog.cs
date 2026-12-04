@@ -66,17 +66,17 @@ namespace Klocman.Forms
         internal ProgressBar ProgressBar => progressBar;
         internal ProgressBar SubProgressBar => progressBar2;
 
-        /*public string StatusText
-        {
-            get { return label1.Text; }
-            set { label1.Text = value; }
-        }
 
-        internal string SubStatusText
-        {
-            get { return label2.Text; }
-            set { label2.Text = value; }
-        }*/
+
+
+
+
+
+
+
+
+
+
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         internal bool SubProgressVisible
@@ -107,7 +107,7 @@ namespace Klocman.Forms
                 }
                 catch
                 {
-                    /* Fall back to the default icon */
+
                 }
             }
         }
@@ -197,19 +197,19 @@ namespace Klocman.Forms
             Location = newPos;
         }
 
-        /// <summary>
-        ///     Start the action on a separate thread and show a progress bar. When action completes the dialog is closed.
-        /// </summary>
-        /// <param name="owner">Parent form</param>
-        /// <param name="title">Title of the window</param>
-        /// <param name="action">Action to perform while displaying the dialog</param>
-        /// <param name="offset">Offset from the alignment point</param>
-        /// <param name="ownerAlignment">Alignment point to the parent</param>
+
+
+
+
+
+
+
+
         public static LoadingDialog Show(Form owner, string title, Action<LoadingDialogInterface> action,
             Point offset = default(Point), ContentAlignment ownerAlignment = ContentAlignment.MiddleCenter)
         {
             if (owner == null) owner = DefaultOwner;
-            // Find the topmost form so clicking on forms above owner doesn't bring the loading form under the others
+
             while (owner != null && owner.OwnedForms.Length > 0) owner = owner.OwnedForms[0];
 
             var loadBar = new LoadingDialog(title, action)
@@ -223,7 +223,7 @@ namespace Klocman.Forms
 
             if (loadBar.Owner != null && (loadBar.Owner.IsDisposed || !loadBar.Owner.IsHandleCreated))
             {
-                // Owner is not valid, show the dialog without it
+
                 loadBar.Owner = null;
             }
 
@@ -231,14 +231,14 @@ namespace Klocman.Forms
             return loadBar;
         }
 
-        /// <summary>
-        ///     Start the action on a separate thread and show a progress bar.
-        /// </summary>
-        /// <param name="owner">Parent form</param>
-        /// <param name="title">Title of the window</param>
-        /// <param name="action">Action to perform while displaying the dialog</param>
-        /// <param name="offset">Offset from the alignment point</param>
-        /// <param name="ownerAlignment">Alignment point to the parent</param>
+
+
+
+
+
+
+
+
         public static Exception ShowDialog(Form owner, string title, Action<LoadingDialogInterface> action,
             Point offset = default(Point), ContentAlignment ownerAlignment = ContentAlignment.MiddleCenter)
         {
@@ -253,7 +253,7 @@ namespace Klocman.Forms
             {
                 if (loadBar.Owner != null && (loadBar.Owner.IsDisposed || !loadBar.Owner.IsHandleCreated))
                 {
-                    // Owner is not valid, show the dialog without it
+
                     loadBar.Owner = null;
                 }
 

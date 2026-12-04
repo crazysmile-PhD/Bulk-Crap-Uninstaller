@@ -33,22 +33,22 @@ using System.ComponentModel;
 
 namespace BrightIdeasSoftware {
 
-    /// <summary>
-    /// A ListViewSubItem that knows which image should be drawn against it.
-    /// </summary>
+
+
+
     [Browsable(false)]
     public class OLVListSubItem : ListViewItem.ListViewSubItem {
         #region Constructors
 
-        /// <summary>
-        /// Create a OLVListSubItem
-        /// </summary>
+
+
+
         public OLVListSubItem() {
         }
 
-        /// <summary>
-        /// Create a OLVListSubItem that shows the given string and image
-        /// </summary>
+
+
+
         public OLVListSubItem(object modelValue, string text, Object image) {
             ModelValue = modelValue;
             Text = text;
@@ -59,29 +59,29 @@ namespace BrightIdeasSoftware {
 
         #region Properties
 
-        /// <summary>
-        /// Gets or sets how many pixels will be left blank around this cell
-        /// </summary>
-        /// <remarks>This setting only takes effect when the control is owner drawn.</remarks>
+
+
+
+
         public Rectangle? CellPadding {
             get { return cellPadding; }
             set { cellPadding = value; }
         }
         private Rectangle? cellPadding;
 
-        /// <summary>
-        /// Gets or sets how this cell will be vertically aligned
-        /// </summary>
-        /// <remarks>This setting only takes effect when the control is owner drawn.</remarks>
+
+
+
+
         public StringAlignment? CellVerticalAlignment {
             get { return cellVerticalAlignment; }
             set { cellVerticalAlignment = value; }
         }
         private StringAlignment? cellVerticalAlignment;
 
-        /// <summary>
-        /// Gets or sets the model value is being displayed by this subitem.
-        /// </summary>
+
+
+
         public object ModelValue
         {
             get { return modelValue; }
@@ -89,19 +89,19 @@ namespace BrightIdeasSoftware {
         }
         private object modelValue;
 
-        /// <summary>
-        /// Gets if this subitem has any decorations set for it.
-        /// </summary>
+
+
+
         public bool HasDecoration {
             get {
                 return decorations != null && decorations.Count > 0;
             }
         }
 
-        /// <summary>
-        /// Gets or sets the decoration that will be drawn over this item
-        /// </summary>
-        /// <remarks>Setting this replaces all other decorations</remarks>
+
+
+
+
         public IDecoration Decoration {
             get {
                 return HasDecoration ? Decorations[0] : null;
@@ -113,9 +113,9 @@ namespace BrightIdeasSoftware {
             }
         }
 
-        /// <summary>
-        /// Gets the collection of decorations that will be drawn over this item
-        /// </summary>
+
+
+
         public IList<IDecoration> Decorations {
             get {
                 if (decorations == null)
@@ -125,20 +125,20 @@ namespace BrightIdeasSoftware {
         }
         private IList<IDecoration> decorations;
 
-        /// <summary>
-        /// Get or set the image that should be shown against this item
-        /// </summary>
-        /// <remarks><para>This can be an Image, a string or an int. A string or an int will
-        /// be used as an index into the small image list.</para></remarks>
+
+
+
+
+
         public Object ImageSelector {
             get { return imageSelector; }
             set { imageSelector = value; }
         }
         private Object imageSelector;
 
-        /// <summary>
-        /// Gets or sets the url that should be invoked when this subitem is clicked
-        /// </summary>
+
+
+
         public string Url
         {
             get { return url; }
@@ -146,9 +146,9 @@ namespace BrightIdeasSoftware {
         }
         private string url;
 
-        /// <summary>
-        /// Gets or sets whether this cell is selected
-        /// </summary>
+
+
+
         public bool Selected
         {
             get { return selected; }
@@ -160,10 +160,10 @@ namespace BrightIdeasSoftware {
 
         #region Implementation Properties
 
-        /// <summary>
-        /// Return the state of the animatation of the image on this subitem.
-        /// Null means there is either no image, or it is not an animation
-        /// </summary>
+
+
+
+
         internal ImageRenderer.AnimationState AnimationState;
 
         #endregion

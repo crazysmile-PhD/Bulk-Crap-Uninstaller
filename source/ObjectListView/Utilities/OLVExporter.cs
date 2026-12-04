@@ -32,56 +32,56 @@ using System.Globalization;
 using System.Text;
 
 namespace BrightIdeasSoftware {
-    /// <summary>
-    /// An OLVExporter converts a collection of rows from an ObjectListView
-    /// into a variety of textual formats.
-    /// </summary>
+
+
+
+
     public class OLVExporter {
 
-        /// <summary>
-        /// What format will be used for exporting
-        /// </summary>
+
+
+
         public enum ExportFormat {
 
-            /// <summary>
-            /// Tab separated values, according to http://www.iana.org/assignments/media-types/text/tab-separated-values
-            /// </summary>
+
+
+
             TabSeparated = 1,
 
-            /// <summary>
-            /// Alias for TabSeparated
-            /// </summary>
+
+
+
             TSV = 1,
 
-            /// <summary>
-            /// Comma separated values, according to http://www.ietf.org/rfc/rfc4180.txt
-            /// </summary>
+
+
+
             CSV,
 
-            /// <summary>
-            /// HTML table, according to me
-            /// </summary>
+
+
+
             HTML
         }
 
         #region Life and death
 
-        /// <summary>
-        /// Create an empty exporter
-        /// </summary>
+
+
+
         public OLVExporter() {}
 
-        /// <summary>
-        /// Create an exporter that will export all the rows of the given ObjectListView
-        /// </summary>
-        /// <param name="olv"></param>
+
+
+
+
         public OLVExporter(ObjectListView olv) : this(olv, olv.Objects) {}
 
-        /// <summary>
-        /// Create an exporter that will export all the given rows from the given ObjectListView
-        /// </summary>
-        /// <param name="olv"></param>
-        /// <param name="objectsToExport"></param>
+
+
+
+
+
         public OLVExporter(ObjectListView olv, IEnumerable objectsToExport) {
             if (objectsToExport == null) throw new ArgumentNullException("objectsToExport");
 
@@ -93,40 +93,40 @@ namespace BrightIdeasSoftware {
 
         #region Properties
 
-        /// <summary>
-        /// Gets or sets whether hidden columns will also be included in the textual
-        /// representation. If this is false (the default), only visible columns will
-        /// be included.
-        /// </summary>
+
+
+
+
+
         public bool IncludeHiddenColumns {
             get { return includeHiddenColumns; }
             set { includeHiddenColumns = value; }
         }
         private bool includeHiddenColumns;
 
-        /// <summary>
-        /// Gets or sets whether column headers will also be included in the text
-        /// and HTML representation. Default is true.
-        /// </summary>
+
+
+
+
         public bool IncludeColumnHeaders {
             get { return includeColumnHeaders; }
             set { includeColumnHeaders = value; }
         }
         private bool includeColumnHeaders = true;
 
-        /// <summary>
-        /// Gets the ObjectListView that is being used as the source of the data
-        /// to be exported
-        /// </summary>
+
+
+
+
         public ObjectListView ListView {
             get { return objectListView; }
             set { objectListView = value; }
         }
         private ObjectListView objectListView;
 
-        /// <summary>
-        /// Gets the model objects that are to be placed in the data object
-        /// </summary>
+
+
+
         public IList ModelObjects {
             get { return modelObjects; }
             set { modelObjects = value; }
@@ -137,13 +137,13 @@ namespace BrightIdeasSoftware {
 
         #region Commands
 
-        /// <summary>
-        /// Export the nominated rows from the nominated ObjectListView.
-        /// Returns the result in the expected format.
-        /// </summary>
-        /// <param name="format"></param>
-        /// <returns></returns>
-        /// <remarks>This will perform only one conversion, even if called multiple times with different formats.</remarks>
+
+
+
+
+
+
+
         public string ExportTo(ExportFormat format) {
             if (results == null)
                 Convert();
@@ -151,9 +151,9 @@ namespace BrightIdeasSoftware {
             return results[format];
         }
 
-        /// <summary>
-        /// Convert 
-        /// </summary>
+
+
+
         public void Convert() {
 
             IList<OLVColumn> columns = IncludeHiddenColumns ? ListView.AllColumns : ListView.ColumnsInDisplayOrder;
@@ -162,7 +162,7 @@ namespace BrightIdeasSoftware {
             StringBuilder sbCsv = new StringBuilder();
             StringBuilder sbHtml = new StringBuilder("<table>");
 
-            // Include column headers
+
             if (IncludeColumnHeaders) {
                 List<string> strings = new List<string>();
                 foreach (OLVColumn col in columns) 
@@ -210,19 +210,19 @@ namespace BrightIdeasSoftware {
 
         #region Encoding
 
-        /// <summary>
-        /// Encode a string such that it can be used as a value in a CSV file.
-        /// This basically means replacing any quote mark with two quote marks,
-        /// and enclosing the whole string in quotes.
-        /// </summary>
-        /// <param name="text"></param>
-        /// <returns></returns>
+
+
+
+
+
+
+
         private static string CsvEncode(string text) {
             if (text == null)
                 return null;
 
-            const string DOUBLEQUOTE = "\""; // one double quote
-            const string TWODOUBEQUOTES = "\"\""; // two double quotes
+            const string DOUBLEQUOTE = "\"";
+            const string TWODOUBEQUOTES = "\"\"";
 
             StringBuilder sb = new StringBuilder(DOUBLEQUOTE);
             sb.Append(text.Replace(DOUBLEQUOTE, TWODOUBEQUOTES));
@@ -231,12 +231,12 @@ namespace BrightIdeasSoftware {
             return sb.ToString();
         }
 
-        /// <summary>
-        /// HTML-encodes a string and returns the encoded string.
-        /// </summary>
-        /// <param name="text">The text string to encode. </param>
-        /// <returns>The HTML-encoded text.</returns>
-        /// <remarks>Taken from http://www.west-wind.com/weblog/posts/2009/Feb/05/Html-and-Uri-String-Encoding-without-SystemWeb</remarks>
+
+
+
+
+
+
         private static string HtmlEncode(string text) {
             if (text == null)
                 return null;
@@ -260,7 +260,7 @@ namespace BrightIdeasSoftware {
                         break;
                     default:
                         if (text[i] > 159) {
-                            // decimal numeric entity
+
                             sb.Append("&#");
                             sb.Append(((int)text[i]).ToString(CultureInfo.InvariantCulture));
                             sb.Append(';');

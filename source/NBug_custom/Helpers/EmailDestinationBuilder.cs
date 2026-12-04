@@ -45,24 +45,24 @@ namespace NBug.Helpers
             return this;
         }
 
-        /* Type=Mail;
-     * From=my_tracker@gmail.com;
-     * FromName=NBug Error Reporter;
-     * To=bugtracker@mycompany.com,someone@dummy.com,my_tracker@gmail.com;
-     * Cc=;
-     * Bcc=;
-     * ReplyTo=;
-     * UseAttachment=false;
-     * CustomSubject=;
-     * CustomBody=;
-     * SmtpServer=smtp.gmail.com;
-     * UseSSL=yes;
-     * Port=465;
-     * Priority=;
-     * UseAuthentication=yes;
-     * Username=my_tracker@gmail.com;
-     * Password=mypassword;
-     */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         public string Build()
         {

@@ -94,10 +94,10 @@ namespace Klocman.Forms
             });
         }
 
-        /// <summary>
-        ///     Setting progress automatically changes the style from "Unknown time" (Marquee) to a normal progressbar.
-        ///     If the value is invalid the style goes back to Marquee
-        /// </summary>
+
+
+
+
         public void SetProgress(int value, string description = null, bool forceNoAnimation = false)
         {
             _lastProgressUpdate = () => SetProgressInt(value, description, Dialog.ProgressBar, Dialog.StatusLabel, forceNoAnimation);
@@ -128,7 +128,7 @@ namespace Klocman.Forms
 
                     if (forceNoAnimation)
                     {
-                        // Moving progress forward then back skips the animation
+
                         if (value == max)
                         {
                             targetBar.Maximum = value + 1;
@@ -175,9 +175,9 @@ namespace Klocman.Forms
             Dialog.SafeInvoke(() => { Dialog.Text = newTitle; });
         }
 
-        /// <summary>
-        ///     Block current thread until dialog is visible
-        /// </summary>
+
+
+
         internal void WaitTillDialogIsReady()
         {
             var notReady = true;

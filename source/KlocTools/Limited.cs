@@ -8,20 +8,20 @@ using System.Globalization;
 
 namespace Klocman
 {
-    /// <summary>
-    /// Wrapper for value types that forces them to be constrained within a specified range of values.
-    /// </summary>
-    /// <typeparam name="T">Type of the wrapped value</typeparam>
+
+
+
+
     public struct Limited<T> : IComparable, IFormattable, IConvertible, IComparable<T>, IEquatable<T>
         where T : struct, IComparable, IFormattable, IConvertible, IComparable<T>, IEquatable<T>
     {
         T _value, _minimum, _maximum;
 
-        /// <summary>
-        /// Wrapped value, always equal to any of or in between Minimum and Maximum.
-        /// If ThrowOutOfRange if false and the value is assigned out of this range, it is trimmed.
-        /// Otherwise an exception is thrown.
-        /// </summary>
+
+
+
+
+
         public T Value
         {
             get { return _value; }
@@ -47,10 +47,10 @@ namespace Klocman
             return value;
         }
 
-        /// <summary>
-        /// Minimal value of this variable. If set higher than the current value, the current value is trimmed up.
-        /// Must be lower than or equal to the maximal value.
-        /// </summary>
+
+
+
+
         public T Minimum
         {
             get { return _minimum; }
@@ -65,10 +65,10 @@ namespace Klocman
             }
         }
 
-        /// <summary>
-        /// Maximal value of this variable. If set lower than the current value, the current value is trimmed down.
-        /// Must be higher than or equal to the minimal value.
-        /// </summary>
+
+
+
+
         public T Maximum
         {
             get { return _maximum; }
@@ -83,19 +83,19 @@ namespace Klocman
             }
         }
 
-        /// <summary>
-        /// Indicates whether an exception should be thrown or not when assigning an out-of-range value.
-        /// If set to false the value is trimmed quietly. False by default. 
-        /// </summary>
+
+
+
+
         public bool ThrowOutOfRange { get; set; }
 
-        /// <summary>
-        /// Create new limited value of type T.
-        /// </summary>
-        /// <param name="value">Initial value of this variable</param>
-        /// <param name="min">Minimal value of this variable</param>
-        /// <param name="max">Maximal value of this variable</param>
-        /// <param name="throwOutOfRange">Indicates whether an exception should be thrown or not when assigning an out-of-range value.</param>
+
+
+
+
+
+
+
         public Limited(T value, T min, T max, bool throwOutOfRange)
         {
             ThrowOutOfRange = throwOutOfRange;
@@ -108,18 +108,18 @@ namespace Klocman
             _value = GetLimitedValue(value, min, max, throwOutOfRange);
         }
 
-        /// <summary>
-        /// Create new limited value of type T. It automatically truncates out-of-range values.
-        /// </summary>
-        /// <param name="value">Initial value of this variable</param>
-        /// <param name="min">Minimal value of this variable</param>
-        /// <param name="max">Maximal value of this variable</param>
+
+
+
+
+
+
         public Limited(T value, T min, T max) : this(value, min, max, false) { }
 
-        /// <summary>
-        /// Create new limited value of type T. The default and minimal values are set using default(T).
-        /// </summary>
-        /// <param name="max">Maximal value of this variable</param>
+
+
+
+
         public Limited(T max) : this(default(T), default(T), max) { }
 
         public int CompareTo(T other)

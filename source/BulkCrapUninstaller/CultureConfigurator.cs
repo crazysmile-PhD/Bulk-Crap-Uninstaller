@@ -21,7 +21,7 @@ namespace BulkCrapUninstaller
 
         private static IEnumerable<CultureInfo> GetSupportedLanguages()
         {
-            // Check what translations are available in program dir
+
             var translationDirectories = Program.AssemblyLocation.GetDirectories()
                 .Where(x =>
                 {
@@ -42,8 +42,8 @@ namespace BulkCrapUninstaller
 
             var supportedCultures = new[]
             {
-                // en - English
-                //("en-US"),
+
+
                 "en-AU",
                 "en-BZ",
                 "en-CA",
@@ -56,7 +56,7 @@ namespace BulkCrapUninstaller
                 "en-GB",
                 "en-ZW",
 
-                // ar - Arabic
+
                 "ar-DZ",
                 "ar-BH",
                 "ar-EG",
@@ -74,21 +74,21 @@ namespace BulkCrapUninstaller
                 "ar-AE",
                 "ar-YE",
 
-                // Czech
+
                 "cs-CZ",
 
-                // de - German
+
                 "de-AT",
                 "de-DE",
                 "de-LI",
                 "de-LU",
                 "de-CH",
 
-                // el - Greek
+
                 "el-CY",
                 "el-GR",
 
-                // es - Spanish
+
                 "es-AR",
                 "es-BO",
                 "es-CL",
@@ -109,7 +109,7 @@ namespace BulkCrapUninstaller
                 "es-UY",
                 "es-VE",
 
-                // fr - French
+
                 "fr-BE",
                 "fr-CA",
                 "fr-FR",
@@ -117,63 +117,63 @@ namespace BulkCrapUninstaller
                 "fr-MC",
                 "fr-CH",
 
-                // Hungarian
+
                 "hu-HU",
 
-                // it - Italian
+
                 "it-IT",
                 "it-CH",
 
-                // ja - Japanese
+
                 "ja-JP",
 
-                // ko - Korean
-                //"ko-KP", // North
-                "ko-KR", // South
 
-                // nl - Dutch
+
+                "ko-KR",
+
+
                 "nl-NL",
                 "nl-BE",
 
-                // Polish
+
                 "pl-PL",
 
-                // pt - Portuguese
+
                 "pt-PT",
                 "pt-BR",
 
-                // Russian
+
                 "ru-RU",
 
-                // Slovenian
+
                 "sl-SI",
 
-                // Swedish
+
                 "sv-AX",
                 "sv-FI",
                 "sv-SE",
 
-                // Turkish
+
                 "tr-CY",
                 "tr-TR",
 
-                // Ukrainian
+
                 "uk-UA",
 
-                // Vietnamese
+
                 "vi-VN",
 
-                // Simplified Chinese
+
                 "zh-Hans",
 
-                // Traditional Chinese
+
                 "zh-Hant"
             }.Attempt(CultureInfo.GetCultureInfo).ToList();
 
             supportedCultures.Add(EnUsCulture);
 
-            //Debug.Assert(translationDirectories.All(x => supportedCultures.Select(c => c.Name.Substring(0, 2)).Contains(x, StringComparison.OrdinalIgnoreCase)),
-            //    "Translation is not added to supported cultures - " + translationDirectories.FirstOrDefault(x => !supportedCultures.Select(c => c.Name.Substring(0, 2)).Contains(x, StringComparison.OrdinalIgnoreCase)));
+
+
 
             return supportedCultures.Where(x =>
             {

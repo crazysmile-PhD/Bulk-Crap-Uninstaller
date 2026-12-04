@@ -21,7 +21,7 @@ namespace UninstallTools.Junk.Containers
 
         public override void Backup(string backupDirectory)
         {
-            // Items are deleted to the recycle bin
+
         }
 
         public override void Delete()

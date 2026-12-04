@@ -82,7 +82,7 @@ namespace BulkCrapUninstaller
             if (!IsRestarting && !_mutex.SafeWaitHandle.IsClosed)
                 _mutex.ReleaseMutex();
             _mutex.Dispose();
-            // If running as portable, delete any leftovers from the system
+
             if (!IsRestarting && !Program.IsInstalled && !Program.EnableDebug)
                 Program.StartLogCleaner();
         }
@@ -153,17 +153,17 @@ namespace BulkCrapUninstaller
 
         private static void SetupDependancies()
         {
-            // Order is semi-important, prepare settings should go first.
+
             Program.PrepareSettings();
             CultureConfigurator.SetupCulture();
-            //try
-            //{
-            //    UpdateSystem.ProcessPendingUpdates();
-            //}
-            //catch (Exception ex)
-            //{
-            //    PremadeDialogs.GenericError(ex);
-            //}
+
+
+
+
+
+
+
+
         }
     }
 }

@@ -27,7 +27,7 @@ namespace UninstallTools.Factory
 
         static ScoopFactory()
         {
-            JsonSerializerOptions jsonOptions = new(JsonSerializerDefaults.Web); // ignore property name case
+            JsonSerializerOptions jsonOptions = new(JsonSerializerDefaults.Web);
             jsonOptions.Converters.Add(new PowerShellDateTimeOffsetConverter());
             _jsonContext = new JsonContext(jsonOptions);
         }
@@ -142,7 +142,7 @@ namespace UninstallTools.Factory
 
         private sealed class ExportInfo
         {
-            //public ExportBucketEntry[] Buckets { get; set; }
+
             public ExportAppEntry[] Apps { get; set; }
         }
         private sealed class ScoopConfig
@@ -153,13 +153,13 @@ namespace UninstallTools.Factory
             [JsonPropertyName("global_path")]
             public string GlobalPath { get; set; }
         }
-        //private sealed class ExportBucketEntry
-        //{
-        //    public string Name { get; set; }
-        //    public string Source { get; set; }
-        //    public DateTimeOffset Updated { get; set; }
-        //    public ulong Manifests { get; set; }
-        //}
+
+
+
+
+
+
+
         private sealed class ExportAppEntry
         {
             public string Name { get; set; }
@@ -176,7 +176,7 @@ namespace UninstallTools.Factory
             var results = new List<ApplicationUninstallerEntry>();
             if (!GetScoopInfo()) return results;
 
-            // Make uninstaller for scoop itself
+
             var scoopEntry = new ApplicationUninstallerEntry
             {
                 RawDisplayName = "Scoop",
@@ -187,7 +187,7 @@ namespace UninstallTools.Factory
                 RatingId = "Scoop"
             };
 
-            // Make sure the global directory gets removed as well
+
             var junk = new FileSystemJunk(new DirectoryInfo(_scoopGlobalPath), scoopEntry, null);
             junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
             junk.Confidence.Add(4);
@@ -197,13 +197,13 @@ namespace UninstallTools.Factory
             scoopEntry.UninstallerKind = UninstallerType.PowerShell;
             results.Add(scoopEntry);
 
-            // Make uninstallers for apps installed by scoop
+
             var result = RunScoopCommand("export");
             if (string.IsNullOrEmpty(result)) return results;
 
             var exeSearcher = new AppExecutablesSearcher();
 
-            // JSON export format since July 2022
+
             try
             {
                 var export = JsonSerializer.Deserialize(result, _jsonContext.ExportInfo);
@@ -217,15 +217,15 @@ namespace UninstallTools.Factory
                     results.Add(entry);
                 }
             }
-            // Fallback to plain text export format
+
             catch (JsonException e)
             {
                 var appEntries = result.Split(StringTools.NewLineChars.ToArray(), StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim());
                 foreach (var str in appEntries)
                 {
-                    // Format should be "$app (v:$ver) $global_display $bucket $arch"
-                    // app has no spaces, $global_display is *global*, bucket is inside [] brackets like [main]
-                    // version should always be there but the check errored out for some users, everything after version is optional
+
+
+
                     string name;
                     string version = null;
                     bool isGlobal = false;
@@ -248,7 +248,7 @@ namespace UninstallTools.Factory
                         name = str;
                     }
 
-                    // Make sure that this isn't just a corrupted json export
+
                     if (string.Equals(name, "\"apps\":", StringComparison.Ordinal) ||
                         string.Equals(name, "\"buckets\":", StringComparison.Ordinal))
                         throw new InvalidDataException("Scoop export is in unkown or invalid format! Try updating Scoop and try again.\n\nContents:\n" + result, e);
@@ -371,12 +371,12 @@ namespace UninstallTools.Factory
 
                 if (executables.Any())
                 {
-                    // No need to sort, safe to assume the manifest has the most important executables in first positions
+
                     entry.SortedExecutables = executables.ToArray();
                 }
                 else
                 {
-                    // Avoid looking for executables in old versions
+
                     entry.InstallLocation = currentDir;
                     searcher.AddMissingInformation(entry);
                 }

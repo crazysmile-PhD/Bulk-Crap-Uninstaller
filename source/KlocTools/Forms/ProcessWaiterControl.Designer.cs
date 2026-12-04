@@ -2,15 +2,15 @@
 {
     partial class ProcessWaiterControl
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -44,49 +44,49 @@
             flowLayoutPanel1.SuspendLayout();
             panel1.SuspendLayout();
             SuspendLayout();
-            // 
-            // treeView1
-            // 
+
+
+
             resources.ApplyResources(treeView1, "treeView1");
             treeView1.Name = "treeView1";
             treeView1.ShowNodeToolTips = true;
             treeView1.AfterSelect += treeView1_AfterSelect;
-            // 
-            // label1
-            // 
+
+
+
             resources.ApplyResources(label1, "label1");
             label1.Name = "label1";
-            // 
-            // buttonCancel
-            // 
+
+
+
             resources.ApplyResources(buttonCancel, "buttonCancel");
             buttonCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonCancel.Name = "buttonCancel";
             buttonCancel.UseVisualStyleBackColor = true;
             buttonCancel.Click += buttonCancel_Click;
-            // 
-            // buttonIgnore
-            // 
+
+
+
             resources.ApplyResources(buttonIgnore, "buttonIgnore");
             buttonIgnore.Name = "buttonIgnore";
             buttonIgnore.UseVisualStyleBackColor = true;
             buttonIgnore.Click += buttonIgnore_Click;
-            // 
-            // buttonKillAll
-            // 
+
+
+
             resources.ApplyResources(buttonKillAll, "buttonKillAll");
             buttonKillAll.Name = "buttonKillAll";
             buttonKillAll.UseVisualStyleBackColor = true;
             buttonKillAll.Click += buttonKillAll_Click;
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(label1);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // panel1
-            // 
+
+
+
             panel1.Controls.Add(buttonKill);
             panel1.Controls.Add(panel3);
             panel1.Controls.Add(buttonKillAll);
@@ -96,31 +96,31 @@
             panel1.Controls.Add(buttonCancel);
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // buttonKill
-            // 
+
+
+
             resources.ApplyResources(buttonKill, "buttonKill");
             buttonKill.Name = "buttonKill";
             buttonKill.UseVisualStyleBackColor = true;
             buttonKill.Click += buttonKill_Click;
-            // 
-            // panel3
-            // 
+
+
+
             resources.ApplyResources(panel3, "panel3");
             panel3.Name = "panel3";
-            // 
-            // panel2c
-            // 
+
+
+
             resources.ApplyResources(panel2c, "panel2c");
             panel2c.Name = "panel2c";
-            // 
-            // panel4c
-            // 
+
+
+
             resources.ApplyResources(panel4c, "panel4c");
             panel4c.Name = "panel4c";
-            // 
-            // ProcessWaiterControl
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             Controls.Add(treeView1);

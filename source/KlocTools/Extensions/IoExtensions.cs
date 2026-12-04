@@ -12,11 +12,11 @@ namespace Klocman.Extensions
 {
     public static class IoExtensions
     {
-        /// <summary>
-        ///     Get basic attributes of this file in a Name/Value format.
-        /// </summary>
-        /// <param name="file">Base file</param>
-        /// <returns>Extended attributes of this file</returns>
+
+
+
+
+
         public static IEnumerable<KeyValuePair<string, object>> GetAttributes(this FileInfo file)
         {
             if (file == null)
@@ -30,11 +30,11 @@ namespace Klocman.Extensions
             return lq;
         }
 
-        /// <summary>
-        ///     Attempt to get DriveInfo of this directory's root partition.
-        /// </summary>
-        /// <param name="obj"></param>
-        /// <returns>First drive matching the root name, null if no matches were found.</returns>
+
+
+
+
+
         public static DriveInfo GetDriveInfo(this DirectoryInfo obj)
         {
             if (obj == null)
@@ -53,7 +53,7 @@ namespace Klocman.Extensions
             }
             catch (IOException)
             {
-                // File is locked
+
                 return true;
             }
             finally
@@ -61,15 +61,15 @@ namespace Klocman.Extensions
                 stream?.Close();
             }
 
-            // File is not locked
+
             return false;
         }
 
-        /// <summary>
-        ///     Check if this drive is formatted with NTFS file system
-        /// </summary>
-        /// <param name="obj"></param>
-        /// <returns></returns>
+
+
+
+
+
         public static bool IsNtfs(this DriveInfo obj)
         {
             if (obj == null)
@@ -78,13 +78,13 @@ namespace Klocman.Extensions
             return obj.DriveFormat.Contains("NTFS");
         }
 
-        /// <summary>
-        ///     Compare roots of the selected directory paths.
-        ///     If any path is null, false is returned (even if both are null).
-        /// </summary>
-        /// <param name="obj"></param>
-        /// <param name="target">Path to compare root with</param>
-        /// <returns>True if roots are equal</returns>
+
+
+
+
+
+
+
         public static bool RootEquals(this DirectoryInfo obj, DirectoryInfo target)
         {
             if (obj == null || target == null)
@@ -96,13 +96,13 @@ namespace Klocman.Extensions
             return obj.Root.Name.Equals(target.Root.Name, StringComparison.CurrentCultureIgnoreCase);
         }
 
-        /// <summary>
-        ///     Compare roots of the selected file paths.
-        ///     If any path is null, false is returned (even if both are null).
-        /// </summary>
-        /// <param name="obj"></param>
-        /// <param name="target">Path to compare root with</param>
-        /// <returns>True if roots are equal</returns>
+
+
+
+
+
+
+
         public static bool RootEquals(this FileInfo obj, FileInfo target)
         {
             if (obj == null || target == null)

@@ -13,9 +13,9 @@ namespace Klocman.Extensions
 {
     public static class XmlExtensions
     {
-        /// <summary>
-        ///     Get element with supplied name. If the element doesn't exist crate it.
-        /// </summary>
+
+
+
         public static XElement GetOrCreateElement(this XElement baseElement, XName name)
         {
             var element = baseElement.Element(name);
@@ -33,7 +33,7 @@ namespace Klocman.Extensions
 
             var settings = new XmlWriterSettings
             {
-                // no BOM in a .NET string
+
                 Encoding = new UnicodeEncoding(false, false),
                 Indent = indent,
                 OmitXmlDeclaration = true

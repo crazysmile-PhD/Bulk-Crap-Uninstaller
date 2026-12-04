@@ -59,10 +59,10 @@ namespace UninstallTools.Lists
         public string DisplayName { get; }
         public Func<ApplicationUninstallerEntry, string> Getter { get; }
 
-        /// <summary>
-        ///     If not null this target has a very limited amount of valid matches.
-        ///     It will not be included in an overall search in that case.
-        /// </summary>
+
+
+
+
         public string[] PossibleStrings { get; }
     }
 }

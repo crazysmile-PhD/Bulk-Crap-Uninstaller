@@ -15,19 +15,19 @@ namespace UninstallTools.Startup.Normal
 {
     internal sealed class NewStartupDisable : IStartupDisable
     {
-        /// <summary>
-        ///     Only the first byte matters, following bytes contain data that there is no documentation for (at least I didn't
-        ///     find any)
-        /// </summary>
+
+
+
+
         private static readonly byte[] DisabledBytes =
         {
             0x03, 0x00, 0x00, 0x00, 0x00, 0x00,
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00
         };
 
-        /// <summary>
-        ///     So far I've only seen enabled values filled with 0's except for the first byte
-        /// </summary>
+
+
+
         private static readonly byte[] EnabledBytes =
         {
             0x02, 0x00, 0x00, 0x00, 0x00, 0x00,

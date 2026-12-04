@@ -6,7 +6,7 @@
 
 namespace NBug.Core.Submission
 {
-	// Actually enum names should be singular words!
+
 	public enum Protocols
 	{
 		Mail,

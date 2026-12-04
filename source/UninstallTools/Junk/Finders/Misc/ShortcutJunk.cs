@@ -109,7 +109,7 @@ namespace UninstallTools.Junk.Finders.Misc
                 }
             }
 
-            // Remove shortcuts that we aren't sure about
+
             foreach (var junkNode in results.ToList())
             {
                 var name = Path.GetFileNameWithoutExtension(junkNode.Path.Name);
@@ -122,9 +122,9 @@ namespace UninstallTools.Junk.Finders.Misc
             return results;
         }
 
-        /// <summary>
-        /// Avoids marking all steam application shortcuts as junk (they use same exe path as uninstall commands)
-        /// </summary>
+
+
+
         private IEnumerable<FileSystemJunk> GetLinksPointingToSteamApp(ApplicationUninstallerEntry target)
         {
             Debug.Assert(target.UninstallerKind == UninstallerType.Steam);

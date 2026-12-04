@@ -43,51 +43,51 @@ using System.Windows.Forms;
 
 namespace BrightIdeasSoftware
 {
-    /// <summary>
-    /// A limited wrapper around a Windows tooltip window.
-    /// </summary>
+
+
+
     public class ToolTipControl : NativeWindow
     {
         #region Constants
 
-        /// <summary>
-        /// These are the standard icons that a tooltip can display.
-        /// </summary>
+
+
+
         public enum StandardIcons
         {
-            /// <summary>
-            /// No icon
-            /// </summary>
+
+
+
             None = 0,
 
-            /// <summary>
-            /// Info
-            /// </summary>
+
+
+
             Info = 1,
 
-            /// <summary>
-            /// Warning
-            /// </summary>
+
+
+
             Warning = 2,
 
-            /// <summary>
-            /// Error
-            /// </summary>
+
+
+
             Error = 3,
 
-            /// <summary>
-            /// Large info (Vista and later only)
-            /// </summary>
+
+
+
             InfoLarge = 4,
 
-            /// <summary>
-            /// Large warning (Vista and later only)
-            /// </summary>
+
+
+
             WarningLarge = 5,
 
-            /// <summary>
-            /// Large error (Vista and later only)
-            /// </summary>
+
+
+
             ErrorLarge = 6
         }
 
@@ -115,12 +115,12 @@ namespace BrightIdeasSoftware
         const int TTM_SETTOOLINFO = 0x400 + 54;
 
         const int TTF_IDISHWND = 1;
-        //const int TTF_ABSOLUTE = 0x80;
+
         const int TTF_CENTERTIP = 2;
         const int TTF_RTLREADING = 4;
         const int TTF_SUBCLASS = 0x10;
-        //const int TTF_TRACK = 0x20;
-        //const int TTF_TRANSPARENT = 0x100;
+
+
         const int TTF_PARSELINKS = 0x1000;
 
         const int TTS_NOPREFIX = 2;
@@ -129,24 +129,24 @@ namespace BrightIdeasSoftware
 
         const int TTN_FIRST = -520;
 
-        /// <summary>
-        /// 
-        /// </summary>
+
+
+
         public const int TTN_SHOW = (TTN_FIRST - 1);
 
-        /// <summary>
-        /// 
-        /// </summary>
+
+
+
         public const int TTN_POP = (TTN_FIRST - 2);
 
-        /// <summary>
-        /// 
-        /// </summary>
+
+
+
         public const int TTN_LINKCLICK = (TTN_FIRST - 3);
 
-        /// <summary>
-        /// 
-        /// </summary>
+
+
+
         public const int TTN_GETDISPINFO = (TTN_FIRST - 10);
 
         const int TTDT_AUTOMATIC = 0;
@@ -158,9 +158,9 @@ namespace BrightIdeasSoftware
 
         #region Properties
 
-        /// <summary>
-        /// Get or set if the style of the tooltip control
-        /// </summary>
+
+
+
         internal int WindowStyle {
             get {
                 return (int)NativeMethods.GetWindowLong(Handle, GWL_STYLE);
@@ -170,9 +170,9 @@ namespace BrightIdeasSoftware
             }
         }
 
-        /// <summary>
-        /// Get or set if the tooltip should be shown as a ballon
-        /// </summary>
+
+
+
         public bool IsBalloon {
             get {
                 return (WindowStyle & TTS_BALLOON) == TTS_BALLOON;
@@ -184,7 +184,7 @@ namespace BrightIdeasSoftware
                 int windowStyle = WindowStyle;
                 if (value) {
                     windowStyle |= (TTS_BALLOON | TTS_USEVISUALSTYLE);
-                    // On XP, a border makes the ballon look wrong
+
                     if (!ObjectListView.IsVistaOrLater)
                         windowStyle &= ~WS_BORDER; 
                 } else {
@@ -200,9 +200,9 @@ namespace BrightIdeasSoftware
             }
         }
 
-        /// <summary>
-        /// Get or set if the tooltip should be shown as a ballon
-        /// </summary>
+
+
+
         public bool HasBorder {
             get {
                 return hasBorder;
@@ -220,36 +220,36 @@ namespace BrightIdeasSoftware
         }
         private bool hasBorder = true;
 
-        /// <summary>
-        /// Get or set the background color of the tooltip
-        /// </summary>
+
+
+
         public Color BackColor {
             get {
                 int color = (int)NativeMethods.SendMessage(Handle, TTM_GETTIPBKCOLOR, 0, 0);
                 return ColorTranslator.FromWin32(color);
             }
             set {
-                // For some reason, setting the color fails on Vista and messes up later ops.
-                // So we don't even try to set it.
+
+
                 if (!ObjectListView.IsVistaOrLater) {
                     int color = ColorTranslator.ToWin32(value);
                     NativeMethods.SendMessage(Handle, TTM_SETTIPBKCOLOR, color, 0);
-                    //int x2 = Marshal.GetLastWin32Error();
+
                 }
             }
         }
 
-        /// <summary>
-        /// Get or set the color of the text and border on the tooltip.
-        /// </summary>
+
+
+
         public Color ForeColor {
             get {
                 int color = (int)NativeMethods.SendMessage(Handle, TTM_GETTIPTEXTCOLOR, 0, 0);
                 return ColorTranslator.FromWin32(color);
             }
             set {
-                // For some reason, setting the color fails on Vista and messes up later ops.
-                // So we don't even try to set it.
+
+
                 if (!ObjectListView.IsVistaOrLater) {
                     int color = ColorTranslator.ToWin32(value);
                     NativeMethods.SendMessage(Handle, TTM_SETTIPTEXTCOLOR, color, 0);
@@ -257,9 +257,9 @@ namespace BrightIdeasSoftware
             }
         }
 
-        /// <summary>
-        /// Get or set the title that will be shown on the tooltip.
-        /// </summary>
+
+
+
         public string Title {
             get {
                 return title;
@@ -277,9 +277,9 @@ namespace BrightIdeasSoftware
         }
         private string title;
 
-        /// <summary>
-        /// Get or set the icon that will be shown on the tooltip.
-        /// </summary>
+
+
+
         public StandardIcons StandardIcon {
             get {
                 return standardIcon;
@@ -291,11 +291,11 @@ namespace BrightIdeasSoftware
         }
         private StandardIcons standardIcon;
 
-        /// <summary>
-        /// Gets or sets the font that will be used to draw this control.
-        /// is still.
-        /// </summary>
-        /// <remarks>Setting this to null reverts to the default font.</remarks>
+
+
+
+
+
         public Font Font {
             get {
                 IntPtr hfont = NativeMethods.SendMessage(Handle, WM_GETFONT, 0, 0);
@@ -310,32 +310,32 @@ namespace BrightIdeasSoftware
                     return;
 
                 font = newFont;
-                IntPtr hfont = font.ToHfont(); // THINK: When should we delete this hfont?
+                IntPtr hfont = font.ToHfont();
                 NativeMethods.SendMessage(Handle, WM_SETFONT, hfont, 0);
             }
         }
         private Font font;
 
-        /// <summary>
-        /// Gets or sets how many milliseconds the tooltip will remain visible while the mouse
-        /// is still.
-        /// </summary>
+
+
+
+
         public int AutoPopDelay {
             get { return GetDelayTime(TTDT_AUTOPOP); }
             set { SetDelayTime(TTDT_AUTOPOP, value); }
         }
 
-        /// <summary>
-        /// Gets or sets how many milliseconds the mouse must be still before the tooltip is shown.
-        /// </summary>
+
+
+
         public int InitialDelay {
             get { return GetDelayTime(TTDT_INITIAL); }
             set { SetDelayTime(TTDT_INITIAL, value); }
         }
 
-        /// <summary>
-        /// Gets or sets how many milliseconds the mouse must be still before the tooltip is shown again.
-        /// </summary>
+
+
+
         public int ReshowDelay {
             get { return GetDelayTime(TTDT_RESHOW); }
             set { SetDelayTime(TTDT_RESHOW, value); }
@@ -353,11 +353,11 @@ namespace BrightIdeasSoftware
 
         #region Commands
 
-        /// <summary>
-        /// Create the underlying control.
-        /// </summary>
-        /// <param name="parentHandle">The parent of the tooltip</param>
-        /// <remarks>This does nothing if the control has already been created</remarks>
+
+
+
+
+
         public void Create(IntPtr parentHandle) {
             if (Handle != IntPtr.Zero)
                 return;
@@ -369,20 +369,20 @@ namespace BrightIdeasSoftware
             cp.Parent = parentHandle;
             CreateHandle(cp);
             
-            // Ensure that multiline tooltips work correctly
+
             SetMaxWidth();
         }
 
-        /// <summary>
-        /// Take a copy of the current settings and restore them when the 
-        /// tooltip is poppped.
-        /// </summary>
-        /// <remarks>
-        /// This call cannot be nested. Subsequent calls to this method will be ignored
-        /// until PopSettings() is called.
-        /// </remarks>
+
+
+
+
+
+
+
+
         public void PushSettings() {
-            // Ignore any nested calls
+
             if (settings != null)
                 return;
             settings = new Hashtable();
@@ -399,10 +399,10 @@ namespace BrightIdeasSoftware
         }
         private Hashtable settings;
 
-        /// <summary>
-        /// Restore the settings of the tooltip as they were when PushSettings()
-        /// was last called.
-        /// </summary>
+
+
+
+
         public void PopSettings() {
             if (settings == null)
                 return;
@@ -421,58 +421,58 @@ namespace BrightIdeasSoftware
             settings = null;
         }
 
-        /// <summary>
-        /// Add the given window to those for whom this tooltip will show tips
-        /// </summary>
-        /// <param name="window">The window</param>
+
+
+
+
         public void AddTool(IWin32Window window) {
             NativeMethods.TOOLINFO lParam = MakeToolInfoStruct(window);
             NativeMethods.SendMessageTOOLINFO(Handle, TTM_ADDTOOL, 0, lParam);
         }
 
-        /// <summary>
-        /// Hide any currently visible tooltip
-        /// </summary>
-        /// <param name="window"></param>
+
+
+
+
         public void PopToolTip(IWin32Window window) {
             NativeMethods.SendMessage(Handle, TTM_POP, 0, 0);
         }
 
-        //public void Munge() {
-        //    NativeMethods.TOOLINFO tool = new NativeMethods.TOOLINFO();
-        //    IntPtr result = NativeMethods.SendMessageTOOLINFO(this.Handle, TTM_GETCURRENTTOOL, 0, tool);
-        //    System.Diagnostics.Trace.WriteLine("-");
-        //    System.Diagnostics.Trace.WriteLine(result);
-        //    result = NativeMethods.SendMessageTOOLINFO(this.Handle, TTM_GETBUBBLESIZE, 0, tool);
-        //    System.Diagnostics.Trace.WriteLine(String.Format("{0} {1}", result.ToInt32() >> 16, result.ToInt32() & 0xFFFF));
-        //    NativeMethods.ChangeSize(this, result.ToInt32() & 0xFFFF, result.ToInt32() >> 16);
-        //    //NativeMethods.RECT r = new NativeMethods.RECT();
-        //    //r.right 
-        //    //IntPtr x = NativeMethods.SendMessageRECT(this.Handle, TTM_ADJUSTRECT, true, ref r);
 
-        //    //System.Diagnostics.Trace.WriteLine(String.Format("{0} {1} {2} {3}", r.left, r.top, r.right, r.bottom));
-        //}
 
-        /// <summary>
-        /// Remove the given window from those managed by this tooltip
-        /// </summary>
-        /// <param name="window"></param>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         public void RemoveToolTip(IWin32Window window) {
             NativeMethods.TOOLINFO lParam = MakeToolInfoStruct(window);
             NativeMethods.SendMessageTOOLINFO(Handle, TTM_DELTOOL, 0, lParam);
         }
 
-        /// <summary>
-        /// Set the maximum width of a tooltip string.
-        /// </summary>
+
+
+
         public void SetMaxWidth() {
             SetMaxWidth(SystemInformation.MaxWindowTrackSize.Width);
         }
 
-        /// <summary>
-        /// Set the maximum width of a tooltip string.
-        /// </summary>
-        /// <remarks>Setting this ensures that line breaks in the tooltip are honoured.</remarks>
+
+
+
+
         public void SetMaxWidth(int maxWidth) {
             NativeMethods.SendMessage(Handle, TTM_SETMAXTIPWIDTH, 0, maxWidth);
         }
@@ -481,48 +481,48 @@ namespace BrightIdeasSoftware
 
         #region Implementation
 
-        /// <summary>
-        /// Make a TOOLINFO structure for the given window
-        /// </summary>
-        /// <param name="window"></param>
-        /// <returns>A filled in TOOLINFO</returns>
+
+
+
+
+
         private NativeMethods.TOOLINFO MakeToolInfoStruct(IWin32Window window) {
 
             NativeMethods.TOOLINFO toolinfo_tooltip = new NativeMethods.TOOLINFO();
             toolinfo_tooltip.hwnd = window.Handle;
             toolinfo_tooltip.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
             toolinfo_tooltip.uId = window.Handle;
-            toolinfo_tooltip.lpszText = (IntPtr)(-1); // LPSTR_TEXTCALLBACK
+            toolinfo_tooltip.lpszText = (IntPtr)(-1);
 
             return toolinfo_tooltip;
         }
 
-        /// <summary>
-        /// Handle a WmNotify message
-        /// </summary>
-        /// <param name="msg">The msg</param>
-        /// <returns>True if the message has been handled</returns>
+
+
+
+
+
         protected virtual bool HandleNotify(ref Message msg) {
 
-            //THINK: What do we have to do here? Nothing it seems :)
 
-            //NativeMethods.NMHEADER nmheader = (NativeMethods.NMHEADER)msg.GetLParam(typeof(NativeMethods.NMHEADER));
-            //System.Diagnostics.Trace.WriteLine("HandleNotify");
-            //System.Diagnostics.Trace.WriteLine(nmheader.nhdr.code);
 
-            //switch (nmheader.nhdr.code) {
-            //}
+
+
+
+
+
+
 
             return false;
         }
 
-        /// <summary>
-        /// Handle a get display info message
-        /// </summary>
-        /// <param name="msg">The msg</param>
-        /// <returns>True if the message has been handled</returns>
+
+
+
+
+
         public virtual bool HandleGetDispInfo(ref Message msg) {
-            //System.Diagnostics.Trace.WriteLine("HandleGetDispInfo");
+
             SetMaxWidth();
             ToolTipShowingEventArgs args = new ToolTipShowingEventArgs();
             args.ToolTipControl = this;
@@ -569,66 +569,66 @@ namespace BrightIdeasSoftware
                 Title = args.Title;
         }
 
-        /// <summary>
-        /// Handle a TTN_LINKCLICK message
-        /// </summary>
-        /// <param name="msg">The msg</param>
-        /// <returns>True if the message has been handled</returns>
-        /// <remarks>This cannot call base.WndProc() since the msg may have come from another control.</remarks>
+
+
+
+
+
+
         public virtual bool HandleLinkClick(ref Message msg) {
-            //System.Diagnostics.Trace.WriteLine("HandleLinkClick");
+
             return false;
         }
 
-        /// <summary>
-        /// Handle a TTN_POP message
-        /// </summary>
-        /// <param name="msg">The msg</param>
-        /// <returns>True if the message has been handled</returns>
-        /// <remarks>This cannot call base.WndProc() since the msg may have come from another control.</remarks>
+
+
+
+
+
+
         public virtual bool HandlePop(ref Message msg) {
-            //System.Diagnostics.Trace.WriteLine("HandlePop");
+
             PopSettings();
             return true;
         }
 
-        /// <summary>
-        /// Handle a TTN_SHOW message
-        /// </summary>
-        /// <param name="msg">The msg</param>
-        /// <returns>True if the message has been handled</returns>
-        /// <remarks>This cannot call base.WndProc() since the msg may have come from another control.</remarks>
+
+
+
+
+
+
         public virtual bool HandleShow(ref Message msg) {
-            //System.Diagnostics.Trace.WriteLine("HandleShow");
+
             return false;
         }
 
-        /// <summary>
-        /// Handle a reflected notify message
-        /// </summary>
-        /// <param name="msg">The msg</param>
-        /// <returns>True if the message has been handled</returns>
+
+
+
+
+
         protected virtual bool HandleReflectNotify(ref Message msg) {
 
             NativeMethods.NMHEADER nmheader = (NativeMethods.NMHEADER)msg.GetLParam(typeof(NativeMethods.NMHEADER));
             switch (nmheader.nhdr.code) {
                 case TTN_SHOW:
-                    //System.Diagnostics.Trace.WriteLine("reflect TTN_SHOW");
+
                     if (HandleShow(ref msg))
                         return true;
                     break;
                 case TTN_POP:
-                    //System.Diagnostics.Trace.WriteLine("reflect TTN_POP");
+
                     if (HandlePop(ref msg))
                         return true;
                     break;
                 case TTN_LINKCLICK:
-                    //System.Diagnostics.Trace.WriteLine("reflect TTN_LINKCLICK");
+
                     if (HandleLinkClick(ref msg))
                         return true;
                     break;
                 case TTN_GETDISPINFO:
-                    //System.Diagnostics.Trace.WriteLine("reflect TTN_GETDISPINFO");
+
                     if (HandleGetDispInfo(ref msg))
                         return true;
                     break;
@@ -637,19 +637,19 @@ namespace BrightIdeasSoftware
             return false;
         }
 
-        /// <summary>
-        /// Mess with the basic message pump of the tooltip
-        /// </summary>
-        /// <param name="msg"></param>
+
+
+
+
         override protected void WndProc(ref Message msg) {
-            //System.Diagnostics.Trace.WriteLine(String.Format("xx {0:x}", msg.Msg));
+
             switch (msg.Msg) {
-                case 0x4E: // WM_NOTIFY
+                case 0x4E:
                     if (!HandleNotify(ref msg))
                         return;
                     break;
 
-                case 0x204E: // WM_REFLECT_NOTIFY
+                case 0x204E:
                     if (!HandleReflectNotify(ref msg))
                         return;
                     break;
@@ -662,29 +662,29 @@ namespace BrightIdeasSoftware
 
         #region Events
 
-        /// <summary>
-        /// Tell the world that a tooltip is about to show
-        /// </summary>
+
+
+
         public event EventHandler<ToolTipShowingEventArgs> Showing;
 
-        /// <summary>
-        /// Tell the world that a tooltip is about to disappear
-        /// </summary>
+
+
+
         public event EventHandler<EventArgs> Pop;
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="e"></param>
+
+
+
+
         protected virtual void OnShowing(ToolTipShowingEventArgs e) {
             if (Showing != null)
                 Showing(this, e);
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="e"></param>
+
+
+
+
         protected virtual void OnPop(EventArgs e) {
             if (Pop != null)
                 Pop(this, e);

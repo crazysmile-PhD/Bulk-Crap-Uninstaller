@@ -43,7 +43,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
                     foreach (var valueName in key.GetValueNames())
                     {
-                        // Check for matches
+
                         if (valueName.StartsWith(target.InstallLocation,
                             StringComparison.InvariantCultureIgnoreCase))
                         {

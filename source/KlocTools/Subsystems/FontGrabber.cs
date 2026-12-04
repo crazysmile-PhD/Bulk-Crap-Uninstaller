@@ -36,7 +36,7 @@ namespace Klocman.Subsystems
         public FontFamily GetFontFamily(string familyName)
         {
             return _validFontFamilies.ContainsKey(familyName) ? _validFontFamilies[familyName] : null;
-            //throw new ArgumentException("Invalid font family name");
+
         }
 
         private void UpdateFontFamilies()

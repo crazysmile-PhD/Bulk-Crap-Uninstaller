@@ -15,23 +15,23 @@ namespace BulkCrapUninstaller.Functions.Tools
 {
     internal static class SystemRestore
     {
-        /// <summary>
-        /// Currently running system restore number
-        /// </summary>
+
+
+
         private static long _currentRestoreId = long.MinValue;
 
-        /// <summary>
-        ///     Ask the user to begin system restore and do so if he accepts. Returns false if user decides to cancel the
-        ///     operation.
-        /// </summary>
-        /// <param name="count">How many items are being uninstalled</param>
-        /// <param name="displayMessage">If user should be asked to create the restore point. If false, always create</param>
-        /// <param name="owner">Window to show on top of</param>
+
+
+
+
+
+
+
         public static bool BeginSysRestore(int count, bool displayMessage = true, Form owner = null)
         {
             if (!SysRestore.SysRestoreAvailable()) return false;
 
-            // If a restore is already running, do not start another one
+
             if (_currentRestoreId != long.MinValue) return true;
 
             switch (displayMessage ? MessageBoxes.SysRestoreBeginQuestion() : MessageBoxes.PressedButton.Yes)
@@ -57,9 +57,9 @@ namespace BulkCrapUninstaller.Functions.Tools
             }
         }
 
-        /// <summary>
-        ///     Cancel running restore if any
-        /// </summary>
+
+
+
         public static void CancelSysRestore()
         {
             try

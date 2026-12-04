@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace Klocman.Forms.Tools
 {
-    //Add this to the bottom of your form. (After your class ends)
+
     public class StandardSystemColorTable : ProfessionalColorTable
     {
         public override Color ToolStripGradientBegin => SystemColors.Control;
@@ -20,5 +20,5 @@ namespace Klocman.Forms.Tools
         public override Color StatusStripGradientEnd => SystemColors.MenuBar;
     }
 
-    //Add this to the bottom of your form. (After your class ends)
+
 }

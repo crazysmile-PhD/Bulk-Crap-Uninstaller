@@ -109,7 +109,7 @@ namespace UninstallTools
             Items = items.ToList();
         }
 
-        // Needed for serialization
+
         public ApplicationEntrySerializer()
         {
         }

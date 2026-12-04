@@ -26,7 +26,7 @@ namespace Klocman.Extensions
                 {
                     foreach (var mo in mos.Get())
                     {
-                        //var mo = (ManagementObject) o;
+
                         Process resultProcess = null;
                         try
                         {
@@ -34,7 +34,7 @@ namespace Klocman.Extensions
                         }
                         catch (ArgumentException)
                         {
-                            // Process exited by now
+
                         }
             
                         if (resultProcess != null)
@@ -89,9 +89,9 @@ namespace Klocman.Extensions
             return commandLine.ToString();
         }
 
-        /// <summary>
-        ///     Stop the proces and optionally all of its child processes immidiately. Only the main process can throw exceptions.
-        /// </summary>
+
+
+
         public static void Kill(this Process pr, bool killChildren)
         {
             if (killChildren)
@@ -104,7 +104,7 @@ namespace Klocman.Extensions
                     }
                     catch
                     {
-                        // Ignore failures, the process probably ended
+
                     }
                 }
             }
@@ -116,11 +116,11 @@ namespace Klocman.Extensions
             return Process.Start(startInfo);
         }
 
-        /// <summary>
-        ///     Start a new process using Process.Start,
-        ///     but don't return until this process and all of its child processes end.
-        /// </summary>
-        /// <returns>Exit code returned by the main process</returns>
+
+
+
+
+
         public static int StartAndWait(this ProcessStartInfo startInfo)
         {
             var uninstaller = Process.Start(startInfo);

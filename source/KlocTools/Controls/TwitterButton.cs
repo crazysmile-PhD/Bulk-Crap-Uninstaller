@@ -29,9 +29,9 @@ namespace Klocman.Controls
 
         public new FlatStyle FlatStyle => base.FlatStyle;
 
-        /// <summary>
-        ///     Overwrite default message text. If set ignores TargetSite.
-        /// </summary>
+
+
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public string MessageText { get; set; }
 

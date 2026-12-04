@@ -17,10 +17,10 @@ using NBug.Enums;
 
 namespace NBug.Core.UI
 {
-    /// <summary>
-    ///     Initializes a new instance of the UISelector class which displays the user an appropriate user interface in the
-    ///     event of unhandled exceptions.
-    /// </summary>
+
+
+
+
     internal static class UISelector
     {
         internal static UIDialogResult DisplayBugReportUI(ExceptionThread exceptionThread,
@@ -28,12 +28,12 @@ namespace NBug.Core.UI
         {
             if (exceptionThread == ExceptionThread.Task)
             {
-                // Do not interfere with the default behaviour for continuation on background thread exceptions. Just log and send'em (no UI...)
+
                 return new UIDialogResult(ExecutionFlow.ContinueExecution, SendReport.Send);
             }
             if (Settings.UIMode == UIMode.Auto)
             {
-                // First of, test to see if the call is from an UI thread and if so, use the same UI type (WinForms, WPF, etc.)
+
                 if (exceptionThread == ExceptionThread.UI_WinForms)
                 {
                     return WinFormsUI.ShowDialog(UIMode.Minimal, serializableException, report);
@@ -44,8 +44,8 @@ namespace NBug.Core.UI
                 }
                 if (exceptionThread == ExceptionThread.Main)
                 {
-                    // If the call is not from a non-UI thread like the main app thread, it may be from the current appdomain but
-                    // the application may still be using an UI. Or it may be coming from an exception filter where UI type is undefined yet.
+
+
                     switch (DiscoverUI())
                     {
                         case UIProvider.WinForms:
@@ -69,7 +69,7 @@ namespace NBug.Core.UI
             }
             if (Settings.UIMode == UIMode.None)
             {
-                // Do not display an UI for UIMode.None
+
                 if (Settings.ExitApplicationImmediately)
                 {
                     return new UIDialogResult(ExecutionFlow.BreakExecution, SendReport.Send);
@@ -94,7 +94,7 @@ namespace NBug.Core.UI
             }
             if (Settings.UIProvider == UIProvider.Auto)
             {
-                // In this case, UIProvider = Auto & UIMode != Auto so just discover the UI provider and use the selected UI mode
+
                 switch (DiscoverUI())
                 {
                     case UIProvider.WinForms:
@@ -123,7 +123,7 @@ namespace NBug.Core.UI
 
         private static UIProvider DiscoverUI()
         {
-            // First of search for loaded assemblies in the current domain
+
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 switch (assembly.GetName().Name)
@@ -136,7 +136,7 @@ namespace NBug.Core.UI
                 }
             }
 
-            // Eventhough UI assemblies may not be loaded, they may still be referenced. Search for them for a second time
+
             foreach (var assembly in Settings.EntryAssembly.GetReferencedAssemblies())
             {
                 switch (assembly.Name)
@@ -149,7 +149,7 @@ namespace NBug.Core.UI
                 }
             }
 
-            // If there is no known UI assembly loaded or referenced, the application is probably a console app
+
             return UIProvider.Console;
         }
     }

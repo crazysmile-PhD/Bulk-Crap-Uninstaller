@@ -85,7 +85,7 @@ namespace UninstallTools.Factory
                 IsValid = File.Exists(Path.Combine(steamLocation, "uninstall.exe")),
                 InstallDate = Directory.GetCreationTime(steamLocation),
                 Publisher = "Valve Corporation",
-                // Prevent very long size scan in case of many games, the install itself is about 600-800MB
+
                 EstimatedSize = FileSize.FromKilobytes(1024 * 700)
             });
 
@@ -108,7 +108,7 @@ namespace UninstallTools.Factory
             var results = new List<IJunkResult>();
             try
             {
-                // Look for this appID in steam library's temporary folders (game is inside "common" folder, temp folders are next to that)
+
                 var d = new DirectoryInfo(target.InstallLocation);
                 if (d.Exists && d.Parent?.Name == "common" && d.Parent.Parent != null)
                 {

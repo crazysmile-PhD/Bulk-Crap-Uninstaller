@@ -2,15 +2,15 @@
 {
     partial class UninstallationSettings
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -58,9 +58,9 @@
             groupBox1.SuspendLayout();
             flowLayoutPanel1.SuspendLayout();
             SuspendLayout();
-            // 
-            // groupBox3
-            // 
+
+
+
             resources.ApplyResources(groupBox3, "groupBox3");
             groupBox3.Controls.Add(checkBoxManualNoCollisionProtection);
             groupBox3.Controls.Add(checkBoxConcurrentOneLoud);
@@ -69,48 +69,48 @@
             groupBox3.Controls.Add(label2);
             groupBox3.Name = "groupBox3";
             groupBox3.TabStop = false;
-            // 
-            // checkBoxManualNoCollisionProtection
-            // 
+
+
+
             resources.ApplyResources(checkBoxManualNoCollisionProtection, "checkBoxManualNoCollisionProtection");
             checkBoxManualNoCollisionProtection.Name = "checkBoxManualNoCollisionProtection";
             checkBoxManualNoCollisionProtection.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxConcurrentOneLoud
-            // 
+
+
+
             resources.ApplyResources(checkBoxConcurrentOneLoud, "checkBoxConcurrentOneLoud");
             checkBoxConcurrentOneLoud.Name = "checkBoxConcurrentOneLoud";
             checkBoxConcurrentOneLoud.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxConcurrent
-            // 
+
+
+
             resources.ApplyResources(checkBoxConcurrent, "checkBoxConcurrent");
             checkBoxConcurrent.Name = "checkBoxConcurrent";
             checkBoxConcurrent.UseVisualStyleBackColor = true;
-            // 
-            // numericUpDownMaxConcurrent
-            // 
+
+
+
             resources.ApplyResources(numericUpDownMaxConcurrent, "numericUpDownMaxConcurrent");
             numericUpDownMaxConcurrent.Maximum = new decimal(new int[] { 10, 0, 0, 0 });
             numericUpDownMaxConcurrent.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
             numericUpDownMaxConcurrent.Name = "numericUpDownMaxConcurrent";
             numericUpDownMaxConcurrent.Value = new decimal(new int[] { 2, 0, 0, 0 });
-            // 
-            // label2
-            // 
+
+
+
             label2.AccessibleRole = System.Windows.Forms.AccessibleRole.StaticText;
             resources.ApplyResources(label2, "label2");
             label2.Name = "label2";
-            // 
-            // groupBox2
-            // 
+
+
+
             resources.ApplyResources(groupBox2, "groupBox2");
             groupBox2.Controls.Add(flowLayoutPanel4);
             groupBox2.Name = "groupBox2";
             groupBox2.TabStop = false;
-            // 
-            // flowLayoutPanel4
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel4, "flowLayoutPanel4");
             flowLayoutPanel4.Controls.Add(checkBoxShutdown);
             flowLayoutPanel4.Controls.Add(checkBoxRestorePoint);
@@ -118,47 +118,47 @@
             flowLayoutPanel4.Controls.Add(checkBoxDiisableProtection);
             flowLayoutPanel4.Controls.Add(checkBoxSimulate);
             flowLayoutPanel4.Name = "flowLayoutPanel4";
-            // 
-            // checkBoxShutdown
-            // 
+
+
+
             resources.ApplyResources(checkBoxShutdown, "checkBoxShutdown");
             checkBoxShutdown.Name = "checkBoxShutdown";
             checkBoxShutdown.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxRestorePoint
-            // 
+
+
+
             resources.ApplyResources(checkBoxRestorePoint, "checkBoxRestorePoint");
             checkBoxRestorePoint.Name = "checkBoxRestorePoint";
             toolTip1.SetToolTip(checkBoxRestorePoint, resources.GetString("checkBoxRestorePoint.ToolTip"));
             checkBoxRestorePoint.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxBatchSortQuiet
-            // 
+
+
+
             resources.ApplyResources(checkBoxBatchSortQuiet, "checkBoxBatchSortQuiet");
             checkBoxBatchSortQuiet.Name = "checkBoxBatchSortQuiet";
             checkBoxBatchSortQuiet.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxDiisableProtection
-            // 
+
+
+
             resources.ApplyResources(checkBoxDiisableProtection, "checkBoxDiisableProtection");
             checkBoxDiisableProtection.Name = "checkBoxDiisableProtection";
             checkBoxDiisableProtection.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxSimulate
-            // 
+
+
+
             resources.ApplyResources(checkBoxSimulate, "checkBoxSimulate");
             checkBoxSimulate.Name = "checkBoxSimulate";
             checkBoxSimulate.UseVisualStyleBackColor = true;
-            // 
-            // groupBox1
-            // 
+
+
+
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Controls.Add(flowLayoutPanel1);
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(checkBoxAutoKillQuiet);
             flowLayoutPanel1.Controls.Add(checkBoxRetryQuiet);
@@ -166,39 +166,39 @@
             flowLayoutPanel1.Controls.Add(checkBoxGenerateStuck);
             flowLayoutPanel1.Controls.Add(checkBoxAutoDaemon);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // checkBoxAutoKillQuiet
-            // 
+
+
+
             resources.ApplyResources(checkBoxAutoKillQuiet, "checkBoxAutoKillQuiet");
             checkBoxAutoKillQuiet.Name = "checkBoxAutoKillQuiet";
             checkBoxAutoKillQuiet.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxRetryQuiet
-            // 
+
+
+
             resources.ApplyResources(checkBoxRetryQuiet, "checkBoxRetryQuiet");
             checkBoxRetryQuiet.Name = "checkBoxRetryQuiet";
             checkBoxRetryQuiet.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxGenerate
-            // 
+
+
+
             resources.ApplyResources(checkBoxGenerate, "checkBoxGenerate");
             checkBoxGenerate.Name = "checkBoxGenerate";
             checkBoxGenerate.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxGenerateStuck
-            // 
+
+
+
             resources.ApplyResources(checkBoxGenerateStuck, "checkBoxGenerateStuck");
             checkBoxGenerateStuck.Name = "checkBoxGenerateStuck";
             checkBoxGenerateStuck.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxAutoDaemon
-            // 
+
+
+
             resources.ApplyResources(checkBoxAutoDaemon, "checkBoxAutoDaemon");
             checkBoxAutoDaemon.Name = "checkBoxAutoDaemon";
             checkBoxAutoDaemon.UseVisualStyleBackColor = true;
-            // 
-            // UninstallationSettings
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             Controls.Add(groupBox3);

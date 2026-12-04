@@ -2,15 +2,15 @@
 {
     partial class TargetList
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -41,41 +41,41 @@
             toolStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)treeListView1).BeginInit();
             SuspendLayout();
-            // 
-            // toolStrip1
-            // 
+
+
+
             toolStrip1.ImageScalingSize = new System.Drawing.Size(22, 22);
             toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { toolStripButtonSelAll, toolStripSeparator1, toolStripButtonExpand, toolStripButtonCollapse });
             resources.ApplyResources(toolStrip1, "toolStrip1");
             toolStrip1.Name = "toolStrip1";
-            // 
-            // toolStripButtonSelAll
-            // 
+
+
+
             resources.ApplyResources(toolStripButtonSelAll, "toolStripButtonSelAll");
             toolStripButtonSelAll.Name = "toolStripButtonSelAll";
             toolStripButtonSelAll.Click += toolStripButtonSelAll_Click;
-            // 
-            // toolStripSeparator1
-            // 
+
+
+
             toolStripSeparator1.Name = "toolStripSeparator1";
             resources.ApplyResources(toolStripSeparator1, "toolStripSeparator1");
-            // 
-            // toolStripButtonExpand
-            // 
+
+
+
             toolStripButtonExpand.Image = Properties.Resources.section_expand_all;
             resources.ApplyResources(toolStripButtonExpand, "toolStripButtonExpand");
             toolStripButtonExpand.Name = "toolStripButtonExpand";
             toolStripButtonExpand.Click += expand_Click;
-            // 
-            // toolStripButtonCollapse
-            // 
+
+
+
             toolStripButtonCollapse.Image = Properties.Resources.section_collapse_all;
             resources.ApplyResources(toolStripButtonCollapse, "toolStripButtonCollapse");
             toolStripButtonCollapse.Name = "toolStripButtonCollapse";
             toolStripButtonCollapse.Click += collapse_Click;
-            // 
-            // treeListView1
-            // 
+
+
+
             treeListView1.AllColumns.Add(olvColumnName);
             treeListView1.AllColumns.Add(olvColumnSize);
             treeListView1.CellEditUseWholeCell = false;
@@ -93,19 +93,19 @@
             treeListView1.VirtualMode = true;
             treeListView1.ItemChecked += treeListView1_ItemChecked;
             treeListView1.MouseDoubleClick += treeListView1_MouseDoubleClick;
-            // 
-            // olvColumnName
-            // 
+
+
+
             olvColumnName.AspectName = "";
             olvColumnName.FillsFreeSpace = true;
             resources.ApplyResources(olvColumnName, "olvColumnName");
-            // 
-            // olvColumnSize
-            // 
+
+
+
             resources.ApplyResources(olvColumnSize, "olvColumnSize");
-            // 
-            // TargetList
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             Controls.Add(treeListView1);

@@ -8,10 +8,10 @@ using System;
 
 namespace NBug.Core.Util.Storage
 {
-    /// <summary>
-    ///     This structure holds the information about storage path. It does emit its internal data either as string or
-    ///     <see cref="Enums.StoragePath" /> type according to usage so it must be handled with care.
-    /// </summary>
+
+
+
+
     public struct StoragePath
     {
         private static Enums.StoragePath storagePathEnum;

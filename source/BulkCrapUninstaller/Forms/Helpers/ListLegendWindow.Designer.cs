@@ -2,15 +2,15 @@
 {
     partial class ListLegendWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -32,14 +32,14 @@
             opacityResetTimer = new System.Windows.Forms.Timer(components);
             listLegend1 = new BulkCrapUninstaller.Controls.ListLegend();
             SuspendLayout();
-            // 
-            // opacityResetTimer
-            // 
+
+
+
             opacityResetTimer.Interval = 25;
             opacityResetTimer.Tick += opacityResetTimer_Tick;
-            // 
-            // listLegend1
-            // 
+
+
+
             listLegend1.AutoSize = true;
             listLegend1.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             listLegend1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
@@ -50,9 +50,9 @@
             listLegend1.Name = "listLegend1";
             listLegend1.Size = new System.Drawing.Size(184, 163);
             listLegend1.TabIndex = 0;
-            // 
-            // ListLegendWindow
-            // 
+
+
+
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             AutoSize = true;

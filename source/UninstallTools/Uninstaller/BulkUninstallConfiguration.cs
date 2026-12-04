@@ -9,14 +9,14 @@ namespace UninstallTools.Uninstaller
 {
     public sealed class BulkUninstallConfiguration
     {
-        /*public BulkUninstallConfiguration()
-        {
-            IgnoreProtection = false;
-            PreferQuiet = false;
-            QuietMsi = false;
-            IntelligentSort = false;
-            Simulate = false;
-        }*/
+
+
+
+
+
+
+
+
 
         public BulkUninstallConfiguration(bool ignoreProtection, bool preferQuiet,
             bool simulate, bool autoKillStuckQuiet, bool retryFailedQuiet, AutomationDaemonOptions daemon)

@@ -132,7 +132,7 @@ namespace UniversalUninstaller
             treeListView1.AddObject(root);
             treeListView1.Expand(root);
 
-            // If there is no executable in the root, expand the subdirectories to show more info
+
             var subs = treeListView1.GetChildren(rootDirectory).Cast<TreeEntry>().ToList();
             if (subs.All(x => x.IsDirectory))
             {

@@ -44,46 +44,46 @@ using System.Drawing;
 
 namespace BrightIdeasSoftware
 {
-    /// <summary>
-    /// The interface for an object which can draw itself over the top of
-    /// an ObjectListView.
-    /// </summary>
+
+
+
+
     public interface IOverlay
     {
-        /// <summary>
-        /// Draw this overlay
-        /// </summary>
-        /// <param name="olv">The ObjectListView that is being overlaid</param>
-        /// <param name="g">The Graphics onto the given OLV</param>
-        /// <param name="r">The content area of the OLV</param>
+
+
+
+
+
+
         void Draw(ObjectListView olv, Graphics g, Rectangle r);
     }
 
-    /// <summary>
-    /// An interface for an overlay that supports variable levels of transparency
-    /// </summary>
+
+
+
     public interface ITransparentOverlay : IOverlay
     {
-        /// <summary>
-        /// Gets or sets the transparency of the overlay. 
-        /// 0 is completely transparent, 255 is completely opaque.
-        /// </summary>
+
+
+
+
         int Transparency { get; set; }
     }
 
-    /// <summary>
-    /// A null implementation of the IOverlay interface
-    /// </summary>
+
+
+
     public class AbstractOverlay : ITransparentOverlay
     {
         #region IOverlay Members
 
-        /// <summary>
-        /// Draw this overlay
-        /// </summary>
-        /// <param name="olv">The ObjectListView that is being overlaid</param>
-        /// <param name="g">The Graphics onto the given OLV</param>
-        /// <param name="r">The content area of the OLV</param>
+
+
+
+
+
+
         public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r) {
         }
 
@@ -91,9 +91,9 @@ namespace BrightIdeasSoftware
 
         #region ITransparentOverlay Members
 
-        /// <summary>
-        /// How transparent should this overlay be?
-        /// </summary>
+
+
+
         [Category("ObjectListView"),
          Description("How transparent should this overlay be"),
          DefaultValue(128),
@@ -107,24 +107,24 @@ namespace BrightIdeasSoftware
         #endregion
     }
     
-    /// <summary>
-    /// An overlay that will draw an image over the top of the ObjectListView
-    /// </summary>
+
+
+
     [TypeConverter("BrightIdeasSoftware.Design.OverlayConverter")]
     public class ImageOverlay : ImageAdornment, ITransparentOverlay
     {
-        /// <summary>
-        /// Create an ImageOverlay
-        /// </summary>
+
+
+
         public ImageOverlay() {
             Alignment = ContentAlignment.BottomRight;
         }
 
         #region Public properties
 
-        /// <summary>
-        /// Gets or sets the horizontal inset by which the position of the overlay will be adjusted
-        /// </summary>
+
+
+
         [Category("ObjectListView"),
          Description("The horizontal inset by which the position of the overlay will be adjusted"),
          DefaultValue(20),
@@ -135,9 +135,9 @@ namespace BrightIdeasSoftware
         }
         private int insetX = 20;
 
-        /// <summary>
-        /// Gets or sets the vertical inset by which the position of the overlay will be adjusted
-        /// </summary>
+
+
+
         [Category("ObjectListView"),
          Description("Gets or sets the vertical inset by which the position of the overlay will be adjusted"),
          DefaultValue(20),
@@ -152,41 +152,41 @@ namespace BrightIdeasSoftware
 
         #region Commands
 
-        /// <summary>
-        /// Draw this overlay
-        /// </summary>
-        /// <param name="olv">The ObjectListView being decorated</param>
-        /// <param name="g">The Graphics used for drawing</param>
-        /// <param name="r">The bounds of the rendering</param>
+
+
+
+
+
+
         public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r) {
             Rectangle insetRect = r;
             insetRect.Inflate(-InsetX, -InsetY);
 
-            // We hard code a transparency of 255 here since transparency is handled by the glass panel
+
             DrawImage(g, insetRect, Image, 255);
         }
 
         #endregion
     }
 
-    /// <summary>
-    /// An overlay that will draw text over the top of the ObjectListView
-    /// </summary>
+
+
+
     [TypeConverter("BrightIdeasSoftware.Design.OverlayConverter")]
     public class TextOverlay : TextAdornment, ITransparentOverlay
     {
-        /// <summary>
-        /// Create a TextOverlay
-        /// </summary>
+
+
+
         public TextOverlay() {
             Alignment = ContentAlignment.BottomRight;
         }
 
         #region Public properties
 
-        /// <summary>
-        /// Gets or sets the horizontal inset by which the position of the overlay will be adjusted
-        /// </summary>
+
+
+
         [Category("ObjectListView"),
          Description("The horizontal inset by which the position of the overlay will be adjusted"),
          DefaultValue(20),
@@ -197,9 +197,9 @@ namespace BrightIdeasSoftware
         }
         private int insetX = 20;
 
-        /// <summary>
-        /// Gets or sets the vertical inset by which the position of the overlay will be adjusted
-        /// </summary>
+
+
+
         [Category("ObjectListView"),
          Description("Gets or sets the vertical inset by which the position of the overlay will be adjusted"),
          DefaultValue(20),
@@ -210,9 +210,9 @@ namespace BrightIdeasSoftware
         }
         private int insetY = 20;
 
-        /// <summary>
-        /// Gets or sets whether the border will be drawn with rounded corners
-        /// </summary>
+
+
+
         [Browsable(false),
          Obsolete("Use CornerRounding instead", false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -230,33 +230,33 @@ namespace BrightIdeasSoftware
 
         #region Commands
 
-        /// <summary>
-        /// Draw this overlay
-        /// </summary>
-        /// <param name="olv">The ObjectListView being decorated</param>
-        /// <param name="g">The Graphics used for drawing</param>
-        /// <param name="r">The bounds of the rendering</param>
+
+
+
+
+
+
         public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r) {
             if (String.IsNullOrEmpty(Text))
                 return;
 
             Rectangle insetRect = r;
             insetRect.Inflate(-InsetX, -InsetY);
-            // We hard code a transparency of 255 here since transparency is handled by the glass panel
+
             DrawText(g, insetRect, Text, 255);
         }
 
         #endregion
     }
 
-    /// <summary>
-    /// A Billboard overlay is a TextOverlay positioned at an absolute point
-    /// </summary>
+
+
+
     public class BillboardOverlay : TextOverlay
     {
-        /// <summary>
-        /// Create a BillboardOverlay
-        /// </summary>
+
+
+
         public BillboardOverlay() {
             Transparency = 255;
             BackColor = Color.PeachPuff;
@@ -265,30 +265,30 @@ namespace BrightIdeasSoftware
             Font = new Font("Tahoma", 10);
         }
 
-        /// <summary>
-        /// Gets or sets where should the top left of the billboard be placed
-        /// </summary>
+
+
+
         public Point Location {
             get { return location; }
             set { location = value; }
         }
         private Point location;
 
-        /// <summary>
-        /// Draw this overlay
-        /// </summary>
-        /// <param name="olv">The ObjectListView being decorated</param>
-        /// <param name="g">The Graphics used for drawing</param>
-        /// <param name="r">The bounds of the rendering</param>
+
+
+
+
+
+
         public override void Draw(ObjectListView olv, Graphics g, Rectangle r) {
             if (String.IsNullOrEmpty(Text))
                 return;
 
-            // Calculate the bounds of the text, and then move it to where it should be
+
             Rectangle textRect = CalculateTextBounds(g, r, Text);
             textRect.Location = Location;
 
-            // Make sure the billboard is within the bounds of the List, as far as is possible
+
             if (textRect.Right > r.Width)
                 textRect.X = Math.Max(r.Left, r.Width - textRect.Width);
             if (textRect.Bottom > r.Height)

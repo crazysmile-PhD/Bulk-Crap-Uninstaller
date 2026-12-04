@@ -19,10 +19,10 @@ namespace UninstallTools.Junk.Finders.Registry
 
         private static readonly IEnumerable<string> UserAssistGuids = new[]
         {
-            //GUIDs for Windows XP
+
             "{75048700-EF1F-11D0-9888-006097DEACF9}",
             "{5E6AB780-7743-11CF-A12B-00AA004AE837",
-            //GUIDs for Windows 7
+
             "{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}",
             "{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}}"
         };
@@ -46,14 +46,14 @@ namespace UninstallTools.Junk.Finders.Registry
 
                     foreach (var valueName in key.GetValueNames())
                     {
-                        // Convert the value name to a usable form
+
                         var convertedName = Rot13(valueName);
                         var guidEnd = convertedName.IndexOf('}') + 1;
                         Guid g;
                         if (guidEnd > 0 && GuidTools.GuidTryParse(convertedName.Substring(0, guidEnd), out g))
                             convertedName = KnownFolders.GetKnownFolderPath(g) + convertedName.Substring(guidEnd);
 
-                        // Check for matches
+
                         if (convertedName.StartsWith(target.InstallLocation,
                             StringComparison.InvariantCultureIgnoreCase))
                         {

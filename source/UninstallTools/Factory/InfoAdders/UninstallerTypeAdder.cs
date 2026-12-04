@@ -32,7 +32,7 @@ namespace UninstallTools.Factory.InfoAdders
             }
             else if (!string.IsNullOrEmpty(target.InstallLocation))
             {
-                // We don't have a valid uninstaller, so tell simple delete adder to do its job and make our own
+
                 target.UninstallerKind = UninstallerType.SimpleDelete;
             }
         }
@@ -49,18 +49,18 @@ namespace UninstallTools.Factory.InfoAdders
             nameof(ApplicationUninstallerEntry.UninstallerKind)
         };
 
-        // Let other adders run first in case they add uninstall strings
+
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
 
         public static UninstallerType GetUninstallerType(string uninstallString)
         {
-            // Detect MSI / Windows installer based on the uninstall string
-            // e.g. "C:\ProgramData\Package Cache\{33d1fd90-4274-48a1-9bc1-97e33d9c2d6f}\vcredist_x86.exe"  /uninstall
+
+
             if (ApplicationEntryTools.PathPointsToMsiExec(uninstallString) || uninstallString.ContainsAll(
                 new[] { @"\Package Cache\{", @"}\", ".exe" }, StringComparison.OrdinalIgnoreCase))
                 return UninstallerType.Msiexec;
 
-            // Detect Sdbinst
+
             if (uninstallString.Contains("sdbinst", StringComparison.OrdinalIgnoreCase)
                 && uninstallString.Contains(".sdb", StringComparison.OrdinalIgnoreCase))
                 return UninstallerType.SdbInst;
@@ -79,15 +79,15 @@ namespace UninstallTools.Factory.InfoAdders
                 try
                 {
                     var fileName = Path.GetFileNameWithoutExtension(ps.FileName);
-                    // Detect Inno Setup
+
                     if (fileName != null && InnoSetupFilenameRegex.IsMatch(fileName))
                     {
-                        // Check if Inno Setup Uninstall Log exists
+
                         if (File.Exists(ps.FileName.Substring(0, ps.FileName.Length - 3) + "dat"))
                             return UninstallerType.InnoSetup;
                     }
 
-                    // Detect NSIS Nullsoft.NSIS. Slow, but there's no other way than to scan the file
+
                     using (var reader = new StreamReader(ps.FileName!, Encoding.ASCII))
                     {
                         string line;
@@ -98,14 +98,14 @@ namespace UninstallTools.Factory.InfoAdders
                         }
                     }
 
-                    /* Unused/unnecessary
-                    if (result.Contains("InstallShield"))
-                        return UninstallerType.InstallShield;
-                    if (result.Contains("Inno.Setup") || result.Contains("Inno Setup"))
-                        return UninstallerType.InnoSetup;
-                    if(result.Contains(@"<description>Adobe Systems Incorporated Setup</description>"))
-                        return UninstallerType.AdobeSetup;
-                    */
+
+
+
+
+
+
+
+
                 }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }

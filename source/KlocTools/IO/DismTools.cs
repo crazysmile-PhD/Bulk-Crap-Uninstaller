@@ -33,9 +33,9 @@ namespace Klocman.IO
             }
         }
 
-        /// <summary>
-        /// Get a list of feature names and their status (true for enabled)
-        /// </summary>
+
+
+
         public static IEnumerable<KeyValuePair<string, bool>> GetWindowsFeatures()
         {
             var output = RunDismCommand("/english /format:list /online /get-features");

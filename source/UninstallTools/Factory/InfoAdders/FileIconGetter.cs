@@ -25,19 +25,19 @@ namespace UninstallTools.Factory.InfoAdders
         };
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
 
-        /// <summary>
-        ///     Run after DisplayIcon, DisplayName, UninstallerKind, InstallLocation, UninstallString have been initialized.
-        /// </summary>
+
+
+
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
             if (entry.IconBitmap != null)
                 return;
 
-            // SdbInst uninstallers do not have any executables to check
+
             if (entry.UninstallerKind == UninstallerType.SdbInst)
                 return;
 
-            // Try getting an icon from the app's executables
+
             if (entry.SortedExecutables != null)
             {
                 foreach (var executablePath in entry.SortedExecutables.Take(2))

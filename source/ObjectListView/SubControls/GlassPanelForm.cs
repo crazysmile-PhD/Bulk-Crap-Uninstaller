@@ -49,9 +49,9 @@ using System.Windows.Forms;
 
 namespace BrightIdeasSoftware
 {
-    /// <summary>
-    /// A GlassPanelForm sits transparently over an ObjectListView to show overlays.
-    /// </summary>
+
+
+
     internal partial class GlassPanelForm : Form
     {
         public GlassPanelForm() {
@@ -87,14 +87,14 @@ namespace BrightIdeasSoftware
 
         #region Properties
 
-        /// <summary>
-        /// Get the low-level windows flag that will be given to CreateWindow.
-        /// </summary>
+
+
+
         protected override CreateParams CreateParams {
             get {
                 CreateParams cp = base.CreateParams;
-                cp.ExStyle |= 0x20; // WS_EX_TRANSPARENT
-                cp.ExStyle |= 0x80; // WS_EX_TOOLWINDOW 
+                cp.ExStyle |= 0x20;
+                cp.ExStyle |= 0x80;
                 return cp;
             }
         }
@@ -103,9 +103,9 @@ namespace BrightIdeasSoftware
 
         #region Commands
 
-        /// <summary>
-        /// Attach this form to the given ObjectListView
-        /// </summary>        
+
+
+
         public void Bind(ObjectListView olv, IOverlay overlay) {
             if (objectListView != null)
                 Unbind();
@@ -118,7 +118,7 @@ namespace BrightIdeasSoftware
             if (objectListView == null)
                 return;
 
-            // NOTE: If you listen to any events here, you *must* stop listening in Unbind()
+
 
             objectListView.Disposed += new EventHandler(objectListView_Disposed);
             objectListView.LocationChanged += new EventHandler(objectListView_LocationChanged);
@@ -126,7 +126,7 @@ namespace BrightIdeasSoftware
             objectListView.VisibleChanged += new EventHandler(objectListView_VisibleChanged);
             objectListView.ParentChanged += new EventHandler(objectListView_ParentChanged);
 
-            // Collect our ancestors in the widget hierachy
+
             if (ancestors == null)
                 ancestors = new List<Control>();
             Control parent = objectListView.Parent;
@@ -135,7 +135,7 @@ namespace BrightIdeasSoftware
                 parent = parent.Parent;
             } 
 
-            // Listen for changes in the hierachy
+
             foreach (Control ancestor in ancestors) {
                 ancestor.ParentChanged += new EventHandler(objectListView_ParentChanged);
                 if (ancestor is TabControl tabControl) {
@@ -143,7 +143,7 @@ namespace BrightIdeasSoftware
                 }
             }
 
-            // Listen for changes in our owning form
+
             Owner = objectListView.FindForm();
             myOwner = Owner;
             if (Owner != null) {
@@ -152,12 +152,12 @@ namespace BrightIdeasSoftware
                 Owner.ResizeBegin += new EventHandler(Owner_ResizeBegin);
                 Owner.ResizeEnd += new EventHandler(Owner_ResizeEnd);
                 if (Owner.TopMost) {
-                    // We can't do this.TopMost = true; since that will activate the panel,
-                    // taking focus away from the owner of the listview
+
+
                     NativeMethods.MakeTopMost(this);
                 }
 
-                // We need special code to handle MDI
+
                 mdiOwner = Owner.MdiParent;
                 if (mdiOwner != null) {
                     mdiOwner.LocationChanged += new EventHandler(Owner_LocationChanged);
@@ -165,7 +165,7 @@ namespace BrightIdeasSoftware
                     mdiOwner.ResizeBegin += new EventHandler(Owner_ResizeBegin);
                     mdiOwner.ResizeEnd += new EventHandler(Owner_ResizeEnd);
 
-                    // Find the MDIClient control, which houses all MDI children
+
                     foreach (Control c in mdiOwner.Controls) {
                         mdiClient = c as MdiClient;
                         if (mdiClient != null) {
@@ -186,9 +186,9 @@ namespace BrightIdeasSoftware
             Invalidate();
         }
 
-        /// <summary>
-        /// Made the overlay panel invisible
-        /// </summary>
+
+
+
         public void HideGlass() {
             if (!isGlassShown)
                 return;
@@ -196,13 +196,13 @@ namespace BrightIdeasSoftware
             Bounds = new Rectangle(-10000, -10000, 1, 1);
         }
 
-        /// <summary>
-        /// Show the overlay panel in its correctly location
-        /// </summary>
-        /// <remarks>
-        /// If the panel is always shown, this method does nothing.
-        /// If the panel is being resized, this method also does nothing.
-        /// </remarks>
+
+
+
+
+
+
+
         public void ShowGlass() {
             if (isGlassShown || isDuringResizeSequence)
                 return;
@@ -211,13 +211,13 @@ namespace BrightIdeasSoftware
             RecalculateBounds();
         }
 
-        /// <summary>
-        /// Detach this glass panel from its previous ObjectListView
-        /// </summary>        
-        /// <remarks>
-        /// You should unbind the overlay panel before making any changes to the 
-        /// widget hierarchy.
-        /// </remarks>
+
+
+
+
+
+
+
         public void Unbind() {
             if (objectListView != null) {
                 objectListView.Disposed -= new EventHandler(objectListView_Disposed);
@@ -268,35 +268,35 @@ namespace BrightIdeasSoftware
             Unbind();
         }
 
-        /// <summary>
-        /// Handle when the form that owns the ObjectListView begins to be resized
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
         void Owner_ResizeBegin(object sender, EventArgs e) {
-            // When the top level window is being resized, we just want to hide
-            // the overlay window. When the resizing finishes, we want to show
-            // the overlay window, if it was shown before the resize started.
+
+
+
             isDuringResizeSequence = true;
             wasGlassShownBeforeResize = isGlassShown;
         }
 
-        /// <summary>
-        /// Handle when the form that owns the ObjectListView finished to be resized
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
         void Owner_ResizeEnd(object sender, EventArgs e) {
             isDuringResizeSequence = false;
             if (wasGlassShownBeforeResize)
                 ShowGlass();
         }
 
-        /// <summary>
-        /// The owning form has moved. Move the overlay panel too.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
         void Owner_LocationChanged(object sender, EventArgs e) {
             if (mdiOwner != null)
                 HideGlass();
@@ -304,59 +304,59 @@ namespace BrightIdeasSoftware
                 RecalculateBounds();
         }
 
-        /// <summary>
-        /// The owning form is resizing. Hide our overlay panel until the resizing stops
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
         void Owner_SizeChanged(object sender, EventArgs e) {
             HideGlass();
         }
 
 
-        /// <summary>
-        /// Handle when the bound OLV changes its location. The overlay panel must 
-        /// be moved too, IFF it is currently visible.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
+
         void objectListView_LocationChanged(object sender, EventArgs e) {
             if (isGlassShown) {
                 RecalculateBounds();
             }
         }
 
-        /// <summary>
-        /// Handle when the bound OLV changes size. The overlay panel must 
-        /// resize too, IFF it is currently visible.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
+
         void objectListView_SizeChanged(object sender, EventArgs e) {
-            // This event is triggered in all sorts of places, and not always when the size changes.
-            //if (this.isGlassShown) {
-            //    this.Size = this.objectListView.ClientSize;
-            //}
+
+
+
+
         }
 
-        /// <summary>
-        /// Handle when the bound OLV is part of a TabControl and that
-        /// TabControl changes tabs. The overlay panel is hidden. The
-        /// first time the bound OLV is redrawn, the overlay panel will
-        /// be shown again.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
+
+
+
         void tabControl_Selected(object sender, TabControlEventArgs e) {
             HideGlass();
         }
 
-        /// <summary>
-        /// Somewhere the parent of the bound OLV has changed. Update
-        /// our events.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
+
         void objectListView_ParentChanged(object sender, EventArgs e) {
             ObjectListView olv = objectListView;
             IOverlay overlay = Overlay;
@@ -364,12 +364,12 @@ namespace BrightIdeasSoftware
             Bind(olv, overlay);
         }
 
-        /// <summary>
-        /// Handle when the bound OLV changes its visibility.
-        /// The overlay panel should match the OLV's visibility.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+
+
+
+
+
         void objectListView_VisibleChanged(object sender, EventArgs e) {
             if (objectListView.Visible)
                 ShowGlass();
@@ -388,9 +388,9 @@ namespace BrightIdeasSoftware
             Graphics g = e.Graphics;
             g.TextRenderingHint = ObjectListView.TextRenderingHint;
             g.SmoothingMode = ObjectListView.SmoothingMode;
-            //g.DrawRectangle(new Pen(Color.Green, 4.0f), this.ClientRectangle);
 
-            // If we are part of an MDI app, make sure we don't draw outside the bounds
+
+
             if (mdiClient != null) {
                 Rectangle r = mdiClient.RectangleToScreen(mdiClient.ClientRectangle);
                 Rectangle r2 = objectListView.RectangleToClient(r);
@@ -421,7 +421,7 @@ namespace BrightIdeasSoftware
             const int WM_NCHITTEST = 132;
             const int HTTRANSPARENT = -1;
             switch (m.Msg) {
-                // Ignore all mouse interactions
+
                 case WM_NCHITTEST:
                     m.Result = (IntPtr)HTTRANSPARENT;
                     break;
@@ -444,7 +444,7 @@ namespace BrightIdeasSoftware
         private bool isGlassShown;
         private bool wasGlassShownBeforeResize;
 
-        // Cache these so we can unsubscribe from events even when the OLV has been disposed.
+
         private Form myOwner;
         private Form mdiOwner;
         private List<Control> ancestors;

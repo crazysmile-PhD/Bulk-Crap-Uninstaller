@@ -28,7 +28,7 @@ namespace OculusHelper
         {
             var libPaths = new List<string>();
 
-            // Default library is in install dir and is not listed in the Libraries key.
+
             foreach (var softwareKey in new[]
                 {@"SOFTWARE\Oculus VR, LLC\Oculus", @"SOFTWARE\WOW6432Node\Oculus VR, LLC\Oculus"})
                 try
@@ -47,7 +47,7 @@ namespace OculusHelper
 
             const string oculusLibPath = @"Software\Oculus VR, LLC\Oculus\Libraries";
 
-            // Each user can have different libaries set up
+
             foreach (var userName in Registry.Users.GetSubKeyNames())
                 try
                 {
@@ -82,7 +82,7 @@ namespace OculusHelper
             foreach (var lib in OculusLibraryLocations)
             {
                 var software = Path.Combine(lib, "Software");
-                //var support = Path.Combine(lib, "Support");
+
                 var manifests = Path.Combine(lib, "Manifests");
                 if (!Directory.Exists(manifests)) continue;
 
@@ -152,7 +152,7 @@ namespace OculusHelper
 
             foreach (var libraryLocation in OculusLibraryLocations)
             {
-                // Collect paths first to avoid crashing halfway
+
                 var dirs = Directory.GetDirectories(libraryLocation,
                     $"*{app.CanonicalName}*", SearchOption.AllDirectories);
                 var files = Directory.GetFiles(libraryLocation,
@@ -176,14 +176,14 @@ namespace OculusHelper
             Console.WriteLine("Finished");
         }
 
-        /// <summary>
-        /// After removing an app the oculus library service has to be restarted to update the state.
-        /// </summary>
+
+
+
         private static void RestartOculusService()
         {
             try
             {
-                // Library service can't be restarted by itself, have to do it through OVRService
+
                 var serviceController = new ServiceController(@"OVRService");
 
                 if(serviceController.Status.Equals(ServiceControllerStatus.Stopped)) return;

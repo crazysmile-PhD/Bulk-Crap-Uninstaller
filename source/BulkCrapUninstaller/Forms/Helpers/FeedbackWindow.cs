@@ -15,7 +15,7 @@ namespace BulkCrapUninstaller.Forms
             InitializeComponent();
             webBrowser.DocumentCompleted += webBrowser_DocumentCompleted;
             webBrowser.ScrollBarsEnabled = false;
-            //webBrowser.Visible = false;
+
         }
 
         public static void ShowFeedbackDialog()
@@ -39,7 +39,7 @@ namespace BulkCrapUninstaller.Forms
             }
             catch
             {
-                //Error while parsing, probably couldn't connect. Let the browser show the error.
+
             }
 
             loadingLabel.Visible = false;

@@ -34,7 +34,7 @@ namespace StoreAppHelper
 
             opCompletedEvent.WaitOne();
 
-            // Check the status of the operation
+
             switch (deploymentOperation.Status)
             {
                 case AsyncStatus.Error:
@@ -65,7 +65,7 @@ namespace StoreAppHelper
 
             foreach (var package in packages)
             {
-                if ( /*package.IsFramework || package.IsResourcePackage ||*/
+                if (
                     package.Status.Disabled || package.Status.NotAvailable)
                     continue;
 
@@ -86,7 +86,7 @@ namespace StoreAppHelper
 
                 var xmlDoc = new XmlDocument();
                 xmlDoc.LoadXml(manifestContents);
-                // namespaces are mandatory, even if there's a default namespace
+
                 var nsmgr = new XmlNamespaceManager(xmlDoc.NameTable);
                 nsmgr.AddNamespace("ns", xmlDoc.DocumentElement!.NamespaceURI);
                 var properties = xmlDoc.DocumentElement.SelectSingleNode("//ns:Properties", nsmgr);
@@ -154,12 +154,12 @@ namespace StoreAppHelper
             return File.Exists(localized) ? localized : null;
         }
 
-        /// <summary>
-        ///     Grabs display name from resources if necessary.
-        /// </summary>
-        /// <param name="appDir">package.InstalledLocation.Path</param>
-        /// <param name="packageName">Package.Id.Name</param>
-        /// <param name="displayName">Application.VisualElements.DisplayName</param>
+
+
+
+
+
+
         private static string ExtractDisplayName(string appDir, string packageName, string displayName)
         {
             if (!Uri.TryCreate(displayName, UriKind.Absolute, out var uri))

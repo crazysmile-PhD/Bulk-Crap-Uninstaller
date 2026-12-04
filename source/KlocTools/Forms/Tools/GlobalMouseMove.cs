@@ -18,7 +18,7 @@ namespace Klocman.Forms.Tools
             {
                 MouseMove?.Invoke(this, EventArgs.Empty);
             }
-            // Always allow message to continue to the next filter control
+
             return false;
         }
 

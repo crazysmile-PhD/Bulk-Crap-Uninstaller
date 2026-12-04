@@ -4,15 +4,15 @@ namespace BulkCrapUninstaller.Forms
 {
     partial class StartupManagerWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -69,9 +69,9 @@ namespace BulkCrapUninstaller.Forms
             ((System.ComponentModel.ISupportInitialize)listView1).BeginInit();
             contextMenuStrip.SuspendLayout();
             SuspendLayout();
-            // 
-            // panel2
-            // 
+
+
+
             panel2.Controls.Add(panel5);
             panel2.Controls.Add(panel4);
             panel2.Controls.Add(panel3);
@@ -81,68 +81,68 @@ namespace BulkCrapUninstaller.Forms
             panel2.Controls.Add(buttonExport);
             resources.ApplyResources(panel2, "panel2");
             panel2.Name = "panel2";
-            // 
-            // panel5
-            // 
+
+
+
             panel5.Controls.Add(comboBoxFilter);
             resources.ApplyResources(panel5, "panel5");
             panel5.Name = "panel5";
-            // 
-            // comboBoxFilter
-            // 
+
+
+
             resources.ApplyResources(comboBoxFilter, "comboBoxFilter");
             comboBoxFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboBoxFilter.FormattingEnabled = true;
             comboBoxFilter.Items.AddRange(new object[] { resources.GetString("comboBoxFilter.Items"), resources.GetString("comboBoxFilter.Items1"), resources.GetString("comboBoxFilter.Items2"), resources.GetString("comboBoxFilter.Items3"), resources.GetString("comboBoxFilter.Items4") });
             comboBoxFilter.Name = "comboBoxFilter";
             comboBoxFilter.SelectedIndexChanged += comboBoxFilter_SelectedIndexChanged;
-            // 
-            // panel4
-            // 
+
+
+
             resources.ApplyResources(panel4, "panel4");
             panel4.Name = "panel4";
-            // 
-            // panel3
-            // 
+
+
+
             resources.ApplyResources(panel3, "panel3");
             panel3.Name = "panel3";
-            // 
-            // buttonRefresh
-            // 
+
+
+
             resources.ApplyResources(buttonRefresh, "buttonRefresh");
             buttonRefresh.Name = "buttonRefresh";
             buttonRefresh.UseVisualStyleBackColor = true;
             buttonRefresh.Click += buttonRefresh_Click;
-            // 
-            // panel1
-            // 
+
+
+
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // buttonCancel
-            // 
+
+
+
             resources.ApplyResources(buttonCancel, "buttonCancel");
             buttonCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonCancel.Name = "buttonCancel";
             buttonCancel.UseVisualStyleBackColor = true;
             buttonCancel.Click += buttonCancel_Click;
-            // 
-            // buttonExport
-            // 
+
+
+
             resources.ApplyResources(buttonExport, "buttonExport");
             buttonExport.Name = "buttonExport";
             buttonExport.UseVisualStyleBackColor = true;
             buttonExport.Click += buttonExport_Click;
-            // 
-            // groupBox1
-            // 
+
+
+
             groupBox1.Controls.Add(listView1);
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // listView1
-            // 
+
+
+
             listView1.AutoArrange = false;
             listView1.CellEditUseWholeCell = false;
             listView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { columnHeader1, columnHeader5, columnHeader2, columnHeader3, columnHeader4 });
@@ -159,131 +159,131 @@ namespace BulkCrapUninstaller.Forms
             listView1.SelectedIndexChanged += SelectionChanged;
             listView1.MouseClick += listView1_MouseClick;
             listView1.MouseDoubleClick += listView1_MouseDoubleClick;
-            // 
-            // columnHeader1
-            // 
+
+
+
             columnHeader1.AspectName = "ProgramName";
             resources.ApplyResources(columnHeader1, "columnHeader1");
-            // 
-            // columnHeader5
-            // 
+
+
+
             columnHeader5.AspectName = "Disabled";
             resources.ApplyResources(columnHeader5, "columnHeader5");
-            // 
-            // columnHeader2
-            // 
+
+
+
             columnHeader2.AspectName = "Company";
             resources.ApplyResources(columnHeader2, "columnHeader2");
-            // 
-            // columnHeader3
-            // 
+
+
+
             columnHeader3.AspectName = "ParentShortName";
             resources.ApplyResources(columnHeader3, "columnHeader3");
-            // 
-            // columnHeader4
-            // 
+
+
+
             columnHeader4.AspectName = "Command";
             resources.ApplyResources(columnHeader4, "columnHeader4");
-            // 
-            // contextMenuStrip
-            // 
+
+
+
             contextMenuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { openFileLocationToolStripMenuItem, openLinkLocationToolStripMenuItem, runCommandToolStripMenuItem, toolStripSeparator2, copyToClipboardToolStripMenuItem, createBackupToolStripMenuItem, toolStripSeparator1, moveToRegistryToolStripMenuItem, runForAllUsersToolStripMenuItem, toolStripSeparator3, enableToolStripMenuItem, deleteToolStripMenuItem });
             contextMenuStrip.Name = "contextMenuStrip1";
             resources.ApplyResources(contextMenuStrip, "contextMenuStrip");
             contextMenuStrip.Opening += contextMenuStrip1_Opening;
-            // 
-            // openFileLocationToolStripMenuItem
-            // 
+
+
+
             resources.ApplyResources(openFileLocationToolStripMenuItem, "openFileLocationToolStripMenuItem");
             openFileLocationToolStripMenuItem.Image = Properties.Resources.folderopen;
             openFileLocationToolStripMenuItem.Name = "openFileLocationToolStripMenuItem";
             openFileLocationToolStripMenuItem.Click += openFileLocationToolStripMenuItem_Click;
-            // 
-            // openLinkLocationToolStripMenuItem
-            // 
+
+
+
             openLinkLocationToolStripMenuItem.Image = Properties.Resources.link;
             openLinkLocationToolStripMenuItem.Name = "openLinkLocationToolStripMenuItem";
             resources.ApplyResources(openLinkLocationToolStripMenuItem, "openLinkLocationToolStripMenuItem");
             openLinkLocationToolStripMenuItem.Click += openLinkLocationToolStripMenuItem_Click;
-            // 
-            // runCommandToolStripMenuItem
-            // 
+
+
+
             runCommandToolStripMenuItem.Image = Properties.Resources.app;
             runCommandToolStripMenuItem.Name = "runCommandToolStripMenuItem";
             resources.ApplyResources(runCommandToolStripMenuItem, "runCommandToolStripMenuItem");
             runCommandToolStripMenuItem.Click += runCommandToolStripMenuItem_Click;
-            // 
-            // toolStripSeparator2
-            // 
+
+
+
             toolStripSeparator2.Name = "toolStripSeparator2";
             resources.ApplyResources(toolStripSeparator2, "toolStripSeparator2");
-            // 
-            // copyToClipboardToolStripMenuItem
-            // 
+
+
+
             copyToClipboardToolStripMenuItem.Image = Properties.Resources.pagecopy;
             copyToClipboardToolStripMenuItem.Name = "copyToClipboardToolStripMenuItem";
             resources.ApplyResources(copyToClipboardToolStripMenuItem, "copyToClipboardToolStripMenuItem");
             copyToClipboardToolStripMenuItem.Click += copyToClipboardToolStripMenuItem_Click;
-            // 
-            // createBackupToolStripMenuItem
-            // 
+
+
+
             createBackupToolStripMenuItem.Image = Properties.Resources.page_duplicate;
             createBackupToolStripMenuItem.Name = "createBackupToolStripMenuItem";
             resources.ApplyResources(createBackupToolStripMenuItem, "createBackupToolStripMenuItem");
             createBackupToolStripMenuItem.Click += createBackupToolStripMenuItem_Click;
-            // 
-            // toolStripSeparator1
-            // 
+
+
+
             toolStripSeparator1.Name = "toolStripSeparator1";
             resources.ApplyResources(toolStripSeparator1, "toolStripSeparator1");
-            // 
-            // moveToRegistryToolStripMenuItem
-            // 
+
+
+
             moveToRegistryToolStripMenuItem.Image = Properties.Resources.arrow_right;
             moveToRegistryToolStripMenuItem.Name = "moveToRegistryToolStripMenuItem";
             resources.ApplyResources(moveToRegistryToolStripMenuItem, "moveToRegistryToolStripMenuItem");
             moveToRegistryToolStripMenuItem.Click += moveToRegistryToolStripMenuItem_Click;
-            // 
-            // runForAllUsersToolStripMenuItem
-            // 
+
+
+
             runForAllUsersToolStripMenuItem.Checked = true;
             runForAllUsersToolStripMenuItem.CheckState = System.Windows.Forms.CheckState.Checked;
             runForAllUsersToolStripMenuItem.Name = "runForAllUsersToolStripMenuItem";
             resources.ApplyResources(runForAllUsersToolStripMenuItem, "runForAllUsersToolStripMenuItem");
             runForAllUsersToolStripMenuItem.Click += runForAllUsersToolStripMenuItem_Click;
-            // 
-            // toolStripSeparator3
-            // 
+
+
+
             toolStripSeparator3.Name = "toolStripSeparator3";
             resources.ApplyResources(toolStripSeparator3, "toolStripSeparator3");
-            // 
-            // enableToolStripMenuItem
-            // 
+
+
+
             enableToolStripMenuItem.Checked = true;
             enableToolStripMenuItem.CheckState = System.Windows.Forms.CheckState.Checked;
             enableToolStripMenuItem.Name = "enableToolStripMenuItem";
             resources.ApplyResources(enableToolStripMenuItem, "enableToolStripMenuItem");
             enableToolStripMenuItem.Click += enableToolStripMenuItem_Click;
-            // 
-            // deleteToolStripMenuItem
-            // 
+
+
+
             deleteToolStripMenuItem.Image = Properties.Resources.delete;
             deleteToolStripMenuItem.Name = "deleteToolStripMenuItem";
             resources.ApplyResources(deleteToolStripMenuItem, "deleteToolStripMenuItem");
             deleteToolStripMenuItem.Click += deleteToolStripMenuItem_Click;
-            // 
-            // exportDialog
-            // 
+
+
+
             exportDialog.DefaultExt = "txt";
             resources.ApplyResources(exportDialog, "exportDialog");
             exportDialog.FileOk += saveFileDialog1_FileOk;
-            // 
-            // folderBrowserDialog
-            // 
+
+
+
             resources.ApplyResources(folderBrowserDialog, "folderBrowserDialog");
-            // 
-            // StartupManagerWindow
-            // 
+
+
+
             AcceptButton = buttonCancel;
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

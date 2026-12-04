@@ -4,15 +4,15 @@
 
 	partial class Full
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -70,9 +70,9 @@
 			this.exceptionTabPage.SuspendLayout();
 			this.reportContentsTabPage.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// mainTabs
-			// 
+
+
+
 			this.mainTabs.Controls.Add(this.generalTabPage);
 			this.mainTabs.Controls.Add(this.exceptionTabPage);
 			this.mainTabs.Controls.Add(this.reportContentsTabPage);
@@ -82,9 +82,9 @@
 			this.mainTabs.SelectedIndex = 0;
 			this.mainTabs.Size = new System.Drawing.Size(475, 361);
 			this.mainTabs.TabIndex = 0;
-			// 
-			// generalTabPage
-			// 
+
+
+
 			this.generalTabPage.Controls.Add(this.warningLabel);
 			this.generalTabPage.Controls.Add(this.exceptionTypeLabel);
 			this.generalTabPage.Controls.Add(this.exceptionTextBox);
@@ -109,17 +109,17 @@
 			this.generalTabPage.TabIndex = 0;
 			this.generalTabPage.Text = "General";
 			this.generalTabPage.UseVisualStyleBackColor = true;
-			// 
-			// warningLabel
-			// 
+
+
+
 			this.warningLabel.Location = new System.Drawing.Point(64, 12);
 			this.warningLabel.Name = "warningLabel";
 			this.warningLabel.Size = new System.Drawing.Size(388, 43);
 			this.warningLabel.TabIndex = 18;
 			this.warningLabel.Text = resources.GetString("warningLabel.Text");
-			// 
-			// exceptionTypeLabel
-			// 
+
+
+
 			this.exceptionTypeLabel.Image = global::NBug.Properties.Resources.NBug_Icon_PNG_16;
 			this.exceptionTypeLabel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.exceptionTypeLabel.Location = new System.Drawing.Point(21, 69);
@@ -128,130 +128,130 @@
 			this.exceptionTypeLabel.TabIndex = 17;
 			this.exceptionTypeLabel.Text = "Exception Type:";
 			this.exceptionTypeLabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-			// 
-			// exceptionTextBox
-			// 
+
+
+
 			this.exceptionTextBox.Location = new System.Drawing.Point(135, 68);
 			this.exceptionTextBox.Name = "exceptionTextBox";
 			this.exceptionTextBox.Size = new System.Drawing.Size(317, 20);
 			this.exceptionTextBox.TabIndex = 2;
-			// 
-			// descriptionTextBox
-			// 
+
+
+
 			this.descriptionTextBox.Location = new System.Drawing.Point(13, 267);
 			this.descriptionTextBox.Multiline = true;
 			this.descriptionTextBox.Name = "descriptionTextBox";
 			this.descriptionTextBox.Size = new System.Drawing.Size(439, 60);
 			this.descriptionTextBox.TabIndex = 15;
-			// 
-			// errorDescriptionLabel
-			// 
+
+
+
 			this.errorDescriptionLabel.AutoSize = true;
 			this.errorDescriptionLabel.Location = new System.Drawing.Point(10, 251);
 			this.errorDescriptionLabel.Name = "errorDescriptionLabel";
 			this.errorDescriptionLabel.Size = new System.Drawing.Size(315, 13);
 			this.errorDescriptionLabel.TabIndex = 14;
 			this.errorDescriptionLabel.Text = "Please add a brief description of how we can reproduce the error:";
-			// 
-			// clrTextBox
-			// 
+
+
+
 			this.clrTextBox.Location = new System.Drawing.Point(307, 216);
 			this.clrTextBox.Name = "clrTextBox";
 			this.clrTextBox.Size = new System.Drawing.Size(145, 20);
 			this.clrTextBox.TabIndex = 13;
-			// 
-			// clrLabel
-			// 
+
+
+
 			this.clrLabel.AutoSize = true;
 			this.clrLabel.Location = new System.Drawing.Point(259, 219);
 			this.clrLabel.Name = "clrLabel";
 			this.clrLabel.Size = new System.Drawing.Size(31, 13);
 			this.clrLabel.TabIndex = 12;
 			this.clrLabel.Text = "CLR:";
-			// 
-			// dateTimeTextBox
-			// 
+
+
+
 			this.dateTimeTextBox.Location = new System.Drawing.Point(78, 216);
 			this.dateTimeTextBox.Name = "dateTimeTextBox";
 			this.dateTimeTextBox.Size = new System.Drawing.Size(145, 20);
 			this.dateTimeTextBox.TabIndex = 11;
-			// 
-			// dateTimeLabel
-			// 
+
+
+
 			this.dateTimeLabel.AutoSize = true;
 			this.dateTimeLabel.Location = new System.Drawing.Point(10, 219);
 			this.dateTimeLabel.Name = "dateTimeLabel";
 			this.dateTimeLabel.Size = new System.Drawing.Size(61, 13);
 			this.dateTimeLabel.TabIndex = 10;
 			this.dateTimeLabel.Text = "Date/Time:";
-			// 
-			// nbugTextBox
-			// 
+
+
+
 			this.nbugTextBox.Location = new System.Drawing.Point(307, 182);
 			this.nbugTextBox.Name = "nbugTextBox";
 			this.nbugTextBox.Size = new System.Drawing.Size(145, 20);
 			this.nbugTextBox.TabIndex = 9;
-			// 
-			// nbugLabel
-			// 
+
+
+
 			this.nbugLabel.AutoSize = true;
 			this.nbugLabel.Location = new System.Drawing.Point(259, 185);
 			this.nbugLabel.Name = "nbugLabel";
 			this.nbugLabel.Size = new System.Drawing.Size(37, 13);
 			this.nbugLabel.TabIndex = 8;
 			this.nbugLabel.Text = "NBug:";
-			// 
-			// applicationTextBox
-			// 
+
+
+
 			this.applicationTextBox.Location = new System.Drawing.Point(78, 182);
 			this.applicationTextBox.Name = "applicationTextBox";
 			this.applicationTextBox.Size = new System.Drawing.Size(145, 20);
 			this.applicationTextBox.TabIndex = 7;
-			// 
-			// applicationLabel
-			// 
+
+
+
 			this.applicationLabel.AutoSize = true;
 			this.applicationLabel.Location = new System.Drawing.Point(10, 185);
 			this.applicationLabel.Name = "applicationLabel";
 			this.applicationLabel.Size = new System.Drawing.Size(62, 13);
 			this.applicationLabel.TabIndex = 6;
 			this.applicationLabel.Text = "Application:";
-			// 
-			// targetSiteTextBox
-			// 
+
+
+
 			this.targetSiteTextBox.Location = new System.Drawing.Point(78, 148);
 			this.targetSiteTextBox.Name = "targetSiteTextBox";
 			this.targetSiteTextBox.Size = new System.Drawing.Size(374, 20);
 			this.targetSiteTextBox.TabIndex = 5;
-			// 
-			// targetSiteLabel
-			// 
+
+
+
 			this.targetSiteLabel.AutoSize = true;
 			this.targetSiteLabel.Location = new System.Drawing.Point(10, 151);
 			this.targetSiteLabel.Name = "targetSiteLabel";
 			this.targetSiteLabel.Size = new System.Drawing.Size(62, 13);
 			this.targetSiteLabel.TabIndex = 4;
 			this.targetSiteLabel.Text = "Target Site:";
-			// 
-			// exceptionMessageTextBox
-			// 
+
+
+
 			this.exceptionMessageTextBox.Location = new System.Drawing.Point(13, 98);
 			this.exceptionMessageTextBox.Multiline = true;
 			this.exceptionMessageTextBox.Name = "exceptionMessageTextBox";
 			this.exceptionMessageTextBox.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
 			this.exceptionMessageTextBox.Size = new System.Drawing.Size(439, 35);
 			this.exceptionMessageTextBox.TabIndex = 3;
-			// 
-			// warningPictureBox
-			// 
+
+
+
 			this.warningPictureBox.Location = new System.Drawing.Point(16, 15);
 			this.warningPictureBox.Name = "warningPictureBox";
 			this.warningPictureBox.Size = new System.Drawing.Size(32, 32);
 			this.warningPictureBox.TabIndex = 1;
 			this.warningPictureBox.TabStop = false;
-			// 
-			// exceptionTabPage
-			// 
+
+
+
 			this.exceptionTabPage.Controls.Add(this.exceptionDetails);
 			this.exceptionTabPage.Location = new System.Drawing.Point(4, 22);
 			this.exceptionTabPage.Name = "exceptionTabPage";
@@ -260,18 +260,18 @@
 			this.exceptionTabPage.TabIndex = 2;
 			this.exceptionTabPage.Text = "Exception";
 			this.exceptionTabPage.UseVisualStyleBackColor = true;
-			// 
-			// exceptionDetails
-			// 
+
+
+
 			this.exceptionDetails.InformationColumnWidth = 350;
 			this.exceptionDetails.Location = new System.Drawing.Point(3, 3);
 			this.exceptionDetails.Name = "exceptionDetails";
 			this.exceptionDetails.PropertyColumnWidth = 101;
 			this.exceptionDetails.Size = new System.Drawing.Size(461, 330);
 			this.exceptionDetails.TabIndex = 0;
-			// 
-			// reportContentsTabPage
-			// 
+
+
+
 			this.reportContentsTabPage.Controls.Add(this.reportPreviewTextBox);
 			this.reportContentsTabPage.Controls.Add(this.previewLabel);
 			this.reportContentsTabPage.Controls.Add(this.contentsLabel);
@@ -284,35 +284,35 @@
 			this.reportContentsTabPage.Text = "Report Contents";
 			this.reportContentsTabPage.UseVisualStyleBackColor = true;
 			this.reportContentsTabPage.Enter += new System.EventHandler(this.ReportContentsTabPage_Enter);
-			// 
-			// reportPreviewTextBox
-			// 
+
+
+
 			this.reportPreviewTextBox.Location = new System.Drawing.Point(6, 148);
 			this.reportPreviewTextBox.Multiline = true;
 			this.reportPreviewTextBox.Name = "reportPreviewTextBox";
 			this.reportPreviewTextBox.Size = new System.Drawing.Size(455, 172);
 			this.reportPreviewTextBox.TabIndex = 5;
-			// 
-			// previewLabel
-			// 
+
+
+
 			this.previewLabel.AutoSize = true;
 			this.previewLabel.Location = new System.Drawing.Point(6, 131);
 			this.previewLabel.Name = "previewLabel";
 			this.previewLabel.Size = new System.Drawing.Size(48, 13);
 			this.previewLabel.TabIndex = 4;
 			this.previewLabel.Text = "Preview:";
-			// 
-			// contentsLabel
-			// 
+
+
+
 			this.contentsLabel.AutoSize = true;
 			this.contentsLabel.Location = new System.Drawing.Point(6, 7);
 			this.contentsLabel.Name = "contentsLabel";
 			this.contentsLabel.Size = new System.Drawing.Size(288, 13);
 			this.contentsLabel.TabIndex = 3;
 			this.contentsLabel.Text = "Double-click an item to open it with the associated program.";
-			// 
-			// reportContentsListView
-			// 
+
+
+
 			this.reportContentsListView.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.nameColumnHeader,
             this.descriptionColumnHeader,
@@ -323,24 +323,24 @@
 			this.reportContentsListView.TabIndex = 0;
 			this.reportContentsListView.UseCompatibleStateImageBehavior = false;
 			this.reportContentsListView.View = System.Windows.Forms.View.Details;
-			// 
-			// nameColumnHeader
-			// 
+
+
+
 			this.nameColumnHeader.Text = "Name";
 			this.nameColumnHeader.Width = 120;
-			// 
-			// descriptionColumnHeader
-			// 
+
+
+
 			this.descriptionColumnHeader.Text = "Description";
 			this.descriptionColumnHeader.Width = 240;
-			// 
-			// sizeColumnHeader
-			// 
+
+
+
 			this.sizeColumnHeader.Text = "Size";
 			this.sizeColumnHeader.Width = 80;
-			// 
-			// sendAndQuitButton
-			// 
+
+
+
 			this.sendAndQuitButton.Image = global::NBug.Properties.Resources.Send;
 			this.sendAndQuitButton.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.sendAndQuitButton.Location = new System.Drawing.Point(382, 374);
@@ -351,9 +351,9 @@
 			this.sendAndQuitButton.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 			this.sendAndQuitButton.UseVisualStyleBackColor = true;
 			this.sendAndQuitButton.Click += new System.EventHandler(this.SendAndQuitButton_Click);
-			// 
-			// quitButton
-			// 
+
+
+
 			this.quitButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.quitButton.Location = new System.Drawing.Point(296, 374);
 			this.quitButton.Name = "quitButton";
@@ -362,15 +362,15 @@
 			this.quitButton.Text = "&Quit";
 			this.quitButton.UseVisualStyleBackColor = true;
 			this.quitButton.Click += new System.EventHandler(this.QuitButton_Click);
-			// 
-			// toolTip
-			// 
+
+
+
 			this.toolTip.AutomaticDelay = 100;
 			this.toolTip.UseAnimation = false;
 			this.toolTip.UseFading = false;
-			// 
-			// Full
-			// 
+
+
+
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.CancelButton = this.quitButton;

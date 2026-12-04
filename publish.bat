@@ -1,7 +1,7 @@
 @echo off
 cls
 
-rem Release Debug
+
 set config=Release
 
 set msbuild=
@@ -41,9 +41,9 @@ set platform=ARM64
 call :publish
 if errorlevel 1 (pause & exit /b 1)
 
-rem The bundled release contains ARM64 and x64 builds.
-rem set platform=x86
-rem call :publish
+
+
+
 
 copy bin\launcher\BCU-launcher.exe "%publish%\BCUninstaller.exe"
 if errorlevel 1 (echo Failed to copy BCU-launcher.exe & pause & exit /b 1)
@@ -57,7 +57,7 @@ if exist bin\launcher rmdir /q /s bin\launcher
 IF %config%==Release (del /f /s /q "%publish%\*.pdb")
 
 
-rem --- AnyCPU --------------------------------------------------
+
 
 set target=%CD%\bin\publish-AnyCPU-%netVer%
 
@@ -83,7 +83,7 @@ exit /b 0
 
 
 
-rem -------------------------------------------------------------
+
 
 :publish
 set identifier=win-%platform%
@@ -100,7 +100,7 @@ if errorlevel 1 goto :eof
 call :publishProjects
 goto :eof
 
-rem -------------------------------------------------------------
+
 
 :publishProjects
 for /r "%solutionDir%" %%F in (*.csproj) do (
@@ -124,15 +124,15 @@ exit /b 0
 
 goto :eof
 
-rem -------------------------------------------------------------
+
 
 :buildLauncher
-rem Build via solution so platform mapping is respected automatically.
+
 %msbuild% "source\BulkCrapUninstaller.sln" /t:BCU-launcher /m /p:Configuration=%config% /p:Platform=%platform% "/p:SolutionDir=%solutionDir%\\" /verbosity:minimal
 
 goto :eof
 
-rem -------------------------------------------------------------
+
 
 :findMsbuild
 set vswhere=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe
@@ -150,5 +150,3 @@ for /f "delims=" %%I in ('where msbuild 2^>nul') do (
 )
 
 goto :eof
-
-rem -------------------------------------------------------------

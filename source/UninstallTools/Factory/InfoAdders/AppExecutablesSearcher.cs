@@ -46,14 +46,14 @@ namespace UninstallTools.Factory.InfoAdders
 
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
-            /*var trimmedDispName = target.DisplayNameTrimmed;
-            if (string.IsNullOrEmpty(trimmedDispName) || trimmedDispName.Length < 5)
-            {
-                trimmedDispName = target.DisplayName;
-                if (string.IsNullOrEmpty(trimmedDispName))
-                    // Impossible to search for the executable without knowing the app name
-                    return;
-            }*/
+
+
+
+
+
+
+
+
 
             if (!Directory.Exists(target.InstallLocation))
                 return;
@@ -93,10 +93,10 @@ namespace UninstallTools.Factory.InfoAdders
                     }
                     else
                     {
-                        // This skips ISO language codes, much faster than a more specific compare
+
                         if (subName.Length == 5 && subName[2].Equals('-')) continue;
 
-                        // Directories with very short names likely contain program files
+
                         if (subName.Length > 3)
                             otherSubdirs.Add(subdir);
                         else 
@@ -114,7 +114,7 @@ namespace UninstallTools.Factory.InfoAdders
             if (results.Count == 0 && binSubdirs.Count == 0)
                 otherSubdirs.AddRange(maybeSubdirs);
 
-            // 7-Zip console application. Sometimes causes bad display data if it's picked as the most likely executable. No effect on real 7-Zip entries.
+
             results.RemoveAll(x => string.Equals(x.Name, "7z.exe", StringComparison.OrdinalIgnoreCase));
 
             return new ScanDirectoryResult(results, binSubdirs, otherSubdirs);

@@ -40,9 +40,9 @@ namespace UninstallTools.Lists
             };
         }
 
-        /// <summary>
-        ///     Negate results of TestString, null is not affected.
-        /// </summary>
+
+
+
         public bool InvertResults { get; set; }
 
         public ComparisonMethod ComparisonMethod { get; set; }
@@ -68,9 +68,9 @@ namespace UninstallTools.Lists
 
         private ComparisonTargetInfo TargetProperty { get; set; }
 
-        /// <summary>
-        ///     Test if the input matches this condition. Returns null if it is impossible to determine.
-        /// </summary>
+
+
+
         public bool? TestEntry(ApplicationUninstallerEntry input)
         {
             if (!Enabled) return null;
@@ -124,7 +124,7 @@ namespace UninstallTools.Lists
                 }
                 catch
                 {
-                    //result = null;
+
                 }
 
                 if (result == true)
@@ -139,7 +139,7 @@ namespace UninstallTools.Lists
 
         public override string ToString()
         {
-            return $"{FilterText}"; // | {ComparisonMethod.GetLocalisedName()} {TargetProperty.DisplayName}";
+            return $"{FilterText}";
         }
     }
 }

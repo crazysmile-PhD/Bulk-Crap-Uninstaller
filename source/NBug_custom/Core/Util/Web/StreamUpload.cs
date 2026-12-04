@@ -51,7 +51,7 @@ namespace NBug.Core.Util.Web
 
         public StreamUpload Add(Stream inputStream, string formName, string fileName, string contentType)
         {
-            // write content boundary start
+
             WriteBoundaryToStream(outputStream, Environment.NewLine);
 
             WriteToStream(
@@ -70,10 +70,10 @@ namespace NBug.Core.Util.Web
                 outputStream.Write(buffer, 0, bytesRead);
             }
 
-            // must include a new line before writing the end boundary
+
             WriteToStream(outputStream, Encoding.ASCII, Environment.NewLine);
 
-            // make sure we end boundary now as the content is finished
+
             WriteEndBoundaryToStream(outputStream);
 
             return this;

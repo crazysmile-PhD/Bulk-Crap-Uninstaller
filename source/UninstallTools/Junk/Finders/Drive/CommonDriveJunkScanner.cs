@@ -84,7 +84,7 @@ namespace UninstallTools.Junk.Finders.Drive
 
                     if (newNode != null)
                     {
-                        // Check if the directory will have nothing left after junk removal.
+
                         if (!dir.GetFiles().Any())
                         {
                             var subDirs = dir.GetDirectories();

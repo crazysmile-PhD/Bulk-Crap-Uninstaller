@@ -19,7 +19,7 @@ namespace UninstallTools.Factory.InfoAdders
             if (!string.IsNullOrEmpty(target.UninstallString) || target.SortedExecutables == null)
                 return;
 
-            // Attempt to find an uninstaller application
+
             foreach (var file in target.SortedExecutables.Concat(FindExtraExecutables(target.InstallLocation)))
             {
                 string name;

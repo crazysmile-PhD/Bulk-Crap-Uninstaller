@@ -26,9 +26,9 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         private readonly List<object> _objectsToUpdate = new();
         private readonly Action<IList> _updateItemsCallback;
 
-        /// <summary>
-        /// External lock to the uninstall system.
-        /// </summary>
+
+
+
         internal object UninstallerFileLock { get; set; } = new();
 
         private readonly CertificateCache _certificateCache;
@@ -145,7 +145,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     }
                     catch (SystemException ex)
                     {
-                        // The list view got disposed before we could update it.
+
                         AbortPostprocessingThread();
                         Debug.Fail(ex.Message, ex.StackTrace);
                     }

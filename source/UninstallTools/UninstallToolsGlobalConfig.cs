@@ -56,39 +56,39 @@ namespace UninstallTools
 
         public static string AppInfoCachePath { get; }
 
-        /// <summary>
-        ///     Path to directory this assembly sits in.
-        /// </summary>
+
+
+
         internal static string AssemblyLocation { get; }
         internal static string AppLocation { get; }
 
-        /// <summary>
-        ///     Directory names that should be ignored for safety.
-        /// </summary>
+
+
+
         internal static IEnumerable<string> DirectoryNameBlacklist { get; }
 
         internal static IEnumerable<string> KnownFolderList => KnownDirectorySnapshot.Folders;
 
         internal static string WindowsDirectory { get; }
 
-        /// <summary>
-        ///     Directories that can contain program junk.
-        /// </summary>
+
+
+
         internal static IEnumerable<string> JunkSearchDirs => JunkDirectorySnapshot.Folders;
 
-        /// <summary>
-        ///     Directory names that probably aren't top-level or contain applications.
-        /// </summary>
+
+
+
         internal static IEnumerable<string> QuestionableDirectoryNames { get; }
 
-        /// <summary>
-        ///     Built-in program files paths.
-        /// </summary>
+
+
+
         internal static IEnumerable<string> StockProgramFiles { get; }
 
-        /// <summary>
-        ///     Directiories containing programs, both built in "Program Files" and user-defined ones. Fast.
-        /// </summary>
+
+
+
         internal static IEnumerable<string> GetAllProgramFiles(IEnumerable<string> customProgramFiles)
         {
             if (customProgramFiles == null)
@@ -97,7 +97,7 @@ namespace UninstallTools
             return StockProgramFiles.Concat(customProgramFiles).ToList();
         }
 
-        /// <summary>Capture program roots used to protect shared install directories.</summary>
+
         public static IReadOnlyList<string> CaptureProgramFileRoots(IEnumerable<string> customProgramFiles)
         {
             if (customProgramFiles == null) throw new ArgumentNullException(nameof(customProgramFiles));
@@ -106,11 +106,11 @@ namespace UninstallTools
 
         private static readonly string _pf64, _pf32;
 
-        /// <summary>
-        ///     Get a list of directiories containing programs. Optionally user-defined directories are added.
-        ///     The boolean value is true if the directory is confirmed to contain 64bit applications, false if 32bit.
-        /// </summary>
-        /// <param name="customProgramFiles">User-defined directories for this operation.</param>
+
+
+
+
+
         internal static List<DirectoryInfo> GetProgramFilesDirectories(IEnumerable<string> customProgramFiles)
         {
             var pfDirectories = new List<string>(2);
@@ -128,7 +128,7 @@ namespace UninstallTools
             var output = new List<DirectoryInfo>(pfDirectories.Count);
             foreach (var directory in pfDirectories)
             {
-                // Ignore missing or inaccessible directories
+
                 try
                 {
                     var di = new DirectoryInfo(directory);
@@ -144,9 +144,9 @@ namespace UninstallTools
             return output;
         }
 
-        /// <summary>
-        /// Check if the path is inside of 64 or 32 bit program files
-        /// </summary>
+
+
+
         public static MachineType IsPathInsideProgramFiles(string fullPath)
         {
             if (fullPath.StartsWith(_pf32, StringComparison.InvariantCultureIgnoreCase))
@@ -159,9 +159,9 @@ namespace UninstallTools
         public static bool IsKnownFolder(string itemParentPath) => KnownFolderList.Any(y => PathTools.PathsEqual(y, itemParentPath));
         public static bool IsKnownFolder(DirectoryInfo dir) => KnownFolderList.Any(y => PathTools.PathsEqual(y, dir.FullName));
 
-        /// <summary>
-        ///     Check if dir is a system directory and should be left alone.
-        /// </summary>
+
+
+
         public static bool IsSystemDirectory(DirectoryInfo dir)
         {
             return (dir.Attributes & FileAttributes.System) == FileAttributes.System
@@ -170,9 +170,9 @@ namespace UninstallTools
                    || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));
         }
 
-        /// <summary>
-        ///     Check if dir is a system directory and should be left alone.
-        /// </summary>
+
+
+
         public static bool IsSystemDirectory(string installLocation)
         {
             if (string.IsNullOrEmpty(installLocation)) return false;
@@ -184,13 +184,13 @@ namespace UninstallTools
             catch (ArgumentException ex)
             {
                 Trace.WriteLine(ex);
-                // Treat this as a no-touch directory just to be safe
+
                 return true;
             }
             catch (IOException ex)
             {
                 Trace.WriteLine(ex);
-                // Treat this as a no-touch directory just to be safe
+
                 return true;
             }
         }
@@ -198,7 +198,7 @@ namespace UninstallTools
         public static string UninstallerAutomatizerPath { get; }
         public static bool UninstallerAutomatizerExists { get; }
 
-        // These environment snapshots perform filesystem or shell work and are independent of settings capture.
+
         private static class KnownDirectorySnapshot
         {
             internal static readonly string DownloadsDirectory;

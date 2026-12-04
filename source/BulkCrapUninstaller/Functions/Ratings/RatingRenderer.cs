@@ -29,7 +29,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
             DrawBackground(g, r);
             r = ApplyCellPadding(r);
 
-            // Convert our aspect to a numeric value
+
             var aspect = (RatingEntry)Aspect;
 
             if (aspect.Equals(RatingEntry.NotAvailable))
@@ -40,7 +40,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
             {
                 var aspectValue = (float)(aspect.MyRating ?? aspect.AverageRating);
 
-                // Calculate how many images we need to draw to represent our aspect value
+
                 int numberOfImages;
                 if (aspectValue <= _minimumValue) numberOfImages = 1;
                 // ReSharper disable once PossibleLossOfFraction
@@ -48,7 +48,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
                 else if (aspectValue < _maximumValue) numberOfImages = 3;
                 else numberOfImages = _maxNumberImages;
 
-                // If we need to shrink the image, what will its on-screen dimensions be?
+
                 var imageScaledWidth = _baseImage.Width;
                 var imageScaledHeight = _baseImage.Height;
                 if (r.Height < _baseImage.Height)
@@ -56,13 +56,13 @@ namespace BulkCrapUninstaller.Functions.Ratings
                     imageScaledWidth = (int)(_baseImage.Width * (float)r.Height / _baseImage.Height);
                     imageScaledHeight = r.Height;
                 }
-                // Calculate where the images should be drawn
+
                 var imageBounds = r;
                 imageBounds.Width = _maxNumberImages * (imageScaledWidth + Spacing) - Spacing;
                 imageBounds.Height = imageScaledHeight;
                 imageBounds = AlignRectangle(r, imageBounds);
 
-                // Finally, draw the images
+
                 var singleImageRect = new Rectangle(imageBounds.X, imageBounds.Y, imageScaledWidth, imageScaledHeight);
                 var backgroundColor = GetBackgroundColor();
                 for (var i = 0; i < numberOfImages; i++)
@@ -71,7 +71,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
                     {
                         var displayedImage = aspect.MyRating.HasValue || Settings.Default.MiscColorblind ? _baseImage : _coloredImages[numberOfImages - 1];
                         g.DrawImage(displayedImage, singleImageRect);
-                        //DrawImage(g, singleImageRect, image);
+
                     }
                     else
                         ControlPaint.DrawImageDisabled(g, _baseImage, singleImageRect.X, singleImageRect.Y,

@@ -5,15 +5,15 @@ namespace BulkCrapUninstaller.Forms
 {
     partial class PropertiesWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -51,57 +51,57 @@ namespace BulkCrapUninstaller.Forms
             ((ISupportInitialize)dataGridView1).BeginInit();
             tabControl2.SuspendLayout();
             SuspendLayout();
-            // 
-            // contextMenuStrip1
-            // 
+
+
+
             contextMenuStrip1.Items.AddRange(new ToolStripItem[] { copyToClipboardToolStripMenuItem, saveToFileToolStripMenuItem });
             contextMenuStrip1.Name = "contextMenuStrip1";
             resources.ApplyResources(contextMenuStrip1, "contextMenuStrip1");
             contextMenuStrip1.Opening += contextMenuStrip1_Opening;
-            // 
-            // copyToClipboardToolStripMenuItem
-            // 
+
+
+
             copyToClipboardToolStripMenuItem.Image = Properties.Resources.pagecopy;
             copyToClipboardToolStripMenuItem.Name = "copyToClipboardToolStripMenuItem";
             resources.ApplyResources(copyToClipboardToolStripMenuItem, "copyToClipboardToolStripMenuItem");
             copyToClipboardToolStripMenuItem.Click += copyToClipboardToolStripMenuItem_Click;
-            // 
-            // saveToFileToolStripMenuItem
-            // 
+
+
+
             saveToFileToolStripMenuItem.Image = Properties.Resources.save;
             saveToFileToolStripMenuItem.Name = "saveToFileToolStripMenuItem";
             resources.ApplyResources(saveToFileToolStripMenuItem, "saveToFileToolStripMenuItem");
             saveToFileToolStripMenuItem.Click += saveToFileToolStripMenuItem_Click;
-            // 
-            // saveFileDialog1
-            // 
+
+
+
             saveFileDialog1.DefaultExt = "txt";
             resources.ApplyResources(saveFileDialog1, "saveFileDialog1");
             saveFileDialog1.FileOk += saveFileDialog1_FileOk;
-            // 
-            // tabControl1
-            // 
+
+
+
             tabControl1.Controls.Add(tabPage1);
             tabControl1.Controls.Add(tabPage2);
             resources.ApplyResources(tabControl1, "tabControl1");
             tabControl1.Name = "tabControl1";
             tabControl1.SelectedIndex = 0;
             tabControl1.SelectedIndexChanged += OnSelectedTabChanged;
-            // 
-            // tabPage1
-            // 
+
+
+
             resources.ApplyResources(tabPage1, "tabPage1");
             tabPage1.Name = "tabPage1";
             tabPage1.UseVisualStyleBackColor = true;
-            // 
-            // tabPage2
-            // 
+
+
+
             resources.ApplyResources(tabPage2, "tabPage2");
             tabPage2.Name = "tabPage2";
             tabPage2.UseVisualStyleBackColor = true;
-            // 
-            // dataGridView1
-            // 
+
+
+
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -115,9 +115,9 @@ namespace BulkCrapUninstaller.Forms
             dataGridView1.RowHeadersVisible = false;
             dataGridView1.ShowEditingIcon = false;
             dataGridView1.KeyUp += dataGridView1_KeyUp;
-            // 
-            // tabControl2
-            // 
+
+
+
             tabControl2.Controls.Add(tabPageOverview);
             tabControl2.Controls.Add(tabPageFileInfo);
             tabControl2.Controls.Add(tabPageRegistry);
@@ -126,33 +126,33 @@ namespace BulkCrapUninstaller.Forms
             tabControl2.Name = "tabControl2";
             tabControl2.SelectedIndex = 0;
             tabControl2.SelectedIndexChanged += OnSelectedTabChanged;
-            // 
-            // tabPageOverview
-            // 
+
+
+
             resources.ApplyResources(tabPageOverview, "tabPageOverview");
             tabPageOverview.Name = "tabPageOverview";
             tabPageOverview.UseVisualStyleBackColor = true;
-            // 
-            // tabPageFileInfo
-            // 
+
+
+
             resources.ApplyResources(tabPageFileInfo, "tabPageFileInfo");
             tabPageFileInfo.Name = "tabPageFileInfo";
             tabPageFileInfo.UseVisualStyleBackColor = true;
-            // 
-            // tabPageRegistry
-            // 
+
+
+
             resources.ApplyResources(tabPageRegistry, "tabPageRegistry");
             tabPageRegistry.Name = "tabPageRegistry";
             tabPageRegistry.UseVisualStyleBackColor = true;
-            // 
-            // tabPageCertificate
-            // 
+
+
+
             resources.ApplyResources(tabPageCertificate, "tabPageCertificate");
             tabPageCertificate.Name = "tabPageCertificate";
             tabPageCertificate.UseVisualStyleBackColor = true;
-            // 
-            // PropertiesWindow
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(dataGridView1);

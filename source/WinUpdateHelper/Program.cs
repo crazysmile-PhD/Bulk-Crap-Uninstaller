@@ -13,13 +13,13 @@ using Microsoft.Win32.Interop;
 
 namespace WinUpdateHelper
 {
-    /// <summary>
-    ///     https://msdn.microsoft.com/en-us/library/windows/desktop/aa386065(v=vs.85).aspx
-    /// 
-    ///     Commands
-    ///     u[ninstall] UpdateID     - Uninstall an update
-    ///     l[ist]                   - List updates
-    /// </summary>
+
+
+
+
+
+
+
     internal static class Program
     {
         private static QueryType _queryType;
@@ -31,7 +31,7 @@ namespace WinUpdateHelper
             try
             {
                 try { Console.OutputEncoding = Encoding.Unicode; }
-                catch (IOException) { /*Old .NET v4 without support for unicode output*/ }
+                catch (IOException) {  }
 
                 ProcessCommandlineArguments(args);
 

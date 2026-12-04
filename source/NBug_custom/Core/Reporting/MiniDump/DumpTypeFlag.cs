@@ -11,7 +11,7 @@ namespace NBug.Core.Reporting.MiniDump
     [Flags]
     internal enum DumpTypeFlag : uint
     {
-        // From dbghelp.h:
+
         Normal = 0x00000000,
 
         WithDataSegs = 0x00000001,

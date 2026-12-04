@@ -39,31 +39,31 @@ namespace NBug.Core.Submission.Web
             Port = 25;
         }
 
-        // Connection string format (single line)
-        // Warning: There should be no semicolon (;) or equals sign (=) used in any field except for password.
-        // Warning: Password filed should be the last item.
-        // Warning: No fild value value should contain the phrase 'password='
-        // Note: Normal ports may be 25/26 depending on the host!
-        // Note: Priority can be High, Normal, Low (Normal by default).
 
-        /* Type=Mail;
-		 * From=my_tracker@gmail.com;
-		 * FromName=NBug Error Reporter;
-		 * To=bugtracker@mycompany.com,someone@dummy.com,my_tracker@gmail.com;
-		 * Cc=;
-		 * Bcc=;
-		 * ReplyTo=;
-		 * UseAttachment=false;
-		 * CustomSubject=;
-		 * CustomBody=;
-		 * SmtpServer=smtp.gmail.com;
-		 * UseSSL=yes;
-		 * Port=465;
-		 * Priority=;
-		 * UseAuthentication=yes;
-		 * Username=my_tracker@gmail.com;
-		 * Password=mypassword;
-		 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         public string Bcc { get; set; }
         public string Cc { get; set; }
         public string CustomBody { get; set; }
@@ -103,13 +103,13 @@ namespace NBug.Core.Submission.Web
                 UseAttachment = false;
             }
 
-            // Make sure that we can use authentication even with emtpy username and password
+
             if (!string.IsNullOrEmpty(Username))
             {
                 UseAuthentication = true;
             }
 
-            //using (var smtpClient = new SmtpClient())
+
             using (var message = new MailMessage())
             {
                 var smtpClient = new SmtpClient();

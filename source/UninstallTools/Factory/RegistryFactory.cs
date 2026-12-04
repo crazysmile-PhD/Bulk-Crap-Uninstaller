@@ -87,7 +87,7 @@ namespace UninstallTools.Factory
                 }
                 catch (Exception ex)
                 {
-                    //Uninstaller is invalid or there is no uninstaller in the first place. Skip it to avoid problems.
+
                     Trace.WriteLine($@"Failed to extract reg entry {data.Key.Name} - {ex}");
                 }
                 finally
@@ -111,7 +111,7 @@ namespace UninstallTools.Factory
                     }
                 });
 
-            // We are mostly reading from registry, so treat everything as on a single drive
+
             var dataBuckets = new List<IList<KeyValuePair<RegistryKey, bool>>> { uninstallerRegistryKeys };
 
             workSpreader.Start(dataBuckets, progressCallback);
@@ -150,7 +150,7 @@ namespace UninstallTools.Factory
         {
             try
             {
-                // Use Convert.ToInt64 because some applications put a string in here instead of a number
+
                 var tempSize = Convert.ToInt64(uninstallerKey.GetValue(RegistryNameEstimatedSize, 0));
                 return FileSize.FromKilobytes(tempSize);
             }
@@ -162,7 +162,7 @@ namespace UninstallTools.Factory
 
         private static Guid GetGuid(RegistryKey uninstallerKey)
         {
-            // Look for a GUID registry entry
+
             var tempGuidString = uninstallerKey.GetStringSafe(RegistryNameBundleProviderKey);
 
             if (GuidTools.GuidTryParse(tempGuidString, out var resultGuid))
@@ -171,7 +171,7 @@ namespace UninstallTools.Factory
             if (GuidTools.TryExtractGuid(uninstallerKey.GetKeyName(), out resultGuid))
                 return resultGuid;
             string uninstallString = GetUninstallString(uninstallerKey);
-            // Look for a valid GUID in the path
+
             return GuidTools.TryExtractGuid(uninstallString, out resultGuid) ? resultGuid : Guid.Empty;
         }
 
@@ -190,7 +190,7 @@ namespace UninstallTools.Factory
             var uninstallString = uninstallerKey.GetStringSafe(keyName);
             if (uninstallString == null)
             {
-                // Handle hidden uninstall strings like UninstallString_hidden
+
                 uninstallString = uninstallerKey.GetValueNames()
                     .Where(x => x.StartsWith(keyName, StringComparison.OrdinalIgnoreCase))
                     .Select(uninstallerKey.GetStringSafe)
@@ -207,7 +207,7 @@ namespace UninstallTools.Factory
             {
                 try
                 {
-                    // Likely to be in YYYYMMDD format
+
                     return new DateTime(int.Parse(dateString.Substring(0, 4)),
                                     int.Parse(dateString.Substring(4, 2)),
                                     int.Parse(dateString.Substring(6, 2)));
@@ -216,7 +216,7 @@ namespace UninstallTools.Factory
                 {
                     try
                     {
-                        // YYYYDDMM format instead of standard YYYYMMDD?
+
                         return new DateTime(int.Parse(dateString.Substring(0, 4)),
                                             int.Parse(dateString.Substring(6, 2)),
                                             int.Parse(dateString.Substring(4, 2)));
@@ -251,7 +251,7 @@ namespace UninstallTools.Factory
             if (string.IsNullOrEmpty(defaultValue))
                 return false;
 
-            //Regex WindowsUpdateRegEx = new Regex(@"KB[0-9]{6}$"); //Doesnt work for all cases
+
             return defaultValue.Length > 6 && defaultValue.StartsWith("KB", StringComparison.Ordinal)
                    && char.IsNumber(defaultValue[2]) && char.IsNumber(defaultValue.Last());
         }
@@ -306,19 +306,19 @@ namespace UninstallTools.Factory
 
         private static UninstallerType GetUninstallerType(RegistryKey uninstallerKey)
         {
-            // Detect MSI installer based on registry entry (the proper way)
+
             if (Convert.ToInt32(uninstallerKey.GetValue(RegistryNameWindowsInstaller, 0)) != 0)
             {
                 return UninstallerType.Msiexec;
             }
 
-            // Detect InnoSetup
+
             if (uninstallerKey.GetValueNames().Any(x => x.Contains("Inno Setup:")))
             {
                 return UninstallerType.InnoSetup;
             }
 
-            // Detect Steam
+
             if (uninstallerKey.GetKeyName().StartsWith("Steam App ", StringComparison.Ordinal))
             {
                 return UninstallerType.Steam;
@@ -331,13 +331,13 @@ namespace UninstallTools.Factory
                 : UninstallerTypeAdder.GetUninstallerType(uninstallString);
         }
 
-        /// <summary>
-        ///     Tries to create a new uninstaller entry. If the registry key doesn't contain valid uninstaller
-        ///     information, null is returned. It will throw ArgumentNullException if passed uninstallerKey is null.
-        ///     If there are any problems while reading the registry an exception will be thrown as well.
-        /// </summary>
-        /// <param name="uninstallerKey">Registry key which contains the uninstaller information.</param>
-        /// <param name="is64Bit">Is the registry key pointing to a 64 bit subkey?</param>
+
+
+
+
+
+
+
         private ApplicationUninstallerEntry TryCreateFromRegistry(RegistryKey uninstallerKey, bool is64Bit)
         {
             if (uninstallerKey == null)
@@ -346,18 +346,18 @@ namespace UninstallTools.Factory
             var tempEntry = GetBasicInformation(uninstallerKey);
             tempEntry.IsRegistered = true;
 
-            // Check for invalid registry key
+
             if (tempEntry.RawDisplayName == null)
             {
                 if (tempEntry.Publisher == null && !tempEntry.UninstallPossible && !tempEntry.QuietUninstallPossible)
                 {
-                    //throw new ArgumentException("Supplied key doesn't contain any useful information");
+
                     return null;
                 }
                 tempEntry.RawDisplayName = string.Empty;
             }
 
-            // Get rest of the information from registry
+
             tempEntry.IsProtected = GetProtectedFlag(uninstallerKey);
             tempEntry.InstallDate = GetInstallDate(uninstallerKey);
             tempEntry.EstimatedSize = GetEstimatedSize(uninstallerKey);
@@ -368,11 +368,11 @@ namespace UninstallTools.Factory
 
             tempEntry.BundleProviderKey = GetGuid(uninstallerKey);
 
-            // Figure out what we are dealing with
+
             tempEntry.UninstallerKind = GetUninstallerType(uninstallerKey);
 
-            // Corner case with some microsoft application installations.
-            // They will sometimes create a naked registry key (product code as reg name) with only the display name value.
+
+
             if (tempEntry.UninstallerKind != UninstallerType.Msiexec && tempEntry.BundleProviderKey != Guid.Empty
                 && !tempEntry.UninstallPossible && !tempEntry.QuietUninstallPossible)
             {

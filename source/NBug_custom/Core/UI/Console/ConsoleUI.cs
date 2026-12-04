@@ -18,7 +18,7 @@ namespace NBug.Core.UI.Console
         {
             if (uiMode == UIMode.Minimal)
             {
-                // Do not interact with the user
+
                 System.Console.WriteLine(Environment.NewLine + Settings.Resources.UI_Console_Minimal_Message);
                 return new UIDialogResult(ExecutionFlow.BreakExecution, SendReport.Send);
             }

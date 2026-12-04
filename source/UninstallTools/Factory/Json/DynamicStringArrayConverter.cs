@@ -5,14 +5,14 @@ using System.Text.Json.Serialization;
 
 namespace UninstallTools.Factory.Json
 {
-    /// <summary>
-    /// Handle JSON string array entry that has one dimension less or more.
-    /// </summary>
+
+
+
     internal class DynamicStringArrayConverter : JsonConverter<string[]>
     {
         public override string[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
-            // 0-dimension
+
             if (reader.TokenType == JsonTokenType.String)
                 return new[] { reader.GetString() };
 
@@ -32,12 +32,12 @@ namespace UninstallTools.Factory.Json
             {
                 switch (reader.TokenType)
                 {
-                    // normal
+
                     case JsonTokenType.String:
                         results.Add(reader.GetString());
                         break;
 
-                    // nested
+
                     case JsonTokenType.StartArray:
                         var first = ReadFirstString(ref reader);
                         if (first != null)

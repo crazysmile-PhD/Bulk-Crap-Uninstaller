@@ -4,15 +4,15 @@ namespace BulkCrapUninstaller.Controls.Filtering
 {
     partial class FilterEditor
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -42,61 +42,61 @@ namespace BulkCrapUninstaller.Controls.Filtering
             this.searchBox1 = new Klocman.Controls.SearchBox();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // labelText
-            // 
+
+
+
             this.labelText.AccessibleRole = System.Windows.Forms.AccessibleRole.StaticText;
             resources.ApplyResources(this.labelText, "labelText");
             this.labelText.Name = "labelText";
-            // 
-            // textBoxFilterText
-            // 
+
+
+
             resources.ApplyResources(this.textBoxFilterText, "textBoxFilterText");
             this.textBoxFilterText.Name = "textBoxFilterText";
             this.textBoxFilterText.TextChanged += new System.EventHandler(this.textBoxFilterText_TextChanged);
-            // 
-            // label2
-            // 
+
+
+
             this.label2.AccessibleRole = System.Windows.Forms.AccessibleRole.StaticText;
             resources.ApplyResources(this.label2, "label2");
             this.label2.Name = "label2";
-            // 
-            // comboBoxCompareMethod
-            // 
+
+
+
             resources.ApplyResources(this.comboBoxCompareMethod, "comboBoxCompareMethod");
             this.comboBoxCompareMethod.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxCompareMethod.Name = "comboBoxCompareMethod";
             this.comboBoxCompareMethod.Sorted = true;
             this.comboBoxCompareMethod.SelectedIndexChanged += new System.EventHandler(this.comboBoxCompareMethod_SelectedIndexChanged);
-            // 
-            // comboBox1
-            // 
+
+
+
             resources.ApplyResources(this.comboBox1, "comboBox1");
             this.comboBox1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBox1.Name = "comboBox1";
             this.comboBox1.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
-            // 
-            // label1
-            // 
+
+
+
             this.label1.AccessibleRole = System.Windows.Forms.AccessibleRole.StaticText;
             resources.ApplyResources(this.label1, "label1");
             this.label1.Name = "label1";
-            // 
-            // panel1
-            // 
+
+
+
             resources.ApplyResources(this.panel1, "panel1");
             this.panel1.Controls.Add(this.checkBoxInvert);
             this.panel1.Name = "panel1";
-            // 
-            // checkBoxInvert
-            // 
+
+
+
             resources.ApplyResources(this.checkBoxInvert, "checkBoxInvert");
             this.checkBoxInvert.Name = "checkBoxInvert";
             this.checkBoxInvert.UseVisualStyleBackColor = true;
             this.checkBoxInvert.CheckedChanged += new System.EventHandler(this.checkBoxInvert_CheckedChanged);
-            // 
-            // searchBox1
-            // 
+
+
+
             resources.ApplyResources(this.searchBox1, "searchBox1");
             this.searchBox1.BackColor = System.Drawing.SystemColors.Window;
             this.searchBox1.Cursor = System.Windows.Forms.Cursors.Default;
@@ -105,9 +105,9 @@ namespace BulkCrapUninstaller.Controls.Filtering
             this.searchBox1.NormalSearchColor = System.Drawing.SystemColors.WindowText;
             this.searchBox1.SearchBoxBorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.searchBox1.SearchTextChanged += new System.EventHandler<Klocman.Controls.SearchBox.SearchEventArgs>(this.searchBox1_SearchTextChanged);
-            // 
-            // FilterEditor
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.panel1);

@@ -57,7 +57,7 @@ namespace UninstallTools.Junk.Finders.Registry
         {
             base.Setup(allUninstallers);
 
-            // Preload all values into a new cache
+
             _regAppsValueCache = new List<RegAppEntry>();
 
             foreach (var targetRootName in TargetRoots)
@@ -97,12 +97,12 @@ namespace UninstallTools.Junk.Finders.Registry
 
                     if (string.Equals(regAppEntry.AppName, target.RatingId, StringComparison.OrdinalIgnoreCase))
                     {
-                        // Handle the value under RegisteredApps itself
+
                         var regAppResult = new RegistryValueJunk(regAppEntry.RegAppFullPath, regAppEntry.ValueName, target, this);
                         regAppResult.Confidence.Add(ConfidenceRecords.ExplicitConnection);
                         yield return regAppResult;
 
-                        // Handle the key pointed at by the value
+
                         var appEntryKey = new RegistryKeyJunk(regAppEntry.AppKey, target, this);
                         appEntryKey.Confidence.Add(ConfidenceRecords.ExplicitConnection);
                         appEntryKey.Confidence.Add(ConfidenceRecords.IsStoreApp);
@@ -121,12 +121,12 @@ namespace UninstallTools.Junk.Finders.Registry
 
                     if (generatedConfidence.Count > 0)
                     {
-                        // Handle the value under RegisteredApps itself
+
                         var regAppResult = new RegistryValueJunk(regAppEntry.RegAppFullPath, regAppEntry.ValueName, target, this);
                         regAppResult.Confidence.AddRange(generatedConfidence);
                         yield return regAppResult;
 
-                        // Handle the key pointed at by the value
+
                         const string capabilitiesSubkeyName = "\\Capabilities";
                         if (regAppEntry.TargetSubKeyPath.EndsWith(capabilitiesSubkeyName, StringComparison.Ordinal))
                         {

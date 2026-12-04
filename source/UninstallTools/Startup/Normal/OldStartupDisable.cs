@@ -18,35 +18,35 @@ namespace UninstallTools.Startup.Normal
 {
     internal sealed class OldStartupDisable : IStartupDisable
     {
-        /// <summary>
-        ///     Extension used for link backup of the disabled entry
-        ///     (it is appended to the end of the filename, after the original extension).
-        /// </summary>
+
+
+
+
         private static readonly string BackupExtension = ".Startup";
 
-        /// <summary>
-        ///     Path used to store link backups of disabled entries
-        /// </summary>
+
+
+
         private static readonly string DriveDisableBackupPath =
             Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS), "pss");
 
-        /// <summary>
-        ///     Registry key used to store information about disabled links
-        /// </summary>
+
+
+
         private static readonly StartupPointData DriveDisabledKey = new(
             true, false, false, false, string.Empty,
             @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Shared Tools\MSConfig\startupfolder");
 
-        /// <summary>
-        ///     Registry key used to store information about disabled registry values
-        /// </summary>
+
+
+
         private static readonly StartupPointData RegistryDisabledKey = new(
             true, true, false, false, string.Empty,
             @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Shared Tools\MSConfig\startupreg");
 
-        /// <summary>
-        ///     Look for entries in the disabled startup backup store.
-        /// </summary>
+
+
+
         public IEnumerable<StartupEntry> AddDisableInfo(IList<StartupEntry> existingEntries)
         {
             foreach (var entry in existingEntries)
@@ -154,7 +154,7 @@ namespace UninstallTools.Startup.Normal
 
             var newPath = CreateDisabledEntryPath(startupEntry);
 
-            // Remove the startup entry / move the file to the backup folder
+
             if (startupEntry.IsRegKey)
             {
                 try
@@ -163,7 +163,7 @@ namespace UninstallTools.Startup.Normal
                 }
                 catch
                 {
-                    // Key doesn't exist
+
                 }
             }
             else
@@ -190,10 +190,10 @@ namespace UninstallTools.Startup.Normal
             if (!startupEntry.DisabledStore)
                 return;
 
-            // Reconstruct the startup entry
+
             if (!startupEntry.IsRegKey)
             {
-                // Move the backup file back to its original location
+
                 var oldPath = GetDisabledEntryPath(startupEntry);
 
                 if (File.Exists(oldPath))
@@ -207,21 +207,21 @@ namespace UninstallTools.Startup.Normal
             }
             else
             {
-                // Recreate the registry key
+
                 StartupEntryManager.CreateRegValue(startupEntry);
             }
 
             Delete(startupEntry);
 
             startupEntry.BackupPath = string.Empty;
-            // Entry is no longer disabled
+
             startupEntry.DisabledStore = false;
         }
 
-        /// <summary>
-        ///     Create backup store path for the link. The backup extension is appended as well.
-        ///     Works only for links, returns garbage for registry values.
-        /// </summary>
+
+
+
+
         public string GetDisabledEntryPath(StartupEntry startupEntry)
         {
             return string.IsNullOrEmpty(startupEntry.BackupPath)
@@ -253,16 +253,16 @@ namespace UninstallTools.Startup.Normal
         {
             RemoveDisabledRegEntry(startupEntry);
 
-            // Remove the backup file
+
             if (!startupEntry.IsRegKey)
                 File.Delete(GetDisabledEntryPath(startupEntry));
         }
 
-        /// <summary>
-        ///     Create a new record in the appropriate disabled entry store. If the entry already exists it is overwritten.
-        /// </summary>
-        /// <param name="startupEntry">Startup entry to create the record for</param>
-        /// <param name="newEntryPath">Full path to the new backup file</param>
+
+
+
+
+
         private static void CreateDisabledEntry(StartupEntry startupEntry, string newEntryPath)
         {
             using (var disabledStartupEntryStore = RegistryTools.CreateSubKeyRecursively(
@@ -275,7 +275,7 @@ namespace UninstallTools.Startup.Normal
                     disabledStartupEntryStore.GetSubKeyNames()
                         .FirstOrDefault(x => disabledSubKeyName.Equals(x, StringComparison.InvariantCultureIgnoreCase));
 
-                // Clean up old disabled entry if any
+
                 if (!string.IsNullOrEmpty(disabledSubkeyKey))
                 {
                     disabledStartupEntryStore.DeleteSubKey(disabledSubkeyKey);
@@ -308,10 +308,10 @@ namespace UninstallTools.Startup.Normal
                         storeSubkey.SetValue("backupExtension", BackupExtension, RegistryValueKind.String);
                     }
 
-                    // Command stays the same for both
+
                     storeSubkey.SetValue("command", startupEntry.Command, RegistryValueKind.String);
 
-                    // Set the disable date
+
                     var now = DateTime.Now;
                     storeSubkey.SetValue("YEAR", now.Year, RegistryValueKind.DWord);
                     storeSubkey.SetValue("MONTH", now.Month, RegistryValueKind.DWord);
@@ -328,9 +328,9 @@ namespace UninstallTools.Startup.Normal
             return Path.Combine(DriveDisableBackupPath, startupEntry.EntryLongName + BackupExtension);
         }
 
-        /// <summary>
-        ///     Remove registry key of a disabled startup entry. Link file is not touched if it exists.
-        /// </summary>
+
+
+
         private static void RemoveDisabledRegEntry(StartupEntry startupEntry)
         {
             using (var disabledStartupEntryStore = RegistryTools.OpenRegistryKey(

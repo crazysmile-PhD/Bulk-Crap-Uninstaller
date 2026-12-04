@@ -21,9 +21,9 @@ namespace UninstallTools.Junk.Finders.Registry
     {
         private static readonly IEnumerable<string> InstallerSubkeyPaths;
 
-        /// <summary>
-        /// parent key path, upgrade code(key name)
-        /// </summary>
+
+
+
         private IEnumerable<KeyValuePair<string, string>> _targetKeys;
 
         static UninstallerKeySearcher()

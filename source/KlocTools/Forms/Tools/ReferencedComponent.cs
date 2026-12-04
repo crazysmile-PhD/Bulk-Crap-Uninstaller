@@ -41,9 +41,9 @@ namespace Klocman.Forms.Tools
             }
         }
 
-        /// <summary>
-        ///     Automatically populate ContainerForm when added using designer
-        /// </summary>
+
+
+
         public override ISite Site
         {
             get { return base.Site; }

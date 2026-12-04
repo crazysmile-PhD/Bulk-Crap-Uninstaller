@@ -34,10 +34,10 @@ namespace UninstallTools.Lists
 
         public List<Filter> Filters { get; set; } = new();
 
-        /// <summary>
-        ///     Test if the input matches this filter. Returns null if it did not hit any filter.
-        ///     If there are only exclude filters this assumes that everything is included.
-        /// </summary>
+
+
+
+
         public bool? TestEntry(ApplicationUninstallerEntry input)
         {
             if (!Enabled || input == null || Filters.Count < 1) return null;

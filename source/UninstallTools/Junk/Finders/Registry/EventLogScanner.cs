@@ -30,7 +30,7 @@ namespace UninstallTools.Junk.Finders.Registry
                 var query = from name in key.GetSubKeyNames()
                     let m = ConfidenceGenerators.MatchStringToProductName(target, name)
                     where m >= 0 && m < 3
-                    //orderby m ascending
+
                     select name;
 
                 foreach (var result in query)
@@ -41,7 +41,7 @@ namespace UninstallTools.Junk.Finders.Registry
                         if (string.IsNullOrEmpty(exePath) || !PathTools.SubPathIsInsideBasePath(target.InstallLocation, Path.GetDirectoryName(exePath), true, false)) continue;
 
                         var node = new RegistryKeyJunk(subkey.Name, target, this);
-                        // Already matched names above
+
                         node.Confidence.Add(ConfidenceRecords.ProductNamePerfectMatch);
 
                         if (otherUninstallers.Any(x => PathTools.SubPathIsInsideBasePath(x.InstallLocation, Path.GetDirectoryName(exePath), true, false)))

@@ -84,8 +84,8 @@ namespace ScriptHelper
                     },
                     IsPresent = () =>
                     {
-                        // If ContentDeliveryManager doesn't exist it's likely not supported by the OS
-                        // If SubscribedContentEnabled value doesn't exist assume it's turned on. It's disabled if set to 0
+
+
                         var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager");
                         return key != null && key.GetValue("SubscribedContentEnabled", 1)?.ToString() != "0";
                     }
@@ -119,16 +119,16 @@ namespace ScriptHelper
                             key.SetValue("MouseThreshold1", "0", RegistryValueKind.String);
                             key.SetValue("MouseThreshold2", "0", RegistryValueKind.String);
 
-                            // Curves depend on display dpi and hz. They can be generated with MarkC's mouse acceleration fix
-                            // They are only active with mouse acceleration turned on, so no reason to mess with them
-                            //key.SetValue("SmoothMouseXCurve", new byte[]{0x00, 0x00, 0x00,
-                            //    0x00, 0x00, 0x00, 0x00, 0x00, 0xC0, 0xCC, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            //    0x80, 0x99, 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x66, 0x26, 0x00, 0x00,
-                            //    0x00, 0x00, 0x00, 0x00, 0x33, 0x33, 0x00, 0x00, 0x00, 0x00, 0x00}, RegistryValueKind.Binary);
-                            //key.SetValue("SmoothMouseYCurve", new byte[]{0x00, 0x00, 0x00,
-                            //    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x38, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            //    0x00, 0x00, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA8, 0x00, 0x00,
-                            //    0x00, 0x00, 0x00, 0x00, 0x00, 0xE0, 0x00, 0x00, 0x00, 0x00, 0x00}, RegistryValueKind.Binary);
+
+
+
+
+
+
+
+
+
+
                         }
                     },
                     IsPresent = () => Registry.CurrentUser.OpenSubKey(@"Control Panel\Mouse")?.GetValue("MouseSpeed", "0")?.ToString() == "1"
@@ -227,81 +227,81 @@ namespace ScriptHelper
                     },
                     IsPresent = () => Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MyComputer\NameSpace\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}") != null
                 },
-                /*new TweakEntry todo check if this still works and convert into a c# script
-                {
-                    DisplayName = "Microsoft OneDrive",
-                    Publisher = "Microsoft Corporation",
-                    SystemIcon = "Shield",
-                    OnUninstall = _ =>
-                    {
-                        //# This script will remove and disable OneDrive integration.
-                        // 
-                        // Write-Output "Kill OneDrive process"
-                        // taskkill.exe /F /IM "OneDrive.exe"
-                        // taskkill.exe /F /IM "explorer.exe"
-                        // 
-                        // Write-Output "Remove OneDrive"
-                        // if (Test-Path "$env:systemroot\System32\OneDriveSetup.exe") {
-                        //     & "$env:systemroot\System32\OneDriveSetup.exe" /uninstall
-                        // }
-                        // if (Test-Path "$env:systemroot\SysWOW64\OneDriveSetup.exe") {
-                        //     & "$env:systemroot\SysWOW64\OneDriveSetup.exe" /uninstall
-                        // }
-                        // 
-                        // Write-Output "Removing OneDrive leftovers"
-                        // Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$env:localappdata\Microsoft\OneDrive"
-                        // Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$env:programdata\Microsoft OneDrive"
-                        // Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$env:systemdrive\OneDriveTemp"
-                        // # check if directory is empty before removing:
-                        // If ((Get-ChildItem "$env:userprofile\OneDrive" -Recurse | Measure-Object).Count -eq 0) {
-                        //     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$env:userprofile\OneDrive"
-                        // }
-                        // 
-                        // Write-Output "Disable OneDrive via Group Policies"
-                        // force-mkdir "HKLM:\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\OneDrive"
-                        // Set-ItemProperty "HKLM:\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\OneDrive" "DisableFileSyncNGSC" 1
-                        // 
-                        // Write-Output "Remove Onedrive from explorer sidebar"
-                        // New-PSDrive -PSProvider "Registry" -Root "HKEY_CLASSES_ROOT" -Name "HKCR"
-                        // mkdir -Force "HKCR:\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}"
-                        // Set-ItemProperty "HKCR:\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" "System.IsPinnedToNameSpaceTree" 0
-                        // mkdir -Force "HKCR:\Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}"
-                        // Set-ItemProperty "HKCR:\Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" "System.IsPinnedToNameSpaceTree" 0
-                        // Remove-PSDrive "HKCR"
-                        // 
-                        // # Thank you Matthew Israelsson
-                        // Write-Output "Removing run hook for new users"
-                        // reg load "hku\Default" "C:\Users\Default\NTUSER.DAT"
-                        // reg delete "HKEY_USERS\Default\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "OneDriveSetup" /f
-                        // reg unload "hku\Default"
-                        // 
-                        // Write-Output "Removing startmenu entry"
-                        // Remove-Item -Force -ErrorAction SilentlyContinue "$env:userprofile\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\OneDrive.lnk"
-                        // 
-                        // Write-Output "Removing scheduled task"
-                        // Get-ScheduledTask -TaskPath '\' -TaskName 'OneDrive*' -ea SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
-                        // 
-                        // Write-Output "Restarting explorer"
-                        // Start-Process "explorer.exe"
-                        // 
-                        // Write-Output "Waiting for explorer to complete loading"
-                        // Start-Sleep 10
-                        // 
-                        // Write-Output "Removing additional OneDrive leftovers"
-                        // foreach ($item in (Get-ChildItem "$env:WinDir\WinSxS\*onedrive*")) {
-                        //     Takeown-Folder $item.FullName
-                        //     Remove-Item -Recurse -Force $item.FullName
-                        // }
-                    },
-                    IsPresent = () =>
-                    {
-                        var key = Registry.ClassesRoot.OpenSubKey(@"CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}");
-                        if (key != null && (int)key.GetValue("System.IsPinnedToNameSpaceTree", 0) > 0) return true;
 
-                        key = Registry.ClassesRoot.OpenSubKey(@"Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}");
-                        return (key != null && (int)key.GetValue("System.IsPinnedToNameSpaceTree", 0) > 0);
-                    }
-                }*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             };
         }
 
@@ -344,7 +344,7 @@ namespace ScriptHelper
                 catch (Exception ex)
                 {
                     LogWriter.WriteExceptionToLog(ex);
-                    //Console.WriteLine(ex);
+
                     continue;
                 }
                 if (dic != null) yield return dic;

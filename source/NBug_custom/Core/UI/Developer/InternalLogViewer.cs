@@ -34,7 +34,7 @@ namespace NBug.Core.UI.Developer
                 viewer = new InternalLogViewer();
                 handleCreated = new ManualResetEvent(false);
                 viewer.HandleCreated += (sender, e) => handleCreated.Set();
-                //Task.Factory.StartNew(() => Application.Run(viewer));
+
                 new Thread(() => Application.Run(viewer)).Start();
                 handleCreated.WaitOne();
             }

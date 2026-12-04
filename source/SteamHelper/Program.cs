@@ -20,25 +20,25 @@ namespace SteamHelper
         private static bool _silentSwitch, _infoSwitch;
         private static int _appId;
 
-        /// <summary>
-        /// Return codes:
-        /// 0 - The operation completed successfully.
-        /// 59 - An unexpected network error occurred.
-        /// 1223 - The operation was canceled by the user.
-        /// 
-        /// Commands
-        /// u[ninstall] [/s[ilent]] AppID     - Uninstall a Steam App
-        /// i[nfo] AppID                      - Show information about a Steam App
-        /// l[ist]                            - List all detected Steam App ID's
-        /// l[ist] /i[nfo]                    - List information about all detected Steam Apps
-        /// steam                             - Show Steam install location
-        /// </summary>                        
+
+
+
+
+
+
+
+
+
+
+
+
+
         private static int Main(string[] args)
         {
             try
             {
                 try { Console.OutputEncoding = Encoding.Unicode; }
-                catch (IOException) { /*Old .NET v4 without support for unicode output*/ }
+                catch (IOException) {  }
 
                 ProcessCommandlineArguments(args);
 

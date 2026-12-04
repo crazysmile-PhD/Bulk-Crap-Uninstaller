@@ -16,7 +16,7 @@ BOOL Is64BitOS()
 {
 	BOOL bIs64BitOS = FALSE;
 
-	// We check if the OS is 64 Bit
+
 	typedef BOOL(WINAPI* LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
 
 	LPFN_ISWOW64PROCESS fnIsWow64Process = (LPFN_ISWOW64PROCESS)GetProcAddress(GetModuleHandle(L"kernel32"), "IsWow64Process");
@@ -25,7 +25,7 @@ BOOL Is64BitOS()
 	{
 		if (!fnIsWow64Process(GetCurrentProcess(), &bIs64BitOS))
 		{
-			//error, try to start the app anyways
+
 			return true;
 		}
 	}
@@ -47,23 +47,23 @@ BOOL IsArm64OS()
 
 std::wstring GetLastErrorAsString()
 {
-	//Get the error message ID, if any.
+
 	DWORD errorMessageID = ::GetLastError();
 	if (errorMessageID == 0) {
-		return std::wstring(); //No error message has been recorded
+		return std::wstring();
 	}
 
 	LPWSTR messageBuffer = nullptr;
 
-	//Ask Win32 to give us the string version of that message ID.
-	//The parameters we pass in, tell Win32 to create the buffer that holds the message for us (because we don't yet know how long the message string will be).
+
+
 	size_t size = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
 		NULL, errorMessageID, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPWSTR)&messageBuffer, 0, NULL);
 
-	//Copy the error message into a std::string.
+
 	std::wstring message(messageBuffer, size);
 
-	//Free the Win32's string's buffer.
+
 	LocalFree(messageBuffer);
 
 	return message;
@@ -96,7 +96,7 @@ bool isWin7orLater()
     return IsWindowsVersionOrGreater(HIBYTE(_WIN32_WINNT_WIN7), LOBYTE(_WIN32_WINNT_WIN7), 1);
 }
 
-// MessageBox is provided by the Win32 user interface library.
+
 #pragma comment(lib, "user32.lib")
 
 int main()
@@ -137,7 +137,7 @@ int main()
 		return 2;
 	}
 
-	// Required on some systems or CreateProcess fails
+
 	p = L"\"" + p + L"\"";
 
 	auto cl = p.c_str();
@@ -150,17 +150,17 @@ int main()
 	ZeroMemory(&si, sizeof(si));
 	si.cb = sizeof(si);
 	ZeroMemory(&pi, sizeof(pi));
-	// Start the child process. 
-	if (!CreateProcess(NULL,   // No module name (use command line)
-		cla,        // Command line
-		NULL,           // Process handle not inheritable
-		NULL,           // Thread handle not inheritable
-		FALSE,          // Set handle inheritance to FALSE
-		0,              // No creation flags
-		NULL,           // Use parent's environment block
-		NULL,           // Use parent's starting directory 
-		&si,            // Pointer to STARTUPINFO structure
-		&pi)           // Pointer to PROCESS_INFORMATION structure
+
+	if (!CreateProcess(NULL,
+		cla,
+		NULL,
+		NULL,
+		FALSE,
+		0,
+		NULL,
+		NULL,
+		&si,
+		&pi)
 		)
 	{
 		MessageBox(nullptr, (L"Failed to start BCUninstaller - " + GetLastErrorAsString()).c_str(), L"Could not start BCUninstaller.", MB_ICONERROR | MB_OK);
@@ -168,10 +168,10 @@ int main()
 		return 3;
 	}
 
-	// Wait until child process exits.
-	//WaitForSingleObject( pi.hProcess, INFINITE );
 
-	// Close process and thread handles. 
+
+
+
 	CloseHandle(pi.hProcess);
 	CloseHandle(pi.hThread);
 }

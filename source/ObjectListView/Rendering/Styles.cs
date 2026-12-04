@@ -40,40 +40,40 @@ using System.Windows.Forms;
 
 namespace BrightIdeasSoftware
 {
-    /// <summary>
-    /// The common interface supported by all style objects
-    /// </summary>
+
+
+
     public interface IItemStyle
     {
-        /// <summary>
-        /// Gets or set the font that will be used by this style
-        /// </summary>
+
+
+
         Font Font { get; set; }
 
-        /// <summary>
-        /// Gets or set the font style
-        /// </summary>
+
+
+
         FontStyle FontStyle { get; set; }
 
-        /// <summary>
-        /// Gets or sets the ForeColor
-        /// </summary>
+
+
+
         Color ForeColor { get; set; }
 
-        /// <summary>
-        /// Gets or sets the BackColor
-        /// </summary>
+
+
+
         Color BackColor { get; set; }
     }
 
-    /// <summary>
-    /// Basic implementation of IItemStyle
-    /// </summary>
+
+
+
     public class SimpleItemStyle : Component, IItemStyle
     {
-        /// <summary>
-        /// Gets or sets the font that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(null)]
         public Font Font
         {
@@ -83,9 +83,9 @@ namespace BrightIdeasSoftware
 
         private Font font;
 
-        /// <summary>
-        /// Gets or sets the style of font that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(FontStyle.Regular)]
         public FontStyle FontStyle
         {
@@ -95,9 +95,9 @@ namespace BrightIdeasSoftware
 
         private FontStyle fontStyle;
 
-        /// <summary>
-        /// Gets or sets the color of the text that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(typeof (Color), "")]
         public Color ForeColor
         {
@@ -107,9 +107,9 @@ namespace BrightIdeasSoftware
 
         private Color foreColor;
 
-        /// <summary>
-        /// Gets or sets the background color that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(typeof (Color), "")]
         public Color BackColor
         {
@@ -121,15 +121,15 @@ namespace BrightIdeasSoftware
     }
 
 
-    /// <summary>
-    /// Instances of this class specify how should "hot items" (non-selected
-    /// rows under the cursor) be renderered.
-    /// </summary>
+
+
+
+
     public class HotItemStyle : SimpleItemStyle
     {
-        /// <summary>
-        /// Gets or sets the overlay that should be drawn as part of the hot item
-        /// </summary>
+
+
+
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public IOverlay Overlay {
@@ -138,11 +138,11 @@ namespace BrightIdeasSoftware
         }
         private IOverlay overlay;
 
-        /// <summary>
-        /// Gets or sets the decoration that should be drawn as part of the hot item
-        /// </summary>
-        /// <remarks>A decoration is different from an overlay in that an decoration
-        /// scrolls with the listview contents, whilst an overlay does not.</remarks>
+
+
+
+
+
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public IDecoration Decoration {
@@ -152,24 +152,24 @@ namespace BrightIdeasSoftware
         private IDecoration decoration;
     }
 
-    /// <summary>
-    /// This class defines how a cell should be formatted
-    /// </summary>
+
+
+
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public class CellStyle : IItemStyle
     {
-        /// <summary>
-        /// Gets or sets the font that will be applied by this style
-        /// </summary>
+
+
+
         public Font Font {
             get { return font; }
             set { font = value; }
         }
         private Font font;
 
-        /// <summary>
-        /// Gets or sets the style of font that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(FontStyle.Regular)]
         public FontStyle FontStyle {
             get { return fontStyle; }
@@ -177,9 +177,9 @@ namespace BrightIdeasSoftware
         }
         private FontStyle fontStyle;
 
-        /// <summary>
-        /// Gets or sets the color of the text that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(typeof(Color), "")]
         public Color ForeColor {
             get { return foreColor; }
@@ -187,9 +187,9 @@ namespace BrightIdeasSoftware
         }
         private Color foreColor;
 
-        /// <summary>
-        /// Gets or sets the background color that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(typeof(Color), "")]
         public Color BackColor {
             get { return backColor; }
@@ -198,14 +198,14 @@ namespace BrightIdeasSoftware
         private Color backColor;
     }
 
-    /// <summary>
-    /// Instances of this class describe how hyperlinks will appear
-    /// </summary>
+
+
+
     public class HyperlinkStyle : Component
     {
-        /// <summary>
-        /// Create a HyperlinkStyle
-        /// </summary>
+
+
+
         public HyperlinkStyle() {
             Normal = new CellStyle();
             Normal.ForeColor = Color.Blue;
@@ -216,9 +216,9 @@ namespace BrightIdeasSoftware
             OverCursor = Cursors.Hand;
         }
 
-        /// <summary>
-        /// What sort of formatting should be applied to hyperlinks in their normal state?
-        /// </summary>
+
+
+
         [Category("Appearance"),
          Description("How should hyperlinks be drawn")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -229,9 +229,9 @@ namespace BrightIdeasSoftware
         }
         private CellStyle normalStyle;
 
-        /// <summary>
-        /// What sort of formatting should be applied to hyperlinks when the mouse is over them?
-        /// </summary>
+
+
+
         [Category("Appearance"),
          Description("How should hyperlinks be drawn when the mouse is over them?")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -242,9 +242,9 @@ namespace BrightIdeasSoftware
         }
         private CellStyle overStyle;
 
-        /// <summary>
-        /// What sort of formatting should be applied to hyperlinks after they have been clicked?
-        /// </summary>
+
+
+
         [Category("Appearance"),
          Description("How should hyperlinks be drawn after they have been clicked")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -255,9 +255,9 @@ namespace BrightIdeasSoftware
         }
         private CellStyle visitedStyle;
 
-        /// <summary>
-        /// Gets or sets the cursor that should be shown when the mouse is over a hyperlink.
-        /// </summary>
+
+
+
         [Category("Appearance"),
          Description("What cursor should be shown when the mouse is over a link?")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -269,16 +269,16 @@ namespace BrightIdeasSoftware
         private Cursor overCursor;
     }
 
-    /// <summary>
-    /// Instances of this class control one the styling of one particular state
-    /// (normal, hot, pressed) of a header control
-    /// </summary>
+
+
+
+
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public class HeaderStateStyle
     {
-        /// <summary>
-        /// Gets or sets the font that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(null)]
         public Font Font {
             get { return font; }
@@ -286,9 +286,9 @@ namespace BrightIdeasSoftware
         }
         private Font font;
 
-        /// <summary>
-        /// Gets or sets the color of the text that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(typeof(Color), "")]
         public Color ForeColor {
             get { return foreColor; }
@@ -296,9 +296,9 @@ namespace BrightIdeasSoftware
         }
         private Color foreColor;
 
-        /// <summary>
-        /// Gets or sets the background color that will be applied by this style
-        /// </summary>
+
+
+
         [DefaultValue(typeof(Color), "")]
         public Color BackColor {
             get { return backColor; }
@@ -306,9 +306,9 @@ namespace BrightIdeasSoftware
         }
         private Color backColor;
 
-        /// <summary>
-        /// Gets or sets the color in which a frame will be drawn around the header for this column
-        /// </summary>
+
+
+
         [DefaultValue(typeof(Color), "")]
         public Color FrameColor {
             get { return frameColor; }
@@ -316,9 +316,9 @@ namespace BrightIdeasSoftware
         }
         private Color frameColor;
 
-        /// <summary>
-        /// Gets or sets the width of the frame that will be drawn around the header for this column
-        /// </summary>
+
+
+
         [DefaultValue(0.0f)]
         public float FrameWidth {
             get { return frameWidth; }
@@ -327,23 +327,23 @@ namespace BrightIdeasSoftware
         private float frameWidth;
     }
 
-    /// <summary>
-    /// This class defines how a header should be formatted in its various states.
-    /// </summary>
+
+
+
     public class HeaderFormatStyle : Component
     {
-        /// <summary>
-        /// Create a new HeaderFormatStyle
-        /// </summary>
+
+
+
         public HeaderFormatStyle() {
             Hot = new HeaderStateStyle();
             Normal = new HeaderStateStyle();
             Pressed = new HeaderStateStyle();
         }
 
-        /// <summary>
-        /// What sort of formatting should be applied to a column header when the mouse is over it?
-        /// </summary>
+
+
+
         [Category("Appearance"),
          Description("How should the header be drawn when the mouse is over it?")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -354,9 +354,9 @@ namespace BrightIdeasSoftware
         }
         private HeaderStateStyle hotStyle;
 
-        /// <summary>
-        /// What sort of formatting should be applied to a column header in its normal state?
-        /// </summary>
+
+
+
         [Category("Appearance"),
          Description("How should a column header normally be drawn")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -367,9 +367,9 @@ namespace BrightIdeasSoftware
         }
         private HeaderStateStyle normalStyle;
 
-        /// <summary>
-        /// What sort of formatting should be applied to a column header when pressed?
-        /// </summary>
+
+
+
         [Category("Appearance"),
          Description("How should a column header be drawn when it is pressed")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -380,30 +380,30 @@ namespace BrightIdeasSoftware
         }
         private HeaderStateStyle pressedStyle;
 
-        /// <summary>
-        /// Set the font for all three states
-        /// </summary>
-        /// <param name="font"></param>
+
+
+
+
         public void SetFont(Font font) {
             Normal.Font = font;
             Hot.Font = font;
             Pressed.Font = font;
         }
 
-        /// <summary>
-        /// Set the fore color for all three states
-        /// </summary>
-        /// <param name="color"></param>
+
+
+
+
         public void SetForeColor(Color color) {
             Normal.ForeColor = color;
             Hot.ForeColor = color;
             Pressed.ForeColor = color;
         }
 
-        /// <summary>
-        /// Set the back color for all three states
-        /// </summary>
-        /// <param name="color"></param>
+
+
+
+
         public void SetBackColor(Color color) {
             Normal.BackColor = color;
             Hot.BackColor = color;

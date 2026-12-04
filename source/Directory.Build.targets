@@ -1,5 +1,5 @@
 <Project>
-  <!-- Enforce code-quality checks in CI without changing normal developer builds. -->
+
   <PropertyGroup Condition="'$(StrictCI)' == 'true' and '$(MSBuildProjectExtension)' == '.csproj'">
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest-all</AnalysisLevel>

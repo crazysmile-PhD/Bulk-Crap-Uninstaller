@@ -24,7 +24,7 @@ namespace UninstallTools.Junk.Finders.Registry
                 {
                     if (key != null)
                     {
-                        // Reg key names are case insensitive so using tolower key is fine
+
                         _lookup = key.GetSubKeyNames().ToDictionary(x => x.ToLower(), x => x);
                     }
                 }

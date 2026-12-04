@@ -37,27 +37,27 @@ using System.Windows.Forms;
 
 namespace BrightIdeasSoftware {
     
-    /// <summary>
-    /// A data transfer object that knows how to transform a list of model
-    /// objects into a text and HTML representation.
-    /// </summary>
+
+
+
+
     public class OLVDataObject : DataObject {
         #region Life and death
 
-        /// <summary>
-        /// Create a data object from the selected objects in the given ObjectListView
-        /// </summary>
-        /// <param name="olv">The source of the data object</param>
+
+
+
+
         public OLVDataObject(ObjectListView olv)
             : this(olv, olv.SelectedObjects) {
         }
 
-        /// <summary>
-        /// Create a data object which operates on the given model objects 
-        /// in the given ObjectListView
-        /// </summary>
-        /// <param name="olv">The source of the data object</param>
-        /// <param name="modelObjects">The model objects to be put into the data object</param>
+
+
+
+
+
+
         public OLVDataObject(ObjectListView olv, IList modelObjects) {
             objectListView = olv;
             this.modelObjects = modelObjects;
@@ -70,36 +70,36 @@ namespace BrightIdeasSoftware {
 
         #region Properties
 
-        /// <summary>
-        /// Gets or sets whether hidden columns will also be included in the text
-        /// and HTML representation. If this is false, only visible columns will
-        /// be included.
-        /// </summary>
+
+
+
+
+
         public bool IncludeHiddenColumns {
             get { return includeHiddenColumns; }
         }
         private readonly bool includeHiddenColumns;
 
-        /// <summary>
-        /// Gets or sets whether column headers will also be included in the text
-        /// and HTML representation.
-        /// </summary>
+
+
+
+
         public bool IncludeColumnHeaders {
             get { return includeColumnHeaders; }
         }
         private readonly bool includeColumnHeaders;
 
-        /// <summary>
-        /// Gets the ObjectListView that is being used as the source of the data
-        /// </summary>
+
+
+
         public ObjectListView ListView {
             get { return objectListView; }
         }
         private readonly ObjectListView objectListView;
 
-        /// <summary>
-        /// Gets the model objects that are to be placed in the data object
-        /// </summary>
+
+
+
         public IList ModelObjects {
             get { return modelObjects; }
         }
@@ -107,18 +107,18 @@ namespace BrightIdeasSoftware {
 
         #endregion
 
-        /// <summary>
-        /// Put a text and HTML representation of our model objects
-        /// into the data object.
-        /// </summary>
+
+
+
+
         public void CreateTextFormats() {
 
             OLVExporter exporter = CreateExporter();
 
-            // Put both the text and html versions onto the clipboard.
-            // For some reason, SetText() with UnicodeText doesn't set the basic CF_TEXT format,
-            // but using SetData() does.
-            //this.SetText(sbText.ToString(), TextDataFormat.UnicodeText);
+
+
+
+
             SetData(exporter.ExportTo(OLVExporter.ExportFormat.TabSeparated));
             string exportTo = exporter.ExportTo(OLVExporter.ExportFormat.CSV);
             if (!String.IsNullOrEmpty(exportTo))
@@ -126,10 +126,10 @@ namespace BrightIdeasSoftware {
             SetText(ConvertToHtmlFragment(exporter.ExportTo(OLVExporter.ExportFormat.HTML)), TextDataFormat.Html);
         }
 
-        /// <summary>
-        /// Create an exporter for the data contained in this object
-        /// </summary>
-        /// <returns></returns>
+
+
+
+
         protected OLVExporter CreateExporter() {
             OLVExporter exporter = new OLVExporter(ListView);
             exporter.IncludeColumnHeaders = IncludeColumnHeaders;
@@ -138,24 +138,24 @@ namespace BrightIdeasSoftware {
             return exporter;
         }
 
-        /// <summary>
-        /// Make a HTML representation of our model objects
-        /// </summary>
+
+
+
         [Obsolete("Use OLVExporter directly instead", false)]
         public string CreateHtml() {
             OLVExporter exporter = CreateExporter();
             return exporter.ExportTo(OLVExporter.ExportFormat.HTML);
         }
 
-        /// <summary>
-        /// Convert the fragment of HTML into the Clipboards HTML format.
-        /// </summary>
-        /// <remarks>The HTML format is found here http://msdn2.microsoft.com/en-us/library/aa767917.aspx
-        /// </remarks>
-        /// <param name="fragment">The HTML to put onto the clipboard. It must be valid HTML!</param>
-        /// <returns>A string that can be put onto the clipboard and will be recognized as HTML</returns>
+
+
+
+
+
+
+
         private string ConvertToHtmlFragment(string fragment) {
-            // Minimal implementation of HTML clipboard format
+
             const string SOURCE = "http://www.codeproject.com/Articles/16009/A-Much-Easier-to-Use-ListView";
 
             const String MARKER_BLOCK =

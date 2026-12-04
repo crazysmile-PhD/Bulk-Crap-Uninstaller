@@ -11,10 +11,10 @@ using NBug.Enums;
 
 namespace NBug.Core.UI.WinForms
 {
-    /// <summary>
-    ///     This class is used to prevent statically referencing any WinForms dll from the UISelector.cs thus prevents
-    ///     any unnecessary assembly from getting loaded into the memory.
-    /// </summary>
+
+
+
+
     internal static class WinFormsUI
     {
         internal static UIDialogResult ShowDialog(UIMode uiMode, SerializableException exception, Report report)

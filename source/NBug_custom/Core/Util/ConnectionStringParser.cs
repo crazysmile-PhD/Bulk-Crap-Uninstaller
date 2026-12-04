@@ -13,16 +13,16 @@ namespace NBug.Core.Util
 {
     public static class ConnectionStringParser
     {
-        // Currently ; and = characters are illegal and needs preparsing and escaping
+
         public static Dictionary<string, string> Parse(string connectionString)
         {
             try
             {
-                // Pre-processing the connection string, detect escape sequence, trim trailing semicolon
+
                 var data = new Dictionary<string, string>();
                 var fields = Regex.Split(connectionString.TrimEnd(';'), @"(?<!\\);|(?<!\\)=");
 
-                // Replace the escape sequence and build the dictionary
+
                 for (var i = 0; i < fields.Length; i++)
                 {
                     data.Add(fields[i].Replace(@"\;", ";").Replace(@"\=", "="),

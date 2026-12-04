@@ -52,7 +52,7 @@ namespace BulkCrapUninstaller.Functions.Tracking
             return Name;
         }
 
-        // Accessed via reflection by SimpleHandlerInfo
+
         private void SimpleHandler(object sender, EventArgs args)
         {
             HitCount++;

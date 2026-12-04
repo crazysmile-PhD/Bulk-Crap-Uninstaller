@@ -20,7 +20,7 @@ namespace Klocman.Tools
             {
                 using (var gs = new GZipStream(mso, CompressionMode.Compress))
                 {
-                    //msi.CopyTo(gs);
+
                     msi.CopyTo(gs);
                 }
 
@@ -35,7 +35,7 @@ namespace Klocman.Tools
             {
                 using (var gs = new GZipStream(msi, CompressionMode.Decompress))
                 {
-                    //gs.CopyTo(mso);
+
                     gs.CopyTo(mso);
                 }
 
@@ -68,7 +68,7 @@ namespace Klocman.Tools
                     gZipStream.Write(data, 0, data.Length);
 
                 var result = outputStream.ToArray();
-                //Debug.WriteLine($"Compression result: {bytes.Length} -> {result.Length} ({(result.Length / (double)bytes.Length) * 100:F1}%)");
+
                 return result;
             }
         }

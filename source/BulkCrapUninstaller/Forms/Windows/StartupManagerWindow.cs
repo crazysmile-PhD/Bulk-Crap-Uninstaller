@@ -57,10 +57,10 @@ namespace BulkCrapUninstaller.Forms
 
         private IEnumerable<StartupEntryBase> Selection => listView1.SelectedObjects.Cast<StartupEntryBase>();
 
-        /// <summary>
-        ///     Show startup manager dialog. Returns latest startup entry list.
-        /// </summary>
-        /// <param name="owner">Parent form</param>
+
+
+
+
         public static IEnumerable<StartupEntryBase> ShowManagerDialog(Form owner)
         {
             using (var window = new StartupManagerWindow())
@@ -269,7 +269,7 @@ namespace BulkCrapUninstaller.Forms
 
             AllItems = StartupManager.GetAllStartupItems(StartupManager.CreateDefaultSources(), PremadeDialogs.GenericError).ToList();
 
-            // Get icons
+
             if (listView1.SmallImageList == null)
                 listView1.SmallImageList = new ImageList();
             listView1.SmallImageList.Images.Clear();
@@ -312,7 +312,7 @@ namespace BulkCrapUninstaller.Forms
                         orderby item.ProgramName ascending
                         select item;
 
-            // Populate list items
+
             listView1.SetObjects(query);
 
             if (pauseLvUpdates)

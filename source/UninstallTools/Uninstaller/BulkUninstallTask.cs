@@ -24,11 +24,11 @@ namespace UninstallTools.Uninstaller
         private Thread _workerThread;
         private volatile bool _quietAutomationEnabled;
 
-        /// <exception cref="ArgumentNullException"><paramref name="taskList" /> is null.</exception>
-        /// <exception cref="OverflowException">
-        ///     The number of elements in <paramref name="taskList" /> is larger than
-        ///     <see cref="F:System.Int32.MaxValue" />.
-        /// </exception>
+
+
+
+
+
         internal BulkUninstallTask(IReadOnlyList<BulkUninstallEntry> taskList, BulkUninstallConfiguration configuration)
         {
             Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
@@ -114,15 +114,15 @@ namespace UninstallTools.Uninstaller
                     if (!_workerThread.Join(TimeSpan.FromSeconds(10)) && !Finished)
                         return;
                     
-                    //if (Finished)
-                    //{
-                    //    if (!_workerThread.Join(TimeSpan.FromSeconds(10)))
-                    //        _workerThread.Abort();
-                    //    else
-                    //        return;
-                    //}
-                    //else
-                    //    return;
+
+
+
+
+
+
+
+
+
                 }
 
                 Aborted = false;
@@ -183,7 +183,7 @@ namespace UninstallTools.Uninstaller
                         result.RunUninstaller(
                             new BulkUninstallEntry.RunUninstallerOptions(configuration.AutoKillStuckQuiet,
                                 configuration.RetryFailedQuiet, configuration.PreferQuiet, configuration.Simulate, this));
-                        // Fire the event now so the interface can be updated
+
                         OnStatusChanged?.Invoke(this, EventArgs.Empty);
                     }
                 }
@@ -310,21 +310,21 @@ namespace UninstallTools.Uninstaller
         {
             switch (target)
             {
-                // Might cause collisions with Msiexec, don't run concurrently
+
                 case UninstallerType.Msiexec:
                 case UninstallerType.InstallShield:
                 case UninstallerType.SdbInst:
                 case UninstallerType.WindowsFeature:
                 case UninstallerType.WindowsUpdate:
                 case UninstallerType.Unknown:
-                // Chocolatey can use app's original uninstaller, so it's essentially unknown
+
                 case UninstallerType.Chocolatey:
-                // Scripts can do many things that could interfere
+
                 case UninstallerType.PowerShell:
                     target = UninstallerType.Msiexec;
                     break;
 
-                // Can be ran concurrently
+
                 case UninstallerType.InnoSetup:
                 case UninstallerType.Steam:
                 case UninstallerType.Nsis:

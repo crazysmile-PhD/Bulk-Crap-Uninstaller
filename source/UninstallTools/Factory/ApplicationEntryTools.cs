@@ -13,11 +13,11 @@ namespace UninstallTools.Factory
 {
     public static class ApplicationEntryTools
     {
-        /// <summary>
-        /// Try to figure out if base uninstaller entry and other entry are pointing to the same application.
-        /// Minimum score changes how similar the applications have to be (best use small values, higher is harder)
-        /// Suggested min score is 1
-        /// </summary>
+
+
+
+
+
         public static bool AreEntriesRelated(ApplicationUninstallerEntry baseEntry,
             ApplicationUninstallerEntry otherEntry, int minimumScore)
         {
@@ -25,10 +25,10 @@ namespace UninstallTools.Factory
             return score > minimumScore;
         }
 
-        /// <summary>
-        /// Check how related are the two entries.
-        /// Values above 0 mean there is good confidence
-        /// </summary>
+
+
+
+
         public static int AreEntriesRelated(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry)
             => AreEntriesRelated(baseEntry, otherEntry, static entry => entry.DisplayNameTrimmed);
 
@@ -69,7 +69,7 @@ namespace UninstallTools.Factory
             AddScore(ref score, -2, 0, 5, CompareStrings(baseEntry.DisplayVersion, otherEntry.DisplayVersion, true));
             AddScore(ref score, -5, 0, 5, CompareStrings(baseEntry.Publisher, otherEntry.Publisher));
 
-            // Check if base entry was installed from inside other entry's install directory
+
             if (string.IsNullOrEmpty(baseEntry.InstallLocation) && !string.IsNullOrEmpty(baseEntry.InstallSource) &&
                 !string.IsNullOrEmpty(otherEntry.InstallLocation) && otherEntry.InstallLocation.Length >= 5)
             {
@@ -82,8 +82,8 @@ namespace UninstallTools.Factory
             if (!nameSimilarity.HasValue || nameSimilarity == false)
             {
                 var trimmedSimilarity = CompareStrings(getTrimmedName(baseEntry), getTrimmedName(otherEntry));
-                // Don't risk it if names can't be compared at all
-                //if (!trimmedSimilarity.HasValue && !nameSimilarity.HasValue) return false;
+
+
                 AddScore(ref score, -5, -2, 8, trimmedSimilarity);
             }
 
@@ -97,14 +97,14 @@ namespace UninstallTools.Factory
             {
                 Debug.Fail(ex.Message);
             }
-            //Debug.Assert(score <= 0);
+
             return score;
         }
 
-        /// <summary>
-        /// Check if dates are very close together, or if they differ by a few hours.
-        /// Result is null if the length of the difference can't be compared confidently.
-        /// </summary>
+
+
+
+
         private static bool? CompareDates(DateTime a, DateTime b)
         {
             if (a.IsDefault() || b.IsDefault())
@@ -117,7 +117,7 @@ namespace UninstallTools.Factory
             if (totalHours <= 1)
                 return true;
 
-            // One of the dates is lacking time part, so can't be compared
+
             if (a.TimeOfDay.TotalSeconds < 1 || b.TimeOfDay.TotalSeconds < 1)
                 return null;
 
@@ -146,11 +146,11 @@ namespace UninstallTools.Factory
             else score = testResult.Value ? score + successScore : score + failScore;
         }
 
-        /// <summary>
-        ///     Check if path points to the windows installer program or to a .msi package
-        /// </summary>
-        /// <param name="path"></param>
-        /// <returns></returns>
+
+
+
+
+
         public static bool PathPointsToMsiExec(string path)
         {
             if (string.IsNullOrEmpty(path))

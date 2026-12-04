@@ -12,10 +12,10 @@ using NBug.Enums;
 
 namespace NBug.Core.UI.WPF
 {
-    /// <summary>
-    ///     This class is used to prevent statically referencing any WPF dlls from the UISelector.cs thus prevents
-    ///     any unnecessary assembly from getting loaded into the memory.
-    /// </summary>
+
+
+
+
     internal static class WPFUI
     {
         internal static UIDialogResult ShowDialog(UIMode uiMode, SerializableException exception, Report report)

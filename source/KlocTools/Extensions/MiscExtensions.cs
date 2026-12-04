@@ -9,20 +9,20 @@ namespace Klocman.Extensions
 {
     public static class MiscExtensions
     {
-        // Buggy with signed enums
-        /*public static bool Contains(this Enum keys, Enum flag)
-        {
-            var keysVal = Convert.ToUInt64(keys);
-            var flagVal = Convert.ToUInt64(flag);
 
-            return (keysVal & flagVal) == flagVal;
-        }*/
 
-        /// <summary>
-        ///     Check if this struct is equal to the default value for this type.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="value"></param>
+
+
+
+
+
+
+
+
+
+
+
+
         public static bool IsDefault<T>(this T value)
             where T : struct
         {

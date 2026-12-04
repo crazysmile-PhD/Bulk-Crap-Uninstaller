@@ -12,10 +12,10 @@ using Klocman.Extensions;
 
 namespace Klocman.Forms.Tools
 {
-    /// <summary>
-    ///     Allows easy acces to FlatStyle and ToolStripRenderMode properties of all child controls.
-    ///     It is possible to switch between System and Standard/ManagerRenderMode with one method call.
-    /// </summary>
+
+
+
+
     public class WindowStyleController
     {
         private readonly Form _reference;
@@ -49,10 +49,10 @@ namespace Klocman.Forms.Tools
             }
         }
 
-        /// <summary>
-        ///     Switch between System (if true) and Standard/ManagerRenderMode (if false);
-        /// </summary>
-        /// <param name="useSystemStyle">Use system style for all child controls.</param>
+
+
+
+
         public void SetStyles(bool useSystemStyle)
         {
             _reference.SuspendLayout();

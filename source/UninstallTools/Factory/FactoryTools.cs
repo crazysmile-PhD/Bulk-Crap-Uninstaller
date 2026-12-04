@@ -15,9 +15,9 @@ namespace UninstallTools.Factory
 {
     internal static class FactoryTools
     {
-        /// <summary>
-        /// Warning: only use with helpers that output unicode and use 0 as success return code.
-        /// </summary>
+
+
+
         internal static string StartHelperAndReadOutput(string filename, string args)
         {
             if (!File.Exists(filename)) return null;

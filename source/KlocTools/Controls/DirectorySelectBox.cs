@@ -12,10 +12,10 @@ using System.Windows.Forms;
 
 namespace Klocman.Controls
 {
-    /// <summary>
-    ///     Path selection box with validation and filtering of the supplied path.
-    ///     Browsing to find desired file is possible with a dedicated button.
-    /// </summary>
+
+
+
+
     public sealed partial class DirectorySelectBox : UserControl
     {
         #region Fields

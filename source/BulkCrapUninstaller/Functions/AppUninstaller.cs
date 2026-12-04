@@ -37,14 +37,14 @@ namespace BulkCrapUninstaller.Functions
         private readonly Settings _settings = Settings.Default;
         private readonly object _uninstallLock = new();
 
-        /// <summary>
-        ///     Uninstall tasks will wait until this is released to continue. Keep it short to prevent ui unresponsiveness.
-        /// </summary>
+
+
+
         public readonly object PublicUninstallLock = new();
 
         private static readonly int MyProcessId = Environment.ProcessId;
 
-        /// <exception cref="ArgumentNullException"> One of arguments is <see langword="null" />.</exception>
+
         internal AppUninstaller(Action listRefreshCallback, Action<bool> applicationLockCallback, Action<bool> visibleCallback)
         {
             _initiateListRefresh = listRefreshCallback ?? throw new ArgumentNullException(nameof(listRefreshCallback));
@@ -52,12 +52,12 @@ namespace BulkCrapUninstaller.Functions
             _visibleCallback = visibleCallback;
         }
 
-        /// <summary>
-        ///     Returns false if export failed, else true.
-        /// </summary>
-        /// <param name="itemsToExport">What to export</param>
-        /// <param name="filename">Full path with filename and extension to write the export result to.</param>
-        /// <returns></returns>
+
+
+
+
+
+
         public static bool ExportUninstallers(IEnumerable<ApplicationUninstallerEntry> itemsToExport, string filename)
         {
             var applicationUninstallerEntries = itemsToExport as List<ApplicationUninstallerEntry> ??
@@ -171,7 +171,7 @@ namespace BulkCrapUninstaller.Functions
                 }
                 catch
                 {
-                    // Ignore invalid processes
+
                 }
             }
 
@@ -219,7 +219,7 @@ namespace BulkCrapUninstaller.Functions
 
                     _visibleCallback(false);
 
-                    // No turning back at this point (kind of)
+
                     listRefreshNeeded = true;
 
                     if (_settings.MessagesRestorePoints != YesNoAsk.No)
@@ -274,8 +274,8 @@ namespace BulkCrapUninstaller.Functions
             }
             catch (ObjectDisposedException ex)
             {
-                // ODE at CreateHandle can be caused by closing main window in the middle of the process
-                // It gets thrown at ShowDialog, it's safe to cancel the process at these points
+
+
                 if (ex.TargetSite?.Name != "CreateHandle") throw;
             }
             finally
@@ -294,20 +294,20 @@ namespace BulkCrapUninstaller.Functions
             var query = from x in entries
                         let item = entryGetter(x)
                         orderby
-                            // For safety always run simple deletes last so that actual uninstallers have a chance to run
+
                             item.UninstallerEntry.UninstallerKind == UninstallerType.SimpleDelete ascending,
-                            // Always run loud first so later user can have some time to watch cat pics
+
                             item.IsSilentPossible ascending,
-                            // Updates usually get uninstalled by their parent uninstallers
+
                             item.UninstallerEntry.IsUpdate ascending,
-                            // SysCmps and Protected usually get uninstalled by their parent, user-visible uninstallers
+
                             item.UninstallerEntry.SystemComponent ascending,
                             item.UninstallerEntry.IsProtected ascending,
-                            // Calculate number of digits (Floor of Log10 + 1) and divide it by 4 to create buckets of sizes
+
                             Math.Round(Math.Floor(Math.Log10(item.UninstallerEntry.EstimatedSize.GetKbSize(true)) + 1) / 4) descending,
-                            // Prioritize Msi uninstallers because they tend to take the longest
+
                             item.UninstallerEntry.UninstallerKind == UninstallerType.Msiexec descending,
-                            // Final sorting to get things deterministic
+
                             item.UninstallerEntry.EstimatedSize.GetKbSize(true) descending
                         select x;
             return query;
@@ -339,9 +339,9 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        /// <summary>
-        ///     Returns true if things were actually removed, false if user cancelled the operation.
-        /// </summary>
+
+
+
         private bool SearchForAndRemoveJunk(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
             IEnumerable<ApplicationUninstallerEntry> allUninstallers)
         {
@@ -357,7 +357,7 @@ namespace BulkCrapUninstaller.Functions
                     {
                         if (x.TotalCount <= 1)
                         {
-                            // Don't update the title label to uninstaller name when there's only one uninstaller
+
                             dialogInterface.SetMaximum(-1);
                         }
                         else
@@ -408,17 +408,17 @@ namespace BulkCrapUninstaller.Functions
 
                 if (!CheckForRunningProcessesBeforeCleanup(selectedJunk)) return false;
 
-                //Removing the junk
+
                 LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
                 {
                     var top = selectedJunk.Count;
                     controller.SetMaximum(top);
-                    var itemsRemoved = 0; // current value
+                    var itemsRemoved = 0;
 
                     var sortedJunk = from item in selectedJunk
-                                         // Run commands before deleting any files or reg keys to avoid missing files
+
                                      orderby item is RunProcessJunk descending,
-                                     // Need to stop and unregister service before deleting its exe
+
                                              item is StartupJunkNode descending
                                      select item;
 
@@ -601,9 +601,9 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        /// <summary>
-        ///     Ask to self uninstall and do so if user agrees, else return and do nothing.
-        /// </summary>
+
+
+
         internal void AskToSelfUninstall()
         {
             if (MessageBoxes.SelfUninstallQuestion())
@@ -675,10 +675,10 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        /// <summary>
-        ///     Attempt to get the lock and display error popup if the process fails.
-        /// </summary>
-        /// <returns>True if lock was succesfully acquired, otherwise false.</returns>
+
+
+
+
         private bool TryGetUninstallLock()
         {
             if (Monitor.TryEnter(_uninstallLock))

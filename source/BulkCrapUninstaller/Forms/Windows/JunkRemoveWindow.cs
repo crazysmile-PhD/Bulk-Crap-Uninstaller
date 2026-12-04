@@ -153,7 +153,7 @@ namespace BulkCrapUninstaller.Forms
             }
             catch (Exception ex)
             {
-                // https://github.com/dotnet/runtime/issues/24783
+
                 if (ex is FileNotFoundException or UnauthorizedAccessException)
                     PremadeDialogs.GenericError("You do not have access to this path, choose a different path. If you use controlled folders, try turning them off or adding BCU to exclusions.");
 
@@ -166,7 +166,7 @@ namespace BulkCrapUninstaller.Forms
             }
             catch
             {
-                // Ignore, not important
+
             }
 
             RunBackup(dir);
@@ -196,7 +196,7 @@ namespace BulkCrapUninstaller.Forms
         private void comboBoxChecker_DropDown(object sender, EventArgs e)
         {
             comboBoxChecker.Items.Remove(SelectionBoxText);
-            //comboBoxChecker.ForeColor = SystemColors.WindowText;
+
         }
 
         private void comboBoxChecker_DropDownClosed(object sender, EventArgs e)
@@ -206,7 +206,7 @@ namespace BulkCrapUninstaller.Forms
                 var selectedConfidence = (ConfidenceLevel)localisedEnumWrapper.TargetEnum;
 
                 if ((selectedConfidence != ConfidenceLevel.Bad && selectedConfidence != ConfidenceLevel.Questionable)
-                    || MessageBoxes.ConfirmLowConfidenceQuestion(this)) //Ask if selected low confidence
+                    || MessageBoxes.ConfirmLowConfidenceQuestion(this))
                 {
                     SelectUpTo(selectedConfidence);
                 }
@@ -214,7 +214,7 @@ namespace BulkCrapUninstaller.Forms
 
             comboBoxChecker.Items.Add(SelectionBoxText);
             comboBoxChecker.SelectedItem = SelectionBoxText;
-            //comboBoxChecker.ForeColor = SystemColors.Control;
+
         }
 
         private void comboBoxChecker_SelectedIndexChanged(object sender, EventArgs e)
@@ -372,7 +372,7 @@ namespace BulkCrapUninstaller.Forms
             {
                 failed.Sort();
 
-                // Prevent the dialog from getting too large
+
                 if (failed.Count > 6) failed = failed.Take(5).Concat(new[] { "... (check log for the full list)" }).ToList();
 
                 if (MessageBoxes.BackupFailedQuestion(string.Join("\n", failed.ToArray()), this)

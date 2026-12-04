@@ -87,7 +87,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             return GetFuzzyDirectory(entry?.UninstallString);
         }
 
-        /// <exception cref="InvalidOperationException">The source sequence is empty.</exception>
+
         internal static object GetFirstCharGroupKeyGetter(object rowobject)
         {
             var entry = rowobject as ApplicationUninstallerEntry;
@@ -114,9 +114,9 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             return rowObject is not ApplicationUninstallerEntry entry ? 0L : entry.EstimatedSize.GetRoundedKbSize();
         }
 
-        /// <summary>
-        ///  Convert path to a directory string usable for grouping
-        /// </summary>
+
+
+
         private static string GetFuzzyDirectory(string fullCommand)
         {
             if (string.IsNullOrEmpty(fullCommand)) return Localisable.Empty;
@@ -144,13 +144,13 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     strOut = PathTools.GetPathUpToLevel(strOut, 1, false);
                     if (strOut.IsNotEmpty())
                     {
-                        return PathTools.PathToNormalCase(strOut); //Path.GetFullPath(strOut);
+                        return PathTools.PathToNormalCase(strOut);
                     }
                 }
             }
             catch
             {
-                // Assume path is invalid
+
             }
             return Localisable.Empty;
         }

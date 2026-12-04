@@ -2,15 +2,15 @@
 {
 	partial class ExceptionDetailView
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -36,25 +36,25 @@
 			this.statusStrip = new System.Windows.Forms.StatusStrip();
 			this.topPanel.SuspendLayout();
 			this.SuspendLayout();
-			// 
-			// propertyLabel
-			// 
+
+
+
 			this.propertyLabel.AutoSize = true;
 			this.propertyLabel.Location = new System.Drawing.Point(2, 8);
 			this.propertyLabel.Name = "propertyLabel";
 			this.propertyLabel.Size = new System.Drawing.Size(49, 13);
 			this.propertyLabel.TabIndex = 0;
 			this.propertyLabel.Text = "Property:";
-			// 
-			// propertyTextBox
-			// 
+
+
+
 			this.propertyTextBox.Location = new System.Drawing.Point(57, 5);
 			this.propertyTextBox.Name = "propertyTextBox";
 			this.propertyTextBox.Size = new System.Drawing.Size(441, 20);
 			this.propertyTextBox.TabIndex = 2;
-			// 
-			// propertyInformationTextBox
-			// 
+
+
+
 			this.propertyInformationTextBox.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.propertyInformationTextBox.Location = new System.Drawing.Point(0, 32);
 			this.propertyInformationTextBox.Multiline = true;
@@ -63,9 +63,9 @@
 			this.propertyInformationTextBox.Size = new System.Drawing.Size(567, 169);
 			this.propertyInformationTextBox.TabIndex = 3;
 			this.propertyInformationTextBox.WordWrap = false;
-			// 
-			// closeButton
-			// 
+
+
+
 			this.closeButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
 			this.closeButton.Location = new System.Drawing.Point(504, 6);
 			this.closeButton.Name = "closeButton";
@@ -74,26 +74,26 @@
 			this.closeButton.Text = "&Close";
 			this.closeButton.UseVisualStyleBackColor = true;
 			this.closeButton.Click += new System.EventHandler(this.CloseButton_Click);
-			// 
-			// topPanel
-			// 
+
+
+
 			this.topPanel.Controls.Add(this.closeButton);
 			this.topPanel.Dock = System.Windows.Forms.DockStyle.Top;
 			this.topPanel.Location = new System.Drawing.Point(0, 0);
 			this.topPanel.Name = "topPanel";
 			this.topPanel.Size = new System.Drawing.Size(567, 32);
 			this.topPanel.TabIndex = 4;
-			// 
-			// statusStrip
-			// 
+
+
+
 			this.statusStrip.AutoSize = false;
 			this.statusStrip.Location = new System.Drawing.Point(0, 201);
 			this.statusStrip.Name = "statusStrip";
 			this.statusStrip.Size = new System.Drawing.Size(567, 17);
 			this.statusStrip.TabIndex = 5;
-			// 
-			// ExceptionDetailView
-			// 
+
+
+
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.CancelButton = this.closeButton;

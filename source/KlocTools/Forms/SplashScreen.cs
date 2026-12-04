@@ -11,9 +11,9 @@ using Klocman.Forms.Tools;
 
 namespace Klocman.Forms
 {
-    /// <summary>
-    ///     A Windows 10 Store App styled splash screen. It will draw over form's client area and fade out when needed.
-    /// </summary>
+
+
+
     public class SplashScreen : ReferencedComponent
     {
         private OverlaySplashScreen _splash;
@@ -49,7 +49,7 @@ namespace Klocman.Forms
 
         private void SetOwnerEnabled(bool enabled)
         {
-            // Don't disable the entire main form to avoid it being unmovable
+
             foreach (Control control in ContainerControl.Controls)
                 control.Enabled = enabled;
         }

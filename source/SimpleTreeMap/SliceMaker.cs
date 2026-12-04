@@ -43,7 +43,7 @@ namespace SimpleTreeMap
             var area = new SliceRectangle<T>
             {Slice = slice, Width = width, Height = height};
 
-            // Handle single-item lists
+
             if(slice.SubSlices == null && slice.Elements.Count == 1)
             {
                 var sliceRectangle = new SliceRectangle<T>
@@ -60,7 +60,7 @@ namespace SimpleTreeMap
 
             foreach (var rect in GetRectangles(area))
             {
-                // Make sure no rectangle go outside the original area
+
                 if (rect.X + rect.Width > area.Width) rect.Width = area.Width - rect.X;
                 if (rect.Y + rect.Height > area.Height) rect.Height = area.Height - rect.Y;
 

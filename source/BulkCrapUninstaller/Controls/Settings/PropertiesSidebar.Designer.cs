@@ -7,15 +7,15 @@ namespace BulkCrapUninstaller.Controls
 {
     partial class PropertiesSidebar
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -59,37 +59,37 @@ namespace BulkCrapUninstaller.Controls
             groupBox1.SuspendLayout();
             flowLayoutPanel1.SuspendLayout();
             SuspendLayout();
-            // 
-            // checkBoxOrphans
-            // 
+
+
+
             resources.ApplyResources(checkBoxOrphans, "checkBoxOrphans");
             checkBoxOrphans.Name = "checkBoxOrphans";
             toolTip1.SetToolTip(checkBoxOrphans, resources.GetString("checkBoxOrphans.ToolTip"));
             checkBoxOrphans.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxInvalidTest
-            // 
+
+
+
             resources.ApplyResources(checkBoxInvalidTest, "checkBoxInvalidTest");
             checkBoxInvalidTest.Name = "checkBoxInvalidTest";
             toolTip1.SetToolTip(checkBoxInvalidTest, resources.GetString("checkBoxInvalidTest.ToolTip"));
             checkBoxInvalidTest.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxCertTest
-            // 
+
+
+
             resources.ApplyResources(checkBoxCertTest, "checkBoxCertTest");
             checkBoxCertTest.Name = "checkBoxCertTest";
             toolTip1.SetToolTip(checkBoxCertTest, resources.GetString("checkBoxCertTest.ToolTip"));
             checkBoxCertTest.UseVisualStyleBackColor = true;
-            // 
-            // groupBox2
-            // 
+
+
+
             resources.ApplyResources(groupBox2, "groupBox2");
             groupBox2.Controls.Add(flowLayoutPanel2);
             groupBox2.Name = "groupBox2";
             groupBox2.TabStop = false;
-            // 
-            // flowLayoutPanel2
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Controls.Add(checkBoxListHideMicrosoft);
             flowLayoutPanel2.Controls.Add(checkBoxOrphans);
@@ -100,62 +100,62 @@ namespace BulkCrapUninstaller.Controls
             flowLayoutPanel2.Controls.Add(checkBoxWinFeature);
             flowLayoutPanel2.Controls.Add(checkBoxShowStoreApps);
             flowLayoutPanel2.Name = "flowLayoutPanel2";
-            // 
-            // checkBoxListHideMicrosoft
-            // 
+
+
+
             resources.ApplyResources(checkBoxListHideMicrosoft, "checkBoxListHideMicrosoft");
             checkBoxListHideMicrosoft.Name = "checkBoxListHideMicrosoft";
             toolTip1.SetToolTip(checkBoxListHideMicrosoft, resources.GetString("checkBoxListHideMicrosoft.ToolTip"));
             checkBoxListHideMicrosoft.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxListSysComp
-            // 
+
+
+
             resources.ApplyResources(checkBoxListSysComp, "checkBoxListSysComp");
             checkBoxListSysComp.Name = "checkBoxListSysComp";
             toolTip1.SetToolTip(checkBoxListSysComp, resources.GetString("checkBoxListSysComp.ToolTip"));
             checkBoxListSysComp.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxListProtected
-            // 
+
+
+
             resources.ApplyResources(checkBoxListProtected, "checkBoxListProtected");
             checkBoxListProtected.Name = "checkBoxListProtected";
             toolTip1.SetToolTip(checkBoxListProtected, resources.GetString("checkBoxListProtected.ToolTip"));
             checkBoxListProtected.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxTweaks
-            // 
+
+
+
             resources.ApplyResources(checkBoxTweaks, "checkBoxTweaks");
             checkBoxTweaks.Name = "checkBoxTweaks";
             checkBoxTweaks.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxShowUpdates
-            // 
+
+
+
             resources.ApplyResources(checkBoxShowUpdates, "checkBoxShowUpdates");
             checkBoxShowUpdates.Name = "checkBoxShowUpdates";
             toolTip1.SetToolTip(checkBoxShowUpdates, resources.GetString("checkBoxShowUpdates.ToolTip"));
             checkBoxShowUpdates.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxWinFeature
-            // 
+
+
+
             resources.ApplyResources(checkBoxWinFeature, "checkBoxWinFeature");
             checkBoxWinFeature.Name = "checkBoxWinFeature";
             checkBoxWinFeature.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxShowStoreApps
-            // 
+
+
+
             resources.ApplyResources(checkBoxShowStoreApps, "checkBoxShowStoreApps");
             checkBoxShowStoreApps.Name = "checkBoxShowStoreApps";
             checkBoxShowStoreApps.UseVisualStyleBackColor = true;
-            // 
-            // groupBox1
-            // 
+
+
+
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Controls.Add(flowLayoutPanel1);
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(checkBoxViewCheckboxes);
             flowLayoutPanel1.Controls.Add(checkBoxViewGroups);
@@ -163,34 +163,34 @@ namespace BulkCrapUninstaller.Controls
             flowLayoutPanel1.Controls.Add(checkBoxInvalidTest);
             flowLayoutPanel1.Controls.Add(checkBoxHighlightSpecial);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // checkBoxViewCheckboxes
-            // 
+
+
+
             resources.ApplyResources(checkBoxViewCheckboxes, "checkBoxViewCheckboxes");
             checkBoxViewCheckboxes.Name = "checkBoxViewCheckboxes";
             toolTip1.SetToolTip(checkBoxViewCheckboxes, resources.GetString("checkBoxViewCheckboxes.ToolTip"));
             checkBoxViewCheckboxes.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxViewGroups
-            // 
+
+
+
             resources.ApplyResources(checkBoxViewGroups, "checkBoxViewGroups");
             checkBoxViewGroups.Name = "checkBoxViewGroups";
             toolTip1.SetToolTip(checkBoxViewGroups, resources.GetString("checkBoxViewGroups.ToolTip"));
             checkBoxViewGroups.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxHighlightSpecial
-            // 
+
+
+
             resources.ApplyResources(checkBoxHighlightSpecial, "checkBoxHighlightSpecial");
             checkBoxHighlightSpecial.Name = "checkBoxHighlightSpecial";
             toolTip1.SetToolTip(checkBoxHighlightSpecial, resources.GetString("checkBoxHighlightSpecial.ToolTip"));
             checkBoxHighlightSpecial.UseVisualStyleBackColor = true;
-            // 
-            // usageTracker1
-            // 
+
+
+
             usageTracker1.ContainerControl = this;
-            // 
-            // PropertiesSidebar
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(groupBox1);

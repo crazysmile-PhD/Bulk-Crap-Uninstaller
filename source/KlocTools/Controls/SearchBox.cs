@@ -112,7 +112,7 @@ namespace Klocman.Controls
 
         private void filteringTextBox_KeyDown(object sender, KeyEventArgs e)
         {
-            // Stop the Ding noise
+
             switch (e.KeyCode)
             {
                 case Keys.Escape:

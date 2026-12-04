@@ -33,18 +33,18 @@ using System.Globalization;
 
 namespace BrightIdeasSoftware {
 
-    /// <summary>
-    /// Instances of this class cluster model objects on the basis of a
-    /// property that holds an xor-ed collection of bit flags.
-    /// </summary>
+
+
+
+
     public class FlagClusteringStrategy : ClusteringStrategy
     {
         #region Life and death
 
-        /// <summary>
-        /// Create a clustering strategy that operates on the flags of the given enum
-        /// </summary>
-        /// <param name="enumType"></param>
+
+
+
+
         public FlagClusteringStrategy(Type enumType) {
             if (enumType == null) throw new ArgumentNullException("enumType");
             if (!enumType.IsEnum) throw new ArgumentException("Type must be enum", "enumType");
@@ -61,12 +61,12 @@ namespace BrightIdeasSoftware {
             SetValues(flags.ToArray(), flagLabels.ToArray());
         }
 
-        /// <summary>
-        /// Create a clustering strategy around the given collections of flags and their display labels.
-        /// There must be the same number of elements in both collections.
-        /// </summary>
-        /// <param name="values">The list of flags. </param>
-        /// <param name="labels"></param>
+
+
+
+
+
+
         public FlagClusteringStrategy(long[] values, string[] labels) {
             SetValues(values, labels);
         }
@@ -75,18 +75,18 @@ namespace BrightIdeasSoftware {
 
         #region Implementation
 
-        /// <summary>
-        /// Gets the value that will be xor-ed to test for the presence of a particular value.
-        /// </summary>
+
+
+
         public long[] Values {
             get { return values; }
             private set { values = value; }
         }
         private long[] values;
 
-        /// <summary>
-        /// Gets the labels that will be used when the corresponding Value is XOR present in the data.
-        /// </summary>
+
+
+
         public string[] Labels {
             get { return labels; }
             private set { labels = value; }
@@ -106,11 +106,11 @@ namespace BrightIdeasSoftware {
 
         #region Implementation of IClusteringStrategy
 
-        /// <summary>
-        /// Get the cluster key by which the given model will be partitioned by this strategy
-        /// </summary>
-        /// <param name="model"></param>
-        /// <returns></returns>
+
+
+
+
+
         public override object GetClusterKey(object model) {
             List<long> flags = new List<long>();
             try {
@@ -131,11 +131,11 @@ namespace BrightIdeasSoftware {
             }
         }
 
-        /// <summary>
-        /// Gets the display label that the given cluster should use
-        /// </summary>
-        /// <param name="cluster"></param>
-        /// <returns></returns>
+
+
+
+
+
         public override string GetClusterDisplayLabel(ICluster cluster) {
             long clusterKeyAsUlong = Convert.ToInt64(cluster.ClusterKey);
             for (int i = 0; i < Values.Length; i++ ) {
@@ -145,12 +145,12 @@ namespace BrightIdeasSoftware {
             return ApplyDisplayFormat(cluster, clusterKeyAsUlong.ToString(CultureInfo.CurrentUICulture));
         }
 
-        /// <summary>
-        /// Create a filter that will include only model objects that
-        /// match one or more of the given values.
-        /// </summary>
-        /// <param name="valuesChosenForFiltering"></param>
-        /// <returns></returns>
+
+
+
+
+
+
         public override IModelFilter CreateFilter(IList valuesChosenForFiltering) {
             return new FlagBitSetFilter(GetClusterKey, valuesChosenForFiltering);
         }

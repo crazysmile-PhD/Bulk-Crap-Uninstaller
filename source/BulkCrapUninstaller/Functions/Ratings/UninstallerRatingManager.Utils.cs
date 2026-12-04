@@ -36,7 +36,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
                         gZipStream.Write(bytes, 0, bytes.Length);
 
                     var result = outputStream.ToArray();
-                    //Debug.WriteLine($"Compression result: {bytes.Length} -> {result.Length} ({(result.Length / (double)bytes.Length) * 100:F1}%)");
+
                     return result;
                 }
             }
@@ -63,13 +63,13 @@ namespace BulkCrapUninstaller.Functions.Ratings
                 }
             }
 
-            // Needed for deserializing incoming data from the server
+
             public class AverageRatingEntry
             {
                 public int AverageRating { get; set; }
                 public ulong AppId { get; set; }
             }
-            // Needed for deserializing incoming data from the server
+
             public class UserRatingEntry
             {
                 public ulong UserId { get; set; }

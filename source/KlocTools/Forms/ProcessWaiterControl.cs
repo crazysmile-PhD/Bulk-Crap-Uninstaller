@@ -102,13 +102,13 @@ namespace Klocman.Forms
                     }
                     catch (Exception ex)
                     {
-                        // Ignore, probably the process exited by now. The child nodes are not important
+
                         Console.WriteLine(ex);
                     }
                 }
                 catch (Exception ex)
                 {
-                    // Probably the main process exited, remove it from the task
+
                     Console.WriteLine(ex);
                 }
             }
@@ -149,7 +149,7 @@ namespace Klocman.Forms
 
         private void buttonKillAll_Click(object sender, EventArgs e)
         {
-            // ask if sure and kill
+
             if (!PremadeDialogs.KillRunningProcessesQuestion())
                 return;
 
@@ -161,7 +161,7 @@ namespace Klocman.Forms
                 }
                 catch (Exception ex)
                 {
-                    // Ignore, probably the process exited by now
+
                     Console.WriteLine(ex);
                 }
             }

@@ -39,9 +39,9 @@ namespace UninstallTools.Junk.Containers
                     GetDisplayName()}";
         }
 
-        /// <summary>
-        /// Prepare a backup directory in the specified parent folder, and return it.
-        /// </summary>
+
+
+
         protected string CreateBackupDirectory(string parent)
         {
             var p = Path.Combine(parent, PathTools.SanitizeFileName(Application.DisplayName));

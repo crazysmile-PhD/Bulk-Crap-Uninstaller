@@ -2,15 +2,15 @@
 {
     partial class CacheSettings
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -39,9 +39,9 @@
             flowLayoutPanel1.SuspendLayout();
             groupBox1.SuspendLayout();
             SuspendLayout();
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(label1);
             flowLayoutPanel1.Controls.Add(panel1);
@@ -49,44 +49,44 @@
             flowLayoutPanel1.Controls.Add(checkBoxInfo);
             flowLayoutPanel1.Controls.Add(button1);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // label1
-            // 
+
+
+
             resources.ApplyResources(label1, "label1");
             label1.Name = "label1";
-            // 
-            // panel1
-            // 
+
+
+
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // checkBoxCerts
-            // 
+
+
+
             resources.ApplyResources(checkBoxCerts, "checkBoxCerts");
             checkBoxCerts.Name = "checkBoxCerts";
             checkBoxCerts.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxInfo
-            // 
+
+
+
             resources.ApplyResources(checkBoxInfo, "checkBoxInfo");
             checkBoxInfo.Name = "checkBoxInfo";
             checkBoxInfo.UseVisualStyleBackColor = true;
-            // 
-            // button1
-            // 
+
+
+
             resources.ApplyResources(button1, "button1");
             button1.Name = "button1";
             button1.UseVisualStyleBackColor = true;
-            // 
-            // groupBox1
-            // 
+
+
+
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Controls.Add(flowLayoutPanel1);
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // CacheSettings
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             Controls.Add(groupBox1);

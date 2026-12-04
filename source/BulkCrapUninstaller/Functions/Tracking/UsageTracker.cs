@@ -16,7 +16,7 @@ namespace BulkCrapUninstaller.Functions.Tracking
     {
         private static readonly IEnumerable<string> EventFilters = new[] {"Click", "DoubleClick"};
         private static readonly List<Type> TypeBlacklist = new();
-        // new[] { typeof(Forms.CustomMessageBox) });
+
 
         private readonly List<EventHook> _hooks = new();
         internal IEnumerable<EventHook> Hooks => _hooks;

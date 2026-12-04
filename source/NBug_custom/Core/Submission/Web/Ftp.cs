@@ -15,10 +15,10 @@ namespace NBug.Core.Submission.Web
 {
     public static class CompatibilityExtensions
     {
-        // Only useful before .NET 4
+
         public static void CopyTo(this Stream input, Stream output)
         {
-            var buffer = new byte[16*1024]; // Fairly arbitrary size
+            var buffer = new byte[16*1024];
             int bytesRead;
 
             while ((bytesRead = input.Read(buffer, 0, buffer.Length)) > 0)
@@ -53,17 +53,17 @@ namespace NBug.Core.Submission.Web
         }
 
         public string Password { get; set; }
-        // Connection string format (single line)
-        // Warning: There should be no semicolon (;) or equals sign (=) used in any field except for password.
-        // Warning: No fild value value should contain the phrase 'password='
-        // Note: Url should be a full url with a trailing slash (/), like: ftp://....../
 
-        /* Type=FTP;
-		 * Url=ftp://tracker.mydomain.com/myproject/;
-		 * UseSSL=false;
-		 * Username=;
-		 * Password=;
-		 */
+
+
+
+
+
+
+
+
+
+
         public string Url { get; set; }
         public string Username { get; set; }
         public string Usessl { get; set; }
@@ -84,7 +84,7 @@ namespace NBug.Core.Submission.Web
 
             request.Method = WebRequestMethods.Ftp.UploadFile;
             request.Proxy = null;
-                // Otherwise we'll get an exception: The requested FTP command is not supported when a HTTP proxy is used
+
 
             using (var requestStream = request.GetRequestStream())
             {
@@ -96,7 +96,7 @@ namespace NBug.Core.Submission.Web
             using (var response = (FtpWebResponse) request.GetResponse())
             using (var reader = new StreamReader(response.GetResponseStream() ?? throw new InvalidOperationException("GetResponseStream null")))
             {
-                var responseString = reader.ReadToEnd(); // Null on successful transfer
+                var responseString = reader.ReadToEnd();
                 if (!string.IsNullOrEmpty(responseString))
                 {
                     Logger.Info("Response from FTP server: " + responseString);

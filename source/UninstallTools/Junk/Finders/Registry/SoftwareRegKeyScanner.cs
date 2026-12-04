@@ -33,17 +33,17 @@ namespace UninstallTools.Junk.Finders.Registry
         private const string KeyVirtualStoreLmWow =
             @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\VirtualStore\MACHINE\SOFTWARE\Wow6432Node";
 
-        /// <summary>
-        /// Keys to step over when scanning
-        /// </summary>
+
+
+
         private static readonly IEnumerable<string> KeyBlacklist = new[]
         {
             "Microsoft", "Wow6432Node", "Windows", "Classes", "Clients", KeynameRegisteredApps
         };
 
-        /// <summary>
-        /// Always points to program's directory
-        /// </summary>
+
+
+
         private static readonly IEnumerable<string> InstallDirKeyNames = new[]
         {
             "InstallDir",
@@ -57,9 +57,9 @@ namespace UninstallTools.Junk.Finders.Registry
             "JavaHome"
         };
 
-        /// <summary>
-        /// Always points to program's main executable
-        /// </summary>
+
+
+
         private static readonly IEnumerable<string> ExePathKeyNames = new[]
         {
             "exe64",
@@ -69,9 +69,9 @@ namespace UninstallTools.Junk.Finders.Registry
             "ExePath"
         };
 
-        /// <summary>
-        /// Can point to programs executable or directory
-        /// </summary>
+
+
+
         private static readonly IEnumerable<string> ExeOrDirPathKeyNames = new[]
         {
             "Path",
@@ -130,27 +130,27 @@ namespace UninstallTools.Junk.Finders.Registry
 
             try
             {
-                // Don't try to scan root keys
+
                 if (level > -1)
                 {
                     var keyName = Path.GetFileName(softwareKey.Name);
                     var keyDir = Path.GetDirectoryName(softwareKey.Name);
                     var confidence = ConfidenceGenerators.GenerateConfidence(keyName, keyDir, level, _uninstaller).ToList();
 
-                    // Check if application's location is explicitly mentioned in any of the values
+
                     if (softwareKey.TryGetValueNames().Any(valueName => TestValueForMatches(softwareKey, valueName)))
                         confidence.Add(ConfidenceRecords.ExplicitConnection);
 
                     if (confidence.Any())
                     {
-                        // TODO Add extra confidence if the key is, or will be empty after junk removal
+
                         var newNode = new RegistryKeyJunk(softwareKey.Name, _uninstaller, this);
                         newNode.Confidence.AddRange(confidence);
                         added.Add(newNode);
                     }
                 }
 
-                // Limit recursion depth
+
                 if (level <= 1)
                 {
                     foreach (var subKeyName in softwareKey.GetSubKeyNames())
@@ -169,7 +169,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
                 ConfidenceGenerators.TestForSimilarNames(_uninstaller, AllUninstallers, added.Select(x => new KeyValuePair<JunkResultBase, string>(x, x.RegKeyName)).ToList());
             }
-            // Reg key invalid
+
             catch (ArgumentException)
             {
             }
@@ -219,7 +219,7 @@ namespace UninstallTools.Junk.Finders.Registry
             {
                 var nodeName = registryJunkNode.FullRegKeyPath;
 
-                // Check Wow first because non-wow path will match wow path
+
                 var softwareKey = new[] { KeyLmWow, KeyCuWow, KeyLm, KeyCu }.First(
                     key => nodeName.StartsWith(key, StringComparison.InvariantCultureIgnoreCase));
 
@@ -228,12 +228,12 @@ namespace UninstallTools.Junk.Finders.Registry
                 foreach (var keyToTest in SoftwareRegKeys.Except(new[] { softwareKey }))
                 {
                     var nodePath = Path.Combine(keyToTest, nodeName);
-                    // Check if the same node exists in other root keys
+
                     var node = input.FirstOrDefault(x => PathTools.PathsEqual(x.FullRegKeyPath, nodePath));
 
                     if (node != null)
                     {
-                        // Add any non-duplicate confidence to the existing node
+
                         node.Confidence.AddRange(registryJunkNode.Confidence.ConfidenceParts
                             .Where(x => !node.Confidence.ConfidenceParts.Any(x.Equals)));
                     }
@@ -241,7 +241,7 @@ namespace UninstallTools.Junk.Finders.Registry
                     {
                         try
                         {
-                            // Check if the key acually exists
+
                             using (var nodeKey = RegistryTools.OpenRegistryKey(nodePath, false))
                             {
                                 if (nodeKey != null)
@@ -254,7 +254,7 @@ namespace UninstallTools.Junk.Finders.Registry
                         }
                         catch
                         {
-                            // Ignore keys that don't exist
+
                         }
                     }
                 }

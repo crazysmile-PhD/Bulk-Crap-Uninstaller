@@ -12,9 +12,9 @@
         private Button buttonRight;
         private CheckBox checkBox1;
 
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private IContainer components = null;
         private Label label1;
         private Label label2;
@@ -24,10 +24,10 @@
 
         #region Methods
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -59,9 +59,9 @@
             this.flowLayoutPanel1.SuspendLayout();
             this.panelButtons.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // pictureBox1
-            // 
+
+
+
             this.pictureBox1.BackColor = System.Drawing.SystemColors.Window;
             this.pictureBox1.Location = new System.Drawing.Point(25, 18);
             this.pictureBox1.Margin = new System.Windows.Forms.Padding(3, 11, 8, 3);
@@ -70,9 +70,9 @@
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 0;
             this.pictureBox1.TabStop = false;
-            // 
-            // label1
-            // 
+
+
+
             this.label1.AutoSize = true;
             this.flowLayoutPanel1.SetFlowBreak(this.label1, true);
             this.label1.Location = new System.Drawing.Point(68, 0);
@@ -81,9 +81,9 @@
             this.label1.Size = new System.Drawing.Size(85, 37);
             this.label1.TabIndex = 2;
             this.label1.Text = "Dialog message.";
-            // 
-            // buttonRight
-            // 
+
+
+
             this.buttonRight.AutoSize = true;
             this.buttonRight.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.buttonRight.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -96,9 +96,9 @@
             this.buttonRight.Text = "Right";
             this.buttonRight.UseVisualStyleBackColor = true;
             this.buttonRight.Click += new System.EventHandler(this.buttonRight_Click);
-            // 
-            // buttonLeft
-            // 
+
+
+
             this.buttonLeft.AutoSize = true;
             this.buttonLeft.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.buttonLeft.DialogResult = System.Windows.Forms.DialogResult.OK;
@@ -111,9 +111,9 @@
             this.buttonLeft.Text = "Left";
             this.buttonLeft.UseVisualStyleBackColor = true;
             this.buttonLeft.Click += new System.EventHandler(this.buttonLeft_Click);
-            // 
-            // label2
-            // 
+
+
+
             this.label2.AutoSize = true;
             this.flowLayoutPanel1.SetFlowBreak(this.label2, true);
             this.label2.Location = new System.Drawing.Point(68, 37);
@@ -122,9 +122,9 @@
             this.label2.Size = new System.Drawing.Size(53, 32);
             this.label2.TabIndex = 0;
             this.label2.Text = "Caption";
-            // 
-            // buttonMiddle
-            // 
+
+
+
             this.buttonMiddle.AutoSize = true;
             this.buttonMiddle.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.buttonMiddle.DialogResult = System.Windows.Forms.DialogResult.OK;
@@ -137,9 +137,9 @@
             this.buttonMiddle.Text = "Middle";
             this.buttonMiddle.UseVisualStyleBackColor = true;
             this.buttonMiddle.Click += new System.EventHandler(this.buttonMiddle_Click);
-            // 
-            // checkBox1
-            // 
+
+
+
             this.checkBox1.AutoSize = true;
             this.checkBox1.Dock = System.Windows.Forms.DockStyle.Left;
             this.checkBox1.Location = new System.Drawing.Point(11, 11);
@@ -149,9 +149,9 @@
             this.checkBox1.Text = "Remember choice";
             this.checkBox1.UseVisualStyleBackColor = true;
             this.checkBox1.CheckedChanged += new System.EventHandler(this.checkBox1_CheckedChanged);
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             this.flowLayoutPanel1.AutoSize = true;
             this.flowLayoutPanel1.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.flowLayoutPanel1.BackColor = System.Drawing.SystemColors.Window;
@@ -165,9 +165,9 @@
             this.flowLayoutPanel1.Size = new System.Drawing.Size(424, 69);
             this.flowLayoutPanel1.TabIndex = 3;
             this.flowLayoutPanel1.SizeChanged += new System.EventHandler(this.flowLayoutPanel1_SizeChanged);
-            // 
-            // panelButtons
-            // 
+
+
+
             this.panelButtons.Controls.Add(this.panel1);
             this.panelButtons.Controls.Add(this.buttonLeft);
             this.panelButtons.Controls.Add(this.panelLeft);
@@ -181,9 +181,9 @@
             this.panelButtons.Padding = new System.Windows.Forms.Padding(11);
             this.panelButtons.Size = new System.Drawing.Size(424, 46);
             this.panelButtons.TabIndex = 5;
-            // 
-            // panel1
-            // 
+
+
+
             this.panel1.Dock = System.Windows.Forms.DockStyle.Right;
             this.panel1.Location = new System.Drawing.Point(158, 11);
             this.panel1.MaximumSize = new System.Drawing.Size(10, 11111111);
@@ -191,9 +191,9 @@
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(10, 24);
             this.panel1.TabIndex = 6;
-            // 
-            // panelLeft
-            // 
+
+
+
             this.panelLeft.Dock = System.Windows.Forms.DockStyle.Right;
             this.panelLeft.Location = new System.Drawing.Point(243, 11);
             this.panelLeft.MaximumSize = new System.Drawing.Size(10, 11111111);
@@ -201,9 +201,9 @@
             this.panelLeft.Name = "panelLeft";
             this.panelLeft.Size = new System.Drawing.Size(10, 24);
             this.panelLeft.TabIndex = 4;
-            // 
-            // panelMiddle
-            // 
+
+
+
             this.panelMiddle.Dock = System.Windows.Forms.DockStyle.Right;
             this.panelMiddle.Location = new System.Drawing.Point(328, 11);
             this.panelMiddle.MaximumSize = new System.Drawing.Size(10, 11111111);
@@ -211,9 +211,9 @@
             this.panelMiddle.Name = "panelMiddle";
             this.panelMiddle.Size = new System.Drawing.Size(10, 24);
             this.panelMiddle.TabIndex = 5;
-            // 
-            // CustomMessageBox
-            // 
+
+
+
             this.AcceptButton = this.buttonLeft;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

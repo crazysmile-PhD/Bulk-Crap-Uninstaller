@@ -14,23 +14,23 @@ using NBug.Enums;
 
 namespace NBug.Core.Reporting.MiniDump
 {
-    /// <summary>
-    ///     Sample usage:
-    ///     <code>
-    ///  using (FileStream fs = new FileStream("minidump.mdmp", FileMode.Create, FileAccess.ReadWrite, FileShare.Write))
-    ///  {
-    /// 		DumpWriter.Write(fs.SafeFileHandle, DumpTypeFlag.WithDataSegs | DumpTypeFlag.WithHandleData);
-    ///  }
-    ///  </code>
-    /// </summary>
-    /// <remarks>Code snippet is from http://blogs.msdn.com/b/dondu/archive/2010/10/24/writing-minidumps-in-c.aspx </remarks>
+
+
+
+
+
+
+
+
+
+
     internal static class DumpWriter
     {
-        /// <summary>
-        ///     Creates a new memory dump and writes it to the specified file (only if Settings.MiniDumpType != MiniDumpType.None).
-        /// </summary>
-        /// <param name="minidumpFilePath">The minidump file path. Overwritten if exists.</param>
-        /// <returns>True if Settings.MiniDumpType settings is set to anything else then MiniDumpType.None.</returns>
+
+
+
+
+
         internal static bool Write(string minidumpFilePath)
         {
             if (Settings.MiniDumpType != MiniDumpType.None)
@@ -67,7 +67,7 @@ namespace NBug.Core.Reporting.MiniDump
             IntPtr userStreamParam,
             IntPtr callbackParam);
 
-        // Overload supporting MiniDumpExceptionInformation == NULL
+
         [DllImport("dbghelp.dll", EntryPoint = "MiniDumpWriteDump", CallingConvention = CallingConvention.StdCall,
             CharSet = CharSet.Unicode,
             ExactSpelling = true, SetLastError = true)]
@@ -136,14 +136,14 @@ namespace NBug.Core.Reporting.MiniDump
             return true;
         }
 
-        /* typedef struct _MINIDUMP_EXCEPTION_INFORMATION {
-		 *    DWORD ThreadId;
-		 *    PEXCEPTION_POINTERS ExceptionPointers;
-		 *    BOOL ClientPointers;
-		 * } MINIDUMP_EXCEPTION_INFORMATION, *PMINIDUMP_EXCEPTION_INFORMATION;
-		 */
 
-        [StructLayout(LayoutKind.Sequential, Pack = 4)] // Pack=4 is important! So it works also for x64!
+
+
+
+
+
+
+        [StructLayout(LayoutKind.Sequential, Pack = 4)]
         private struct MiniDumpExceptionInformation
         {
             public uint ThreadId;

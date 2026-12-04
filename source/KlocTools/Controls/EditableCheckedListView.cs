@@ -112,7 +112,7 @@ namespace Klocman.Controls
 
         private void checkedListBox1_ItemCheck(object sender, ItemCheckEventArgs e)
         {
-            FireListViewChanged(); //TODO fires before change happens
+            FireListViewChanged();
         }
 
         private void FireListViewChanged()

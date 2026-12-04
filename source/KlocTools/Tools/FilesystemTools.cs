@@ -13,11 +13,11 @@ namespace Klocman.Tools
 {
     public static class FilesystemTools
     {
-        /// <summary>
-        /// Check the architecture of the executable. E.g. 64bit.
-        /// Returns Unknown if the architecture is unsupported or not specified.
-        /// </summary>
-        /// <param name="filename">Full path to the executable file.</param>
+
+
+
+
+
         public static MachineType CheckExecutableMachineType(string filename)
         {
             if (!filename.EndsWith(".exe", StringComparison.InvariantCultureIgnoreCase))
@@ -34,12 +34,12 @@ namespace Klocman.Tools
 
                 for (var i = 0; i < bytesRead; i++)
                 {
-                    // Look for the PE signature (PE\0\0)
+
                     if (i + 5 >= bytesRead) break;
                     if (fileData[i] != 0x50) continue;
                     if (fileData[i + 1] != 0x45 || fileData[i + 2] != 0 || fileData[i + 3] != 0) continue;
 
-                    // Join two bytes representing the architecture
+
                     var machineId = fileData[i + 5] << 8 | fileData[i + 4];
                     switch (machineId)
                     {
@@ -69,20 +69,20 @@ namespace Klocman.Tools
 
         public static void CopyRecursive(DirectoryInfo source, DirectoryInfo target)
         {
-            // Check if the target directory exists, if not, create it.
+
             if (Directory.Exists(target.FullName) == false)
             {
                 Directory.CreateDirectory(target.FullName);
             }
 
-            // Copy each file into it’s new directory.
+
             foreach (var fi in source.GetFiles())
             {
-                //Console.WriteLine(@"Copying {0}\{1}", target.FullName, fi.Name);
+
                 fi.CopyTo(Path.Combine(target.ToString(), fi.Name), true);
             }
 
-            // Copy each subdirectory using recursion.
+
             foreach (var diSourceSubDir in source.GetDirectories())
             {
                 var nextTargetSubDir =

@@ -9,12 +9,12 @@ namespace Klocman.Extensions
 {
     public static class StreamExtensions
     {
-        /// <summary>
-        ///     Alternative to Net4 CopyTo
-        /// </summary>
-        /// <param name="source"></param>
-        /// <param name="destination"></param>
-        /// <returns></returns>
+
+
+
+
+
+
         public static long CopyTo(this Stream source, Stream destination)
         {
             var buffer = new byte[2048];

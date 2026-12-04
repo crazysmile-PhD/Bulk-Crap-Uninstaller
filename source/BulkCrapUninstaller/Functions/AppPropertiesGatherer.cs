@@ -101,11 +101,11 @@ namespace BulkCrapUninstaller.Functions
 
             var localizedCert = new LocalizedX509Certificate2(cert);
 
-            // Extract required data
+
             var lq = from property in typeof(LocalizedX509Certificate2).GetProperties()
                      select new SingleProperty(property.GetLocalisedName(), property.GetValue(localizedCert, new object[] { }));
 
-            // Create and return the table
+
             var dt = GetCleanDataTable();
             ConvertPropertiesIntoDataTable(lq.ToList(), dt);
             return dt;
@@ -128,7 +128,7 @@ namespace BulkCrapUninstaller.Functions
             var lq = from property in typeof(AdvancedFileInfo).GetProperties()
                      select new SingleProperty(property.GetLocalisedName(), property.GetValue(fi, new object[] { }));
 
-            // Create and return the table
+
             var dt = GetCleanDataTable();
             ConvertPropertiesIntoDataTable(lq, dt);
             return dt;
@@ -139,7 +139,7 @@ namespace BulkCrapUninstaller.Functions
             var lq = from property in typeof(ApplicationUninstallerEntry).GetProperties()
                      select new SingleProperty(property.GetLocalisedName(), property.GetValue(tag, new object[] { }));
 
-            // Create and return the table
+
             var dt = GetCleanDataTable();
             ConvertPropertiesIntoDataTable(lq, dt);
             return dt;

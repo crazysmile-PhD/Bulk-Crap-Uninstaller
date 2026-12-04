@@ -7,15 +7,15 @@ namespace BulkCrapUninstaller.Forms
 {
     partial class JunkRemoveWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -63,38 +63,38 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1.SuspendLayout();
             listViewContextMenuStrip.SuspendLayout();
             SuspendLayout();
-            // 
-            // exportDialog
-            // 
+
+
+
             exportDialog.DefaultExt = "txt";
             exportDialog.FileName = "New BCUninstaller Junk Export";
             resources.ApplyResources(exportDialog, "exportDialog");
             exportDialog.RestoreDirectory = true;
             exportDialog.FileOk += exportDialog_FileOk;
-            // 
-            // buttonCancel
-            // 
+
+
+
             resources.ApplyResources(buttonCancel, "buttonCancel");
             buttonCancel.DialogResult = DialogResult.Cancel;
             buttonCancel.Name = "buttonCancel";
             buttonCancel.UseVisualStyleBackColor = true;
-            // 
-            // buttonAccept
-            // 
+
+
+
             resources.ApplyResources(buttonAccept, "buttonAccept");
             buttonAccept.Name = "buttonAccept";
             buttonAccept.UseVisualStyleBackColor = true;
             buttonAccept.Click += buttonAccept_Click;
-            // 
-            // buttonExport
-            // 
+
+
+
             resources.ApplyResources(buttonExport, "buttonExport");
             buttonExport.Name = "buttonExport";
             buttonExport.UseVisualStyleBackColor = true;
             buttonExport.Click += buttonExport_Click;
-            // 
-            // comboBoxChecker
-            // 
+
+
+
             comboBoxChecker.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxChecker.FormattingEnabled = true;
             resources.ApplyResources(comboBoxChecker, "comboBoxChecker");
@@ -102,9 +102,9 @@ namespace BulkCrapUninstaller.Forms
             comboBoxChecker.DropDown += comboBoxChecker_DropDown;
             comboBoxChecker.SelectedIndexChanged += comboBoxChecker_SelectedIndexChanged;
             comboBoxChecker.DropDownClosed += comboBoxChecker_DropDownClosed;
-            // 
-            // checkBoxHideLowConfidence
-            // 
+
+
+
             resources.ApplyResources(checkBoxHideLowConfidence, "checkBoxHideLowConfidence");
             checkBoxHideLowConfidence.Checked = true;
             checkBoxHideLowConfidence.CheckState = CheckState.Checked;
@@ -112,9 +112,9 @@ namespace BulkCrapUninstaller.Forms
             checkBoxHideLowConfidence.UseVisualStyleBackColor = true;
             checkBoxHideLowConfidence.CheckedChanged += checkBoxHideLowConfidence_CheckedChanged;
             checkBoxHideLowConfidence.Click += checkBoxHideLowConfidence_Click;
-            // 
-            // panel1
-            // 
+
+
+
             panel1.Controls.Add(buttonAccept);
             panel1.Controls.Add(buttonCancel);
             panel1.Controls.Add(checkBoxHideLowConfidence);
@@ -122,17 +122,17 @@ namespace BulkCrapUninstaller.Forms
             panel1.Controls.Add(buttonExport);
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // groupBox1
-            // 
+
+
+
             groupBox1.Controls.Add(objectListViewMain);
             groupBox1.Controls.Add(flowLayoutPanel1);
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // objectListViewMain
-            // 
+
+
+
             objectListViewMain.AllColumns.Add(olvColumnPath);
             objectListViewMain.AllColumns.Add(olvColumnSafety);
             objectListViewMain.AllColumns.Add(olvColumnUninstallerName);
@@ -149,83 +149,83 @@ namespace BulkCrapUninstaller.Forms
             objectListViewMain.View = View.Details;
             objectListViewMain.CellEditStarting += objectListViewMain_CellEditStarting;
             objectListViewMain.CellRightClick += objectListViewMain_CellRightClick;
-            // 
-            // olvColumnPath
-            // 
+
+
+
             olvColumnPath.AspectName = "";
             resources.ApplyResources(olvColumnPath, "olvColumnPath");
-            // 
-            // olvColumnSafety
-            // 
+
+
+
             olvColumnSafety.AspectName = "";
             resources.ApplyResources(olvColumnSafety, "olvColumnSafety");
-            // 
-            // olvColumnUninstallerName
-            // 
+
+
+
             olvColumnUninstallerName.AspectName = "";
             resources.ApplyResources(olvColumnUninstallerName, "olvColumnUninstallerName");
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(headerIntro);
             flowLayoutPanel1.Controls.Add(headerConfTitle);
             flowLayoutPanel1.Controls.Add(headerConfInfo);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // headerIntro
-            // 
+
+
+
             resources.ApplyResources(headerIntro, "headerIntro");
             headerIntro.Name = "headerIntro";
-            // 
-            // headerConfTitle
-            // 
+
+
+
             resources.ApplyResources(headerConfTitle, "headerConfTitle");
             headerConfTitle.Name = "headerConfTitle";
-            // 
-            // headerConfInfo
-            // 
+
+
+
             resources.ApplyResources(headerConfInfo, "headerConfInfo");
             headerConfInfo.Name = "headerConfInfo";
-            // 
-            // usageTracker1
-            // 
+
+
+
             usageTracker1.ContainerControl = this;
-            // 
-            // listViewContextMenuStrip
-            // 
+
+
+
             listViewContextMenuStrip.Items.AddRange(new ToolStripItem[] { openToolStripMenuItem, toolStripSeparator1, copyToClipboardToolStripMenuItem, detailsToolStripMenuItem });
             listViewContextMenuStrip.Name = "listViewContextMenuStrip";
             resources.ApplyResources(listViewContextMenuStrip, "listViewContextMenuStrip");
-            // 
-            // openToolStripMenuItem
-            // 
+
+
+
             resources.ApplyResources(openToolStripMenuItem, "openToolStripMenuItem");
             openToolStripMenuItem.Image = Properties.Resources.folderopen;
             openToolStripMenuItem.Name = "openToolStripMenuItem";
             openToolStripMenuItem.Click += openToolStripMenuItem_Click;
-            // 
-            // toolStripSeparator1
-            // 
+
+
+
             toolStripSeparator1.Name = "toolStripSeparator1";
             resources.ApplyResources(toolStripSeparator1, "toolStripSeparator1");
-            // 
-            // copyToClipboardToolStripMenuItem
-            // 
+
+
+
             copyToClipboardToolStripMenuItem.Image = Properties.Resources.pagecopy;
             copyToClipboardToolStripMenuItem.Name = "copyToClipboardToolStripMenuItem";
             resources.ApplyResources(copyToClipboardToolStripMenuItem, "copyToClipboardToolStripMenuItem");
             copyToClipboardToolStripMenuItem.Click += copyToClipboardToolStripMenuItem_Click;
-            // 
-            // detailsToolStripMenuItem
-            // 
+
+
+
             detailsToolStripMenuItem.Image = Properties.Resources.magnifybrowse;
             detailsToolStripMenuItem.Name = "detailsToolStripMenuItem";
             resources.ApplyResources(detailsToolStripMenuItem, "detailsToolStripMenuItem");
             detailsToolStripMenuItem.Click += detailsToolStripMenuItem_Click;
-            // 
-            // JunkRemoveWindow
-            // 
+
+
+
             AcceptButton = buttonAccept;
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;

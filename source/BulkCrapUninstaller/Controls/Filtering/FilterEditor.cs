@@ -86,7 +86,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
                 _targetFilterCondition = value;
 
                 RefreshEditor();
-                //event
+
             }
         }
 
@@ -139,9 +139,9 @@ namespace BulkCrapUninstaller.Controls.Filtering
         }
 
 
-        /// <summary>
-        /// Fires after any part of the edited comparison method is changed.
-        /// </summary>
+
+
+
         public event EventHandler ComparisonMethodChanged;
 
         private void OnComparisonMethodChanged(object sender, EventArgs e)
@@ -220,7 +220,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
             if (targetInfo.PossibleStrings != null)
             {
                 textBoxFilterText.AutoCompleteCustomSource.AddRange(SelectedTargetInfo.PossibleStrings);
-                //textBoxFilterText.Text = SelectedTargetInfo.PossibleStrings.First();
+
             }
 
             if (_targetFilterCondition.TargetPropertyId

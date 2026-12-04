@@ -114,9 +114,9 @@ namespace BulkCrapUninstaller.Forms
 
         private void processWaiterControl1_AllProcessesClosed(object sender, EventArgs e)
         {
-            //if (PageNumber == 2)
-            //    PageNumber = 3;
-            //todo show greeen text all closed? or skip when clicking next? slow
+
+
+
         }
 
         private static List<BulkUninstallEntry> SortTaskEntryList(List<BulkUninstallEntry> taskEntries)
@@ -149,7 +149,7 @@ namespace BulkCrapUninstaller.Forms
 
                 case 2:
                     {
-                        /*if (taskEntries == null || taskEntries.Count == 0) return;*/
+
 
                         var selectedTaskEntries = uninstallConfirmation1.GetResults().ToList();
 
@@ -175,11 +175,11 @@ namespace BulkCrapUninstaller.Forms
                     }
                     break;
 
-                case 3: // Settings
+                case 3:
                     processWaiterControl1.StopUpdating();
                     break;
 
-                case 4: // Final
+                case 4:
                     {
                         var taskEntries = uninstallConfirmation1.GetResults().ToList();
 

@@ -10,9 +10,9 @@ using Klocman.Tools;
 
 namespace UninstallTools.Startup.Normal
 {
-    /// <summary>
-    ///     Starup entries stored in Startup folders and Run/RunOnce registry keys
-    /// </summary>
+
+
+
     public sealed class StartupEntry : StartupEntryBase
     {
         internal bool AllUsersStore;
@@ -49,10 +49,10 @@ namespace UninstallTools.Startup.Normal
                 ProgramNameTrimmed = StringTools.StripStringFromVersionNumber(ProgramName);
         }
 
-        /// <summary>
-        ///     True if the entry is not processed during startup.
-        ///     It is stored in the backup reg key and optionally backup directory if it's a link file.
-        /// </summary>
+
+
+
+
         public override bool Disabled
         {
             get { return DisabledStore; }
@@ -74,9 +74,9 @@ namespace UninstallTools.Startup.Normal
             }
         }
 
-        /// <summary>
-        ///     True if this entry is executed during logon of all users, false if it is only for the current user.
-        /// </summary>
+
+
+
         public bool AllUsers
         {
             get { return AllUsersStore; }
@@ -89,38 +89,38 @@ namespace UninstallTools.Startup.Normal
             }
         }
 
-        /// <summary>
-        ///     True if entry is a registry value, false if it's a link file
-        /// </summary>
+
+
+
         public bool IsRegKey { get; internal set; }
 
-        /// <summary>
-        ///     True if the entry will be removed after running
-        /// </summary>
+
+
+
         public bool IsRunOnce { get; internal set; }
 
-        /// <summary>
-        ///     Filename of the link (with extension), or name of the registry value.
-        /// </summary>
+
+
+
         public override string EntryLongName { get; protected set; }
 
-        /// <summary>
-        ///     Full path to the link file backup
-        /// </summary>
+
+
+
         internal string BackupPath { get; set; }
 
-        /// <summary>
-        ///     Delete this startup entry from the system
-        /// </summary>
+
+
+
         public override void Delete()
         {
             StartupEntryManager.Delete(this);
         }
 
-        /// <summary>
-        ///     Check if the startup entry still exists in registry or on disk.
-        ///     If the entry is disabled, but it exists in the backup store, this method will return true.
-        /// </summary>
+
+
+
+
         public override bool StillExists()
         {
             try
@@ -139,21 +139,21 @@ namespace UninstallTools.Startup.Normal
             }
         }
 
-        //TODO temporary hack
+
         internal void SetParentFancyName(string newValue)
         {
             ParentShortName = newValue;
         }
 
-        //TODO temporary hack
+
         internal void SetParentLongName(string newValue)
         {
             ParentLongName = newValue;
         }
 
-        /// <summary>
-        ///     $"{ProgramName} | {Company} | {ParentLongName} | {Command}"
-        /// </summary>
+
+
+
         public override string ToLongString()
         {
             return $"{ProgramName} | {Company} | {ParentLongName} | {Command}";

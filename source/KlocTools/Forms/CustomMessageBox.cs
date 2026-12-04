@@ -53,14 +53,14 @@ namespace Klocman.Forms
                 if (SystemFonts.MessageBoxFont.FontFamily.Name == "Segoe UI"
                     && SystemFonts.MessageBoxFont.FontFamily.IsStyleAvailable(FontStyle.Regular))
                 {
-                    // use the special, windows-vista font style if we are running vista (using Segoe UI).
-                    label1.ForeColor = Color.FromArgb(0, 51, 153); // [ColorTranslator.FromHtml("#003399")]
+
+                    label1.ForeColor = Color.FromArgb(0, 51, 153);
                     label1.Font = new Font("Segoe UI", 12.0f, FontStyle.Regular, GraphicsUnit.Point);
                 }
                 else
                 {
-                    // might want to special case the old, MS Sans Serif font.
-                    // use the regular font but bold it for XP, etc.
+
+
                     label1.Font = new Font(SystemFonts.MessageBoxFont.FontFamily.Name, 8.0f,
                         FontStyle.Bold, GraphicsUnit.Point);
                 }
@@ -72,12 +72,12 @@ namespace Klocman.Forms
 
             if (!string.IsNullOrEmpty(settings.LeftButton))
             {
-                // if we have the button, we are fine
+
                 buttonLeft.Text = settings.LeftButton;
             }
             else
             {
-                // move settings to right button if we don't have the left button
+
                 AcceptButton = buttonMiddle;
                 buttonLeft.Visible = false;
                 panelLeft.Visible = false;
@@ -85,18 +85,18 @@ namespace Klocman.Forms
 
             if (!string.IsNullOrEmpty(settings.MiddleButton))
             {
-                // if we have the button, we are fine
+
                 buttonMiddle.Text = settings.MiddleButton;
             }
             else
             {
-                // move settings to right button if we don't have the left button
+
                 AcceptButton = buttonRight;
                 buttonMiddle.Visible = false;
                 panelMiddle.Visible = false;
             }
 
-            // this button must always be present
+
             buttonRight.Text = settings.RightButton;
 
             if (settings.IconSet != null)
@@ -158,7 +158,7 @@ namespace Klocman.Forms
 
         private void CustomMessageBox_SizeChanged(object sender, EventArgs e)
         {
-            // Needed to prevent the size from shrinking by itself
+
             Width = _topWidth;
             Height = _topHeigth;
         }
@@ -185,7 +185,7 @@ namespace Klocman.Forms
                 }
                 catch
                 {
-                    /* Fall back to the default icon */
+
                 }
             }
 
@@ -223,7 +223,7 @@ namespace Klocman.Forms
         {
             if (owner.IsDisposed || owner.Disposing || !owner.Visible) owner = null;
 
-            var dialog = new CustomMessageBox(settings, checkboxSettings) { Owner = owner }; //, hyperlinkSettings))
+            var dialog = new CustomMessageBox(settings, checkboxSettings) { Owner = owner };
 
             dialog.Show(owner);
 
@@ -263,7 +263,7 @@ namespace Klocman.Forms
             CmbCheckboxSettings checkboxSettings,
             CmbHyperlinkSettings hyperlinkSettings)
         {
-            using (var dialog = new CustomMessageBox(settings, checkboxSettings)) //, hyperlinkSettings))
+            using (var dialog = new CustomMessageBox(settings, checkboxSettings))
             {
                 if (owner != null && !owner.IsDisposed && !owner.Disposing)
                 {

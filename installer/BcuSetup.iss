@@ -1,10 +1,10 @@
-﻿; Tested with innosetup-6.4.3
+﻿
 
-; Normal: include self-contained binaries for both x86 and x64
-; Light: include only AnyCPU binaries and automatically download .NET 11 if needed
+
+
 #define Light
 
-; =============================================================================
+
 
 #define MyAppName          "BCUninstaller"
 #define MyAppNameShort     "BCUninstaller"
@@ -17,12 +17,12 @@
 #ifdef Light
 #define InputDir           "..\bin\publish-AnyCPU-net11.0"
 #define MainExePath        InputDir+'\'+MyAppExeName
-; Downloading the .NET runtime is only necessary in light mode
+
 #include "CodeDependencies.iss"
 #else
 #define InputDir           "..\bin\publish"
 #define MainExePath        InputDir+'\win-x64\'+MyAppExeName
-; Portable page only works in normal mode
+
 #include "PortablePage.iss"
 #endif
 
@@ -72,7 +72,7 @@ ArchitecturesAllowed=x86compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
 VersionInfoCompany={#MyAppPublisher}
-;VersionInfoDescription=desc
+
 VersionInfoCopyright={#MyAppCopyright}
 VersionInfoProductName={#MyAppName}
 VersionInfoProductTextVersion={#MyAppVersion}
@@ -103,14 +103,14 @@ Name: "lang"; Description: "{cm:ExtraLanguages}"; Types: full
 [Files]
 #ifdef Light
 
-; Need to do this to separate the language resource folders from main app file
+
 Source: "{#InputDir}\*";                DestDir: "{app}\";          Components: main; Flags: ignoreversion recursesubdirs; Excludes: "CleanLogs.bat,\??\*,\??-??\*,\??-????\*";
-; If installing languages, copy everything
+
 Source: "{#InputDir}\*";                DestDir: "{app}\";          Components: lang; Flags: ignoreversion recursesubdirs; Excludes: "CleanLogs.bat";
 
-; Always install the translation matching the language chosen during setup, even when the
-; "Extra Languages" component is deselected. The compiler deduplicates identical source
-; files, so these entries do not increase the installer size.
+
+
+
 Source: "{#InputDir}\fr\*";      DestDir: "{app}\fr";      Components: not lang; Languages: fr;    Flags: ignoreversion recursesubdirs skipifsourcedoesntexist
 Source: "{#InputDir}\pl\*";      DestDir: "{app}\pl";      Components: not lang; Languages: pl;    Flags: ignoreversion recursesubdirs skipifsourcedoesntexist
 Source: "{#InputDir}\de\*";      DestDir: "{app}\de";      Components: not lang; Languages: de;    Flags: ignoreversion recursesubdirs skipifsourcedoesntexist
@@ -132,19 +132,19 @@ Source: "{#InputDir}\zh-CN\*";   DestDir: "{app}\zh-CN";   Components: not lang;
 Source: "{#InputDir}\*";                        DestDir: "{app}"; Components: main; Flags: ignoreversion; Check: IsPortable or not IsPortable
 Source: "{#InputDir}\BCU_manual.html";          DestDir: "{app}"; Components: main; Flags: ignoreversion isreadme; Check: IsPortable or not IsPortable
 
-; Need to do this to separate the language resource folders from main app files
+
 Source: "{#InputDir}\win-x64\*";                DestDir: "{app}\win-x64";           Components: main; Flags: ignoreversion; Excludes: "CleanLogs.bat"; Check: Is64BitInstallMode or IsPortable
 Source: "{#InputDir}\win-x64\Resources\*";      DestDir: "{app}\win-x64\Resources"; Components: main; Flags: ignoreversion recursesubdirs;             Check: Is64BitInstallMode or IsPortable
 Source: "{#InputDir}\win-x86\*";                DestDir: "{app}\win-x86";           Components: main; Flags: ignoreversion; Excludes: "CleanLogs.bat"; Check: not Is64BitInstallMode or IsPortable
 Source: "{#InputDir}\win-x86\Resources\*";      DestDir: "{app}\win-x86\Resources"; Components: main; Flags: ignoreversion recursesubdirs;             Check: not Is64BitInstallMode or IsPortable
 
-; If installing languages, copy everything
+
 Source: "{#InputDir}\win-x64\*";                DestDir: "{app}\win-x64"; Components: lang; Flags: ignoreversion recursesubdirs; Excludes: "CleanLogs.bat"; Check: Is64BitInstallMode or IsPortable
 Source: "{#InputDir}\win-x86\*";                DestDir: "{app}\win-x86"; Components: lang; Flags: ignoreversion recursesubdirs; Excludes: "CleanLogs.bat"; Check: not Is64BitInstallMode or IsPortable
 
-; Always install the translation matching the language chosen during setup, even when the
-; "Extra Languages" component is deselected. The compiler deduplicates identical source
-; files, so these entries do not increase the installer size.
+
+
+
 Source: "{#InputDir}\win-x64\fr\*";      DestDir: "{app}\win-x64\fr";      Components: not lang; Languages: fr;    Flags: ignoreversion recursesubdirs skipifsourcedoesntexist; Check: Is64BitInstallMode or IsPortable
 Source: "{#InputDir}\win-x64\pl\*";      DestDir: "{app}\win-x64\pl";      Components: not lang; Languages: pl;    Flags: ignoreversion recursesubdirs skipifsourcedoesntexist; Check: Is64BitInstallMode or IsPortable
 Source: "{#InputDir}\win-x64\de\*";      DestDir: "{app}\win-x64\de";      Components: not lang; Languages: de;    Flags: ignoreversion recursesubdirs skipifsourcedoesntexist; Check: Is64BitInstallMode or IsPortable
@@ -176,7 +176,7 @@ Source: "{#InputDir}\win-x86\vi\*";      DestDir: "{app}\win-x86\vi";      Compo
 Source: "{#InputDir}\win-x86\zh-Hans\*"; DestDir: "{app}\win-x86\zh-Hans"; Components: not lang; Languages: zh_cn; Flags: ignoreversion recursesubdirs skipifsourcedoesntexist; Check: not Is64BitInstallMode or IsPortable
 Source: "{#InputDir}\win-x86\zh-CN\*";   DestDir: "{app}\win-x86\zh-CN";   Components: not lang; Languages: zh_cn; Flags: ignoreversion recursesubdirs skipifsourcedoesntexist; Check: not Is64BitInstallMode or IsPortable
 
-; Only copy the cleaning script if installing as portable
+
 Source: "{#InputDir}\win-x64\CleanLogs.bat";    DestDir: "{app}\win-x64"; Components: main; Flags: ignoreversion; Check: IsPortable
 Source: "{#InputDir}\win-x86\CleanLogs.bat";    DestDir: "{app}\win-x86"; Components: main; Flags: ignoreversion; Check: IsPortable
 
@@ -184,7 +184,7 @@ Source: "{#InputDir}\win-x86\CleanLogs.bat";    DestDir: "{app}\win-x86"; Compon
 
 [InstallDelete]
 Name: {app}\BCU-launcher.exe; Type: files
-; Make sure there are no old stale versions. Settings file is kept in the root directory so it will survive.
+
 Name: {app}\win-x64; Type: filesandordirs
 Name: {app}\win-x86; Type: filesandordirs
 
@@ -238,49 +238,49 @@ begin
 end;
 #endif
 
-// The same as CleanLogs.bat except ran at the end of uninstallation
-// TODO: Test, fix issues and enable
-//procedure DeinitializeUninstall();
-//var
-//  AppDataSafe: string;
-//  MicrosoftPath: string;
-//  SettingsDir: string;
-//  ResultCode: Integer;
-//  Cmd: string;
-//begin
-//  // Choose LOCALAPPDATA if available, otherwise fall back to APPDATA
-//  if DirExists(ExpandConstant('{localappdata}')) then
-//    AppDataSafe := ExpandConstant('{localappdata}')
-//  else
-//    AppDataSafe := ExpandConstant('{userappdata}');
-//
-//  // Delete .NET Assembly Usage Logs under %LOCALAPPDATA%\Microsoft (recursively)
-//  MicrosoftPath := AppDataSafe + '\\Microsoft';
-//  if DirExists(MicrosoftPath) then
-//  begin
-//    Cmd := '/C del /f /s BCUninstaller.exe.log SteamHelper.exe.log StoreAppHelper.exe.log UninstallerAutomatizer.exe.log UpdateHelper.exe.log';
-//    Exec(ExpandConstant('{cmd}'), Cmd, MicrosoftPath, SW_HIDE, ewWaitUntilTerminated, ResultCode);
-//  end;
-//
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //  // Remove settings directories created by .NET under %LOCALAPPDATA%\\Marcin_Szeniak\\BCUninstaller*
-//  SettingsDir := AppDataSafe + '\\Marcin_Szeniak';
-//  if DirExists(SettingsDir) then
-//  begin
-//    // Remove matching directories
-//    Cmd := '/C for /d %G in ("' + SettingsDir + '\\BCUninstaller*") do rd /s /q "%G"';
-//    Exec(ExpandConstant('{cmd}'), Cmd, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-//
-//    // If the settings dir is now empty, remove it
-//    try
-//      if RemoveDir(SettingsDir) then
-//      begin
-//        // removed
-//      end;
-//    except
-//      // ignore
-//    end;
-//  end;
-//end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 [CustomMessages] 
 en.MainFiles=Main Files

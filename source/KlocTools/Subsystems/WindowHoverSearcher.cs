@@ -12,10 +12,10 @@ using System.Windows.Forms;
 
 namespace Klocman.Subsystems
 {
-    /// <summary>
-    /// Used to detect what window is under the cursor and return information about it. 
-    /// Can detect any window of any application and return the owning process.
-    /// </summary>
+
+
+
+
     public class WindowHoverSearcher
     {
         private const int WmGettext = 0xD;

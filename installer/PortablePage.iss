@@ -91,8 +91,8 @@ hi.InstallStandardInfo=यह विकल्प BCUninstaller को आपक�
 var
   CustomPage: TWizardPage;
   StandardDescLabel: TLabel;
-  {*StandardRadioButton: TNewRadioButton;  
-  AdvancedRadioButton: TNewRadioButton;    *}
+
+
   AdvancedDescLabel: TLabel;
   StandardRadioButton: TNewRadioButton;  
   AdvancedRadioButton: TNewRadioButton;  
@@ -153,7 +153,7 @@ end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
-  // initialize result to not skip any page (not necessary, but safer)
+
   Result := False;
 
   if PageID = wpSelectProgramGroup then
@@ -162,7 +162,7 @@ end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
-  // Change the default install path if user selected portable install
+
   if CurPageID = wpLicense then begin
     if(AdvancedRadioButton.Checked = True) then
       WizardForm.DirEdit.Text := ExpandConstant('{sd}\{#MyAppName}');

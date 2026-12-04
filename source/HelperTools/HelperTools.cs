@@ -20,16 +20,16 @@ namespace Klocman
             }
             catch (IOException)
             {
-                /*Old .NET v4 without support for unicode output*/
+
             }
         }
 
         [GeneratedRegex(@"0x[\d\w]{8}")] private static partial Regex HrefRegex();
 
-        /// <summary>
-        /// Try to extract the error code from an exception. The message is expected to contain a code in the format 0xXXXXXXXX
-        /// otherwise HResult is returned as-is instead.
-        /// </summary>
+
+
+
+
         public static ResultWin32 ExtractHrefCode(Exception error)
         {
             if (error == null) throw new ArgumentNullException(nameof(error));
@@ -37,10 +37,10 @@ namespace Klocman
             if (code == ResultWin32.INVALID_ERROR_CODE) return (ResultWin32)error.HResult;
             return code;
         }
-        /// <summary>
-        /// Try to extract the error code from an error message. The message is expected to contain a code in the format 0xXXXXXXXX
-        /// where X is a hexadecimal digit. If the code is not found or is invalid, ResultWin32.INVALID_ERROR_CODE is returned.
-        /// </summary>
+
+
+
+
         public static ResultWin32 ExtractHrefCode(string errorMessage)
         {
             if (errorMessage == null) throw new ArgumentNullException(nameof(errorMessage));
@@ -57,13 +57,13 @@ namespace Klocman
             return Enum.IsDefined(code) ? code : ResultWin32.INVALID_ERROR_CODE;
         }
 
-        /// <summary>
-        ///     Convert object to PropertyName: Value format for writing it to console.
-        ///     Only public properties with getters are processed.
-        ///     Can be written directly with Console.WriteLine for an empty line after object.
-        /// </summary>
-        /// <param name="obj">Object to convert to string</param>
-        /// <param name="provider">Provider used for converting values to strings</param>
+
+
+
+
+
+
+
         public static string ObjectToConsoleOutput(object obj, IFormatProvider provider = null)
         {
             if (obj == null) throw new ArgumentNullException(nameof(obj));

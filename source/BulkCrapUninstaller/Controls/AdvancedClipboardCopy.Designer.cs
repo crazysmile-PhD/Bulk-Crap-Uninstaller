@@ -2,15 +2,15 @@
 {
     partial class AdvancedClipboardCopy
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -43,79 +43,79 @@
             panel2.SuspendLayout();
             groupBox2.SuspendLayout();
             SuspendLayout();
-            // 
-            // groupBox1
-            // 
+
+
+
             groupBox1.Controls.Add(panel2);
             groupBox1.Controls.Add(textBoxPatternInput);
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // panel2
-            // 
+
+
+
             resources.ApplyResources(panel2, "panel2");
             panel2.Controls.Add(comboBoxInsert);
             panel2.Controls.Add(panel3);
             panel2.Controls.Add(checkBoxUnescape);
             panel2.Controls.Add(buttonHelp);
             panel2.Name = "panel2";
-            // 
-            // comboBoxInsert
-            // 
+
+
+
             resources.ApplyResources(comboBoxInsert, "comboBoxInsert");
             comboBoxInsert.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboBoxInsert.FormattingEnabled = true;
             comboBoxInsert.Items.AddRange(new object[] { resources.GetString("comboBoxInsert.Items") });
             comboBoxInsert.Name = "comboBoxInsert";
             comboBoxInsert.SelectedIndexChanged += comboBox1_SelectedIndexChanged;
-            // 
-            // panel3
-            // 
+
+
+
             resources.ApplyResources(panel3, "panel3");
             panel3.Name = "panel3";
-            // 
-            // checkBoxUnescape
-            // 
+
+
+
             resources.ApplyResources(checkBoxUnescape, "checkBoxUnescape");
             checkBoxUnescape.Name = "checkBoxUnescape";
             checkBoxUnescape.UseVisualStyleBackColor = true;
             checkBoxUnescape.CheckedChanged += checkBox1_CheckedChanged;
-            // 
-            // buttonHelp
-            // 
+
+
+
             resources.ApplyResources(buttonHelp, "buttonHelp");
             buttonHelp.Name = "buttonHelp";
             buttonHelp.UseVisualStyleBackColor = true;
             buttonHelp.Click += buttonHelp_Click;
-            // 
-            // textBoxPatternInput
-            // 
+
+
+
             resources.ApplyResources(textBoxPatternInput, "textBoxPatternInput");
             textBoxPatternInput.Name = "textBoxPatternInput";
             textBoxPatternInput.TextChanged += RefreshResult;
-            // 
-            // groupBox2
-            // 
+
+
+
             groupBox2.Controls.Add(textBoxResults);
             resources.ApplyResources(groupBox2, "groupBox2");
             groupBox2.Name = "groupBox2";
             groupBox2.TabStop = false;
-            // 
-            // textBoxResults
-            // 
+
+
+
             textBoxResults.BackColor = System.Drawing.SystemColors.Window;
             resources.ApplyResources(textBoxResults, "textBoxResults");
             textBoxResults.Name = "textBoxResults";
             textBoxResults.ReadOnly = true;
-            // 
-            // panel1
-            // 
+
+
+
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // AdvancedClipboardCopy
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             Controls.Add(groupBox2);

@@ -71,7 +71,7 @@ namespace BulkCrapUninstaller.Forms
                 if (parentDirectory == null)
                     throw new InvalidOperationException("Failed to get MainModule Directory");
 
-                // Ignore targeting BCU itself
+
                 if (PathTools.SubPathIsInsideBasePath(Program.AssemblyLocation.FullName, fileName, true, true))
                     return;
 

@@ -15,11 +15,11 @@ namespace Klocman.Tools
 
         private static readonly Regex GuidMatchRegex = new(GuidMatchPattern, RegexOptions.Compiled);
 
-        /// <summary>
-        /// Extract and parse a guid from the supplied string. Throws if no guid is found.
-        /// </summary>
-        /// <exception cref="ArgumentNullException">The value of 'source' cannot be null. </exception>
-        /// <exception cref="ArgumentException">Failed to parse the input</exception>
+
+
+
+
+
         public static Guid ExtractGuidFromString(string source)
         {
             if (source == null)
@@ -42,12 +42,12 @@ namespace Klocman.Tools
             {
                 throw new ArgumentException("Failed to parse the input", ex);
             }
-            //throw new NotImplementedException();
+
         }
 
-        /// <summary>
-        /// Try to parse the supplied string into a guid. Faster than catching exceptions.
-        /// </summary>
+
+
+
         public static bool GuidTryParse(string s, out Guid result)
         {
             result = Guid.Empty;
@@ -59,10 +59,10 @@ namespace Klocman.Tools
             return true;
         }
 
-        /// <summary>
-        /// Try to extract and parse a guid from the supplied string.
-        /// result = Guid.Empty if operation fails.
-        /// </summary>
+
+
+
+
         public static bool TryExtractGuid(string source, out Guid result)
         {
             result = Guid.Empty;

@@ -68,18 +68,18 @@ namespace UninstallTools.Junk
 
                     if (immediateFiles.Any())
                     {
-                        // No executables, MAYBE safe to remove
-                        // Executables present, bad idea to remove
+
+
                         resultRecord = allFilesContainExe ? ConfidenceRecords.ExecutablesArePresent : ConfidenceRecords.FilesArePresent;
                     }
                     else if (!allFiles.Any())
                     {
-                        // Empty folder, safe to remove
+
                         resultRecord = ConfidenceRecords.IsEmptyFolder;
                     }
                     else
                     {
-                        // This folder is empty, but insides contain stuff
+
                         resultRecord = allFilesContainExe ? ConfidenceRecords.ExecutablesArePresent : ConfidenceRecords.FilesArePresent;
 
                         if (level < 1 && !questionableDirName && !nameIsUsed)
@@ -105,7 +105,7 @@ namespace UninstallTools.Junk
                     if (allFiles.Length > 100)
                         newNode.Confidence.Add(ConfidenceRecords.ManyFilesArePresent);
 
-                    // Remove 2 points for every sublevel
+
                     newNode.Confidence.Add(level * -2);
 
                     if (!subDirectory.GetDirectories().Any())

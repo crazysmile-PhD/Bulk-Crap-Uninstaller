@@ -9,11 +9,11 @@ namespace Klocman.Forms
         private readonly Form _owner;
         private bool _faded;
 
-        /// <summary>
-        ///     Create a new splash screen.
-        /// </summary>
-        /// <param name="owner">Form over which the splas screen will be drawn</param>
-        /// <param name="shownImage">Image that the splash is showing</param>
+
+
+
+
+
         public OverlaySplashScreen(Form owner, Image shownImage) : this()
         {
             _owner = owner;
@@ -33,9 +33,9 @@ namespace Klocman.Forms
             InitializeComponent();
         }
 
-        /// <summary>
-        ///     Fade out the splash screen
-        /// </summary>
+
+
+
         public void FadeOut()
         {
             if (_faded || IsDisposed) return;

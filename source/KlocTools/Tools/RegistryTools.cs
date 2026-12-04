@@ -31,9 +31,9 @@ namespace Klocman.Tools
         private const string HkccRootName = "HKEY_CURRENT_CONFIG";
         private const string HkccShortRootName = "HKCC";
 
-        /// <summary>
-        ///     Rename subkey.
-        /// </summary>
+
+
+
         public static void RenameSubKey(this RegistryKey parentKey,
             string subKeyName, string newSubKeyName)
         {
@@ -41,9 +41,9 @@ namespace Klocman.Tools
             parentKey.DeleteSubKeyTree(subKeyName);
         }
 
-        /// <summary>
-        ///     Move subkey under a new parent.
-        /// </summary>
+
+
+
         public static void MoveSubKey(this RegistryKey parentKey,
             string subKeyName, RegistryKey newParentKey, string newSubKeyName)
         {
@@ -51,18 +51,18 @@ namespace Klocman.Tools
             parentKey.DeleteSubKeyTree(subKeyName);
         }
 
-        /// <summary>
-        ///     Copy subkey.
-        /// </summary>
+
+
+
         public static void CopySubKey(this RegistryKey parentKey,
             string subKeyName, string newSubKeyName)
         {
             CopySubKey(parentKey, subKeyName, parentKey, newSubKeyName);
         }
 
-        /// <summary>
-        ///     Copy subkey to a different parent key.
-        /// </summary>
+
+
+
         public static void CopySubKey(this RegistryKey parentKey,
             string subKeyName, RegistryKey newParentKey, string newSubKeyName)
         {
@@ -99,12 +99,12 @@ namespace Klocman.Tools
             RunRegeditCommand($"{(silent ? "/s " : string.Empty)}\"{fullFilename}\"");
         }
 
-        /// <summary>
-        ///     Export all of the supplied keys to a .reg file using Regedit
-        /// </summary>
-        /// <param name="outputFileName"></param>
-        /// <param name="registryPaths"></param>
-        /// <returns>False if nothing was written, else true</returns>
+
+
+
+
+
+
         public static bool ExportRegistry(string outputFileName, IEnumerable<string> registryPaths)
         {
             var result = new List<string>();
@@ -133,12 +133,12 @@ namespace Klocman.Tools
             return true;
         }
 
-        /// <summary>
-        /// Write specified unescaped values to a .reg file
-        /// </summary>
-        /// <param name="outputFileName">Filename with extension to save as</param>
-        /// <param name="containingKeyPath">Full, rooted registry path of the key containing the values</param>
-        /// <param name="values">Value names and their string values</param>
+
+
+
+
+
+
         public static void ExportRegistryStringValues(string outputFileName, string containingKeyPath,
             params KeyValuePair<string, string>[] values)
         {
@@ -156,29 +156,29 @@ namespace Klocman.Tools
             File.WriteAllText(outputFileName, builder.ToString());
         }
 
-        /// <exception cref="IOException">Registry export failed because of filesystem or permission error. </exception>
+
         public static void ExportRegistry(string outputFileName, string registryPath)
         {
             RunRegeditCommand($"/e \"{outputFileName}\" \"{registryPath}\"");
         }
 
-        /// <summary>
-        ///     Open registry key using its fully qualified path. The key is opened read-only.
-        ///     Root key can be named by either its long or short name. (long: "HKEY_LOCAL_MACHINE", short: "HKLM")
-        /// </summary>
-        /// <param name="fullPath">Full path of the requested registry key</param>
+
+
+
+
+
         public static RegistryKey OpenRegistryKey(string fullPath)
         {
             return OpenRegistryKey(fullPath, false);
         }
 
-        /// <summary>
-        ///     Open registry key using its fully qualified path.
-        ///     Root key can be named by either its long or short name. (long: "HKEY_LOCAL_MACHINE", short: "HKLM")
-        /// </summary>
-        /// <param name="fullPath">Full path of the requested registry key</param>
-        /// <param name="writable">If false, key is opened read-only</param>
-        /// <param name="ignoreAccessExceptions">If true, return null instead of throwin an exception if the key is inaccessible</param>
+
+
+
+
+
+
+
         public static RegistryKey OpenRegistryKey(string fullPath, bool writable, bool ignoreAccessExceptions)
         {
             if(!ignoreAccessExceptions)
@@ -200,12 +200,12 @@ namespace Klocman.Tools
             }
         }
 
-        /// <summary>
-        ///     Open registry key using its fully qualified path.
-        ///     Root key can be named by either its long or short name. (long: "HKEY_LOCAL_MACHINE", short: "HKLM")
-        /// </summary>
-        /// <param name="fullPath">Full path of the requested registry key</param>
-        /// <param name="writable">If false, key is opened read-only</param>
+
+
+
+
+
+
         public static RegistryKey OpenRegistryKey(string fullPath, bool writable)
         {
             if (fullPath == null)
@@ -217,8 +217,8 @@ namespace Klocman.Tools
             var rootKey = GetRootHive(fullPath);
 
             var result = rootKey.OpenSubKey(StripKeyRoot(fullPath), writable);
-            //if (result == null)
-            //    throw new ArgumentException("Invalid subpath");
+
+
             return result;
         }
 
@@ -252,11 +252,11 @@ namespace Klocman.Tools
             return rootKey;
         }
 
-        /// <summary>
-        ///     Return registry key at supplied path. If the key or its parents don't exist, create them before returning.
-        ///     The returned RegistryKey is writable.
-        /// </summary>
-        /// <param name="fullPath">Path of the key to open or create. Not case-sensitive.</param>
+
+
+
+
+
         public static RegistryKey CreateSubKeyRecursively(string fullPath)
         {
             if (fullPath == null)
@@ -272,7 +272,7 @@ namespace Klocman.Tools
             for (var i = 0; i < parts.Length; i++)
             {
                 var newKey = previousKey!.CreateSubKey(parts[i]);
-                // Don't try to close the root key
+
                 if (i > 0)
                     previousKey.Close();
                 previousKey = newKey;
@@ -332,15 +332,15 @@ namespace Klocman.Tools
                 : fullPath.Substring(firstSplitter + 1);
         }
 
-        /*/// <exception cref="ArgumentException">Path can't be empty or null</exception>
-        public static string GetParentRegistryPath(string fullRegistryPath)
-        {
-            if (string.IsNullOrEmpty(fullRegistryPath))
-                throw new ArgumentException("Path can't be empty or null", "fullRegistryPath");
-            fullRegistryPath.TrimEnd('\\');
-            var lastIndex = fullRegistryPath.LastIndexOf('\\');
-            return fullRegistryPath.Substring(0, lastIndex);
-        }*/
+
+
+
+
+
+
+
+
+
 
         public static void RemoveRegistryKey(string fullRegistryPath)
         {
@@ -357,7 +357,7 @@ namespace Klocman.Tools
                 if (key != null)
                 {
                     var subkeyName = Path.GetFileName(fullRegistryPath);
-                    // Check if key exists before attempting to remove to avoid an exception
+
                     if (key.GetSubKeyNames().Contains(subkeyName, StringComparison.OrdinalIgnoreCase))
                         key.DeleteSubKeyTree(subkeyName);
                 }
@@ -408,7 +408,7 @@ namespace Klocman.Tools
 
         private static string[] ExportRegistryHelper(string registryPath)
         {
-            // Check if the key exists
+
             try
             {
                 OpenRegistryKey(registryPath).Close();
@@ -435,7 +435,7 @@ namespace Klocman.Tools
             }
         }
 
-        /// <exception cref="IOException">Could not complete this operation. </exception>
+
         public static void OpenRegKeyInRegedit(string registryPath)
         {
             try

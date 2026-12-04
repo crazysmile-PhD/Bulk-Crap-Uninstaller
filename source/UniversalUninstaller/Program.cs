@@ -12,17 +12,17 @@ namespace UniversalUninstaller
     {
         private static bool _quietMode;
 
-        /// <summary>
-        /// The main entry point for the application.
-        /// args:
-        /// Exe.exe [/q] DirPath
-        /// /q - quiet
-        /// return codes:
-        /// 0 - ok
-        /// 1 - Installation aborted by user (cancel button)
-        /// 11 - invalid arguments
-        /// 161 - failed to delete
-        /// </summary>
+
+
+
+
+
+
+
+
+
+
+
         [STAThread]
         private static int Main()
         {
@@ -121,18 +121,18 @@ namespace UniversalUninstaller
             baseDir.Delete();
         }
 
-        /// <summary>
-        /// FileSystemInfo.Delete is non-blocking, so we have to wait until it finished 
-        /// before deleting the owning directory to prevent dir not empty exceptions.
-        /// </summary>
+
+
+
+
         private static void WaitForDirEmpty(DirectoryInfo baseDir)
         {
             do Thread.Sleep(100); while (baseDir.GetFileSystemInfos().Any());
         }
 
-        /// <summary>
-        /// FileSystemInfo.Delete throws access denied if file or dir is read only.
-        /// </summary>
+
+
+
         private static void ClearReadOnlyFlag(FileSystemInfo info)
         {
             info.Attributes &= ~FileAttributes.ReadOnly;

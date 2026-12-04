@@ -10,25 +10,25 @@ namespace Klocman.Extensions
 {
     public static class TimeExtensions
     {
-        /// <summary>
-        ///     Get fuzzy time string as spoken at present moment when referring to this DateTime.
-        ///     For example 6 years ago, 3 months ago, Just now.
-        /// </summary>
+
+
+
+
         public static string ToFuzzyTimeSinceString(this DateTime source)
         {
             return ToFuzzyTimeSinceString(source, DateTime.Now);
         }
 
-        /// <summary>
-        ///     Get fuzzy time string as spoken at supplied time (now) when referring to this DateTime.
-        ///     For example 6 years ago, 3 months ago, Just now.
-        /// </summary>
-        /// <param name="past">Point in time that happened in the past</param>
-        /// <param name="now">From which point to speak about this DateTime</param>
+
+
+
+
+
+
         public static string ToFuzzyTimeSinceString(this DateTime past, DateTime now)
         {
             var difference = now.Subtract(past);
-            var years = difference.Days/365; //no leap year accounting
+            var years = difference.Days/365;
 
             if (years > 0)
             {
@@ -37,7 +37,7 @@ namespace Klocman.Extensions
                 return string.Format(Localisation.ToFuzzyTimeSinceString_Years_Since, years);
             }
 
-            var months = (difference.Days%365)/30; //naive guess at month size
+            var months = (difference.Days%365)/30;
 
             if (months > 0)
             {

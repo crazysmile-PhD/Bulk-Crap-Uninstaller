@@ -7,9 +7,9 @@ using System;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    /// <summary>
-    /// Hardcoded quiet string generators for specific applications
-    /// </summary>
+
+
+
     public class PredefinedAppQuietUninstallStringGenerator : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
@@ -19,7 +19,7 @@ namespace UninstallTools.Factory.InfoAdders
 
             var uninstallString = target.UninstallString;
 
-            // MS Edge developer builds
+
             if (uninstallString.Contains("--msedge-beta", StringComparison.Ordinal) && uninstallString.Contains("--uninstall", StringComparison.Ordinal))
                 target.QuietUninstallString = uninstallString.Replace("--uninstall", "--force-uninstall");
         }

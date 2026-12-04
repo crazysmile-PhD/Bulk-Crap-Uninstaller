@@ -19,13 +19,13 @@ namespace UninstallTools.Factory.InfoAdders
             if (!_automationEnabled)
                 return;
 
-            /* Use UninstallerFullFilename to get rid of quotes and arguments (InnoSetup doesn't need any arguments)
-             * 
-             * Unlike '/SILENT', when '/VERYSILENT' is specified, the uninstallation progress window is not displayed.
-             * -> But if a restart is necessary and the '/NORESTART' command isn't used, the uninstaller will reboot without asking.
-             * 
-             * /SUPPRESSMSGBOXES Instructs the uninstaller to suppress message boxes. Doesn't affect boxes from spawned processes.
-             */
+
+
+
+
+
+
+
             target.QuietUninstallString = $"\"{target.UninstallerFullFilename}\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART";
         }
 

@@ -37,7 +37,7 @@ namespace BulkCrapUninstaller.Forms
                 objectListView1.Sort();
             };
 
-            // Bug - sorting by column doesn't change the actual order, and disabling sorting doesn't do anything 
+
             objectListView1.HeaderStyle = ColumnHeaderStyle.Nonclickable;
         }
 

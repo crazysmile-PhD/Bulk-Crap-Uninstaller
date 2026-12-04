@@ -45,10 +45,10 @@ namespace Klocman.IO
             var code = MsiWrapper.MsiGetProductInfo(productCode.ToString("B"), property.PropertyName, sbProperty,
                 ref propertyLen);
 
-            //if (code != 0)
-            //    throw new System.IO.IOException("MsiGetProductInfo returned error code " + code);
 
-            //If code is 0 prevent returning junk
+
+
+
             return code != 0 ? null : sbProperty.ToString();
         }
 
@@ -81,34 +81,34 @@ namespace Klocman.IO
             {
                 var ret = (ResultWin32)MsiWrapper.MsiEnumComponents(i, lpComponentBuf);
                 if (ret == ResultWin32.ERROR_NO_MORE_ITEMS) break;
-                // Some MSI products return ERROR_BAD_CONFIGURATION for whatever reason, safest to skip them
+
                 if (ret == ResultWin32.ERROR_BAD_CONFIGURATION) continue;
                 if (ret != 0) throw ret.ToException();
                 yield return lpComponentBuf.ToString();
             }
         }
 
-        /// <summary>
-        /// A list of files, folders, registry keys, and registry values associated with an MSI product.
-        /// </summary>
-        /// <param name="Filenames">A list of full paths of files and folders.</param>
-        /// <param name="RegistryKeys">A list of full paths of registry keys.</param>
-        /// <param name="RegistryValues">A list of full paths of registry keys together with value names.</param>
+
+
+
+
+
+
         public record MsiComponentPaths(IReadOnlyCollection<string> Filenames, IReadOnlyCollection<string> RegistryKeys, IReadOnlyCollection<KeyValuePair<string, string>> RegistryValues);
 
-        /// <summary>
-        /// Retrieves the raw installation path of a specified component, if available.
-        /// </summary>
-        /// <remarks>
-        /// The path can be either a file path or a registry path. If it's a reg path it starts with a number:
-        /// HKEY_CLASSES_ROOT 00
-        /// HKEY_CURRENT_USER 01
-        /// HKEY_LOCAL_MACHINE 02
-        /// HKEY_USERS 03
-        /// On 64-bit operating systems, a value of 20 is added to distinguish native 64bit keys from 32-bit keys that are placed in the Wow6432Node (02 -> 22).
-        /// If a registry path ends with \ it is a registry key, otherwise it's a registry value.</remarks>
-        /// <param name="component">The component identifier to look up.</param>
-        /// <returns>The installation path of the component if found; otherwise, null.</returns>
+
+
+
+
+
+
+
+
+
+
+
+
+
         public static string GetInstalledComponentPathRaw(string component)
         {
             if (ComponentPathLookup.TryGetValue(component, out var value))
@@ -122,7 +122,7 @@ namespace Klocman.IO
                 var lpPathBuf = new StringBuilder(512);
                 var pcchPathBuf = lpPathBuf.Capacity;
                 var state = MsiWrapper.MsiGetComponentPath(product, component, lpPathBuf, ref pcchPathBuf);
-                if (state == MsiWrapper.INSTALLSTATE.INSTALLSTATE_LOCAL) // TODO also include source?
+                if (state == MsiWrapper.INSTALLSTATE.INSTALLSTATE_LOCAL)
                 {
                     value = lpPathBuf.ToString();
                     ComponentPathLookup[component] = value;
@@ -149,11 +149,11 @@ namespace Klocman.IO
             foreach (var component in components)
             {
                 var path = GetInstalledComponentPathRaw(component);
-                if (!string.IsNullOrEmpty(path) && path.Length > 3) // Length of at least 4 will also exclude disk roots whenever they are included for some reason
+                if (!string.IsNullOrEmpty(path) && path.Length > 3)
                 {
                     if (char.IsDigit(path[0]) && char.IsDigit(path[1]) && path[2] == ':')
                     {
-                        // Convert to a valid registry path
+
                         var hiveId = path[1] - '0';
                         var hiveName = hiveId switch
                         {
@@ -169,12 +169,12 @@ namespace Klocman.IO
                         };
                         path = hiveName + path[3..];
 
-                        // Deal with Wow6432Node redirection
+
                         var isWow64 = ProcessTools.Is64BitProcess && path[0] == '0';
                         if (isWow64 && !path.Contains(@"\Wow6432Node\", StringComparison.OrdinalIgnoreCase))
                         {
                             path = path.Replace(@"HKEY_LOCAL_MACHINE\Software\", @"HKEY_LOCAL_MACHINE\Software\Wow6432Node\", StringComparison.OrdinalIgnoreCase)
-                                       // TODO: Might not be required? HKCR is virtualized and shows both 64 and 32 keys. Some 32bit apps might manage to put their keys in root too?
+
                                        .Replace(@"HKEY_CLASSES_ROOT\", @"HKEY_CLASSES_ROOT\Wow6432Node\", StringComparison.OrdinalIgnoreCase);
                         }
 
@@ -205,10 +205,10 @@ namespace Klocman.IO
 
                 var sw = Stopwatch.StartNew();
 
-                // TODO This is slow, on the order of ~8 seconds (4 with AsParallel) on an SSD. It could use caching of GetProductCode and _componentPathLookup
-                // 20% of time is spent in GetAllComponents, 80% in GetProductCode
+
+
                 _componentLookup = GetAllComponents()
-                                   .ToList().AsParallel() // Cuts total time by about 45%, ToList is critical
+                                   .ToList().AsParallel()
                                    .ToLookup(GetProductCode, StringComparer.OrdinalIgnoreCase);
 
                 _reverseComponentLookup = _componentLookup
@@ -228,13 +228,13 @@ namespace Klocman.IO
             }
         }
 
-        // TODO Use the lookups instead? Some products don't have any components though.
+
         public static bool IsInstalled(Guid productCodeGuid)
         {
             var productCode = productCodeGuid.ToString("B");
             var state = MsiWrapper.MsiQueryProductState(productCode);
-            // https://learn.microsoft.com/en-us/windows/win32/api/msi/nf-msi-msiqueryproductstatea
-            // Default - installed for current user, Absent - installed for another user
+
+
             return state is MsiWrapper.INSTALLSTATE.INSTALLSTATE_DEFAULT or MsiWrapper.INSTALLSTATE.INSTALLSTATE_ABSENT;
         }
     }

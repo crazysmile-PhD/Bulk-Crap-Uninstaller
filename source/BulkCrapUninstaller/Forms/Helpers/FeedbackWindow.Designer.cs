@@ -2,15 +2,15 @@
 {
     partial class FeedbackWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -32,22 +32,22 @@
             webBrowser = new System.Windows.Forms.WebBrowser();
             loadingLabel = new System.Windows.Forms.Label();
             SuspendLayout();
-            // 
-            // webBrowser
-            // 
+
+
+
             webBrowser.AllowWebBrowserDrop = false;
             resources.ApplyResources(webBrowser, "webBrowser");
             webBrowser.IsWebBrowserContextMenuEnabled = false;
             webBrowser.Name = "webBrowser";
-            // 
-            // loadingLabel
-            // 
+
+
+
             resources.ApplyResources(loadingLabel, "loadingLabel");
             loadingLabel.Name = "loadingLabel";
             loadingLabel.UseWaitCursor = true;
-            // 
-            // FeedbackWindow
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             Controls.Add(loadingLabel);

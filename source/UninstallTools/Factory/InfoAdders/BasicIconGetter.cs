@@ -15,7 +15,7 @@ namespace UninstallTools.Factory.InfoAdders
             if (entry.IconBitmap != null)
                 return;
 
-            // Check for any specified icons
+
             if (!string.IsNullOrEmpty(entry.DisplayIcon) &&
                 !ApplicationEntryTools.PathPointsToMsiExec(entry.DisplayIcon))
             {
@@ -36,7 +36,7 @@ namespace UninstallTools.Factory.InfoAdders
                     }
                     catch
                     {
-                        // Ignore error and try another method
+
                     }
                 }
 

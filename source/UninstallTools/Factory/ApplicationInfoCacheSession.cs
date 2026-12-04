@@ -5,7 +5,7 @@ using System.IO;
 namespace UninstallTools.Factory
 {
 #nullable enable
-    /// <summary>Owns an optional cache and retires snapshots when it is disabled.</summary>
+
     public sealed class ApplicationInfoCacheSession
     {
         private readonly object _sync = new();

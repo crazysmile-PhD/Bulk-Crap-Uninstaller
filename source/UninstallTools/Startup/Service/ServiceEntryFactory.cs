@@ -24,15 +24,15 @@ namespace UninstallTools.Startup.Service
             Disabled
         }
 
-        /* ServiceType
-        Kernel Driver 
-        File System Driver 
-        Adapter 
-        Recognizer Driver 
-        Own Process 
-        Share Process 
-        Interactive Process 
-        */
+
+
+
+
+
+
+
+
+
 
         public static IEnumerable<ServiceEntry> GetServiceEntries()
         {
@@ -44,11 +44,11 @@ namespace UninstallTools.Startup.Service
 
                 foreach (var queryObj in searcher.Get())
                 {
-                    // Skip drivers and adapters
+
                     if (queryObj["ServiceType"] is not string serviceType || !serviceType.Contains("Process"))
                         continue;
 
-                    // Don't show system services
+
                     if (queryObj["PathName"] is not string filename || filename.Contains(
                         WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS),
                         StringComparison.InvariantCultureIgnoreCase))
@@ -56,9 +56,9 @@ namespace UninstallTools.Startup.Service
 
                     var e = new ServiceEntry((string)queryObj["Name"], queryObj["DisplayName"] as string, filename);
 
-                    //queryObj["Caption"]);
-                    //queryObj["Description"]);
-                    //queryObj["ProcessId"]
+
+
+
 
                     results.Add(e);
                 }
@@ -80,13 +80,13 @@ namespace UninstallTools.Startup.Service
         {
             var classInstance = GetServiceObject(serviceName);
 
-            // Obtain in-parameters for the method
+
             var inParams = classInstance.GetMethodParameters("ChangeStartMode");
 
-            // Add the input parameters.
+
             inParams["StartMode"] = newState ? "Automatic" : "Disabled";
 
-            // Execute the method and obtain the return values.
+
             var outParams = classInstance.InvokeMethod("ChangeStartMode", inParams, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
             CheckReturnValue(outParams);
         }
@@ -105,9 +105,9 @@ namespace UninstallTools.Startup.Service
 
             var classInstance = GetServiceObject(serviceName);
 
-            // Execute the method and obtain the return values.
+
             var outParams = classInstance.InvokeMethod("Delete", null, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
-            CheckReturnValue(outParams, 16); // 16 - Service Marked For Deletion
+            CheckReturnValue(outParams, 16);
         }
 
         private static void CheckReturnValue(ManagementBaseObject outParams, params UInt32[] ignoredCodes)
@@ -117,7 +117,7 @@ namespace UninstallTools.Startup.Service
             var exitCode = (UInt32)outParams["ReturnValue"];
             if (exitCode == 0 || ignoredCodes.Any(x => x == exitCode)) return;
 
-            if (exitCode == 2) // 2 - Access Denied
+            if (exitCode == 2)
                 throw new SecurityException("The user does not have the necessary access.");
 
             throw new ManagementException("Action failed with return value " + outParams["ReturnValue"] +

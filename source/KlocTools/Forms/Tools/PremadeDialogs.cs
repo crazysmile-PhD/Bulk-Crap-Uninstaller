@@ -23,10 +23,10 @@ namespace Klocman.Forms.Tools
 
         public static Action<Exception> SendErrorAction { get; set; }
 
-        /// <summary>
-        ///     Attempt to run the specified command then catch and display any exceptions in a message box.
-        ///     True is returned if there were no exceptions thrown.
-        /// </summary>
+
+
+
+
         public static bool StartProcessSafely(string command)
         {
             try
@@ -36,7 +36,7 @@ namespace Klocman.Forms.Tools
             }
             catch (Win32Exception)
             {
-                // Thrown then user cancels the unverified file execute dialog
+
             }
             catch (Exception ex)
             {
@@ -45,10 +45,10 @@ namespace Klocman.Forms.Tools
             return false;
         }
 
-        /// <summary>
-        ///     Attempt to run the specified command then catch and display any exceptions in a message box.
-        ///     True is returned if there were no exceptions thrown.
-        /// </summary>
+
+
+
+
         public static bool StartProcessSafely(string command, string arguments)
         {
             try
@@ -58,7 +58,7 @@ namespace Klocman.Forms.Tools
             }
             catch (Win32Exception)
             {
-                // Thrown then user cancels the unverified file execute dialog
+
             }
             catch (Exception ex)
             {
@@ -67,10 +67,10 @@ namespace Klocman.Forms.Tools
             return false;
         }
 
-        /// <summary>
-        ///     Show a generic error message with supplied exception info. Shows all inner exceptions and stack traces as well as a
-        ///     copy button.
-        /// </summary>
+
+
+
+
         public static void GenericError(Exception ex)
         {
             if (ex == null)
@@ -128,9 +128,9 @@ namespace Klocman.Forms.Tools
             return result;
         }
 
-        /// <summary>
-        ///     Show a generic error message.
-        /// </summary>
+
+
+
         public static void GenericError(string errorType, string additionalInfo = null)
         {
             if (string.IsNullOrEmpty(errorType))
@@ -163,9 +163,9 @@ namespace Klocman.Forms.Tools
                    == CustomMessageBox.PressedButton.Middle;
         }
 
-        /// <summary>
-        ///     If user choses to send error information, SendErrorAction is called.
-        /// </summary>
+
+
+
         private static void SendErrorQuestion(Exception ex)
         {
             switch (CustomMessageBox.ShowDialog(DefaultOwner,

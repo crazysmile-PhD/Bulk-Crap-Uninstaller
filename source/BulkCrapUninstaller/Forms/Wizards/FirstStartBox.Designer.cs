@@ -2,15 +2,15 @@
 {
     partial class FirstStartBox
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -140,9 +140,9 @@
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
-            // 
-            // panelNavigation
-            // 
+
+
+
             panelNavigation.BackColor = System.Drawing.SystemColors.Control;
             panelNavigation.Controls.Add(labelProgress);
             panelNavigation.Controls.Add(buttonExit);
@@ -151,42 +151,42 @@
             panelNavigation.Controls.Add(buttonNext);
             resources.ApplyResources(panelNavigation, "panelNavigation");
             panelNavigation.Name = "panelNavigation";
-            // 
-            // labelProgress
-            // 
+
+
+
             resources.ApplyResources(labelProgress, "labelProgress");
             labelProgress.ForeColor = System.Drawing.SystemColors.GrayText;
             labelProgress.Name = "labelProgress";
-            // 
-            // buttonExit
-            // 
+
+
+
             resources.ApplyResources(buttonExit, "buttonExit");
             buttonExit.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonExit.Name = "buttonExit";
             buttonExit.UseVisualStyleBackColor = true;
             buttonExit.Click += CloseWizard;
-            // 
-            // buttonPrev
-            // 
+
+
+
             resources.ApplyResources(buttonPrev, "buttonPrev");
             buttonPrev.Name = "buttonPrev";
             buttonPrev.UseVisualStyleBackColor = true;
             buttonPrev.Click += buttonPrev_Click;
-            // 
-            // panel4
-            // 
+
+
+
             resources.ApplyResources(panel4, "panel4");
             panel4.Name = "panel4";
-            // 
-            // buttonNext
-            // 
+
+
+
             resources.ApplyResources(buttonNext, "buttonNext");
             buttonNext.Name = "buttonNext";
             buttonNext.UseVisualStyleBackColor = true;
             buttonNext.Click += buttonNext_Click;
-            // 
-            // scrollPanel
-            // 
+
+
+
             resources.ApplyResources(scrollPanel, "scrollPanel");
             scrollPanel.Controls.Add(panel3);
             scrollPanel.Controls.Add(panel2);
@@ -202,108 +202,108 @@
             scrollPanel.Controls.Add(spacer1);
             scrollPanel.Controls.Add(page1);
             scrollPanel.Name = "scrollPanel";
-            // 
-            // panel3
-            // 
+
+
+
             resources.ApplyResources(panel3, "panel3");
             panel3.Name = "panel3";
-            // 
-            // panel2
-            // 
+
+
+
             resources.ApplyResources(panel2, "panel2");
             panel2.Name = "panel2";
-            // 
-            // page5
-            // 
+
+
+
             page5.Controls.Add(panel12);
             page5.Controls.Add(flowLayoutPanel6);
             page5.Controls.Add(p5finishTitle);
             resources.ApplyResources(page5, "page5");
             page5.Name = "page5";
-            // 
-            // panel12
-            // 
+
+
+
             panel12.Controls.Add(buttonMore);
             panel12.Controls.Add(buttonHelp);
             panel12.Controls.Add(buttonFinish);
             resources.ApplyResources(panel12, "panel12");
             panel12.Name = "panel12";
-            // 
-            // buttonMore
-            // 
+
+
+
             resources.ApplyResources(buttonMore, "buttonMore");
             buttonMore.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonMore.Name = "buttonMore";
             buttonMore.UseVisualStyleBackColor = true;
             buttonMore.Click += buttonMore_Click;
-            // 
-            // buttonHelp
-            // 
+
+
+
             resources.ApplyResources(buttonHelp, "buttonHelp");
             buttonHelp.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonHelp.Name = "buttonHelp";
             buttonHelp.UseVisualStyleBackColor = true;
             buttonHelp.Click += buttonHelp_Click;
-            // 
-            // buttonFinish
-            // 
+
+
+
             resources.ApplyResources(buttonFinish, "buttonFinish");
             buttonFinish.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonFinish.Name = "buttonFinish";
             buttonFinish.UseVisualStyleBackColor = true;
             buttonFinish.Click += CloseWizard;
-            // 
-            // flowLayoutPanel6
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel6, "flowLayoutPanel6");
             flowLayoutPanel6.Controls.Add(p5finishContact);
             flowLayoutPanel6.Controls.Add(p5LinkContact);
             flowLayoutPanel6.Controls.Add(p5finishHomepage);
             flowLayoutPanel6.Controls.Add(p5LinkHomepage);
             flowLayoutPanel6.Name = "flowLayoutPanel6";
-            // 
-            // p5finishContact
-            // 
+
+
+
             resources.ApplyResources(p5finishContact, "p5finishContact");
             p5finishContact.Name = "p5finishContact";
-            // 
-            // p5LinkContact
-            // 
+
+
+
             resources.ApplyResources(p5LinkContact, "p5LinkContact");
             p5LinkContact.Name = "p5LinkContact";
             p5LinkContact.TabStop = true;
             p5LinkContact.LinkClicked += OpenContactForm;
-            // 
-            // p5finishHomepage
-            // 
+
+
+
             resources.ApplyResources(p5finishHomepage, "p5finishHomepage");
             p5finishHomepage.Name = "p5finishHomepage";
-            // 
-            // p5LinkHomepage
-            // 
+
+
+
             resources.ApplyResources(p5LinkHomepage, "p5LinkHomepage");
             p5LinkHomepage.Name = "p5LinkHomepage";
             p5LinkHomepage.TabStop = true;
             p5LinkHomepage.LinkClicked += OpenHomepage;
-            // 
-            // p5finishTitle
-            // 
+
+
+
             resources.ApplyResources(p5finishTitle, "p5finishTitle");
             p5finishTitle.Name = "p5finishTitle";
-            // 
-            // spacer4
-            // 
+
+
+
             resources.ApplyResources(spacer4, "spacer4");
             spacer4.Name = "spacer4";
-            // 
-            // pageNetwork
-            // 
+
+
+
             pageNetwork.Controls.Add(flowLayoutPanel2);
             resources.ApplyResources(pageNetwork, "pageNetwork");
             pageNetwork.Name = "pageNetwork";
-            // 
-            // flowLayoutPanel2
-            // 
+
+
+
             flowLayoutPanel2.Controls.Add(p4netTitle);
             flowLayoutPanel2.Controls.Add(p4netDesc);
             flowLayoutPanel2.Controls.Add(p4netDesc1);
@@ -318,83 +318,83 @@
             flowLayoutPanel2.Controls.Add(checkBoxRatings);
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Name = "flowLayoutPanel2";
-            // 
-            // p4netTitle
-            // 
+
+
+
             resources.ApplyResources(p4netTitle, "p4netTitle");
             p4netTitle.Name = "p4netTitle";
-            // 
-            // p4netDesc
-            // 
+
+
+
             resources.ApplyResources(p4netDesc, "p4netDesc");
             p4netDesc.Name = "p4netDesc";
-            // 
-            // p4netDesc1
-            // 
+
+
+
             resources.ApplyResources(p4netDesc1, "p4netDesc1");
             p4netDesc1.Name = "p4netDesc1";
-            // 
-            // p4netDesc2
-            // 
+
+
+
             resources.ApplyResources(p4netDesc2, "p4netDesc2");
             p4netDesc2.Name = "p4netDesc2";
-            // 
-            // p4netDesc3
-            // 
+
+
+
             resources.ApplyResources(p4netDesc3, "p4netDesc3");
             p4netDesc3.Name = "p4netDesc3";
-            // 
-            // p4netDesc4
-            // 
+
+
+
             resources.ApplyResources(p4netDesc4, "p4netDesc4");
             p4netDesc4.Name = "p4netDesc4";
-            // 
-            // p4netErrors
-            // 
+
+
+
             resources.ApplyResources(p4netErrors, "p4netErrors");
             p4netErrors.Name = "p4netErrors";
-            // 
-            // checkBoxUpdateSearch
-            // 
+
+
+
             resources.ApplyResources(checkBoxUpdateSearch, "checkBoxUpdateSearch");
             checkBoxUpdateSearch.Name = "checkBoxUpdateSearch";
             checkBoxUpdateSearch.UseVisualStyleBackColor = true;
-            // 
-            // p4netUpdateAdd
-            // 
+
+
+
             resources.ApplyResources(p4netUpdateAdd, "p4netUpdateAdd");
             p4netUpdateAdd.Name = "p4netUpdateAdd";
-            // 
-            // checkBoxSendStats
-            // 
+
+
+
             resources.ApplyResources(checkBoxSendStats, "checkBoxSendStats");
             checkBoxSendStats.Name = "checkBoxSendStats";
             checkBoxSendStats.UseVisualStyleBackColor = true;
-            // 
-            // p4netUsageAdd
-            // 
+
+
+
             resources.ApplyResources(p4netUsageAdd, "p4netUsageAdd");
             p4netUsageAdd.Name = "p4netUsageAdd";
-            // 
-            // checkBoxRatings
-            // 
+
+
+
             resources.ApplyResources(checkBoxRatings, "checkBoxRatings");
             checkBoxRatings.Name = "checkBoxRatings";
             checkBoxRatings.UseVisualStyleBackColor = true;
-            // 
-            // panel5
-            // 
+
+
+
             resources.ApplyResources(panel5, "panel5");
             panel5.Name = "panel5";
-            // 
-            // pageCorrupted
-            // 
+
+
+
             pageCorrupted.Controls.Add(flowLayoutPanel1);
             resources.ApplyResources(pageCorrupted, "pageCorrupted");
             pageCorrupted.Name = "pageCorrupted";
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             flowLayoutPanel1.Controls.Add(pCorTitle);
             flowLayoutPanel1.Controls.Add(pCorDesc);
             flowLayoutPanel1.Controls.Add(pCorViewInvalidTitle);
@@ -407,72 +407,72 @@
             flowLayoutPanel1.Controls.Add(pCorOrphansComment);
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // pCorTitle
-            // 
+
+
+
             resources.ApplyResources(pCorTitle, "pCorTitle");
             pCorTitle.Name = "pCorTitle";
-            // 
-            // pCorDesc
-            // 
+
+
+
             resources.ApplyResources(pCorDesc, "pCorDesc");
             pCorDesc.Name = "pCorDesc";
-            // 
-            // pCorViewInvalidTitle
-            // 
+
+
+
             resources.ApplyResources(pCorViewInvalidTitle, "pCorViewInvalidTitle");
             pCorViewInvalidTitle.Name = "pCorViewInvalidTitle";
-            // 
-            // pCorViewInvalid
-            // 
+
+
+
             resources.ApplyResources(pCorViewInvalid, "pCorViewInvalid");
             pCorViewInvalid.Name = "pCorViewInvalid";
-            // 
-            // checkBoxInvalidTest
-            // 
+
+
+
             resources.ApplyResources(checkBoxInvalidTest, "checkBoxInvalidTest");
             checkBoxInvalidTest.Name = "checkBoxInvalidTest";
             checkBoxInvalidTest.UseVisualStyleBackColor = true;
-            // 
-            // pCorViewinvalidComment
-            // 
+
+
+
             resources.ApplyResources(pCorViewinvalidComment, "pCorViewinvalidComment");
             pCorViewinvalidComment.Name = "pCorViewinvalidComment";
-            // 
-            // pCorOrphansTitle
-            // 
+
+
+
             resources.ApplyResources(pCorOrphansTitle, "pCorOrphansTitle");
             pCorOrphansTitle.Name = "pCorOrphansTitle";
-            // 
-            // pCorOrphansMessage
-            // 
+
+
+
             resources.ApplyResources(pCorOrphansMessage, "pCorOrphansMessage");
             pCorOrphansMessage.Name = "pCorOrphansMessage";
-            // 
-            // checkBoxOrphans
-            // 
+
+
+
             resources.ApplyResources(checkBoxOrphans, "checkBoxOrphans");
             checkBoxOrphans.Name = "checkBoxOrphans";
             checkBoxOrphans.UseVisualStyleBackColor = true;
-            // 
-            // pCorOrphansComment
-            // 
+
+
+
             resources.ApplyResources(pCorOrphansComment, "pCorOrphansComment");
             pCorOrphansComment.Name = "pCorOrphansComment";
-            // 
-            // spacer3
-            // 
+
+
+
             resources.ApplyResources(spacer3, "spacer3");
             spacer3.Name = "spacer3";
-            // 
-            // page3
-            // 
+
+
+
             page3.Controls.Add(flowLayoutPanel4);
             resources.ApplyResources(page3, "page3");
             page3.Name = "page3";
-            // 
-            // flowLayoutPanel4
-            // 
+
+
+
             flowLayoutPanel4.Controls.Add(p3advTitle);
             flowLayoutPanel4.Controls.Add(p3advDesc);
             flowLayoutPanel4.Controls.Add(p3advSyscompTitle);
@@ -485,73 +485,73 @@
             flowLayoutPanel4.Controls.Add(p3advProtectAdd);
             resources.ApplyResources(flowLayoutPanel4, "flowLayoutPanel4");
             flowLayoutPanel4.Name = "flowLayoutPanel4";
-            // 
-            // p3advTitle
-            // 
+
+
+
             resources.ApplyResources(p3advTitle, "p3advTitle");
             p3advTitle.Name = "p3advTitle";
-            // 
-            // p3advDesc
-            // 
+
+
+
             resources.ApplyResources(p3advDesc, "p3advDesc");
             p3advDesc.Name = "p3advDesc";
-            // 
-            // p3advSyscompTitle
-            // 
+
+
+
             resources.ApplyResources(p3advSyscompTitle, "p3advSyscompTitle");
             p3advSyscompTitle.Name = "p3advSyscompTitle";
-            // 
-            // p3advSyscomp
-            // 
+
+
+
             resources.ApplyResources(p3advSyscomp, "p3advSyscomp");
             p3advSyscomp.Name = "p3advSyscomp";
-            // 
-            // checkBoxListSysComp
-            // 
+
+
+
             resources.ApplyResources(checkBoxListSysComp, "checkBoxListSysComp");
             checkBoxListSysComp.Name = "checkBoxListSysComp";
             checkBoxListSysComp.UseVisualStyleBackColor = true;
-            // 
-            // p3advProtectTitle
-            // 
+
+
+
             resources.ApplyResources(p3advProtectTitle, "p3advProtectTitle");
             p3advProtectTitle.Name = "p3advProtectTitle";
-            // 
-            // p3advProtect
-            // 
+
+
+
             resources.ApplyResources(p3advProtect, "p3advProtect");
             p3advProtect.Name = "p3advProtect";
-            // 
-            // checkBoxListProtected
-            // 
+
+
+
             resources.ApplyResources(checkBoxListProtected, "checkBoxListProtected");
             checkBoxListProtected.Name = "checkBoxListProtected";
             checkBoxListProtected.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxDiisableProtection
-            // 
+
+
+
             resources.ApplyResources(checkBoxDiisableProtection, "checkBoxDiisableProtection");
             checkBoxDiisableProtection.Name = "checkBoxDiisableProtection";
             checkBoxDiisableProtection.UseVisualStyleBackColor = true;
-            // 
-            // p3advProtectAdd
-            // 
+
+
+
             resources.ApplyResources(p3advProtectAdd, "p3advProtectAdd");
             p3advProtectAdd.Name = "p3advProtectAdd";
-            // 
-            // spacer2
-            // 
+
+
+
             resources.ApplyResources(spacer2, "spacer2");
             spacer2.Name = "spacer2";
-            // 
-            // page2
-            // 
+
+
+
             page2.Controls.Add(flowLayoutPanel3);
             resources.ApplyResources(page2, "page2");
             page2.Name = "page2";
-            // 
-            // flowLayoutPanel3
-            // 
+
+
+
             flowLayoutPanel3.Controls.Add(p2viewTitle);
             flowLayoutPanel3.Controls.Add(p2viewDetail);
             flowLayoutPanel3.Controls.Add(p2viewDetail1);
@@ -565,79 +565,79 @@
             flowLayoutPanel3.Controls.Add(p2viewAdd);
             resources.ApplyResources(flowLayoutPanel3, "flowLayoutPanel3");
             flowLayoutPanel3.Name = "flowLayoutPanel3";
-            // 
-            // p2viewTitle
-            // 
+
+
+
             resources.ApplyResources(p2viewTitle, "p2viewTitle");
             p2viewTitle.Name = "p2viewTitle";
-            // 
-            // p2viewDetail
-            // 
+
+
+
             resources.ApplyResources(p2viewDetail, "p2viewDetail");
             p2viewDetail.Name = "p2viewDetail";
-            // 
-            // p2viewDetail1
-            // 
+
+
+
             resources.ApplyResources(p2viewDetail1, "p2viewDetail1");
             p2viewDetail1.Name = "p2viewDetail1";
-            // 
-            // p2viewDetail2
-            // 
+
+
+
             resources.ApplyResources(p2viewDetail2, "p2viewDetail2");
             p2viewDetail2.Name = "p2viewDetail2";
-            // 
-            // p2viewDetail3
-            // 
+
+
+
             resources.ApplyResources(p2viewDetail3, "p2viewDetail3");
             p2viewDetail3.Name = "p2viewDetail3";
-            // 
-            // checkBoxGroups
-            // 
+
+
+
             resources.ApplyResources(checkBoxGroups, "checkBoxGroups");
             checkBoxGroups.Name = "checkBoxGroups";
             checkBoxGroups.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxCheckboxes
-            // 
+
+
+
             resources.ApplyResources(checkBoxCheckboxes, "checkBoxCheckboxes");
             checkBoxCheckboxes.Name = "checkBoxCheckboxes";
             checkBoxCheckboxes.UseVisualStyleBackColor = true;
-            // 
-            // p2viewCertsTitle
-            // 
+
+
+
             resources.ApplyResources(p2viewCertsTitle, "p2viewCertsTitle");
             p2viewCertsTitle.Name = "p2viewCertsTitle";
-            // 
-            // p2viewCerts
-            // 
+
+
+
             resources.ApplyResources(p2viewCerts, "p2viewCerts");
             p2viewCerts.Name = "p2viewCerts";
-            // 
-            // checkBoxCertTest
-            // 
+
+
+
             resources.ApplyResources(checkBoxCertTest, "checkBoxCertTest");
             checkBoxCertTest.Name = "checkBoxCertTest";
             checkBoxCertTest.UseVisualStyleBackColor = true;
-            // 
-            // p2viewAdd
-            // 
+
+
+
             resources.ApplyResources(p2viewAdd, "p2viewAdd");
             p2viewAdd.Name = "p2viewAdd";
-            // 
-            // spacer1
-            // 
+
+
+
             resources.ApplyResources(spacer1, "spacer1");
             spacer1.Name = "spacer1";
-            // 
-            // page1
-            // 
+
+
+
             page1.Controls.Add(flowLayoutPanel5);
             page1.Controls.Add(panel1);
             resources.ApplyResources(page1, "page1");
             page1.Name = "page1";
-            // 
-            // flowLayoutPanel5
-            // 
+
+
+
             flowLayoutPanel5.Controls.Add(p1welcomeHeading);
             flowLayoutPanel5.Controls.Add(p1welcomeSubheading);
             flowLayoutPanel5.Controls.Add(p1languageHeading);
@@ -647,87 +647,87 @@
             flowLayoutPanel5.Controls.Add(p1linkLabelContact);
             resources.ApplyResources(flowLayoutPanel5, "flowLayoutPanel5");
             flowLayoutPanel5.Name = "flowLayoutPanel5";
-            // 
-            // p1welcomeHeading
-            // 
+
+
+
             resources.ApplyResources(p1welcomeHeading, "p1welcomeHeading");
             p1welcomeHeading.Name = "p1welcomeHeading";
-            // 
-            // p1welcomeSubheading
-            // 
+
+
+
             resources.ApplyResources(p1welcomeSubheading, "p1welcomeSubheading");
             p1welcomeSubheading.Name = "p1welcomeSubheading";
-            // 
-            // p1languageHeading
-            // 
+
+
+
             resources.ApplyResources(p1languageHeading, "p1languageHeading");
             p1languageHeading.Name = "p1languageHeading";
-            // 
-            // p1languageDesc
-            // 
+
+
+
             resources.ApplyResources(p1languageDesc, "p1languageDesc");
             p1languageDesc.Name = "p1languageDesc";
-            // 
-            // panel9
-            // 
+
+
+
             panel9.Controls.Add(comboBoxLanguage);
             panel9.Controls.Add(buttonLanguageApply);
             resources.ApplyResources(panel9, "panel9");
             panel9.Name = "panel9";
-            // 
-            // comboBoxLanguage
-            // 
+
+
+
             comboBoxLanguage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboBoxLanguage.FormattingEnabled = true;
             resources.ApplyResources(comboBoxLanguage, "comboBoxLanguage");
             comboBoxLanguage.Name = "comboBoxLanguage";
-            // 
-            // buttonLanguageApply
-            // 
+
+
+
             resources.ApplyResources(buttonLanguageApply, "buttonLanguageApply");
             buttonLanguageApply.Name = "buttonLanguageApply";
             buttonLanguageApply.UseVisualStyleBackColor = true;
             buttonLanguageApply.Click += buttonLanguageApply_Click;
-            // 
-            // p1languageExtradetails
-            // 
+
+
+
             resources.ApplyResources(p1languageExtradetails, "p1languageExtradetails");
             p1languageExtradetails.Name = "p1languageExtradetails";
-            // 
-            // p1linkLabelContact
-            // 
+
+
+
             resources.ApplyResources(p1linkLabelContact, "p1linkLabelContact");
             p1linkLabelContact.Name = "p1linkLabelContact";
             p1linkLabelContact.TabStop = true;
             p1linkLabelContact.LinkClicked += OpenContactForm;
-            // 
-            // panel1
-            // 
+
+
+
             panel1.Controls.Add(pictureBox1);
             panel1.Controls.Add(label2);
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // pictureBox1
-            // 
+
+
+
             resources.ApplyResources(pictureBox1, "pictureBox1");
             pictureBox1.Image = Properties.Resources._bcu_logo;
             pictureBox1.Name = "pictureBox1";
             pictureBox1.TabStop = false;
-            // 
-            // label2
-            // 
+
+
+
             resources.ApplyResources(label2, "label2");
             label2.ForeColor = System.Drawing.Color.FromArgb(64, 64, 64);
             label2.Name = "label2";
-            // 
-            // timer1
-            // 
+
+
+
             timer1.Interval = 15;
             timer1.Tick += timer1_Tick;
-            // 
-            // FirstStartBox
-            // 
+
+
+
             AcceptButton = buttonNext;
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

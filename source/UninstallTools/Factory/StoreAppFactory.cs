@@ -25,9 +25,9 @@ namespace UninstallTools.Factory
             return $"Remove-AppxPackage -package {fullName} -confirm:$false";
         }
 
-        /// <summary>
-        /// Convert supplied store app entries to power shell uninstall commands. Non-store app entries are ignored.
-        /// </summary>
+
+
+
         public static string[] ToPowerShellRemoveCommands(IEnumerable<ApplicationUninstallerEntry> appEntries)
         {
             return appEntries.Where(x => x.UninstallerKind == UninstallerType.StoreApp)
@@ -88,7 +88,7 @@ namespace UninstallTools.Factory
                 if (result.InstallLocation.StartsWith(windowsPath, StringComparison.InvariantCultureIgnoreCase))
                 {
                     result.SystemComponent = true;
-                    //result.IsProtected = true;
+
                 }
 
                 results.Add(result);

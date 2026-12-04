@@ -20,10 +20,10 @@ namespace NBug.Core.Util.Serialization
     [Serializable]
     public class SerializableException
     {
-        /// <summary>
-        ///     Initializes a new instance of the <see cref="SerializableException" /> class.
-        ///     Default constructor provided for XML serialization and de-serialization.
-        /// </summary>
+
+
+
+
         public SerializableException()
         {
         }
@@ -39,7 +39,7 @@ namespace NBug.Core.Util.Serialization
             var oldUICulture = Thread.CurrentThread.CurrentUICulture;
             try
             {
-                // Prefer messages in English, instead of in language of the user.
+
                 Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
                 Thread.CurrentThread.CurrentUICulture = CultureInfo.InvariantCulture;
 
@@ -51,7 +51,7 @@ namespace NBug.Core.Util.Serialization
                     {
                         if (entry.Value != null)
                         {
-                            // Assign 'Data' property only if there is at least one entry with non-null value
+
                             if (Data == null)
                             {
                                 Data = new SerializableDictionary<object, object>();
@@ -71,18 +71,18 @@ namespace NBug.Core.Util.Serialization
                 {
                     InnerException = new SerializableException(exception.InnerException);
                 }
-                /*
-				if (exception is AggregateException)
-				{
-					this.InnerExceptions = new List<SerializableException>();
 
-					foreach (var innerException in ((AggregateException)exception).InnerExceptions)
-					{
-						this.InnerExceptions.Add(new SerializableException(innerException));
-					}
 
-					this.InnerExceptions.RemoveAt(0);
-				}*/
+
+
+
+
+
+
+
+
+
+
 
                 Message = exception.Message != string.Empty ? exception.Message : string.Empty;
 
@@ -118,15 +118,15 @@ namespace NBug.Core.Util.Serialization
         public string Message { get; set; }
         public string Source { get; set; }
         public string StackTrace { get; set; }
-        // This will make TargetSite property XML serializable but RuntimeMethodInfo class does not have a parameterless
-        // constructor thus the serializer throws an exception if full info is used
+
+
         public string TargetSite { get; set; }
         public string Type { get; set; }
 
         public override string ToString()
         {
             var serializer = XmlSerializer.FromTypes(new[] {typeof (SerializableException)})[0];
-            //var serializer = new XmlSerializer(typeof(SerializableException));
+
             using (var stream = new MemoryStream())
             {
                 stream.SetLength(0);

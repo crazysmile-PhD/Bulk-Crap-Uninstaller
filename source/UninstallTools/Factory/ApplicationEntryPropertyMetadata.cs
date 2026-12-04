@@ -13,8 +13,8 @@ namespace UninstallTools.Factory
 {
     internal static class ApplicationEntryPropertyMetadata
     {
-        // This is also the copy order. Add a property deliberately when it is
-        // safe to use for enrichment and merging; setters can update each other.
+
+
         private static readonly string[] PropertyNames =
         {
             nameof(ApplicationUninstallerEntry.DisplayName),
@@ -46,8 +46,8 @@ namespace UninstallTools.Factory
             nameof(ApplicationUninstallerEntry.SortedExecutables)
         };
 
-        // These values must be copied together with UninstallerKind. The list is
-        // explicit because a property's name does not determine its semantics.
+
+
         private static readonly HashSet<string> UninstallerPropertyNames = new(StringComparer.Ordinal)
         {
             nameof(ApplicationUninstallerEntry.QuietUninstallString),

@@ -14,9 +14,9 @@ namespace Klocman.Subsystems
 {
     public class RandomFilePicker
     {
-        /// <summary>
-        ///     Method to use when selecting another folder/file
-        /// </summary>
+
+
+
         public enum GotoType
         {
             Next,
@@ -25,64 +25,64 @@ namespace Klocman.Subsystems
         }
 
         private readonly List<string> _directoryHistory = new();
-        //private readonly List<string> _fileHistory = new List<string>();
+
         private readonly ObservedList<string> _matchedDirectories = new();
         private readonly Random _r = new();
 
-        /// <summary>
-        ///     Currently selected directory
-        /// </summary>
+
+
+
         public string CurrentDirectory { get; private set; } = string.Empty;
 
-        /// <summary>
-        ///     Currently selected file
-        /// </summary>
+
+
+
         public string CurrentFile { get; private set; }
 
-        /// <summary>
-        ///     Filters applied to file extensions
-        /// </summary>
+
+
+
         public string[] ExtensionFilters { get; set; } = {};
 
-        /// <summary>
-        ///     Filters applied to filenames (exclude if hit)
-        /// </summary>
+
+
+
         public string[] FilenameExcludeFilters { get; set; } = {};
 
-        /// <summary>
-        ///     If false, file extensions will be stripped when filtering by FilenameFilters.
-        /// </summary>
+
+
+
         public bool FilenameFiltersIncludeExtension { get; set; }
 
-        /// <summary>
-        ///     Filters applied to filenames (include if hit)
-        /// </summary>
+
+
+
         public string[] FilenameFilters { get; set; } = {};
 
-        /// <summary>
-        ///     Filtered files in current directory
-        /// </summary>
+
+
+
         public string[] FilesInCurrentDir { get; private set; } = {};
 
-        /// <summary>
-        ///     Directories that contain filtered files
-        /// </summary>
+
+
+
         public string[] MatchedDirectories => _matchedDirectories.ToArray();
 
-        /// <summary>
-        ///     How deep to search directories for files
-        /// </summary>
+
+
+
         public int MaximumDirectorySearchDepth { get; set; } = 4;
 
-        /// <summary>
-        ///     Move from random to pseudo-random algorighm to prevent same
-        ///     directory or file being choosen multiple times in a short succession.
-        /// </summary>
+
+
+
+
         public bool PreventDuplicates { get; set; } = true;
 
-        /// <summary>
-        ///     Select another file
-        /// </summary>
+
+
+
         public void GetNextFile(GotoType direction)
         {
             if (FilesInCurrentDir.Length == 0)
@@ -109,9 +109,9 @@ namespace Klocman.Subsystems
             }
         }
 
-        /// <summary>
-        ///     Select another folder
-        /// </summary>
+
+
+
         public void GetNextFolder(GotoType direction)
         {
             if (_matchedDirectories.Count == 0)
@@ -185,18 +185,18 @@ namespace Klocman.Subsystems
             }
         }
 
-        /// <summary>
-        ///     Scan for directories with matching files inside of supplied root directories
-        /// </summary>
+
+
+
         public void ScanForDirectories(string[] rootDirectories)
         {
             ScanForDirectories(rootDirectories, null);
         }
 
-        /// <summary>
-        ///     Scan for directories with matching files inside of supplied root directories and report directory hits using the
-        ///     delegate.
-        /// </summary>
+
+
+
+
         public void ScanForDirectories(string[] rootDirectories, Action onDirectoryFound)
         {
             _matchedDirectories.Clear();
@@ -245,7 +245,7 @@ namespace Klocman.Subsystems
 
         private bool CheckFilenameWithFilters(string filePath)
         {
-            //filePath = filePath.ToLower();
+
             var fileName = FilenameFiltersIncludeExtension ? filePath :
                 Path.GetDirectoryName(filePath) + '\\' + Path.GetFileNameWithoutExtension(filePath);
 
@@ -299,11 +299,11 @@ namespace Klocman.Subsystems
             return subFolders;
         }
 
-        /// <summary>
-        ///     Recheck that specified directories still exist and contain files that conform to the filters.
-        ///     If any directory fails those checks it is removed from the list.
-        /// </summary>
-        /// <param name="directoriesToRefresh">Directories to check. If none are passed all directories are checked.</param>
+
+
+
+
+
         public void RefreshDirectories(params string[] directoriesToRefresh)
         {
             var checkAll = directoriesToRefresh == null || directoriesToRefresh.Length > 0;

@@ -39,7 +39,7 @@ namespace UninstallTools.Factory
         {
             var results = new List<ApplicationUninstallerEntry>();
 
-            // Check on every reload in case Chocolatey was uninstalled since last reload
+
             if (!GetChocoInfo(out var chocoFullFilename)) return results;
             var versionResult = StartProcessAndReadOutput(chocoFullFilename, "--version");
             if (string.IsNullOrEmpty(versionResult)) return results;
@@ -113,7 +113,7 @@ namespace UninstallTools.Factory
                 if (entry.RawDisplayName == "Chocolatey")
                     entry.InstallLocation = GetChocoInstallLocation(chocoFullFilename);
 
-                // Prevent chocolatey from trying to run the original uninstaller (it's deleted by now), only remove the package
+
                 psc.Arguments += " -n --skipautouninstaller";
                 var junk = new Junk.Containers.RunProcessJunk(entry, null, psc, Localisation.ChocolateyFactory_UninstallInChocolateyJunkName);
                 junk.Confidence.Add(Junk.Confidence.ConfidenceRecords.ExplicitConnection);
@@ -129,7 +129,7 @@ namespace UninstallTools.Factory
 
         private static string GetChocoInstallLocation(string chocoFullFilename)
         {
-            // The path is C:\ProgramData\chocolatey\bin\choco.exe OR C:\ProgramData\chocolatey\choco.exe
+
             var chocoLocation = Path.GetDirectoryName(chocoFullFilename);
             if (chocoLocation != null && chocoLocation.EndsWith(@"\bin", StringComparison.OrdinalIgnoreCase))
                 return chocoLocation.Substring(0, chocoLocation.Length - 4);
@@ -154,7 +154,7 @@ namespace UninstallTools.Factory
 
         private static Dictionary<string, string> ExtractPackageInformation(string result)
         {
-            // Parse the console output into lines, then into key-value pairs
+
             var lines = result.Split(NewlineSeparators, StringSplitOptions.RemoveEmptyEntries)
                 .Where(x => x.Length > 2 && x[0] == ' ' && x[1] != ' ' && x.Contains(": "))
                 .Select(x => x.TrimStart())

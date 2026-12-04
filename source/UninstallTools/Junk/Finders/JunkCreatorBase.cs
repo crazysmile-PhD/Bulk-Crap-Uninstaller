@@ -36,9 +36,9 @@ namespace UninstallTools.Junk.Finders
 
         public abstract string CategoryName { get; }
 
-        /// <summary>
-        /// Returns true if the dir is still used by other apps and can't be safely deleted.
-        /// </summary>
+
+
+
         public static bool CheckIfDirIsStillUsed(string location, IEnumerable<string> otherInstallLocations)
         {
             return !string.IsNullOrEmpty(location) && otherInstallLocations.Any(x => x.TrimEnd('\\').StartsWith(location, StringComparison.InvariantCultureIgnoreCase));
@@ -46,7 +46,7 @@ namespace UninstallTools.Junk.Finders
 
         private static readonly string FullWindowsDirectoryName = PathTools.GetWindowsDirectory().FullName;
 
-        // TODO overhaul
+
         protected FileSystemJunk GetJunkNodeFromLocation(IEnumerable<string> otherInstallLocations, string directory, ApplicationUninstallerEntry app)
         {
             try

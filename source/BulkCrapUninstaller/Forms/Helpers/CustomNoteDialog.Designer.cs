@@ -2,15 +2,15 @@ namespace BulkCrapUninstaller.Forms
 {
     partial class CustomNoteDialog
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -34,7 +34,7 @@ namespace BulkCrapUninstaller.Forms
             this.btnCancel = new System.Windows.Forms.Button();
             this.SuspendLayout();
             
-            // txtNote
+
             this.txtNote.AcceptsReturn = true;
             this.txtNote.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
@@ -45,7 +45,7 @@ namespace BulkCrapUninstaller.Forms
             this.txtNote.Size = new System.Drawing.Size(360, 150);
             this.txtNote.TabIndex = 0;
             
-            // btnOk
+
             this.btnOk.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnOk.DialogResult = System.Windows.Forms.DialogResult.OK;
             this.btnOk.Location = new System.Drawing.Point(216, 175);
@@ -55,7 +55,7 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(this.btnOk, "btnOk");
             this.btnOk.UseVisualStyleBackColor = true;
             
-            // btnCancel
+
             this.btnCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.Location = new System.Drawing.Point(297, 175);
@@ -65,7 +65,7 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(this.btnCancel, "btnCancel");
             this.btnCancel.UseVisualStyleBackColor = true;
             
-            // CustomNoteDialog
+
             this.AcceptButton = this.btnOk;
             this.CancelButton = this.btnCancel;
             this.ClientSize = new System.Drawing.Size(384, 211);

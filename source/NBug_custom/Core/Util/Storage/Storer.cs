@@ -14,11 +14,11 @@ using NBug.Core.Util.Logging;
 
 namespace NBug.Core.Util.Storage
 {
-    /// <summary>
-    ///     Initializes a new instance of the Storage class. This class implements <see cref="IDisposable" /> interface
-    ///     so it is better used with a using {...} statement.
-    /// </summary>
-    /// <remarks>This class should be instantiated to work with a single file at once.</remarks>
+
+
+
+
+
     internal class Storer : IDisposable
     {
         private bool disposed;
@@ -51,7 +51,7 @@ namespace NBug.Core.Util.Storage
             {
                 var path = Path.Combine(Path.GetTempPath(), Settings.EntryAssembly.GetName().Name);
                 return Directory.Exists(path) ? EnumerateFiles(path).Count() : 0;
-                //.EnumerateFiles(path, "Exception_*.zip").Count() : 0;
+
             }
             if (Settings.StoragePath == Enums.StoragePath.CurrentDirectory)
             {
@@ -77,21 +77,21 @@ namespace NBug.Core.Util.Storage
                 "Parameter supplied for settings property is invalid.");
         }
 
-        /// <summary>
-        ///     This function will get rid of the oldest files first.
-        /// </summary>
+
+
+
         internal static void TruncateReportFiles()
         {
             TruncateReportFiles(Settings.MaxQueuedReports);
         }
 
-        /// <summary>
-        ///     This function will get rid of the oldest files first.
-        /// </summary>
-        /// <param name="maxQueuedReports">
-        ///     Maximum number of queued files to be stored. Setting this to 0 deletes all files. Settings this
-        ///     to anything less than zero will store infinite number of files.
-        /// </param>
+
+
+
+
+
+
+
         internal static void TruncateReportFiles(int maxQueuedReports)
         {
             if (maxQueuedReports < 0)
@@ -186,7 +186,7 @@ namespace NBug.Core.Util.Storage
             }
             if (Settings.StoragePath == Enums.StoragePath.Custom)
             {
-                var directoryPath = Path.GetFullPath(Settings.StoragePath); // In case this is a relative path
+                var directoryPath = Path.GetFullPath(Settings.StoragePath);
 
                 if (Directory.Exists(directoryPath) == false)
                 {
@@ -217,10 +217,10 @@ namespace NBug.Core.Util.Storage
             }
         }
 
-        /// <summary>
-        ///     Returns the first-in-queue report file. If there are no files queued, returns <see langword="null" />.
-        /// </summary>
-        /// <returns>Report file stream.</returns>
+
+
+
+
         internal Stream GetFirstReportFile()
         {
             if (disposed)
@@ -243,8 +243,8 @@ namespace NBug.Core.Util.Storage
                     }
                     catch (IOException exception)
                     {
-                        // If the file is locked (as per IOException), then probably another instance of the library is already accessing
-                        // the file so let the other instance handle the file
+
+
                         Logger.Error(
                             "Cannot access the report file at Windows temp directory (it is probably locked, see the inner exception): " +
                             FilePath, exception);
@@ -267,8 +267,8 @@ namespace NBug.Core.Util.Storage
                     }
                     catch (IOException exception)
                     {
-                        // If the file is locked (as per IOException), then probably another instance of the library is already accessing
-                        // the file so let the other instance handle the file
+
+
                         Logger.Error(
                             "Cannot access the report file at entry assembly directory (it is probably locked, see the inner exception): " +
                             FilePath, exception);
@@ -295,8 +295,8 @@ namespace NBug.Core.Util.Storage
                     }
                     catch (IOException exception)
                     {
-                        // If the file is locked (as per IOException), then probably another instance of the library is already accessing
-                        // the file so let the other instance handle the file
+
+
                         Logger.Error(
                             "Cannot access the report file at isolated storage (it is probably locked, see the inner exception): [Isolated Storage Directory]\\"
                             + FileName,
@@ -320,8 +320,8 @@ namespace NBug.Core.Util.Storage
                     }
                     catch (IOException exception)
                     {
-                        // If the file is locked (as per IOException), then probably another instance of the library is already accessing
-                        // the file so let the other instance handle the file
+
+
                         Logger.Error(
                             "Cannot access the report file from the given custom path (it is probably locked, see the inner exception): " +
                             FilePath, exception);
@@ -373,7 +373,7 @@ namespace NBug.Core.Util.Storage
             {
                 if (disposing)
                 {
-                    // Dispose managed resources
+
                     if (stream != null)
                     {
                         stream.Close();
@@ -385,7 +385,7 @@ namespace NBug.Core.Util.Storage
                     }
                 }
 
-                // Clean up unmanaged resources
+
             }
 
             disposed = true;

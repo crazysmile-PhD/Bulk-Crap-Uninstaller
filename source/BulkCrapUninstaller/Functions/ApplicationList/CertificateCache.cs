@@ -19,7 +19,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         [XmlIgnore]
         public X509Certificate2 Cert { get; set; }
-        public byte[] CertData // ReadOnlySpan<byte> crashes XML serializer in new versions of .NET
+        public byte[] CertData
         {
             get => Cert?.RawData;
             set => Cert = value == null ? null : new X509Certificate2(value);
@@ -47,7 +47,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     if (File.Exists(CacheFilename))
                     {
                         _dictionaryCache = SerializationTools.DeserializeDictionary<string, CertCacheEntry>(CacheFilename);
-                        // Remove invalid entries in case the xml is corrupted
+
                         _dictionaryCache?.Where(x => x.Value == null).ToList().ForEach(pair => _dictionaryCache.Remove(pair.Key));
                     }
                 }

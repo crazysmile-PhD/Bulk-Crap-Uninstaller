@@ -35,17 +35,17 @@ namespace SteamHelper
         {
             var libraryLocations = new List<string> { Path.Combine(installationDirectory, @"SteamApps") };
 
-            // The libraryfolders seems to appear in multiple locations. To be safe gather info from all of them
+
             foreach (var vdfPath in new[] { @"config\libraryfolders.vdf", @"SteamApps\libraryfolders.vdf" }.Select(x => Path.Combine(installationDirectory, x)))
             {
                 if (!File.Exists(vdfPath)) continue;
 
                 foreach (var line in File.ReadAllLines(vdfPath))
                 {
-                    // Gather key/value pairs from the file. It seems to be in a proprietary format
+
                     var pieces = line.Split('\"').Where(p => !string.IsNullOrWhiteSpace(p.Trim())).ToList();
                     if (pieces.Count != 2) continue;
-                    // Only path matters, it specifies absolute path to the library folder
+
                     if (pieces[0] == "path")
                     {
                         var path = Path.Combine(pieces[1].Replace(@"\\", @"\"), "steamapps");

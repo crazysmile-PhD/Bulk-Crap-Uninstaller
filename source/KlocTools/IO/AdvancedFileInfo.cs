@@ -11,9 +11,9 @@ using Klocman.Properties;
 
 namespace Klocman.IO
 {
-    /// <summary>
-    ///     Advanced file information
-    /// </summary>
+
+
+
     public class AdvancedFileInfo
     {
         private readonly FileInfo _fileInfo;

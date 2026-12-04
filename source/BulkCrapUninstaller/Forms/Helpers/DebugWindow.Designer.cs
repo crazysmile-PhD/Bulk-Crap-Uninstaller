@@ -5,15 +5,15 @@ namespace BulkCrapUninstaller.Forms
 {
     partial class DebugWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -76,9 +76,9 @@ namespace BulkCrapUninstaller.Forms
             groupBox6.SuspendLayout();
             flowLayoutPanel1.SuspendLayout();
             SuspendLayout();
-            // 
-            // groupBox1
-            // 
+
+
+
             groupBox1.Controls.Add(checkBox1);
             groupBox1.Controls.Add(button2);
             groupBox1.Controls.Add(button1);
@@ -92,9 +92,9 @@ namespace BulkCrapUninstaller.Forms
             groupBox1.TabIndex = 1;
             groupBox1.TabStop = false;
             groupBox1.Text = "Settings";
-            // 
-            // checkBox1
-            // 
+
+
+
             checkBox1.AutoSize = true;
             checkBox1.Dock = DockStyle.Left;
             checkBox1.Location = new System.Drawing.Point(383, 23);
@@ -104,9 +104,9 @@ namespace BulkCrapUninstaller.Forms
             checkBox1.TabIndex = 1;
             checkBox1.Text = "Test setting binding";
             checkBox1.UseVisualStyleBackColor = true;
-            // 
-            // button2
-            // 
+
+
+
             button2.AutoSize = true;
             button2.Dock = DockStyle.Left;
             button2.Location = new System.Drawing.Point(265, 23);
@@ -117,9 +117,9 @@ namespace BulkCrapUninstaller.Forms
             button2.Text = "External change";
             button2.UseVisualStyleBackColor = true;
             button2.Click += button2_Click;
-            // 
-            // button1
-            // 
+
+
+
             button1.AutoSize = true;
             button1.Dock = DockStyle.Left;
             button1.Location = new System.Drawing.Point(165, 23);
@@ -130,9 +130,9 @@ namespace BulkCrapUninstaller.Forms
             button1.Text = "Force update";
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click_1;
-            // 
-            // button5
-            // 
+
+
+
             button5.AutoSize = true;
             button5.Dock = DockStyle.Left;
             button5.Location = new System.Drawing.Point(7, 23);
@@ -143,9 +143,9 @@ namespace BulkCrapUninstaller.Forms
             button5.Text = "Open settings window";
             button5.UseVisualStyleBackColor = true;
             button5.Click += button5_Click;
-            // 
-            // groupBox3
-            // 
+
+
+
             groupBox3.Controls.Add(panel1);
             groupBox3.Controls.Add(comboBoxMessages);
             groupBox3.Dock = DockStyle.Fill;
@@ -157,9 +157,9 @@ namespace BulkCrapUninstaller.Forms
             groupBox3.TabIndex = 3;
             groupBox3.TabStop = false;
             groupBox3.Text = "Test message boxes";
-            // 
-            // panel1
-            // 
+
+
+
             panel1.Controls.Add(panel2);
             panel1.Controls.Add(textBoxMessages);
             panel1.Dock = DockStyle.Fill;
@@ -169,9 +169,9 @@ namespace BulkCrapUninstaller.Forms
             panel1.Padding = new Padding(0, 7, 0, 0);
             panel1.Size = new System.Drawing.Size(557, 124);
             panel1.TabIndex = 1;
-            // 
-            // panel2
-            // 
+
+
+
             panel2.Controls.Add(buttonGoMessages);
             panel2.Controls.Add(numericUpDownMessages);
             panel2.Dock = DockStyle.Fill;
@@ -181,9 +181,9 @@ namespace BulkCrapUninstaller.Forms
             panel2.Padding = new Padding(7, 0, 0, 0);
             panel2.Size = new System.Drawing.Size(95, 117);
             panel2.TabIndex = 3;
-            // 
-            // buttonGoMessages
-            // 
+
+
+
             buttonGoMessages.Dock = DockStyle.Fill;
             buttonGoMessages.Location = new System.Drawing.Point(7, 23);
             buttonGoMessages.Margin = new Padding(4, 3, 4, 3);
@@ -193,18 +193,18 @@ namespace BulkCrapUninstaller.Forms
             buttonGoMessages.Text = "Open messagebox";
             buttonGoMessages.UseVisualStyleBackColor = true;
             buttonGoMessages.Click += buttonGoMessages_Click;
-            // 
-            // numericUpDownMessages
-            // 
+
+
+
             numericUpDownMessages.Dock = DockStyle.Top;
             numericUpDownMessages.Location = new System.Drawing.Point(7, 0);
             numericUpDownMessages.Margin = new Padding(4, 3, 4, 3);
             numericUpDownMessages.Name = "numericUpDownMessages";
             numericUpDownMessages.Size = new System.Drawing.Size(88, 23);
             numericUpDownMessages.TabIndex = 3;
-            // 
-            // textBoxMessages
-            // 
+
+
+
             textBoxMessages.Dock = DockStyle.Left;
             textBoxMessages.Location = new System.Drawing.Point(0, 7);
             textBoxMessages.Margin = new Padding(4, 3, 4, 3);
@@ -213,9 +213,9 @@ namespace BulkCrapUninstaller.Forms
             textBoxMessages.Size = new System.Drawing.Size(462, 117);
             textBoxMessages.TabIndex = 2;
             textBoxMessages.Text = "Text to send to the messagebox\r\nSecond line if the box takes multiple lines\r\nIf messagebox needs a number it takes it from the number box on right";
-            // 
-            // comboBoxMessages
-            // 
+
+
+
             comboBoxMessages.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             comboBoxMessages.AutoCompleteSource = AutoCompleteSource.ListItems;
             comboBoxMessages.Dock = DockStyle.Top;
@@ -225,9 +225,9 @@ namespace BulkCrapUninstaller.Forms
             comboBoxMessages.Name = "comboBoxMessages";
             comboBoxMessages.Size = new System.Drawing.Size(557, 23);
             comboBoxMessages.TabIndex = 0;
-            // 
-            // groupBox4
-            // 
+
+
+
             groupBox4.Controls.Add(labelVersion);
             groupBox4.Controls.Add(button3);
             groupBox4.Controls.Add(button4);
@@ -240,9 +240,9 @@ namespace BulkCrapUninstaller.Forms
             groupBox4.TabIndex = 4;
             groupBox4.TabStop = false;
             groupBox4.Text = "Update system";
-            // 
-            // labelVersion
-            // 
+
+
+
             labelVersion.Dock = DockStyle.Fill;
             labelVersion.Location = new System.Drawing.Point(227, 23);
             labelVersion.Margin = new Padding(4, 0, 4, 0);
@@ -251,9 +251,9 @@ namespace BulkCrapUninstaller.Forms
             labelVersion.TabIndex = 3;
             labelVersion.Text = "remote version";
             labelVersion.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // button3
-            // 
+
+
+
             button3.AutoSize = true;
             button3.Dock = DockStyle.Left;
             button3.Location = new System.Drawing.Point(139, 23);
@@ -264,9 +264,9 @@ namespace BulkCrapUninstaller.Forms
             button3.Text = "Download";
             button3.UseVisualStyleBackColor = true;
             button3.Click += button3_Click;
-            // 
-            // button4
-            // 
+
+
+
             button4.AutoSize = true;
             button4.Dock = DockStyle.Left;
             button4.Location = new System.Drawing.Point(7, 23);
@@ -277,9 +277,9 @@ namespace BulkCrapUninstaller.Forms
             button4.Text = "Check for updates";
             button4.UseVisualStyleBackColor = true;
             button4.Click += button4_Click;
-            // 
-            // groupBox5
-            // 
+
+
+
             groupBox5.Controls.Add(checkBoxDebug);
             groupBox5.Controls.Add(checkBox2);
             groupBox5.Dock = DockStyle.Bottom;
@@ -291,9 +291,9 @@ namespace BulkCrapUninstaller.Forms
             groupBox5.TabIndex = 5;
             groupBox5.TabStop = false;
             groupBox5.Text = "Misc";
-            // 
-            // checkBoxDebug
-            // 
+
+
+
             checkBoxDebug.AutoSize = true;
             checkBoxDebug.Dock = DockStyle.Left;
             checkBoxDebug.Location = new System.Drawing.Point(162, 23);
@@ -303,9 +303,9 @@ namespace BulkCrapUninstaller.Forms
             checkBoxDebug.TabIndex = 1;
             checkBoxDebug.Text = "Enable debug mode";
             checkBoxDebug.UseVisualStyleBackColor = true;
-            // 
-            // checkBox2
-            // 
+
+
+
             checkBox2.AutoSize = true;
             checkBox2.Dock = DockStyle.Left;
             checkBox2.Location = new System.Drawing.Point(7, 23);
@@ -316,9 +316,9 @@ namespace BulkCrapUninstaller.Forms
             checkBox2.Text = "Override BCU is installed";
             checkBox2.UseVisualStyleBackColor = true;
             checkBox2.CheckedChanged += checkBox2_CheckedChanged;
-            // 
-            // groupBox6
-            // 
+
+
+
             groupBox6.Controls.Add(flowLayoutPanel1);
             groupBox6.Dock = DockStyle.Top;
             groupBox6.Location = new System.Drawing.Point(8, 8);
@@ -329,9 +329,9 @@ namespace BulkCrapUninstaller.Forms
             groupBox6.TabIndex = 6;
             groupBox6.TabStop = false;
             groupBox6.Text = "Test methods";
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             flowLayoutPanel1.AutoSize = true;
             flowLayoutPanel1.Controls.Add(button10);
             flowLayoutPanel1.Controls.Add(button11);
@@ -353,9 +353,9 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1.Name = "flowLayoutPanel1";
             flowLayoutPanel1.Size = new System.Drawing.Size(557, 130);
             flowLayoutPanel1.TabIndex = 1;
-            // 
-            // button10
-            // 
+
+
+
             button10.AutoSize = true;
             button10.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button10.Location = new System.Drawing.Point(4, 3);
@@ -366,9 +366,9 @@ namespace BulkCrapUninstaller.Forms
             button10.Text = "Test junk searcher";
             button10.UseVisualStyleBackColor = true;
             button10.Click += TestJunkSearcher;
-            // 
-            // button11
-            // 
+
+
+
             button11.AutoSize = true;
             button11.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button11.Location = new System.Drawing.Point(122, 3);
@@ -379,9 +379,9 @@ namespace BulkCrapUninstaller.Forms
             button11.Text = "Crash background thread";
             button11.UseVisualStyleBackColor = true;
             button11.Click += TestCrashBackgroundThread;
-            // 
-            // button12
-            // 
+
+
+
             button12.AutoSize = true;
             button12.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button12.Location = new System.Drawing.Point(281, 3);
@@ -392,9 +392,9 @@ namespace BulkCrapUninstaller.Forms
             button12.Text = "Crash ui thread";
             button12.UseVisualStyleBackColor = true;
             button12.Click += TestCrashUiThread;
-            // 
-            // button13
-            // 
+
+
+
             button13.AutoSize = true;
             button13.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button13.Location = new System.Drawing.Point(386, 3);
@@ -405,9 +405,9 @@ namespace BulkCrapUninstaller.Forms
             button13.Text = "Finish collecting stats";
             button13.UseVisualStyleBackColor = true;
             button13.Click += button13_Click;
-            // 
-            // button6
-            // 
+
+
+
             button6.AutoSize = true;
             button6.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button6.Location = new System.Drawing.Point(4, 34);
@@ -418,9 +418,9 @@ namespace BulkCrapUninstaller.Forms
             button6.Text = "Send stats";
             button6.UseVisualStyleBackColor = true;
             button6.Click += button6_Click;
-            // 
-            // button7
-            // 
+
+
+
             button7.AutoSize = true;
             button7.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button7.Location = new System.Drawing.Point(82, 34);
@@ -431,9 +431,9 @@ namespace BulkCrapUninstaller.Forms
             button7.Text = "Restart app";
             button7.UseVisualStyleBackColor = true;
             button7.Click += button7_Click;
-            // 
-            // button8
-            // 
+
+
+
             button8.AutoSize = true;
             button8.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button8.Location = new System.Drawing.Point(166, 34);
@@ -444,9 +444,9 @@ namespace BulkCrapUninstaller.Forms
             button8.Text = "Get hotkey list";
             button8.UseVisualStyleBackColor = true;
             button8.Click += button8_Click;
-            // 
-            // button9
-            // 
+
+
+
             button9.AutoSize = true;
             button9.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button9.Location = new System.Drawing.Point(266, 34);
@@ -457,9 +457,9 @@ namespace BulkCrapUninstaller.Forms
             button9.Text = "Soft crash";
             button9.UseVisualStyleBackColor = true;
             button9.Click += SoftCrash;
-            // 
-            // button14
-            // 
+
+
+
             button14.AutoSize = true;
             button14.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             flowLayoutPanel1.SetFlowBreak(button14, true);
@@ -471,9 +471,9 @@ namespace BulkCrapUninstaller.Forms
             button14.Text = "Feedback box";
             button14.UseVisualStyleBackColor = true;
             button14.Click += button14_Click;
-            // 
-            // checkBoxSysRestoreAvail
-            // 
+
+
+
             checkBoxSysRestoreAvail.AutoSize = true;
             checkBoxSysRestoreAvail.Dock = DockStyle.Left;
             checkBoxSysRestoreAvail.Enabled = false;
@@ -484,9 +484,9 @@ namespace BulkCrapUninstaller.Forms
             checkBoxSysRestoreAvail.TabIndex = 16;
             checkBoxSysRestoreAvail.Text = "SysRestore available";
             checkBoxSysRestoreAvail.UseVisualStyleBackColor = true;
-            // 
-            // button15
-            // 
+
+
+
             button15.AutoSize = true;
             button15.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button15.Location = new System.Drawing.Point(143, 65);
@@ -497,9 +497,9 @@ namespace BulkCrapUninstaller.Forms
             button15.Text = "Start restore point creation";
             button15.UseVisualStyleBackColor = true;
             button15.Click += button15_Click;
-            // 
-            // button16
-            // 
+
+
+
             button16.AutoSize = true;
             button16.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button16.Location = new System.Drawing.Point(308, 65);
@@ -510,9 +510,9 @@ namespace BulkCrapUninstaller.Forms
             button16.Text = "EndRestore";
             button16.UseVisualStyleBackColor = true;
             button16.Click += button16_Click;
-            // 
-            // button17
-            // 
+
+
+
             button17.AutoSize = true;
             button17.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button17.Location = new System.Drawing.Point(392, 65);
@@ -523,9 +523,9 @@ namespace BulkCrapUninstaller.Forms
             button17.Text = "CancelRestore";
             button17.UseVisualStyleBackColor = true;
             button17.Click += button17_Click;
-            // 
-            // button18
-            // 
+
+
+
             button18.AutoSize = true;
             button18.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             button18.Location = new System.Drawing.Point(4, 96);
@@ -536,9 +536,9 @@ namespace BulkCrapUninstaller.Forms
             button18.Text = "Simulate outdated W7";
             button18.UseVisualStyleBackColor = true;
             button18.Click += button18_Click;
-            // 
-            // DebugWindow
-            // 
+
+
+
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(587, 527);

@@ -5,11 +5,11 @@
 
 namespace Klocman.Native
 {
-    /// <summary>
-    ///     Canonical names of control panel applets. Add "Microsoft." before them to get full canonical names.
-    ///     For example: ActionCenter -> Microsoft.ActionCenter
-    ///     DO NOT CHANGE THE ENUM NAMES, THEY ARE CONVERTED TO STRING
-    /// </summary>
+
+
+
+
+
     public enum ControlPanelCanonicalNames
     {
         ActionCenter,

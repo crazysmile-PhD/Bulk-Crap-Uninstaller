@@ -29,9 +29,9 @@ namespace UninstallTools.Junk
                 .Where(JunkDoesNotPointToSelf);
         }
 
-        /// <summary>
-        /// Make sure that the junk result doesn't point to this application.
-        /// </summary>
+
+
+
         private static bool JunkDoesNotPointToSelf(IJunkResult x)
         {
             if (x is FileSystemJunk fileSystemJunk)
@@ -49,9 +49,9 @@ namespace UninstallTools.Junk
             return true;
         }
 
-        /// <summary>
-        /// Merge duplicate junk entries and their confidence parts
-        /// </summary>
+
+
+
         private static IEnumerable<IJunkResult> RemoveDuplicates(IEnumerable<IJunkResult> input)
         {
             foreach (var appGroup in input.GroupBy(x => x.Application))
@@ -81,9 +81,9 @@ namespace UninstallTools.Junk
             return !prohibitedDirs.Contains(fileSystemJunk.Path.FullName.ToLowerInvariant());
         }
 
-        /// <summary>
-        /// Prevent suggesting removing special directories if the app for some reason was installed into them or otherwise used them
-        /// </summary>
+
+
+
         private static HashSet<string> GetProhibitedLocations()
         {
             var results = new HashSet<string>();
@@ -102,7 +102,7 @@ namespace UninstallTools.Junk
             AddRange(Enum.GetValues<Klocman.Native.CSIDL>().Attempt(WindowsTools.GetEnvironmentPath));
 
             var knownFolderstype = Type.GetType("Windows.Storage.KnownFolders, Microsoft.Windows.SDK.NET", false);
-            // Might not be available on some systems
+
             if (knownFolderstype != null)
             {
                 try
@@ -123,7 +123,7 @@ namespace UninstallTools.Junk
             IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError)
             => FindJunk(targets, allUninstallers, progressCallback, CreateDefaultJunkScanners(programFileRoots), reportError);
 
-        /// <summary>Create the scanners used for application-specific leftovers.</summary>
+
         public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners(IReadOnlyCollection<string> programFileRoots)
         {
             if (programFileRoots == null) throw new ArgumentNullException(nameof(programFileRoots));
@@ -157,7 +157,7 @@ namespace UninstallTools.Junk
             return creators.Attempt(create => create());
         }
 
-        /// <summary>Find application-specific leftovers with the supplied scanners.</summary>
+
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
             IEnumerable<IJunkCreator> junkScanners, Action<Exception> reportError)

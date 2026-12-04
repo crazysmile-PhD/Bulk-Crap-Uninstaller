@@ -2,15 +2,15 @@
 {
     partial class MainWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -46,34 +46,34 @@
             groupBox1.SuspendLayout();
             panel1.SuspendLayout();
             SuspendLayout();
-            // 
-            // textBoxStatus
-            // 
+
+
+
             textBoxStatus.BorderStyle = System.Windows.Forms.BorderStyle.None;
             resources.ApplyResources(textBoxStatus, "textBoxStatus");
             textBoxStatus.Name = "textBoxStatus";
             textBoxStatus.ReadOnly = true;
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(label1);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // label1
-            // 
+
+
+
             resources.ApplyResources(label1, "label1");
             label1.Name = "label1";
-            // 
-            // groupBox1
-            // 
+
+
+
             groupBox1.Controls.Add(textBoxStatus);
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // panel1
-            // 
+
+
+
             panel1.Controls.Add(checkBoxUninstallerVisible);
             panel1.Controls.Add(buttonResume);
             panel1.Controls.Add(buttonPause);
@@ -81,51 +81,51 @@
             panel1.Controls.Add(buttonAbort);
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-            // 
-            // checkBoxUninstallerVisible
-            // 
+
+
+
             resources.ApplyResources(checkBoxUninstallerVisible, "checkBoxUninstallerVisible");
             checkBoxUninstallerVisible.Name = "checkBoxUninstallerVisible";
             checkBoxUninstallerVisible.UseVisualStyleBackColor = true;
             checkBoxUninstallerVisible.CheckedChanged += checkBoxUninstallerVisible_CheckedChanged;
-            // 
-            // buttonResume
-            // 
+
+
+
             resources.ApplyResources(buttonResume, "buttonResume");
             buttonResume.Name = "buttonResume";
             buttonResume.UseVisualStyleBackColor = true;
             buttonResume.Click += buttonResume_Click;
-            // 
-            // buttonPause
-            // 
+
+
+
             resources.ApplyResources(buttonPause, "buttonPause");
             buttonPause.Name = "buttonPause";
             buttonPause.UseVisualStyleBackColor = true;
             buttonPause.Click += buttonPause_Click;
-            // 
-            // panel2
-            // 
+
+
+
             resources.ApplyResources(panel2, "panel2");
             panel2.Name = "panel2";
-            // 
-            // buttonAbort
-            // 
+
+
+
             resources.ApplyResources(buttonAbort, "buttonAbort");
             buttonAbort.Name = "buttonAbort";
             buttonAbort.UseVisualStyleBackColor = true;
             buttonAbort.Click += buttonAbort_Click;
-            // 
-            // timerClose
-            // 
+
+
+
             timerClose.Tick += timerClose_Tick;
-            // 
-            // timerOpacity
-            // 
+
+
+
             timerOpacity.Interval = 30;
             timerOpacity.Tick += timerOpacity_Tick;
-            // 
-            // MainWindow
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             Controls.Add(groupBox1);

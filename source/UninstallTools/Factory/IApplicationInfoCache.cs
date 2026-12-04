@@ -6,7 +6,7 @@
 namespace UninstallTools.Factory
 {
 #nullable enable
-    /// <summary>Optional application-information cache used by a discovery operation.</summary>
+
     public interface IApplicationInfoCache
     {
         ApplicationUninstallerEntry? TryGetCachedItem(ApplicationUninstallerEntry? entry);

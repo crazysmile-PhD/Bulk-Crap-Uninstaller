@@ -2,15 +2,15 @@
 {
 	partial class Feedback
 	{
-		/// <summary>
-		/// Required designer variable.
-		/// </summary>
+
+
+
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary>
-		/// Clean up any resources being used.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing && (components != null))
@@ -44,9 +44,9 @@
 			this.suggestionTypeGroupBox.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.feedbackPictureBox)).BeginInit();
 			this.SuspendLayout();
-			// 
-			// suggestionTypeGroupBox
-			// 
+
+
+
 			this.suggestionTypeGroupBox.Controls.Add(this.featureRequestRadioButton);
 			this.suggestionTypeGroupBox.Controls.Add(this.commentRadioButton);
 			this.suggestionTypeGroupBox.Controls.Add(this.errorReportRadioButton);
@@ -57,9 +57,9 @@
 			this.suggestionTypeGroupBox.TabIndex = 0;
 			this.suggestionTypeGroupBox.TabStop = false;
 			this.suggestionTypeGroupBox.Text = "Suggestion Type:";
-			// 
-			// featureRequestRadioButton
-			// 
+
+
+
 			this.featureRequestRadioButton.AutoSize = true;
 			this.featureRequestRadioButton.Location = new System.Drawing.Point(263, 17);
 			this.featureRequestRadioButton.Name = "featureRequestRadioButton";
@@ -68,9 +68,9 @@
 			this.featureRequestRadioButton.TabStop = true;
 			this.featureRequestRadioButton.Text = "Feature Request";
 			this.featureRequestRadioButton.UseVisualStyleBackColor = true;
-			// 
-			// commentRadioButton
-			// 
+
+
+
 			this.commentRadioButton.AutoSize = true;
 			this.commentRadioButton.Location = new System.Drawing.Point(100, 17);
 			this.commentRadioButton.Name = "commentRadioButton";
@@ -79,9 +79,9 @@
 			this.commentRadioButton.TabStop = true;
 			this.commentRadioButton.Text = "Comment";
 			this.commentRadioButton.UseVisualStyleBackColor = true;
-			// 
-			// errorReportRadioButton
-			// 
+
+
+
 			this.errorReportRadioButton.AutoSize = true;
 			this.errorReportRadioButton.Location = new System.Drawing.Point(175, 17);
 			this.errorReportRadioButton.Name = "errorReportRadioButton";
@@ -90,9 +90,9 @@
 			this.errorReportRadioButton.TabStop = true;
 			this.errorReportRadioButton.Text = "Error Report";
 			this.errorReportRadioButton.UseVisualStyleBackColor = true;
-			// 
-			// suggestionRadioButton
-			// 
+
+
+
 			this.suggestionRadioButton.AutoSize = true;
 			this.suggestionRadioButton.Location = new System.Drawing.Point(16, 17);
 			this.suggestionRadioButton.Name = "suggestionRadioButton";
@@ -101,18 +101,18 @@
 			this.suggestionRadioButton.TabStop = true;
 			this.suggestionRadioButton.Text = "Suggestion";
 			this.suggestionRadioButton.UseVisualStyleBackColor = true;
-			// 
-			// feedbackLabel
-			// 
+
+
+
 			this.feedbackLabel.Location = new System.Drawing.Point(50, 14);
 			this.feedbackLabel.Name = "feedbackLabel";
 			this.feedbackLabel.Size = new System.Drawing.Size(344, 28);
 			this.feedbackLabel.TabIndex = 1;
 			this.feedbackLabel.Text = "Please fill in the form below to submit your feedback. Selecting the proper feedb" +
     "ack type will help us better understand your opinion.";
-			// 
-			// feedbackPictureBox
-			// 
+
+
+
 			this.feedbackPictureBox.Image = global::NBug.Properties.Resources.Feedback;
 			this.feedbackPictureBox.Location = new System.Drawing.Point(12, 12);
 			this.feedbackPictureBox.Name = "feedbackPictureBox";
@@ -120,42 +120,42 @@
 			this.feedbackPictureBox.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
 			this.feedbackPictureBox.TabIndex = 2;
 			this.feedbackPictureBox.TabStop = false;
-			// 
-			// emailLabel
-			// 
+
+
+
 			this.emailLabel.AutoSize = true;
 			this.emailLabel.Location = new System.Drawing.Point(9, 122);
 			this.emailLabel.Name = "emailLabel";
 			this.emailLabel.Size = new System.Drawing.Size(127, 13);
 			this.emailLabel.TabIndex = 3;
 			this.emailLabel.Text = "E-mail Address (Optional):";
-			// 
-			// remarksLabel
-			// 
+
+
+
 			this.remarksLabel.AutoSize = true;
 			this.remarksLabel.Location = new System.Drawing.Point(9, 150);
 			this.remarksLabel.Name = "remarksLabel";
 			this.remarksLabel.Size = new System.Drawing.Size(52, 13);
 			this.remarksLabel.TabIndex = 4;
 			this.remarksLabel.Text = "Remarks:";
-			// 
-			// textBox1
-			// 
+
+
+
 			this.textBox1.Location = new System.Drawing.Point(142, 119);
 			this.textBox1.Name = "textBox1";
 			this.textBox1.Size = new System.Drawing.Size(146, 20);
 			this.textBox1.TabIndex = 5;
-			// 
-			// textBox2
-			// 
+
+
+
 			this.textBox2.Location = new System.Drawing.Point(12, 166);
 			this.textBox2.Multiline = true;
 			this.textBox2.Name = "textBox2";
 			this.textBox2.Size = new System.Drawing.Size(382, 110);
 			this.textBox2.TabIndex = 6;
-			// 
-			// sendButton
-			// 
+
+
+
 			this.sendButton.Image = global::NBug.Properties.Resources.Send;
 			this.sendButton.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			this.sendButton.Location = new System.Drawing.Point(319, 284);
@@ -164,18 +164,18 @@
 			this.sendButton.TabIndex = 7;
 			this.sendButton.Text = "    &Send";
 			this.sendButton.UseVisualStyleBackColor = true;
-			// 
-			// closeButton
-			// 
+
+
+
 			this.closeButton.Location = new System.Drawing.Point(233, 284);
 			this.closeButton.Name = "closeButton";
 			this.closeButton.Size = new System.Drawing.Size(75, 23);
 			this.closeButton.TabIndex = 8;
 			this.closeButton.Text = "&Close";
 			this.closeButton.UseVisualStyleBackColor = true;
-			// 
-			// Feedback
-			// 
+
+
+
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(406, 314);

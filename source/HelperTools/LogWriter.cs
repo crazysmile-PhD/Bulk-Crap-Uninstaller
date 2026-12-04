@@ -21,9 +21,9 @@ namespace Klocman
             WriteMessageToLog(ex.ToString());
         }
 
-        /// <summary>
-        /// Writes a message to the log file with a UTC timestamp.
-        /// </summary>
+
+
+
         public static void WriteMessageToLog(string message)
         {
             if (message == null) throw new ArgumentNullException(nameof(message));
@@ -70,11 +70,11 @@ namespace Klocman
 
         private bool Disposed { get; set; }
 
-        /// <summary>
-        /// Start logging to a file reflecting the calling assembly name.
-        /// Hooks console out and error. Dispose before exiting.
-        /// If logging is already active, it will be restarted with the new calling assembly name.
-        /// </summary>
+
+
+
+
+
         public static LogWriter StartLogging()
         {
             _currentLogger?.Dispose();
@@ -83,23 +83,23 @@ namespace Klocman
             return _currentLogger = StartLogging(location);
         }
 
-        /// <summary>
-        /// Start logging to a file.
-        /// Hooks console out and error. Dispose before exiting.
-        /// </summary>
+
+
+
+
         private static LogWriter StartLogging(string logPath)
         {
             try
             {
-                // Limit log size to 100 kb
+
                 var fileInfo = new FileInfo(logPath);
                 if (fileInfo.Exists && fileInfo.Length > 1024 * 100)
                     fileInfo.Delete();
 
-                // Create new log writer
+
                 var logWriter = new LogWriter(logPath);
 
-                // Make sure we can write to the file
+
                 logWriter.WriteSeparator();
                 logWriter.WriteLine("Application startup");
                 logWriter.Flush();
@@ -113,7 +113,7 @@ namespace Klocman
             }
             catch (Exception ex)
             {
-                // Ignore logging errors
+
                 Console.WriteLine(ex);
                 return null;
             }

@@ -10,9 +10,9 @@ using UninstallTools.Properties;
 
 namespace UninstallTools.Factory
 {
-    /// <summary>
-    /// Get uninstallers that were manually pre-defined.
-    /// </summary>
+
+
+
     public class PredefinedFactory : IIndependantUninstallerFactory
     {
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(

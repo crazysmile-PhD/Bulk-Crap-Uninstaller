@@ -22,7 +22,7 @@ namespace UniversalUninstaller
             }
             catch (Exception ex)
             {
-                /* Fall back to a low quality icon */
+
                 var handle = Resources.icon.GetHicon();
                 Icon = DrawingTools.CreateOwnedIconFromHandle(handle);
 

@@ -6,15 +6,15 @@ namespace BulkCrapUninstaller.Forms
 {
     partial class SettingsWindow
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -148,141 +148,141 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel10.SuspendLayout();
             panel4.SuspendLayout();
             SuspendLayout();
-            // 
-            // splitContainer1
-            // 
+
+
+
             splitContainer1.BorderStyle = BorderStyle.Fixed3D;
             resources.ApplyResources(splitContainer1, "splitContainer1");
             splitContainer1.Name = "splitContainer1";
-            // 
-            // splitContainer1.Panel1
-            // 
+
+
+
             splitContainer1.Panel1.Controls.Add(textBoxPreUninstall);
             splitContainer1.Panel1.Controls.Add(label5);
-            // 
-            // splitContainer1.Panel2
-            // 
+
+
+
             splitContainer1.Panel2.Controls.Add(textBoxPostUninstall);
             splitContainer1.Panel2.Controls.Add(label6);
-            // 
-            // textBoxPreUninstall
-            // 
+
+
+
             resources.ApplyResources(textBoxPreUninstall, "textBoxPreUninstall");
             textBoxPreUninstall.Name = "textBoxPreUninstall";
-            // 
-            // label5
-            // 
+
+
+
             resources.ApplyResources(label5, "label5");
             label5.Name = "label5";
-            // 
-            // textBoxPostUninstall
-            // 
+
+
+
             resources.ApplyResources(textBoxPostUninstall, "textBoxPostUninstall");
             textBoxPostUninstall.Name = "textBoxPostUninstall";
-            // 
-            // label6
-            // 
+
+
+
             resources.ApplyResources(label6, "label6");
             label6.Name = "label6";
-            // 
-            // groupBoxMisc
-            // 
+
+
+
             resources.ApplyResources(groupBoxMisc, "groupBoxMisc");
             groupBoxMisc.Controls.Add(flowLayoutPanel3);
             groupBoxMisc.Controls.Add(panel5);
             groupBoxMisc.Name = "groupBoxMisc";
             groupBoxMisc.TabStop = false;
-            // 
-            // flowLayoutPanel3
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel3, "flowLayoutPanel3");
             flowLayoutPanel3.Controls.Add(checkBoxColorblind);
             flowLayoutPanel3.Controls.Add(checkBoxDpiaware);
             flowLayoutPanel3.Name = "flowLayoutPanel3";
-            // 
-            // checkBoxColorblind
-            // 
+
+
+
             resources.ApplyResources(checkBoxColorblind, "checkBoxColorblind");
             checkBoxColorblind.Name = "checkBoxColorblind";
             checkBoxColorblind.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxDpiaware
-            // 
+
+
+
             resources.ApplyResources(checkBoxDpiaware, "checkBoxDpiaware");
             checkBoxDpiaware.Name = "checkBoxDpiaware";
             checkBoxDpiaware.UseVisualStyleBackColor = true;
-            // 
-            // panel5
-            // 
+
+
+
             resources.ApplyResources(panel5, "panel5");
             panel5.Controls.Add(comboBoxDoubleClick);
             panel5.Controls.Add(label3);
             panel5.Name = "panel5";
-            // 
-            // comboBoxDoubleClick
-            // 
+
+
+
             resources.ApplyResources(comboBoxDoubleClick, "comboBoxDoubleClick");
             comboBoxDoubleClick.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxDoubleClick.FormattingEnabled = true;
             comboBoxDoubleClick.Name = "comboBoxDoubleClick";
             comboBoxDoubleClick.SelectedIndexChanged += comboBoxDoubleClick_SelectedIndexChanged;
-            // 
-            // label3
-            // 
+
+
+
             resources.ApplyResources(label3, "label3");
             label3.Name = "label3";
-            // 
-            // checkBoxAutoLoad
-            // 
+
+
+
             resources.ApplyResources(checkBoxAutoLoad, "checkBoxAutoLoad");
             checkBoxAutoLoad.Name = "checkBoxAutoLoad";
             checkBoxAutoLoad.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxRatings
-            // 
+
+
+
             resources.ApplyResources(checkBoxRatings, "checkBoxRatings");
             checkBoxRatings.Name = "checkBoxRatings";
             checkBoxRatings.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxUpdateSearch
-            // 
+
+
+
             resources.ApplyResources(checkBoxUpdateSearch, "checkBoxUpdateSearch");
             checkBoxUpdateSearch.Name = "checkBoxUpdateSearch";
             checkBoxUpdateSearch.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxSendStats
-            // 
+
+
+
             resources.ApplyResources(checkBoxSendStats, "checkBoxSendStats");
             checkBoxSendStats.Name = "checkBoxSendStats";
             checkBoxSendStats.UseVisualStyleBackColor = true;
-            // 
-            // panel3
-            // 
+
+
+
             resources.ApplyResources(panel3, "panel3");
             panel3.Controls.Add(comboBoxLanguage);
             panel3.Controls.Add(label9);
             panel3.Name = "panel3";
-            // 
-            // comboBoxLanguage
-            // 
+
+
+
             resources.ApplyResources(comboBoxLanguage, "comboBoxLanguage");
             comboBoxLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxLanguage.FormattingEnabled = true;
             comboBoxLanguage.Name = "comboBoxLanguage";
             comboBoxLanguage.SelectedIndexChanged += comboBoxLanguage_SelectedIndexChanged;
-            // 
-            // label9
-            // 
+
+
+
             resources.ApplyResources(label9, "label9");
             label9.Name = "label9";
-            // 
-            // label10
-            // 
+
+
+
             resources.ApplyResources(label10, "label10");
             label10.Name = "label10";
-            // 
-            // groupBoxMessages
-            // 
+
+
+
             resources.ApplyResources(groupBoxMessages, "groupBoxMessages");
             groupBoxMessages.Controls.Add(groupBoxBackup);
             groupBoxMessages.Controls.Add(flowLayoutPanel1);
@@ -290,161 +290,161 @@ namespace BulkCrapUninstaller.Forms
             groupBoxMessages.Controls.Add(panel2);
             groupBoxMessages.Name = "groupBoxMessages";
             groupBoxMessages.TabStop = false;
-            // 
-            // groupBoxBackup
-            // 
+
+
+
             resources.ApplyResources(groupBoxBackup, "groupBoxBackup");
             groupBoxBackup.Controls.Add(directorySelectBoxBackup);
             groupBoxBackup.Controls.Add(flowLayoutPanel9);
             groupBoxBackup.Name = "groupBoxBackup";
             groupBoxBackup.TabStop = false;
-            // 
-            // directorySelectBoxBackup
-            // 
+
+
+
             directorySelectBoxBackup.DirectoryPath = "";
             resources.ApplyResources(directorySelectBoxBackup, "directorySelectBoxBackup");
             directorySelectBoxBackup.Name = "directorySelectBoxBackup";
-            // 
-            // flowLayoutPanel9
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel9, "flowLayoutPanel9");
             flowLayoutPanel9.Controls.Add(radioButtonBackupAsk);
             flowLayoutPanel9.Controls.Add(radioButtonBackupNever);
             flowLayoutPanel9.Controls.Add(radioButtonBackupAuto);
             flowLayoutPanel9.Name = "flowLayoutPanel9";
-            // 
-            // radioButtonBackupAsk
-            // 
+
+
+
             resources.ApplyResources(radioButtonBackupAsk, "radioButtonBackupAsk");
             flowLayoutPanel9.SetFlowBreak(radioButtonBackupAsk, true);
             radioButtonBackupAsk.Name = "radioButtonBackupAsk";
             radioButtonBackupAsk.TabStop = true;
             radioButtonBackupAsk.UseVisualStyleBackColor = true;
             radioButtonBackupAsk.CheckedChanged += radioButtonBackup_CheckedChanged;
-            // 
-            // radioButtonBackupNever
-            // 
+
+
+
             resources.ApplyResources(radioButtonBackupNever, "radioButtonBackupNever");
             flowLayoutPanel9.SetFlowBreak(radioButtonBackupNever, true);
             radioButtonBackupNever.Name = "radioButtonBackupNever";
             radioButtonBackupNever.TabStop = true;
             radioButtonBackupNever.UseVisualStyleBackColor = true;
             radioButtonBackupNever.CheckedChanged += radioButtonBackup_CheckedChanged;
-            // 
-            // radioButtonBackupAuto
-            // 
+
+
+
             resources.ApplyResources(radioButtonBackupAuto, "radioButtonBackupAuto");
             flowLayoutPanel9.SetFlowBreak(radioButtonBackupAuto, true);
             radioButtonBackupAuto.Name = "radioButtonBackupAuto";
             radioButtonBackupAuto.TabStop = true;
             radioButtonBackupAuto.UseVisualStyleBackColor = true;
             radioButtonBackupAuto.CheckedChanged += radioButtonBackup_CheckedChanged;
-            // 
-            // flowLayoutPanel1
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(checkBoxShowAllBadJunk);
             flowLayoutPanel1.Controls.Add(checkBoxLoud);
             flowLayoutPanel1.Controls.Add(checkBoxNeverFeedback);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            // 
-            // checkBoxShowAllBadJunk
-            // 
+
+
+
             resources.ApplyResources(checkBoxShowAllBadJunk, "checkBoxShowAllBadJunk");
             checkBoxShowAllBadJunk.Name = "checkBoxShowAllBadJunk";
             checkBoxShowAllBadJunk.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxLoud
-            // 
+
+
+
             resources.ApplyResources(checkBoxLoud, "checkBoxLoud");
             checkBoxLoud.Name = "checkBoxLoud";
             checkBoxLoud.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxNeverFeedback
-            // 
+
+
+
             resources.ApplyResources(checkBoxNeverFeedback, "checkBoxNeverFeedback");
             checkBoxNeverFeedback.Name = "checkBoxNeverFeedback";
             checkBoxNeverFeedback.UseVisualStyleBackColor = true;
-            // 
-            // panel1
-            // 
+
+
+
             resources.ApplyResources(panel1, "panel1");
             panel1.Controls.Add(comboBoxJunk);
             panel1.Controls.Add(label1);
             panel1.Name = "panel1";
-            // 
-            // comboBoxJunk
-            // 
+
+
+
             resources.ApplyResources(comboBoxJunk, "comboBoxJunk");
             comboBoxJunk.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxJunk.FormattingEnabled = true;
             comboBoxJunk.Name = "comboBoxJunk";
             comboBoxJunk.SelectedIndexChanged += comboBoxJunk_SelectedIndexChanged;
-            // 
-            // label1
-            // 
+
+
+
             resources.ApplyResources(label1, "label1");
             label1.Name = "label1";
-            // 
-            // panel2
-            // 
+
+
+
             resources.ApplyResources(panel2, "panel2");
             panel2.Controls.Add(comboBoxRestore);
             panel2.Controls.Add(label2);
             panel2.Name = "panel2";
-            // 
-            // comboBoxRestore
-            // 
+
+
+
             resources.ApplyResources(comboBoxRestore, "comboBoxRestore");
             comboBoxRestore.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxRestore.FormattingEnabled = true;
             comboBoxRestore.Name = "comboBoxRestore";
             comboBoxRestore.SelectedIndexChanged += comboBoxRestore_SelectedIndexChanged;
-            // 
-            // label2
-            // 
+
+
+
             resources.ApplyResources(label2, "label2");
             label2.Name = "label2";
-            // 
-            // groupBoxExternal
-            // 
+
+
+
             resources.ApplyResources(groupBoxExternal, "groupBoxExternal");
             groupBoxExternal.Controls.Add(splitContainer1);
             groupBoxExternal.Controls.Add(checkBoxEnableExternal);
             groupBoxExternal.Controls.Add(flowLayoutPanel2);
             groupBoxExternal.Name = "groupBoxExternal";
             groupBoxExternal.TabStop = false;
-            // 
-            // checkBoxEnableExternal
-            // 
+
+
+
             resources.ApplyResources(checkBoxEnableExternal, "checkBoxEnableExternal");
             checkBoxEnableExternal.Checked = true;
             checkBoxEnableExternal.CheckState = CheckState.Checked;
             checkBoxEnableExternal.Name = "checkBoxEnableExternal";
             checkBoxEnableExternal.UseVisualStyleBackColor = true;
             checkBoxEnableExternal.CheckedChanged += checkBoxEnableExternal_CheckedChanged;
-            // 
-            // flowLayoutPanel2
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Controls.Add(label7);
             flowLayoutPanel2.Name = "flowLayoutPanel2";
-            // 
-            // label7
-            // 
+
+
+
             resources.ApplyResources(label7, "label7");
             label7.Name = "label7";
-            // 
-            // button2
-            // 
+
+
+
             resources.ApplyResources(button2, "button2");
             button2.DialogResult = DialogResult.Cancel;
             button2.Name = "button2";
             button2.UseVisualStyleBackColor = true;
             button2.Click += button2_Click;
-            // 
-            // tabControl
-            // 
+
+
+
             tabControl.Controls.Add(tabPageGeneral);
             tabControl.Controls.Add(tabPageInterface);
             tabControl.Controls.Add(tabPageUninstallation);
@@ -458,58 +458,58 @@ namespace BulkCrapUninstaller.Forms
             tabControl.SelectedIndex = 0;
             tabControl.SizeMode = TabSizeMode.FillToRight;
             tabControl.SelectedIndexChanged += tabControl_SelectedIndexChanged;
-            // 
-            // tabPageGeneral
-            // 
+
+
+
             tabPageGeneral.Controls.Add(propertiesSidebar1);
             resources.ApplyResources(tabPageGeneral, "tabPageGeneral");
             tabPageGeneral.Name = "tabPageGeneral";
             tabPageGeneral.UseVisualStyleBackColor = true;
-            // 
-            // propertiesSidebar1
-            // 
+
+
+
             resources.ApplyResources(propertiesSidebar1, "propertiesSidebar1");
             propertiesSidebar1.Name = "propertiesSidebar1";
-            // 
-            // tabPageInterface
-            // 
+
+
+
             resources.ApplyResources(tabPageInterface, "tabPageInterface");
             tabPageInterface.Controls.Add(groupBoxMisc);
             tabPageInterface.Controls.Add(groupBoxMessages);
             tabPageInterface.Controls.Add(groupBoxLanguage);
             tabPageInterface.Name = "tabPageInterface";
             tabPageInterface.UseVisualStyleBackColor = true;
-            // 
-            // groupBoxLanguage
-            // 
+
+
+
             resources.ApplyResources(groupBoxLanguage, "groupBoxLanguage");
             groupBoxLanguage.Controls.Add(panel3);
             groupBoxLanguage.Controls.Add(label10);
             groupBoxLanguage.Name = "groupBoxLanguage";
             groupBoxLanguage.TabStop = false;
-            // 
-            // tabPageUninstallation
-            // 
+
+
+
             resources.ApplyResources(tabPageUninstallation, "tabPageUninstallation");
             tabPageUninstallation.Controls.Add(uninstallationSettings1);
             tabPageUninstallation.Name = "tabPageUninstallation";
             tabPageUninstallation.UseVisualStyleBackColor = true;
-            // 
-            // uninstallationSettings1
-            // 
+
+
+
             resources.ApplyResources(uninstallationSettings1, "uninstallationSettings1");
             uninstallationSettings1.Name = "uninstallationSettings1";
-            // 
-            // tabPageDetection
-            // 
+
+
+
             resources.ApplyResources(tabPageDetection, "tabPageDetection");
             tabPageDetection.Controls.Add(groupBoxAppStores);
             tabPageDetection.Controls.Add(groupBox1);
             tabPageDetection.Name = "tabPageDetection";
             tabPageDetection.UseVisualStyleBackColor = true;
-            // 
-            // groupBoxAppStores
-            // 
+
+
+
             resources.ApplyResources(groupBoxAppStores, "groupBoxAppStores");
             groupBoxAppStores.Controls.Add(labelWinUpdateInfo);
             groupBoxAppStores.Controls.Add(checkBoxScanWinUpdates);
@@ -522,111 +522,111 @@ namespace BulkCrapUninstaller.Forms
             groupBoxAppStores.Controls.Add(checkBoxChoco);
             groupBoxAppStores.Name = "groupBoxAppStores";
             groupBoxAppStores.TabStop = false;
-            // 
-            // labelWinUpdateInfo
-            // 
+
+
+
             resources.ApplyResources(labelWinUpdateInfo, "labelWinUpdateInfo");
             labelWinUpdateInfo.Name = "labelWinUpdateInfo";
-            // 
-            // checkBoxScanWinUpdates
-            // 
+
+
+
             resources.ApplyResources(checkBoxScanWinUpdates, "checkBoxScanWinUpdates");
             checkBoxScanWinUpdates.Name = "checkBoxScanWinUpdates";
             checkBoxScanWinUpdates.UseVisualStyleBackColor = true;
-            // 
-            // labelWinFeatureInfo
-            // 
+
+
+
             resources.ApplyResources(labelWinFeatureInfo, "labelWinFeatureInfo");
             labelWinFeatureInfo.Name = "labelWinFeatureInfo";
-            // 
-            // checkBoxScanWinFeatures
-            // 
+
+
+
             resources.ApplyResources(checkBoxScanWinFeatures, "checkBoxScanWinFeatures");
             checkBoxScanWinFeatures.Name = "checkBoxScanWinFeatures";
             checkBoxScanWinFeatures.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxScanStoreApps
-            // 
+
+
+
             resources.ApplyResources(checkBoxScanStoreApps, "checkBoxScanStoreApps");
             checkBoxScanStoreApps.Name = "checkBoxScanStoreApps";
             checkBoxScanStoreApps.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxScanSteam
-            // 
+
+
+
             resources.ApplyResources(checkBoxScanSteam, "checkBoxScanSteam");
             checkBoxScanSteam.Name = "checkBoxScanSteam";
             checkBoxScanSteam.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxScoop
-            // 
+
+
+
             resources.ApplyResources(checkBoxScoop, "checkBoxScoop");
             checkBoxScoop.Name = "checkBoxScoop";
             checkBoxScoop.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxOculus
-            // 
+
+
+
             resources.ApplyResources(checkBoxOculus, "checkBoxOculus");
             checkBoxOculus.Name = "checkBoxOculus";
             checkBoxOculus.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxChoco
-            // 
+
+
+
             resources.ApplyResources(checkBoxChoco, "checkBoxChoco");
             checkBoxChoco.Name = "checkBoxChoco";
             checkBoxChoco.UseVisualStyleBackColor = true;
-            // 
-            // groupBox1
-            // 
+
+
+
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Controls.Add(flowLayoutPanel7);
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-            // 
-            // flowLayoutPanel7
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel7, "flowLayoutPanel7");
             flowLayoutPanel7.Controls.Add(checkBoxScanRegistry);
             flowLayoutPanel7.Controls.Add(checkBoxScanDrives);
             flowLayoutPanel7.Controls.Add(checkBoxPreDefined);
             flowLayoutPanel7.Name = "flowLayoutPanel7";
-            // 
-            // checkBoxScanRegistry
-            // 
+
+
+
             resources.ApplyResources(checkBoxScanRegistry, "checkBoxScanRegistry");
             flowLayoutPanel7.SetFlowBreak(checkBoxScanRegistry, true);
             checkBoxScanRegistry.Name = "checkBoxScanRegistry";
             checkBoxScanRegistry.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxScanDrives
-            // 
+
+
+
             resources.ApplyResources(checkBoxScanDrives, "checkBoxScanDrives");
             flowLayoutPanel7.SetFlowBreak(checkBoxScanDrives, true);
             checkBoxScanDrives.Name = "checkBoxScanDrives";
             checkBoxScanDrives.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxPreDefined
-            // 
+
+
+
             resources.ApplyResources(checkBoxPreDefined, "checkBoxPreDefined");
             flowLayoutPanel7.SetFlowBreak(checkBoxPreDefined, true);
             checkBoxPreDefined.Name = "checkBoxPreDefined";
             checkBoxPreDefined.UseVisualStyleBackColor = true;
-            // 
-            // tabPageExternal
-            // 
+
+
+
             tabPageExternal.Controls.Add(groupBoxExternal);
             resources.ApplyResources(tabPageExternal, "tabPageExternal");
             tabPageExternal.Name = "tabPageExternal";
             tabPageExternal.UseVisualStyleBackColor = true;
-            // 
-            // tabPageFolders
-            // 
+
+
+
             tabPageFolders.Controls.Add(groupBoxProgramFolders);
             resources.ApplyResources(tabPageFolders, "tabPageFolders");
             tabPageFolders.Name = "tabPageFolders";
             tabPageFolders.UseVisualStyleBackColor = true;
-            // 
-            // groupBoxProgramFolders
-            // 
+
+
+
             resources.ApplyResources(groupBoxProgramFolders, "groupBoxProgramFolders");
             groupBoxProgramFolders.Controls.Add(textBoxProgramFolders);
             groupBoxProgramFolders.Controls.Add(checkBoxRemovable);
@@ -634,83 +634,83 @@ namespace BulkCrapUninstaller.Forms
             groupBoxProgramFolders.Controls.Add(labelProgramFolders);
             groupBoxProgramFolders.Name = "groupBoxProgramFolders";
             groupBoxProgramFolders.TabStop = false;
-            // 
-            // textBoxProgramFolders
-            // 
+
+
+
             resources.ApplyResources(textBoxProgramFolders, "textBoxProgramFolders");
             textBoxProgramFolders.Name = "textBoxProgramFolders";
-            // 
-            // checkBoxRemovable
-            // 
+
+
+
             resources.ApplyResources(checkBoxRemovable, "checkBoxRemovable");
             checkBoxRemovable.Name = "checkBoxRemovable";
             checkBoxRemovable.UseVisualStyleBackColor = true;
-            // 
-            // checkBoxAutoInstallFolderDetect
-            // 
+
+
+
             resources.ApplyResources(checkBoxAutoInstallFolderDetect, "checkBoxAutoInstallFolderDetect");
             checkBoxAutoInstallFolderDetect.Name = "checkBoxAutoInstallFolderDetect";
             checkBoxAutoInstallFolderDetect.UseVisualStyleBackColor = true;
-            // 
-            // labelProgramFolders
-            // 
+
+
+
             resources.ApplyResources(labelProgramFolders, "labelProgramFolders");
             labelProgramFolders.Name = "labelProgramFolders";
-            // 
-            // tabPageMisc
-            // 
+
+
+
             tabPageMisc.Controls.Add(cacheSettings1);
             tabPageMisc.Controls.Add(groupBox2);
             tabPageMisc.Controls.Add(groupBox3);
             resources.ApplyResources(tabPageMisc, "tabPageMisc");
             tabPageMisc.Name = "tabPageMisc";
             tabPageMisc.UseVisualStyleBackColor = true;
-            // 
-            // cacheSettings1
-            // 
+
+
+
             resources.ApplyResources(cacheSettings1, "cacheSettings1");
             cacheSettings1.Name = "cacheSettings1";
-            // 
-            // groupBox2
-            // 
+
+
+
             resources.ApplyResources(groupBox2, "groupBox2");
             groupBox2.Controls.Add(flowLayoutPanel4);
             groupBox2.Name = "groupBox2";
             groupBox2.TabStop = false;
-            // 
-            // flowLayoutPanel4
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel4, "flowLayoutPanel4");
             flowLayoutPanel4.Controls.Add(checkBoxAutoLoad);
             flowLayoutPanel4.Name = "flowLayoutPanel4";
-            // 
-            // groupBox3
-            // 
+
+
+
             resources.ApplyResources(groupBox3, "groupBox3");
             groupBox3.Controls.Add(flowLayoutPanel10);
             groupBox3.Name = "groupBox3";
             groupBox3.TabStop = false;
-            // 
-            // flowLayoutPanel10
-            // 
+
+
+
             resources.ApplyResources(flowLayoutPanel10, "flowLayoutPanel10");
             flowLayoutPanel10.Controls.Add(checkBoxUpdateSearch);
             flowLayoutPanel10.Controls.Add(checkBoxSendStats);
             flowLayoutPanel10.Controls.Add(checkBoxRatings);
             flowLayoutPanel10.Name = "flowLayoutPanel10";
-            // 
-            // panel4
-            // 
+
+
+
             panel4.Controls.Add(button2);
             resources.ApplyResources(panel4, "panel4");
             panel4.Name = "panel4";
-            // 
-            // usageTracker1
-            // 
+
+
+
             usageTracker1.ContainerControl = this;
-            // 
-            // SettingsWindow
-            // 
+
+
+
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
             CancelButton = button2;

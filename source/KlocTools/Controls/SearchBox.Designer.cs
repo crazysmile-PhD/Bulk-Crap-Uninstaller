@@ -5,15 +5,15 @@ namespace Klocman.Controls
 {
     partial class SearchBox
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
+
+
+
         private IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+
+
+
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -34,9 +34,9 @@ namespace Klocman.Controls
             ComponentResourceManager resources = new ComponentResourceManager(typeof(SearchBox));
             filteringTextBox = new TextBox();
             SuspendLayout();
-            // 
-            // filteringTextBox
-            // 
+
+
+
             resources.ApplyResources(filteringTextBox, "filteringTextBox");
             filteringTextBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             filteringTextBox.AutoCompleteSource = AutoCompleteSource.CustomSource;
@@ -48,9 +48,9 @@ namespace Klocman.Controls
             filteringTextBox.KeyDown += filteringTextBox_KeyDown;
             filteringTextBox.KeyUp += filteringTextBox_KeyUp;
             filteringTextBox.Leave += filteringTextBox_Leave;
-            // 
-            // SearchBox
-            // 
+
+
+
             AutoScaleMode = AutoScaleMode.None;
             resources.ApplyResources(this, "$this");
             Controls.Add(filteringTextBox);

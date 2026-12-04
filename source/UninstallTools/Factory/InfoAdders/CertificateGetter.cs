@@ -13,7 +13,7 @@ namespace UninstallTools.Factory.InfoAdders
     {
         internal static X509Certificate2 TryGetCertificate(ApplicationUninstallerEntry entry)
         {
-            // Don't even try if the entry is invalid, it will be marked as bad anyways
+
             if (!entry.IsValid)
                 return null;
 
@@ -23,25 +23,25 @@ namespace UninstallTools.Factory.InfoAdders
                 if (entry.SortedExecutables != null)
                     result = TryExtractCertificateHelper(entry.SortedExecutables);
 
-                // Check executables before this because signatures in MSI store are modified and won't verify
+
                 if (result == null && entry.UninstallerKind == UninstallerType.Msiexec)
                     result = MsiTools.GetCertificate(entry.BundleProviderKey);
 
-                // If no certs were found finally check the uninstaller
+
                 if (result == null && !string.IsNullOrEmpty(entry.UninstallerFullFilename))
                     result = TryExtractCertificateHelper(entry.UninstallerFullFilename);
                 return result;
             }
             catch
             {
-                // Default to no certificate
+
                 return null;
             }
         }
 
-        /// <summary>
-        ///     Check first few files from the install directory for certificates
-        /// </summary>
+
+
+
         private static X509Certificate2 TryExtractCertificateHelper(params string[] fileNames)
         {
             foreach (var candidate in fileNames.Take(2))
@@ -52,7 +52,7 @@ namespace UninstallTools.Factory.InfoAdders
                 }
                 catch
                 {
-                    // No cert was found, try next
+
                 }
             }
 

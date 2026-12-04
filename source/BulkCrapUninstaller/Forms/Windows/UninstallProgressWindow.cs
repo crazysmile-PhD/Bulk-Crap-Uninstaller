@@ -73,7 +73,7 @@ namespace BulkCrapUninstaller.Forms
             toolStrip1.Renderer = new ToolStripProfessionalRenderer(new StandardSystemColorTable());
 
             var windowHandle = Handle;
-            // Shutdown blocking not available below Windows Vista
+
             if (Environment.OSVersion.Version >= new Version(6, 0))
             {
                 _settings.Subscribe((sender, args) =>
@@ -121,7 +121,7 @@ namespace BulkCrapUninstaller.Forms
                     forceUpdateTimer.Stop();
             };
 
-            // Handle sleeping after task finishes
+
             sleepTimer.Interval = 1000;
             sleepTimer.Tick += (sender, args) =>
             {
@@ -178,7 +178,7 @@ namespace BulkCrapUninstaller.Forms
             sleepTimer.Enabled = true;
             forceUpdateTimer.Stop();
 
-            // Needed to call from another thread to avoid blocking the calling thread and deadlocking
+
             new Thread(() => objectListView1.SafeInvoke(() =>
             {
                 objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
@@ -190,7 +190,7 @@ namespace BulkCrapUninstaller.Forms
             }))
             { IsBackground = false }.Start();
 
-            // Reset the timer
+
             forceUpdateTimer.Start();
         }
 
@@ -234,14 +234,14 @@ namespace BulkCrapUninstaller.Forms
             try
             {
                 var uninstList = _currentTargetStatus.AllUninstallersList;
-                // Show the walk away box if there are no running/waiting loud uninstallers and at least one quiet unistaller running/waiting
+
                 if (_walkAwayBox == null &&
-                    // There is at least one loud uninstaller
+
                     uninstList.Any(x => !x.IsSilentPossible) &&
-                    // There are no loud uninstallers running or waiting
+
                     !uninstList.Any(x => !x.IsSilentPossible &&
                         (x.CurrentStatus == UninstallStatus.Waiting || x.CurrentStatus == UninstallStatus.Uninstalling)) &&
-                    // There is at least one silent uninstaller running or waiting
+
                     uninstList.Any(x => x.IsSilentPossible &&
                         (x.CurrentStatus == UninstallStatus.Waiting || x.CurrentStatus == UninstallStatus.Uninstalling)))
                 {

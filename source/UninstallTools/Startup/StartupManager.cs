@@ -13,7 +13,7 @@ namespace UninstallTools.Startup
 {
     public static class StartupManager
     {
-        /// <summary>Create the built-in startup sources in their discovery order.</summary>
+
         public static IReadOnlyList<StartupDiscoverySource> CreateDefaultSources() => new[]
         {
             new StartupDiscoverySource(Localisation.StartupEntries, reportError => StartupEntryFactory.GetStartupItems(reportError)),
@@ -22,12 +22,12 @@ namespace UninstallTools.Startup
             new StartupDiscoverySource(Localisation.Startup_ShortName_Service, _ => ServiceEntryFactory.GetServiceEntries())
         };
 
-        /// <summary>
-        /// Fill in the ApplicationUninstallerEntry.StartupEntries property with a list of related StartupEntry objects.
-        /// Old data is not cleared, only overwritten if necessary.
-        /// </summary>
-        /// <param name="allUninstallerEntries">Uninstaller entries to assign to</param>
-        /// <param name="allStartupEntries">Startup entries to assign</param>
+
+
+
+
+
+
         public static void AssignStartupEntries(IEnumerable<ApplicationUninstallerEntry> allUninstallerEntries,
             IEnumerable<StartupEntryBase> allStartupEntries, IReadOnlyCollection<string> programFileRoots)
         {
@@ -38,7 +38,7 @@ namespace UninstallTools.Startup
             if (startups.Count == 0)
                 return;
 
-            // Both the protected roots and the derived matching data are scoped to this assignment.
+
             var roots = programFileRoots.ToArray();
             var candidates = uninstallers.Select(entry =>
                 (Entry: entry, Name: entry.DisplayNameTrimmed,
@@ -77,7 +77,7 @@ namespace UninstallTools.Startup
                     }
                     if (startup.Path == null) continue;
 
-                    // Preserve the original prefix rules and allow ties at the deepest length.
+
                     if (candidate.Install != null && candidate.Install.Length == startup.DeepestInstall &&
                         startup.Path.StartsWith(candidate.Install, StringComparison.OrdinalIgnoreCase) ||
                         !string.IsNullOrEmpty(candidate.Uninstall) && candidate.Uninstall.Length == startup.DeepestUninstall &&
@@ -90,9 +90,9 @@ namespace UninstallTools.Startup
             }
         }
 
-        /// <summary>
-        /// Look for and return all of the startup items present on this computer.
-        /// </summary>
+
+
+
         public static IEnumerable<StartupEntryBase> GetAllStartupItems(IEnumerable<StartupDiscoverySource> sources,
             Action<Exception> reportError)
         {
@@ -101,9 +101,9 @@ namespace UninstallTools.Startup
             return sources.SelectMany(source => source.GetEntries(reportError));
         }
 
-        /// <summary>
-        /// Open locations of the startup entries in respective applications. (regedit, win explorer, task scheduler)
-        /// </summary>
+
+
+
         public static void OpenStartupEntryLocations(IEnumerable<StartupEntryBase> selection)
         {
             var startupEntryBases = selection as IList<StartupEntryBase> ?? selection.ToList();

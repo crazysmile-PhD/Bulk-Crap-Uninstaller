@@ -23,10 +23,10 @@ namespace Klocman.Tools
     {
         public static bool Is64BitProcess => IntPtr.Size == 8;
 
-        /// <summary>
-        ///     Kill all of process's children, grandchildren, etc.
-        /// </summary>
-        /// <param name="pid">Process ID.</param>
+
+
+
+
         public static void KillChildProcesses(int pid)
         {
             foreach (var id in GetChildProcesses(pid))
@@ -35,9 +35,9 @@ namespace Klocman.Tools
             }
         }
 
-        /// <summary>
-        ///     Get IDs of all child processes
-        /// </summary>
+
+
+
         public static IEnumerable<int> GetChildProcesses(int pid)
         {
             try
@@ -65,10 +65,10 @@ namespace Klocman.Tools
             }
         }
 
-        /// <summary>
-        ///     Kill a process, and all of its children, grandchildren, etc.
-        /// </summary>
-        /// <param name="pid">Process ID.</param>
+
+
+
+
         public static void KillProcessAndChildProcesses(int pid)
         {
             KillChildProcesses(pid);
@@ -80,15 +80,15 @@ namespace Klocman.Tools
             }
             catch (ArgumentException)
             {
-                // Process already exited.
+
             }
         }
 
-        /// <exception cref="ArgumentException">processName</exception>
-        /// <exception cref="InvalidOperationException">
-        ///     There are problems accessing the performance counter API's used to get
-        ///     process information. This exception is specific to Windows NT, Windows 2000, and Windows XP.
-        /// </exception>
+
+
+
+
+
         public static bool SafeKillProcess(string processName)
         {
             if (string.IsNullOrEmpty(processName))
@@ -99,17 +99,17 @@ namespace Klocman.Tools
                 try
                 {
                     p.Kill();
-                    p.WaitForExit(); // possibly with a timeout
+                    p.WaitForExit();
                     return true;
                 }
                 catch (Win32Exception)
                 {
-                    // process was terminating or can't be terminated - deal with it
+
                     return false;
                 }
                 catch (InvalidOperationException)
                 {
-                    // process has already exited - might be able to let this one go
+
                     return true;
                 }
                 catch
@@ -123,21 +123,21 @@ namespace Klocman.Tools
         private static readonly char[] SeparateArgsFromCommandInvalidChars =
             Path.GetInvalidFileNameChars().Concat(new[] { ',', ';' }).ToArray();
 
-        //static readonly char[] pathFilterChars = StringTools.InvalidPathChars.Except(new char[] { '"' }).ToArray();
-        /// <summary>
-        ///     Attempts to separate filename (or filename with path) from the supplied arguments.
-        /// </summary>
-        /// <param name="fullCommand"></param>
-        /// <returns></returns>
-        /// <exception cref="ArgumentNullException">The value of 'fullCommand' cannot be null. </exception>
-        /// <exception cref="ArgumentException">fullCommand can't be empty</exception>
-        /// <exception cref="FormatException">Filename is in invalid format</exception>
+
+
+
+
+
+
+
+
+
         public static ProcessStartCommand SeparateArgsFromCommand(string fullCommand)
         {
             if (fullCommand == null)
                 throw new ArgumentNullException(nameof(fullCommand));
 
-            // Get rid of whitespaces
+
             fullCommand = fullCommand.Trim();
 
             if (string.IsNullOrEmpty(fullCommand))
@@ -147,7 +147,7 @@ namespace Klocman.Tools
             if (firstDot < 0)
                 return SeparateNonDottedCommand(fullCommand);
 
-            // Check if the path is in format: ExecutableName C:\Argname.exe
+
             {
                 var pathRoot = fullCommand.IndexOf(":\\", StringComparison.InvariantCulture);
                 var firstSpace = fullCommand.IndexOf(' ');
@@ -167,24 +167,24 @@ namespace Klocman.Tools
                 }
             }
 
-            // Check if the path is contained inside of quotation marks.
-            // Assume that the quotation mark must come before the dot. Otherwise, it is likely that the arguments use quotations.
+
+
             var pathEnd = fullCommand.IndexOf('"', 0, firstDot);
             if (pathEnd >= 0)
             {
-                // If yes, find the closing quotation mark and set its index as path end
+
                 pathEnd = fullCommand.IndexOf('"', pathEnd + 1);
 
                 if (pathEnd < 0)
                 {
-                    // If no ending quote has been found, explode gracefully.
+
                     throw new FormatException(Localisation.Error_SeparateArgsFromCommand_MissingQuotationMark);
                 }
-                pathEnd += 1; //?
+                pathEnd += 1;
             }
 
-            // If quotation marks were missing, check for any invalid characters after last dot
-            // in case of eg: c:\test.dir thing\filename.exe?0 used to get icons
+
+
             if (pathEnd < 0)
             {
                 var endIndex = 0;
@@ -225,8 +225,8 @@ namespace Klocman.Tools
                     endIndex = dash;
                 }
 
-                // old
-                //pathEnd = fullCommand.IndexOfAny(" ,:;?-=", fullCommand.LastIndexOf('.'));
+
+
             }
 
             return SeparateCommand(fullCommand, pathEnd);
@@ -234,44 +234,44 @@ namespace Klocman.Tools
 
         private static ProcessStartCommand SeparateCommand(string fullCommand, int splitIndex)
         {
-            // Begin extracting filename and arguments
+
             string filename;
             var args = string.Empty;
 
             if (splitIndex < 0 || splitIndex >= fullCommand.Length)
             {
-                // Looks like there were no arguments, assume whole command is a filename
+
                 filename = fullCommand;
             }
             else
             {
-                // pathEnd shows the end of the filename (and start of the arguments)
+
                 filename = fullCommand.Substring(0, splitIndex).TrimEnd();
                 args = fullCommand.Substring(splitIndex).TrimStart();
             }
 
-            filename = filename.Trim('"'); // Get rid of the quotation marks
+            filename = filename.Trim('"');
             return new ProcessStartCommand(filename, args);
         }
 
         private static ProcessStartCommand SeparateNonDottedCommand(string fullCommand)
         {
-            // Look for the first root of a path
+
             var pathRoot = fullCommand.IndexOf(":\\", StringComparison.InvariantCulture);
             var pathRootEnd = pathRoot < 0 ? 0 : pathRoot + 2;
 
             var breakChars = SeparateArgsFromCommandInvalidChars.Except(new[] { '\\' }).ToArray();
 
-            // Check if there are any invalid path chars before the start we found. If yes, our path is most likely an argument.
+
             if (pathRootEnd > 0 && fullCommand.IndexOfAny(breakChars, 0, pathRootEnd - 2) >= 0)
                 pathRootEnd = 0;
             var breakIndex = fullCommand.IndexOfAny(breakChars, pathRootEnd);
 
-            // If there are no invalid path chars, it's probably just a naked filename or directory path.
+
             if (breakIndex < 0)
                 return new ProcessStartCommand(fullCommand.Trim('"'));
 
-            // The invalid char has to have at least 1 space before it to count as an argument. Otherwise the input is likely garbage.
+
             if (breakIndex > 0 && fullCommand[breakIndex - 1] == ' ')
                 return new ProcessStartCommand(fullCommand.Substring(0, breakIndex - 1).TrimEnd(),
                     fullCommand.Substring(breakIndex));
@@ -279,17 +279,17 @@ namespace Klocman.Tools
             throw new FormatException(Localisation.Error_SeparateArgsFromCommand_NoDot + "\n" + fullCommand);
         }
 
-        /// <summary>
-        ///     Change default culture info for new threads
-        /// </summary>
-        /// <param name="culture"></param>
+
+
+
+
         public static void SetDefaultCulture(CultureInfo culture)
         {
             var type = typeof(CultureInfo);
 
             if (Environment.Version.Major < 4)
             {
-                // Fields used before .Net 4.0
+
                 try
                 {
                     type.InvokeMember("m_userDefaultCulture",
@@ -308,7 +308,7 @@ namespace Klocman.Tools
                 }
                 catch
                 {
-                    //Ignore failure, try next
+
                 }
             }
 
@@ -328,27 +328,27 @@ namespace Klocman.Tools
             }
             catch
             {
-                //Ignore failure
+
             }
         }
 
-        /// <summary>
-        ///     Bring to foreground main window of all processes with name of the executing process
-        /// </summary>
+
+
+
         public static void ShowMainWindow()
         {
             ShowMainWindow(Process.GetCurrentProcess().ProcessName);
         }
 
-        /// <summary>
-        ///     Bring to foreground main window of all processes with supplied name
-        /// </summary>
-        /// <param name="processName">Name of the processes to bring to foreground</param>
+
+
+
+
         public static void ShowMainWindow(string processName)
         {
             foreach (var p in Process.GetProcessesByName(processName))
             {
-                ShowWindow(p.MainWindowHandle, 1); //SW_SHOWNORMAL = 1
+                ShowWindow(p.MainWindowHandle, 1);
                 SetForegroundWindow(p.MainWindowHandle);
             }
         }
@@ -368,9 +368,9 @@ namespace Klocman.Tools
             return icon;
         }
 
-        /// <summary>
-        /// Process.GetProcessById but doesn't throw on issues and instead returns null
-        /// </summary>
+
+
+
         public static Process GetProcessByIdSafe(int processId)
         {
             try

@@ -75,20 +75,20 @@ namespace BulkCrapUninstaller.Forms
 
         private void button3_Click(object sender, EventArgs e)
         {
-            //UpdateSystem.BeginUpdate();
+
         }
 
         private void button4_Click(object sender, EventArgs e)
         {
-            //MessageBox.Show(UpdateSystem.CheckForUpdates().ToString());
-            //if (UpdateSystem.LastError != null)
-            //    MessageBox.Show(UpdateSystem.LastError.Message);
-            //
-            //if (UpdateSystem.LatestReply != null)
-            //{
-            //    MessageBox.Show(UpdateSystem.LatestReply.FullReply.ToString());
-            //    labelVersion.Text = UpdateSystem.LatestReply.GetUpdateVersion().ToString();
-            //}
+
+
+
+
+
+
+
+
+
         }
 
         private void button5_Click(object sender, EventArgs e)
@@ -137,9 +137,9 @@ namespace BulkCrapUninstaller.Forms
                     }
                     else if (first.ParameterType == typeof(Exception))
                     {
-#pragma warning disable CA2201 // Do not raise reserved exception types
+#pragma warning disable CA2201
                         methodInfo.Invoke(null, new object[] { new Exception(textBoxMessages.Text) });
-#pragma warning restore CA2201 // Do not raise reserved exception types
+#pragma warning restore CA2201
                     }
                     else
                     {

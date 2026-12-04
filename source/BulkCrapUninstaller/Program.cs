@@ -25,7 +25,7 @@ using UninstallTools.Factory;
 
 namespace BulkCrapUninstaller
 {
-    //TODO This is a leftover class, extract the self installed detection logic and get rid of it
+
     public static class Program
     {
         private static DirectoryInfo _assemblyLocation;
@@ -53,14 +53,14 @@ namespace BulkCrapUninstaller
 
         public static Version AssemblyVersion => Assembly.GetExecutingAssembly().GetName().Version;
 
-        /// <summary>
-        ///     Do not call before CheckForOldSettings() completes
-        /// </summary>
+
+
+
         public static bool EnableDebug => Debugger.IsAttached || Settings.Default.Debug;
 
-        /// <summary>
-        /// Don't use settings
-        /// </summary>
+
+
+
         public static Uri ConnectionString { get; } = Debugger.IsAttached ? new Uri(@"http://localhost:7721") : new Uri(@"http://bugsklocman.ddns.net:7721");
 
         public static string InstalledRegistryKeyName
@@ -75,9 +75,9 @@ namespace BulkCrapUninstaller
 
         public static bool IsAfterUpgrade { get; private set; }
 
-        /// <summary>
-        ///     Use setter to override the value
-        /// </summary>
+
+
+
         public static bool IsInstalled
         {
             get
@@ -91,10 +91,10 @@ namespace BulkCrapUninstaller
 
         internal static string ConfigFileFullname { get; private set; }
 
-        /// <summary>
-        ///     Remove old or invalid setting files and make sure settings are ready to be used.
-        ///     Run before the settings are used, best at the very start of the application.
-        /// </summary>
+
+
+
+
         internal static void PrepareSettings()
         {
             const string exeName = "BCUninstaller";
@@ -103,7 +103,7 @@ namespace BulkCrapUninstaller
             try
             {
                 var dir = AssemblyLocation;
-                // Check if we are bundled with a launcher and place settings in the same folder as the launcher, so they are shared between different builds
+
                 if (dir.Name.StartsWith("win-") && dir.Parent != null &&
                     File.Exists(Path.Combine(dir.Parent.FullName, exeName + ".exe"))) dir = dir.Parent;
 
@@ -123,8 +123,8 @@ namespace BulkCrapUninstaller
                 if (!string.IsNullOrWhiteSpace(result.Value) && new Version(result.Value) < AssemblyVersion)
                     IsAfterUpgrade = true;
 
-                // One extra check to make sure loading and using the settings doesn't throw
-                // Initializes the Default settings object (unless it has been accessed before, which it shouldn't have)
+
+
                 Settings.Default.Reload();
                 Settings.Default.AdvancedSimulate = Settings.Default.AdvancedSimulate;
             }
@@ -139,7 +139,7 @@ namespace BulkCrapUninstaller
                 Settings.Default.Reload();
             }
 
-            // Ensure the user ID is valid
+
             if (Settings.Default.MiscUserId == 0)
                 Settings.Default.MiscUserId = GetUniqueUserId();
 
@@ -147,9 +147,9 @@ namespace BulkCrapUninstaller
                 ClearCaches(false);
         }
 
-        /// <summary>
-        /// Get an ID that is unlikely to be duplicate but that should always return the same on current pc
-        /// </summary>
+
+
+
         private static ulong GetUniqueUserId()
         {
             var windowsIdentity = WindowsIdentity.GetCurrent();
@@ -170,13 +170,13 @@ namespace BulkCrapUninstaller
             return UninstallerRatingManager.Utils.StableHash(idStr);
         }
 
-        /// <summary>
-        /// Check if this application is installed by looking for the registry key created by the installer.
-        /// If the key is not found it means this is most likely a portable version.
-        /// </summary>
+
+
+
+
         private static void GetInstalledRegKey()
         {
-            // This GUID is the AppID from the installer. It can end with an optional identifier if the installer had to create a new key because of a conflict.
+
             const string appId = "f4fef76c-1aa9-441c-af7e-d27f58d898d1";
             const string regUninstallersKeyDirect = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
 
@@ -198,10 +198,10 @@ namespace BulkCrapUninstaller
 
                     if (PathTools.SubPathIsInsideBasePath(installLocation, AssemblyLocation.FullName, true, true))
                     {
-                        // We are installed!
+
                         _installedRegistryKeyName = keyName;
 
-                        // Update the version number in case it changed, so the user can see it in the list of installed programs
+
                         subKey.SetValue("DisplayVersion", AssemblyVersion.ToString(), RegistryValueKind.String);
                     }
                 }
@@ -228,12 +228,12 @@ namespace BulkCrapUninstaller
                 var cleanerUri = PathToUri(cleanerPath);
                 if (cleanerUri.IsUnc)
                 {
-                    // 'cmd.exe /c start' doesn't work with UNC paths, script has to run in foreground.
+
                     Process.Start(new ProcessStartInfo(cleanerPath) { UseShellExecute = true });
                 }
                 else
                 {
-                    // Run cleanup script in minimized cmd window
+
                     var ps = new ProcessStartInfo
                     {
                         WorkingDirectory = AssemblyLocation.FullName,
@@ -247,7 +247,7 @@ namespace BulkCrapUninstaller
             }
             catch (Exception ex)
             {
-                // Ignore errors, not critical
+
                 Console.WriteLine(ex);
             }
         }
