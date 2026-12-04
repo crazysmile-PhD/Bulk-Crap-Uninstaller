@@ -10,7 +10,7 @@ using UninstallTools.Startup;
 
 namespace UninstallTools.Factory
 {
-    /// <summary>Sources to include in one application-discovery operation.</summary>
+
     public sealed class ApplicationDiscoveryOptions
     {
         public bool ScanRegistry { get; init; } = true;
@@ -24,16 +24,18 @@ namespace UninstallTools.Factory
         public bool ScanChocolatey { get; init; } = true;
         public bool ScanScoop { get; init; } = true;
         public bool AutoDetectCustomProgramFiles { get; init; }
-        /// <summary>Include removable drives when detecting custom program directories.</summary>
+
         public bool AutoDetectScanRemovable { get; init; }
-        /// <summary>User-defined program directories for this discovery operation.</summary>
+
         public IReadOnlyCollection<string> CustomProgramFiles { get; init; } = Array.Empty<string>();
         public UninstallAutomationOptions Automation { get; init; } = new();
         public IReadOnlyCollection<StartupDiscoverySource> StartupSources { get; init; } = StartupManager.CreateDefaultSources();
 
 #nullable enable
-        /// <summary>The cache used by this scan, or null when caching is disabled.</summary>
+
         public IApplicationInfoCache? AppInfoCache { get; init; }
+
+        public CustomNotesManager? CustomNotes { get; init; }
 #nullable restore
     }
 }

@@ -8,7 +8,7 @@ using UninstallTools.Factory.InfoAdders;
 
 namespace BulkCrapUninstaller.Functions.ApplicationList
 {
-    /// <summary>Translate current desktop settings into explicit operation inputs.</summary>
+
     internal static class DesktopDiscoverySettings
     {
         internal static string[] CustomProgramFiles(Settings settings) =>
@@ -16,7 +16,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 .Select(path => path.Trim().Trim('"').Trim()).ToArray();
 
 #nullable enable
-        internal static ApplicationDiscoveryOptions Capture(Settings settings, IApplicationInfoCache? cache)
+        internal static ApplicationDiscoveryOptions Capture(Settings settings, IApplicationInfoCache? cache,
+            CustomNotesManager? notes = null)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
             return new ApplicationDiscoveryOptions
@@ -41,7 +42,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
                     HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
                 },
-                AppInfoCache = cache
+                AppInfoCache = cache,
+                CustomNotes = notes
             };
         }
 #nullable restore

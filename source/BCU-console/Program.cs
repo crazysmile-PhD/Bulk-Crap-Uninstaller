@@ -67,11 +67,11 @@ Return codes:
  1223	- The operation was canceled by the user.");
         }
 
-        /// <summary>
-        /// Holds the console window open after printing help, but only when doing so is both safe and useful:
-        /// skipped when input is redirected (a pipe, file, Task Scheduler or CI - where ReadKey would throw),
-        /// and only used when this process owns its console (a double-click) so it isn't shown to shell users.
-        /// </summary>
+
+
+
+
+
         private static void WaitForKeyIfStandalone()
         {
             if (Console.IsInputRedirected || !LaunchedStandalone())
@@ -84,13 +84,13 @@ Return codes:
 
         private static bool LaunchedStandalone()
         {
-            // When double-clicked the process gets its own console, so it is the only one attached (count 1).
-            // When launched from a shell the console is shared, so more than one process is attached.
+
+
             try
             {
                 var processIds = new uint[2];
                 var count = GetConsoleProcessList(processIds, (uint)processIds.Length);
-                // count 0 means the call failed (e.g. no console); don't pause in that case.
+
                 return count == 1;
             }
             catch (DllNotFoundException)
@@ -384,7 +384,7 @@ Return codes:
                 }
 
                 foreach (ApplicationUninstallerEntry entry in apps) {
-                    // ApplicationUninstallerEntry doesn't currently implement an equality operator so ToLongString() will do as an object "hash".
+
                     List<IJunkResult> appJunk = remainingJunk.Where(j => j.Application.ToLongString().Equals(entry.ToLongString())).ToList();
                     Console.WriteLine($"{entry.DisplayName} Junk - {appJunk.Count} Entries Found");
                     if (!isDryRun)
@@ -423,6 +423,8 @@ Return codes:
             {
                 ScanWinUpdates = false,
                 AutoDetectCustomProgramFiles = true,
+                CustomNotes = new CustomNotesManager(Path.Combine(
+                    Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml")),
                 Automation = new UninstallAutomationOptions
                 {
                     Enabled = true,

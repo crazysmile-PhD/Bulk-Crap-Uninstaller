@@ -26,10 +26,10 @@ namespace UninstallTools
 {
     public class ApplicationUninstallerEntry
     {
-        /// <summary>
-        /// List of properties that migh have changed by updating the key property
-        /// IMPORTANT: Keep up to date!
-        /// </summary>
+
+
+
+
         internal static readonly ILookup<string, string> PropertyRelationships = new Dictionary<string, List<string>>
         {
             {
@@ -68,9 +68,9 @@ namespace UninstallTools
         private string _uninstallString;
         private string _uninstallerFullFilename;
 
-        /// <summary>
-        /// Junk specified during creation of the entry that would not be detected afterwards. It's added to the results during junk scan.
-        /// </summary>
+
+
+
         [XmlIgnore]
         internal readonly List<Junk.Containers.IJunkResult> AdditionalJunk = new();
 
@@ -107,9 +107,9 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.AboutUrl))]
         public string AboutUrl { get; set; }
 
-        /// <summary>
-        ///     Product code used by msiexec. If it wasn't found, returns Guid.Empty.
-        /// </summary>
+
+
+
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.BundleProviderKey))]
         public Guid BundleProviderKey { get; set; }
@@ -119,11 +119,7 @@ namespace UninstallTools
 
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.CustomNote))]
-        public string CustomNote
-        {
-            get => CustomNotesManager.GetNote(GetCacheId());
-            set => CustomNotesManager.SetNote(GetCacheId(), value);
-        }
+        public string CustomNote { get; set; } = string.Empty;
 
         [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayIcon))]
         public string DisplayIcon
@@ -162,29 +158,29 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.Is64Bit))]
         public MachineType Is64Bit { get; set; }
 
-        /// <summary>
-        ///     Protection from uninstalling.
-        /// </summary>
+
+
+
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.IsProtected))]
         public bool IsProtected { get; set; }
 
-        /// <summary>
-        ///     The application's uniunstaller is mentioned in the registry (if it's not normal uninstallers will not see it)
-        /// </summary>
+
+
+
         [LocalisedName(typeof(Localisation), nameof(Localisation.IsRegistered))]
         public bool IsRegistered { get; set; }
 
-        /// <summary>
-        ///     The application is present on the drive, but not in any of the application listings
-        /// </summary>
+
+
+
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.IsOrphaned))]
         public bool IsOrphaned { get; set; }
 
-        /// <summary>
-        ///     True if this is an update for another product
-        /// </summary>
+
+
+
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.IsUpdate))]
         public bool IsUpdate { get; set; }
@@ -194,16 +190,16 @@ namespace UninstallTools
         public bool IsScriptTweak => !string.IsNullOrEmpty(RatingId) &&
                                      RatingId.StartsWith("Tweak-", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>
-        ///     True if the application can be uninstalled. False if the uninstaller is missing or is otherwise invalid.
-        /// </summary>
+
+
+
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.IsValid))]
         public bool IsValid { get; set; }
 
-        /// <summary>
-        ///     True if the application is listed as a web browser.
-        /// </summary>
+
+
+
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.IsWebBrowser))]
         public bool IsWebBrowser { get; set; }
@@ -227,10 +223,10 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.QuietUninstallString))]
         public string QuietUninstallString { get; set; }
 
-        /// <summary>
-        /// Get a unique cache ID of this item. 
-        /// Returns null if there isn't enough information to get a reasonably unique key.
-        /// </summary>
+
+
+
+
         public string GetCacheId()
         {
             if (!string.IsNullOrEmpty(CacheIdOverride))
@@ -241,7 +237,7 @@ namespace UninstallTools
                 return rid;
 
             if (!string.IsNullOrEmpty(DisplayName) && !string.IsNullOrEmpty(InstallLocation))
-                return DisplayName + InstallLocation;// + DisplayVersion + InstallDate + EstimatedSize;
+                return DisplayName + InstallLocation;
 
             return null;
         }
@@ -256,8 +252,8 @@ namespace UninstallTools
                     return _ratingId;
                 if (!string.IsNullOrEmpty(RegistryKeyName))
                     return RegistryKeyName;
-                //if (BundleProviderKey != Guid.Empty)
-                //    return BundleProviderKey.ToString();
+
+
                 return null;
             }
             set { _ratingId = value; }
@@ -267,9 +263,9 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.RegistryKeyName))]
         public string RegistryKeyName { get; set; }
 
-        /// <summary>
-        ///     Full registry path of this entry
-        /// </summary>
+
+
+
         [LocalisedName(typeof(Localisation), nameof(Localisation.RegistryPath))]
         public string RegistryPath { get; set; }
 
@@ -303,8 +299,8 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallerKind))]
         public UninstallerType UninstallerKind { get; set; }
 
-        //[LocalisedName(typeof(Localisation), nameof(Localisation.IsInstalled))]
-        //public bool IsInstalled { get; internal set; }
+
+
 
         [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallerLocation))]
         public string UninstallerLocation { get; set; }
@@ -327,9 +323,9 @@ namespace UninstallTools
 
         internal Icon IconBitmap { get; set; }
 
-        /// <summary>
-        ///     Check if the install location is not empty and is not a system directory
-        /// </summary>
+
+
+
         public bool IsInstallLocationValid(IEnumerable<string> programFileRoots)
         {
             if (programFileRoots == null) throw new ArgumentNullException(nameof(programFileRoots));
@@ -338,18 +334,18 @@ namespace UninstallTools
             return !programFileRoots.Any(x => PathTools.PathsEqual(x, InstallLocation));
         }
 
-        /*/// <summary>
-        ///     Get the certificate associated to the uninstaller or application.
-        /// </summary>
-        /// <param name="onlyStored">If true only return the stored value, otherwise generate it if needed.</param>
-        public X509Certificate2 GetCertificate(bool onlyStored)
-        {
-            return onlyStored ? _certificate : GetCertificate();
-        }*/
 
-        /// <summary>
-        ///     Get the certificate associated to the uninstaller or application.
-        /// </summary>
+
+
+
+
+
+
+
+
+
+
+
         public X509Certificate2 GetCertificate()
         {
             if (!_certificateGotten)
@@ -384,10 +380,10 @@ namespace UninstallTools
             return IconBitmap;
         }
 
-        /// <summary>
-        ///     Ordered collection of filenames that could be the main executable of the application.
-        ///     The most likely files are first, the least likely are last.
-        /// </summary>
+
+
+
+
         internal string[] SortedExecutables { get; set; }
 
         public IEnumerable<string> GetSortedExecutables()
@@ -418,10 +414,10 @@ namespace UninstallTools
             }
         }
 
-        /// <summary>
-        ///     Check if certificate is valid. It returns null if the certificate is missing or GetCertificate has not
-        ///     been ran yet and onlyStored is set to true.
-        /// </summary>
+
+
+
+
         public bool? IsCertificateValid(bool onlyStored)
         {
             if (!onlyStored && !_certificateGotten)
@@ -430,30 +426,30 @@ namespace UninstallTools
             return _certificateValid;
         }
 
-        /// <summary>
-        ///     Opens a new read-only instance of registry key used by this uninstaller. Remember to close it!
-        /// </summary>
+
+
+
         public RegistryKey OpenRegKey()
         {
             return RegistryPath != null ? RegistryTools.OpenRegistryKey(RegistryPath) : null;
         }
 
-        /// <summary>
-        ///     Opens a new instance of registry key used by this uninstaller. Remember to close it!
-        /// </summary>
-        /// <exception cref="System.Security.SecurityException">
-        ///     The user does not have the permissions required to access the registry key in the
-        ///     specified mode.
-        /// </exception>
+
+
+
+
+
+
+
         public RegistryKey OpenRegKey(bool writable)
         {
             return RegistryTools.OpenRegistryKey(RegistryPath, writable);
         }
 
-        /// <summary>
-        ///     Check if entry has not been uninstalled already (check registry key)
-        /// </summary>
-        /// <returns></returns>
+
+
+
+
         public bool RegKeyStillExists()
         {
             if (string.IsNullOrEmpty(RegistryPath))
@@ -517,7 +513,7 @@ namespace UninstallTools
 
             if (!isFilename)
             {
-                // Try the fast method first for directories
+
                 var trimmed = path.Trim('"', ' ', '\'', '\\', '/');
 
                 if (!trimmed.ContainsAny(InvalidPathChars))
@@ -532,7 +528,7 @@ namespace UninstallTools
             }
             catch
             {
-                // If sanitization failed just leave it be, it will be handled afterwards
+
             }
             return path.TrimEnd('\\');
         }

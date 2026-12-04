@@ -14,13 +14,14 @@ namespace UninstallTools.Factory
     {
 #nullable enable
         internal static void MergeResults(ICollection<ApplicationUninstallerEntry> baseEntries,
-            ICollection<ApplicationUninstallerEntry> newResults, ListGenerationProgress.ListGenerationCallback? progressCallback)
+            ICollection<ApplicationUninstallerEntry> newResults, ListGenerationProgress.ListGenerationCallback? progressCallback,
+            Action<string, string>? recordNoteTransfer = null)
         {
             var newToAdd = new List<ApplicationUninstallerEntry>();
             var progress = 0;
             var trimmedNames = new Dictionary<ApplicationUninstallerEntry, (string Name, string Trimmed)>(ReferenceEqualityComparer.Instance);
 
-            // Cache only for this merge and refresh when copying changes a name.
+
             string GetTrimmedName(ApplicationUninstallerEntry item)
             {
                 var name = item.DisplayName;
@@ -42,7 +43,7 @@ namespace UninstallTools.Factory
                 foreach (var candidate in baseEntries)
                 {
                     var score = ApplicationEntryTools.AreEntriesRelated(candidate, entry, getTrimmedName);
-                    // Keep the first candidate when scores are equal, as before.
+
                     if (score <= bestScore) continue;
                     bestScore = score;
                     matchedEntry = candidate;
@@ -53,7 +54,7 @@ namespace UninstallTools.Factory
                     if (matchedEntry.UninstallPossible)
                         entry.UninstallerKind = UninstallerType.Unknown;
 
-                    CopyMissingInformation(matchedEntry, entry);
+                    CopyMissingInformation(matchedEntry, entry, recordNoteTransfer);
                     continue;
                 }
 
@@ -65,7 +66,8 @@ namespace UninstallTools.Factory
         }
 #nullable restore
 
-        internal static void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge)
+        internal static void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge,
+            Action<string, string> recordNoteTransfer = null, bool copyNoteValue = true)
         {
             if (baseEntry.StartupEntries != null && entryToMerge.StartupEntries != null)
                 baseEntry.StartupEntries = baseEntry.StartupEntries.Concat(entryToMerge.StartupEntries);
@@ -89,9 +91,17 @@ namespace UninstallTools.Factory
             }
 
             foreach (var property in ApplicationEntryPropertyMetadata.OtherProperties)
-                CopyPropertyIfBetter(property, false);
+            {
 
-            // A command and its kind must come from the same entry.
+                if (property.PropertyInfo.Name == nameof(ApplicationUninstallerEntry.CustomNote))
+                {
+                    recordNoteTransfer?.Invoke(entryToMerge.GetCacheId(), baseEntry.GetCacheId());
+                    if (!copyNoteValue) continue;
+                }
+                CopyPropertyIfBetter(property, false);
+            }
+
+
             if (baseEntry.UninstallerKind == UninstallerType.Unknown && entryToMerge.UninstallerKind != UninstallerType.Unknown ||
                 baseEntry.UninstallerKind == UninstallerType.SimpleDelete && entryToMerge.UninstallPossible ||
                 !baseEntry.UninstallPossible ||

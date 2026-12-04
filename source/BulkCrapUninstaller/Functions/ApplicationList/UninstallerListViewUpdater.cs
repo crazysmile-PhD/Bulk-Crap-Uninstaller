@@ -29,20 +29,22 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         private readonly UninstallerIconGetter _iconGetter;
         private readonly TypedObjectListView<ApplicationUninstallerEntry> _listView;
         private readonly MainWindow _reference;
+        private readonly CustomNotesManager _notes;
         readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
         private IEnumerable<ApplicationUninstallerEntry> _allUninstallers;
         private bool _firstRefresh = true;
         private bool _listRefreshIsRunning;
 
-        internal UninstallerListViewUpdater(MainWindow reference)
+        internal UninstallerListViewUpdater(MainWindow reference, CustomNotesManager notes)
         {
             _reference = reference;
+            _notes = notes ?? throw new ArgumentNullException(nameof(notes));
             _listView = new TypedObjectListView<ApplicationUninstallerEntry>(reference.uninstallerObjectListView);
 
             _iconGetter = new UninstallerIconGetter();
             _reference.olvColumnDisplayName.ImageGetter = _iconGetter.ColumnImageGetter;
 
-            // Refresh items marked as invalid after corresponding setting change
+
             _settings.Subscribe((x, y) =>
             {
                 if (CheckIsAppDisposed()) return;
@@ -51,7 +53,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     _listView.ListView.RefreshObjects(AllUninstallers.Where(u => !u.IsValid).ToList());
             }, x => x.AdvancedTestInvalid, this);
 
-            // Refresh items marked as orphans after corresponding setting change
+
             _settings.Subscribe((x, y) =>
             {
                 if (CheckIsAppDisposed()) return;
@@ -89,9 +91,9 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             }
         }
 
-        /// <summary>
-        /// Faster than SelectedUninstallers.Count()
-        /// </summary>
+
+
+
         public int SelectedUninstallerCount => _listView.ListView.CheckBoxes
             ? _listView.CheckedObjects.Count
             : _listView.SelectedObjects.Count;
@@ -134,19 +136,19 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             ChangeSelection(subtracted);
         }
 
-        /// <summary>
-        /// Get total size of all visible uninstallers.
-        /// </summary>
+
+
+
         public FileSize GetFilteredSize()
         {
             return FilteredUninstallers.Select(x => x.EstimatedSize).DefaultIfEmpty(FileSize.Empty)
                 .Aggregate((size1, size2) => size1 + size2);
         }
 
-        /// <summary>
-        /// Get total size of selected uninstallers
-        /// </summary>
-        /// <returns></returns>
+
+
+
+
         public FileSize GetSelectedSize()
         {
             return SelectedUninstallers.Select(x => x.EstimatedSize).DefaultIfEmpty(FileSize.Empty)
@@ -207,10 +209,10 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
                 _reference.LockApplication(false);
 
-                // Run events
+
                 ListRefreshIsRunning = false;
 
-                // Set after running events
+
                 _firstRefresh = false;
             }
 
@@ -248,7 +250,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
                 if (dialogInterface.Abort)
                     throw new OperationCanceledException();
-            }, DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture()), PremadeDialogs.GenericError);
+            }, DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture(), _notes), PremadeDialogs.GenericError);
 
             dialogInterface.SetProgress(progressMax, Localisable.Progress_Finishing, true);
             dialogInterface.SetSubMaximum(2);
@@ -272,7 +274,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             dialogInterface.SetSubProgressVisible(false);
 
-            // Fixes loading gettings stuck on finalizing if main window is minimized
+
             _reference.SafeInvoke(() =>
             {
                 if (_reference.WindowState == FormWindowState.Minimized)
@@ -295,7 +297,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 return;
 
             _listView.ListView.UpdateColumnFiltering();
-            //_listView.ListView.BuildList(true); No need, UpdateColumnFiltering already does this
+
         }
 
         public void SelectAllItems(object sender, EventArgs e)
@@ -305,11 +307,11 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             ChangeSelection(added);
         }
 
-        /// <summary>
-        /// Select first item starting with the keycode.
-        /// If keycode leads to a valid selection true is returned. Otherwise, if there is nothing relevant to select false is
-        /// returned.
-        /// </summary>
+
+
+
+
+
         public bool SelectItemFromKeystroke(Keys keyCode)
         {
             var keyName = keyCode.ToLetterOrNumberString();

@@ -88,15 +88,34 @@ changes the previous process-wide failure flag, which silently disabled the
 feature for subsequent tasks. The helper path and availability are captured at
 task creation. Simulated tests use a missing helper and never run uninstallers.
 
-## Remaining note-store coupling
+## Notes, identity and persistence
 
-`ApplicationUninstallerEntry.CustomNote` still accesses the process-wide
-`CustomNotesManager`. In particular, merging two entries can copy a note from
-one cache ID to another and save the notes file. Reads and writes are synchronized,
-but that persistence is still an implicit effect of merging. Replacing it needs a
-data migration that preserves existing note IDs and merge behavior; this change
-does not remove or rewrite that data. XML export skips properties marked
-`XmlIgnore` so it no longer sanitizes and writes back the ignored note field.
+The desktop and console construct a `CustomNotesManager` for the existing
+`CustomNotes.xml` location and pass it to discovery. `CustomNote` is an in-memory
+value: getting or setting the property does not access a file. The optional store
+loads a snapshot at the start of a scan. Merges explicitly record transfers at
+the previous note-copy position, after name copying and before subsequent fields
+can change an entry's ID. A successful scan commits those transfers in order,
+then populates the returned entries from the stored notes. A cancelled or failed
+scan does not commit its pending transfers; previously each merge wrote them
+immediately.
+
+The file format and existing IDs remain unchanged. If a factory provides a
+transient note, a saved user note for the same ID takes precedence; if there is
+no saved note, the factory value remains visible. Cache enrichment never copies
+an old note value. After a saved note is deleted, a factory value hidden by it
+may reappear on the next scan. A factory that wants to persist a note must do so
+explicitly through the store.
+
+Writers using this version coordinate with a persistent `.lock` file, reload the
+latest XML under that lock, and replace the file only after successful
+serialization. Before applying a queued transfer, both the source and target
+must still have the values seen by that transfer; a later edit or deletion wins,
+and a dependent transfer cannot copy the old value. Locking does not coordinate
+with older versions or other writers that ignore the lock. Comparing values also
+cannot detect a change that was later reverted to the exact original value.
+Malformed existing XML is reported rather than overwritten. XML export skips
+properties marked `XmlIgnore`.
 
 ## Migration notes
 
@@ -111,6 +130,9 @@ does not remove or rewrite that data. XML export skips properties marked
   scanning. `BulkUninstallConfiguration` now also needs daemon options.
 - The desktop owns an `ApplicationInfoCacheSession`; callers can own separate
   sessions or supply their own `IApplicationInfoCache`.
+- Construct a `CustomNotesManager` with an explicit file path and pass it via
+  `ApplicationDiscoveryOptions.CustomNotes`. Updating `CustomNote` alone no
+  longer persists it; call `SetNotes` for explicit user edits.
 - `NotSendableException` moved from the dialog helper to `Klocman.Tools`, keeping
   the error-reporting marker independent of the presentation layer.
 - Independent discovery sources and leftover scanners are no longer discovered

@@ -21,14 +21,17 @@ namespace UninstallTools.Factory
         private readonly bool _autoDetectCustomProgramFiles;
         private readonly bool _autoDetectScanRemovable;
         private readonly string[] _customProgramFiles;
+        private readonly Action<string, string> _recordNoteTransfer;
 
         public DirectoryFactory(IEnumerable<ApplicationUninstallerEntry> existing,
-            bool autoDetectCustomProgramFiles, bool autoDetectScanRemovable, IEnumerable<string> customProgramFiles)
+            bool autoDetectCustomProgramFiles, bool autoDetectScanRemovable, IEnumerable<string> customProgramFiles,
+            Action<string, string> recordNoteTransfer = null)
         {
             _existingUninstallerEntries = existing;
             _autoDetectCustomProgramFiles = autoDetectCustomProgramFiles;
             _autoDetectScanRemovable = autoDetectScanRemovable;
             _customProgramFiles = customProgramFiles?.ToArray() ?? throw new ArgumentNullException(nameof(customProgramFiles));
+            _recordNoteTransfer = recordNoteTransfer;
         }
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
@@ -41,12 +44,12 @@ namespace UninstallTools.Factory
             var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
 
             var itemsToScan = GetDirectoriesToScan(existingUninstallers, pfDirs, dirsToSkip).ToList();
-            return FactoryThreadedHelpers.DriveApplicationScan(progressCallback, dirsToSkip, itemsToScan);
+            return FactoryThreadedHelpers.DriveApplicationScan(progressCallback, dirsToSkip, itemsToScan, _recordNoteTransfer);
         }
 
-        /// <summary>
-        /// Get directories to scan for applications
-        /// </summary>
+
+
+
         private IEnumerable<DirectoryInfo> GetDirectoriesToScan(IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
             IEnumerable<DirectoryInfo> pfDirs, IEnumerable<string> dirsToSkip)
         {
@@ -95,14 +98,14 @@ namespace UninstallTools.Factory
                             break;
 
                         case DriveType.Network:
-                            // Slow and unreliable, might also be buggy
+
                             break;
 
                         case DriveType.Unknown:
                         case DriveType.NoRootDirectory:
                         case DriveType.CDRom:
                         case DriveType.Ram:
-                            // No point in scanning
+
                             break;
                     }
                 }
@@ -110,7 +113,7 @@ namespace UninstallTools.Factory
 
             var directoriesToSkip = dirsToSkip.ToList();
 
-            // Get sub directories which could contain user programs
+
             var directoriesToCheck = pfDirectories.SelectMany(x =>
             {
                 try
@@ -124,15 +127,15 @@ namespace UninstallTools.Factory
                 return Enumerable.Empty<DirectoryInfo>();
             });
 
-            // Get directories that can be relatively safely checked
+
             return directoriesToCheck.Where(check => !directoriesToSkip.Any(skip =>
                 check.FullName.StartsWith(skip, StringComparison.InvariantCultureIgnoreCase)))
                 .Distinct((pair, otherPair) => PathTools.PathsEqual(pair.FullName, otherPair.FullName));
         }
 
-        /// <summary>
-        /// Get directories which are already used and should be skipped
-        /// </summary>
+
+
+
         private static IEnumerable<string> GetDirectoriesToSkip(IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
             IEnumerable<DirectoryInfo> pfDirectories)
         {
@@ -153,7 +156,7 @@ namespace UninstallTools.Factory
                 }
                 catch
                 {
-                    // Ignore invalid DisplayIcon paths
+
                 }
             }
 
@@ -178,7 +181,7 @@ namespace UninstallTools.Factory
                     }
                 }).Where(x => x != null)
                 .GroupBy(x => x.ToLowerInvariant())
-                // Select only groups with 2 or more hits
+
                 .Where(g => g.Take(2).Count() == 2)
                 .Select(g => g.Key);
 
@@ -200,11 +203,11 @@ namespace UninstallTools.Factory
         private static void CreateFromDirectoryHelper(ICollection<ApplicationUninstallerEntry> results,
             DirectoryInfo directory, int level, ICollection<string> dirsToSkip)
         {
-            // Level 0 is for the pf folder itself. First subfolder is level 1.
+
             if (level > 2 || dirsToSkip.Any(x => directory.FullName.Contains(x, StringComparison.InvariantCultureIgnoreCase)))
                 return;
 
-            // Get contents of this installDir
+
             AppExecutablesSearcher.ScanDirectoryResult result;
 
             try
@@ -220,7 +223,7 @@ namespace UninstallTools.Factory
                 return;
             }
 
-            // Check if it is potentially dangerous to process this installDir.
+
             if (result.ExecutableFiles.Count > 40)
                 return;
 
@@ -234,7 +237,7 @@ namespace UninstallTools.Factory
             {
                 var entry = new ApplicationUninstallerEntry();
 
-                // Parse directories into useful information
+
                 if (level > 0 && directory.Name.StartsWithAny(AppExecutablesSearcher.BinaryDirectoryNames, StringComparison.OrdinalIgnoreCase))
                 {
                     entry.InstallLocation = directory.Parent?.FullName;
@@ -253,9 +256,9 @@ namespace UninstallTools.Factory
                 entry.SortedExecutables = sorted.Select(x => x.FullName).ToArray();
 
                 entry.InstallDate = directory.CreationTime;
-                //entry.IconBitmap = TryExtractAssociatedIcon(compareBestMatchFile.FullName);
 
-                // Extract info from file metadata and overwrite old values
+
+
                 var compareBestMatchFile = sorted.First();
                 ExecutableAttributeExtractor.FillInformationFromFileAttribs(entry, compareBestMatchFile.FullName, false);
 
@@ -263,9 +266,9 @@ namespace UninstallTools.Factory
             }
         }
 
-        /// <summary>
-        /// Try to get the main executable from the filtered folders. If no executables are present check subfolders.
-        /// </summary>
+
+
+
         public static IEnumerable<ApplicationUninstallerEntry> TryCreateFromDirectory(
             DirectoryInfo directory, ICollection<string> dirsToSkip)
         {

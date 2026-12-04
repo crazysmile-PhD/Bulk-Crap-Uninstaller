@@ -21,7 +21,7 @@ namespace UninstallTools.Factory
         public static IList<ApplicationUninstallerEntry> DriveApplicationScan(
             ListGenerationProgress.ListGenerationCallback progressCallback,
             List<string> dirsToSkip,
-            List<DirectoryInfo> itemsToScan)
+            List<DirectoryInfo> itemsToScan, Action<string, string> recordNoteTransfer)
         {
             var dividedItems = SplitByPhysicalDrives(itemsToScan, d => d);
 
@@ -33,7 +33,7 @@ namespace UninstallTools.Factory
 
                 var detectedEntries = DirectoryFactory.TryCreateFromDirectory(data, dirsToSkip).ToList();
 
-                ApplicationEntryMerger.MergeResults(state, detectedEntries, null);
+                ApplicationEntryMerger.MergeResults(state, detectedEntries, null, recordNoteTransfer);
             }
 
             var workSpreader = new ThreadedWorkSpreader<DirectoryInfo, List<ApplicationUninstallerEntry>>
@@ -44,7 +44,7 @@ namespace UninstallTools.Factory
             var results = new List<ApplicationUninstallerEntry>();
 
             foreach (var workerResults in workSpreader.Join())
-                ApplicationEntryMerger.MergeResults(results, workerResults, null);
+                ApplicationEntryMerger.MergeResults(results, workerResults, null, recordNoteTransfer);
 
             return results;
         }
@@ -121,7 +121,7 @@ namespace UninstallTools.Factory
                         inputList.RemoveAll(filteredByPhysicalDrive);
                         output.Add(filteredByPhysicalDrive.Select(x => x.x).ToList());
                     }
-                    // Bundle leftovers as a single drive
+
                     output.Add(inputList.Select(x => x.x).ToList());
                 }
             }

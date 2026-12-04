@@ -1,72 +1,174 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
+using System.Threading;
+using System.Xml.Serialization;
 using Klocman.Tools;
 
 namespace UninstallTools
 {
-    public static class CustomNotesManager
-    {
-        private static readonly string NotesFilePath = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, "CustomNotes.xml");
-        private static readonly object NotesLock = new();
-        private static Dictionary<string, string> _notesCache = new Dictionary<string, string>();
 
-        static CustomNotesManager()
+    public sealed class CustomNotesManager
+    {
+        private readonly string _filename;
+
+        public CustomNotesManager(string filename)
         {
-            if (File.Exists(NotesFilePath))
+            if (string.IsNullOrWhiteSpace(filename)) throw new ArgumentException("A notes filename is required", nameof(filename));
+            _filename = Path.GetFullPath(filename);
+        }
+
+
+        public IReadOnlyDictionary<string, string> Load() => ReadNotes();
+
+        internal static void ApplySnapshot(IEnumerable<ApplicationUninstallerEntry> entries,
+            IReadOnlyDictionary<string, string> notes)
+        {
+            foreach (var entry in entries)
             {
-                try
+                var id = entry.GetCacheId();
+                if (id != null && notes.TryGetValue(id, out var note)) entry.CustomNote = note;
+            }
+        }
+
+
+        public IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string> ids, string note)
+        {
+            if (ids == null) throw new ArgumentNullException(nameof(ids));
+            var keys = ids.Where(x => !string.IsNullOrEmpty(x)).Distinct(StringComparer.Ordinal).ToArray();
+            if (keys.Length == 0) return ReadNotes();
+
+            using (AcquireWriteLock())
+            {
+                var notes = ReadNotes();
+                var changed = false;
+                foreach (var key in keys)
                 {
-                    var loaded = SerializationTools.DeserializeFromXml<List<NoteEntry>>(NotesFilePath);
-                    if (loaded != null)
+                    if (string.IsNullOrEmpty(note))
+                        changed |= notes.Remove(key);
+                    else if (!notes.TryGetValue(key, out var existing) || existing != note)
                     {
-                        _notesCache = loaded
-                            .Where(x => !string.IsNullOrEmpty(x.CacheId) && !string.IsNullOrEmpty(x.Note))
-                            .ToDictionary(x => x.CacheId, x => x.Note);
+                        notes[key] = note;
+                        changed = true;
                     }
                 }
-                catch (Exception ex)
+                if (changed) Save(notes);
+                return notes;
+            }
+        }
+
+
+
+        internal NoteTransferSession BeginTransferSession() => new(this, ReadNotes());
+
+        private IReadOnlyDictionary<string, string> CommitTransfers(IReadOnlyList<NoteTransfer> transfers)
+        {
+            if (transfers.Count == 0) return ReadNotes();
+
+            using (AcquireWriteLock())
+            {
+                var notes = ReadNotes();
+                var changed = false;
+                foreach (var transfer in transfers)
                 {
-                    Console.WriteLine("Failed to load CustomNotes.xml: " + ex.Message);
+                    if (!notes.TryGetValue(transfer.Source, out var sourceValue) || sourceValue != transfer.SourceValue) continue;
+                    var targetExists = notes.TryGetValue(transfer.Target, out var targetValue);
+                    if (targetExists != transfer.TargetExisted || targetExists && targetValue != transfer.TargetValue) continue;
+                    if (targetExists && targetValue == sourceValue) continue;
+                    notes[transfer.Target] = sourceValue;
+                    changed = true;
+                }
+                if (changed) Save(notes);
+                return notes;
+            }
+        }
+
+        private readonly record struct NoteTransfer(string Source, string Target, string SourceValue,
+            bool TargetExisted, string TargetValue);
+
+        internal sealed class NoteTransferSession
+        {
+            private readonly CustomNotesManager _store;
+            private readonly Dictionary<string, string> _original;
+            private readonly Dictionary<string, string> _working;
+            private readonly List<NoteTransfer> _transfers = new();
+            private readonly object _sync = new();
+
+            internal NoteTransferSession(CustomNotesManager store, Dictionary<string, string> original)
+            {
+                _store = store;
+                _original = original;
+                _working = new Dictionary<string, string>(original, StringComparer.Ordinal);
+            }
+
+            internal IReadOnlyDictionary<string, string> InitialSnapshot => _original;
+
+            internal void Record(string source, string target)
+            {
+                if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(target)) return;
+                lock (_sync)
+                {
+                    if (!_working.TryGetValue(source, out var incoming) || string.IsNullOrEmpty(incoming)) return;
+                    var existed = _working.TryGetValue(target, out var existing);
+                    if (existed && incoming.Length <= existing.Length) return;
+                    _transfers.Add(new NoteTransfer(source, target, incoming, existed, existing));
+                    _working[target] = incoming;
                 }
             }
-        }
 
-        public static string GetNote(string cacheId)
-        {
-            if (string.IsNullOrEmpty(cacheId)) return string.Empty;
-            lock (NotesLock)
-                return _notesCache.TryGetValue(cacheId, out var note) ? note : string.Empty;
-        }
-
-        public static void SetNote(string cacheId, string note)
-        {
-            if (string.IsNullOrEmpty(cacheId)) return;
-
-            lock (NotesLock)
+            internal IReadOnlyDictionary<string, string> Commit()
             {
-                if (string.IsNullOrEmpty(note))
-                    _notesCache.Remove(cacheId);
-                else
-                    _notesCache[cacheId] = note;
-
-                Save();
+                NoteTransfer[] transfers;
+                lock (_sync)
+                    transfers = _transfers.ToArray();
+                return _store.CommitTransfers(transfers);
             }
         }
 
-        private static void Save()
+        private Dictionary<string, string> ReadNotes()
         {
             try
             {
-                var listToSave = _notesCache.Select(kv => new NoteEntry { CacheId = kv.Key, Note = kv.Value }).ToList();
-                WriteToFile(NotesFilePath, listToSave);
+
+                using var stream = new FileStream(_filename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var loaded = (List<NoteEntry>)new XmlSerializer(typeof(List<NoteEntry>)).Deserialize(stream);
+                return (loaded ?? new List<NoteEntry>())
+                    .Where(x => !string.IsNullOrEmpty(x.CacheId) && !string.IsNullOrEmpty(x.Note))
+                    .ToDictionary(x => x.CacheId, x => x.Note, StringComparer.Ordinal);
             }
-            catch (Exception ex)
+            catch (FileNotFoundException)
             {
-                Console.WriteLine("Failed to save CustomNotes.xml: " + ex.Message);
+                return new Dictionary<string, string>(StringComparer.Ordinal);
             }
+            catch (DirectoryNotFoundException)
+            {
+                return new Dictionary<string, string>(StringComparer.Ordinal);
+            }
+        }
+
+        private FileStream AcquireWriteLock()
+        {
+            var elapsed = Stopwatch.StartNew();
+            while (true)
+            {
+                try
+                {
+
+                    return new FileStream(_filename + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (IOException) when (elapsed.Elapsed < TimeSpan.FromSeconds(5))
+                {
+                    Thread.Sleep(25);
+                }
+            }
+        }
+
+        private void Save(Dictionary<string, string> notes)
+        {
+            var entries = notes.Select(x => new NoteEntry { CacheId = x.Key, Note = x.Value }).ToList();
+            WriteToFile(_filename, entries);
         }
 
         internal static void WriteToFile(string filename, List<NoteEntry> entries)
@@ -74,7 +176,6 @@ namespace UninstallTools
             var temporaryFile = filename + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                // Keep the previous file intact if serialization fails.
                 SerializationTools.SerializeToXml(temporaryFile, entries);
                 File.Move(temporaryFile, filename, true);
             }
