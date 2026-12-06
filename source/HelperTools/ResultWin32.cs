@@ -7680,7 +7680,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        OLE_E_OLEVERB = (int)(0x80040000 - 0x100000000),
+        OLE_E_OLEVERB = OLE_E_FIRST,
 
 
 
@@ -7812,7 +7812,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        DRAGDROP_E_NOTREGISTERED = (int)(0x80040100 - 0x100000000),
+        DRAGDROP_E_NOTREGISTERED = DRAGDROP_E_FIRST,
 
 
 
@@ -7840,7 +7840,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CLASS_E_NOAGGREGATION = (int)(0x80040110 - 0x100000000),
+        CLASS_E_NOAGGREGATION = CLASSFACTORY_E_FIRST,
 
 
 
@@ -7900,7 +7900,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        VIEW_E_DRAW = (int)(0x80040140 - 0x100000000),
+        VIEW_E_DRAW = VIEW_E_FIRST,
 
 
 
@@ -7920,7 +7920,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        REGDB_E_READREGDB = (int)(0x80040150 - 0x100000000),
+        REGDB_E_READREGDB = REGDB_E_FIRST,
 
 
 
@@ -7956,11 +7956,11 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CAT_E_CATIDNOEXIST = (int)(0x80040160 - 0x100000000),
+        CAT_E_CATIDNOEXIST = CAT_E_FIRST,
 
 
 
-        CAT_E_NODESCRIPTION = (int)(0x80040161 - 0x100000000),
+        CAT_E_NODESCRIPTION = CAT_E_LAST,
 
 
 
@@ -7972,7 +7972,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CS_E_PACKAGE_NOTFOUND = (int)(0x80040164 - 0x100000000),
+        CS_E_PACKAGE_NOTFOUND = CS_E_FIRST,
 
 
 
@@ -8016,7 +8016,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CS_E_INTERNAL_ERROR = (int)(0x8004016F - 0x100000000),
+        CS_E_INTERNAL_ERROR = CS_E_LAST,
 
 
 
@@ -8036,7 +8036,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CACHE_E_NOCACHE_UPDATED = (int)(0x80040170 - 0x100000000),
+        CACHE_E_NOCACHE_UPDATED = CACHE_E_FIRST,
 
 
 
@@ -8056,7 +8056,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        OLEOBJ_E_NOVERBS = (int)(0x80040180 - 0x100000000),
+        OLEOBJ_E_NOVERBS = OLEOBJ_E_FIRST,
 
 
 
@@ -8088,7 +8088,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        INPLACE_E_FIRST = (int)(0x800401A0 - 0x100000000),
+        INPLACE_E_FIRST = INPLACE_E_NOTUNDOABLE,
 
 
 
@@ -8136,7 +8136,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CONVERT10_E_OLESTREAM_GET = (int)(0x800401C0 - 0x100000000),
+        CONVERT10_E_OLESTREAM_GET = CONVERT10_E_FIRST,
 
 
 
@@ -8180,7 +8180,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CLIPBRD_E_CANT_OPEN = (int)(0x800401D0 - 0x100000000),
+        CLIPBRD_E_CANT_OPEN = CLIPBRD_E_FIRST,
 
 
 
@@ -8216,7 +8216,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        MK_E_CONNECTMANUALLY = (int)(0x800401E0 - 0x100000000),
+        MK_E_CONNECTMANUALLY = MK_E_FIRST,
 
 
 
@@ -8276,7 +8276,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        MK_E_ENUMERATION_FAILED = (int)(0x800401EF - 0x100000000),
+        MK_E_ENUMERATION_FAILED = MK_E_LAST,
 
 
 
@@ -8296,7 +8296,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CO_E_NOTINITIALIZED = (int)(0x800401F0 - 0x100000000),
+        CO_E_NOTINITIALIZED = CO_E_FIRST,
 
 
 
@@ -8356,7 +8356,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CO_E_RELEASED = (int)(0x800401FF - 0x100000000),
+        CO_E_RELEASED = CO_E_LAST,
 
 
 
@@ -8376,7 +8376,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        EVENT_S_SOME_SUBSCRIBERS_FAILED = 0x00040200,
+        EVENT_S_SOME_SUBSCRIBERS_FAILED = EVENT_S_FIRST,
 
 
 
@@ -8460,7 +8460,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        XACT_E_ALREADYOTHERSINGLEPHASE = (int)(0x8004D000 - 0x100000000),
+        XACT_E_ALREADYOTHERSINGLEPHASE = XACT_E_FIRST,
 
 
 
@@ -8624,7 +8624,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        XACT_E_ABORTING = (int)(0x8004D029 - 0x100000000),
+        XACT_E_ABORTING = XACT_E_LAST,
 
 
 
@@ -8652,7 +8652,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        XACT_S_ASYNC = 0x0004D000,
+        XACT_S_ASYNC = XACT_S_FIRST,
 
 
 
@@ -8696,7 +8696,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        XACT_S_LASTRESOURCEMANAGER = 0x0004D010,
+        XACT_S_LASTRESOURCEMANAGER = XACT_S_LAST,
 
 
 
@@ -8804,11 +8804,11 @@ namespace Microsoft.Win32.Interop
 
 
 
-        CO_E_ISOLEVELMISMATCH = (int)(0x8004E02F - 0x100000000),
+        CO_E_ISOLEVELMISMATCH = CONTEXT_E_LAST,
 
 
 
-        OLE_S_USEREG = 0x00040000,
+        OLE_S_USEREG = OLE_S_FIRST,
 
 
 
@@ -8820,7 +8820,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        DRAGDROP_S_DROP = 0x00040100,
+        DRAGDROP_S_DROP = DRAGDROP_S_FIRST,
 
 
 
@@ -8832,15 +8832,15 @@ namespace Microsoft.Win32.Interop
 
 
 
-        DATA_S_SAMEFORMATETC = 0x00040130,
+        DATA_S_SAMEFORMATETC = DATA_S_FIRST,
 
 
 
-        VIEW_S_ALREADY_FROZEN = 0x00040140,
+        VIEW_S_ALREADY_FROZEN = VIEW_S_FIRST,
 
 
 
-        CACHE_S_FORMATETC_NOTSUPPORTED = 0x00040170,
+        CACHE_S_FORMATETC_NOTSUPPORTED = CACHE_S_FIRST,
 
 
 
@@ -8852,7 +8852,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        OLEOBJ_S_INVALIDVERB = 0x00040180,
+        OLEOBJ_S_INVALIDVERB = OLEOBJ_S_FIRST,
 
 
 
@@ -8864,11 +8864,11 @@ namespace Microsoft.Win32.Interop
 
 
 
-        INPLACE_S_TRUNCATED = 0x000401A0,
+        INPLACE_S_TRUNCATED = INPLACE_S_FIRST,
 
 
 
-        CONVERT10_S_NO_PRESENTATION = 0x000401C0,
+        CONVERT10_S_NO_PRESENTATION = CONVERT10_S_FIRST,
 
 
 
@@ -10981,7 +10981,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        NTE_OP_OK = 0,
+        NTE_OP_OK = S_OK,
 
 
 

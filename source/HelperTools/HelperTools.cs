@@ -8,6 +8,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32.Interop;
 
+#nullable enable annotations
+
 namespace Klocman
 {
     internal static partial class HelperTools
@@ -64,7 +66,7 @@ namespace Klocman
 
 
 
-        public static string ObjectToConsoleOutput(object obj, IFormatProvider provider = null)
+        public static string ObjectToConsoleOutput(object obj, IFormatProvider? provider = null)
         {
             if (obj == null) throw new ArgumentNullException(nameof(obj));
             provider ??= CultureInfo.InvariantCulture;
@@ -76,8 +78,8 @@ namespace Klocman
             return KeyValueListToConsoleOutput(propInfos, provider);
         }
 
-        public static string KeyValueListToConsoleOutput(ICollection<KeyValuePair<string, object>> propertyKeyValues,
-            IFormatProvider provider = null)
+        public static string KeyValueListToConsoleOutput(ICollection<KeyValuePair<string, object?>> propertyKeyValues,
+            IFormatProvider? provider = null)
         {
             if (propertyKeyValues == null) throw new ArgumentNullException(nameof(propertyKeyValues));
             provider ??= CultureInfo.InvariantCulture;
@@ -93,7 +95,7 @@ namespace Klocman
                 sb.Append(' ', maxLen - prop.Key.Length);
 
                 if (prop.Value is string s)
-                    sb.Append(s.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' '));
+                    sb.Append(s.Replace("\r\n", " ", StringComparison.Ordinal).Replace('\n', ' ').Replace('\r', ' '));
                 else if (prop.Value is IConvertible convertible)
                     sb.Append(convertible.ToString(provider));
                 else

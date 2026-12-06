@@ -9,11 +9,13 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 
+#nullable enable annotations
+
 namespace Klocman
 {
     internal sealed class LogWriter(string path) : StreamWriter(path, true, Encoding.UTF8)
     {
-        private static LogWriter _currentLogger;
+        private static LogWriter? _currentLogger;
 
         public static void WriteExceptionToLog(Exception ex)
         {
@@ -28,27 +30,21 @@ namespace Klocman
         {
             if (message == null) throw new ArgumentNullException(nameof(message));
 
-            StreamWriter writer = _currentLogger;
             try
             {
                 var location = CreateLogFilenameForAssembly(Assembly.GetCallingAssembly());
-
-                if (writer == null || !writer.BaseStream.CanWrite)
-                    writer = new StreamWriter(location, true);
-
+                var currentWriter = _currentLogger;
+                using var temporaryWriter = currentWriter == null || !currentWriter.BaseStream.CanWrite
+                    ? new StreamWriter(location, true)
+                    : null;
+                var writer = temporaryWriter ?? currentWriter!;
                 writer.Write(DateTime.UtcNow.ToLongTimeString());
                 writer.Write(" - ");
                 writer.WriteLine(message);
-
             }
             catch (Exception ex)
             {
                 Console.WriteLine(@"Failed to write to log file:\n" + ex);
-            }
-            finally
-            {
-                if (writer != null && writer != _currentLogger)
-                    writer.Dispose();
             }
         }
 
@@ -75,7 +71,7 @@ namespace Klocman
 
 
 
-        public static LogWriter StartLogging()
+        public static LogWriter? StartLogging()
         {
             _currentLogger?.Dispose();
 
@@ -87,7 +83,7 @@ namespace Klocman
 
 
 
-        private static LogWriter StartLogging(string logPath)
+        private static LogWriter? StartLogging(string logPath)
         {
             try
             {
@@ -125,7 +121,7 @@ namespace Klocman
             base.WriteLine("--------------------------------------------------");
         }
 
-        public override void WriteLine(string value)
+        public override void WriteLine(string? value)
         {
             if (Disposed) return;
             value = DateTime.UtcNow.ToLongTimeString() + " - " + value;
