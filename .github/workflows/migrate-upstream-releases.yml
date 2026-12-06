@@ -21,3 +21,5 @@ jobs:
 # Retry with draft lookup correction.
 
 # Retry after GitHub API propagation delay.
+
+# Resume with direct release asset upload.
