@@ -62,7 +62,7 @@ for release in sorted(releases, key=lambda x: x['published_at']):
             if release['prerelease']:
                 cmd.append('--prerelease')
             gh(*cmd)
-    current = api(f'repos/{TARGET}/releases/tags/{quote(tag, safe="")}')
+    current = next(r for r in pages(f'repos/{TARGET}/releases') if r['tag_name'] == tag)
     target_assets = {a['name']: a for a in current['assets']}
     if set(target_assets) - {a['name'] for a in release['assets']}:
         raise RuntimeError('Unexpected target assets: ' + tag)
@@ -75,7 +75,7 @@ for release in sorted(releases, key=lambda x: x['published_at']):
                 if not current['draft']:
                     raise RuntimeError('Published release is missing an asset: ' + tag)
                 gh('release', 'upload', tag, str(path), '--repo', TARGET)
-                current = api(f'repos/{TARGET}/releases/tags/{quote(tag, safe="")}')
+                current = api(f"repos/{TARGET}/releases/{current['id']}")
                 target_assets = {a['name']: a for a in current['assets']}
             copied = target_assets[asset['name']]
             if copied['size'] != asset['size']:
