@@ -12,6 +12,8 @@ namespace BulkCrapUninstallerTests
     [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
     public class StoreAppProtocolTests
     {
+        private static readonly string[] QueryArguments = { "/query" };
+
         [TestMethod]
         public void PowerShellCommandQuotesTheEntirePackageName()
         {
@@ -38,7 +40,7 @@ namespace BulkCrapUninstallerTests
                 new App("second_2.0_x64__id", "Second", "Second: publisher", @"D:\Apps\Second\Logo.png", @"D:\Apps\Second", false)
             };
             using var output = new StringWriter();
-            var result = StoreAppHelper.Program.Run(new[] { "/query" }, () => apps,
+            var result = StoreAppHelper.Program.Run(QueryArguments, () => apps,
                 _ => throw new AssertFailedException("Query must not uninstall"), output,
                 ex => throw new AssertFailedException("Query unexpectedly logged: " + ex));
             var records = FactoryTools.ExtractAppDataSetsFromHelperOutput(output.ToString()).ToArray();
