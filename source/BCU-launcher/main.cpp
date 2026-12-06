@@ -172,7 +172,7 @@ int main()
 		)
 	{
 		MessageBox(nullptr, (L"Failed to start BCUninstaller - " + GetLastErrorAsString()).c_str(), L"Could not start BCUninstaller.", MB_ICONERROR | MB_OK);
-		printf("CreateProcess failed (%d).\n", GetLastError());
+		printf("CreateProcess failed (%lu).\n", GetLastError());
 		return 3;
 	}
 
