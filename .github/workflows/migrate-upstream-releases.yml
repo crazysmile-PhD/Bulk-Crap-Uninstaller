@@ -19,3 +19,5 @@ jobs:
         run: python3 .github/scripts/migrate_upstream_releases.py
 
 # Retry with draft lookup correction.
+
+# Retry after GitHub API propagation delay.
