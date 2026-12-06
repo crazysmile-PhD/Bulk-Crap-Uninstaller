@@ -11,7 +11,7 @@ namespace PortableSettingsProvider
 
             try
             {
-                return Environment.GetEnvironmentVariable(U3APPDATAPATH);
+                return Environment.GetEnvironmentVariable(U3APPDATAPATH) ?? base.GetAppSettingsPath();
             }
             catch (Exception)
             {

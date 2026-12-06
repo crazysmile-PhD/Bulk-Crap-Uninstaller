@@ -5,6 +5,8 @@ using System.Configuration;
 using System.Linq.Expressions;
 using System.Reflection;
 
+#nullable enable annotations
+
 namespace Klocman.Binding.Settings
 {
 
@@ -57,7 +59,7 @@ namespace Klocman.Binding.Settings
                     nameof(eventHandlerName));
 
             Bind(x => propertyInfo.SetValue(targetClass, x, null),
-                () => (TProperty)propertyInfo.GetValue(targetClass, null),
+                () => (TProperty)propertyInfo.GetValue(targetClass, null)!,
                 handler => eventInfo.AddEventHandler(targetClass, handler),
                 handler => eventInfo.RemoveEventHandler(targetClass, handler), selectedSetting, tag);
         }
@@ -81,16 +83,16 @@ namespace Klocman.Binding.Settings
             var propertyName = propertyInfo.Name;
             var eventInterface = (INotifyPropertyChanged)targetClass;
 
-            EventHandler handlerCallback = null;
+            EventHandler? handlerCallback = null;
 
-            void PropertyChangedHandler(object sender, PropertyChangedEventArgs args)
+            void PropertyChangedHandler(object? sender, PropertyChangedEventArgs args)
             {
-                if (propertyName.Equals(args.PropertyName))
+                if (propertyName.Equals(args.PropertyName, StringComparison.Ordinal))
                     handlerCallback?.Invoke(sender, args);
             }
 
             Bind(x => propertyInfo.SetValue(targetClass, x, null),
-                () => (TProperty)propertyInfo.GetValue(targetClass, null),
+                () => (TProperty)propertyInfo.GetValue(targetClass, null)!,
                 handler =>
                 {
                     handlerCallback = handler;
@@ -118,9 +120,11 @@ namespace Klocman.Binding.Settings
             Action<EventHandler> registerEvent, Action<EventHandler> unregisterEvent,
             Expression<Func<TSettingClass, T>> targetSetting, object tag)
         {
+            ArgumentNullException.ThrowIfNull(registerEvent);
+            ArgumentNullException.ThrowIfNull(unregisterEvent);
             var property = ReflectionTools.GetPropertyInfo(targetSetting);
 
-            void CheckedChanged(object x, EventArgs y)
+            void CheckedChanged(object? x, EventArgs y)
             {
                 property.SetValue(Settings, getter(), null);
             }
@@ -221,11 +225,11 @@ namespace Klocman.Binding.Settings
 
 
 
-        private void PropertyChangedCallback(object sender, PropertyChangedEventArgs e)
+        private void PropertyChangedCallback(object? sender, PropertyChangedEventArgs e)
         {
             foreach (var entry in _eventEntries)
             {
-                if (entry.Key.Equals(e.PropertyName))
+                if (entry.Key.Equals(e.PropertyName, StringComparison.Ordinal))
                 {
                     entry.Value.SendEvent(Settings[e.PropertyName]);
                 }

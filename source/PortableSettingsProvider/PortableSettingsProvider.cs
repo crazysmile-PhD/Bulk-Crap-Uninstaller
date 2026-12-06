@@ -2,11 +2,13 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.Configuration;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using System.Xml;
 
+#nullable enable
 namespace PortableSettingsProvider
 {
     /// <summary>
@@ -15,20 +17,23 @@ namespace PortableSettingsProvider
     /// Mar 26, 2016 - HakanL - Converted project to C#, cleanup
     /// 2010-2018 - Marcin Szeniak - Bugfixes, cleanup, improvements
     /// </summary>
+    // The name is part of the settings provider type used by existing configurations.
+#pragma warning disable CA1724
     public class PortableSettingsProvider : SettingsProvider
+#pragma warning restore CA1724
     {
 
         private const string SettingsRootName = "Settings";
         
-        public static string ApplicationNameOverride { get; set; }
+        public static string? ApplicationNameOverride { get; set; }
         public override string ApplicationName
         {
-            get => ApplicationNameOverride ?? Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+            get => ApplicationNameOverride ?? Path.GetFileNameWithoutExtension(Application.ExecutablePath) ?? throw new InvalidOperationException("Application executable path is unavailable.");
             set { }
         }
 
-        private XmlDocument _settingsXml;
-        private XmlNode _settingsRootNode;
+        private XmlDocument? _settingsXml;
+        private XmlNode? _settingsRootNode;
         private readonly string _localMachineName;
 
         public PortableSettingsProvider()
@@ -54,11 +59,12 @@ namespace PortableSettingsProvider
                         _settingsXml.Load(Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename()));
 
                         if (_settingsXml.SelectSingleNode(SettingsRootName) == null)
-                            throw new Exception("Invalid config file");
+                            throw new InvalidDataException("Invalid config file");
                     }
                     catch (Exception)
                     {
 
+                        _settingsXml.RemoveAll();
                         var dec = _settingsXml.CreateXmlDeclaration("1.0", "utf-8", string.Empty);
                         _settingsXml.AppendChild(dec);
 
@@ -76,22 +82,24 @@ namespace PortableSettingsProvider
             get
             {
                 if (_settingsRootNode == null)
-                    _settingsRootNode = SettingsXml.SelectSingleNode(SettingsRootName);
+                    _settingsRootNode = SettingsXml.SelectSingleNode(SettingsRootName) ?? throw new InvalidOperationException("Settings root node is missing.");
                 return _settingsRootNode;
             }
         }
 
+        [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "Preserve named argument compatibility for existing callers.")]
         public override void Initialize(string name, NameValueCollection col)
         {
             base.Initialize(ApplicationName, col);
         }
-        public static string AppSettingsPathOverride { get; set; }
+        public static string? AppSettingsPathOverride { get; set; }
         public virtual string GetAppSettingsPath()
         {
-            if (Directory.Exists(AppSettingsPathOverride)) return AppSettingsPathOverride;
+            var overridePath = AppSettingsPathOverride;
+            if (overridePath != null && Directory.Exists(overridePath)) return overridePath;
 
             var fi = new FileInfo(Application.ExecutablePath);
-            return fi.DirectoryName;
+            return fi.DirectoryName ?? throw new InvalidOperationException("Application executable directory is unavailable.");
         }
 
         public virtual string GetAppSettingsFilename()
@@ -100,10 +108,10 @@ namespace PortableSettingsProvider
             return ApplicationName + ".settings";
         }
 
+        [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "Preserve named argument compatibility for existing callers.")]
         public override void SetPropertyValues(SettingsContext context, SettingsPropertyValueCollection propvals)
         {
-
-
+            ArgumentNullException.ThrowIfNull(propvals);
             foreach (SettingsPropertyValue propval in propvals)
             {
                 SetValue(propval);
@@ -119,9 +127,11 @@ namespace PortableSettingsProvider
             }
         }
 
+        [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "Preserve named argument compatibility for existing callers.")]
         public override SettingsPropertyValueCollection GetPropertyValues(SettingsContext context,
             SettingsPropertyCollection props)
         {
+            ArgumentNullException.ThrowIfNull(props);
 
             var values = new SettingsPropertyValueCollection();
 
@@ -166,9 +176,9 @@ namespace PortableSettingsProvider
             if (propVal == null)
                 throw new ArgumentNullException(nameof(propVal));
             if (propVal.SerializedValue == null)
-                throw new ArgumentNullException(nameof(propVal.SerializedValue));
+                throw new ArgumentException("The serialized value must not be null.", nameof(propVal));
 
-            XmlElement settingNode;
+            XmlElement? settingNode;
 
 
 
@@ -177,12 +187,12 @@ namespace PortableSettingsProvider
             {
                 if (IsRoaming(propVal.Property))
                 {
-                    settingNode = (XmlElement)SettingsXml.SelectSingleNode(
+                    settingNode = (XmlElement?)SettingsXml.SelectSingleNode(
                         SettingsRootName + "/" + propVal.Name);
                 }
                 else
                 {
-                    settingNode = (XmlElement)SettingsXml.SelectSingleNode(
+                    settingNode = (XmlElement?)SettingsXml.SelectSingleNode(
                         SettingsRootName + "/" + _localMachineName + "/" + propVal.Name);
                 }
             }
@@ -193,7 +203,7 @@ namespace PortableSettingsProvider
 
             if (settingNode != null)
             {
-                settingNode.InnerText = propVal.SerializedValue.ToString();
+                settingNode.InnerText = propVal.SerializedValue.ToString() ?? string.Empty;
             }
             else
             {
@@ -214,10 +224,10 @@ namespace PortableSettingsProvider
 
         private void CreateLocalValue(SettingsPropertyValue propVal)
         {
-            XmlElement machineNode;
+            XmlElement? machineNode;
             try
             {
-                machineNode = (XmlElement)SettingsXml.SelectSingleNode(
+                machineNode = (XmlElement?)SettingsXml.SelectSingleNode(
                     SettingsRootName + "/" + _localMachineName);
             }
             catch (Exception)
@@ -233,7 +243,7 @@ namespace PortableSettingsProvider
             }
 
             var settingNode = SettingsXml.CreateElement(propVal.Name);
-            settingNode.InnerText = propVal.SerializedValue.ToString();
+            settingNode.InnerText = propVal.SerializedValue?.ToString() ?? string.Empty;
             machineNode.AppendChild(settingNode);
         }
 
@@ -245,10 +255,8 @@ namespace PortableSettingsProvider
             var serializedValue = propVal.SerializedValue;
             if (serializedValue != null)
             {
-                if (SettingsRootNode == null) throw new ArgumentNullException(nameof(SettingsRootNode));
-                if (SettingsXml == null) throw new ArgumentNullException(nameof(SettingsXml));
                 var settingNode = SettingsXml.CreateElement(propVal.Name);
-                settingNode.InnerText = serializedValue.ToString();
+                settingNode.InnerText = serializedValue.ToString() ?? string.Empty;
                 SettingsRootNode.AppendChild(settingNode);
             }
         }
@@ -256,7 +264,7 @@ namespace PortableSettingsProvider
 
 
 
-        private bool IsRoaming(SettingsProperty prop)
+        private static bool IsRoaming(SettingsProperty prop)
         {
             try
             {
