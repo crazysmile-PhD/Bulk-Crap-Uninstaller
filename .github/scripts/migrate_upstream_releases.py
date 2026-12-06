@@ -74,6 +74,14 @@ for release in sorted(releases, key=lambda x: x['published_at']):
     target_assets = {a['name']: a for a in current['assets']}
     if set(target_assets) - {a['name'] for a in release['assets']}:
         raise RuntimeError('Unexpected target assets: ' + tag)
+    if not current['draft']:
+        if len(target_assets) != len(release['assets']) or any(
+            a['name'] not in target_assets or target_assets[a['name']]['size'] != a['size']
+            for a in release['assets']
+        ):
+            raise RuntimeError('Previously verified release has changed: ' + tag)
+        print('Previously verified', tag, flush=True)
+        continue
     for asset in release['assets']:
         with tempfile.TemporaryDirectory() as tmp:
             src_dir = Path(tmp) / 'source'
@@ -82,7 +90,8 @@ for release in sorted(releases, key=lambda x: x['published_at']):
             if asset['name'] not in target_assets:
                 if not current['draft']:
                     raise RuntimeError('Published release is missing an asset: ' + tag)
-                gh('release', 'upload', tag, str(path), '--repo', TARGET)
+                upload_url = f"https://uploads.github.com/repos/{TARGET}/releases/{current['id']}/assets?name={quote(asset['name'], safe='')}"
+                gh('api', '--method', 'POST', '-H', 'Content-Type: ' + asset['content_type'], '--input', str(path), upload_url)
                 current = api(f"repos/{TARGET}/releases/{current['id']}")
                 target_assets = {a['name']: a for a in current['assets']}
             copied = target_assets[asset['name']]
