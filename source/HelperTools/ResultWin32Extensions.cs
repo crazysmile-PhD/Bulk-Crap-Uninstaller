@@ -1,7 +1,8 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
+
+#nullable enable annotations
 
 namespace Microsoft.Win32.Interop
 {
@@ -14,7 +15,7 @@ namespace Microsoft.Win32.Interop
 
 
 
-        public static Exception ToException(this ResultWin32 errorCode, string additionalMessage = null, bool getSystemMessage = true)
+        public static Exception ToException(this ResultWin32 errorCode, string? additionalMessage = null, bool getSystemMessage = true)
         {
             var message = errorCode.ToString();
 
@@ -72,24 +73,25 @@ namespace Microsoft.Win32.Interop
             }
         }
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "FormatMessageW")]
-        private static extern uint FormatMessage(uint dwFlags, IntPtr lpSource, uint dwMessageId, uint dwLanguageId, StringBuilder lpBuffer, uint nSize, IntPtr arguments);
+        private static extern uint FormatMessage(uint dwFlags, IntPtr lpSource, uint dwMessageId, uint dwLanguageId, [Out] char[] lpBuffer, uint nSize, IntPtr arguments);
 
 
 
 
 
 
-        public static string GetSystemMessage(this ResultWin32 errorCode)
+        public static string? GetSystemMessage(this ResultWin32 errorCode)
         {
             const uint FORMAT_MESSAGE_IGNORE_INSERTS = 0x00000200;
             const uint FORMAT_MESSAGE_FROM_SYSTEM = 0x00001000;
 
-            var buf = new StringBuilder(1024);
+            var buf = new char[1024];
             var formatCount = FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-                                            IntPtr.Zero, (uint)errorCode, 0, buf, (uint)buf.Capacity, IntPtr.Zero);
+                                            IntPtr.Zero, (uint)errorCode, 0, buf, (uint)buf.Length, IntPtr.Zero);
 
-            return formatCount != 0 ? buf.ToString().Trim() : null;
+            return formatCount != 0 ? new string(buf, 0, checked((int)formatCount)).Trim() : null;
         }
 
 

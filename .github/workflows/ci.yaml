@@ -68,7 +68,32 @@ jobs:
       if: always() && (steps.strict-restore.outcome != 'success' || steps.fallback-restore.outcome == 'failure' || steps.collect.outcome != 'success' || steps.strict-tests.outcome != 'success' || steps.strict-managed.outcome != 'success')
       shell: pwsh
       run: |
-        Write-Output '::warning::Strict managed analysis or dependency audit reported issues; see the job logs and diagnostics artifact. These checks are temporarily non-blocking.'
+        Write-Output '::warning::Strict managed analysis or dependency audit reported issues; see the job logs and diagnostics artifact. Managed analysis remains non-blocking; a failed dependency restore fails this job.'
+
+    # Fail only after collecting diagnostics, so an audit failure does not hide
+    # managed analysis results. Restore failures include an unavailable audit source.
+    - name: Enforce dependency audit result
+      if: always() && steps.strict-restore.outcome != 'success'
+      shell: pwsh
+      run: |
+        Write-Error 'Strict dependency restore failed; check the audit and restore logs.'
+        exit 1
+
+  strict-script-helper:
+    runs-on: windows-2025
+
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+      with:
+        dotnet-version: 11.0.x
+    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
+    - name: Restore ScriptHelper and its references
+      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+    - name: Build dependencies
+      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+    - name: Enforce strict ScriptHelper analysis
+      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
 
   strict-native:
     runs-on: windows-2025

@@ -33,9 +33,7 @@ namespace ScriptHelper
      */
     internal static class Tweaks
     {
-        static Tweaks()
-        {
-            _tweaks = new List<TweakEntry>
+        private static readonly List<TweakEntry> _tweaks = new()
             {
                 new()
                 {
@@ -303,22 +301,20 @@ namespace ScriptHelper
 
 
             };
-        }
 
-        internal record TweakEntry
+        internal sealed record TweakEntry
         {
-            public string DisplayName { get; init; }
+            public required string DisplayName { get; init; }
             public string RatingId => "Tweak-" + DisplayName.ToPascalCase().RemoveSpecialCharacters();
-            public string Publisher { get; init; }
-            public string SystemIcon { get; init; }
+            public required string Publisher { get; init; }
+            public required string SystemIcon { get; init; }
 
-            public Action<bool> OnUninstall { get; init; }
-            public Func<bool> IsPresent { get; init; }
+            public required Action<bool> OnUninstall { get; init; }
+            public required Func<bool> IsPresent { get; init; }
         }
 
-        private static readonly List<TweakEntry> _tweaks;
-
-        public static TweakEntry GetEntry(string ratingId) => _tweaks.FirstOrDefault(x => x.RatingId == ratingId);
+#nullable enable annotations
+        public static TweakEntry? GetEntry(string ratingId) => _tweaks.FirstOrDefault(x => x.RatingId == ratingId);
 
         public static IEnumerable<Dictionary<string, string>> GetConsoleOutput()
         {
@@ -326,7 +322,7 @@ namespace ScriptHelper
 
             foreach (var tweakEntry in _tweaks)
             {
-                Dictionary<string, string> dic = null;
+                Dictionary<string, string>? dic = null;
                 try
                 {
                     if (tweakEntry.IsPresent())
@@ -350,5 +346,6 @@ namespace ScriptHelper
                 if (dic != null) yield return dic;
             }
         }
+#nullable restore annotations
     }
 }

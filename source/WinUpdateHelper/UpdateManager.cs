@@ -66,6 +66,7 @@ namespace WinUpdateHelper
                 throw new TimeoutException("Update installer is busy");
         }
 
+#nullable enable annotations
         public static void WriteUpdateList()
         {
             var wuaSession = new UpdateSessionClass();
@@ -77,7 +78,7 @@ namespace WinUpdateHelper
             {
                 var id = update.Identity;
 
-                var result = HelperTools.KeyValueListToConsoleOutput(new List<KeyValuePair<string, object>>
+                var result = HelperTools.KeyValueListToConsoleOutput(new List<KeyValuePair<string, object?>>
                 {
                     new(nameof(id.UpdateID), id.UpdateID),
                     new(nameof(id.RevisionNumber), id.RevisionNumber),
@@ -95,5 +96,6 @@ namespace WinUpdateHelper
                 Console.WriteLine(result);
             }
         }
+#nullable restore annotations
     }
 }
