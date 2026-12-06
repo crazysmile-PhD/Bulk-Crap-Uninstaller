@@ -17,3 +17,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/migrate_upstream_releases.py
+
+# Retry with draft lookup correction.
