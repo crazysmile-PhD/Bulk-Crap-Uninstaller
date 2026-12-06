@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 from urllib.parse import quote
 
 SOURCE = 'BCUninstaller/Bulk-Crap-Uninstaller'
@@ -62,7 +63,14 @@ for release in sorted(releases, key=lambda x: x['published_at']):
             if release['prerelease']:
                 cmd.append('--prerelease')
             gh(*cmd)
-    current = next(r for r in pages(f'repos/{TARGET}/releases') if r['tag_name'] == tag)
+    current = None
+    for attempt in range(15):
+        current = next((r for r in pages(f'repos/{TARGET}/releases') if r['tag_name'] == tag), None)
+        if current:
+            break
+        time.sleep(2)
+    if not current:
+        raise RuntimeError('Created release did not appear in the API: ' + tag)
     target_assets = {a['name']: a for a in current['assets']}
     if set(target_assets) - {a['name'] for a in release['assets']}:
         raise RuntimeError('Unexpected target assets: ' + tag)
