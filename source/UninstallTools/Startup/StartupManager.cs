@@ -40,25 +40,30 @@ namespace UninstallTools.Startup
 
 
             var roots = programFileRoots.ToArray();
+            var normalizedRoots = new HashSet<string>(roots.Select(PathTools.NormalizeFilesystemPathForComparison)
+                .Where(path => path != null), StringComparer.OrdinalIgnoreCase);
             var candidates = uninstallers.Select(entry =>
-                (Entry: entry, Name: entry.DisplayNameTrimmed,
-                 Install: entry.IsInstallLocationValid(roots) ? entry.InstallLocation : null,
-                 Uninstall: entry.UninstallerLocation)).ToArray();
+            {
+                var install = PathTools.NormalizeFilesystemPathForComparison(entry.InstallLocation);
+                return (Entry: entry, Name: entry.DisplayNameTrimmed,
+                    Install: entry.IsInstallLocationValid(roots) && !normalizedRoots.Contains(install) ? install : null,
+                    Uninstall: PathTools.NormalizeFilesystemPathForComparison(entry.UninstallerLocation));
+            }).ToArray();
             var inputs = new (StartupEntryBase Entry, string Name, string Path, int DeepestInstall, int DeepestUninstall)[startups.Count];
 
             for (var index = 0; index < startups.Count; index++)
             {
                 var startup = startups[index];
-                var path = startup.CommandFilePath;
+                var path = PathTools.NormalizeFilesystemPathForComparison(startup.CommandFilePath);
                 var deepestInstall = 0;
                 var deepestUninstall = 0;
                 if (path != null)
                 {
                     foreach (var candidate in candidates)
                     {
-                        if (candidate.Install != null && path.StartsWith(candidate.Install, StringComparison.OrdinalIgnoreCase))
+                        if (candidate.Install != null && PathTools.SubPathIsInsideBasePath(candidate.Install, path, false, true))
                             deepestInstall = Math.Max(deepestInstall, candidate.Install.Length);
-                        if (!string.IsNullOrEmpty(candidate.Uninstall) && path.StartsWith(candidate.Uninstall, StringComparison.OrdinalIgnoreCase))
+                        if (!string.IsNullOrEmpty(candidate.Uninstall) && PathTools.SubPathIsInsideBasePath(candidate.Uninstall, path, false, true))
                             deepestUninstall = Math.Max(deepestUninstall, candidate.Uninstall.Length);
                     }
                 }
@@ -79,9 +84,9 @@ namespace UninstallTools.Startup
 
 
                     if (candidate.Install != null && candidate.Install.Length == startup.DeepestInstall &&
-                        startup.Path.StartsWith(candidate.Install, StringComparison.OrdinalIgnoreCase) ||
+                        PathTools.SubPathIsInsideBasePath(candidate.Install, startup.Path, false, true) ||
                         !string.IsNullOrEmpty(candidate.Uninstall) && candidate.Uninstall.Length == startup.DeepestUninstall &&
-                        startup.Path.StartsWith(candidate.Uninstall, StringComparison.OrdinalIgnoreCase))
+                        PathTools.SubPathIsInsideBasePath(candidate.Uninstall, startup.Path, false, true))
                         positives.Add(startup.Entry);
                 }
 

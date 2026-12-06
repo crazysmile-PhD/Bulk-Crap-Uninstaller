@@ -350,6 +350,25 @@ namespace Klocman.Tools
 
 
 
+        public static string NormalizeFilesystemPathForComparison(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return null;
+            try
+            {
+                path = path.Trim().Trim('"');
+                if (!Path.IsPathFullyQualified(path) || path.IndexOfAny(Path.GetInvalidPathChars()) >= 0) return null;
+                // Resolve before trimming separators: C:\\ is a root, but C: is relative.
+                return NormalizePath(Path.GetFullPath(path)).Replace('\\', '/');
+            }
+            catch (SystemException) { return null; }
+        }
+
+        public static bool IsFilesystemPathInsideBasePath(string basePath, string subPath, bool includeExactMatch)
+        {
+            return SubPathIsInsideBasePath(NormalizeFilesystemPathForComparison(basePath),
+                NormalizeFilesystemPathForComparison(subPath), false, includeExactMatch);
+        }
+
         public static bool SubPathIsInsideBasePath(string basePath, string subPath, bool normalizeFilesystemPath, bool includeExactMatch)
         {
             if (basePath == null) return false;
