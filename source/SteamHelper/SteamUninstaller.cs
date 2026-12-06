@@ -11,7 +11,7 @@ namespace SteamHelper
 
         public static int UninstallSteamApp(int appId, bool silent)
         {
-            if (appId <= 0) throw new ArgumentOutOfRangeException(nameof(appId));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(appId);
             if (silent) throw new NotSupportedException("Steam requires an interactive uninstall.");
             return Handoff(appId, SteamInstallation.Instance.MainExecutableFilename, start =>
             {
@@ -21,7 +21,7 @@ namespace SteamHelper
 
         internal static int Handoff(int appId, string steamExecutable, Action<ProcessStartInfo> launch)
         {
-            if (appId <= 0) throw new ArgumentOutOfRangeException(nameof(appId));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(appId);
             if (string.IsNullOrWhiteSpace(steamExecutable)) throw new ArgumentException("A Steam executable is required.", nameof(steamExecutable));
             if (launch == null) throw new ArgumentNullException(nameof(launch));
             var start = new ProcessStartInfo(steamExecutable) { UseShellExecute = false };

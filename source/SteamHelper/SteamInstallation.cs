@@ -5,17 +5,20 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
 using Microsoft.Win32;
 
+#nullable enable
 namespace SteamHelper
 {
     internal class SteamInstallation
     {
-        private static SteamInstallation _instance;
-        private IReadOnlyList<string> _steamAppsLocations;
+        private static SteamInstallation? _instance;
+        private static readonly string[] LibraryFolderFiles = { @"config\libraryfolders.vdf", @"SteamApps\libraryfolders.vdf" };
+        private IReadOnlyList<string>? _steamAppsLocations;
 
         private SteamInstallation()
         {
@@ -31,12 +34,12 @@ namespace SteamHelper
 
         public string MainExecutableFilename { get; }
 
-        private static IEnumerable<string> FindSteamAppsLocations(string installationDirectory)
+        internal static IEnumerable<string> FindSteamAppsLocations(string installationDirectory)
         {
             var libraryLocations = new List<string> { Path.Combine(installationDirectory, @"SteamApps") };
 
 
-            foreach (var vdfPath in new[] { @"config\libraryfolders.vdf", @"SteamApps\libraryfolders.vdf" }.Select(x => Path.Combine(installationDirectory, x)))
+            foreach (var vdfPath in LibraryFolderFiles.Select(x => Path.Combine(installationDirectory, x)))
             {
                 if (!File.Exists(vdfPath)) continue;
 
@@ -46,15 +49,17 @@ namespace SteamHelper
                     var pieces = line.Split('\"').Where(p => !string.IsNullOrWhiteSpace(p.Trim())).ToList();
                     if (pieces.Count != 2) continue;
 
-                    if (pieces[0] == "path")
+                    // Older libraryfolders.vdf files used numeric keys for paths.
+                    if (pieces[0] == "path" || uint.TryParse(pieces[0], NumberStyles.None, CultureInfo.InvariantCulture, out _))
                     {
-                        var path = Path.Combine(pieces[1].Replace(@"\\", @"\"), "steamapps");
-                        libraryLocations.Add(path);
+                        var libraryPath = pieces[1].Replace(@"\\", @"\", StringComparison.Ordinal);
+                        if (Path.IsPathFullyQualified(libraryPath))
+                            libraryLocations.Add(Path.Combine(libraryPath, "steamapps"));
                     }
                 }
             }
 
-            return libraryLocations.Distinct(StringComparer.CurrentCultureIgnoreCase).Where(Directory.Exists);
+            return libraryLocations.Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists);
         }
 
         private static string FindSteamInstallationLocation()
@@ -76,7 +81,7 @@ namespace SteamHelper
                 using (var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Classes\steam\Shell\Open\Command"))
                 {
                     var command = key?.GetStringSafe(null);
-                    var path = Path.GetDirectoryName(Misc.SeparateArgsFromCommand(command).Key);
+                    var path = string.IsNullOrWhiteSpace(command) ? null : Path.GetDirectoryName(Misc.SeparateArgsFromCommand(command).Key);
 
                     if (path != null && Directory.Exists(path))
                         return path;

@@ -5,38 +5,33 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SteamHelper
 {
+    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Keep the existing public command parsing API for external consumers.")]
     public static class Misc
     {
-
-
-
 
         public static KeyValuePair<string, string> SeparateArgsFromCommand(string fullCommand)
         {
             if (fullCommand == null)
                 throw new ArgumentNullException(nameof(fullCommand));
 
-
             fullCommand = fullCommand.Trim();
 
-            if (string.IsNullOrEmpty(fullCommand))
-                throw new ArgumentException();
+            ArgumentException.ThrowIfNullOrEmpty(fullCommand);
 
-            var firstDot = fullCommand.IndexOf('.');
+            var firstDot = fullCommand.IndexOf('.', StringComparison.Ordinal);
             if (firstDot < 0)
                 throw new FormatException();
 
-
-
-            var pathEnd = fullCommand.IndexOf('"', 0, firstDot);
+            var pathEnd = fullCommand.IndexOf('"', 0, firstDot, StringComparison.Ordinal);
 
             if (pathEnd >= 0)
             {
 
-                pathEnd = fullCommand.IndexOf('"', pathEnd + 1);
+                pathEnd = fullCommand.IndexOf('"', pathEnd + 1, StringComparison.Ordinal);
 
                 if (pathEnd < 0)
                 {
@@ -46,14 +41,12 @@ namespace SteamHelper
                 pathEnd += 1;
             }
 
-
-
             if (pathEnd < 0)
             {
                 var endIndex = 0;
                 while (true)
                 {
-                    var dot = fullCommand.IndexOf('.', endIndex);
+                    var dot = fullCommand.IndexOf('.', endIndex, StringComparison.Ordinal);
                     if (dot < 0)
                         break;
 
@@ -70,7 +63,6 @@ namespace SteamHelper
                     endIndex = dash;
                 }
             }
-
 
             string filename;
             var args = string.Empty;
@@ -93,13 +85,17 @@ namespace SteamHelper
 
         public static int IndexOfAny(this string str, IEnumerable<char> chars, int startIndex)
         {
+            ArgumentNullException.ThrowIfNull(str);
+            ArgumentNullException.ThrowIfNull(chars);
+
+            var firstMatch = -1;
             foreach (var c in chars)
             {
-                var i = str.IndexOf(c, startIndex);
-                if (i >= 0)
-                    return i;
+                var index = str.IndexOf(c, startIndex, StringComparison.Ordinal);
+                if (index >= 0 && (firstMatch < 0 || index < firstMatch))
+                    firstMatch = index;
             }
-            return -1;
+            return firstMatch;
         }
     }
 }
