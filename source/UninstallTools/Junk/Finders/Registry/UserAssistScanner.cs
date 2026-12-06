@@ -54,8 +54,7 @@ namespace UninstallTools.Junk.Finders.Registry
                             convertedName = KnownFolders.GetKnownFolderPath(g) + convertedName.Substring(guidEnd);
 
 
-                        if (convertedName.StartsWith(target.InstallLocation,
-                            StringComparison.InvariantCultureIgnoreCase))
+                        if (PathTools.IsFilesystemPathInsideBasePath(target.InstallLocation, convertedName, true))
                         {
                             var junk = new RegistryValueJunk(key.Name, valueName, target, this);
                             junk.DisplayValueName = convertedName;

@@ -44,8 +44,7 @@ namespace UninstallTools.Junk.Finders.Registry
                     foreach (var valueName in key.GetValueNames())
                     {
 
-                        if (valueName.StartsWith(target.InstallLocation,
-                            StringComparison.InvariantCultureIgnoreCase))
+                        if (PathTools.IsFilesystemPathInsideBasePath(target.InstallLocation, valueName, true))
                         {
                             var junk = new RegistryValueJunk(key.Name, valueName, target, this);
                             junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
