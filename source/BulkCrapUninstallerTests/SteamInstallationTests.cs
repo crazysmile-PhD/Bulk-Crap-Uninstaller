@@ -12,6 +12,30 @@ namespace BulkCrapUninstallerTests
     public class SteamInstallationTests
     {
         [TestMethod]
+        public void FindsSteamExecutableInCommandsWithDottedPunctuatedDirectories()
+        {
+            var root = Directory.CreateTempSubdirectory("bcu-steam-command-");
+            try
+            {
+                var directory = Directory.CreateDirectory(Path.Combine(root.FullName, "Steam.Library-SSD"));
+                var executable = Path.Combine(directory.FullName, "steam.exe");
+                File.WriteAllText(executable, string.Empty);
+
+                Assert.AreEqual(executable, SteamInstallation.GetExecutableFromCommand(executable + " \"%1\""));
+                Assert.AreEqual(executable, SteamInstallation.GetExecutableFromCommand(executable));
+                Assert.AreEqual(executable, SteamInstallation.GetExecutableFromCommand(executable + @",-config=C:\other\settings.cfg"));
+                Assert.AreEqual(executable, SteamInstallation.GetExecutableFromCommand("\"" + executable + "\" -arg"));
+
+                var misleadingDirectory = Directory.CreateDirectory(Path.Combine(root.FullName, "Steam.exe-cache"));
+                var nestedExecutable = Path.Combine(misleadingDirectory.FullName, "steam.exe");
+                File.WriteAllText(Path.Combine(root.FullName, "Steam.exe"), string.Empty);
+                File.WriteAllText(nestedExecutable, string.Empty);
+                Assert.AreEqual(nestedExecutable, SteamInstallation.GetExecutableFromCommand(nestedExecutable + " -arg"));
+            }
+            finally { root.Delete(true); }
+        }
+
+        [TestMethod]
         public void DiscoversModernAndLegacyLibrariesWithoutDuplicateOrRelativePaths()
         {
             var root = Directory.CreateTempSubdirectory("bcu-steam-libraries-");

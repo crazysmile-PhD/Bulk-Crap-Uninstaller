@@ -62,6 +62,37 @@ namespace SteamHelper
             return libraryLocations.Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists);
         }
 
+        internal static string GetExecutableFromCommand(string command)
+        {
+            command = command.Trim();
+
+            // Unquoted paths can contain the punctuation used to delimit arguments.
+            // For this Steam-specific registry value, prefer an existing steam.exe
+            // candidate and fall back to the original parser for other commands.
+            if (command.Length == 0 || command[0] != '"')
+            {
+                const string executableName = "steam.exe";
+                string? existingExecutable = null;
+                var start = 0;
+                while (start < command.Length)
+                {
+                    var index = command.IndexOf(executableName, start, StringComparison.OrdinalIgnoreCase);
+                    if (index < 0) break;
+                    var end = index + executableName.Length;
+                    if ((end == command.Length || char.IsWhiteSpace(command[end]) || ",:;?-=".Contains(command[end], StringComparison.Ordinal)) &&
+                        (index == 0 || command[index - 1] == '\\' || command[index - 1] == '/'))
+                    {
+                        var candidate = command.Substring(0, end);
+                        if (File.Exists(candidate)) existingExecutable = candidate;
+                    }
+                    start = end;
+                }
+                if (existingExecutable != null) return existingExecutable;
+            }
+
+            return Misc.SeparateArgsFromCommand(command).Key;
+        }
+
         private static string FindSteamInstallationLocation()
         {
             foreach (var keyPath in new[] { @"SOFTWARE\Valve\Steam", @"SOFTWARE\WOW6432Node\Valve\Steam" })
@@ -81,7 +112,7 @@ namespace SteamHelper
                 using (var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Classes\steam\Shell\Open\Command"))
                 {
                     var command = key?.GetStringSafe(null);
-                    var path = string.IsNullOrWhiteSpace(command) ? null : Path.GetDirectoryName(Misc.SeparateArgsFromCommand(command).Key);
+                    var path = string.IsNullOrWhiteSpace(command) ? null : Path.GetDirectoryName(GetExecutableFromCommand(command));
 
                     if (path != null && Directory.Exists(path))
                         return path;
