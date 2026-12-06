@@ -248,7 +248,10 @@ namespace BulkCrapUninstaller.Functions
                         : 1;
                     status.Start();
 
-                    UninstallProgressWindow.ShowUninstallDialog(status, entries => SearchForAndRemoveJunk(entries, allUninstallerList));
+                    UninstallProgressWindow.ShowUninstallDialog(status, entries =>
+                        SearchForAndRemoveJunk(entries, allUninstallerList,
+                            status.AllUninstallersList.Where(entry => entry.CurrentStatus == UninstallStatus.Completed &&
+                                entry.Finished && !entry.IsRunning).ToArray()));
 
                     // Closing the progress window early does not establish completion.
                     if (!status.Finished) return;
@@ -259,7 +262,10 @@ namespace BulkCrapUninstaller.Functions
                         if (vendorEntries.Count > 0 && MessageBoxes.ConfirmVendorCleanup(vendorEntries))
                             cleanupEntries.AddRange(vendorEntries);
                         if (cleanupEntries.Count > 0)
-                            SearchForAndRemoveJunk(cleanupEntries.Select(item => item.UninstallerEntry), allUninstallerList);
+                        {
+                            SearchForAndRemoveJunk(cleanupEntries.Select(item => item.UninstallerEntry),
+                                allUninstallerList, status.AllUninstallersList.ToArray());
+                        }
                     }
 
                     if (_settings.ExternalEnable && _settings.ExternalPostCommands.IsNotEmpty())
@@ -354,14 +360,16 @@ namespace BulkCrapUninstaller.Functions
 
 
         private bool SearchForAndRemoveJunk(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
-            IEnumerable<ApplicationUninstallerEntry> allUninstallers)
+            IEnumerable<ApplicationUninstallerEntry> allUninstallers,
+            IEnumerable<BulkUninstallEntry> completedTask = null)
         {
             var junk = new List<IJunkResult>();
             var programFileRoots = UninstallToolsGlobalConfig.CaptureProgramFileRoots(DesktopDiscoverySettings.CustomProgramFiles(_settings));
             var error = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleLookingForJunk,
                 dialogInterface =>
                 {
-                    var allValidUninstallers = allUninstallers.ToList();
+                    var allValidUninstallers = completedTask == null ? allUninstallers.ToList() :
+                        JunkManager.GetUninstallScanContext(allUninstallers, completedTask, _settings.AdvancedSimulate);
 
                     dialogInterface.SetSubProgressVisible(true);
                     junk.AddRange(JunkManager.FindJunk(selectedUninstallers, allValidUninstallers.ToList(), x =>

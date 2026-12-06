@@ -384,7 +384,8 @@ Return codes:
                 Console.WriteLine($"Starting junk cleanup with a minimum confidence level of {junkConfidenceLevel}");
                 if (isDryRun)
                     Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
-                List<IJunkResult> remainingJunk = JunkManager.FindJunk(cleanupApps, allApps, _ => { },
+                var scanContext = JunkManager.GetUninstallScanContext(allApps, task.AllUninstallersList, isDryRun);
+                List<IJunkResult> remainingJunk = JunkManager.FindJunk(cleanupApps, scanContext, _ => { },
                     UninstallToolsGlobalConfig.CaptureProgramFileRoots(Array.Empty<string>()), Console.Error.WriteLine)
                     .Where(j => j.Confidence.GetConfidence() >= junkConfidenceLevel)
                     .ToList();
