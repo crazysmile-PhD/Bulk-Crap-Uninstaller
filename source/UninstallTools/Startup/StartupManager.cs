@@ -28,6 +28,7 @@ namespace UninstallTools.Startup
 
 
 
+#nullable enable annotations
         public static void AssignStartupEntries(IEnumerable<ApplicationUninstallerEntry> allUninstallerEntries,
             IEnumerable<StartupEntryBase> allStartupEntries, IReadOnlyCollection<string> programFileRoots)
         {
@@ -41,15 +42,15 @@ namespace UninstallTools.Startup
 
             var roots = programFileRoots.ToArray();
             var normalizedRoots = new HashSet<string>(roots.Select(PathTools.NormalizeFilesystemPathForComparison)
-                .Where(path => path != null), StringComparer.OrdinalIgnoreCase);
+                .OfType<string>(), StringComparer.OrdinalIgnoreCase);
             var candidates = uninstallers.Select(entry =>
             {
                 var install = PathTools.NormalizeFilesystemPathForComparison(entry.InstallLocation);
                 return (Entry: entry, Name: entry.DisplayNameTrimmed,
-                    Install: entry.IsInstallLocationValid(roots) && !normalizedRoots.Contains(install) ? install : null,
+                    Install: install != null && entry.IsInstallLocationValid(roots) && !normalizedRoots.Contains(install) ? install : null,
                     Uninstall: PathTools.NormalizeFilesystemPathForComparison(entry.UninstallerLocation));
             }).ToArray();
-            var inputs = new (StartupEntryBase Entry, string Name, string Path, int DeepestInstall, int DeepestUninstall)[startups.Count];
+            var inputs = new (StartupEntryBase Entry, string Name, string? Path, int DeepestInstall, int DeepestUninstall)[startups.Count];
 
             for (var index = 0; index < startups.Count; index++)
             {
@@ -94,6 +95,7 @@ namespace UninstallTools.Startup
                     candidate.Entry.StartupEntries = positives;
             }
         }
+#nullable restore annotations
 
 
 

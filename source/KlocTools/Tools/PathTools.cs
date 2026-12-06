@@ -350,7 +350,8 @@ namespace Klocman.Tools
 
 
 
-        public static string NormalizeFilesystemPathForComparison(string path)
+#nullable enable annotations
+        public static string? NormalizeFilesystemPathForComparison(string? path)
         {
             if (string.IsNullOrWhiteSpace(path)) return null;
             try
@@ -363,13 +364,13 @@ namespace Klocman.Tools
             catch (SystemException) { return null; }
         }
 
-        public static bool IsFilesystemPathInsideBasePath(string basePath, string subPath, bool includeExactMatch)
+        public static bool IsFilesystemPathInsideBasePath(string? basePath, string? subPath, bool includeExactMatch)
         {
             return SubPathIsInsideBasePath(NormalizeFilesystemPathForComparison(basePath),
                 NormalizeFilesystemPathForComparison(subPath), false, includeExactMatch);
         }
 
-        public static bool SubPathIsInsideBasePath(string basePath, string subPath, bool normalizeFilesystemPath, bool includeExactMatch)
+        public static bool SubPathIsInsideBasePath(string? basePath, string? subPath, bool normalizeFilesystemPath, bool includeExactMatch)
         {
             if (basePath == null) return false;
             basePath = NormalizePath(basePath).Replace('\\', '/');
@@ -391,5 +392,6 @@ namespace Klocman.Tools
 
             return subPath.StartsWith(basePath + '/', StringComparison.InvariantCultureIgnoreCase) || includeExactMatch && subPath.Equals(basePath, StringComparison.InvariantCultureIgnoreCase);
         }
+#nullable restore annotations
     }
 }

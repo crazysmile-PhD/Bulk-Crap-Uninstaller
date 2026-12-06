@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools.Junk.Finders;
@@ -6,8 +7,14 @@ using UninstallTools.Junk.Finders;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
+    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
     public class PathContainmentTests
     {
+        private static readonly string[] ChildLocation = { @"c:\apps\foo\child" };
+        private static readonly string[] SameLocation = { @"C:\Apps\Foo\" };
+        private static readonly string[] SiblingLocation = { @"C:\Apps\FooBar" };
+        private static readonly string[] RelativeLocation = { @"C:relative" };
+
         [TestMethod]
         public void PathsMustMatchOnDirectoryBoundaries()
         {
@@ -26,11 +33,11 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void SharedDirectoryProtectionIgnoresSiblingPrefixes()
         {
-            Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo\", new[] { @"c:\apps\foo\child" }));
-            Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo", new[] { @"C:\Apps\Foo\" }));
-            Assert.IsFalse(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo", new[] { @"C:\Apps\FooBar" }));
+            Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo\", ChildLocation));
+            Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo", SameLocation));
+            Assert.IsFalse(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo", SiblingLocation));
             Assert.IsFalse(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo", Array.Empty<string>()));
-            Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo", new[] { @"C:relative" }));
+            Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo", RelativeLocation));
             Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:relative", Array.Empty<string>()));
         }
     }
