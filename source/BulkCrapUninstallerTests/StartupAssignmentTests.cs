@@ -51,6 +51,43 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void SiblingPrefixDoesNotStealStartupFromItsActualParent()
+        {
+            var parent = new ApplicationUninstallerEntry { DisplayName = "Parent", InstallLocation = @"C:\Apps\Foo" };
+            var sibling = new ApplicationUninstallerEntry { DisplayName = "Sibling", InstallLocation = @"C:\Apps\Foo\Bar" };
+            var startup = new FakeStartup("Unrelated", @"c:\apps\foo\Barista\launch.exe");
+
+            StartupManager.AssignStartupEntries(new[] { parent, sibling }, new[] { startup }, Array.Empty<string>());
+
+            CollectionAssert.AreEqual(new[] { startup }, parent.StartupEntries.ToArray());
+            Assert.IsNull(sibling.StartupEntries);
+        }
+
+        [TestMethod]
+        public void EquivalentNormalizedPathsRemainTied()
+        {
+            var first = new ApplicationUninstallerEntry { DisplayName = "First", InstallLocation = @"C:\Apps\Foo\" };
+            var second = new ApplicationUninstallerEntry { DisplayName = "Second", InstallLocation = @"C:\Apps\Other\..\Foo" };
+            var startup = new FakeStartup("Unrelated", @"C:\Apps\Foo\launch.exe");
+
+            StartupManager.AssignStartupEntries(new[] { first, second }, new[] { startup }, Array.Empty<string>());
+
+            CollectionAssert.AreEqual(new[] { startup }, first.StartupEntries.ToArray());
+            CollectionAssert.AreEqual(new[] { startup }, second.StartupEntries.ToArray());
+        }
+
+        [TestMethod]
+        public void NormalizedProgramRootRemainsProtected()
+        {
+            var protectedRoot = new ApplicationUninstallerEntry { DisplayName = "Protected", InstallLocation = @"C:\Apps\Other\..\Shared\" };
+            var startup = new FakeStartup("Unrelated", @"C:\Apps\Shared\launch.exe");
+
+            StartupManager.AssignStartupEntries(new[] { protectedRoot }, new[] { startup }, new[] { @"C:\Apps\Shared" });
+
+            Assert.IsNull(protectedRoot.StartupEntries);
+        }
+
+        [TestMethod]
         public void AssignmentAgreesWithPreviousMatchingAcrossVariedInputs()
         {
             var roots = new[] { @"C:\Shared", @"C:\Apps\Protected" };

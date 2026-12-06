@@ -25,7 +25,7 @@ namespace UninstallTools.Junk.Finders.Registry
                 return results;
 
             using var key = GetFirewallRulesKey();
-            
+
             if (key != null)
             {
                 foreach (var valueName in key.TryGetValueNames())
@@ -41,7 +41,7 @@ namespace UninstallTools.Junk.Finders.Registry
                     if (charCount <= 0) continue;
 
                     var fullPath = Environment.ExpandEnvironmentVariables(value.Substring(start, charCount));
-                    if (fullPath.StartsWith(target.InstallLocation, StringComparison.InvariantCultureIgnoreCase))
+                    if (PathTools.IsFilesystemPathInsideBasePath(target.InstallLocation, fullPath, true))
                     {
                         var node = new RegistryValueJunk(FirewallRulesKey, valueName, target, this);
                         node.Confidence.Add(ConfidenceRecords.ExplicitConnection);
