@@ -7,19 +7,24 @@ namespace OculusHelper
 {
     internal class OculusApp
     {
-        public OculusApp(string canonicalName, string version, bool isCore, string installLocation, string launchFile)
+        public OculusApp(string canonicalName, string version, bool? isCore, string installLocation, string launchFile,
+            string libraryLocation, string manifestPath)
         {
             CanonicalName = canonicalName;
             Version = version;
             IsCore = isCore;
             InstallLocation = installLocation;
             LaunchFile = launchFile;
+            LibraryLocation = libraryLocation;
+            ManifestPath = manifestPath;
         }
 
         public string CanonicalName { get; }
         public string Version { get; }
-        public bool IsCore { get; }
+        public bool? IsCore { get; }
         public string InstallLocation { get; }
         public string LaunchFile { get; }
+        public string LibraryLocation { get; }
+        public string ManifestPath { get; }
     }
 }

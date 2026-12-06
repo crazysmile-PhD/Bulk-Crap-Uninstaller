@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
 	<OutputType>Library</OutputType>
 	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -6,6 +6,8 @@
 	  <NoWarn>CA1707;CA1861</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
+	<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" />
 	<ProjectReference Include="..\BulkCrapUninstaller\BulkCrapUninstaller.csproj" />
 	<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
   </ItemGroup>

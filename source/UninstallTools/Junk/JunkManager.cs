@@ -15,11 +15,56 @@ using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Junk.Finders.Misc;
 using UninstallTools.Junk.Finders.Registry;
 using UninstallTools.Properties;
+using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Junk
 {
     public static class JunkManager
     {
+        /// <summary>Keep installed applications as context when scanning a completed uninstall task.</summary>
+        public static List<ApplicationUninstallerEntry> GetUninstallScanContext(
+            IEnumerable<ApplicationUninstallerEntry> allUninstallers,
+            IEnumerable<BulkUninstallEntry> taskEntries, bool simulate)
+            => GetUninstallScanContext(allUninstallers, taskEntries, simulate, RegistryKeyDefinitelyMissing);
+
+        internal static List<ApplicationUninstallerEntry> GetUninstallScanContext(
+            IEnumerable<ApplicationUninstallerEntry> allUninstallers,
+            IEnumerable<BulkUninstallEntry> taskEntries, bool simulate,
+            Func<ApplicationUninstallerEntry, bool> registryKeyDefinitelyMissing)
+        {
+            if (allUninstallers == null) throw new ArgumentNullException(nameof(allUninstallers));
+            if (taskEntries == null) throw new ArgumentNullException(nameof(taskEntries));
+            if (registryKeyDefinitelyMissing == null) throw new ArgumentNullException(nameof(registryKeyDefinitelyMissing));
+
+            var inventory = allUninstallers.ToList();
+            if (simulate) return inventory;
+
+            var removed = new HashSet<ApplicationUninstallerEntry>();
+            foreach (var taskEntry in taskEntries)
+            {
+                var app = taskEntry.UninstallerEntry;
+                if (taskEntry.CurrentStatus != UninstallStatus.Completed || !taskEntry.Finished || taskEntry.IsRunning || !app.IsRegistered ||
+                    string.IsNullOrWhiteSpace(app.RegistryPath) ||
+                    app.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus)
+                    continue;
+                try
+                {
+                    if (registryKeyDefinitelyMissing(app)) removed.Add(app);
+                }
+                catch (SystemException)
+                {
+                    // Inaccessible or invalid keys are not evidence that an app is gone.
+                }
+            }
+            return inventory.Where(app => !removed.Contains(app)).ToList();
+        }
+
+        private static bool RegistryKeyDefinitelyMissing(ApplicationUninstallerEntry app)
+        {
+            using var key = app.OpenRegKey();
+            return key == null;
+        }
+
         private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input)
         {
             var prohibitedLocations = GetProhibitedLocations();

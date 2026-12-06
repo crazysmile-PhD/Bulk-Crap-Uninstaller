@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -17,6 +17,7 @@ using Klocman.Forms.Tools;
 using Klocman.Localising;
 using Klocman.Tools;
 using UninstallTools;
+using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstaller.Functions
 {
@@ -30,6 +31,15 @@ namespace BulkCrapUninstaller.Functions
         }
 
         public static Form DefaultOwner { get; set; }
+
+        internal static bool ConfirmVendorCleanup(IEnumerable<BulkUninstallEntry> entries)
+        {
+            var names = string.Join(Environment.NewLine, entries.Select(item => "• " + item.UninstallerEntry.DisplayName));
+            var message = string.Format(CultureInfo.CurrentCulture,
+                Localisable.ResourceManager.GetString("VendorCleanupReview", CultureInfo.CurrentUICulture), names);
+            return MessageBox.Show(DefaultOwner, message, Localisable.MessageBoxes_Title_Junk_Leftover_removal,
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+        }
 
         public static void RatingsDisabled()
         {

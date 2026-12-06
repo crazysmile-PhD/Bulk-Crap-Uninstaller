@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
 
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
@@ -753,4 +753,5 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="IntegrityColumn_Good" xml:space="preserve">
     <value>Good</value>
   </data>
+  <data name="VendorCleanupReview" xml:space="preserve"><value>BCU cannot confirm these games were uninstalled in Steam or Meta Quest Link. Finish uninstalling them in the official client first. Have you finished and want to review possible leftovers? No files are removed until you select and confirm them.&#10;&#10;{0}</value></data>
 </root>

@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -19,6 +19,8 @@ namespace Klocman.Forms
         private Point _offset;
         private ContentAlignment _ownerAlignment;
         private bool _startAutomatically;
+        private bool _waitForWorkOnCancel;
+        private volatile bool _workFinished;
 
         internal LoadingDialog(string title, Action<LoadingDialogInterface> action)
         {
@@ -43,6 +45,7 @@ namespace Klocman.Forms
                     Error = ex;
                 }
 
+                _workFinished = true;
                 _controller.CloseDialog();
             })
             { Name = "LoadingDialogThread - " + title };
@@ -137,6 +140,16 @@ namespace Klocman.Forms
             }
 
             base.OnClosing(e);
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (_waitForWorkOnCancel && !_workFinished && e.CloseReason == CloseReason.UserClosing)
+            {
+                _controller.Abort = true;
+                e.Cancel = true;
+            }
+            base.OnFormClosing(e);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -240,7 +253,8 @@ namespace Klocman.Forms
 
 
         public static Exception ShowDialog(Form owner, string title, Action<LoadingDialogInterface> action,
-            Point offset = default(Point), ContentAlignment ownerAlignment = ContentAlignment.MiddleCenter)
+            Point offset = default(Point), ContentAlignment ownerAlignment = ContentAlignment.MiddleCenter,
+            bool waitForWorkOnCancel = false)
         {
             using (var loadBar = new LoadingDialog(title, action)
             {
@@ -248,7 +262,8 @@ namespace Klocman.Forms
                 _ownerAlignment = ownerAlignment,
                 Owner = owner ?? DefaultOwner,
                 StartPosition = FormStartPosition.Manual,
-                _startAutomatically = true
+                _startAutomatically = true,
+                _waitForWorkOnCancel = waitForWorkOnCancel
             })
             {
                 if (loadBar.Owner != null && (loadBar.Owner.IsDisposed || !loadBar.Owner.IsHandleCreated))

@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -51,8 +51,7 @@ namespace SteamHelper
                         break;
 
                     case QueryType.Uninstall:
-                        SteamUninstaller.UninstallSteamApp(SteamApplicationInfo.FromAppId(_appId), _silentSwitch);
-                        break;
+                        return SteamUninstaller.UninstallSteamApp(_appId, _silentSwitch);
 
                     case QueryType.List:
                         if (!_infoSwitch)

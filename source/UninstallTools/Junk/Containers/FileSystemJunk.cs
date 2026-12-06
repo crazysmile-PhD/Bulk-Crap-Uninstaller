@@ -26,14 +26,18 @@ namespace UninstallTools.Junk.Containers
 
         public override void Delete()
         {
+            // VisualBasic FileIO falls back to permanent deletion when there is no
+            // interactive desktop, even when SendToRecycleBin was requested.
+            if (!Environment.UserInteractive)
+                throw new InvalidOperationException("An interactive Windows session is required to recycle files.");
             if (Path is DirectoryInfo)
-                FileSystem.DeleteDirectory(Path.FullName, UIOption.OnlyErrorDialogs,
-                    RecycleOption.SendToRecycleBin, UICancelOption.DoNothing);
+                FileSystem.DeleteDirectory(Path.FullName, UIOption.AllDialogs,
+                    RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
             else if (Path is FileInfo)
-                FileSystem.DeleteFile(Path.FullName, UIOption.OnlyErrorDialogs,
-                    RecycleOption.SendToRecycleBin, UICancelOption.DoNothing);
+                FileSystem.DeleteFile(Path.FullName, UIOption.AllDialogs,
+                    RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
             else
-                throw new NotImplementedException("Unknown FileSystemInfo implementation");
+                throw new NotSupportedException("Unknown FileSystemInfo implementation");
         }
 
         public override string GetDisplayName()

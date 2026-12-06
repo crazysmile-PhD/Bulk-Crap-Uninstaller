@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
 
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
@@ -751,4 +751,5 @@ The lists are separated by a single newline.</comment>
   <data name="IntegrityColumn_Good" xml:space="preserve">
     <value>正常</value>
   </data>
+  <data name="VendorCleanupReview" xml:space="preserve"><value>BCU 无法确认以下游戏是否已在 Steam 或 Meta Quest Link 中卸载。请先在官方客户端完成卸载。您是否已经完成并希望检查可能的残留？只有在您选择并确认后才会删除文件。&#10;&#10;{0}</value></data>
 </root>

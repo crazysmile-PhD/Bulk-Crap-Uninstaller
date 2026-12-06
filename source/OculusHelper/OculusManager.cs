@@ -1,15 +1,12 @@
-﻿/*
+/*
     Copyright (c) 2018 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.ServiceProcess;
-using System.Threading;
 using Klocman;
 using Klocman.Tools;
 using Microsoft.Win32;
@@ -69,17 +66,20 @@ namespace OculusHelper
                     Console.WriteLine(ex);
                 }
 
-            return libPaths.Select(x => x.Trim().ToLowerInvariant())
+            return libPaths.Select(x => x.Trim())
                 .Select(PathTools.ResolveVolumeIdToPath)
                 .Where(Directory.Exists)
-                .Distinct();
+                .Distinct(StringComparer.OrdinalIgnoreCase);
         }
 
-        public static IEnumerable<OculusApp> QueryOculusApps()
+        public static IEnumerable<OculusApp> QueryOculusApps() => QueryOculusApps(OculusLibraryLocations);
+
+        internal static IEnumerable<OculusApp> QueryOculusApps(IEnumerable<string> libraryLocations)
         {
+            if (libraryLocations == null) throw new ArgumentNullException(nameof(libraryLocations));
             var apps = new List<OculusApp>();
 
-            foreach (var lib in OculusLibraryLocations)
+            foreach (var lib in libraryLocations)
             {
                 var software = Path.Combine(lib, "Software");
 
@@ -98,22 +98,28 @@ namespace OculusHelper
                         if (json == null) continue;
 
                         var name = json.Element("canonicalName")?.Value;
-                        if (string.IsNullOrWhiteSpace(name)) continue;
+                        if (!IsSingleDirectoryName(name) ||
+                            !string.Equals(Path.GetFileNameWithoutExtension(jsonFile), name, StringComparison.OrdinalIgnoreCase))
+                            continue;
 
                         var installLoc = Path.Combine(software, name);
                         if (!Directory.Exists(installLoc)) continue;
 
                         var launchFile = json.Element("launchFile")?.Value;
-                        var executable = string.IsNullOrWhiteSpace(launchFile)
-                            ? null
-                            : Path.Combine(installLoc, launchFile);
+                        var executable = ResolveContainedLaunchPath(installLoc, launchFile);
 
                         apps.Add(new OculusApp(
                             name,
                             json.Element("version")?.Value,
-                            "true".Equals(json.Element("isCore")?.Value, StringComparison.OrdinalIgnoreCase),
+                            bool.TryParse(json.Element("isCore")?.Value, out var isCore) ? isCore : null,
                             installLoc,
-                            executable));
+                            executable,
+                            lib,
+                            jsonFile));
+                    }
+                    catch (JsonException ex)
+                    {
+                        LogWriter.WriteExceptionToLog(ex);
                     }
                     catch (SystemException ex)
                     {
@@ -125,114 +131,23 @@ namespace OculusHelper
             return apps;
         }
 
-        public static void RemoveApp(string canonicalName)
+        internal static bool IsSingleDirectoryName(string name) =>
+            !string.IsNullOrWhiteSpace(name) && name != "." && name != ".." &&
+            name == name.Trim() && !name.EndsWith('.') && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+
+        // This is lexical validation for metadata discovery, not proof of physical
+        // identity and not authority to delete or move the returned object.
+        internal static string ResolveContainedLaunchPath(string installLocation, string launchFile)
         {
-            Console.WriteLine("Looking for apps with canonical name: " + canonicalName);
-
-            var apps = QueryOculusApps()
-                .Where(x => canonicalName.Equals(x.CanonicalName, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-
-            if (apps.Count == 0)
-            {
-                Console.WriteLine("Invalid app name or app can't be uninstalled");
-                throw new Exception($"{canonicalName} is not a recognized or allowed app name");
-            }
-
-            foreach (var app in apps)
-                RemoveApp(app);
+            if (string.IsNullOrWhiteSpace(installLocation) || !Path.IsPathFullyQualified(installLocation) ||
+                string.IsNullOrWhiteSpace(launchFile) || Path.IsPathRooted(launchFile)) return null;
+            var components = launchFile.Split(new[] { '\\', '/' }, StringSplitOptions.None);
+            if (components.Any(component => !IsSingleDirectoryName(component))) return null;
+            var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(installLocation));
+            var candidate = Path.GetFullPath(Path.Combine(root, launchFile));
+            var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
+            return candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? candidate : null;
         }
 
-        public static void RemoveApp(OculusApp app)
-        {
-            CloseOculusClient();
-
-            Console.WriteLine("Removing Oculus app: " + app.CanonicalName);
-            Debug.Assert(app.CanonicalName.Length > 10);
-
-            foreach (var libraryLocation in OculusLibraryLocations)
-            {
-
-                var dirs = Directory.GetDirectories(libraryLocation,
-                    $"*{app.CanonicalName}*", SearchOption.AllDirectories);
-                var files = Directory.GetFiles(libraryLocation,
-                    $"*{app.CanonicalName}*", SearchOption.AllDirectories);
-
-                foreach (var path in dirs)
-                {
-                    Console.WriteLine("Deleting " + path);
-                    Directory.Delete(path, true);
-                }
-
-                foreach (var path in files)
-                {
-                    Console.WriteLine("Deleting " + path);
-                    File.Delete(path);
-                }
-            }
-
-            RestartOculusService();
-
-            Console.WriteLine("Finished");
-        }
-
-
-
-
-        private static void RestartOculusService()
-        {
-            try
-            {
-
-                var serviceController = new ServiceController(@"OVRService");
-
-                if(serviceController.Status.Equals(ServiceControllerStatus.Stopped)) return;
-
-                if (serviceController.Status.Equals(ServiceControllerStatus.Running) || 
-                    serviceController.Status.Equals(ServiceControllerStatus.StartPending))
-                {
-                    Console.WriteLine("Stopping Oculus VR Services...");
-                    serviceController.Stop();
-                }
-                serviceController.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(20));
-                Console.WriteLine("Restarting Oculus VR Services...");
-                serviceController.Start();
-                serviceController.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(20));
-            }
-            catch (SystemException ex)
-            {
-                Console.WriteLine("Restarting Oculus VR Service failed - " + ex.Message);
-            }
-        }
-
-        private static void CloseOculusClient()
-        {
-            var processes = Process.GetProcessesByName("OculusClient");
-
-            if (processes.Length == 0) return;
-
-            Console.WriteLine("Closing Oculus Client...");
-
-            foreach (var process in processes)
-            {
-                try
-                {
-                    if (!process.HasExited)
-                        process.Kill(true);
-                }
-                catch (SystemException ex)
-                {
-                    Console.WriteLine($"Failed to kill process {process.ProcessName} - {ex.Message}");
-                    Console.WriteLine("Please close the Oculus Client manually to continue.");
-                }
-            }
-
-            Console.WriteLine("Waiting for Oculus Client to close...");
-
-            while (processes.Any(x=>!x.HasExited))
-            {
-                Thread.Sleep(250);
-            }
-        }
     }
 }

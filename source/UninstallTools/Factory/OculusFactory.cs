@@ -32,20 +32,20 @@ namespace UninstallTools.Factory
                 var name = data["CanonicalName"];
                 if (string.IsNullOrEmpty(name)) continue;
 
-                var uninstallStr = $"\"{HelperPath}\" /uninstall {name}";
-
                 var entry = new ApplicationUninstallerEntry
                 {
                     RatingId = name,
 
-                    UninstallString = uninstallStr,
-                    QuietUninstallString = uninstallStr,
                     IsValid = true,
                     UninstallerKind = UninstallerType.Oculus,
                     InstallLocation = data["InstallLocation"],
                     DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(data["Version"]),
-                    IsProtected = "true".Equals(data["IsCore"], StringComparison.OrdinalIgnoreCase),
+                    IsProtected = !bool.TryParse(data["IsCore"], out var isCore) || isCore,
                 };
+
+                if (!entry.IsProtected && data.TryGetValue("LibraryLocation", out var library) &&
+                    Path.IsPathFullyQualified(library) && OculusCommandArgumentIsSafe(name) && OculusCommandArgumentIsSafe(library))
+                    entry.UninstallString = $"\"{HelperPath}\" /uninstall \"{name}\" \"{library}\"";
 
                 var executable = data["LaunchFile"];
                 if (File.Exists(executable))
@@ -66,5 +66,8 @@ namespace UninstallTools.Factory
         }
 
         public string DisplayName => Localisation.Progress_AppStores_Oculus;
+
+        private static bool OculusCommandArgumentIsSafe(string value) =>
+            !string.IsNullOrWhiteSpace(value) && value.IndexOfAny(new[] { '"', '\r', '\n', '\0' }) < 0;
     }
 }

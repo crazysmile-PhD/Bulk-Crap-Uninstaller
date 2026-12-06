@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -70,7 +70,7 @@ namespace SteamHelper
             output.Name = GetManifestValue(manifestStrings, "name");
             output.SizeOnDisk = GetManifestValue(manifestStrings, "SizeOnDisk");
             var installDirName = GetManifestValue(manifestStrings, "installdir");
-            if (!string.IsNullOrEmpty(installDirName))
+            if (IsSingleDirectoryName(installDirName))
             {
                 var path = Path.Combine(Path.Combine(containingAppsDir.FullName, @"common"), installDirName);
                 if (Directory.Exists(path))
@@ -91,6 +91,10 @@ namespace SteamHelper
 
             return output;
         }
+
+        internal static bool IsSingleDirectoryName(string name) =>
+            !string.IsNullOrWhiteSpace(name) && name != "." && name != ".." &&
+            name == name.Trim() && !name.EndsWith('.') && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
 
         public static string GetManifestValue(string[] manifestStrings, string keyName)
         {

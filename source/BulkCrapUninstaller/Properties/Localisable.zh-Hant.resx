@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
 
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
@@ -723,4 +723,5 @@ The lists are separated by a single newline.</comment>
     <value>解除安裝</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
+  <data name="VendorCleanupReview" xml:space="preserve"><value>BCU 無法確認以下遊戲是否已在 Steam 或 Meta Quest Link 中解除安裝。請先在官方用戶端完成解除安裝。您是否已經完成並希望檢查可能的殘留？只有在您選取並確認後才會刪除檔案。&#10;&#10;{0}</value></data>
 </root>

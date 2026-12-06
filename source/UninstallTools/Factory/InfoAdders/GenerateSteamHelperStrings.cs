@@ -10,22 +10,17 @@ namespace UninstallTools.Factory.InfoAdders
 {
     public class GenerateSteamHelperStrings : IMissingInfoAdder
     {
-        private readonly bool _automationEnabled;
-
-        public GenerateSteamHelperStrings(bool automationEnabled) => _automationEnabled = automationEnabled;
+        public GenerateSteamHelperStrings(bool automationEnabled) { }
 
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
             if (target.UninstallerKind != UninstallerType.Steam) return;
             
-            var appId = target.RatingId.Split(new[] { " " }, StringSplitOptions.RemoveEmptyEntries).Last();
-            if (!int.TryParse(appId, out _)) return;
+            var appId = (target.RatingId ?? string.Empty).Split(new[] { " " }, StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+            if (!int.TryParse(appId, out var parsed) || parsed <= 0) return;
 
-            if(!target.UninstallPossible || _automationEnabled)
-                target.UninstallString = $"\"{SteamFactory.SteamHelperPath}\" uninstall {appId}";
-
-            if (_automationEnabled)
-                target.QuietUninstallString = $"\"{SteamFactory.SteamHelperPath}\" uninstall /silent {appId}";
+            target.UninstallString = $"\"{SteamFactory.SteamHelperPath}\" uninstall {appId}";
+            target.QuietUninstallString = null;
         }
 
         public string[] RequiredValueNames { get; } = {

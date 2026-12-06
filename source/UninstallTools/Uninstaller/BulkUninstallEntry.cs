@@ -287,14 +287,20 @@ namespace UninstallTools.Uninstaller
 
             Exception error = null;
             var retry = false;
+            var vendorHandoff = false;
+            var isVendor = UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus;
             try
             {
                 var processSnapshot = Process.GetProcesses().Select(x => x.Id).ToArray();
 
-                using (var uninstaller = UninstallerEntry.RunUninstaller(options.PreferQuiet, options.Simulate, _canRetry))
+                using (var uninstaller = UninstallerEntry.RunUninstaller(options.PreferQuiet && !isVendor, options.Simulate, _canRetry))
                 {
 
-                    if (uninstaller == null) return;
+                    if (uninstaller == null)
+                    {
+                        vendorHandoff = IsVendorHandoff(UninstallerEntry.UninstallerKind, null, options.Simulate);
+                        return;
+                    }
 
                     if (options.PreferQuiet && UninstallerEntry.QuietUninstallPossible)
                     {
@@ -308,7 +314,7 @@ namespace UninstallTools.Uninstaller
                         }
                     }
 
-                    var checkCounters = options.PreferQuiet && options.AutoKillStuckQuiet &&
+                    var checkCounters = !isVendor && options.PreferQuiet && options.AutoKillStuckQuiet &&
                                         UninstallerEntry.QuietUninstallPossible;
 
                     var watchedProcesses = new List<Process> { uninstaller };
@@ -321,8 +327,9 @@ namespace UninstallTools.Uninstaller
                         if (_skipLevel == SkipCurrentLevel.Skip)
                             break;
 
-                        foreach (var watchedProcess in watchedProcesses.ToList())
-                            watchedProcesses.AddRange(watchedProcess.GetChildProcesses());
+                        if (!isVendor)
+                            foreach (var watchedProcess in watchedProcesses.ToList())
+                                watchedProcesses.AddRange(watchedProcess.GetChildProcesses());
 
                         if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec)
                         {
@@ -336,7 +343,7 @@ namespace UninstallTools.Uninstaller
 
                         if (watchedProcesses.Count == 0)
                         {
-                            if (string.IsNullOrEmpty(UninstallerEntry.InstallLocation))
+                            if (isVendor || string.IsNullOrEmpty(UninstallerEntry.InstallLocation))
                                 break;
 
                             FindAndAddProcessesToWatch(watchedProcesses, processSnapshot);
@@ -347,7 +354,7 @@ namespace UninstallTools.Uninstaller
 
 
 
-                        if (IsSilentPossible && options.Owner.QuietAutomationEnabled && _canRetry)
+                        if (!isVendor && IsSilentPossible && options.Owner.QuietAutomationEnabled && _canRetry)
                         {
 
                             if (!UninstallerEntry.QuietUninstallerIsCLI() && !UninstallerEntry.QuietUninstallString
@@ -397,7 +404,11 @@ namespace UninstallTools.Uninstaller
                         var exitVar = uninstaller.ExitCode;
                         if (exitVar != 0)
                         {
-                            if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
+                            if (IsVendorHandoff(UninstallerEntry.UninstallerKind, exitVar, options.Simulate))
+                            {
+                                vendorHandoff = true;
+                            }
+                            else if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
                                 exitVar == 1602)
                             {
 
@@ -485,6 +496,10 @@ namespace UninstallTools.Uninstaller
                     CurrentStatus = UninstallStatus.Failed;
                     CurrentError = error;
                 }
+                else if (vendorHandoff)
+                {
+                    CurrentStatus = UninstallStatus.Unconfirmed;
+                }
                 else
                 {
                     CurrentStatus = UninstallStatus.Completed;
@@ -501,6 +516,10 @@ namespace UninstallTools.Uninstaller
                 }
             }
         }
+
+        internal static bool IsVendorHandoff(UninstallerType kind, int? exitCode, bool simulated) =>
+            !simulated && (kind is UninstallerType.Steam or UninstallerType.Oculus) &&
+            (exitCode == null || exitCode == 0x40002001);
 
         private static IEnumerable<string> SafeGetProcessNames(IEnumerable<Process> processes)
         {

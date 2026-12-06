@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -248,17 +248,25 @@ namespace BulkCrapUninstaller.Functions
                         : 1;
                     status.Start();
 
-                    UninstallProgressWindow.ShowUninstallDialog(status, entries => SearchForAndRemoveJunk(entries, allUninstallerList));
+                    UninstallProgressWindow.ShowUninstallDialog(status, entries =>
+                        SearchForAndRemoveJunk(entries, allUninstallerList,
+                            status.AllUninstallersList.Where(entry => entry.CurrentStatus == UninstallStatus.Completed &&
+                                entry.Finished && !entry.IsRunning).ToArray()));
 
-                    var junkRemoveTargetsQuery = from bulkUninstallEntry in status.AllUninstallersList
-                                                 where bulkUninstallEntry.CurrentStatus == UninstallStatus.Completed
-                                                       || bulkUninstallEntry.CurrentStatus == UninstallStatus.Invalid
-                                                       || (bulkUninstallEntry.CurrentStatus == UninstallStatus.Skipped
-                                                           && !bulkUninstallEntry.UninstallerEntry.RegKeyStillExists())
-                                                 select bulkUninstallEntry.UninstallerEntry;
-
-                    if (MessageBoxes.LookForJunkQuestion())
-                        SearchForAndRemoveJunk(junkRemoveTargetsQuery, allUninstallerList);
+                    // Closing the progress window early does not establish completion.
+                    if (!status.Finished) return;
+                    var cleanupEntries = status.AllUninstallersList.Where(CanReviewWithoutVendorConfirmation).ToList();
+                    var vendorEntries = status.AllUninstallersList.Where(RequiresVendorConfirmation).ToList();
+                    if ((cleanupEntries.Count > 0 || vendorEntries.Count > 0) && MessageBoxes.LookForJunkQuestion())
+                    {
+                        if (vendorEntries.Count > 0 && MessageBoxes.ConfirmVendorCleanup(vendorEntries))
+                            cleanupEntries.AddRange(vendorEntries);
+                        if (cleanupEntries.Count > 0)
+                        {
+                            SearchForAndRemoveJunk(cleanupEntries.Select(item => item.UninstallerEntry),
+                                allUninstallerList, status.AllUninstallersList.ToArray());
+                        }
+                    }
 
                     if (_settings.ExternalEnable && _settings.ExternalPostCommands.IsNotEmpty())
                     {
@@ -288,6 +296,15 @@ namespace BulkCrapUninstaller.Functions
                     _initiateListRefresh();
             }
         }
+
+        internal static bool RequiresVendorConfirmation(BulkUninstallEntry entry) =>
+            (entry.UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus) &&
+            (entry.CurrentStatus is UninstallStatus.Unconfirmed or UninstallStatus.Completed);
+
+        internal static bool CanReviewWithoutVendorConfirmation(BulkUninstallEntry entry) =>
+            entry.UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus) &&
+            (entry.CurrentStatus is UninstallStatus.Completed or UninstallStatus.Invalid ||
+             (entry.CurrentStatus == UninstallStatus.Skipped && !entry.UninstallerEntry.RegKeyStillExists()));
 
         public static IEnumerable<T> SortIntelligently<T>(IEnumerable<T> entries, Func<T, BulkUninstallEntry> entryGetter)
         {
@@ -343,14 +360,16 @@ namespace BulkCrapUninstaller.Functions
 
 
         private bool SearchForAndRemoveJunk(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers,
-            IEnumerable<ApplicationUninstallerEntry> allUninstallers)
+            IEnumerable<ApplicationUninstallerEntry> allUninstallers,
+            IEnumerable<BulkUninstallEntry> completedTask = null)
         {
             var junk = new List<IJunkResult>();
             var programFileRoots = UninstallToolsGlobalConfig.CaptureProgramFileRoots(DesktopDiscoverySettings.CustomProgramFiles(_settings));
             var error = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleLookingForJunk,
                 dialogInterface =>
                 {
-                    var allValidUninstallers = allUninstallers.Where(y => y.RegKeyStillExists());
+                    var allValidUninstallers = completedTask == null ? allUninstallers.ToList() :
+                        JunkManager.GetUninstallScanContext(allUninstallers, completedTask, _settings.AdvancedSimulate);
 
                     dialogInterface.SetSubProgressVisible(true);
                     junk.AddRange(JunkManager.FindJunk(selectedUninstallers, allValidUninstallers.ToList(), x =>
@@ -409,8 +428,9 @@ namespace BulkCrapUninstaller.Functions
                 if (!CheckForRunningProcessesBeforeCleanup(selectedJunk)) return false;
 
 
-                LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
+                var cleanupError = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
                 {
+                    var failures = new List<Exception>();
                     var top = selectedJunk.Count;
                     controller.SetMaximum(top);
                     var itemsRemoved = 0;
@@ -424,6 +444,7 @@ namespace BulkCrapUninstaller.Functions
 
                     foreach (var junkNode in sortedJunk)
                     {
+                        if (controller.Abort) throw new OperationCanceledException();
                         controller.SetProgress(itemsRemoved++);
 
                         if (_settings.AdvancedSimulate)
@@ -436,14 +457,22 @@ namespace BulkCrapUninstaller.Functions
                             {
                                 junkNode.Delete();
                             }
+                            catch (OperationCanceledException) { throw; }
                             catch (Exception ex)
                             {
-                                Console.WriteLine("Exception while removing junk: " + ex);
+                                failures.Add(new IOException(junkNode.GetDisplayName(), ex));
                             }
                         }
                     }
-                });
-
+                    if (failures.Count > 0)
+                        throw new AggregateException("Some selected items could not be removed.", failures);
+                    if (controller.Abort) throw new OperationCanceledException();
+                }, waitForWorkOnCancel: true);
+                if (cleanupError != null)
+                {
+                    if (cleanupError is not OperationCanceledException) PremadeDialogs.GenericError(cleanupError);
+                    return false;
+                }
                 return true;
             }
         }

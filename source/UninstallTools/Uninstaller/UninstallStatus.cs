@@ -25,6 +25,8 @@ namespace UninstallTools.Uninstaller
         [LocalisedName(typeof(Localisation), "UninstallStatus_Invalid")]
         Invalid,
         [LocalisedName(typeof(Localisation), "UninstallStatus_Paused")]
-        Paused
+        Paused,
+        [LocalisedName(typeof(Localisation), "UninstallStatus_Unconfirmed")]
+        Unconfirmed
     }
 }
