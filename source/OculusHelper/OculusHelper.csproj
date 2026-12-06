@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 
@@ -8,11 +8,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-		<PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.0" />
 	</ItemGroup>
 </Project>

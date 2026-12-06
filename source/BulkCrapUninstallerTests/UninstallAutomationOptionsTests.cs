@@ -46,10 +46,10 @@ namespace BulkCrapUninstallerTests
 
             Assert.IsFalse(innoOff.QuietUninstallPossible);
             StringAssert.Contains(innoOn.QuietUninstallString, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART");
-            Assert.AreEqual("original", steamOff.UninstallString);
+            StringAssert.Contains(steamOff.UninstallString, " uninstall 42");
             Assert.IsFalse(steamOff.QuietUninstallPossible);
             StringAssert.Contains(steamOn.UninstallString, " uninstall 42");
-            StringAssert.Contains(steamOn.QuietUninstallString, " uninstall /silent 42");
+            Assert.IsFalse(steamOn.QuietUninstallPossible);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Globalization;
 using System.Threading;
 using Klocman.Extensions;
 using Klocman.Tools;
@@ -75,7 +76,12 @@ namespace UninstallTools.Uninstaller
                 ProcessStartInfo startInfo = null;
                 string fallBack = null;
 
-                if (silentIfAvailable && entry.QuietUninstallPossible)
+                if (entry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus)
+                {
+                    // Store entries can be cached; never execute their saved command strings.
+                    startInfo = CreateStoreStartInfo(entry, UninstallToolsGlobalConfig.AssemblyLocation);
+                }
+                else if (silentIfAvailable && entry.QuietUninstallPossible)
                 {
 
                     try
@@ -147,6 +153,48 @@ namespace UninstallTools.Uninstaller
             {
                 throw new FormatException(ex.Message, ex);
             }
+        }
+
+        internal static ProcessStartInfo CreateStoreStartInfo(ApplicationUninstallerEntry entry, string helperDirectory)
+        {
+            if (entry == null) throw new ArgumentNullException(nameof(entry));
+            if (string.IsNullOrWhiteSpace(helperDirectory) || !Path.IsPathFullyQualified(helperDirectory))
+                throw new IOException("The store helper directory is unavailable.");
+            var steam = entry.UninstallerKind == UninstallerType.Steam;
+            if (!steam && entry.UninstallerKind != UninstallerType.Oculus)
+                throw new ArgumentException("The entry is not a supported store application.", nameof(entry));
+            var helper = Path.Combine(helperDirectory, steam ? "SteamHelper.exe" : "OculusHelper.exe");
+            if (!File.Exists(helper)) throw new IOException("The store helper is unavailable.");
+            var start = new ProcessStartInfo(helper);
+            if (steam)
+            {
+                const string prefix = "Steam App ";
+                var id = entry.RatingId ?? string.Empty;
+                if (!id.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+                    !uint.TryParse(id.Substring(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var appId) || appId == 0)
+                    throw new IOException("A valid Steam app ID is required.");
+                start.ArgumentList.Add("uninstall");
+                start.ArgumentList.Add(appId.ToString(CultureInfo.InvariantCulture));
+            }
+            else
+            {
+                var name = entry.RatingId;
+                if (entry.IsProtected || string.IsNullOrWhiteSpace(name) || name != name.Trim() || name is "." or ".." ||
+                    name.EndsWith('.') || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                    string.IsNullOrWhiteSpace(entry.InstallLocation) || !Path.IsPathFullyQualified(entry.InstallLocation))
+                    throw new IOException("A valid non-core Oculus application and installation directory are required.");
+                var location = Path.TrimEndingDirectorySeparator(Path.GetFullPath(entry.InstallLocation));
+                var software = Path.GetDirectoryName(location);
+                var library = software == null ? null : Path.GetDirectoryName(software);
+                if (library == null || !string.Equals(Path.GetFileName(software), "Software", StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(Path.GetFileName(location), name, StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("The Oculus installation is not a named application within a library.");
+                start.ArgumentList.Add("/uninstall");
+                start.ArgumentList.Add(name);
+                start.ArgumentList.Add(library);
+                start.ArgumentList.Add(entry.DisplayName ?? string.Empty);
+            }
+            return start;
         }
 
         public static bool QuietUninstallerIsCLI(this ApplicationUninstallerEntry entry)

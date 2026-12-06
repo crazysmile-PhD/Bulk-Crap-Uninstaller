@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -295,9 +295,8 @@ Return codes:
                 Console.WriteLine(@"DRY RUN: Nothing will be uninstalled and no files or registry entries will be deleted.");
 
             Console.WriteLine(@"Starting bulk uninstall...");
-            var apps = QueryApps(isQuiet, isUnattended, isVerbose);
-
-            apps = apps.Where(a => list.TestEntry(a) == true).OrderBy(x => x.DisplayName).ToList();
+            var allApps = QueryApps(isQuiet, isUnattended, isVerbose).ToList();
+            var apps = allApps.Where(a => list.TestEntry(a) == true).OrderBy(x => x.DisplayName).ToList();
 
             if (apps.Count == 0)
             {
@@ -357,11 +356,35 @@ Return codes:
             while (!isDone)
                 Thread.Sleep(250);
 
+            var hasUnconfirmed = task.AllUninstallersList.Any(x => x.CurrentStatus == UninstallStatus.Unconfirmed);
+            if (hasUnconfirmed)
+                Console.Error.WriteLine("Some Steam or Oculus uninstall requests are unconfirmed. Finish them in the official client.");
+
             if (junkConfidenceLevel is not null) {
+                if (!isDryRun && (isUnattended || Console.IsInputRedirected))
+                {
+                    Console.Error.WriteLine("Junk cleanup requires interactive confirmation and was not performed.");
+                    return hasUnconfirmed ? 14 : 1;
+                }
+                var cleanupApps = task.AllUninstallersList.Where(x => isDryRun ||
+                    (x.CurrentStatus == UninstallStatus.Completed &&
+                     x.UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus)))
+                    .Select(x => x.UninstallerEntry).ToList();
+                var vendorApps = task.AllUninstallersList.Where(x =>
+                    (x.CurrentStatus is UninstallStatus.Unconfirmed or UninstallStatus.Completed) &&
+                    (x.UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus)).ToList();
+                if (!isDryRun && vendorApps.Count > 0)
+                {
+                    Console.WriteLine("BCU cannot verify these games were uninstalled in the official client:");
+                    vendorApps.ForEach(x => Console.WriteLine("  " + x.UninstallerEntry.DisplayName));
+                    Console.WriteLine("Have you finished uninstalling them there and want to review possible leftovers? [Y]es/[N]o");
+                    if (Console.ReadKey(true).Key == ConsoleKey.Y)
+                        cleanupApps.AddRange(vendorApps.Select(x => x.UninstallerEntry));
+                }
                 Console.WriteLine($"Starting junk cleanup with a minimum confidence level of {junkConfidenceLevel}");
                 if (isDryRun)
                     Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
-                List<IJunkResult> remainingJunk = JunkManager.FindJunk(apps, apps, _ => { },
+                List<IJunkResult> remainingJunk = JunkManager.FindJunk(cleanupApps, allApps, _ => { },
                     UninstallToolsGlobalConfig.CaptureProgramFileRoots(Array.Empty<string>()), Console.Error.WriteLine)
                     .Where(j => j.Confidence.GetConfidence() >= junkConfidenceLevel)
                     .ToList();
@@ -370,12 +393,12 @@ Return codes:
                     Console.WriteLine($"No remaining junk found for any target applications.");
                     if (isDryRun)
                         Console.WriteLine(@"Dry run finished. No changes were made.");
-                    return 0;
+                    return hasUnconfirmed ? 14 : 0;
                 }
 
                 Console.WriteLine(isDryRun
-                    ? "The following junk items would be permanently deleted:"
-                    : "The following junk items will be permanently deleted:");
+                    ? "The following junk items match the preview:"
+                    : "The following junk items will be removed; file items are sent to the Windows Recycle Bin:");
                 remainingJunk.ForEach(Console.WriteLine);
                 if (!isUnattended && !isDryRun) {
                     Console.WriteLine(@"Do you want to continue? [Y]es/[N]o");
@@ -383,7 +406,7 @@ Return codes:
                         return CancelledByUser();
                 }
 
-                foreach (ApplicationUninstallerEntry entry in apps) {
+                foreach (ApplicationUninstallerEntry entry in cleanupApps) {
 
                     List<IJunkResult> appJunk = remainingJunk.Where(j => j.Application.ToLongString().Equals(entry.ToLongString())).ToList();
                     Console.WriteLine($"{entry.DisplayName} Junk - {appJunk.Count} Entries Found");
@@ -394,7 +417,7 @@ Return codes:
 
             if (isDryRun)
                 Console.WriteLine(@"Dry run finished. No changes were made.");
-            return 0;
+            return hasUnconfirmed ? 14 : 0;
         }
 
         public static void ClearCurrentConsoleLine()

@@ -37,7 +37,12 @@ namespace Klocman.Forms
             p?.Invoke();
         }
 
-        public bool Abort { get; internal set; }
+        private int _abort;
+        public bool Abort
+        {
+            get => Volatile.Read(ref _abort) != 0;
+            internal set => Volatile.Write(ref _abort, value ? 1 : 0);
+        }
 
         private LoadingDialog Dialog { get; }
 

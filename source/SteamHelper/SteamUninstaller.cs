@@ -1,89 +1,33 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
+/* Copyright (c) 2017 Marcin Szeniak. Apache License Version 2.0. */
 using System;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Threading;
+using System.Globalization;
 
 namespace SteamHelper
 {
     internal static class SteamUninstaller
     {
-        public static void UninstallSteamApp(SteamApplicationInfo appInfo, bool silent)
-        {
-            Console.WriteLine("Uninstalling SteamApp with ID {0}{1}", appInfo.AppId, silent ? " silently" : string.Empty);
+        internal const int UnconfirmedExitCode = 0x40002001;
 
-            if (silent)
-                QuietUninstall(appInfo);
-            else
-                LoudUninstall(appInfo);
+        public static int UninstallSteamApp(int appId, bool silent)
+        {
+            if (appId <= 0) throw new ArgumentOutOfRangeException(nameof(appId));
+            if (silent) throw new NotSupportedException("Steam requires an interactive uninstall.");
+            return Handoff(appId, SteamInstallation.Instance.MainExecutableFilename, start =>
+            {
+                using var process = Process.Start(start);
+            });
         }
 
-        private static void LoudUninstall(SteamApplicationInfo appInfo)
+        internal static int Handoff(int appId, string steamExecutable, Action<ProcessStartInfo> launch)
         {
-            Console.WriteLine("Running " + appInfo.UninstallString);
-            var uninstallCommand = Misc.SeparateArgsFromCommand(appInfo.UninstallString);
-            Process.Start(new ProcessStartInfo(uninstallCommand.Key, uninstallCommand.Value) { UseShellExecute = true });
-
-            Console.WriteLine();
-            Console.WriteLine("To stop waiting for Steam and cancel the operation press any key.");
-
-            while (File.Exists(appInfo.ManifestPath))
-            {
-                Thread.Sleep(400);
-                if (Console.KeyAvailable)
-                    throw new OperationCanceledException();
-            }
-        }
-
-        private static void QuietUninstall(SteamApplicationInfo appInfo)
-        {
-
-
-            var processes = Process.GetProcessesByName("Steam");
-            if (processes.Any())
-            {
-                Console.WriteLine("Killing Steam processes");
-                foreach (var process in processes)
-                {
-                    process.Kill();
-                    process.Dispose();
-                }
-            }
-
-            if (Directory.Exists(appInfo.DownloadDirectory))
-            {
-                Console.WriteLine("Deleting " + appInfo.DownloadDirectory);
-                Directory.Delete(appInfo.DownloadDirectory, true);
-            }
-
-            if (Directory.Exists(appInfo.WorkshopDirectory))
-            {
-                Console.WriteLine("Deleting " + appInfo.WorkshopDirectory);
-                Directory.Delete(appInfo.WorkshopDirectory, true);
-            }
-
-            if (File.Exists(appInfo.WorkshopManifestPath))
-            {
-                Console.WriteLine("Deleting " + appInfo.WorkshopManifestPath);
-                File.Delete(appInfo.WorkshopManifestPath);
-            }
-
-            if (Directory.Exists(appInfo.InstallDirectory))
-            {
-                Console.WriteLine("Deleting " + appInfo.InstallDirectory);
-                Directory.Delete(appInfo.InstallDirectory, true);
-            }
-
-            if (File.Exists(appInfo.ManifestPath))
-            {
-                Console.WriteLine("Deleting " + appInfo.ManifestPath);
-                File.Delete(appInfo.ManifestPath);
-            }
+            if (appId <= 0) throw new ArgumentOutOfRangeException(nameof(appId));
+            if (string.IsNullOrWhiteSpace(steamExecutable)) throw new ArgumentException("A Steam executable is required.", nameof(steamExecutable));
+            if (launch == null) throw new ArgumentNullException(nameof(launch));
+            var start = new ProcessStartInfo(steamExecutable) { UseShellExecute = false };
+            start.ArgumentList.Add("steam://uninstall/" + appId.ToString(CultureInfo.InvariantCulture));
+            launch(start);
+            return UnconfirmedExitCode;
         }
     }
 }

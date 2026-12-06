@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -372,7 +372,7 @@ namespace BulkCrapUninstaller.Forms
 
             toolStripButtonSkip.Enabled = ste.Any(x =>
                 x.CurrentStatus != UninstallStatus.Skipped && x.CurrentStatus != UninstallStatus.Completed &&
-                x.CurrentStatus != UninstallStatus.Invalid && x.CurrentStatus != UninstallStatus.Protected &&
+                x.CurrentStatus != UninstallStatus.Invalid && x.CurrentStatus != UninstallStatus.Protected && x.CurrentStatus != UninstallStatus.Unconfirmed &&
                 !(x.CurrentStatus == UninstallStatus.Uninstalling &&
                   x.UninstallerEntry.UninstallerKind == UninstallerType.Msiexec));
 
@@ -405,13 +405,19 @@ namespace BulkCrapUninstaller.Forms
                     running.Select(x => x.UninstallerEntry.DisplayName).OrderBy(x => x));
 
             if (notRunning == null || !notRunning.Any()) return;
+            var selected = notRunning.ToList();
+            var vendorEntries = selected.Where(entry => entry.UninstallerEntry.UninstallerKind is
+                UninstallerType.Steam or UninstallerType.Oculus).ToList();
+            if (vendorEntries.Count > 0 && !MessageBoxes.ConfirmVendorCleanup(vendorEntries))
+                selected.RemoveAll(entry => vendorEntries.Contains(entry));
+            if (selected.Count == 0) return;
 
-            foreach (var bulkUninstallEntry in notRunning)
+            foreach (var bulkUninstallEntry in selected)
                 bulkUninstallEntry.Pause();
 
-            var result = _uninstallManuallyAction(notRunning.Select(x => x.UninstallerEntry));
+            var result = _uninstallManuallyAction(selected.Select(x => x.UninstallerEntry));
 
-            foreach (var bulkUninstallEntry in notRunning)
+            foreach (var bulkUninstallEntry in selected)
             {
                 if (result)
                     bulkUninstallEntry.ForceFinished();

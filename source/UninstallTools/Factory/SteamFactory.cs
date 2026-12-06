@@ -5,10 +5,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Security;
 using Klocman.IO;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
@@ -102,19 +101,22 @@ namespace UninstallTools.Factory
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) { }
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            if (target.UninstallerKind != UninstallerType.Steam || string.IsNullOrEmpty(target.InstallLocation))
+            const string ratingPrefix = "Steam App ";
+            if (target.UninstallerKind != UninstallerType.Steam ||
+                string.IsNullOrWhiteSpace(target.InstallLocation) || !Path.IsPathFullyQualified(target.InstallLocation) ||
+                target.RatingId == null || !target.RatingId.StartsWith(ratingPrefix, StringComparison.OrdinalIgnoreCase) ||
+                !uint.TryParse(target.RatingId.Substring(ratingPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var appId) || appId == 0)
                 return Enumerable.Empty<IJunkResult>();
 
             var results = new List<IJunkResult>();
             try
             {
-
                 var d = new DirectoryInfo(target.InstallLocation);
-                if (d.Exists && d.Parent?.Name == "common" && d.Parent.Parent != null)
+                if (string.Equals(d.Parent?.Name, "common", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(d.Parent?.Parent?.Name, "steamapps", StringComparison.OrdinalIgnoreCase))
                 {
                     var libraryDir = d.Parent.Parent.FullName;
-                    Debug.Assert(target.RatingId.StartsWith("Steam App "));
-                    var appIdStr = target.RatingId.Substring("Steam App ".Length);
+                    var appIdStr = appId.ToString(CultureInfo.InvariantCulture);
                     foreach (var cacheFolderName in TempFolderNames)
                     {
                         var subpath = Path.Combine(libraryDir, cacheFolderName, appIdStr);
@@ -127,11 +129,6 @@ namespace UninstallTools.Factory
                         }
                     }
                 }
-                else
-                {
-                    Debug.Fail(target.InstallLocation + " does not point inside of a steam library's common folder");
-                }
-
             }
             catch (SystemException e)
             {
