@@ -19,7 +19,11 @@ BOOL Is64BitOS()
 
 	typedef BOOL(WINAPI* LPFN_ISWOW64PROCESS) (HANDLE, PBOOL);
 
-	LPFN_ISWOW64PROCESS fnIsWow64Process = (LPFN_ISWOW64PROCESS)GetProcAddress(GetModuleHandle(L"kernel32"), "IsWow64Process");
+	HMODULE kernel32 = GetModuleHandle(L"kernel32");
+	if (kernel32 == NULL)
+		return FALSE;
+
+	LPFN_ISWOW64PROCESS fnIsWow64Process = (LPFN_ISWOW64PROCESS)GetProcAddress(kernel32, "IsWow64Process");
 
 	if (NULL != fnIsWow64Process)
 	{
@@ -36,7 +40,11 @@ BOOL IsArm64OS()
 {
 	typedef BOOL(WINAPI* LPFN_ISWOW64PROCESS2) (HANDLE, PUSHORT, PUSHORT);
 
-	LPFN_ISWOW64PROCESS2 fnIsWow64Process2 = (LPFN_ISWOW64PROCESS2)GetProcAddress(GetModuleHandle(L"kernel32"), "IsWow64Process2");
+	HMODULE kernel32 = GetModuleHandle(L"kernel32");
+	if (kernel32 == NULL)
+		return FALSE;
+
+	LPFN_ISWOW64PROCESS2 fnIsWow64Process2 = (LPFN_ISWOW64PROCESS2)GetProcAddress(kernel32, "IsWow64Process2");
 	USHORT processMachine = IMAGE_FILE_MACHINE_UNKNOWN;
 	USHORT nativeMachine = IMAGE_FILE_MACHINE_UNKNOWN;
 
