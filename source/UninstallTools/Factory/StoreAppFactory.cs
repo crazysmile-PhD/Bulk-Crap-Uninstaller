@@ -22,7 +22,16 @@ namespace UninstallTools.Factory
 
         public static string GetPowerShellRemoveCommand(string fullName)
         {
-            return $"Remove-AppxPackage -package {fullName} -confirm:$false";
+            ArgumentNullException.ThrowIfNull(fullName);
+            if (string.IsNullOrWhiteSpace(fullName))
+                throw new ArgumentException("A package full name is required.", nameof(fullName));
+            // PowerShell treats these typographic characters as single quotes too.
+            var quotedName = fullName.Replace("'", "''", StringComparison.Ordinal)
+                .Replace("\u2018", "\u2018\u2018", StringComparison.Ordinal)
+                .Replace("\u2019", "\u2019\u2019", StringComparison.Ordinal)
+                .Replace("\u201A", "\u201A\u201A", StringComparison.Ordinal)
+                .Replace("\u201B", "\u201B\u201B", StringComparison.Ordinal);
+            return $"Remove-AppxPackage -package '{quotedName}' -confirm:$false";
         }
 
 
