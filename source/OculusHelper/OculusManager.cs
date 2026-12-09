@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using Klocman;
@@ -14,9 +15,11 @@ using Newtonsoft.Json;
 
 namespace OculusHelper
 {
+#nullable enable annotations
     internal static class OculusManager
     {
-        private static IEnumerable<string> _oculusLibraryLocations;
+        private static IEnumerable<string>? _oculusLibraryLocations;
+        private static readonly char[] PathSeparators = { '\\', '/' };
 
         private static IEnumerable<string> OculusLibraryLocations =>
             _oculusLibraryLocations ?? (_oculusLibraryLocations = FindOculusLibraryLocations());
@@ -131,17 +134,17 @@ namespace OculusHelper
             return apps;
         }
 
-        internal static bool IsSingleDirectoryName(string name) =>
+        internal static bool IsSingleDirectoryName([NotNullWhen(true)] string? name) =>
             !string.IsNullOrWhiteSpace(name) && name != "." && name != ".." &&
-            name == name.Trim() && !name.EndsWith('.') && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+            name == name.Trim() && !name.EndsWith('.', StringComparison.Ordinal) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
 
         // This is lexical validation for metadata discovery, not proof of physical
         // identity and not authority to delete or move the returned object.
-        internal static string ResolveContainedLaunchPath(string installLocation, string launchFile)
+        internal static string? ResolveContainedLaunchPath(string? installLocation, string? launchFile)
         {
             if (string.IsNullOrWhiteSpace(installLocation) || !Path.IsPathFullyQualified(installLocation) ||
                 string.IsNullOrWhiteSpace(launchFile) || Path.IsPathRooted(launchFile)) return null;
-            var components = launchFile.Split(new[] { '\\', '/' }, StringSplitOptions.None);
+            var components = launchFile.Split(PathSeparators, StringSplitOptions.None);
             if (components.Any(component => !IsSingleDirectoryName(component))) return null;
             var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(installLocation));
             var candidate = Path.GetFullPath(Path.Combine(root, launchFile));
@@ -150,4 +153,5 @@ namespace OculusHelper
         }
 
     }
+#nullable restore annotations
 }

@@ -1,9 +1,11 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
 
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using Klocman;
 using Microsoft.Win32.Interop;
@@ -19,24 +21,34 @@ namespace StoreAppHelper
                 return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
 
             HelperTools.SetupEncoding();
+            return Run(args, AppManager.QueryApps, AppManager.UninstallApp, Console.Out, LogWriter.WriteExceptionToLog);
+        }
+
+        internal static int Run(string[] args, Func<IEnumerable<App>> queryApps, Action<string> uninstallApp,
+            TextWriter output, Action<Exception> logException)
+        {
+            ArgumentNullException.ThrowIfNull(args);
+            ArgumentNullException.ThrowIfNull(queryApps);
+            ArgumentNullException.ThrowIfNull(uninstallApp);
+            ArgumentNullException.ThrowIfNull(output);
+            ArgumentNullException.ThrowIfNull(logException);
 
             if (args.Length == 1 && string.Equals(args[0], @"/query", StringComparison.OrdinalIgnoreCase))
             {
                 try
                 {
-                    var result = AppManager.QueryApps();
-                    foreach (var app in result)
-                        Console.WriteLine(HelperTools.ObjectToConsoleOutput(app));
+                    foreach (var app in queryApps())
+                        output.WriteLine(HelperTools.ObjectToConsoleOutput(app, CultureInfo.InvariantCulture));
                     return (int)ResultWin32.ERROR_SUCCESS;
                 }
                 catch (IOException ex)
                 {
-                    LogWriter.WriteExceptionToLog(ex);
-                    return (int)HelperTools.ExtractHrefCode(ex);
+                    logException(ex);
+                    return GetFailureCode(ex);
                 }
                 catch (Exception ex)
                 {
-                    LogWriter.WriteExceptionToLog(ex);
+                    logException(ex);
                     return (int)ResultWin32.ERROR_FUNCTION_FAILED;
                 }
             }
@@ -45,21 +57,28 @@ namespace StoreAppHelper
             {
                 try
                 {
-                    AppManager.UninstallApp(args[1]);
+                    uninstallApp(args[1]);
                     return (int)ResultWin32.ERROR_SUCCESS;
                 }
                 catch (IOException ex)
                 {
-                    return (int)HelperTools.ExtractHrefCode(ex);
+                    return GetFailureCode(ex);
                 }
                 catch (Exception ex)
                 {
-                    LogWriter.WriteExceptionToLog(ex);
+                    logException(ex);
                     return (int)ResultWin32.ERROR_FUNCTION_FAILED;
                 }
             }
 
             return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
+        }
+
+        private static int GetFailureCode(IOException exception)
+        {
+            var code = (int)HelperTools.ExtractHrefCode(exception);
+            if (code != (int)ResultWin32.ERROR_SUCCESS) return code;
+            return exception.HResult != 0 ? exception.HResult : (int)ResultWin32.ERROR_FUNCTION_FAILED;
         }
     }
 }

@@ -5,9 +5,10 @@
 
 namespace OculusHelper
 {
+#nullable enable annotations
     internal class OculusApp
     {
-        public OculusApp(string canonicalName, string version, bool? isCore, string installLocation, string launchFile,
+        public OculusApp(string canonicalName, string? version, bool? isCore, string installLocation, string? launchFile,
             string libraryLocation, string manifestPath)
         {
             CanonicalName = canonicalName;
@@ -20,11 +21,12 @@ namespace OculusHelper
         }
 
         public string CanonicalName { get; }
-        public string Version { get; }
+        public string? Version { get; }
         public bool? IsCore { get; }
         public string InstallLocation { get; }
-        public string LaunchFile { get; }
+        public string? LaunchFile { get; }
         public string LibraryLocation { get; }
         public string ManifestPath { get; }
     }
+#nullable restore annotations
 }

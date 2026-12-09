@@ -19,6 +19,7 @@ namespace Klocman.Binding.Settings
         public void BindControl(ToolStripMenuItem sourceControl, Expression<Func<TSettingClass, bool>> targetSetting,
             object tag, bool clickingChangesChecked = true)
         {
+            ArgumentNullException.ThrowIfNull(sourceControl);
             Bind(x => sourceControl.Checked = x, () => sourceControl.Checked,
                 eh => sourceControl.CheckedChanged += eh, eh => sourceControl.CheckedChanged -= eh,
                 targetSetting, tag);

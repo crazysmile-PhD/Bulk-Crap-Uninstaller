@@ -30,7 +30,7 @@ namespace OculusHelper
                 try
                 {
                     foreach (var app in OculusManager.QueryOculusApps())
-                        Console.WriteLine(HelperTools.ObjectToConsoleOutput(app));
+                        Console.WriteLine(HelperTools.ObjectToConsoleOutput(app, CultureInfo.InvariantCulture));
                     return (int)ResultWin32.ERROR_SUCCESS;
                 }
                 catch (IOException ex)
@@ -66,8 +66,9 @@ namespace OculusHelper
             return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
         }
 
+#nullable enable annotations
         internal static int OpenClientForUninstall(string name, string library, string clientPath,
-            Action<ProcessStartInfo> launch, Action<string> showInstructions, string displayName = null)
+            Action<ProcessStartInfo> launch, Action<string> showInstructions, string? displayName = null)
         {
             if (!OculusManager.IsSingleDirectoryName(name) || string.IsNullOrWhiteSpace(library) || !Path.IsPathFullyQualified(library))
                 throw new ArgumentException("A game name and an absolute Oculus library path are required.");
@@ -83,7 +84,7 @@ namespace OculusHelper
             return ClientUninstallUnconfirmed;
         }
 
-        private static string FormatInstructions(string name, string path, string displayName)
+        private static string FormatInstructions(string name, string path, string? displayName)
         {
             // The display name comes from game metadata; avoid control characters in a dialog.
             var label = new string((displayName ?? string.Empty).Where(c => !char.IsControl(c) &&
@@ -104,6 +105,7 @@ namespace OculusHelper
                 "\n\nBCU cannot confirm whether the game was uninstalled.";
         }
 
+#nullable restore annotations
         private static string FindClientPath()
         {
             foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })

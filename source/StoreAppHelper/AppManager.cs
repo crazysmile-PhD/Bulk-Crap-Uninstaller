@@ -19,48 +19,30 @@ using System.Xml;
 
 namespace StoreAppHelper
 {
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Preserve the existing public API.")]
     public static class AppManager
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "The helper output is a fixed command-line protocol.")]
         public static void UninstallApp(string fullName)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
             var packageManager = new PackageManager();
-
             var deploymentOperation = packageManager.RemovePackageAsync(fullName);
-
-            var opCompletedEvent = new ManualResetEvent(false);
-            deploymentOperation.Completed += (info, status) => opCompletedEvent.Set();
-
+            var completion = new System.Threading.Tasks.TaskCompletionSource<AsyncStatus>(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
+            deploymentOperation.Completed += (info, status) => completion.TrySetResult(status);
             Console.WriteLine($"Uninstalling \"{fullName}\"");
-
-            opCompletedEvent.WaitOne();
-
-
-            switch (deploymentOperation.Status)
-            {
-                case AsyncStatus.Error:
-                    var deploymentResult = deploymentOperation.GetResults();
-                    Console.WriteLine(@"Error code: {0}", deploymentOperation.ErrorCode);
-                    Console.WriteLine(@"Error text: {0}", deploymentResult.ErrorText);
-                    throw new IOException(deploymentResult.ErrorText);
-
-                case AsyncStatus.Canceled:
-                    Console.WriteLine(@"Uninstallation was cancelled");
-                    throw new OperationCanceledException();
-
-                case AsyncStatus.Completed:
-                    Console.WriteLine(@"Uninstallation completed successfully");
-                    return;
-
-                default:
-                    Console.WriteLine(@"Invalid status: {0}", deploymentOperation.Status);
-                    throw new IOException();
-            }
+            var status = completion.Task.GetAwaiter().GetResult();
+            PackageUninstallResult.Complete(status, () => deploymentOperation.GetResults(),
+                () => deploymentOperation.ErrorCode, () => deploymentOperation.GetResults().ErrorText);
+            Console.WriteLine(@"Uninstallation completed successfully");
         }
 
+#nullable enable annotations
         public static IEnumerable<App> QueryApps()
         {
             var packageManager = new PackageManager();
-            var userSecurityId = WindowsIdentity.GetCurrent().User?.Value;
+            using var identity = WindowsIdentity.GetCurrent();
+            var userSecurityId = identity.User?.Value;
             var packages = packageManager.FindPackagesForUserWithPackageTypes(userSecurityId, PackageTypes.Main);
 
             foreach (var package in packages)
@@ -75,7 +57,7 @@ namespace StoreAppHelper
             }
         }
 
-        private static App TryCreateAppFromPackage(Package package)
+        private static App? TryCreateAppFromPackage(Package package)
         {
             var manifestContents = TryGetAppManifest(package);
             if (manifestContents == null) return null;
@@ -84,22 +66,16 @@ namespace StoreAppHelper
                 var installPath = package.InstalledLocation.Path;
                 var externalPath = package.EffectiveLocation.Path.Equals(installPath, StringComparison.OrdinalIgnoreCase) ? null : package.EffectiveLocation.Path;
 
-                var xmlDoc = new XmlDocument();
-                xmlDoc.LoadXml(manifestContents);
-
-                var nsmgr = new XmlNamespaceManager(xmlDoc.NameTable);
-                nsmgr.AddNamespace("ns", xmlDoc.DocumentElement!.NamespaceURI);
-                var properties = xmlDoc.DocumentElement.SelectSingleNode("//ns:Properties", nsmgr);
-
-                var displayNameRes = properties!.SelectSingleNode("ns:DisplayName/text()", nsmgr)?.Value;
+                var properties = ReadManifestProperties(manifestContents);
+                var displayNameRes = properties.DisplayName;
                 var displayNameExtracted = ExtractDisplayName(installPath, package.Id.Name, displayNameRes)
                                            ?? (externalPath != null ? ExtractDisplayName(externalPath, package.Id.Name, displayNameRes) : null);
 
-                var logoPathRes = properties.SelectSingleNode("ns:Logo/text()", nsmgr)?.Value;
+                var logoPathRes = properties.Logo;
                 var logoPathExtracted = ExtractDisplayIcon(installPath, logoPathRes)
                                          ?? (externalPath != null ? ExtractDisplayIcon(externalPath, logoPathRes) : null);
 
-                var publisherDisplayNameRes = properties.SelectSingleNode("ns:PublisherDisplayName/text()", nsmgr)?.Value;
+                var publisherDisplayNameRes = properties.PublisherDisplayName;
                 var publisherDisplayNameExtracted = ExtractDisplayName(installPath, package.Id.Name, publisherDisplayNameRes)
                                            ?? (externalPath != null ? ExtractDisplayName(externalPath, package.Id.Name, publisherDisplayNameRes) : null);
 
@@ -118,12 +94,27 @@ namespace StoreAppHelper
             }
         }
 
-        private static string FirstValidName(params string[] names)
+        internal static (string? DisplayName, string? PublisherDisplayName, string? Logo) ReadManifestProperties(string manifestContents)
         {
-            return names.FirstOrDefault(s => !string.IsNullOrEmpty(s) && !s.StartsWith("ms-resource:"));
+            var xmlDoc = new XmlDocument { XmlResolver = null };
+            using var reader = XmlReader.Create(new StringReader(manifestContents), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+            xmlDoc.Load(reader);
+            var root = xmlDoc.DocumentElement;
+            if (root == null) return (null, null, null);
+            var nsmgr = new XmlNamespaceManager(xmlDoc.NameTable);
+            nsmgr.AddNamespace("ns", root.NamespaceURI);
+            var properties = root.SelectSingleNode("ns:Properties", nsmgr);
+            return (properties?.SelectSingleNode("ns:DisplayName/text()", nsmgr)?.Value,
+                properties?.SelectSingleNode("ns:PublisherDisplayName/text()", nsmgr)?.Value,
+                properties?.SelectSingleNode("ns:Logo/text()", nsmgr)?.Value);
         }
 
-        private static string TryGetAppManifest(Package package)
+        internal static string? FirstValidName(params string?[] names)
+        {
+            return names.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s) && !s.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static string? TryGetAppManifest(Package package)
         {
             try
             {
@@ -139,19 +130,22 @@ namespace StoreAppHelper
             }
         }
 
-        private static string ExtractDisplayIcon(string appDir, string iconDir)
+        internal static string? ExtractDisplayIcon(string appDir, string? iconDir)
         {
-            var logo = Path.Combine(appDir, iconDir);
-            if (File.Exists(logo))
-                return logo;
-
-            logo = Path.Combine(appDir, Path.ChangeExtension(logo, "scale-100.png"));
-            if (File.Exists(logo))
-                return logo;
-
-            var localized = Path.Combine(Path.Combine(appDir, "en-us"), iconDir);
-            localized = Path.Combine(appDir, Path.ChangeExtension(localized, "scale-100.png"));
-            return File.Exists(localized) ? localized : null;
+            if (string.IsNullOrWhiteSpace(iconDir) || Path.IsPathRooted(iconDir) || !Path.IsPathFullyQualified(appDir)) return null;
+            try
+            {
+                var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(appDir));
+                var logo = Path.GetFullPath(Path.Combine(root, iconDir));
+                var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
+                if (!logo.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return null;
+                if (File.Exists(logo)) return logo;
+                var scaled = Path.ChangeExtension(logo, "scale-100.png");
+                if (File.Exists(scaled)) return scaled;
+                var localized = Path.ChangeExtension(Path.Combine(root, "en-us", iconDir), "scale-100.png");
+                return File.Exists(localized) ? localized : null;
+            }
+            catch (SystemException) { return null; }
         }
 
 
@@ -160,10 +154,12 @@ namespace StoreAppHelper
 
 
 
-        private static string ExtractDisplayName(string appDir, string packageName, string displayName)
+        private static string? ExtractDisplayName(string appDir, string packageName, string? displayName)
         {
+            if (string.IsNullOrWhiteSpace(displayName)) return null;
+            if (!displayName.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase)) return displayName;
             if (!Uri.TryCreate(displayName, UriKind.Absolute, out var uri))
-                return displayName;
+                return null;
 
             var priPath = Path.Combine(appDir, "resources.pri");
             var resource = $"ms-resource://{packageName}/resources/{uri.Segments.Last()}";
@@ -188,16 +184,19 @@ namespace StoreAppHelper
         {
             [DllImport("shlwapi.dll", BestFitMapping = false, CharSet = CharSet.Unicode, ExactSpelling = true,
                 SetLastError = false, ThrowOnUnmappableChar = true)]
-            private static extern int SHLoadIndirectString(string pszSource, StringBuilder pszOutBuf, int cchOutBuf,
+            [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+            private static extern int SHLoadIndirectString(string pszSource, [Out] char[] pszOutBuf, int cchOutBuf,
                 IntPtr ppvReserved);
 
-            internal static string ExtractStringFromPriFile(string pathToPri, string resourceKey)
+            internal static string? ExtractStringFromPriFile(string pathToPri, string resourceKey)
             {
                 var sWin8ManifestString = $"@{{{pathToPri}? {resourceKey}}}";
-                var outBuff = new StringBuilder(1024);
-                SHLoadIndirectString(sWin8ManifestString, outBuff, outBuff.Capacity, IntPtr.Zero);
-                return outBuff.ToString();
+                var outBuff = new char[1024];
+                if (SHLoadIndirectString(sWin8ManifestString, outBuff, outBuff.Length, IntPtr.Zero) < 0) return null;
+                var length = Array.IndexOf(outBuff, '\0');
+                return new string(outBuff, 0, length >= 0 ? length : outBuff.Length);
             }
         }
+#nullable restore annotations
     }
 }
