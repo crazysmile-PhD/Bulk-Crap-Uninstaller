@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Klocman.Tools;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.Win32;
+using UninstallTools;
+using UninstallTools.Factory;
+
+namespace BulkCrapUninstallerTests;
+
+[TestClass]
+internal sealed class RegistryDiscoveryTests
+{
+    [TestMethod]
+    public void ScanOpensEachKeyAtReadTimeAndKeepsRootOrderAndBitness()
+    {
+        WithTemporaryRoot(root =>
+        {
+            WriteEntry(root, @"Native\First", "Old");
+            WriteEntry(root, @"Removed\Second", "Removed");
+            WriteEntry(root, @"Wow\Third", "Third");
+            RegistryFactory.RegistryLocation[] roots =
+            [
+                new(root, "MissingRoot", false),
+                new(root, "Native", true),
+                new(root, "Removed", false),
+                new(root, "Wow", false)
+            ];
+            var reports = new List<ListGenerationProgress>();
+            var entries = new RegistryFactory([]).GetUninstallerEntries(roots, progress =>
+            {
+                reports.Add(progress);
+                if (progress.TotalCount == 3 && progress.CurrentCount == 0)
+                {
+                    root.DeleteSubKey(@"Native\First");
+                    WriteEntry(root, @"Native\First", "Replacement");
+                    root.DeleteSubKey(@"Removed\Second");
+                }
+            });
+
+            CollectionAssert.AreEqual(new[] { "Replacement", "Third" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            Assert.AreEqual(MachineType.X64, entries[0].Is64Bit);
+            Assert.AreEqual(MachineType.X86, entries[1].Is64Bit);
+            Assert.AreEqual($@"{root.Name}\Native\First", entries[0].RegistryPath);
+            Assert.AreEqual("First", entries[0].RegistryKeyName);
+            Assert.IsTrue(entries[0].IsRegistered);
+            CollectionAssert.AreEqual(new[] { -1, 3, 3, 3 }, reports.Select(progress => progress.TotalCount).ToArray());
+            StringAssert.Contains(reports[1].Message, "First", StringComparison.Ordinal);
+        });
+    }
+
+    [TestMethod]
+    public void CancellingAtTheFirstItemLeavesQueuedKeysAvailableForReplacement()
+    {
+        WithTemporaryRoot(root =>
+        {
+            WriteEntry(root, @"Apps\One", "One");
+            WriteEntry(root, @"Apps\Two", "Two");
+            RegistryFactory.RegistryLocation[] roots = [new(root, "Apps", false)];
+            var factory = new RegistryFactory([]);
+            var cancellation = new OperationCanceledException();
+            var error = Assert.Throws<OperationCanceledException>(() => factory.GetUninstallerEntries(roots, progress =>
+            {
+                if (progress.TotalCount == 2) throw cancellation;
+            }));
+            Assert.AreSame(cancellation, error);
+
+            root.DeleteSubKey(@"Apps\One");
+            WriteEntry(root, @"Apps\One", "New one");
+            root.DeleteSubKey(@"Apps\Two");
+            WriteEntry(root, @"Apps\Two", "New two");
+            var entries = factory.GetUninstallerEntries(roots, _ => { });
+            CollectionAssert.AreEquivalent(new[] { "New one", "New two" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+        });
+    }
+
+    private static void WriteEntry(RegistryKey root, string path, string name)
+    {
+        using var key = root.CreateSubKey(path, true, RegistryOptions.Volatile);
+        key.SetValue(RegistryFactory.RegistryNameDisplayName, name);
+    }
+
+    private static void WithTemporaryRoot(Action<RegistryKey> test)
+    {
+        var path = $@"Software\BCUninstaller.RegistryDiscoveryTests.{Guid.NewGuid():N}";
+        try
+        {
+            using var root = Registry.CurrentUser.CreateSubKey(path, true, RegistryOptions.Volatile);
+            test(root);
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(path, false);
+        }
+    }
+}

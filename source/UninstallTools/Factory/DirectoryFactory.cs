@@ -36,6 +36,10 @@ namespace UninstallTools.Factory
         }
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, new FactoryThreadedHelpers());
+
+        internal IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            FactoryThreadedHelpers threadedHelpers)
         {
             progressCallback(new ListGenerationProgress(0, -1, Localisation.Progress_DriveScan_Gathering));
 
@@ -45,7 +49,7 @@ namespace UninstallTools.Factory
             var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
 
             var itemsToScan = GetDirectoriesToScan(existingUninstallers, pfDirs, dirsToSkip).ToList();
-            return FactoryThreadedHelpers.DriveApplicationScan(progressCallback, dirsToSkip, itemsToScan, _recordNoteTransfer);
+            return threadedHelpers.DriveApplicationScan(progressCallback, dirsToSkip, itemsToScan, _recordNoteTransfer);
         }
 
 

@@ -7,8 +7,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
-using System.Threading.Tasks;
+using System.Runtime.ExceptionServices;
+using System.Text;
+using System.Threading;
 using Klocman.Extensions;
 using Klocman.IO;
 using Klocman.Tools;
@@ -40,36 +43,31 @@ namespace UninstallTools.Factory
                 ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));
             var startupSources = options.StartupSources?.ToArray() ?? throw new ArgumentException("Startup sources are required", nameof(options));
             var infoAdder = new InfoAdderManager(options.Automation);
+            var threadedHelpers = new FactoryThreadedHelpers();
             var appInfoCache = options.AppInfoCache;
             var notes = options.CustomNotes;
-            CustomNotesManager.NoteTransferSession noteSession = null;
+            CustomNotesManager.NoteTransferSession? noteSession = null;
             if (notes != null)
             {
                 try { noteSession = notes.BeginTransferSession(); }
-                catch (Exception ex) { reportError(ex); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { reportError(ex); }
             }
             Action<string?, string?>? recordNoteTransfer = noteSession == null ? null : noteSession.Record;
 
-            var concurrentFactory = new ConcurrentApplicationFactory(progress => GetMiscUninstallerEntries(progress, independentFactories, reportError, recordNoteTransfer));
-
-            try
+            var msiProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_MSI);
+            callback(msiProgress);
+            var msiGuidCount = 0;
+            var msiCountFormat = CompositeFormat.Parse(Localisation.Progress_MSI_sub);
+            var msiProducts = MsiTools.MsiEnumProducts().DoForEach(x =>
             {
-
-                var msiProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_MSI);
+                msiProgress.Inner = new ListGenerationProgress(0, -1,
+                    string.Format(CultureInfo.CurrentCulture, msiCountFormat, ++msiGuidCount));
                 callback(msiProgress);
-                var msiGuidCount = 0;
-                var msiProducts = MsiTools.MsiEnumProducts().DoForEach(x =>
-                {
-                    msiProgress.Inner = new ListGenerationProgress(0, -1, string.Format(Localisation.Progress_MSI_sub, ++msiGuidCount));
-                    callback(msiProgress);
-                }).ToList();
+            }).ToList();
 
-
-                concurrentFactory.Start();
-
-                Task.Run(MsiTools.InitLookups);
-
-
+            using (var concurrentFactory = new ConcurrentApplicationFactory((progress, stop) =>
+                GetMiscUninstallerEntries(progress, independentFactories, reportError, recordNoteTransfer, stop)))
+            {
                 IList<ApplicationUninstallerEntry> registryResults;
                 if (options.ScanRegistry)
                 {
@@ -93,7 +91,7 @@ namespace UninstallTools.Factory
                     var installLocAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GatherUninstallerInfo);
                     callback(installLocAddProgress);
 
-                    FactoryThreadedHelpers.GenerateMissingInformation(registryResults, infoAdder, null, true, report =>
+                    threadedHelpers.GenerateMissingInformation(registryResults, infoAdder, null, true, report =>
                     {
                         installLocAddProgress.Inner = report;
                         callback(installLocAddProgress);
@@ -119,7 +117,7 @@ namespace UninstallTools.Factory
                     {
                         driveProgress.Inner = report;
                         callback(driveProgress);
-                    });
+                    }, threadedHelpers);
                     Trace.WriteLine($"[Performance] Factory {nameof(DirectoryFactory)} took {sw.ElapsedMilliseconds}ms to finish");
                 }
                 else
@@ -159,7 +157,7 @@ namespace UninstallTools.Factory
 
                 var infoAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GeneratingInfo);
                 callback(infoAddProgress);
-                FactoryThreadedHelpers.GenerateMissingInformation(mergedResults, infoAdder, msiProducts, false, report =>
+                threadedHelpers.GenerateMissingInformation(mergedResults, infoAdder, msiProducts, false, report =>
                 {
                     infoAddProgress.Inner = report;
                     callback(infoAddProgress);
@@ -175,7 +173,7 @@ namespace UninstallTools.Factory
                     {
                         appInfoCache.Save();
                     }
-                    catch (SystemException e)
+                    catch (SystemException e) when (e is not OperationCanceledException)
                     {
                         Trace.WriteLine(@"Failed to save cache: " + e);
                     }
@@ -194,7 +192,7 @@ namespace UninstallTools.Factory
                     {
                         startupEntries.AddRange(source.GetEntries(reportError));
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         reportError(ex);
                     }
@@ -207,31 +205,26 @@ namespace UninstallTools.Factory
                     AttachStartupEntries(mergedResults, startupEntries,
                         UninstallToolsGlobalConfig.GetAllProgramFiles(customProgramFiles).ToArray());
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     reportError(ex);
                 }
 
                 if (noteSession != null)
                 {
-                    IReadOnlyDictionary<string, string> snapshot = null;
+                    IReadOnlyDictionary<string, string> snapshot;
                     try
                     {
                         snapshot = noteSession.Commit();
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         reportError(ex);
                         snapshot = noteSession.InitialSnapshot;
                     }
-                    if (snapshot != null)
-                        CustomNotesManager.ApplySnapshot(mergedResults, snapshot);
+                    CustomNotesManager.ApplySnapshot(mergedResults, snapshot);
                 }
                 return mergedResults;
-            }
-            finally
-            {
-                concurrentFactory.Dispose();
             }
         }
 
@@ -278,38 +271,67 @@ namespace UninstallTools.Factory
         internal static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback,
             IEnumerable<IIndependantUninstallerFactory> independentFactories, Action<Exception> reportError,
-            Action<string?, string?>? recordNoteTransfer = null)
+            Action<string?, string?>? recordNoteTransfer = null, CancellationToken cancellationToken = default)
         {
             var otherResults = new List<ApplicationUninstallerEntry>();
 
-            var miscFactories = independentFactories.ToList();
-
-            var progress = 0;
-            foreach (var kvp in miscFactories)
+            cancellationToken.ThrowIfCancellationRequested();
+            var miscFactories = new List<IIndependantUninstallerFactory>();
+            foreach (var factory in independentFactories)
             {
-                var sourceProgress = new ListGenerationProgress(progress++, miscFactories.Count, kvp.DisplayName);
+                cancellationToken.ThrowIfCancellationRequested();
+                miscFactories.Add(factory);
+            }
+
+            var progressLock = new Lock();
+            var progress = 0;
+            foreach (var factory in miscFactories)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var sourceProgress = new ListGenerationProgress(progress++, miscFactories.Count, factory.DisplayName);
                 progressCallback(sourceProgress);
+                ExceptionDispatchInfo? progressFailure = null;
+
+                void ReportNestedProgress(ListGenerationProgress report)
+                {
+                    lock (progressLock)
+                    {
+                        progressFailure?.Throw();
+                        cancellationToken.ThrowIfCancellationRequested();
+                        var nested = new ListGenerationProgress(sourceProgress.CurrentCount, sourceProgress.TotalCount,
+                            sourceProgress.Message) { Inner = report };
+                        try
+                        {
+                            progressCallback(nested);
+                        }
+                        catch (Exception ex)
+                        {
+                            progressFailure = ExceptionDispatchInfo.Capture(ex);
+                            throw;
+                        }
+                    }
+                }
+
                 try
                 {
                     var sw = Stopwatch.StartNew();
-                    var entries = kvp.GetUninstallerEntries(report =>
-                    {
-                        sourceProgress.Inner = report;
-                        progressCallback(sourceProgress);
-                    });
+                    var entries = factory.GetUninstallerEntries(ReportNestedProgress);
+                    progressFailure?.Throw();
+                    cancellationToken.ThrowIfCancellationRequested();
                     ApplicationEntryMerger.MergeResults(otherResults, entries, null, recordNoteTransfer);
-                    Trace.WriteLine($"[Performance] Factory {kvp.GetType().Name} took {sw.ElapsedMilliseconds}ms to finish");
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
+                    Trace.WriteLine($"[Performance] Factory {factory.GetType().Name} took {sw.ElapsedMilliseconds}ms to finish");
                 }
                 catch (Exception ex)
                 {
+                    // Progress belongs to the caller, even when a source catches or wraps its failure.
+                    progressFailure?.Throw();
+                    if (ex is OperationCanceledException) throw;
+                    cancellationToken.ThrowIfCancellationRequested();
                     reportError(ex);
                 }
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             return otherResults;
         }
 
