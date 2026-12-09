@@ -4,75 +4,77 @@
 */
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text.RegularExpressions;
 
 namespace SteamHelper
 {
+#nullable enable annotations
     internal class SteamApplicationInfo
     {
-        private SteamApplicationInfo(int appId)
+        private SteamApplicationInfo(int appId, string manifestPath, string uninstallString)
         {
             AppId = appId;
+            ManifestPath = manifestPath;
+            UninstallString = uninstallString;
         }
 
-        public static SteamApplicationInfo FromAppManifest(FileInfo manifestFile, DirectoryInfo containingAppsDir)
+        public static SteamApplicationInfo? FromAppManifest(FileInfo manifestFile, DirectoryInfo containingAppsDir)
         {
-            var m = Regex.Match(manifestFile.Name, @"appmanifest_(\d+)\.acf");
-            if (m.Success)
-            {
-                var idStr = m.Groups[1].Value;
-                if (!string.IsNullOrEmpty(idStr))
-                {
-                    return FromParams(int.Parse(idStr, CultureInfo.InvariantCulture), manifestFile, containingAppsDir);
-                }
-            }
-            return null;
+            return TryGetManifestAppId(manifestFile.Name, out var appId)
+                ? FromParams(appId, manifestFile, containingAppsDir, SteamInstallation.Instance.MainExecutableFilename)
+                : null;
+        }
+
+        internal static bool TryGetManifestAppId(string fileName, out int appId)
+        {
+            const string prefix = "appmanifest_";
+            const string suffix = ".acf";
+            appId = 0;
+            return fileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                   fileName.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) &&
+                   fileName.Length > prefix.Length + suffix.Length &&
+                   int.TryParse(fileName.AsSpan(prefix.Length, fileName.Length - prefix.Length - suffix.Length),
+                       NumberStyles.None, CultureInfo.InvariantCulture, out appId) && appId > 0;
         }
 
         public static SteamApplicationInfo FromAppId(int appId)
         {
-            DirectoryInfo dir = null;
-            FileInfo manifestFile = null;
-            var appIdStr = appId.ToString("G");
+            var appIdStr = appId.ToString(CultureInfo.InvariantCulture);
 
             foreach (var steamAppsLocation in SteamInstallation.Instance.SteamAppsLocations)
             {
-                var result = Directory.GetFiles(steamAppsLocation, @"appmanifest_*.acf")
-                    .FirstOrDefault(x => appIdStr.Equals(Path.GetFileNameWithoutExtension(x).Substring(12), StringComparison.InvariantCulture));
+                var result = Directory.EnumerateFiles(steamAppsLocation, @"appmanifest_*.acf")
+                    .FirstOrDefault(x => TryGetManifestAppId(Path.GetFileName(x), out var foundId) && foundId == appId);
                 if (!string.IsNullOrEmpty(result))
-                {
-                    manifestFile = new FileInfo(result);
-                    dir = new DirectoryInfo(steamAppsLocation);
-                    break;
-                }
+                    return FromParams(appId, new FileInfo(result), new DirectoryInfo(steamAppsLocation),
+                        SteamInstallation.Instance.MainExecutableFilename);
             }
 
-            if (dir == null)
-                throw new ArgumentException("Could not find Steam App with the ID " + appIdStr);
-
-            return FromParams(appId, manifestFile, dir);
+            throw new ArgumentException("Could not find Steam App with the ID " + appIdStr);
         }
 
-        private static SteamApplicationInfo FromParams(int appId, FileInfo manifestFile, DirectoryInfo containingAppsDir)
+        internal static SteamApplicationInfo FromParams(int appId, FileInfo manifestFile, DirectoryInfo containingAppsDir, string steamExecutableFilename)
         {
-            var appIdStr = appId.ToString("G");
-            var output = new SteamApplicationInfo(appId);
-            output.ManifestPath = manifestFile.FullName;
+            var appIdStr = appId.ToString(CultureInfo.InvariantCulture);
+            var output = new SteamApplicationInfo(appId, manifestFile.FullName,
+                $"\"{steamExecutableFilename}\" steam://uninstall/{appIdStr}");
 
-
-            output.UninstallString = $"\"{SteamInstallation.Instance.MainExecutableFilename}\" steam://uninstall/{appIdStr}";
-
-            var manifestStrings = File.ReadAllLines(output.ManifestPath);
-            output.Name = GetManifestValue(manifestStrings, "name");
-            output.SizeOnDisk = GetManifestValue(manifestStrings, "SizeOnDisk");
-            var installDirName = GetManifestValue(manifestStrings, "installdir");
+            string? installDirName = null;
+            foreach (var line in File.ReadLines(output.ManifestPath))
+            {
+                if (!VdfText.TryReadPair(line, out var key, out var value)) continue;
+                if (key.Equals("name", StringComparison.OrdinalIgnoreCase)) output.Name ??= value;
+                else if (key.Equals("SizeOnDisk", StringComparison.OrdinalIgnoreCase)) output.SizeOnDisk ??= value;
+                else if (key.Equals("installdir", StringComparison.OrdinalIgnoreCase)) installDirName ??= value;
+                if (output.Name != null && output.SizeOnDisk != null && installDirName != null) break;
+            }
             if (IsSingleDirectoryName(installDirName))
             {
-                var path = Path.Combine(Path.Combine(containingAppsDir.FullName, @"common"), installDirName);
+                var path = Path.Combine(containingAppsDir.FullName, "common", installDirName);
                 if (Directory.Exists(path))
                     output.InstallDirectory = path;
 
@@ -80,39 +82,42 @@ namespace SteamHelper
                     output.Name = installDirName;
             }
 
-            output.DownloadDirectory = containingAppsDir.GetDirectories(@"downloading").SingleOrDefault()?.GetDirectories(appIdStr).SingleOrDefault()?.FullName;
-
-            var workshopDir = containingAppsDir.GetDirectories(@"workshop").SingleOrDefault();
-            if (workshopDir != null)
-            {
-                output.WorkshopManifestPath = workshopDir.GetFiles($@"appworkshop_{appIdStr}.acf").SingleOrDefault()?.FullName;
-                output.WorkshopDirectory = workshopDir.GetDirectories(@"content").SingleOrDefault()?.GetDirectories(appIdStr).SingleOrDefault()?.FullName;
-            }
+            output.DownloadDirectory = ExistingDirectory(Path.Combine(containingAppsDir.FullName, "downloading", appIdStr));
+            var workshopDir = Path.Combine(containingAppsDir.FullName, "workshop");
+            var workshopManifest = Path.Combine(workshopDir, $"appworkshop_{appIdStr}.acf");
+            if (File.Exists(workshopManifest)) output.WorkshopManifestPath = workshopManifest;
+            output.WorkshopDirectory = ExistingDirectory(Path.Combine(workshopDir, "content", appIdStr));
 
             return output;
         }
 
-        internal static bool IsSingleDirectoryName(string name) =>
+        private static string? ExistingDirectory(string path) => Directory.Exists(path) ? path : null;
+
+        internal static bool IsSingleDirectoryName([NotNullWhen(true)] string? name) =>
             !string.IsNullOrWhiteSpace(name) && name != "." && name != ".." &&
-            name == name.Trim() && !name.EndsWith('.') && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+            name == name.Trim() && !name.EndsWith('.', StringComparison.Ordinal) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
 
-        public static string GetManifestValue(string[] manifestStrings, string keyName)
+        public static string? GetManifestValue(string[] manifestStrings, string keyName)
         {
-            var targetLine = manifestStrings
-                .FirstOrDefault(x => x.Contains($"\"{keyName.Trim().Trim('\"')}\"", StringComparison.InvariantCultureIgnoreCase));
-
-            return string.IsNullOrEmpty(targetLine) ? null : targetLine.Split('\"').Select(x => x.Trim()).LastOrDefault(x => x.Length > 0);
+            var key = keyName.Trim().Trim('"');
+            foreach (var line in manifestStrings)
+            {
+                if (!VdfText.TryReadPair(line, out var candidate, out var value) ||
+                    !candidate.Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
+                return value;
+            }
+            return null;
         }
 
         public int AppId { get; }
-        public string Name { get; private set; }
-        public string SizeOnDisk { get; private set; }
-        public string UninstallString { get; private set; }
-        public string ManifestPath { get; private set; }
-        public string InstallDirectory { get; private set; }
-        public string DownloadDirectory { get; private set; }
-        public string WorkshopManifestPath { get; private set; }
-        public string WorkshopDirectory { get; private set; }
+        public string? Name { get; private set; }
+        public string? SizeOnDisk { get; private set; }
+        public string UninstallString { get; }
+        public string ManifestPath { get; }
+        public string? InstallDirectory { get; private set; }
+        public string? DownloadDirectory { get; private set; }
+        public string? WorkshopManifestPath { get; private set; }
+        public string? WorkshopDirectory { get; private set; }
 
         public void WriteTo(TextWriter wr)
         {
@@ -120,4 +125,5 @@ namespace SteamHelper
                 wr.WriteLine("{0} - {1}", property.Name, property.GetValue(this, null) ?? "N/A");
         }
     }
+#nullable restore annotations
 }

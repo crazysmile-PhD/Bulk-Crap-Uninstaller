@@ -1,21 +1,24 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
 using Microsoft.Win32;
 
+#nullable enable
 namespace SteamHelper
 {
     internal class SteamInstallation
     {
-        private static SteamInstallation _instance;
-        private IReadOnlyList<string> _steamAppsLocations;
+        private static SteamInstallation? _instance;
+        private static readonly string[] LibraryFolderFiles = { @"config\libraryfolders.vdf", @"SteamApps\libraryfolders.vdf" };
+        private IReadOnlyList<string>? _steamAppsLocations;
 
         private SteamInstallation()
         {
@@ -31,30 +34,60 @@ namespace SteamHelper
 
         public string MainExecutableFilename { get; }
 
-        private static IEnumerable<string> FindSteamAppsLocations(string installationDirectory)
+        internal static IEnumerable<string> FindSteamAppsLocations(string installationDirectory)
         {
             var libraryLocations = new List<string> { Path.Combine(installationDirectory, @"SteamApps") };
 
 
-            foreach (var vdfPath in new[] { @"config\libraryfolders.vdf", @"SteamApps\libraryfolders.vdf" }.Select(x => Path.Combine(installationDirectory, x)))
+            foreach (var vdfPath in LibraryFolderFiles.Select(x => Path.Combine(installationDirectory, x)))
             {
                 if (!File.Exists(vdfPath)) continue;
 
-                foreach (var line in File.ReadAllLines(vdfPath))
+                foreach (var line in File.ReadLines(vdfPath))
                 {
+                    if (!VdfText.TryReadPair(line, out var key, out var value)) continue;
 
-                    var pieces = line.Split('\"').Where(p => !string.IsNullOrWhiteSpace(p.Trim())).ToList();
-                    if (pieces.Count != 2) continue;
-
-                    if (pieces[0] == "path")
+                    // Older libraryfolders.vdf files used numeric keys for paths.
+                    if (key.Equals("path", StringComparison.OrdinalIgnoreCase) || uint.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out _))
                     {
-                        var path = Path.Combine(pieces[1].Replace(@"\\", @"\"), "steamapps");
-                        libraryLocations.Add(path);
+                        if (Path.IsPathFullyQualified(value))
+                            libraryLocations.Add(Path.Combine(value, "steamapps"));
                     }
                 }
             }
 
-            return libraryLocations.Distinct(StringComparer.CurrentCultureIgnoreCase).Where(Directory.Exists);
+            return libraryLocations.Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists);
+        }
+
+        internal static string GetExecutableFromCommand(string command)
+        {
+            command = command.Trim();
+
+            // Unquoted paths can contain the punctuation used to delimit arguments.
+            // For this Steam-specific registry value, prefer an existing steam.exe
+            // candidate and fall back to the original parser for other commands.
+            if (command.Length == 0 || command[0] != '"')
+            {
+                const string executableName = "steam.exe";
+                string? existingExecutable = null;
+                var start = 0;
+                while (start < command.Length)
+                {
+                    var index = command.IndexOf(executableName, start, StringComparison.OrdinalIgnoreCase);
+                    if (index < 0) break;
+                    var end = index + executableName.Length;
+                    if ((end == command.Length || char.IsWhiteSpace(command[end]) || ",:;?-=".Contains(command[end], StringComparison.Ordinal)) &&
+                        (index == 0 || command[index - 1] == '\\' || command[index - 1] == '/'))
+                    {
+                        var candidate = command.Substring(0, end);
+                        if (File.Exists(candidate)) existingExecutable = candidate;
+                    }
+                    start = end;
+                }
+                if (existingExecutable != null) return existingExecutable;
+            }
+
+            return Misc.SeparateArgsFromCommand(command).Key;
         }
 
         private static string FindSteamInstallationLocation()
@@ -76,7 +109,7 @@ namespace SteamHelper
                 using (var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Classes\steam\Shell\Open\Command"))
                 {
                     var command = key?.GetStringSafe(null);
-                    var path = Path.GetDirectoryName(Misc.SeparateArgsFromCommand(command).Key);
+                    var path = string.IsNullOrWhiteSpace(command) ? null : Path.GetDirectoryName(GetExecutableFromCommand(command));
 
                     if (path != null && Directory.Exists(path))
                         return path;
