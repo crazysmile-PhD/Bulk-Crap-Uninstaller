@@ -1,10 +1,10 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Specialized;
 using System.Configuration;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using System.Xml;
 
@@ -24,17 +24,17 @@ namespace PortableSettingsProvider
     {
 
         private const string SettingsRootName = "Settings";
-        
+        private static readonly Lock SaveLock = new();
+        private readonly string _localMachineName;
+
         public static string? ApplicationNameOverride { get; set; }
+        public static string? AppSettingsPathOverride { get; set; }
+
         public override string ApplicationName
         {
             get => ApplicationNameOverride ?? Path.GetFileNameWithoutExtension(Application.ExecutablePath) ?? throw new InvalidOperationException("Application executable path is unavailable.");
             set { }
         }
-
-        private XmlDocument? _settingsXml;
-        private XmlNode? _settingsRootNode;
-        private readonly string _localMachineName;
 
         public PortableSettingsProvider()
         {
@@ -44,55 +44,12 @@ namespace PortableSettingsProvider
             _localMachineName = XmlConvert.EncodeName(machineName);
         }
 
-        private XmlDocument SettingsXml
-        {
-            get
-            {
-
-
-                if (_settingsXml == null)
-                {
-                    _settingsXml = new XmlDocument();
-
-                    try
-                    {
-                        _settingsXml.Load(Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename()));
-
-                        if (_settingsXml.SelectSingleNode(SettingsRootName) == null)
-                            throw new InvalidDataException("Invalid config file");
-                    }
-                    catch (Exception)
-                    {
-
-                        _settingsXml.RemoveAll();
-                        var dec = _settingsXml.CreateXmlDeclaration("1.0", "utf-8", string.Empty);
-                        _settingsXml.AppendChild(dec);
-
-                        var nodeRoot = _settingsXml.CreateNode(XmlNodeType.Element, SettingsRootName, "");
-                        _settingsXml.AppendChild(nodeRoot);
-                    }
-                }
-
-                return _settingsXml;
-            }
-        }
-
-        private XmlNode SettingsRootNode
-        {
-            get
-            {
-                if (_settingsRootNode == null)
-                    _settingsRootNode = SettingsXml.SelectSingleNode(SettingsRootName) ?? throw new InvalidOperationException("Settings root node is missing.");
-                return _settingsRootNode;
-            }
-        }
-
         [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "Preserve named argument compatibility for existing callers.")]
         public override void Initialize(string name, NameValueCollection col)
         {
             base.Initialize(ApplicationName, col);
         }
-        public static string? AppSettingsPathOverride { get; set; }
+
         public virtual string GetAppSettingsPath()
         {
             var overridePath = AppSettingsPathOverride;
@@ -102,179 +59,120 @@ namespace PortableSettingsProvider
             return fi.DirectoryName ?? throw new InvalidOperationException("Application executable directory is unavailable.");
         }
 
-        public virtual string GetAppSettingsFilename()
-        {
+        public virtual string GetAppSettingsFilename() => ApplicationName + ".settings";
 
-            return ApplicationName + ".settings";
+        private static XmlElement? LoadSettings(string filename)
+        {
+            var document = new XmlDocument { XmlResolver = null };
+            try
+            {
+                using var file = new FileStream(filename, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                document.Load(file);
+                if (document.DocumentElement is { Name: SettingsRootName, NamespaceURI: "" } root)
+                    return root;
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or XmlException)
+            {
+                // Missing and malformed settings start with defaults.
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Console.WriteLine("Failed to load settings - " + ex);
+                return null;
+            }
+
+            document.RemoveAll();
+            var newRoot = document.CreateElement(SettingsRootName);
+            document.AppendChild(newRoot);
+            return newRoot;
+        }
+
+        [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "Preserve named argument compatibility for existing callers.")]
+        public override SettingsPropertyValueCollection GetPropertyValues(SettingsContext context, SettingsPropertyCollection props)
+        {
+            ArgumentNullException.ThrowIfNull(props);
+            var root = LoadSettings(Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename()));
+            var machine = root?[_localMachineName, string.Empty];
+            var values = new SettingsPropertyValueCollection();
+            foreach (SettingsProperty setting in props)
+            {
+                var parent = IsRoaming(setting) ? root : machine;
+                values.Add(new SettingsPropertyValue(setting)
+                {
+                    IsDirty = false,
+                    SerializedValue = parent?[setting.Name, string.Empty]?.InnerText ?? setting.DefaultValue?.ToString() ?? string.Empty
+                });
+            }
+            return values;
         }
 
         [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "Preserve named argument compatibility for existing callers.")]
         public override void SetPropertyValues(SettingsContext context, SettingsPropertyValueCollection propvals)
         {
             ArgumentNullException.ThrowIfNull(propvals);
-            foreach (SettingsPropertyValue propval in propvals)
+            lock (SaveLock)
             {
-                SetValue(propval);
-            }
+                var filename = Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename());
+                var root = LoadSettings(filename);
+                if (root == null) return;
 
-            try
-            {
-                SettingsXml.Save(Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename()));
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Failed to save settings - " + ex);
-            }
-        }
-
-        [SuppressMessage("Naming", "CA1725:Parameter names should match base declaration", Justification = "Preserve named argument compatibility for existing callers.")]
-        public override SettingsPropertyValueCollection GetPropertyValues(SettingsContext context,
-            SettingsPropertyCollection props)
-        {
-            ArgumentNullException.ThrowIfNull(props);
-
-            var values = new SettingsPropertyValueCollection();
-
-
-
-            foreach (SettingsProperty setting in props)
-            {
-                var value = new SettingsPropertyValue(setting);
-                value.IsDirty = false;
-                value.SerializedValue = GetValue(setting);
-                values.Add(value);
-            }
-            return values;
-        }
-
-        private string GetValue(SettingsProperty setting)
-        {
-            try
-            {
-                if (IsRoaming(setting))
+                foreach (SettingsPropertyValue value in propvals)
                 {
-                    return SettingsXml.SelectSingleNode(SettingsRootName + "/" + setting.Name)?.InnerText
-                           ?? GetDefaultValue(setting);
+                    var serialized = value.SerializedValue ?? throw new ArgumentException("The serialized value must not be null.", nameof(propvals));
+                    var parent = IsRoaming(value.Property) ? root : GetOrCreateChild(root, _localMachineName);
+                    GetOrCreateChild(parent, value.Name).InnerText = serialized.ToString() ?? string.Empty;
                 }
 
-                return SettingsXml.SelectSingleNode(SettingsRootName + "/" + _localMachineName
-                                                    + "/" + setting.Name)?.InnerText ?? GetDefaultValue(setting);
-            }
-            catch (Exception)
-            {
-                return GetDefaultValue(setting);
+                try { SaveSettings(root.OwnerDocument, filename); }
+                catch (Exception ex) { Console.WriteLine("Failed to save settings - " + ex); }
             }
         }
 
-        private static string GetDefaultValue(SettingsProperty setting)
+        private static bool IsRoaming(SettingsProperty property) =>
+            property.Attributes?.Values.OfType<SettingsManageabilityAttribute>()
+                .Any(attribute => attribute.Manageability == SettingsManageability.Roaming) == true;
+
+        private static XmlElement GetOrCreateChild(XmlElement parent, string name)
         {
-            return setting.DefaultValue?.ToString() ?? string.Empty;
+            if (parent[name, string.Empty] is { } existing) return existing;
+            var child = parent.OwnerDocument.CreateElement(name);
+            parent.AppendChild(child);
+            return child;
         }
 
-        private void SetValue(SettingsPropertyValue propVal)
+        private static void SaveSettings(XmlDocument document, string filename)
         {
-            if (propVal == null)
-                throw new ArgumentNullException(nameof(propVal));
-            if (propVal.SerializedValue == null)
-                throw new ArgumentException("The serialized value must not be null.", nameof(propVal));
-
-            XmlElement? settingNode;
-
-
-
-
+            var directory = Path.GetDirectoryName(Path.GetFullPath(filename))!;
+            var tempPath = Path.Combine(directory, Path.GetRandomFileName());
+            var temp = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             try
             {
-                if (IsRoaming(propVal.Property))
+                using (temp)
                 {
-                    settingNode = (XmlElement?)SettingsXml.SelectSingleNode(
-                        SettingsRootName + "/" + propVal.Name);
+                    using var writer = XmlWriter.Create(temp, new XmlWriterSettings { Indent = true, NewLineHandling = NewLineHandling.Entitize });
+                    document.Save(writer);
                 }
-                else
+
+                if (!File.Exists(filename))
                 {
-                    settingNode = (XmlElement?)SettingsXml.SelectSingleNode(
-                        SettingsRootName + "/" + _localMachineName + "/" + propVal.Name);
+                    File.Move(tempPath, filename);
+                    return;
                 }
-            }
-            catch (Exception)
-            {
-                settingNode = null;
-            }
 
-            if (settingNode != null)
-            {
-                settingNode.InnerText = propVal.SerializedValue.ToString() ?? string.Empty;
-            }
-            else
-            {
-                if (IsRoaming(propVal.Property))
+                var backupPath = tempPath + ".bak";
+                try { File.Replace(tempPath, filename, backupPath); }
+                catch (IOException) when (File.Exists(backupPath) && !File.Exists(filename))
                 {
-                    CreateRoamingValue(propVal);
+                    // Windows can move the original aside before the replacement rename fails.
+                    File.Move(backupPath, filename);
+                    throw;
                 }
-                else
-                {
-                    CreateLocalValue(propVal);
-                }
+                File.Delete(backupPath);
             }
-        }
-
-
-
-
-
-        private void CreateLocalValue(SettingsPropertyValue propVal)
-        {
-            XmlElement? machineNode;
-            try
+            catch
             {
-                machineNode = (XmlElement?)SettingsXml.SelectSingleNode(
-                    SettingsRootName + "/" + _localMachineName);
-            }
-            catch (Exception)
-            {
-                machineNode = SettingsXml.CreateElement(_localMachineName);
-                SettingsRootNode.AppendChild(machineNode);
-            }
-
-            if (machineNode == null)
-            {
-                machineNode = SettingsXml.CreateElement(_localMachineName);
-                SettingsRootNode.AppendChild(machineNode);
-            }
-
-            var settingNode = SettingsXml.CreateElement(propVal.Name);
-            settingNode.InnerText = propVal.SerializedValue?.ToString() ?? string.Empty;
-            machineNode.AppendChild(settingNode);
-        }
-
-
-
-
-        private void CreateRoamingValue(SettingsPropertyValue propVal)
-        {
-            var serializedValue = propVal.SerializedValue;
-            if (serializedValue != null)
-            {
-                var settingNode = SettingsXml.CreateElement(propVal.Name);
-                settingNode.InnerText = serializedValue.ToString() ?? string.Empty;
-                SettingsRootNode.AppendChild(settingNode);
-            }
-        }
-
-
-
-
-        private static bool IsRoaming(SettingsProperty prop)
-        {
-            try
-            {
-                return prop.Attributes.Cast<DictionaryEntry>().Select(x => x.Value)
-                    .OfType<SettingsManageabilityAttribute>()
-                    .Any(x => x.Manageability == SettingsManageability.Roaming);
-            }
-            catch (Exception)
-            {
-                return false;
+                File.Delete(tempPath);
+                throw;
             }
         }
     }
