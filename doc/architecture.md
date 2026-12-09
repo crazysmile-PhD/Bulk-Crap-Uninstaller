@@ -28,6 +28,22 @@ Startup discovery likewise accepts named `StartupDiscoverySource` objects;
 `StartupManager.CreateDefaultSources` creates the built-ins in order. Callers
 can replace or extend the list without mutating a process-wide registry.
 
+Each scan waits for its independent sources and its registry, directory and
+enrichment workers before returning. Workers report progress one at a time.
+A failed or cancelled worker stops further items from starting in that stage.
+The caller receives the original exception after in-flight operations finish. A provider
+blocked in a Windows call can delay cancellation until it returns.
+
+Directory discovery and enrichment share one physical disk map per scan. They
+read the WMI associations when a stage first spans multiple logical roots.
+Unmapped roots share a final bucket, and an unavailable map puts all items in
+one bucket. Each bucket has at most two workers, whose results are merged in
+partition order.
+
+Registry discovery queues key names and opens each child for the duration of its read.
+Progress includes names that disappear between enumeration and reading. MSI
+component lookups initialize when an entry first needs them.
+
 Discovery, startup enumeration and leftover scanning receive an error callback.
 The desktop supplies a dialog handler and the console writes to standard error.
 Failures that were displayed directly by discovery helpers are reported through

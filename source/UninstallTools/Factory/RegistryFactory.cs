@@ -6,9 +6,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security;
+using System.Text;
 using Klocman.Extensions;
 using Klocman.IO;
 using Klocman.Tools;
@@ -39,9 +41,9 @@ namespace UninstallTools.Factory
         public static readonly string RegistryNameUninstallString = "UninstallString";
         public static readonly string RegistryNameWindowsInstaller = "WindowsInstaller";
 
-        private static readonly string RegUninstallersKeyDirect =
+        private const string RegUninstallersKeyDirect =
             @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
-        private static readonly string RegUninstallersKeyWow =
+        private const string RegUninstallersKeyWow =
             @"SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall";
 
         private readonly IEnumerable<Guid> _windowsInstallerValidGuids;
@@ -51,72 +53,66 @@ namespace UninstallTools.Factory
             _windowsInstallerValidGuids = windowsInstallerValidGuids;
         }
 
+        internal readonly record struct RegistryLocation(RegistryKey Hive, string Path, bool Is64Bit);
+
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(GetUninstallRoots(), progressCallback);
+
+        internal IList<ApplicationUninstallerEntry> GetUninstallerEntries(IEnumerable<RegistryLocation> roots,
+            ListGenerationProgress.ListGenerationCallback progressCallback)
         {
-            var uninstallerRegistryKeys = new List<KeyValuePair<RegistryKey, bool>>();
-
+            ArgumentNullException.ThrowIfNull(progressCallback);
             progressCallback(new ListGenerationProgress(0, -1, Localisation.Progress_Registry_Gathering));
-
-            foreach (var kvp in GetParentRegistryKeys())
+            var locations = new List<RegistryLocation>();
+            foreach (var root in roots)
             {
                 try
                 {
-                    uninstallerRegistryKeys.AddRange(
-                        kvp.Key.GetSubKeyNames()
-                            .Select(subkeyName => OpenSubKeySafe(kvp.Key, subkeyName))
-                            .Where(subkey => subkey != null)
-                            .Select(subkey => new KeyValuePair<RegistryKey, bool>(subkey, kvp.Value)));
+                    using var parent = root.Hive.OpenSubKey(root.Path);
+                    if (parent == null) continue;
+                    foreach (var name in parent.GetSubKeyNames())
+                        locations.Add(root with { Path = $@"{root.Path}\{name}" });
                 }
                 catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
                 {
-                    Trace.WriteLine($@"Failed to enumerate registry key {kvp.Key.Name} - {ex}");
-                }
-                finally
-                {
-                    kvp.Key.Close();
+                    Trace.WriteLine($@"Failed to enumerate registry key {root.Hive.Name}\{root.Path} - {ex}");
                 }
             }
 
-            void WorkLogic(KeyValuePair<RegistryKey, bool> data, List<ApplicationUninstallerEntry> state)
+            var progressFormat = CompositeFormat.Parse(Localisation.Progress_Registry_Processing);
+            var results = ThreadedWorkSpreader.Run(new IList<RegistryLocation>[] { locations },
+                count => new List<ApplicationUninstallerEntry>(count),
+                location => string.Format(CultureInfo.CurrentCulture, progressFormat, Path.GetFileName(location.Path)),
+                ReadEntry, progressCallback);
+            return results.SelectMany(entries => entries).ToList();
+        }
+
+        private void ReadEntry(RegistryLocation location, List<ApplicationUninstallerEntry> entries)
+        {
+            try
             {
-                try
-                {
-                    var entry = TryCreateFromRegistry(data.Key, data.Value);
-                    if (entry != null)
-                        state.Add(entry);
-                }
-                catch (Exception ex)
-                {
-
-                    Trace.WriteLine($@"Failed to extract reg entry {data.Key.Name} - {ex}");
-                }
-                finally
-                {
-                    data.Key.Close();
-                }
+                using var key = location.Hive.OpenSubKey(location.Path);
+                if (key == null) return;
+                var entry = TryCreateFromRegistry(key, location.Is64Bit);
+                if (entry != null)
+                    entries.Add(entry);
             }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                Trace.WriteLine($@"Failed to extract reg entry {location.Hive.Name}\{location.Path} - {ex}");
+            }
+        }
 
-            var workSpreader = new ThreadedWorkSpreader<KeyValuePair<RegistryKey, bool>, List<ApplicationUninstallerEntry>>(
-                FactoryThreadedHelpers.MaxThreadsPerDrive, WorkLogic,
-                list => new List<ApplicationUninstallerEntry>(list.Count),
-                pair =>
-                {
-                    try
-                    {
-                        return string.Format(Localisation.Progress_Registry_Processing, Path.GetFileName(pair.Key.Name));
-                    }
-                    catch
-                    {
-                        return string.Empty;
-                    }
-                });
-
-
-            var dataBuckets = new List<IList<KeyValuePair<RegistryKey, bool>>> { uninstallerRegistryKeys };
-
-            workSpreader.Start(dataBuckets, progressCallback);
-
-            return workSpreader.Join().SelectMany(x => x).ToList();
+        private static IEnumerable<RegistryLocation> GetUninstallRoots()
+        {
+            var is64Bit = ProcessTools.Is64BitProcess;
+            yield return new(Registry.LocalMachine, RegUninstallersKeyDirect, is64Bit);
+            yield return new(Registry.CurrentUser, RegUninstallersKeyDirect, is64Bit);
+            if (is64Bit)
+            {
+                yield return new(Registry.LocalMachine, RegUninstallersKeyWow, false);
+                yield return new(Registry.CurrentUser, RegUninstallersKeyWow, false);
+            }
         }
 
         private static string GetAboutUrl(RegistryKey uninstallerKey)
@@ -259,49 +255,6 @@ namespace UninstallTools.Factory
         private static bool GetProtectedFlag(RegistryKey uninstallerKey)
         {
             return Convert.ToInt32(uninstallerKey.GetValue("NoRemove", 0)) != 0;
-        }
-
-        private static RegistryKey OpenSubKeySafe(RegistryKey baseKey, string name, bool writable = false)
-        {
-            try
-            {
-                return baseKey.OpenSubKey(name, writable);
-            }
-            catch (SecurityException)
-            {
-                return null;
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return null;
-            }
-            catch (IOException)
-            {
-                return null;
-            }
-        }
-
-        private static IEnumerable<KeyValuePair<RegistryKey, bool>> GetParentRegistryKeys()
-        {
-            var keysToCheck = new List<KeyValuePair<RegistryKey, bool>>();
-
-            var hklm = Registry.LocalMachine;
-            var hkcu = Registry.CurrentUser;
-
-            if (ProcessTools.Is64BitProcess)
-            {
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hklm, RegUninstallersKeyDirect), true));
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hkcu, RegUninstallersKeyDirect), true));
-
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hklm, RegUninstallersKeyWow), false));
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hkcu, RegUninstallersKeyWow), false));
-            }
-            else
-            {
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hklm, RegUninstallersKeyDirect), false));
-                keysToCheck.Add(new KeyValuePair<RegistryKey, bool>(OpenSubKeySafe(hkcu, RegUninstallersKeyDirect), false));
-            }
-            return keysToCheck.Where(x => x.Key != null);
         }
 
         private static UninstallerType GetUninstallerType(RegistryKey uninstallerKey)

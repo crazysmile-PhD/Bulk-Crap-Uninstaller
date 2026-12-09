@@ -87,6 +87,16 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void SkippedDirectoryDoesNotEnumerateInstalledApplications()
+        {
+            var directory = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "Windows-Synthetic"));
+            var entries = new[] { new ApplicationUninstallerEntry() }
+                .Where(_ => throw new AssertFailedException("A skipped directory should not enumerate applications."));
+
+            Assert.IsEmpty(DirectoryFactory.TryCreateFromDirectory(directory, entries, Array.Empty<string>()).ToArray());
+        }
+
+        [TestMethod]
         public void DirectorySettingsAreCapturedForEachScan()
         {
             var settings = new Settings { FoldersAutoDetect = true, FoldersScanRemovable = false,

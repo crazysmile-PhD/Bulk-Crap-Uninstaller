@@ -36,6 +36,10 @@ namespace UninstallTools.Factory
         }
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, new PhysicalDriveMap());
+
+        internal IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            PhysicalDriveMap drives)
         {
             progressCallback(new ListGenerationProgress(0, -1, Localisation.Progress_DriveScan_Gathering));
 
@@ -45,7 +49,22 @@ namespace UninstallTools.Factory
             var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
 
             var itemsToScan = GetDirectoriesToScan(existingUninstallers, pfDirs, dirsToSkip).ToList();
-            return FactoryThreadedHelpers.DriveApplicationScan(progressCallback, dirsToSkip, itemsToScan, _recordNoteTransfer);
+            var buckets = drives.Group(itemsToScan, directory => directory.Root.Name);
+            var partitions = ThreadedWorkSpreader.Run(buckets, count => new List<ApplicationUninstallerEntry>(count),
+                directory => directory.FullName, ScanAndMerge, progressCallback);
+
+            var results = new List<ApplicationUninstallerEntry>();
+            foreach (var partition in partitions)
+                ApplicationEntryMerger.MergeResults(results, partition, null, _recordNoteTransfer);
+            return results;
+
+            void ScanAndMerge(DirectoryInfo directory, List<ApplicationUninstallerEntry> entries)
+            {
+                if (ShouldSkipDirectory(directory))
+                    return;
+
+                ApplicationEntryMerger.MergeResults(entries, ScanDirectory(directory, dirsToSkip), null, _recordNoteTransfer);
+            }
         }
 
 
@@ -272,6 +291,9 @@ namespace UninstallTools.Factory
 
         public static IEnumerable<ApplicationUninstallerEntry> TryCreateFromDirectory(
             DirectoryInfo directory, ICollection<string> dirsToSkip)
+            => ScanDirectory(directory, dirsToSkip);
+
+        private static List<ApplicationUninstallerEntry> ScanDirectory(DirectoryInfo directory, ICollection<string> dirsToSkip)
         {
             if (directory == null)
                 throw new ArgumentNullException(nameof(directory));
@@ -292,18 +314,20 @@ namespace UninstallTools.Factory
             return results;
         }
 
+        private static bool ShouldSkipDirectory(DirectoryInfo directory) =>
+            UninstallToolsGlobalConfig.IsSystemDirectory(directory) ||
+            directory.Name.StartsWith("Windows", StringComparison.InvariantCultureIgnoreCase);
+
         public static IEnumerable<ApplicationUninstallerEntry> TryCreateFromDirectory(
             DirectoryInfo directoryToScan, IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
             IEnumerable<string> customProgramFiles)
         {
-            var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(customProgramFiles);
-            var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
-
-            if (UninstallToolsGlobalConfig.IsSystemDirectory(directoryToScan) ||
-                directoryToScan.Name.StartsWith("Windows", StringComparison.InvariantCultureIgnoreCase))
+            if (ShouldSkipDirectory(directoryToScan))
                 return Enumerable.Empty<ApplicationUninstallerEntry>();
 
-            return TryCreateFromDirectory(directoryToScan, dirsToSkip);
+            var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(customProgramFiles);
+            var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
+            return ScanDirectory(directoryToScan, dirsToSkip);
         }
     }
 }
