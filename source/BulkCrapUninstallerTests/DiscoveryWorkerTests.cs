@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -11,7 +12,8 @@ using UninstallTools;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class DiscoveryWorkerTests
+[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
+public sealed class DiscoveryWorkerTests
 {
     [TestMethod]
     public void WorkersKeepPartitionOrderAndReportEveryItemBeforeProcessing()

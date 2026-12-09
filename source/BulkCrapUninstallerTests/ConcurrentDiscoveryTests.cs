@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,7 +13,8 @@ using UninstallTools.Startup;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class ConcurrentDiscoveryTests
+[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
+public sealed class ConcurrentDiscoveryTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 

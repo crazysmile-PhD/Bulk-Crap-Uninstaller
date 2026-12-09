@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -9,7 +10,8 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class PhysicalDriveMapTests
+[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
+public sealed class PhysicalDriveMapTests
 {
     [TestMethod]
     public void GroupPreservesDiskOrderInputOrderAndUnknownRoots()

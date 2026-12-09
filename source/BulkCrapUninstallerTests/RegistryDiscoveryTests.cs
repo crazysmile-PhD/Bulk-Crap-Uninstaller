@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -10,7 +11,8 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class RegistryDiscoveryTests
+[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
+public sealed class RegistryDiscoveryTests
 {
     [TestMethod]
     public void ScanOpensEachKeyAtReadTimeAndKeepsRootOrderAndBitness()
