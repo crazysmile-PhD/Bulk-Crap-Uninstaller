@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Klocman.Binding.Settings
 {
-    internal class LockedList<T> : IList<T>
+    internal sealed class LockedList<T> : IList<T>
     {
         private readonly List<T> _list;
 
