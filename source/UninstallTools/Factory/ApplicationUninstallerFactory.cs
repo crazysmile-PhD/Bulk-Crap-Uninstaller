@@ -43,7 +43,7 @@ namespace UninstallTools.Factory
                 ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));
             var startupSources = options.StartupSources?.ToArray() ?? throw new ArgumentException("Startup sources are required", nameof(options));
             var infoAdder = new InfoAdderManager(options.Automation);
-            var threadedHelpers = new FactoryThreadedHelpers();
+            var drives = new PhysicalDriveMap();
             var appInfoCache = options.AppInfoCache;
             var notes = options.CustomNotes;
             CustomNotesManager.NoteTransferSession? noteSession = null;
@@ -68,7 +68,7 @@ namespace UninstallTools.Factory
             using (var concurrentFactory = new ConcurrentApplicationFactory((progress, stop) =>
                 GetMiscUninstallerEntries(progress, independentFactories, reportError, recordNoteTransfer, stop)))
             {
-                IList<ApplicationUninstallerEntry> registryResults;
+                IList<ApplicationUninstallerEntry> results;
                 if (options.ScanRegistry)
                 {
                     var regProgress = new ListGenerationProgress(currentStep++, totalStepCount,
@@ -77,7 +77,7 @@ namespace UninstallTools.Factory
 
                     var sw = Stopwatch.StartNew();
                     var registryFactory = new RegistryFactory(msiProducts);
-                    registryResults = registryFactory.GetUninstallerEntries(report =>
+                    results = registryFactory.GetUninstallerEntries(report =>
                     {
                         regProgress.Inner = report;
                         callback(regProgress);
@@ -86,12 +86,12 @@ namespace UninstallTools.Factory
 
 
                     if (appInfoCache != null)
-                        ApplyCache(registryResults, appInfoCache, recordNoteTransfer);
+                        ApplyCache(results, appInfoCache, recordNoteTransfer);
 
                     var installLocAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GatherUninstallerInfo);
                     callback(installLocAddProgress);
 
-                    threadedHelpers.GenerateMissingInformation(registryResults, infoAdder, null, true, report =>
+                    infoAdder.AddMissingInformation(results, drives, null, true, report =>
                     {
                         installLocAddProgress.Inner = report;
                         callback(installLocAddProgress);
@@ -99,7 +99,7 @@ namespace UninstallTools.Factory
                 }
                 else
                 {
-                    registryResults = new List<ApplicationUninstallerEntry>();
+                    results = new List<ApplicationUninstallerEntry>();
                 }
 
 
@@ -111,13 +111,13 @@ namespace UninstallTools.Factory
                     callback(driveProgress);
 
                     var sw = Stopwatch.StartNew();
-                    var driveFactory = new DirectoryFactory(registryResults,
+                    var driveFactory = new DirectoryFactory(results,
                         options.AutoDetectCustomProgramFiles, options.AutoDetectScanRemovable, customProgramFiles, recordNoteTransfer);
                     driveResults = driveFactory.GetUninstallerEntries(report =>
                     {
                         driveProgress.Inner = report;
                         callback(driveProgress);
-                    }, threadedHelpers);
+                    }, drives);
                     Trace.WriteLine($"[Performance] Factory {nameof(DirectoryFactory)} took {sw.ElapsedMilliseconds}ms to finish");
                 }
                 else
@@ -133,8 +133,7 @@ namespace UninstallTools.Factory
 
                 var mergeProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_Merging);
                 callback(mergeProgress);
-                var mergedResults = registryResults.ToList();
-                ApplicationEntryMerger.MergeResults(mergedResults, otherResults, report =>
+                ApplicationEntryMerger.MergeResults(results, otherResults, report =>
                 {
                     mergeProgress.Inner = report;
                     report.TotalCount *= 2;
@@ -142,7 +141,7 @@ namespace UninstallTools.Factory
                     callback(mergeProgress);
                 }, recordNoteTransfer);
 
-                ApplicationEntryMerger.MergeResults(mergedResults, driveResults, report =>
+                ApplicationEntryMerger.MergeResults(results, driveResults, report =>
                 {
                     mergeProgress.Inner = report;
                     report.CurrentCount += report.TotalCount;
@@ -153,11 +152,11 @@ namespace UninstallTools.Factory
 
 
                 if (appInfoCache != null)
-                    ApplyCache(mergedResults, appInfoCache, recordNoteTransfer);
+                    ApplyCache(results, appInfoCache, recordNoteTransfer);
 
                 var infoAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GeneratingInfo);
                 callback(infoAddProgress);
-                threadedHelpers.GenerateMissingInformation(mergedResults, infoAdder, msiProducts, false, report =>
+                infoAdder.AddMissingInformation(results, drives, msiProducts, false, report =>
                 {
                     infoAddProgress.Inner = report;
                     callback(infoAddProgress);
@@ -166,7 +165,7 @@ namespace UninstallTools.Factory
 
                 if (appInfoCache != null)
                 {
-                    foreach (var entry in mergedResults)
+                    foreach (var entry in results)
                         appInfoCache.TryCacheItem(entry);
 
                     try
@@ -202,7 +201,7 @@ namespace UninstallTools.Factory
                 callback(startupsProgress);
                 try
                 {
-                    AttachStartupEntries(mergedResults, startupEntries,
+                    AttachStartupEntries(results, startupEntries,
                         UninstallToolsGlobalConfig.GetAllProgramFiles(customProgramFiles).ToArray());
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
@@ -222,9 +221,9 @@ namespace UninstallTools.Factory
                         reportError(ex);
                         snapshot = noteSession.InitialSnapshot;
                     }
-                    CustomNotesManager.ApplySnapshot(mergedResults, snapshot);
+                    CustomNotesManager.ApplySnapshot(results, snapshot);
                 }
-                return mergedResults;
+                return results;
             }
         }
 

@@ -5,6 +5,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using Klocman.Extensions;
 
@@ -122,6 +124,35 @@ namespace UninstallTools.Factory.InfoAdders
                 index = -1;
             }
         }
+
+#nullable enable annotations
+        internal void AddMissingInformation(IList<ApplicationUninstallerEntry> entries, PhysicalDriveMap drives,
+            IList<Guid>? msiProducts, bool skipRunLast, ListGenerationProgress.ListGenerationCallback progressCallback)
+        {
+            var systemRoot = Path.GetPathRoot(Environment.SystemDirectory)!;
+            var buckets = drives.Group(entries, GetRoot);
+            ThreadedWorkSpreader.Run<ApplicationUninstallerEntry, object?>(buckets, _ => null,
+                entry => entry.DisplayName ?? entry.RatingId ?? string.Empty, Enrich, progressCallback);
+
+            void Enrich(ApplicationUninstallerEntry entry, object? _)
+            {
+                AddMissingInformation(entry, skipRunLast);
+                if (msiProducts != null)
+                    entry.IsValid = FactoryTools.CheckIsValid(entry, msiProducts);
+            }
+
+            string GetRoot(ApplicationUninstallerEntry entry)
+            {
+                var path = entry.InstallLocation ?? entry.UninstallerLocation;
+                if (!string.IsNullOrEmpty(path))
+                {
+                    try { return new DirectoryInfo(path).Root.Name; }
+                    catch (SystemException ex) { Trace.WriteLine(ex); }
+                }
+                return systemRoot;
+            }
+        }
+#nullable restore annotations
 
         public void TryAddFieldInformation(ApplicationUninstallerEntry target, string targetValueName)
         {

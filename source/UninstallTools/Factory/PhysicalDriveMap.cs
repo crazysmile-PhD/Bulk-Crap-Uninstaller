@@ -26,16 +26,23 @@ namespace UninstallTools.Factory
         {
             if (items.Count == 0)
                 return [];
+            if (items.Count == 1)
+                return [items];
 
             try
             {
+                var locations = items.Select(item => (Item: item, Root: getRoot(item))).ToArray();
+                var firstRoot = locations[0].Root;
+                if (locations.All(location => string.Equals(location.Root, firstRoot, StringComparison.OrdinalIgnoreCase)))
+                    return [items];
+
                 var diskByRoot = _diskByRoot.Value;
                 if (diskByRoot.Count == 0)
                     return [items];
 
-                return items.GroupBy(item => diskByRoot.GetValueOrDefault(getRoot(item), int.MaxValue))
+                return locations.GroupBy(location => diskByRoot.GetValueOrDefault(location.Root, int.MaxValue))
                     .OrderBy(group => group.Key)
-                    .Select(group => (IList<T>)group.ToList()).ToList();
+                    .Select(group => (IList<T>)group.Select(location => location.Item).ToList()).ToList();
             }
             catch (SystemException ex) when (ex is not OperationCanceledException)
             {

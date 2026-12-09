@@ -30,7 +30,7 @@ public sealed class PhysicalDriveMapTests
     }
 
     [TestMethod]
-    public void NonemptyStagesReadOncePerScanAndLaterScansRefresh()
+    public void OnlyMixedRootsReadTopologyOncePerScan()
     {
         var reads = 0;
         Dictionary<string, int> ReadIndex()
@@ -41,11 +41,17 @@ public sealed class PhysicalDriveMapTests
 
         var first = new PhysicalDriveMap(ReadIndex);
         Assert.IsEmpty(first.Group(Array.Empty<string>(), root => root));
+        string[] single = [@"D:\"];
+        Assert.AreSame(single, first.Group(single, _ => throw new AssertFailedException("Unexpected root lookup")).Single());
+        string[] sameRoot = [@"C:\", @"c:\"];
+        Assert.AreSame(sameRoot, first.Group(sameRoot, root => root).Single());
         Assert.AreEqual(0, reads);
-        first.Group(new[] { @"C:\" }, root => root);
-        first.Group(new[] { @"D:\" }, root => root);
+
+        string[] mixed = [@"D:\", @"C:\"];
+        first.Group(mixed, root => root);
+        first.Group(mixed, root => root);
         Assert.AreEqual(1, reads);
-        new PhysicalDriveMap(ReadIndex).Group(new[] { @"D:\" }, root => root);
+        new PhysicalDriveMap(ReadIndex).Group(mixed, root => root);
         Assert.AreEqual(2, reads);
     }
 

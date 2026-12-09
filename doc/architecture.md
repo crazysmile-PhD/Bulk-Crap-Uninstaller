@@ -34,11 +34,13 @@ A failed or cancelled worker stops further items from starting in that stage.
 The caller receives the original exception after in-flight operations finish. A provider
 blocked in a Windows call can delay cancellation until it returns.
 
-Directory discovery and enrichment share one physical disk map per scan. The
-first nonempty stage reads the WMI associations. Unmapped roots share a final
-bucket, and an unavailable map puts all items in one bucket. Each bucket has
-at most two workers, whose results are merged in partition order. Registry
-discovery queues key names and opens each child for the duration of its read.
+Directory discovery and enrichment share one physical disk map per scan. They
+read the WMI associations when a stage first spans multiple logical roots.
+Unmapped roots share a final bucket, and an unavailable map puts all items in
+one bucket. Each bucket has at most two workers, whose results are merged in
+partition order.
+
+Registry discovery queues key names and opens each child for the duration of its read.
 Progress includes names that disappear between enumeration and reading. MSI
 component lookups initialize when an entry first needs them.
 
