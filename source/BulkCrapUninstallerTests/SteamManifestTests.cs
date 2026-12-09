@@ -48,6 +48,9 @@ namespace BulkCrapUninstallerTests
                 var apps = Directory.CreateDirectory(Path.Combine(root.FullName, "steamapps"));
                 var install = Directory.CreateDirectory(Path.Combine(apps.FullName, "common", "Example"));
                 var download = Directory.CreateDirectory(Path.Combine(apps.FullName, "downloading", "123"));
+                var workshop = Directory.CreateDirectory(Path.Combine(apps.FullName, "workshop", "content", "123"));
+                var workshopManifest = Path.Combine(apps.FullName, "workshop", "appworkshop_123.acf");
+                File.WriteAllText(workshopManifest, string.Empty);
                 var manifest = new FileInfo(Path.Combine(apps.FullName, "appmanifest_123.acf"));
                 File.WriteAllLines(manifest.FullName, ValidManifest);
                 var info = SteamApplicationInfo.FromParams(123, manifest, apps, @"C:\Steam\steam.exe");
@@ -55,10 +58,45 @@ namespace BulkCrapUninstallerTests
                 Assert.AreEqual("1234", info.SizeOnDisk);
                 Assert.AreEqual(install.FullName, info.InstallDirectory);
                 Assert.AreEqual(download.FullName, info.DownloadDirectory);
+                Assert.AreEqual(workshop.FullName, info.WorkshopDirectory);
+                Assert.AreEqual(workshopManifest, info.WorkshopManifestPath);
                 Assert.AreEqual("\"C:\\Steam\\steam.exe\" steam://uninstall/123", info.UninstallString);
 
                 File.WriteAllLines(manifest.FullName, EscapingManifest);
-                Assert.IsNull(SteamApplicationInfo.FromParams(123, manifest, apps, @"C:\Steam\steam.exe").InstallDirectory);
+                var escaping = SteamApplicationInfo.FromParams(123, manifest, apps, @"C:\Steam\steam.exe");
+                Assert.IsNull(escaping.InstallDirectory);
+                Assert.IsNull(escaping.Name);
+
+                var missing = SteamApplicationInfo.FromParams(456, manifest, apps, @"C:\Steam\steam.exe");
+                Assert.IsNull(missing.DownloadDirectory);
+                Assert.IsNull(missing.WorkshopDirectory);
+                Assert.IsNull(missing.WorkshopManifestPath);
+            }
+            finally { root.Delete(true); }
+        }
+
+        [TestMethod]
+        public void StreamingManifestParsingPreservesFirstValuesAndUnescapesStrings()
+        {
+            var root = Directory.CreateTempSubdirectory("bcu-steam-values-");
+            try
+            {
+                var manifest = new FileInfo(Path.Combine(root.FullName, "appmanifest_123.acf"));
+                File.WriteAllLines(manifest.FullName, new[]
+                {
+                    "// \"name\" \"ignored\"",
+                    "\"description\" \"name\"",
+                    "\"name\" \"unterminated",
+                    "\"NAME\" \"A \\\"quoted\\\" game\" // comment",
+                    "\"name\" \"later name\"",
+                    "\"SizeOnDisk\" \"\"",
+                    "\"SizeOnDisk\" \"999\"",
+                    "\"installdir\" \"Example\""
+                });
+                var info = SteamApplicationInfo.FromParams(123, manifest, root, @"C:\Steam\steam.exe");
+                Assert.AreEqual("A \"quoted\" game", info.Name);
+                Assert.AreEqual(string.Empty, info.SizeOnDisk);
+                Assert.IsNull(info.InstallDirectory);
             }
             finally { root.Delete(true); }
         }

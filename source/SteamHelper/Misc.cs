@@ -1,9 +1,10 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
@@ -12,6 +13,8 @@ namespace SteamHelper
     [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Keep the existing public command parsing API for external consumers.")]
     public static class Misc
     {
+        private static readonly SearchValues<char> ArgumentDelimiters = SearchValues.Create(" \t\r\n,:;?-=");
+        private static readonly SearchValues<char> DirectoryContinuationDelimiters = SearchValues.Create(" \t\r\n\",:;?-=");
 
         public static KeyValuePair<string, string> SeparateArgsFromCommand(string fullCommand)
         {
@@ -50,10 +53,24 @@ namespace SteamHelper
                     if (dot < 0)
                         break;
 
-                    var space = fullCommand.IndexOfAny(" ,:;?-=", dot);
+                    var space = fullCommand.AsSpan(dot).IndexOfAny(ArgumentDelimiters);
+                    if (space >= 0) space += dot;
                     var dash = fullCommand.IndexOfAny("\\/", dot);
                     if (space < 0)
                         break;
+
+                    // Valid filename punctuation belongs to a directory component
+                    // when its continuation reaches a path separator before another
+                    // argument delimiter (e.g. Steam.Library-SSD\\steam.exe).
+                    if (dash > space && ",;-=".Contains(fullCommand[space], StringComparison.Ordinal))
+                    {
+                        var nextDelimiter = fullCommand.AsSpan(space + 1).IndexOfAny(DirectoryContinuationDelimiters);
+                        if (nextDelimiter < 0 || dash < space + 1 + nextDelimiter)
+                        {
+                            endIndex = dash;
+                            continue;
+                        }
+                    }
 
                     if (space < dash || dash < 0)
                     {

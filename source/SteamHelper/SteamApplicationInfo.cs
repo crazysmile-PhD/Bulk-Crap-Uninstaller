@@ -9,7 +9,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 
 namespace SteamHelper
 {
@@ -48,7 +47,7 @@ namespace SteamHelper
 
             foreach (var steamAppsLocation in SteamInstallation.Instance.SteamAppsLocations)
             {
-                var result = Directory.GetFiles(steamAppsLocation, @"appmanifest_*.acf")
+                var result = Directory.EnumerateFiles(steamAppsLocation, @"appmanifest_*.acf")
                     .FirstOrDefault(x => TryGetManifestAppId(Path.GetFileName(x), out var foundId) && foundId == appId);
                 if (!string.IsNullOrEmpty(result))
                     return FromParams(appId, new FileInfo(result), new DirectoryInfo(steamAppsLocation),
@@ -64,10 +63,15 @@ namespace SteamHelper
             var output = new SteamApplicationInfo(appId, manifestFile.FullName,
                 $"\"{steamExecutableFilename}\" steam://uninstall/{appIdStr}");
 
-            var manifestStrings = File.ReadAllLines(output.ManifestPath);
-            output.Name = GetManifestValue(manifestStrings, "name");
-            output.SizeOnDisk = GetManifestValue(manifestStrings, "SizeOnDisk");
-            var installDirName = GetManifestValue(manifestStrings, "installdir");
+            string? installDirName = null;
+            foreach (var line in File.ReadLines(output.ManifestPath))
+            {
+                if (!VdfText.TryReadPair(line, out var key, out var value)) continue;
+                if (key.Equals("name", StringComparison.OrdinalIgnoreCase)) output.Name ??= value;
+                else if (key.Equals("SizeOnDisk", StringComparison.OrdinalIgnoreCase)) output.SizeOnDisk ??= value;
+                else if (key.Equals("installdir", StringComparison.OrdinalIgnoreCase)) installDirName ??= value;
+                if (output.Name != null && output.SizeOnDisk != null && installDirName != null) break;
+            }
             if (IsSingleDirectoryName(installDirName))
             {
                 var path = Path.Combine(containingAppsDir.FullName, "common", installDirName);
@@ -78,17 +82,16 @@ namespace SteamHelper
                     output.Name = installDirName;
             }
 
-            output.DownloadDirectory = containingAppsDir.GetDirectories(@"downloading").SingleOrDefault()?.GetDirectories(appIdStr).SingleOrDefault()?.FullName;
-
-            var workshopDir = containingAppsDir.GetDirectories(@"workshop").SingleOrDefault();
-            if (workshopDir != null)
-            {
-                output.WorkshopManifestPath = workshopDir.GetFiles($@"appworkshop_{appIdStr}.acf").SingleOrDefault()?.FullName;
-                output.WorkshopDirectory = workshopDir.GetDirectories(@"content").SingleOrDefault()?.GetDirectories(appIdStr).SingleOrDefault()?.FullName;
-            }
+            output.DownloadDirectory = ExistingDirectory(Path.Combine(containingAppsDir.FullName, "downloading", appIdStr));
+            var workshopDir = Path.Combine(containingAppsDir.FullName, "workshop");
+            var workshopManifest = Path.Combine(workshopDir, $"appworkshop_{appIdStr}.acf");
+            if (File.Exists(workshopManifest)) output.WorkshopManifestPath = workshopManifest;
+            output.WorkshopDirectory = ExistingDirectory(Path.Combine(workshopDir, "content", appIdStr));
 
             return output;
         }
+
+        private static string? ExistingDirectory(string path) => Directory.Exists(path) ? path : null;
 
         internal static bool IsSingleDirectoryName([NotNullWhen(true)] string? name) =>
             !string.IsNullOrWhiteSpace(name) && name != "." && name != ".." &&
@@ -99,33 +102,11 @@ namespace SteamHelper
             var key = keyName.Trim().Trim('"');
             foreach (var line in manifestStrings)
             {
-                var index = 0;
-                if (!TryReadQuoted(line, ref index, out var candidate) ||
+                if (!VdfText.TryReadPair(line, out var candidate, out var value) ||
                     !candidate.Equals(key, StringComparison.OrdinalIgnoreCase)) continue;
-                if (TryReadQuoted(line, ref index, out var value)) return value;
+                return value;
             }
             return null;
-        }
-
-        private static bool TryReadQuoted(string line, ref int index, out string value)
-        {
-            value = string.Empty;
-            while (index < line.Length && char.IsWhiteSpace(line[index])) index++;
-            if (index >= line.Length || line[index++] != '"') return false;
-            var result = new StringBuilder();
-            while (index < line.Length)
-            {
-                var current = line[index++];
-                if (current == '"')
-                {
-                    value = result.ToString();
-                    return true;
-                }
-                if (current == '\\' && index < line.Length && (line[index] == '\\' || line[index] == '"'))
-                    current = line[index++];
-                result.Append(current);
-            }
-            return false;
         }
 
         public int AppId { get; }

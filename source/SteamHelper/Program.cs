@@ -9,7 +9,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using Klocman;
 using Microsoft.Win32.Interop;
@@ -33,8 +32,7 @@ namespace SteamHelper
                 {
                     case QueryType.GetInfo:
                         var appInfo = SteamApplicationInfo.FromAppId(options.AppId);
-                        foreach (var property in typeof(SteamApplicationInfo).GetProperties(BindingFlags.Public | BindingFlags.Instance))
-                            Console.WriteLine("{0} - {1}", property.Name, property.GetValue(appInfo, null) ?? "N/A");
+                        appInfo.WriteTo(Console.Out);
                         break;
 
                     case QueryType.Uninstall:
@@ -44,7 +42,7 @@ namespace SteamHelper
                         if (!options.IncludeInfo)
                         {
                             foreach (var result in SteamInstallation.Instance.SteamAppsLocations
-                                    .SelectMany(x => Directory.GetFiles(x, @"appmanifest_*.acf"))
+                                    .SelectMany(x => Directory.EnumerateFiles(x, @"appmanifest_*.acf"))
                                     .Select(path => SteamApplicationInfo.TryGetManifestAppId(Path.GetFileName(path), out var appId) ? (int?)appId : null)
                                     .Where(appId => appId.HasValue)
                                     .Select(appId => appId.GetValueOrDefault())
@@ -56,7 +54,7 @@ namespace SteamHelper
                         {
                             var query = from appsLocStr in SteamInstallation.Instance.SteamAppsLocations
                                         let appsLocation = new DirectoryInfo(appsLocStr)
-                                        from manifest in appsLocation.GetFiles(@"appmanifest_*.acf")
+                                        from manifest in appsLocation.EnumerateFiles(@"appmanifest_*.acf")
                                         let info = SteamApplicationInfo.FromAppManifest(manifest, appsLocation)
                                         where info != null
                                         orderby info.AppId
@@ -99,6 +97,7 @@ namespace SteamHelper
             var silentSwitch = false;
             var infoSwitch = false;
             var appId = 0;
+            var hasAppId = false;
 
             foreach (var arg in args)
             {
@@ -140,8 +139,10 @@ namespace SteamHelper
                         break;
 
                     default:
-                        if (appId != default(int)) throw new FormatException(@"Multiple AppIDs specified");
-                        if (!int.TryParse(arg, out appId)) throw new FormatException($@"Unknown argument: {arg}");
+                        if (hasAppId) throw new FormatException(@"Multiple AppIDs specified");
+                        if (!int.TryParse(arg, NumberStyles.None, CultureInfo.InvariantCulture, out appId) || appId <= 0)
+                            throw new FormatException($@"Unknown argument: {arg}");
+                        hasAppId = true;
                         break;
                 }
             }

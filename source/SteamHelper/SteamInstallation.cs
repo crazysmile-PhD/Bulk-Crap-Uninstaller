@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -43,18 +43,15 @@ namespace SteamHelper
             {
                 if (!File.Exists(vdfPath)) continue;
 
-                foreach (var line in File.ReadAllLines(vdfPath))
+                foreach (var line in File.ReadLines(vdfPath))
                 {
-
-                    var pieces = line.Split('\"').Where(p => !string.IsNullOrWhiteSpace(p.Trim())).ToList();
-                    if (pieces.Count != 2) continue;
+                    if (!VdfText.TryReadPair(line, out var key, out var value)) continue;
 
                     // Older libraryfolders.vdf files used numeric keys for paths.
-                    if (pieces[0] == "path" || uint.TryParse(pieces[0], NumberStyles.None, CultureInfo.InvariantCulture, out _))
+                    if (key.Equals("path", StringComparison.OrdinalIgnoreCase) || uint.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out _))
                     {
-                        var libraryPath = pieces[1].Replace(@"\\", @"\", StringComparison.Ordinal);
-                        if (Path.IsPathFullyQualified(libraryPath))
-                            libraryLocations.Add(Path.Combine(libraryPath, "steamapps"));
+                        if (Path.IsPathFullyQualified(value))
+                            libraryLocations.Add(Path.Combine(value, "steamapps"));
                     }
                 }
             }

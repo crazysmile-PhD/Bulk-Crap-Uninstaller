@@ -31,6 +31,11 @@ namespace BulkCrapUninstallerTests
                 File.WriteAllText(Path.Combine(root.FullName, "Steam.exe"), string.Empty);
                 File.WriteAllText(nestedExecutable, string.Empty);
                 Assert.AreEqual(nestedExecutable, SteamInstallation.GetExecutableFromCommand(nestedExecutable + " -arg"));
+
+                var ambiguousDirectory = Directory.CreateDirectory(Path.Combine(root.FullName, "Steam.Library-SSD=fast;1"));
+                var ambiguousExecutable = Path.Combine(ambiguousDirectory.FullName, "steam.exe");
+                File.WriteAllText(ambiguousExecutable, string.Empty);
+                Assert.AreEqual(ambiguousExecutable, SteamInstallation.GetExecutableFromCommand(ambiguousExecutable + " -arg"));
             }
             finally { root.Delete(true); }
         }
@@ -48,11 +53,13 @@ namespace BulkCrapUninstallerTests
                 var config = Directory.CreateDirectory(Path.Combine(install.FullName, "config"));
                 static string Escape(string path) => path.Replace(@"\", @"\\", StringComparison.Ordinal);
                 File.WriteAllText(Path.Combine(config.FullName, "libraryfolders.vdf"),
-                    "\"path\" \"" + Escape(modern.Parent!.FullName) + "\"\n" +
+                    "\"path\" \"" + Escape(modern.Parent!.FullName) + "\" // \"modern library\"\n" +
                     "\"1\" \"" + Escape(legacy.Parent!.FullName) + "\"\n" +
                     "\"42\" \"12345\"\n");
                 File.WriteAllText(Path.Combine(primary.FullName, "libraryfolders.vdf"),
-                    "\"path\" \"" + Escape(modern.Parent.FullName.ToUpperInvariant()) + "\"\n");
+                    "\"PATH\" \"" + Escape(modern.Parent.FullName.ToUpperInvariant()) + "\"\n" +
+                    "// \"path\" \"" + Escape(root.FullName) + "\"\n" +
+                    "\"path\" \"unterminated\n");
 
                 var actual = SteamInstallation.FindSteamAppsLocations(install.FullName).ToArray();
                 Assert.AreEqual(3, actual.Length);
