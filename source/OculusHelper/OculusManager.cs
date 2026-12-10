@@ -8,10 +8,10 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Klocman;
 using Klocman.Tools;
 using Microsoft.Win32;
-using Newtonsoft.Json;
 
 namespace OculusHelper
 {
@@ -20,6 +20,11 @@ namespace OculusHelper
     {
         private static IEnumerable<string>? _oculusLibraryLocations;
         private static readonly char[] PathSeparators = { '\\', '/' };
+        private static readonly JsonDocumentOptions ManifestJsonOptions = new()
+        {
+            AllowTrailingCommas = true,
+            CommentHandling = JsonCommentHandling.Skip
+        };
 
         private static IEnumerable<string> OculusLibraryLocations =>
             _oculusLibraryLocations ?? (_oculusLibraryLocations = FindOculusLibraryLocations());
@@ -97,10 +102,11 @@ namespace OculusHelper
 
                     try
                     {
-                        var json = JsonConvert.DeserializeXNode(File.ReadAllText(jsonFile), "root")?.Root;
-                        if (json == null) continue;
+                        using var document = JsonDocument.Parse(File.ReadAllText(jsonFile), ManifestJsonOptions);
+                        var json = document.RootElement;
+                        if (json.ValueKind != JsonValueKind.Object) continue;
 
-                        var name = json.Element("canonicalName")?.Value;
+                        var name = ReadManifestValue(json, "canonicalName");
                         if (!IsSingleDirectoryName(name) ||
                             !string.Equals(Path.GetFileNameWithoutExtension(jsonFile), name, StringComparison.OrdinalIgnoreCase))
                             continue;
@@ -108,13 +114,13 @@ namespace OculusHelper
                         var installLoc = Path.Combine(software, name);
                         if (!Directory.Exists(installLoc)) continue;
 
-                        var launchFile = json.Element("launchFile")?.Value;
+                        var launchFile = ReadManifestValue(json, "launchFile");
                         var executable = ResolveContainedLaunchPath(installLoc, launchFile);
 
                         apps.Add(new OculusApp(
                             name,
-                            json.Element("version")?.Value,
-                            bool.TryParse(json.Element("isCore")?.Value, out var isCore) ? isCore : null,
+                            ReadManifestValue(json, "version"),
+                            bool.TryParse(ReadManifestValue(json, "isCore"), out var isCore) ? isCore : null,
                             installLoc,
                             executable,
                             lib,
@@ -132,6 +138,23 @@ namespace OculusHelper
             }
 
             return apps;
+        }
+
+        private static string? ReadManifestValue(JsonElement json, string name)
+        {
+            // XElement.Element previously selected the first matching child.
+            foreach (var property in json.EnumerateObject())
+            {
+                if (!property.NameEquals(name)) continue;
+                return property.Value.ValueKind switch
+                {
+                    JsonValueKind.String => property.Value.GetString(),
+                    JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => property.Value.GetRawText(),
+                    JsonValueKind.Null => string.Empty,
+                    _ => null
+                };
+            }
+            return null;
         }
 
         internal static bool IsSingleDirectoryName([NotNullWhen(true)] string? name) =>

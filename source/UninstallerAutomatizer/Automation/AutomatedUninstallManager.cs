@@ -12,16 +12,13 @@ using System.Linq;
 using System.Resources;
 using System.Threading;
 using System.Windows.Forms;
-using FlaUI.Adapter.White;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
+using FlaUI.Core.Input;
 using FlaUI.Core.WindowsAPI;
 using FlaUI.UIA3;
 using Klocman.Extensions;
 using Klocman.Tools;
-using TestStack.White.UIItems;
-using TestStack.White.UIItems.Finders;
-using TestStack.White.WindowsAPI;
 using UninstallerAutomatizer.Properties;
 using Application = FlaUI.Core.Application;
 using Button = FlaUI.Core.AutomationElements.Button;
@@ -49,6 +46,7 @@ namespace UninstallerAutomatizer
         private static readonly string[] BadButtonNames;
 
         private static bool _hideAutomatizedWindows = true;
+        private static readonly UIA3Automation Automation = new();
 
         static AutomatedUninstallManager()
         {
@@ -76,7 +74,6 @@ namespace UninstallerAutomatizer
 
             Localization.Culture = loc;
 
-            WhiteAdapter.Initialize(new UIA3Automation());
         }
 
         public static event EventHandler HideAutomatizedWindowsChanged;
@@ -173,7 +170,7 @@ namespace UninstallerAutomatizer
                     statusCallback(Localization.Message_Automation_WindowSearching);
 
                     windows.Clear();
-                    windows.AddRange(app.GetAllTopLevelWindows(WhiteAdapter.Automation));
+                    windows.AddRange(app.GetAllTopLevelWindows(Automation));
 
                     SetWindowVisibility(windows, HideAutomatizedWindows);
 
@@ -273,7 +270,7 @@ namespace UninstallerAutomatizer
         private static void ProcessNsisPopups(Application app, Window mainWindow, ICollection<string> seenWindows, Action<string> statusCallback)
         {
 
-            var currentWindows = app.GetAllTopLevelWindows(WhiteAdapter.Automation);
+            var currentWindows = app.GetAllTopLevelWindows(Automation);
             var popupWindow = currentWindows.SingleOrDefault(x => !x.Equals(mainWindow));
 
             if (popupWindow == null)
@@ -304,7 +301,7 @@ namespace UninstallerAutomatizer
         {
             statusCallback("Looking for buttons to press...");
 
-            var allButtons = target.FindAllChildren(SearchCriteria.ConditionFactory.ByControlType(ControlType.Button))
+            var allButtons = target.FindAllChildren(cf => cf.ByControlType(ControlType.Button))
                 .Select(x => x.AsButton())
                 .ToList();
 
@@ -354,13 +351,14 @@ namespace UninstallerAutomatizer
 
                 target.Focus();
                 nextButton.Focus();
-                nextButton.KeyIn(KeyboardInput.SpecialKeys.RETURN);
+                Keyboard.Type(VirtualKeyShort.RETURN);
+                Thread.Sleep(5000);
             }
         }
 
         private static void ProcessRadioButtons(Window target, Action<string> statusCallback)
         {
-            var allRadios = target.FindAllChildren(SearchCriteria.ConditionFactory.ByControlType(ControlType.RadioButton))
+            var allRadios = target.FindAllChildren(cf => cf.ByControlType(ControlType.RadioButton))
                                 .Select(x => x.AsRadioButton()).ToList();
             if (allRadios.Any())
             {
