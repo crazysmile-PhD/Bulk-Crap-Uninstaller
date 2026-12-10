@@ -321,11 +321,9 @@ Return codes:
             var targets = apps.Select(a => new BulkUninstallEntry(a, a.QuietUninstallPossible, UninstallStatus.Waiting))
                 .ToList();
             var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(false, isQuiet, isDryRun, true, true, new AutomationDaemonOptions
+                new BulkUninstallConfiguration(false, isQuiet, isDryRun, false, false, new AutomationDaemonOptions
                 {
-                    Enabled = true,
-                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
-                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
+                    Enabled = false
                 }));
             var isDone = false;
             task.OnStatusChanged += (sender, args) =>
@@ -451,10 +449,7 @@ Return codes:
                     Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml")),
                 Automation = new UninstallAutomationOptions
                 {
-                    Enabled = true,
-                    KillStuck = true,
-                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
-                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
+                    Enabled = false
                 }
             };
 

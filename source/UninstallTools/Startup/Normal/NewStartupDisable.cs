@@ -70,19 +70,22 @@ namespace UninstallTools.Startup.Normal
         }
 
         private static bool GetDisabled(StartupEntry startupEntry)
+            => ReadDisabledState(GetStartupApprovedKey(startupEntry), startupEntry.EntryLongName);
+
+        internal static bool ReadDisabledState(string registryPath, string valueName)
         {
             try
             {
-                using (var key = RegistryTools.CreateSubKeyRecursively(GetStartupApprovedKey(startupEntry)))
+                using (var key = RegistryTools.OpenRegistryKey(registryPath))
                 {
-                    return key.GetValue(startupEntry.EntryLongName) is byte[] bytes 
+                    return key?.GetValue(valueName) is byte[] bytes
                         && bytes.Length > 0 
                         && !bytes[0].Equals(0x02);
                 }
             }
             catch (SystemException ex)
             {
-                Trace.WriteLine($"Failed to get Disabled start-up state for {startupEntry.ProgramName}: {ex}");
+                Trace.WriteLine($"Failed to get Disabled start-up state for {registryPath}: {ex}");
                 return false;
             }
         }

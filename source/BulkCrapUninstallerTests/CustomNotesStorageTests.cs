@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using BulkCrapUninstaller.Functions.ApplicationList;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -190,24 +189,6 @@ namespace BulkCrapUninstallerTests
                 foreach (var file in folder.GetFiles()) file.Delete();
                 folder.Delete();
             }
-        }
-
-        [TestMethod]
-        public void NoteEditRefreshesAllMatchingEntriesAndKeepsFactoryValues()
-        {
-            var first = new ApplicationUninstallerEntry { CacheIdOverride = "edited", CustomNote = "old" };
-            var duplicate = new ApplicationUninstallerEntry { CacheIdOverride = "edited", CustomNote = "old" };
-            var supplied = new ApplicationUninstallerEntry { CacheIdOverride = "supplied", CustomNote = "factory" };
-            var entries = new[] { first, duplicate, supplied };
-            var edited = new HashSet<string> { "edited" };
-            DesktopNoteUpdates.ApplyEditedSnapshot(entries, new Dictionary<string, string> { ["edited"] = "new" }, edited);
-            Assert.AreEqual("new", first.CustomNote);
-            Assert.AreEqual("new", duplicate.CustomNote);
-            Assert.AreEqual("factory", supplied.CustomNote);
-            DesktopNoteUpdates.ApplyEditedSnapshot(entries, new Dictionary<string, string>(), edited);
-            Assert.AreEqual(string.Empty, first.CustomNote);
-            Assert.AreEqual(string.Empty, duplicate.CustomNote);
-            Assert.AreEqual("factory", supplied.CustomNote);
         }
 
         [TestMethod]

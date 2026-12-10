@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using BCU.Wpf.Services;
+using Microsoft.Win32;
+using UninstallTools;
+using UninstallTools.Junk;
+using UninstallTools.Junk.Containers;
+
+namespace BCU.Wpf;
+
+public partial class CleanupWindow : Window
+{
+    private readonly IReadOnlyCollection<ApplicationUninstallerEntry> _inventory;
+    private readonly IReadOnlyCollection<ApplicationUninstallerEntry> _targets;
+    private readonly bool _scanOrphans;
+    private readonly bool _inventoryComplete;
+    private List<CleanupRow> _rows = new();
+    private bool _busy;
+    private bool _scanComplete;
+
+    public CleanupWindow(IReadOnlyCollection<ApplicationUninstallerEntry> inventory,
+        IReadOnlyCollection<ApplicationUninstallerEntry> targets, bool scanOrphans, bool inventoryComplete)
+    {
+        ArgumentNullException.ThrowIfNull(inventory);
+        ArgumentNullException.ThrowIfNull(targets);
+        _inventory = inventory.Where(x => x != null && x is not DemoApplicationEntry).ToArray();
+        _targets = targets.Where(x => x != null && x is not DemoApplicationEntry).ToArray();
+        _scanOrphans = scanOrphans;
+        _inventoryComplete = inventoryComplete;
+        InitializeComponent();
+        Title = AppLocalization.Text(scanOrphans ? "OrphanTitle" : "CleanupTitle");
+        IntroText.Text = scanOrphans
+            ? AppLocalization.Text("OrphanIntro")
+            : AppLocalization.Text("CleanupIntro");
+    }
+
+    private async void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (!_inventoryComplete || _inventory.Count == 0)
+        {
+            StatusText.Text = AppLocalization.Text("CleanupNoInventory");
+            return;
+        }
+        if (!_scanOrphans && _targets.Count == 0)
+        {
+            StatusText.Text = AppLocalization.Text("CleanupNoTargets");
+            return;
+        }
+        SetBusy(true, AppLocalization.Text("CleanupScanning"));
+        try
+        {
+            var warnings = new List<string>();
+            IProgress<string> progress = new Progress<string>(message => { if (_busy) StatusText.Text = message; });
+            var result = await Task.Run(() =>
+            {
+                var items = _scanOrphans
+                    ? JunkManager.FindProgramFilesJunk(_inventory.ToList(), Array.Empty<string>())
+                    : JunkManager.FindJunk(_targets, _inventory.ToList(), report =>
+                        progress.Report(report.Inner?.Message ?? report.Message),
+                        UninstallToolsGlobalConfig.CaptureProgramFileRoots(Array.Empty<string>()),
+                        error => warnings.Add(error.Message));
+                return items.ToList();
+            });
+            _scanComplete = warnings.Count == 0;
+            _rows = result.Select(x => new CleanupRow(x)).ToList();
+            ResultsGrid.ItemsSource = _rows;
+            var warningText = warnings.Count > 0 ? AppLocalization.Text("CleanupWarning") + string.Join("；", warnings.Distinct()) : "";
+            StatusText.Text = string.Format(AppLocalization.Text("CleanupCount"), _rows.Count) + warningText +
+                (_scanOrphans ? AppLocalization.Text("OrphanWarning") : "");
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = AppLocalization.Text("CleanupScanFailed") + ex.Message;
+        }
+        finally { SetBusy(false); }
+    }
+
+    private void Details_Click(object sender, RoutedEventArgs e)
+    {
+        if (ResultsGrid.SelectedItem is not CleanupRow row) return;
+        var parts = row.Item.Confidence.ConfidenceParts.Select(x => $"{x.Change:+#;-#;0}: {x.Reason}");
+        MessageBox.Show(this, string.Join(Environment.NewLine, parts.DefaultIfEmpty(AppLocalization.Text("CleanupNoEvidence"))),
+            AppLocalization.Text("CleanupDetailsTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private async void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        ResultsGrid.CommitEdit();
+        ResultsGrid.CommitEdit();
+        var selected = _rows.Where(x => x.Selected && !x.Processed).ToArray();
+        if (selected.Length == 0)
+        {
+            MessageBox.Show(this, AppLocalization.Text("CleanupChoose"), AppLocalization.Text("CleanupNoSelection"), MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var detail = string.Join(Environment.NewLine, selected.Take(10).Select(x => "• " + x.Name));
+        if (selected.Length > 10) detail += Environment.NewLine + string.Format(AppLocalization.Text("CleanupMore"), selected.Length - 10);
+        var text = string.Format(AppLocalization.Text("CleanupConfirm"), selected.Length) + "\n\n" + detail;
+        if (MessageBox.Show(this, text, AppLocalization.Text("CleanupConfirmTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+        var registryPaths = selected.Select(x => x.Item).OfType<RegistryKeyJunk>()
+            .Select(x => x.FullRegKeyPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        string backupDirectory = null;
+        if (registryPaths.Length > 0)
+        {
+            MessageBox.Show(this, AppLocalization.Text("CleanupBackupHint"), AppLocalization.Text("CleanupBackupTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+            var folder = new OpenFolderDialog { Title = AppLocalization.Text("CleanupBackupChoose") };
+            if (folder.ShowDialog(this) != true) return;
+            backupDirectory = Path.Combine(folder.FolderName, "BCU-registry-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
+        }
+        else if (selected.Any(x => x.Item is StartupJunkNode or RunProcessJunk) &&
+                 MessageBox.Show(this, AppLocalization.Text("CleanupNoBackup"), AppLocalization.Text("CleanupNoBackupTitle"), MessageBoxButton.YesNo,
+                     MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+        SetBusy(true, AppLocalization.Text("CleanupWorking"));
+        try
+        {
+            if (registryPaths.Length > 0)
+            {
+                try { await Task.Run(() => ExportRegistry(registryPaths, backupDirectory)); }
+                catch (Exception ex)
+                {
+                    StatusText.Text = AppLocalization.Text("CleanupBackupFailed") + ex.Message;
+                    MessageBox.Show(this, StatusText.Text, AppLocalization.Text("CleanupBackupFailedTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+            }
+            var succeeded = 0;
+            var failed = 0;
+            var unverified = 0;
+            foreach (var row in selected)
+            {
+                try
+                {
+                    await Task.Run(row.Item.Delete);
+                    if (row.Item is RunProcessJunk)
+                    {
+                        row.Status = AppLocalization.Text("CleanupUnverified");
+                        unverified++;
+                    }
+                    else
+                    {
+                        row.Status = AppLocalization.Text("CleanupProcessed");
+                        succeeded++;
+                    }
+                }
+                catch (Exception ex) { row.Status = AppLocalization.Text("CleanupFailed") + ex.Message; failed++; }
+                row.Processed = true;
+                row.Selected = false;
+            }
+            ResultsGrid.Items.Refresh();
+            StatusText.Text = string.Format(AppLocalization.Text("CleanupSummary"), succeeded, failed, unverified) +
+                (backupDirectory == null ? "" : AppLocalization.Text("CleanupBackupLocation") + backupDirectory);
+        }
+        finally { SetBusy(false); }
+    }
+
+    private static void ExportRegistry(IReadOnlyList<string> paths, string directory)
+    {
+        Directory.CreateDirectory(directory);
+        for (var i = 0; i < paths.Count; i++)
+        {
+            var file = Path.Combine(directory, $"registry-{i + 1:D4}.reg");
+            RegistryEditService.Export(paths[i], file);
+        }
+    }
+
+    private void SetBusy(bool busy, string status = null)
+    {
+        _busy = busy;
+        if (status != null) StatusText.Text = status;
+        ResultsGrid.IsEnabled = !busy;
+        DetailsButton.IsEnabled = !busy;
+        DeleteButton.IsEnabled = !busy && _inventoryComplete && _scanComplete && _rows.Any(x => !x.Processed);
+        CloseButton.IsEnabled = !busy;
+    }
+
+    private void Window_Closing(object sender, CancelEventArgs e)
+    {
+        if (_busy) e.Cancel = true;
+    }
+
+    private sealed class CleanupRow
+    {
+        public CleanupRow(IJunkResult item) { Item = item; }
+        public IJunkResult Item { get; }
+        public bool Selected { get; set; }
+        public bool Processed { get; set; }
+        public string Application => Item.Application?.DisplayName ?? "—";
+        public string Kind => Item is RegistryValueJunk ? AppLocalization.Text("CleanupRegistryValue") : Item is RegistryKeyJunk ? AppLocalization.Text("CleanupRegistryKey") :
+            Item is FileSystemJunk ? AppLocalization.Text("CleanupFile") : Item is StartupJunkNode ? AppLocalization.Text("CleanupStartup") : Item is RunProcessJunk ? AppLocalization.Text("CleanupCommand") : Item.GetType().Name;
+        public string Confidence => Item.Confidence.GetConfidence().ToString();
+        public string Name => Item.GetDisplayName();
+        public string Status { get; set; } = AppLocalization.Text("CleanupPending");
+    }
+}

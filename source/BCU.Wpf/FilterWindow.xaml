@@ -1,0 +1,27 @@
+<Window x:Class="BCU.Wpf.FilterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="进阶筛选" Width="1000" Height="560" MinWidth="720" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="16">
+        <TextBlock x:Name="IntroText" DockPanel.Dock="Top" Margin="0,0,0,12" TextWrapping="Wrap"
+                   Text="同一组中的条件全部满足才匹配；不同包含组之间任一匹配即可。排除组优先。留空将清除进阶筛选。" />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="RemoveButton" Content="删除所选条件" Click="Remove_Click" Padding="12,6" Margin="0,0,8,0" />
+            <Button x:Name="CancelButton" Content="取消" IsCancel="True" Padding="18,6" Margin="0,0,8,0" />
+            <Button x:Name="ApplyButton" Content="应用" IsDefault="True" Click="Apply_Click" Padding="18,6" />
+        </StackPanel>
+        <DataGrid x:Name="RuleGrid" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="True"
+                  SelectionUnit="FullRow" SelectionMode="Extended" MinRowHeight="26">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="组" Binding="{Binding Group}" Width="45" />
+                <DataGridComboBoxColumn Header="字段" SelectedValueBinding="{Binding Target}" SelectedValuePath="Id" DisplayMemberPath="Name" Width="150" />
+                <DataGridComboBoxColumn Header="比较方式" SelectedItemBinding="{Binding Method}" Width="125" />
+                <DataGridTextColumn Header="值" Binding="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                <DataGridCheckBoxColumn Header="反转" Binding="{Binding Invert}" Width="55" />
+                <DataGridCheckBoxColumn Header="排除组" Binding="{Binding Exclude}" Width="70" />
+                <DataGridCheckBoxColumn Header="启用" Binding="{Binding Enabled}" Width="55" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

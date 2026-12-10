@@ -1,0 +1,25 @@
+<Window x:Class="BCU.Wpf.TreemapWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BCU.Wpf"
+        Title="应用大小树状图" Width="1000" Height="650" MinWidth="600" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="16">
+        <TextBlock x:Name="IntroText" DockPanel.Dock="Top" Margin="0,0,0,10" TextWrapping="Wrap"
+                   Text="矩形面积表示估计大小。大小未知的项目不显示；这些数据可能不准确。选择项目后可返回主列表。" />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="CloseButton" Content="关闭" IsCancel="True" Padding="18,6" Margin="0,0,8,0" />
+            <Button x:Name="SelectButton" Content="在列表中选择" Click="Select_Click" Padding="18,6" IsEnabled="False" />
+        </StackPanel>
+        <TextBlock x:Name="DetailText" DockPanel.Dock="Bottom" Margin="0,8,0,0" Text="选择矩形查看应用。" />
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="240" /></Grid.ColumnDefinitions>
+            <Border BorderBrush="#CBD5E1" BorderThickness="1" Margin="0,0,10,0" ClipToBounds="True">
+                <local:TreemapSurface x:Name="Map" />
+            </Border>
+            <ListBox x:Name="EntriesList" Grid.Column="1" DisplayMemberPath="DisplayName"
+                     SelectionChanged="EntriesList_SelectionChanged" MouseDoubleClick="EntriesList_MouseDoubleClick"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" />
+        </Grid>
+    </DockPanel>
+</Window>
