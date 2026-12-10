@@ -34,26 +34,21 @@ namespace UninstallTools
 
         public static void SerializeApplicationEntries(string filename, IEnumerable<ApplicationUninstallerEntry> items)
         {
-            var sanitizedItems = items?
-                .Select(CloneAndSanitizeForXmlExport)
-                .ToList() ?? new List<ApplicationUninstallerEntry>();
-
-            SerializationTools.SerializeToXml(filename, new ApplicationEntrySerializer(sanitizedItems));
+            SerializationTools.SerializeToXml(filename, CreateXmlExport(items));
         }
 
         public static string SerializeApplicationEntriesToXml(IEnumerable<ApplicationUninstallerEntry> items)
         {
-            var sanitizedItems = items?
-                .Select(CloneAndSanitizeForXmlExport)
-                .ToList() ?? new List<ApplicationUninstallerEntry>();
-
             var serializer = new XmlSerializer(typeof(ApplicationEntrySerializer));
             using (var writer = new Utf8StringWriter())
             {
-                serializer.Serialize(writer, new ApplicationEntrySerializer(sanitizedItems));
+                serializer.Serialize(writer, CreateXmlExport(items));
                 return writer.ToString();
             }
         }
+
+        private static ApplicationEntrySerializer CreateXmlExport(IEnumerable<ApplicationUninstallerEntry> items) =>
+            new((items ?? []).Select(CloneAndSanitizeForXmlExport));
 
         private sealed class Utf8StringWriter : StringWriter
         {
