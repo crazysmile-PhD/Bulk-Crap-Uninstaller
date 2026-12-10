@@ -139,24 +139,37 @@ public sealed class ApplicationMaintenanceWindow : Window
 
     private async Task SaveAsync()
     {
-        if (_busy || _values.SelectedItem is not RegistryValueRow row || row.Value is not string || row.Kind is not (RegistryValueKind.String or RegistryValueKind.ExpandString)) return;
+        if (_busy || RegistryRefreshRequired || _values.SelectedItem is not RegistryValueRow row || row.Value is not string || row.Kind is not (RegistryValueKind.String or RegistryValueKind.ExpandString)) return;
         if (_entry.IsProtected || !_entry.IsValid) { MessageBox.Show(this, T("受保护或无效的应用不能编辑。", "Protected or invalid applications cannot be edited.")); return; }
         var newValue = _editor.Text;
         if (MessageBox.Show(this, string.Format(T("确定修改此值吗？将先备份整个注册表键。\n\n{0}\n{1}", "Change this value? The entire registry key will be backed up first.\n\n{0}\n{1}"), _entry.RegistryPath, row.Label), T("确认修改", "Confirm edit"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         SetBusy(true);
         try
         {
-            var path = await Task.Run(() => RegistryEditService.Save(_entry, row, newValue));
+            var path = await SaveAndInvalidateAsync(() => Task.Run(() => RegistryEditService.Save(_entry, row, newValue)));
             LoadValues();
-            _status.Text = T("已保存。备份：", "Saved. Backup: ") + path;
+            _status.Text = T("已保存。请关闭窗口以刷新应用列表。备份：", "Saved. Close this window to refresh the application list. Backup: ") + path;
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, T("保存失败", "Save failed"), MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex)
+        {
+            _status.Text = T("保存未能确认；请关闭窗口以刷新应用列表。", "Save could not be confirmed. Close this window to refresh the application list.");
+            MessageBox.Show(this, ex.Message, T("保存失败", "Save failed"), MessageBoxButton.OK, MessageBoxImage.Error);
+        }
         finally { SetBusy(false); }
+    }
+
+    internal async Task<string> SaveAndInvalidateAsync(Func<Task<string>> save)
+    {
+        // A failed write can still have changed the registry. Invalidate before
+        // attempting it, just as for deletion, so no stale command can run.
+        RegistryRefreshRequired = true;
+        UpdateButtons();
+        return await save();
     }
 
     private async Task MaintainAsync(bool repair)
     {
-        if (_busy || _entry.IsProtected || !_entry.IsValid) return;
+        if (_busy || RegistryRefreshRequired || _entry.IsProtected || !_entry.IsValid) return;
         var isMsi = _entry.UninstallerKind == UninstallerType.Msiexec && _entry.BundleProviderKey != Guid.Empty;
         if (repair && !isMsi) return;
         if (!repair && !isMsi && string.IsNullOrWhiteSpace(_entry.ModifyPath)) return;

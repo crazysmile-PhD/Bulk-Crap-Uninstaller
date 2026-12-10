@@ -97,7 +97,9 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = AppLocalization.Choose("扫描失败；原列表未更新。", "Discovery failed; the existing list was not updated.");
+            StatusText.Text = _view == null
+                ? AppLocalization.Choose("扫描失败；列表不可用，请重试刷新。", "Discovery failed; the list is unavailable. Please retry refresh.")
+                : AppLocalization.Choose("扫描失败；原列表未更新。", "Discovery failed; the existing list was not updated.");
             MessageBox.Show(this, ex.Message, AppLocalization.Choose("扫描失败", "Discovery failed"), MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
@@ -223,18 +225,23 @@ public partial class MainWindow : Window
             StopButton.Visibility = Visibility.Collapsed;
             // An uninstall can change the registry even when it fails or is stopped.
             // Do not allow later tools to act on the pre-operation snapshot.
-            AppsGrid.ItemsSource = null;
-            _view = null;
-            _inventory = Array.Empty<ApplicationUninstallerEntry>();
-            _inventoryComplete = false;
-            _advancedMatches = null;
-            CountText.Text = AppLocalization.Choose("列表待刷新", "List needs refreshing");
+            InvalidateInventory();
             SetBusy(false);
         }
         if (await LoadAppsAsync(preserveResults: true))
             StatusText.Text = _inventoryComplete
                 ? AppLocalization.Choose("列表已刷新；请查看下方卸载结果。", "List refreshed; review the uninstall results below.")
                 : AppLocalization.Choose("列表已刷新，但部分来源不完整；请查看下方详情。", "List refreshed, but some sources were incomplete; see details below.");
+    }
+
+    private void InvalidateInventory()
+    {
+        _view = null;
+        _inventory = Array.Empty<ApplicationUninstallerEntry>();
+        _inventoryComplete = false;
+        _advancedMatches = null;
+        AppsGrid.ItemsSource = null;
+        CountText.Text = AppLocalization.Choose("列表待刷新", "List needs refreshing");
     }
 
     private void Stop_Click(object sender, RoutedEventArgs e)

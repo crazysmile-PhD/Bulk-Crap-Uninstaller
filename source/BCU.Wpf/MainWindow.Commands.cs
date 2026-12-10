@@ -66,7 +66,14 @@ public partial class MainWindow
         if (selected.Length != 1) { MessageBox.Show(this, AppLocalization.Choose("请选择一个真实应用。", "Select one real application."), AppLocalization.Choose("应用维护", "Application maintenance")); return; }
         var window = new ApplicationMaintenanceWindow(selected[0]) { Owner = this };
         window.ShowDialog();
-        if (window.RegistryRefreshRequired) await LoadAppsAsync();
+        if (window.RegistryRefreshRequired) await RefreshAfterMaintenanceAsync(() => LoadAppsAsync(preserveResults: true));
+    }
+
+    internal async Task<bool> RefreshAfterMaintenanceAsync(Func<Task<bool>> refresh)
+    {
+        // Never allow a failed discovery to make the pre-edit snapshot usable.
+        InvalidateInventory();
+        return await refresh();
     }
 
     private async void AdvancedFilter_Click(object sender, RoutedEventArgs e)
