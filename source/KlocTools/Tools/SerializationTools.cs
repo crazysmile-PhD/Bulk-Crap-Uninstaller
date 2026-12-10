@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Xml;
 using System.Xml.Serialization;
 
 namespace Klocman.Tools
@@ -20,25 +21,23 @@ namespace Klocman.Tools
                 return input;
 
             StringBuilder output = null;
-            var consumedUtf16Chars = 0;
-
-            foreach (var rune in input.EnumerateRunes())
+            var copyFrom = 0;
+            for (var i = 0; i < input.Length; i++)
             {
-                if (IsValidXmlCharacter(rune))
+                if (XmlConvert.IsXmlChar(input[i]))
+                    continue;
+                if (char.IsSurrogatePair(input, i))
                 {
-                    output?.Append(rune.ToString());
-                }
-                else
-                {
-                    output ??= new StringBuilder(input.Length);
-                    if (consumedUtf16Chars > 0 && output.Length == 0)
-                        output.Append(input, 0, consumedUtf16Chars);
+                    i++;
+                    continue;
                 }
 
-                consumedUtf16Chars += rune.Utf16SequenceLength;
+                output ??= new StringBuilder(input.Length);
+                output.Append(input, copyFrom, i - copyFrom);
+                copyFrom = i + 1;
             }
 
-            return output?.ToString() ?? input;
+            return output == null ? input : output.Append(input, copyFrom, input.Length - copyFrom).ToString();
         }
 
         public static T DeserializeFromXml<T>(string fullFilename)
@@ -87,16 +86,6 @@ namespace Klocman.Tools
 
             public TValue Data { get; set; }
             public TKey Key { get; set; }
-        }
-
-        private static bool IsValidXmlCharacter(Rune value)
-        {
-            return value.Value == 0x9 ||
-                   value.Value == 0xA ||
-                   value.Value == 0xD ||
-                   (value.Value >= 0x20 && value.Value <= 0xD7FF) ||
-                   (value.Value >= 0xE000 && value.Value <= 0xFFFD) ||
-                   (value.Value >= 0x10000 && value.Value <= 0x10FFFF);
         }
     }
 }
