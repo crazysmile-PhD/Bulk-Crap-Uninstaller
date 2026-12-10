@@ -56,7 +56,7 @@ public partial class MainWindow : Window
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadAppsAsync();
 
-    private async System.Threading.Tasks.Task<bool> LoadAppsAsync(bool preserveResults = false)
+    private async System.Threading.Tasks.Task<bool> LoadAppsAsync()
     {
         if (_busy) return false;
         _inventoryComplete = false;
@@ -82,16 +82,9 @@ public partial class MainWindow : Window
             StatusText.Text = AppLocalization.Choose($"发现 {apps.Count} 个应用。", $"Found {apps.Count} applications.");
             if (_discovery.Warnings.Count > 0)
             {
-                ResultsText.Visibility = Visibility.Visible;
                 var warning = AppLocalization.Choose("部分来源可能不完整：", "Some sources may be incomplete:") + Environment.NewLine + string.Join(Environment.NewLine, _discovery.Warnings);
-                ResultsText.Text = preserveResults && !string.IsNullOrWhiteSpace(ResultsText.Text)
-                    ? ResultsText.Text.TrimEnd() + Environment.NewLine + Environment.NewLine + warning : warning;
-                StatusText.Text += AppLocalization.Choose(" 部分来源不完整，详情见下方。", " Some sources were incomplete; see details below.");
-            }
-            else if (!preserveResults)
-            {
-                ResultsText.Clear();
-                ResultsText.Visibility = Visibility.Collapsed;
+                StatusText.Text += AppLocalization.Choose(" 部分来源不完整。", " Some sources were incomplete.");
+                ShowDetails(AppLocalization.Choose("扫描警告", "Discovery warnings"), warning);
             }
             return true;
         }
@@ -179,13 +172,12 @@ public partial class MainWindow : Window
         if (MessageBox.Show(this, message, AppLocalization.Choose("确认卸载", "Confirm uninstall"), MessageBoxButton.YesNo, MessageBoxImage.Warning,
                 MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
-        ResultsText.Visibility = Visibility.Visible;
-        ResultsText.Clear();
         SetBusy(true, AppLocalization.Choose("正在准备卸载…", "Preparing uninstall…"));
         var operationId = _operationId;
         _stopping = false;
         StopButton.Visibility = Visibility.Visible;
         StopButton.IsEnabled = true;
+        var cleanupTargets = Array.Empty<ApplicationUninstallerEntry>();
         try
         {
             var progress = new Progress<string>(message =>
@@ -194,6 +186,7 @@ public partial class MainWindow : Window
                     StatusText.Text = message;
             });
             var results = await _uninstaller.UninstallAsync(selected, progress, preferQuiet: preferQuiet);
+            cleanupTargets = GetCompletedCleanupTargets(results);
             var report = new StringBuilder();
             foreach (var result in results)
             {
@@ -211,13 +204,12 @@ public partial class MainWindow : Window
                 if (!string.IsNullOrWhiteSpace(result.Error)) report.Append(" — ").Append(result.Error);
                 report.AppendLine();
             }
-            ResultsText.Text = report.ToString();
+            ShowDetails(AppLocalization.Choose("卸载结果", "Uninstall results"), report.ToString());
             StatusText.Text = AppLocalization.Choose("卸载任务已结束，正在刷新列表…", "Uninstall task finished. Refreshing the list…");
         }
         catch (Exception ex)
         {
             StatusText.Text = AppLocalization.Choose("卸载任务失败；请检查已执行项目并刷新。", "Uninstall task failed; check processed items and refresh.");
-            ResultsText.Text = ex.ToString();
             MessageBox.Show(this, ex.Message, AppLocalization.Choose("卸载失败", "Uninstall failed"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -228,10 +220,49 @@ public partial class MainWindow : Window
             InvalidateInventory();
             SetBusy(false);
         }
-        if (await LoadAppsAsync(preserveResults: true))
+        var refreshed = await LoadAppsAsync();
+        if (refreshed)
             StatusText.Text = _inventoryComplete
-                ? AppLocalization.Choose("列表已刷新；请查看下方卸载结果。", "List refreshed; review the uninstall results below.")
-                : AppLocalization.Choose("列表已刷新，但部分来源不完整；请查看下方详情。", "List refreshed, but some sources were incomplete; see details below.");
+                ? AppLocalization.Choose("卸载任务已结束，列表已刷新。", "Uninstall task finished; list refreshed.")
+                : AppLocalization.Choose("列表已刷新，但部分来源不完整。", "List refreshed, but some sources were incomplete.");
+
+        if (cleanupTargets.Length == 0) return;
+        if (!CanOfferPostUninstallCleanup(refreshed, _inventoryComplete, _inventory.Count, cleanupTargets.Length))
+        {
+            MessageBox.Show(this,
+                AppLocalization.Choose("无法扫描卸载残留，因为刷新后的应用清单不可用、不完整或为空。未执行残留扫描。", "Cannot scan for leftovers because the refreshed application inventory is unavailable, incomplete, or empty. No leftover scan was performed."),
+                AppLocalization.Choose("无法扫描残留", "Cannot scan leftovers"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (MessageBox.Show(this,
+                AppLocalization.Choose($"是否扫描 {cleanupTargets.Length} 个卸载程序已结束的应用，查找可能的残留？\n\n卸载程序结束不代表应用一定已被移除。扫描结果只是推测，请逐项审查；不会自动删除。", $"Scan for possible leftovers from {cleanupTargets.Length} completed uninstall(s)?\n\nAn uninstaller finishing does not guarantee that the application was removed. Results are estimates; review each item. Nothing will be deleted automatically."),
+                AppLocalization.Choose("扫描卸载残留", "Scan for leftovers"), MessageBoxButton.YesNo, MessageBoxImage.Question,
+                MessageBoxResult.Yes) == MessageBoxResult.Yes)
+            new CleanupWindow(_inventory, cleanupTargets, false, _inventoryComplete) { Owner = this }.ShowDialog();
+    }
+
+    internal static ApplicationUninstallerEntry[] GetCompletedCleanupTargets(IEnumerable<UninstallResult> results) =>
+        results.Where(result => result.Status == UninstallStatus.Completed).Select(result => result.Entry).ToArray();
+
+    internal static bool CanOfferPostUninstallCleanup(bool refreshSucceeded, bool inventoryComplete, int inventoryCount, int targetCount) =>
+        refreshSucceeded && inventoryComplete && inventoryCount > 0 && targetCount > 0;
+
+    private void ShowDetails(string title, string details)
+    {
+        var window = new Window
+        {
+            Owner = this, Title = title, Width = 600, Height = 360, MinWidth = 320, MinHeight = 200,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = System.Windows.Media.Brushes.White
+        };
+        var content = new DockPanel { Margin = new Thickness(16) };
+        var close = new Button { Content = AppLocalization.Choose("关闭", "Close"), MinWidth = 90, Padding = new Thickness(12, 6, 12, 6), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), IsCancel = true };
+        close.Click += (_, _) => window.Close();
+        DockPanel.SetDock(close, Dock.Bottom);
+        content.Children.Add(close);
+        content.Children.Add(new TextBox { Text = details, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, BorderThickness = new Thickness(0) });
+        window.Content = content;
+        window.ShowDialog();
     }
 
     private void InvalidateInventory()
