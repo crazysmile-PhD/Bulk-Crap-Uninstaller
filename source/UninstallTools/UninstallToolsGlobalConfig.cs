@@ -108,7 +108,7 @@ namespace UninstallTools
 
 
 
-        internal static List<DirectoryInfo> GetProgramFilesDirectories(IEnumerable<string> customProgramFiles)
+        internal static List<DirectoryInfo> GetProgramFilesDirectories(IEnumerable<string> customProgramFiles, Action<Exception> reportError = null)
         {
             var pfDirectories = new List<string>(2);
 
@@ -128,13 +128,20 @@ namespace UninstallTools
 
                 try
                 {
-                    var di = new DirectoryInfo(directory);
-                    if (di.Exists)
-                        output.Add(di);
+                    // DirectoryInfo.Exists also returns false for access errors. Check the
+                    // attributes explicitly so unreadable roots cannot look like missing ones.
+                    var attributes = File.GetAttributes(directory);
+                    if ((attributes & FileAttributes.Directory) == 0)
+                        throw new IOException($"Program files root is not a directory: {directory}");
+                    output.Add(new DirectoryInfo(directory));
                 }
-                catch (Exception ex)
+                catch (DirectoryNotFoundException) { }
+                catch (FileNotFoundException) { }
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    Debug.Fail("Failed to open dir", ex.Message);
+                    var failure = new IOException($"Failed to access program files root {directory}: {ex.Message}", ex);
+                    Trace.WriteLine(failure);
+                    reportError?.Invoke(failure);
                 }
             }
 
@@ -159,9 +166,11 @@ namespace UninstallTools
 
 
 
-        public static bool IsSystemDirectory(DirectoryInfo dir)
+        public static bool IsSystemDirectory(DirectoryInfo dir) => IsSystemDirectory(dir, dir.Attributes);
+
+        internal static bool IsSystemDirectory(DirectoryInfo dir, FileAttributes attributes)
         {
-            return (dir.Attributes & FileAttributes.System) == FileAttributes.System
+            return (attributes & FileAttributes.System) == FileAttributes.System
                    || dir.FullName.StartsWith(WindowsDirectory, StringComparison.OrdinalIgnoreCase)
                    || KnownDirectorySnapshot.DownloadsDirectory != null && dir.FullName.StartsWith(KnownDirectorySnapshot.DownloadsDirectory, StringComparison.OrdinalIgnoreCase)
                    || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));

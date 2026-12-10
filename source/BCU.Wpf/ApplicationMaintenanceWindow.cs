@@ -18,6 +18,7 @@ namespace BCU.Wpf;
 public sealed class ApplicationMaintenanceWindow : Window
 {
     private readonly ApplicationUninstallerEntry _entry;
+    private readonly Func<Task> _onInventoryChanged;
     private readonly DataGrid _values = new() { AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Single, Margin = new Thickness(0, 8, 0, 8) };
     private readonly TextBox _editor = new() { MinHeight = 55, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
@@ -30,9 +31,12 @@ public sealed class ApplicationMaintenanceWindow : Window
     public bool RegistryEntryDeleted { get; private set; }
     public bool RegistryRefreshRequired { get; private set; }
 
-    public ApplicationMaintenanceWindow(ApplicationUninstallerEntry entry)
+    public ApplicationMaintenanceWindow(ApplicationUninstallerEntry entry) : this(entry, null) { }
+
+    public ApplicationMaintenanceWindow(ApplicationUninstallerEntry entry, Func<Task> onInventoryChanged)
     {
         _entry = entry ?? throw new ArgumentNullException(nameof(entry));
+        _onInventoryChanged = onInventoryChanged;
         Title = T("应用维护 — ", "Application maintenance — ") + entry.DisplayName; Width = 900; Height = 630; MinWidth = 650; MinHeight = 420;
         var root = new DockPanel { Margin = new Thickness(14) };
         var header = new TextBlock { Text = T("注册表键：", "Registry key: ") + (entry.RegistryPath ?? T("不可用", "Unavailable")), TextWrapping = TextWrapping.Wrap };
@@ -100,27 +104,33 @@ public sealed class ApplicationMaintenanceWindow : Window
     private async Task DeleteRegistryEntryAsync()
     {
         if (_busy || RegistryRefreshRequired || !RegistryEditService.CanDeleteEntry(_entry)) return;
-        var message = string.Format(T("确定删除此应用的卸载注册表键及所有子键吗？这不会卸载应用。将先备份完整键；操作完成后请刷新应用列表。\n\n应用：{0}\n注册表键：{1}",
-            "Delete this application's uninstall registry key and all subkeys? This does not uninstall the application. The entire key will be backed up first; refresh the application list afterward.\n\nApplication: {0}\nRegistry key: {1}"), _entry.DisplayName, _entry.RegistryPath);
+        var message = string.Format(T("确定删除此应用的卸载注册表键及所有子键吗？这不会卸载应用。将先备份完整键，操作后刷新应用列表。\n\n应用：{0}\n注册表键：{1}",
+            "Delete this application's uninstall registry key and all subkeys? This does not uninstall the application. The entire key will be backed up first, and the application list refreshed afterward.\n\nApplication: {0}\nRegistry key: {1}"), _entry.DisplayName, _entry.RegistryPath);
         if (MessageBox.Show(this, message, T("确认删除注册表键", "Confirm registry key deletion"), MessageBoxButton.YesNo,
                 MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         RegistryRefreshRequired = true;
         SetBusy(true);
+        var succeeded = false;
         try
         {
             var backup = await Task.Run(() => RegistryEditService.DeleteEntry(_entry));
             RegistryEntryDeleted = true;
+            succeeded = true;
             _values.ItemsSource = null;
             _editor.Clear();
-            _status.Text = T("注册表键已删除，请刷新应用列表。备份：", "Registry key deleted. Refresh the application list. Backup: ") + backup;
-            MessageBox.Show(this, _status.Text, T("删除完成", "Deletion complete"), MessageBoxButton.OK, MessageBoxImage.Information);
+            _status.Text = T("注册表键已删除。备份：", "Registry key deleted. Backup: ") + backup;
         }
         catch (Exception ex)
         {
             _status.Text = T("删除失败，请刷新应用列表后重试：", "Deletion failed. Refresh the application list before retrying: ") + ex.Message;
-            MessageBox.Show(this, _status.Text, T("删除失败", "Deletion failed"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
-        finally { SetBusy(false); }
+        finally
+        {
+            await NotifyInventoryChangedAsync();
+            SetBusy(false);
+        }
+        MessageBox.Show(this, _status.Text, succeeded ? T("删除完成", "Deletion complete") : T("删除失败", "Deletion failed"),
+            MessageBoxButton.OK, succeeded ? MessageBoxImage.Information : MessageBoxImage.Error);
     }
 
     private void LoadValues()
@@ -144,18 +154,23 @@ public sealed class ApplicationMaintenanceWindow : Window
         var newValue = _editor.Text;
         if (MessageBox.Show(this, string.Format(T("确定修改此值吗？将先备份整个注册表键。\n\n{0}\n{1}", "Change this value? The entire registry key will be backed up first.\n\n{0}\n{1}"), _entry.RegistryPath, row.Label), T("确认修改", "Confirm edit"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         SetBusy(true);
+        Exception error = null;
         try
         {
             var path = await SaveAndInvalidateAsync(() => Task.Run(() => RegistryEditService.Save(_entry, row, newValue)));
             LoadValues();
-            _status.Text = T("已保存。请关闭窗口以刷新应用列表。备份：", "Saved. Close this window to refresh the application list. Backup: ") + path;
+            _status.Text = T("已保存注册表。备份：", "Registry saved. Backup: ") + path;
         }
         catch (Exception ex)
         {
-            _status.Text = T("保存未能确认；请关闭窗口以刷新应用列表。", "Save could not be confirmed. Close this window to refresh the application list.");
-            MessageBox.Show(this, ex.Message, T("保存失败", "Save failed"), MessageBoxButton.OK, MessageBoxImage.Error);
+            error = ex;
+            _status.Text = T("保存未能确认；应用列表需要刷新。", "Save could not be confirmed; the application list needs refreshing.");
         }
-        finally { SetBusy(false); }
+        finally
+        {
+            SetBusy(false);
+        }
+        if (error != null) MessageBox.Show(this, error.Message, T("保存失败", "Save failed"), MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
     internal async Task<string> SaveAndInvalidateAsync(Func<Task<string>> save)
@@ -164,7 +179,8 @@ public sealed class ApplicationMaintenanceWindow : Window
         // attempting it, just as for deletion, so no stale command can run.
         RegistryRefreshRequired = true;
         UpdateButtons();
-        return await save();
+        try { return await save(); }
+        finally { await NotifyInventoryChangedAsync(); }
     }
 
     private async Task MaintainAsync(bool repair)
@@ -175,6 +191,8 @@ public sealed class ApplicationMaintenanceWindow : Window
         if (!repair && !isMsi && string.IsNullOrWhiteSpace(_entry.ModifyPath)) return;
         var action = repair ? T("修复", "Repair") : T("修改 / 维护", "Modify / maintain");
         if (MessageBox.Show(this, string.Format(T("确定启动 {0} 的{1}程序吗？\n操作由安装程序执行。", "Start {1} for {0}?\nThe installer will perform the operation."), _entry.DisplayName, action), T("确认操作", "Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        // A failed or cancelled installer may already have changed registration.
+        RegistryRefreshRequired = true;
         SetBusy(true); _status.Text = T("正在等待安装程序…", "Waiting for the installer…");
         try
         {
@@ -189,7 +207,24 @@ public sealed class ApplicationMaintenanceWindow : Window
             _status.Text = string.Format(T("安装程序已退出，返回代码：{0}。", "Installer exited with code {0}."), code) + (code == 3010 ? T(" 需要重新启动。", " Restart required.") : "");
         }
         catch (Exception ex) { _status.Text = T("启动或执行失败：", "Start or execution failed: ") + ex.Message; }
-        finally { SetBusy(false); }
+        finally
+        {
+            _values.ItemsSource = null;
+            _editor.Clear();
+            await NotifyInventoryChangedAsync();
+            _status.Text += T(" 请关闭并重新打开维护窗口，以查看最新资料。", " Close and reopen maintenance to view the latest values.");
+            SetBusy(false);
+        }
+    }
+
+    private async Task NotifyInventoryChangedAsync()
+    {
+        if (_onInventoryChanged == null) return;
+        try { await _onInventoryChanged(); }
+        catch (Exception ex)
+        {
+            _status.Text += T(" 应用列表刷新失败：", " Application list refresh failed: ") + ex.Message;
+        }
     }
 
     private void SetBusy(bool busy) { _busy = busy; _values.IsEnabled = !busy; _editor.IsEnabled = !busy; UpdateButtons(); }
@@ -197,7 +232,7 @@ public sealed class ApplicationMaintenanceWindow : Window
     {
         var allowed = !_busy && !RegistryRefreshRequired && _entry.IsValid && !_entry.IsProtected;
         _deleteKey.IsEnabled = !_busy && !RegistryRefreshRequired && RegistryEditService.CanDeleteEntry(_entry);
-        _backup.IsEnabled = !_busy && !RegistryEntryDeleted && !string.IsNullOrWhiteSpace(_entry.RegistryPath);
+        _backup.IsEnabled = !_busy && !RegistryRefreshRequired && !RegistryEntryDeleted && !string.IsNullOrWhiteSpace(_entry.RegistryPath);
         _save.IsEnabled = allowed && _values.SelectedItem is RegistryValueRow { Value: string, Kind: RegistryValueKind.String or RegistryValueKind.ExpandString };
         var msi = _entry.UninstallerKind == UninstallerType.Msiexec && _entry.BundleProviderKey != Guid.Empty;
         _modify.IsEnabled = allowed && (msi || !string.IsNullOrWhiteSpace(_entry.ModifyPath)); _repair.IsEnabled = allowed && msi;

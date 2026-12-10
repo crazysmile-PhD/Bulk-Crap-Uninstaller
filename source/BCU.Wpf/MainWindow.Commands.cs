@@ -42,11 +42,11 @@ public partial class MainWindow
     {
         var selected = SelectedRealApps();
         if (selected.Length == 0) { MessageBox.Show(this, AppLocalization.Choose("请先选择要扫描的应用。", "Select applications to scan first."), AppLocalization.Choose("扫描残留", "Scan leftovers")); return; }
-        new CleanupWindow(_inventory, selected, false, _inventoryComplete) { Owner = this }.ShowDialog();
+        new CleanupWindow(_inventory, selected, false, _inventoryComplete, RefreshAfterChangeAsync) { Owner = this }.ShowDialog();
     }
 
     private void ScanOrphans_Click(object sender, RoutedEventArgs e) =>
-        new CleanupWindow(_inventory, Array.Empty<ApplicationUninstallerEntry>(), true, _inventoryComplete) { Owner = this }.ShowDialog();
+        new CleanupWindow(_inventory, Array.Empty<ApplicationUninstallerEntry>(), true, _inventoryComplete, RefreshAfterChangeAsync) { Owner = this }.ShowDialog();
 
     private void Startup_Click(object sender, RoutedEventArgs e) => new StartupWindow { Owner = this }.ShowDialog();
 
@@ -60,18 +60,18 @@ public partial class MainWindow
         }
     }
 
-    private async void Maintenance_Click(object sender, RoutedEventArgs e)
+    private void Maintenance_Click(object sender, RoutedEventArgs e)
     {
         var selected = SelectedRealApps();
         if (selected.Length != 1) { MessageBox.Show(this, AppLocalization.Choose("请选择一个真实应用。", "Select one real application."), AppLocalization.Choose("应用维护", "Application maintenance")); return; }
-        var window = new ApplicationMaintenanceWindow(selected[0]) { Owner = this };
+        var window = new ApplicationMaintenanceWindow(selected[0], RefreshAfterChangeAsync) { Owner = this };
         window.ShowDialog();
-        if (window.RegistryRefreshRequired) await RefreshAfterMaintenanceAsync(LoadAppsAsync);
     }
 
-    internal async Task<bool> RefreshAfterMaintenanceAsync(Func<Task<bool>> refresh)
+    private async Task RefreshAfterChangeAsync() => await RefreshAfterChangeCoreAsync(LoadAppsAsync);
+
+    internal async Task<bool> RefreshAfterChangeCoreAsync(Func<Task<bool>> refresh)
     {
-        // Never allow a failed discovery to make the pre-edit snapshot usable.
         InvalidateInventory();
         return await refresh();
     }
@@ -104,7 +104,7 @@ public partial class MainWindow
                 return (List: matches == null ? null : list, Matches: matches);
             });
             _advancedList = result.List;
-            _advancedMatches = result.Matches;
+            _snapshot = _snapshot.WithMatches(result.Matches);
             RefreshView();
             StatusText.Text = result.Matches == null ? AppLocalization.Choose("已清除高级筛选。", "Advanced filter cleared.") :
                 string.Format(AppLocalization.Choose("高级筛选匹配 {0} 个应用。", "Advanced filter matches {0} applications."), result.Matches.Count);

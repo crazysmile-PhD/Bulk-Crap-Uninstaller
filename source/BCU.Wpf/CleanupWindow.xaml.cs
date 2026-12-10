@@ -19,16 +19,23 @@ public partial class CleanupWindow : Window
     private readonly IReadOnlyCollection<ApplicationUninstallerEntry> _targets;
     private readonly bool _scanOrphans;
     private readonly bool _inventoryComplete;
+    private readonly Func<Task> _onInventoryChanged;
     private List<CleanupRow> _rows = new();
     private bool _busy;
     private bool _scanComplete;
     private readonly CleanupOutcome _outcome;
 
     public bool ChangesAttempted => _outcome.ChangesAttempted;
+    public bool InventoryRefreshRequired => ChangesAttempted;
     public IReadOnlyCollection<ApplicationUninstallerEntry> ProcessedApplications => _outcome.ProcessedApplications;
 
     public CleanupWindow(IReadOnlyCollection<ApplicationUninstallerEntry> inventory,
         IReadOnlyCollection<ApplicationUninstallerEntry> targets, bool scanOrphans, bool inventoryComplete)
+        : this(inventory, targets, scanOrphans, inventoryComplete, null) { }
+
+    public CleanupWindow(IReadOnlyCollection<ApplicationUninstallerEntry> inventory,
+        IReadOnlyCollection<ApplicationUninstallerEntry> targets, bool scanOrphans, bool inventoryComplete,
+        Func<Task> onInventoryChanged)
     {
         ArgumentNullException.ThrowIfNull(inventory);
         ArgumentNullException.ThrowIfNull(targets);
@@ -37,6 +44,7 @@ public partial class CleanupWindow : Window
         _outcome = new CleanupOutcome(_targets);
         _scanOrphans = scanOrphans;
         _inventoryComplete = inventoryComplete;
+        _onInventoryChanged = onInventoryChanged;
         InitializeComponent();
         Title = AppLocalization.Text(scanOrphans ? "OrphanTitle" : "CleanupTitle");
         IntroText.Text = scanOrphans
@@ -64,25 +72,30 @@ public partial class CleanupWindow : Window
             var result = await Task.Run(() =>
             {
                 var items = _scanOrphans
-                    ? JunkManager.FindProgramFilesJunk(_inventory.ToList(), Array.Empty<string>())
+                    ? JunkManager.FindProgramFilesJunk(_inventory.ToList(), Array.Empty<string>(), error => warnings.Add(error.Message))
                     : JunkManager.FindJunk(_targets, _inventory.ToList(), report =>
                         progress.Report(report.Inner?.Message ?? report.Message),
                         UninstallToolsGlobalConfig.CaptureProgramFileRoots(Array.Empty<string>()),
                         error => warnings.Add(error.Message));
                 return items.ToList();
             });
-            _scanComplete = warnings.Count == 0;
-            _rows = result.Select(x => new CleanupRow(x)).ToList();
-            ResultsGrid.ItemsSource = _rows;
-            var warningText = warnings.Count > 0 ? AppLocalization.Text("CleanupWarning") + string.Join("；", warnings.Distinct()) : "";
-            StatusText.Text = string.Format(AppLocalization.Text("CleanupCount"), _rows.Count) + warningText +
-                (_scanOrphans ? AppLocalization.Text("OrphanWarning") : "");
+            ApplyScanResult(result, warnings);
         }
         catch (Exception ex)
         {
             StatusText.Text = AppLocalization.Text("CleanupScanFailed") + ex.Message;
         }
         finally { SetBusy(false); }
+    }
+
+    internal void ApplyScanResult(IReadOnlyList<IJunkResult> results, IReadOnlyCollection<string> warnings)
+    {
+        _scanComplete = warnings.Count == 0;
+        _rows = results.Select(x => new CleanupRow(x)).ToList();
+        ResultsGrid.ItemsSource = _rows;
+        var warningText = warnings.Count > 0 ? AppLocalization.Text("CleanupWarning") + string.Join("；", warnings.Distinct()) : "";
+        StatusText.Text = string.Format(AppLocalization.Text("CleanupCount"), _rows.Count) + warningText +
+            (_scanOrphans ? AppLocalization.Text("OrphanWarning") : "");
     }
 
     private void Details_Click(object sender, RoutedEventArgs e)
@@ -95,7 +108,7 @@ public partial class CleanupWindow : Window
 
     private async void Delete_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy) return;
+        if (_busy || !_inventoryComplete || !_scanComplete || ChangesAttempted) return;
         ResultsGrid.CommitEdit();
         ResultsGrid.CommitEdit();
         var selected = _rows.Where(x => x.Selected && !x.Processed).ToArray();
@@ -137,14 +150,27 @@ public partial class CleanupWindow : Window
                     return;
                 }
             }
-            var succeeded = 0;
-            var failed = 0;
-            var unverified = 0;
+            await ProcessSelectedAsync(selected, item => Task.Run(item.Delete), backupDirectory);
+        }
+        finally { SetBusy(false); }
+    }
+
+    private async Task ProcessSelectedAsync(CleanupRow[] selected, Func<IJunkResult, Task> delete, string backupDirectory)
+    {
+        if (!_scanComplete || ChangesAttempted || selected.Length == 0) return;
+        // Candidates came from a snapshot that is no longer reliable once
+        // any deletion is attempted, even if the operation throws.
+        _scanComplete = false;
+        var succeeded = 0;
+        var failed = 0;
+        var unverified = 0;
+        try
+        {
             foreach (var row in selected)
             {
                 try
                 {
-                    await _outcome.ProcessAsync(row.Item);
+                    await _outcome.ProcessAsync(row.Item, delete);
                     if (row.Item is RunProcessJunk)
                     {
                         row.Status = AppLocalization.Text("CleanupUnverified");
@@ -162,9 +188,20 @@ public partial class CleanupWindow : Window
             }
             ResultsGrid.Items.Refresh();
             StatusText.Text = string.Format(AppLocalization.Text("CleanupSummary"), succeeded, failed, unverified) +
-                (backupDirectory == null ? "" : AppLocalization.Text("CleanupBackupLocation") + backupDirectory);
+                (backupDirectory == null ? "" : AppLocalization.Text("CleanupBackupLocation") + backupDirectory) +
+                AppLocalization.Choose(" 请重新扫描后继续清理。", " Scan again to continue cleanup.");
         }
-        finally { SetBusy(false); }
+        finally
+        {
+            if (ChangesAttempted && _onInventoryChanged != null)
+            {
+                try { await _onInventoryChanged(); }
+                catch (Exception ex)
+                {
+                    StatusText.Text += AppLocalization.Choose(" 应用列表刷新失败：", " Application list refresh failed: ") + ex.Message;
+                }
+            }
+        }
     }
 
     private static void ExportRegistry(IReadOnlyList<string> paths, string directory)
@@ -219,10 +256,12 @@ internal sealed class CleanupOutcome
     public bool ChangesAttempted { get; private set; }
     public IReadOnlyCollection<ApplicationUninstallerEntry> ProcessedApplications => _processed.ToArray();
 
-    public async Task ProcessAsync(IJunkResult item)
+    public Task ProcessAsync(IJunkResult item) => ProcessAsync(item, candidate => Task.Run(candidate.Delete));
+
+    internal async Task ProcessAsync(IJunkResult item, Func<IJunkResult, Task> delete)
     {
         ChangesAttempted = true;
-        await Task.Run(item.Delete).ConfigureAwait(false);
+        await delete(item).ConfigureAwait(false);
         if (item is not RunProcessJunk && item.Application != null && _targets.Contains(item.Application))
             _processed.Add(item.Application);
     }

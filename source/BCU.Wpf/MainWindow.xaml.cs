@@ -27,10 +27,12 @@ public partial class MainWindow : Window
     private bool _stopping;
     private readonly DispatcherTimer _searchTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private string _searchTerm = string.Empty;
-    private IReadOnlyList<ApplicationUninstallerEntry> _inventory = Array.Empty<ApplicationUninstallerEntry>();
-    private bool _inventoryComplete;
+    // All consumers read the same published generation. The grid binds directly to Entries.
+    private InventorySnapshot _snapshot = InventorySnapshot.Empty;
+    private IReadOnlyList<ApplicationUninstallerEntry> _inventory => _snapshot.Entries;
+    private bool _inventoryComplete => _snapshot.Complete;
     private UninstallList _advancedList;
-    private HashSet<ApplicationUninstallerEntry> _advancedMatches;
+    private HashSet<ApplicationUninstallerEntry> _advancedMatches => _snapshot.Matches;
     private readonly AppPreferences _preferences;
     private readonly string _settingsWarning;
 
@@ -59,7 +61,7 @@ public partial class MainWindow : Window
     private async System.Threading.Tasks.Task<bool> LoadAppsAsync()
     {
         if (_busy) return false;
-        _inventoryComplete = false;
+        InvalidateInventory();
         SetBusy(true, AppLocalization.Choose("正在查找已安装的应用…", "Finding installed applications…"));
         var operationId = _operationId;
         try
@@ -69,16 +71,11 @@ public partial class MainWindow : Window
                 if (_busy && _operationId == operationId) StatusText.Text = message;
             });
             var apps = await _discovery.LoadAsync(progress);
-            var nextInventory = apps.Where(x => x is not DemoApplicationEntry).ToArray();
+            var nextInventory = apps.Where(x => x is not DemoApplicationEntry)
+                .OrderBy(x => x.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToArray();
             var nextMatches = _advancedList == null ? null : await System.Threading.Tasks.Task.Run(() => ApplicationListService.FindMatches(_advancedList, nextInventory).ToHashSet());
-            var nextItems = apps.OrderBy(x => x.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
-            _inventory = nextInventory;
-            _advancedMatches = nextMatches;
-            _inventoryComplete = _discovery.Warnings.Count == 0;
-            AppsGrid.ItemsSource = nextItems;
-            _view = CollectionViewSource.GetDefaultView(AppsGrid.ItemsSource);
-            _view.Filter = MatchesSearch;
-            RefreshView();
+            var nextSnapshot = new InventorySnapshot(nextInventory, _discovery.Warnings.Count == 0, nextMatches);
+            PublishInventory(nextSnapshot);
             StatusText.Text = AppLocalization.Choose($"发现 {apps.Count} 个应用。", $"Found {apps.Count} applications.");
             if (_discovery.Warnings.Count > 0)
             {
@@ -90,10 +87,9 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = _view == null
-                ? AppLocalization.Choose("扫描失败；列表不可用，请重试刷新。", "Discovery failed; the list is unavailable. Please retry refresh.")
-                : AppLocalization.Choose("扫描失败；原列表未更新。", "Discovery failed; the existing list was not updated.");
-            MessageBox.Show(this, ex.Message, AppLocalization.Choose("扫描失败", "Discovery failed"), MessageBoxButton.OK, MessageBoxImage.Error);
+            InvalidateInventory();
+            StatusText.Text = AppLocalization.Choose("扫描失败；列表不可用，请重试刷新。", "Discovery failed; the list is unavailable. Please retry refresh.");
+            MessageBox.Show(ActiveDialogOwner(), ex.Message, AppLocalization.Choose("扫描失败", "Discovery failed"), MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
         finally { SetBusy(false); }
@@ -178,6 +174,8 @@ public partial class MainWindow : Window
         StopButton.Visibility = Visibility.Visible;
         StopButton.IsEnabled = true;
         var cleanupTargets = Array.Empty<ApplicationUninstallerEntry>();
+        string reportText = null;
+        Exception uninstallError = null;
         try
         {
             var progress = new Progress<string>(message =>
@@ -204,13 +202,13 @@ public partial class MainWindow : Window
                 if (!string.IsNullOrWhiteSpace(result.Error)) report.Append(" — ").Append(result.Error);
                 report.AppendLine();
             }
-            ShowDetails(AppLocalization.Choose("卸载结果", "Uninstall results"), report.ToString());
+            reportText = report.ToString();
             StatusText.Text = AppLocalization.Choose("卸载任务已结束，正在刷新列表…", "Uninstall task finished. Refreshing the list…");
         }
         catch (Exception ex)
         {
-            StatusText.Text = AppLocalization.Choose("卸载任务失败；请检查已执行项目并刷新。", "Uninstall task failed; check processed items and refresh.");
-            MessageBox.Show(this, ex.Message, AppLocalization.Choose("卸载失败", "Uninstall failed"), MessageBoxButton.OK, MessageBoxImage.Error);
+            uninstallError = ex;
+            StatusText.Text = AppLocalization.Choose("卸载任务失败；正在刷新列表。", "Uninstall task failed; refreshing the list.");
         }
         finally
         {
@@ -220,13 +218,14 @@ public partial class MainWindow : Window
             InvalidateInventory();
             SetBusy(false);
         }
-        await RefreshAndOfferCleanupAsync(cleanupTargets, false);
+        var refreshed = await LoadAppsAsync();
+        if (reportText != null) ShowDetails(AppLocalization.Choose("卸载结果", "Uninstall results"), reportText);
+        if (uninstallError != null) MessageBox.Show(this, uninstallError.Message, AppLocalization.Choose("卸载失败", "Uninstall failed"), MessageBoxButton.OK, MessageBoxImage.Error);
+        await OfferCleanupAsync(cleanupTargets, false, refreshed);
     }
 
-    // Call only after invalidating the pre-operation inventory and clearing the busy state.
-    private async System.Threading.Tasks.Task RefreshAndOfferCleanupAsync(ApplicationUninstallerEntry[] cleanupTargets, bool forced)
+    private async System.Threading.Tasks.Task OfferCleanupAsync(ApplicationUninstallerEntry[] cleanupTargets, bool forced, bool refreshed)
     {
-        var refreshed = await LoadAppsAsync();
         if (refreshed)
             StatusText.Text = _inventoryComplete
                 ? (forced
@@ -251,17 +250,9 @@ public partial class MainWindow : Window
                 AppLocalization.Choose("扫描卸载残留", "Scan for leftovers"), MessageBoxButton.YesNo, MessageBoxImage.Question,
                 MessageBoxResult.Yes) == MessageBoxResult.Yes)
         {
-            var cleanup = new CleanupWindow(_inventory, cleanupTargets, false, _inventoryComplete) { Owner = this };
-            try { cleanup.ShowDialog(); }
-            finally
-            {
-                if (cleanup.ChangesAttempted)
-                {
-                    InvalidateInventory();
-                    await LoadAppsAsync();
-                }
-            }
+            new CleanupWindow(_inventory, cleanupTargets, false, _inventoryComplete, RefreshAfterChangeAsync) { Owner = this }.ShowDialog();
         }
+        await System.Threading.Tasks.Task.CompletedTask;
     }
 
     internal static ApplicationUninstallerEntry[] GetCompletedCleanupTargets(IEnumerable<UninstallResult> results) =>
@@ -272,9 +263,10 @@ public partial class MainWindow : Window
 
     private void ShowDetails(string title, string details)
     {
+        var owner = ActiveDialogOwner();
         var window = new Window
         {
-            Owner = this, Title = title, Width = 600, Height = 360, MinWidth = 320, MinHeight = 200,
+            Owner = owner, Title = title, Width = 600, Height = 360, MinWidth = 320, MinHeight = 200,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = System.Windows.Media.Brushes.White
         };
         var content = new DockPanel { Margin = new Thickness(16) };
@@ -287,14 +279,23 @@ public partial class MainWindow : Window
         window.ShowDialog();
     }
 
+    private Window ActiveDialogOwner() => Application.Current?.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive) ?? this;
+
     private void InvalidateInventory()
     {
         _view = null;
-        _inventory = Array.Empty<ApplicationUninstallerEntry>();
-        _inventoryComplete = false;
-        _advancedMatches = null;
+        _snapshot = InventorySnapshot.Empty;
         AppsGrid.ItemsSource = null;
         CountText.Text = AppLocalization.Choose("列表待刷新", "List needs refreshing");
+    }
+
+    private void PublishInventory(InventorySnapshot snapshot)
+    {
+        _snapshot = snapshot;
+        AppsGrid.ItemsSource = snapshot.Entries;
+        _view = CollectionViewSource.GetDefaultView(snapshot.Entries);
+        _view.Filter = MatchesSearch;
+        RefreshView();
     }
 
     private void Stop_Click(object sender, RoutedEventArgs e)

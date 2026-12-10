@@ -54,8 +54,12 @@ public partial class MainWindow
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
         var previousStatus = StatusText.Text;
-        var cleanup = new CleanupWindow(_inventory, targets, false, _inventoryComplete) { Owner = this };
-        SetBusy(true, AppLocalization.Choose("正在审查强制卸载项目…", "Reviewing force uninstall items…"));
+        var refreshed = false;
+        async System.Threading.Tasks.Task RefreshAfterForceChange()
+        {
+            refreshed = await RefreshAfterChangeCoreAsync(LoadAppsAsync);
+        }
+        var cleanup = new CleanupWindow(_inventory, targets, false, _inventoryComplete, RefreshAfterForceChange) { Owner = this };
         try
         {
             cleanup.ShowDialog();
@@ -67,11 +71,10 @@ public partial class MainWindow
         }
         finally
         {
-            if (cleanup.ChangesAttempted) InvalidateInventory();
-            SetBusy(false, cleanup.ChangesAttempted ? null : previousStatus);
+            if (!cleanup.ChangesAttempted) StatusText.Text = previousStatus;
         }
 
         if (cleanup.ChangesAttempted)
-            await RefreshAndOfferCleanupAsync(cleanup.ProcessedApplications.ToArray(), true);
+            await OfferCleanupAsync(cleanup.ProcessedApplications.ToArray(), true, refreshed);
     }
 }

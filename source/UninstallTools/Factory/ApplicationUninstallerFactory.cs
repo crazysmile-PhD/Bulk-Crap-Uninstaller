@@ -81,7 +81,7 @@ namespace UninstallTools.Factory
                     {
                         regProgress.Inner = report;
                         callback(regProgress);
-                    });
+                    }, reportError);
                     Trace.WriteLine($"[Performance] Factory {nameof(RegistryFactory)} took {sw.ElapsedMilliseconds}ms to finish");
 
 
