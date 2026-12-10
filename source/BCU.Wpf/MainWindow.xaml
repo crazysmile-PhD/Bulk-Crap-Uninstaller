@@ -32,6 +32,7 @@
     <Button x:Name="RefreshButton" Content="{DynamicResource MainRefresh}" Click="Refresh_Click" Margin="0,0,6,5"/>
     <Menu Background="Transparent" VerticalAlignment="Center" Margin="0,0,6,5" IsEnabled="{Binding IsEnabled, ElementName=ToolsMenu}" ItemContainerStyle="{StaticResource TopMenuItem}"><MenuItem Header="{DynamicResource MainSelect}" Background="White" BorderBrush="#B7B7B3" BorderThickness="1"><MenuItem Header="{DynamicResource MainSelectAll}" Click="SelectAll_Click"/><MenuItem Header="{DynamicResource MainSelectNone}" Click="SelectNone_Click"/><MenuItem Header="{DynamicResource MainInvertSelection}" Click="InvertSelection_Click"/></MenuItem></Menu>
     <Button x:Name="UninstallButton" Content="{DynamicResource MainUninstall}" Background="#DF2D24" Foreground="White" BorderBrush="#DF2D24" Click="Uninstall_Click" IsEnabled="False" Margin="0,0,6,5"/>
+    <Button x:Name="ForceUninstallButton" Content="{DynamicResource MainForceUninstall}" Click="ForceUninstall_Click" IsEnabled="False" Margin="0,0,6,5"/>
     <Button x:Name="StopButton" Content="{DynamicResource MainStop}" Click="Stop_Click" Visibility="Collapsed" Margin="0,0,6,5"/>
     <CheckBox x:Name="QuietCheck" Content="{DynamicResource MainQuiet}" VerticalAlignment="Center" Margin="4,0,14,5" ToolTip="{DynamicResource MainQuietHint}"/>
     <Button Content="{DynamicResource MainMaintenance}" Click="Maintenance_Click" IsEnabled="{Binding IsEnabled, ElementName=ToolsMenu}" Margin="0,0,6,5"/>

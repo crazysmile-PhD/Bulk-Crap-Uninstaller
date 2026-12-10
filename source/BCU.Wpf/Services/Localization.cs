@@ -49,6 +49,7 @@ public static class AppLocalization
             ["MainInstalled"] = ("已安装的应用", "Installed applications"),
             ["MainDescription"] = ("查看、整理和卸载电脑上的软件", "Review, organize and uninstall software"),
             ["MainUninstall"] = ("卸载所选", "Uninstall selected"),
+            ["MainForceUninstall"] = ("强制卸载…", "Force uninstall…"),
             ["MainStop"] = ("当前项完成后停止", "Stop after current item"),
             ["MainQuiet"] = ("优先静默", "Prefer quiet"),
             ["MainQuietHint"] = ("优先使用软件提供的静默卸载；不支持时显示正常卸载程序。", "Use a quiet uninstaller if available; otherwise use the normal uninstaller."),

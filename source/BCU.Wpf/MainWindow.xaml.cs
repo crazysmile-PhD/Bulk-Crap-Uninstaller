@@ -220,10 +220,18 @@ public partial class MainWindow : Window
             InvalidateInventory();
             SetBusy(false);
         }
+        await RefreshAndOfferCleanupAsync(cleanupTargets, false);
+    }
+
+    // Call only after invalidating the pre-operation inventory and clearing the busy state.
+    private async System.Threading.Tasks.Task RefreshAndOfferCleanupAsync(ApplicationUninstallerEntry[] cleanupTargets, bool forced)
+    {
         var refreshed = await LoadAppsAsync();
         if (refreshed)
             StatusText.Text = _inventoryComplete
-                ? AppLocalization.Choose("卸载任务已结束，列表已刷新。", "Uninstall task finished; list refreshed.")
+                ? (forced
+                    ? AppLocalization.Choose("强制卸载任务已结束，列表已刷新。", "Forced uninstall task finished; list refreshed.")
+                    : AppLocalization.Choose("卸载任务已结束，列表已刷新。", "Uninstall task finished; list refreshed."))
                 : AppLocalization.Choose("列表已刷新，但部分来源不完整。", "List refreshed, but some sources were incomplete.");
 
         if (cleanupTargets.Length == 0) return;
@@ -235,11 +243,25 @@ public partial class MainWindow : Window
             return;
         }
 
+        var prompt = forced
+            ? AppLocalization.Choose($"是否扫描 {cleanupTargets.Length} 个已处理的应用，查找可能的残留？\n\n扫描结果只是推测，请逐项审查；不会自动删除。", $"Scan {cleanupTargets.Length} processed application(s) for possible leftovers?\n\nResults are estimates; review each item. Nothing will be deleted automatically.")
+            : AppLocalization.Choose($"是否扫描 {cleanupTargets.Length} 个卸载程序已结束的应用，查找可能的残留？\n\n卸载程序结束不代表应用一定已被移除。扫描结果只是推测，请逐项审查；不会自动删除。", $"Scan for possible leftovers from {cleanupTargets.Length} completed uninstall(s)?\n\nAn uninstaller finishing does not guarantee that the application was removed. Results are estimates; review each item. Nothing will be deleted automatically.");
         if (MessageBox.Show(this,
-                AppLocalization.Choose($"是否扫描 {cleanupTargets.Length} 个卸载程序已结束的应用，查找可能的残留？\n\n卸载程序结束不代表应用一定已被移除。扫描结果只是推测，请逐项审查；不会自动删除。", $"Scan for possible leftovers from {cleanupTargets.Length} completed uninstall(s)?\n\nAn uninstaller finishing does not guarantee that the application was removed. Results are estimates; review each item. Nothing will be deleted automatically."),
+                prompt,
                 AppLocalization.Choose("扫描卸载残留", "Scan for leftovers"), MessageBoxButton.YesNo, MessageBoxImage.Question,
                 MessageBoxResult.Yes) == MessageBoxResult.Yes)
-            new CleanupWindow(_inventory, cleanupTargets, false, _inventoryComplete) { Owner = this }.ShowDialog();
+        {
+            var cleanup = new CleanupWindow(_inventory, cleanupTargets, false, _inventoryComplete) { Owner = this };
+            try { cleanup.ShowDialog(); }
+            finally
+            {
+                if (cleanup.ChangesAttempted)
+                {
+                    InvalidateInventory();
+                    await LoadAppsAsync();
+                }
+            }
+        }
     }
 
     internal static ApplicationUninstallerEntry[] GetCompletedCleanupTargets(IEnumerable<UninstallResult> results) =>
@@ -301,6 +323,7 @@ public partial class MainWindow : Window
         if (RefreshButton == null || UninstallButton == null || AppsGrid == null) return;
         RefreshButton.IsEnabled = !_busy;
         UninstallButton.IsEnabled = !_busy && AppsGrid.SelectedItems.Cast<ApplicationUninstallerEntry>().Any(x => x is not DemoApplicationEntry && x.IsValid && !x.IsProtected && x.UninstallPossible && x.UninstallerKind != UninstallerType.SimpleDelete);
+        if (ForceUninstallButton != null) ForceUninstallButton.IsEnabled = !_busy && AppsGrid.SelectedItems.OfType<ApplicationUninstallerEntry>().Any(CanForceUninstall);
         if (SelectionText != null) SelectionText.Text = AppLocalization.Choose($"已选择 {AppsGrid.SelectedItems.Count} 项", $"{AppsGrid.SelectedItems.Count} selected");
     }
 

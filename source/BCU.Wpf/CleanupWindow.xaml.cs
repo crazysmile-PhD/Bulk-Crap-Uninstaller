@@ -22,6 +22,10 @@ public partial class CleanupWindow : Window
     private List<CleanupRow> _rows = new();
     private bool _busy;
     private bool _scanComplete;
+    private readonly CleanupOutcome _outcome;
+
+    public bool ChangesAttempted => _outcome.ChangesAttempted;
+    public IReadOnlyCollection<ApplicationUninstallerEntry> ProcessedApplications => _outcome.ProcessedApplications;
 
     public CleanupWindow(IReadOnlyCollection<ApplicationUninstallerEntry> inventory,
         IReadOnlyCollection<ApplicationUninstallerEntry> targets, bool scanOrphans, bool inventoryComplete)
@@ -30,6 +34,7 @@ public partial class CleanupWindow : Window
         ArgumentNullException.ThrowIfNull(targets);
         _inventory = inventory.Where(x => x != null && x is not DemoApplicationEntry).ToArray();
         _targets = targets.Where(x => x != null && x is not DemoApplicationEntry).ToArray();
+        _outcome = new CleanupOutcome(_targets);
         _scanOrphans = scanOrphans;
         _inventoryComplete = inventoryComplete;
         InitializeComponent();
@@ -139,7 +144,7 @@ public partial class CleanupWindow : Window
             {
                 try
                 {
-                    await Task.Run(row.Item.Delete);
+                    await _outcome.ProcessAsync(row.Item);
                     if (row.Item is RunProcessJunk)
                     {
                         row.Status = AppLocalization.Text("CleanupUnverified");
@@ -199,5 +204,26 @@ public partial class CleanupWindow : Window
         public string Confidence => Item.Confidence.GetConfidence().ToString();
         public string Name => Item.GetDisplayName();
         public string Status { get; set; } = AppLocalization.Text("CleanupPending");
+    }
+}
+
+// Record attempted changes even when a deletion throws: the underlying operation may
+// already have changed part of the system. Command results cannot be verified here.
+internal sealed class CleanupOutcome
+{
+    private readonly HashSet<ApplicationUninstallerEntry> _targets;
+    private readonly HashSet<ApplicationUninstallerEntry> _processed = new();
+
+    internal CleanupOutcome(IEnumerable<ApplicationUninstallerEntry> targets) => _targets = new(targets);
+
+    public bool ChangesAttempted { get; private set; }
+    public IReadOnlyCollection<ApplicationUninstallerEntry> ProcessedApplications => _processed.ToArray();
+
+    public async Task ProcessAsync(IJunkResult item)
+    {
+        ChangesAttempted = true;
+        await Task.Run(item.Delete).ConfigureAwait(false);
+        if (item is not RunProcessJunk && item.Application != null && _targets.Contains(item.Application))
+            _processed.Add(item.Application);
     }
 }
