@@ -6,10 +6,10 @@
 	  <NoWarn>CA1707;CA1861</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+	<ProjectReference Include="..\BCU.Wpf\BCU.Wpf.csproj" />
 	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
 	<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" />
 	<ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" />
-	<ProjectReference Include="..\BulkCrapUninstaller\BulkCrapUninstaller.csproj" />
 	<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
   </ItemGroup>
   <ItemGroup>

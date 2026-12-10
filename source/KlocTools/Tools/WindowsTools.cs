@@ -1,4 +1,4 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
@@ -13,7 +13,6 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Windows.Forms;
 using Klocman.Extensions;
 using Klocman.Native;
 using Microsoft.Win32;
@@ -501,91 +500,8 @@ namespace Klocman.Tools
 
 
 
-        public static bool FlashWindowEx(Form form)
-        {
-            var hWnd = form.Handle;
-            var fInfo = new NativeMethods.FLASHWINFO();
-
-            fInfo.cbSize = Convert.ToUInt32(Marshal.SizeOf(fInfo));
-            fInfo.hwnd = hWnd;
-            if (!form.Focused)
-            {
-                fInfo.dwFlags = NativeMethods.FLASHW_ALL | NativeMethods.FLASHW_TIMERNOFG;
-                fInfo.uCount = uint.MaxValue;
-                fInfo.dwTimeout = 0;
-            }
-            else
-            {
-                fInfo.dwFlags = NativeMethods.FLASHW_ALL | NativeMethods.FLASHW_TIMER;
-                fInfo.uCount = 3;
-                fInfo.dwTimeout = 0;
-            }
-
-            return NativeMethods.FlashWindowEx(ref fInfo);
-        }
-
         private static class NativeMethods
         {
-            [DllImport("user32.dll")]
-            [return: MarshalAs(UnmanagedType.Bool)]
-            internal static extern bool FlashWindowEx(ref FLASHWINFO pwfi);
-
-            [StructLayout(LayoutKind.Sequential)]
-            internal struct FLASHWINFO
-            {
-
-
-
-                public uint cbSize;
-
-
-
-                public IntPtr hwnd;
-
-
-
-                public uint dwFlags;
-
-
-
-                public uint uCount;
-
-
-
-                public uint dwTimeout;
-            }
-
-
-
-
-            internal const uint FLASHW_STOP = 0;
-
-
-
-
-            internal const uint FLASHW_CAPTION = 1;
-
-
-
-
-            internal const uint FLASHW_TRAY = 2;
-
-
-
-
-
-            internal const uint FLASHW_ALL = 3;
-
-
-
-
-            internal const uint FLASHW_TIMER = 4;
-
-
-
-
-            internal const uint FLASHW_TIMERNOFG = 12;
-
             internal const uint STGM_READ = 0;
             internal const int MAX_PATH = 260;
 

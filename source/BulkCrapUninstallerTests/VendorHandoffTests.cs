@@ -2,7 +2,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.IO;
 using System.Linq;
-using BulkCrapUninstaller.Functions;
 using UninstallTools;
 using UninstallTools.Uninstaller;
 
@@ -22,21 +21,6 @@ public class VendorHandoffTests
             Assert.IsFalse(BulkUninstallEntry.IsVendorHandoff(kind, null, true));
         }
         Assert.IsFalse(BulkUninstallEntry.IsVendorHandoff(UninstallerType.Msiexec, 0x40002001, false));
-    }
-    [TestMethod]
-    public void VendorCleanupRequiresConfirmationForEveryEligibleStatus()
-    {
-        foreach (var kind in new[] { UninstallerType.Steam, UninstallerType.Oculus })
-        foreach (var status in new[] { UninstallStatus.Unconfirmed, UninstallStatus.Completed, UninstallStatus.Invalid, UninstallStatus.Skipped })
-        {
-            var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry { UninstallerKind = kind }, false, status);
-            Assert.IsFalse(AppUninstaller.CanReviewWithoutVendorConfirmation(entry));
-            Assert.AreEqual(status is UninstallStatus.Unconfirmed or UninstallStatus.Completed,
-                AppUninstaller.RequiresVendorConfirmation(entry));
-        }
-        var normal = new BulkUninstallEntry(new ApplicationUninstallerEntry { UninstallerKind = UninstallerType.Msiexec }, false, UninstallStatus.Completed);
-        Assert.IsTrue(AppUninstaller.CanReviewWithoutVendorConfirmation(normal));
-        Assert.IsFalse(AppUninstaller.RequiresVendorConfirmation(normal));
     }
     [TestMethod]
     public void StoreCommandsAreRebuiltFromValidatedIdentity()

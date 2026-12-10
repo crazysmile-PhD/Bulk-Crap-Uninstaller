@@ -23,9 +23,6 @@ namespace UninstallTools
                 dir = dir.Parent;
             AppLocation = dir.FullName;
 
-            UninstallerAutomatizerPath = Path.Combine(AssemblyLocation, @"UninstallerAutomatizer.exe");
-            UninstallerAutomatizerExists = File.Exists(UninstallerAutomatizerPath);
-
             QuestionableDirectoryNames = new[]
             {
                 "install", "settings", "config", "configuration", "users", "data"
@@ -195,8 +192,6 @@ namespace UninstallTools
             }
         }
 
-        public static string UninstallerAutomatizerPath { get; }
-        public static bool UninstallerAutomatizerExists { get; }
 
 
         private static class KnownDirectorySnapshot

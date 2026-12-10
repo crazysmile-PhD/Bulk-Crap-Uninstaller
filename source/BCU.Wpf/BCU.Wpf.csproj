@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>BCUninstaller</AssemblyName>
+    <RootNamespace>BCU.Wpf</RootNamespace>
+    <UseWindowsForms>false</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\Resources\logo.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+    <ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\SteamHelper\SteamHelper.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\OculusHelper\OculusHelper.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\ScriptHelper\ScriptHelper.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\NOTICE" Link="NOTICE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\PrivacyPolicy.txt" Link="PrivacyPolicy.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\Licence.txt" Link="Licence.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

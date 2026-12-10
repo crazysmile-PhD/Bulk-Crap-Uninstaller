@@ -36,7 +36,7 @@ namespace UninstallTools.Lists
         {
             return new FilterCondition (FilterText, ComparisonMethod, null)
             {
-                TargetProperty = TargetProperty
+                TargetPropertyId = TargetPropertyId
             };
         }
 
@@ -48,11 +48,14 @@ namespace UninstallTools.Lists
         public ComparisonMethod ComparisonMethod { get; set; }
         public string FilterText { get; set; }
 
+        private string _unrecognizedTargetPropertyId;
+
         public string TargetPropertyId
         {
-            get { return TargetProperty?.Id ?? string.Empty; }
+            get { return _unrecognizedTargetPropertyId ?? TargetProperty?.Id ?? string.Empty; }
             set
             {
+                _unrecognizedTargetPropertyId = null;
                 if (string.IsNullOrEmpty(value))
                 {
                     TargetProperty = ComparisonTargetInfo.AllTargetComparison;
@@ -60,8 +63,14 @@ namespace UninstallTools.Lists
                 else
                 {
                     TargetProperty = ComparisonTargetInfo.ComparisonTargets
-                        .FirstOrDefault(x => x.Id.Equals(value, StringComparison.InvariantCultureIgnoreCase))
-                                     ?? ComparisonTargetInfo.AllTargetComparison;
+                        .FirstOrDefault(x => x.Id.Equals(value, StringComparison.InvariantCultureIgnoreCase));
+                    if (TargetProperty == null)
+                    {
+                        // Preserve unknown fields so importers can reject them instead of
+                        // silently widening the condition to search every field.
+                        _unrecognizedTargetPropertyId = value;
+                        TargetProperty = ComparisonTargetInfo.AllTargetComparison;
+                    }
                 }
             }
         }
@@ -73,7 +82,7 @@ namespace UninstallTools.Lists
 
         public bool? TestEntry(ApplicationUninstallerEntry input)
         {
-            if (!Enabled) return null;
+            if (!Enabled || _unrecognizedTargetPropertyId != null) return null;
 
             var targets = ReferenceEquals(TargetProperty, ComparisonTargetInfo.AllTargetComparison)
                 ? ComparisonTargetInfo.ComparisonTargets.Where(x => x.PossibleStrings == null)

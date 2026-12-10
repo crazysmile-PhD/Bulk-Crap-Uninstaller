@@ -8,7 +8,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Windows.Forms;
+using System.Windows;
 using Klocman;
 using Microsoft.Win32;
 using Microsoft.Win32.Interop;
@@ -52,13 +52,13 @@ namespace OculusHelper
                     var clientPath = FindClientPath();
                     return OpenClientForUninstall(args[1], args[2], clientPath,
                         start => { using var launched = Process.Start(start); },
-                        message => MessageBox.Show(message, "Meta Quest Link / Oculus", MessageBoxButtons.OK, MessageBoxIcon.Information),
+                        message => MessageBox.Show(message, "Meta Quest Link / Oculus", MessageBoxButton.OK, MessageBoxImage.Information),
                         args.Length == 4 ? args[3] : null);
                 }
                 catch (Exception ex)
                 {
                     LogWriter.WriteExceptionToLog(ex);
-                    MessageBox.Show(ex.Message, "Meta Quest Link / Oculus", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(ex.Message, "Meta Quest Link / Oculus", MessageBoxButton.OK, MessageBoxImage.Error);
                     return (int)ResultWin32.ERROR_FUNCTION_FAILED;
                 }
             }

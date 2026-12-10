@@ -15,9 +15,6 @@
 
 		<Deterministic>true</Deterministic>
 
-		<UseWindowsForms>true</UseWindowsForms>
-		<ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
-
 		<TargetZone>LocalIntranet</TargetZone>
 		<GenerateManifests>false</GenerateManifests>
 		<SignManifests>false</SignManifests>
