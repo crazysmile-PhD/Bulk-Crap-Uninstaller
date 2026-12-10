@@ -89,7 +89,7 @@ public static class AppLocalization
             ["CleanupScanning"] = ("正在扫描，请稍候…", "Scanning…"),
             ["CleanupWarning"] = (" 扫描未完成，已禁止删除。错误：", " Scan incomplete; deletion is disabled. Errors: "),
             ["CleanupCount"] = ("发现 {0} 个候选项。请选择要处理的项目。", "Found {0} candidates. Select items to process."),
-            ["OrphanWarning"] = (" 某些无法访问的文件夹可能被扫描器跳过。", " Some inaccessible folders may have been skipped."),
+            ["OrphanWarning"] = (" 如有读取错误，删除功能将被禁用。", " Deletion is disabled if a folder cannot be read."),
             ["CleanupScanFailed"] = ("扫描失败：", "Scan failed: "),
             ["CleanupNoEvidence"] = ("无可用依据", "No details available"),
             ["CleanupDetailsTitle"] = ("可信度依据", "Confidence details"),

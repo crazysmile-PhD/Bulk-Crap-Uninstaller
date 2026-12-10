@@ -53,6 +53,27 @@ public sealed class RegistryDiscoveryTests
     }
 
     [TestMethod]
+    public void ScanReportsUnreadableEntryAndKeepsOtherResults()
+    {
+        WithTemporaryRoot(root =>
+        {
+            WriteEntry(root, @"Apps\Good", "Good");
+            WriteEntry(root, @"Apps\Broken", "Broken");
+            using (var broken = root.OpenSubKey(@"Apps\Broken", true))
+                broken.SetValue(RegistryFactory.RegistryNameSystemComponent, "not a number");
+            RegistryFactory.RegistryLocation[] roots = [new(root, "Apps", false)];
+            var errors = new List<Exception>();
+
+            var entries = new RegistryFactory([]).GetUninstallerEntries(roots, _ => { }, errors.Add);
+
+            CollectionAssert.AreEqual(new[] { "Good" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            Assert.HasCount(1, errors);
+            StringAssert.Contains(errors[0].Message, @"Apps\Broken", StringComparison.Ordinal);
+            Assert.IsInstanceOfType<FormatException>(errors[0].InnerException);
+        });
+    }
+
+    [TestMethod]
     public void CancellingAtTheFirstItemLeavesQueuedKeysAvailableForReplacement()
     {
         WithTemporaryRoot(root =>
