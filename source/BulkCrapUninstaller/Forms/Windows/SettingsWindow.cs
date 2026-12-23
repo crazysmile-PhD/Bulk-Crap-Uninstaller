@@ -6,7 +6,6 @@
 using System;
 using System.ComponentModel;
 using System.Globalization;
-using System.Linq;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Properties;
@@ -69,28 +68,19 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(checkBoxScanRegistry, x => x.ScanRegistry, this);
             _settings.BindControl(checkBoxPreDefined, x => x.ScanPreDefined, this);
 
-            foreach (YesNoAsk value in Enum.GetValues(typeof(YesNoAsk)))
-            {
-                var wrapper = new LocalisedEnumWrapper(value);
-                comboBoxJunk.Items.Add(wrapper);
-                comboBoxRestore.Items.Add(wrapper);
-            }
-            _settings.Subscribe(JunkSettingChanged, x => x.MessagesRemoveJunk, this);
-            _settings.Subscribe(RestoreSettingChanged, x => x.MessagesRestorePoints, this);
+            SettingsChoices.AddEnumValues<YesNoAsk>(comboBoxJunk, comboBoxRestore);
+            _settings.Subscribe((_, args) => SettingsChoices.SelectEnumValue(comboBoxJunk, args.NewValue),
+                x => x.MessagesRemoveJunk, this);
+            _settings.Subscribe((_, args) => SettingsChoices.SelectEnumValue(comboBoxRestore, args.NewValue),
+                x => x.MessagesRestorePoints, this);
 
-            foreach (UninstallerListDoubleClickAction value in Enum.GetValues(typeof(UninstallerListDoubleClickAction)))
-            {
-                var wrapper = new LocalisedEnumWrapper(value);
-                comboBoxDoubleClick.Items.Add(wrapper);
-            }
-            _settings.Subscribe(DoubleClickSettingChanged, x => x.UninstallerListDoubleClickAction, this);
+            SettingsChoices.AddEnumValues<UninstallerListDoubleClickAction>(comboBoxDoubleClick);
+            _settings.Subscribe((_, args) => SettingsChoices.SelectEnumValue(comboBoxDoubleClick, args.NewValue),
+                x => x.UninstallerListDoubleClickAction, this);
 
-            comboBoxLanguage.Items.Add(Localisable.DefaultLanguage);
-            foreach (var languageCode in CultureConfigurator.SupportedLanguages.OrderBy(x => x.DisplayName))
-            {
-                comboBoxLanguage.Items.Add(new ComboBoxWrapper<CultureInfo>(languageCode, x => x.DisplayName));
-            }
-            _settings.Subscribe(LanguageSettingChanged, x => x.Language, this);
+            SettingsChoices.AddLanguages(comboBoxLanguage);
+            _settings.Subscribe((_, args) => SettingsChoices.SelectLanguage(comboBoxLanguage, args.NewValue),
+                x => x.Language, this);
 
             _settings.Subscribe(BackupSettingChanged, x => x.BackupLeftovers, this);
             _settings.BindProperty(directorySelectBoxBackup,
@@ -149,42 +139,6 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void JunkSettingChanged(object sender, SettingChangedEventArgs<YesNoAsk> args)
-        {
-            var newSelection =
-                comboBoxJunk.Items.Cast<LocalisedEnumWrapper>().FirstOrDefault(x => x.TargetEnum.Equals(args.NewValue));
-            if (newSelection == null || newSelection.Equals(comboBoxJunk.SelectedItem))
-                return;
-
-            comboBoxJunk.SelectedItem = newSelection;
-        }
-
-        private void LanguageSettingChanged(object sender, SettingChangedEventArgs<string> args)
-        {
-            if (!string.IsNullOrEmpty(args.NewValue))
-            {
-                var selectedItem = comboBoxLanguage.Items.OfType<ComboBoxWrapper<CultureInfo>>()
-                    .FirstOrDefault(x => x.WrappedObject.Name.Equals(args.NewValue));
-                if (selectedItem != null)
-                {
-                    comboBoxLanguage.SelectedItem = selectedItem;
-                    return;
-                }
-            }
-            comboBoxLanguage.SelectedIndex = 0;
-        }
-
-        private void RestoreSettingChanged(object sender, SettingChangedEventArgs<YesNoAsk> args)
-        {
-            var newSelection =
-                comboBoxRestore.Items.Cast<LocalisedEnumWrapper>()
-                    .FirstOrDefault(x => x.TargetEnum.Equals(args.NewValue));
-            if (newSelection == null || newSelection.Equals(comboBoxRestore.SelectedItem))
-                return;
-
-            comboBoxRestore.SelectedItem = newSelection;
-        }
-
         private void SettingsWindow_FormClosing(object sender, FormClosingEventArgs e)
         {
             _settings.RemoveHandlers(this);
@@ -235,15 +189,6 @@ namespace BulkCrapUninstaller.Forms
             {
                 _settings.Settings.UninstallerListDoubleClickAction = (UninstallerListDoubleClickAction)wrapper.TargetEnum;
             }
-        }
-
-        private void DoubleClickSettingChanged(object sender, SettingChangedEventArgs<UninstallerListDoubleClickAction> args)
-        {
-            var newSelection = comboBoxDoubleClick.Items.Cast<LocalisedEnumWrapper>().FirstOrDefault(x => x.TargetEnum.Equals(args.NewValue));
-            if (newSelection == null || newSelection.Equals(comboBoxDoubleClick.SelectedItem))
-                return;
-
-            comboBoxDoubleClick.SelectedItem = newSelection;
         }
     }
 }

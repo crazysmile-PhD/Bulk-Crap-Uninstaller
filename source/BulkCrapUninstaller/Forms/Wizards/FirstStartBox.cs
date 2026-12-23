@@ -5,7 +5,6 @@
 
 using System;
 using System.Globalization;
-using System.Linq;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Properties;
@@ -62,22 +61,8 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(checkBoxUpdateSearch, x => x.MiscCheckForUpdates, this);
             _settings.BindControl(checkBoxRatings, x => x.MiscUserRatings, this);
 
-            comboBoxLanguage.Items.Add(Localisable.DefaultLanguage);
-            foreach (var languageCode in CultureConfigurator.SupportedLanguages.OrderBy(x => x.DisplayName))
-            {
-                comboBoxLanguage.Items.Add(new ComboBoxWrapper<CultureInfo>(languageCode, x => x.DisplayName));
-            }
-
-            var selectedItem = comboBoxLanguage.Items.OfType<ComboBoxWrapper<CultureInfo>>()
-                .FirstOrDefault(x => x.WrappedObject.Name.Equals(_settings.Settings.Language));
-            if (selectedItem != null)
-            {
-                comboBoxLanguage.SelectedItem = selectedItem;
-            }
-            else
-            {
-                comboBoxLanguage.SelectedIndex = 0;
-            }
+            SettingsChoices.AddLanguages(comboBoxLanguage);
+            SettingsChoices.SelectLanguage(comboBoxLanguage, _settings.Settings.Language);
 
             _settings.SendUpdates(this);
 
