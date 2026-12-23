@@ -8,12 +8,32 @@
   <PropertyGroup Label="Configuration">
     <Import_RootNamespace>Klocman</Import_RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
+  <!-- Compile the console protocol only into its providers. Keep all files visible in the shared project. -->
+  <PropertyGroup>
+    <_HelperConsole Condition="'$(MSBuildProjectName)' == 'HelperTools' Or
+                               '$(MSBuildProjectName)' == 'OculusHelper' Or
+                               '$(MSBuildProjectName)' == 'ScriptHelper' Or
+                               '$(MSBuildProjectName)' == 'SteamHelper' Or
+                               '$(MSBuildProjectName)' == 'StoreAppHelper' Or
+                               '$(MSBuildProjectName)' == 'WinUpdateHelper'">true</_HelperConsole>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(_HelperConsole)' == 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)HelperTools.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(_HelperConsole)' == 'true' Or
+                        '$(MSBuildProjectName)' == 'BulkCrapUninstaller' Or
+                        '$(MSBuildProjectName)' == 'UniversalUninstaller' Or
+                        '$(MSBuildProjectName)' == 'UninstallerAutomatizer'">
     <Compile Include="$(MSBuildThisFileDirectory)LogWriter.cs" />
+  </ItemGroup>
+  <!-- Keep the entire error table for HRESULT lookup and MSI error messages. -->
+  <ItemGroup Condition="'$(_HelperConsole)' == 'true' Or
+                        '$(MSBuildProjectName)' == 'KlocTools' Or
+                        '$(MSBuildProjectName)' == 'NBug' Or
+                        '$(MSBuildProjectName)' == 'UninstallerAutomatizer'">
     <Compile Include="$(MSBuildThisFileDirectory)ResultWin32.cs" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'HelperTools' Or '$(MSBuildProjectName)' == 'KlocTools'">
     <Compile Include="$(MSBuildThisFileDirectory)ResultWin32Extensions.cs" />
   </ItemGroup>
 </Project>
