@@ -32,6 +32,17 @@ namespace BulkCrapUninstaller.Functions
 
         public static Form DefaultOwner { get; set; }
 
+        internal static void IncompleteScan(bool inventory, IEnumerable<Exception> warnings)
+        {
+            var key = inventory ? "CleanupInventoryIncomplete" : "CleanupScanIncomplete";
+            var message = Localisable.ResourceManager.GetString(key, CultureInfo.CurrentUICulture);
+            var details = warnings.Select(x => x.Message).Distinct().Take(5).ToArray();
+            if (details.Length > 0)
+                message += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, details);
+            MessageBox.Show(Form.ActiveForm ?? DefaultOwner, message,
+                Localisable.MessageBoxes_Title_Junk_Leftover_removal, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
         internal static bool ConfirmVendorCleanup(IEnumerable<BulkUninstallEntry> entries)
         {
             var names = string.Join(Environment.NewLine, entries.Select(item => "• " + item.UninstallerEntry.DisplayName));

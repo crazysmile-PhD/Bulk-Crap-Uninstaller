@@ -752,4 +752,6 @@ The lists are separated by a single newline.</comment>
     <value>正常</value>
   </data>
   <data name="VendorCleanupReview" xml:space="preserve"><value>BCU 无法确认以下游戏是否已在 Steam 或 Meta Quest Link 中卸载。请先在官方客户端完成卸载。您是否已经完成并希望检查可能的残留？只有在您选择并确认后才会删除文件。&#10;&#10;{0}</value></data>
+  <data name="CleanupInventoryIncomplete" xml:space="preserve"><value>应用程序列表不完整或为空，已停用清理。请确认已启用注册表扫描，刷新列表后重试。</value></data>
+  <data name="CleanupScanIncomplete" xml:space="preserve"><value>扫描未完成。您仍可查看或导出结果，但无法删除项目。请重新扫描后重试。</value></data>
 </root>

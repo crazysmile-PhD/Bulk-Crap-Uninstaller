@@ -36,6 +36,9 @@ namespace UninstallTools.Factory
         public IApplicationInfoCache? AppInfoCache { get; init; }
 
         public CustomNotesManager? CustomNotes { get; init; }
+
+        // Notes can fail to load or save without losing any discovered application.
+        public Action<Exception>? ReportNoteError { get; init; }
 #nullable restore
     }
 }

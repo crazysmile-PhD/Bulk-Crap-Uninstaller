@@ -17,7 +17,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
 #nullable enable
         internal static ApplicationDiscoveryOptions Capture(Settings settings, IApplicationInfoCache? cache,
-            CustomNotesManager? notes = null)
+            CustomNotesManager? notes = null, Action<Exception>? reportNoteError = null)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
             return new ApplicationDiscoveryOptions
@@ -43,7 +43,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
                 },
                 AppInfoCache = cache,
-                CustomNotes = notes
+                CustomNotes = notes,
+                ReportNoteError = reportNoteError
             };
         }
 #nullable restore

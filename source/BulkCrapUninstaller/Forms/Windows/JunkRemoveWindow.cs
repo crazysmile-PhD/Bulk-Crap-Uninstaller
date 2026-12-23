@@ -34,9 +34,12 @@ namespace BulkCrapUninstaller.Forms
         private bool _confirmLowConfidenceMessageShown;
         private TypedObjectListView<IJunkResult> _listViewWrapper;
 
-        public JunkRemoveWindow(IEnumerable<IJunkResult> junk)
+        public JunkRemoveWindow(IEnumerable<IJunkResult> junk) : this(junk, true) { }
+
+        internal JunkRemoveWindow(IEnumerable<IJunkResult> junk, bool scanComplete)
         {
             InitializeComponent();
+            buttonAccept.Enabled = scanComplete;
 
             Icon = Resources.Icon_Logo;
 
@@ -62,6 +65,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void buttonAccept_Click(object sender, EventArgs e)
         {
+            if (!buttonAccept.Enabled) return;
             Enabled = false;
             try
             {

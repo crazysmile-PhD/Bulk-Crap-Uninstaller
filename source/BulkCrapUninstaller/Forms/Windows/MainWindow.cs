@@ -102,7 +102,7 @@ namespace BulkCrapUninstaller.Forms
             _uninstallerListConfigurator.AfterFiltering += (x, y) => _uninstallerListPostProcesser.StartProcessingThread(_listView.FilteredUninstallers);
             _uninstallerListConfigurator.AfterFiltering += RefreshStatusbarTotalLabel;
 
-            _appUninstaller = new AppUninstaller(_listView.InitiateListRefresh, LockApplication, SetVisible);
+            _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible);
 
             toolStripButtonSelAll.Click += _listView.SelectAllItems;
             toolStripButtonSelNone.Click += _listView.DeselectAllItems;
@@ -640,7 +640,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void cleanUpProgramFilesToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _appUninstaller.SearchForAndRemoveProgramFilesJunk(_listView.AllUninstallers);
+            _appUninstaller.SearchForAndRemoveProgramFilesJunk();
         }
 
         private void ClipboardCopyFullInformation(object x, EventArgs y)
@@ -713,19 +713,19 @@ namespace BulkCrapUninstaller.Forms
             if (!items.Any() || !MessageBoxes.DeleteRegKeysConfirmation(items.Select(x => x.DisplayName).ToArray()))
                 return;
 
-            foreach (var item in items)
+            _listView.InvalidateInventory();
+            try
             {
-                try
+                foreach (var item in items)
                 {
-                    if (item.IsRegistered) RegistryTools.RemoveRegistryKey(item.RegistryPath);
-                }
-                catch (Exception ex)
-                {
-                    PremadeDialogs.GenericError(ex);
+                    try
+                    {
+                        if (item.IsRegistered) RegistryTools.RemoveRegistryKey(item.RegistryPath);
+                    }
+                    catch (Exception ex) { PremadeDialogs.GenericError(ex); }
                 }
             }
-
-            _listView.InitiateListRefresh();
+            finally { _listView.InitiateListRefresh(); }
         }
 
         private void donateButton_Click(object sender, EventArgs e)
@@ -1009,17 +1009,16 @@ namespace BulkCrapUninstaller.Forms
                                          Localisable.MainWindow_Rename_Title, selected.DisplayName, Buttons.ButtonOk, Buttons.ButtonCancel,
                                          out var output))
             {
+                _listView.InvalidateInventory();
                 try
                 {
-                    if (selected.Rename(output))
-                        _listView.InitiateListRefresh();
-                    else
-                        MessageBoxes.InvalidNewEntryName();
+                    if (!selected.Rename(output)) MessageBoxes.InvalidNewEntryName();
                 }
                 catch (Exception exception)
                 {
                     PremadeDialogs.GenericError(exception);
                 }
+                finally { _listView.InitiateListRefresh(); }
             }
         }
 
@@ -1048,17 +1047,17 @@ namespace BulkCrapUninstaller.Forms
                 return;
             }
 
-            _appUninstaller.AdvancedUninstall(items, _listView.AllUninstallers);
+            _appUninstaller.AdvancedUninstall(items);
         }
 
         private void RunLoudUninstall(object x, EventArgs y)
         {
-            _appUninstaller.RunUninstall(_listView.SelectedUninstallers, _listView.AllUninstallers, false);
+            _appUninstaller.RunUninstall(_listView.SelectedUninstallers, false);
         }
 
         private void RunQuietUninstall(object x, EventArgs y)
         {
-            _appUninstaller.RunUninstall(_listView.SelectedUninstallers, _listView.AllUninstallers, true);
+            _appUninstaller.RunUninstall(_listView.SelectedUninstallers, true);
         }
 
         private void searchToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1072,6 +1071,7 @@ namespace BulkCrapUninstaller.Forms
         {
             using (var sw = new SettingsWindow())
                 sw.ShowDialog();
+            if (!_listView.HasCurrentSources) _listView.InitiateListRefresh();
         }
 
         private void SetupHotkeys()
@@ -1418,7 +1418,7 @@ namespace BulkCrapUninstaller.Forms
                 return;
             }
 
-            _appUninstaller.RunUninstall(apps, _listView.AllUninstallers, true);
+            _appUninstaller.RunUninstall(apps, true);
         }
 
         private void viewWindowsFeaturesToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1450,7 +1450,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void uninstallFromDirectoryToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _appUninstaller.UninstallFromDirectory(_listView.AllUninstallers);
+            _appUninstaller.UninstallFromDirectory();
         }
 
         private void openSystemRestoreToolStripMenuItem_Click(object sender, EventArgs e)

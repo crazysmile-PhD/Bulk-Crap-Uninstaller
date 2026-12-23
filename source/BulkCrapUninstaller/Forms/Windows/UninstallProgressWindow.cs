@@ -32,16 +32,17 @@ namespace BulkCrapUninstaller.Forms
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "False positive")]
         private CustomMessageBox _walkAwayBox;
         private BulkUninstallTask _status;
-        private static Func<IEnumerable<ApplicationUninstallerEntry>, bool> _uninstallManuallyAction;
+        private Action<IReadOnlyCollection<BulkUninstallEntry>> _uninstallManuallyAction;
 
         private int _sleepTimePassed;
 
-        public static void ShowUninstallDialog(BulkUninstallTask status, Func<IEnumerable<ApplicationUninstallerEntry>, bool> uninstallManuallyAction)
+        public static void ShowUninstallDialog(BulkUninstallTask status,
+            Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction)
         {
-            _uninstallManuallyAction = uninstallManuallyAction;
             using (var uninstallWindow = new UninstallProgressWindow())
             {
                 uninstallWindow._status = status;
+                uninstallWindow._uninstallManuallyAction = uninstallManuallyAction;
 
                 uninstallWindow.ShowDialog(MessageBoxes.DefaultOwner);
             }
@@ -412,19 +413,7 @@ namespace BulkCrapUninstaller.Forms
                 selected.RemoveAll(entry => vendorEntries.Contains(entry));
             if (selected.Count == 0) return;
 
-            foreach (var bulkUninstallEntry in selected)
-                bulkUninstallEntry.Pause();
-
-            var result = _uninstallManuallyAction(selected.Select(x => x.UninstallerEntry));
-
-            foreach (var bulkUninstallEntry in selected)
-            {
-                if (result)
-                    bulkUninstallEntry.ForceFinished();
-                else
-                    bulkUninstallEntry.Resume();
-            }
-
+            _uninstallManuallyAction(selected);
             OnTaskUpdated();
         }
 

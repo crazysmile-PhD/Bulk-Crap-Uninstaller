@@ -31,7 +31,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         private readonly MainWindow _reference;
         private readonly CustomNotesManager _notes;
         readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
-        private IEnumerable<ApplicationUninstallerEntry> _allUninstallers;
         private bool _firstRefresh = true;
         private bool _listRefreshIsRunning;
 
@@ -64,15 +63,20 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         }
 
-        public IEnumerable<ApplicationUninstallerEntry> AllUninstallers
+        internal InventorySnapshot Snapshot { get; private set; } = InventorySnapshot.Empty;
+        internal bool RefreshRequired { get; private set; }
+        internal bool HasCurrentSources => Snapshot.Matches(DesktopDiscoverySettings.Capture(_settings.Settings, null));
+        public IEnumerable<ApplicationUninstallerEntry> AllUninstallers => Snapshot.Entries;
+
+        internal void InvalidateInventory()
         {
-            get { return _allUninstallers ?? Enumerable.Empty<ApplicationUninstallerEntry>(); }
-            private set { _allUninstallers = value; }
+            Snapshot = InventorySnapshot.Empty;
+            RefreshRequired = true;
         }
 
         public IEnumerable<ApplicationUninstallerEntry> FilteredUninstallers
             =>
-                CheckIsAppDisposed()
+                (Snapshot == InventorySnapshot.Empty || CheckIsAppDisposed())
                     ? AllUninstallers
                     : _listView.ListView.FilteredObjects.Cast<ApplicationUninstallerEntry>();
 
@@ -94,11 +98,11 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
 
 
-        public int SelectedUninstallerCount => _listView.ListView.CheckBoxes
+        public int SelectedUninstallerCount => Snapshot == InventorySnapshot.Empty ? 0 : _listView.ListView.CheckBoxes
             ? _listView.CheckedObjects.Count
             : _listView.SelectedObjects.Count;
 
-        public IEnumerable<ApplicationUninstallerEntry> SelectedUninstallers => _listView.ListView.CheckBoxes
+        public IEnumerable<ApplicationUninstallerEntry> SelectedUninstallers => Snapshot == InventorySnapshot.Empty ? [] : _listView.ListView.CheckBoxes
             ? _listView.ListView.GetAllObjectsWithMappedCheckState(CheckState.Checked).Cast<ApplicationUninstallerEntry>().Where(e => e != null && AllUninstallers.Contains(e))
             : _listView.SelectedObjects.Where(e => e != null);
 
@@ -155,68 +159,87 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 .Aggregate((size1, size2) => size1 + size2);
         }
 
-        public void InitiateListRefresh()
+        public void InitiateListRefresh() => RefreshInventory(false);
+
+        // A cleanup prompt must wait for a new inventory while the outer operation keeps the UI locked.
+        internal bool RefreshForCleanup()
         {
-            if (ListRefreshIsRunning || CheckIsAppDisposed())
-                return;
+            if (ListRefreshIsRunning || CheckIsAppDisposed()) return false;
+            RefreshInventory(true);
+            return Snapshot.CanClean && HasCurrentSources;
+        }
 
+        private void RefreshInventory(bool waitForCompletion)
+        {
+            if (ListRefreshIsRunning || CheckIsAppDisposed()) return;
+            Snapshot = InventorySnapshot.Empty;
+            RefreshRequired = false;
             ListRefreshIsRunning = true;
+            if (!waitForCompletion) _reference.LockApplication(true);
 
-            _reference.LockApplication(true);
+            var list = _listView.ListView;
+            list.SuspendLayout();
+            list.BeginUpdate();
+            InventorySnapshot result = null;
+            void Discover(LoadingDialogInterface controller) => result = ListRefreshThread(controller);
 
-            if (CheckIsAppDisposed())
-                return;
-
-            _listView.ListView.SuspendLayout();
-            _listView.ListView.BeginUpdate();
-
-            var dialog = LoadingDialog.Show(_reference, Localisable.LoadingDialogTitlePopulatingList,
-                ListRefreshThread, new Point(-35, -35), ContentAlignment.BottomRight);
-
-            dialog.FormClosed += OnRefreshFinished;
-
-            void OnRefreshFinished(object sender, FormClosedEventArgs args)
+            void Finish(Exception error)
             {
-                dialog.FormClosed -= OnRefreshFinished;
-
-                if (dialog.Error != null)
-                {
-                    if (dialog.Error is OperationCanceledException)
-                        return;
-                    throw new InvalidOperationException("Uncaught exception in ListRefreshThread", dialog.Error);
-                }
-
-                if (CheckIsAppDisposed() || args.CloseReason == CloseReason.WindowsShutDown ||
-                    args.CloseReason == CloseReason.ApplicationExitCall ||
-                    args.CloseReason == CloseReason.FormOwnerClosing ||
-                    args.CloseReason == CloseReason.TaskManagerClosing) return;
-
-                var oldList = _listView.ListView.SmallImageList;
-                _listView.ListView.SmallImageList = _iconGetter.IconList;
-                oldList?.Dispose();
-
-                _listView.ListView.SetObjects(AllUninstallers);
-
+                if (CheckIsAppDisposed()) return;
                 try
                 {
-                    _listView.ListView.EndUpdate();
-                    _listView.ListView.ResumeLayout();
-                    _listView.ListView.Focus();
+                    Snapshot = InventorySnapshot.ForPublication(result, error, RefreshRequired);
+                    if (Snapshot != InventorySnapshot.Empty)
+                    {
+                        var previous = list.SmallImageList;
+                        list.SmallImageList = _iconGetter.IconList;
+                        if (previous != list.SmallImageList) previous?.Dispose();
+                    }
+
+                    // A cancelled or failed refresh must also remove the old selection and filtered rows.
+                    list.SetObjects(Snapshot.Entries);
                 }
-                catch (ObjectDisposedException)
+                catch
                 {
+                    InvalidateInventory();
+                    throw;
+                }
+                finally
+                {
+                    list.EndUpdate();
+                    list.ResumeLayout();
+                    if (!waitForCompletion)
+                    {
+                        list.Focus();
+                        _reference.LockApplication(false);
+                    }
+                    ListRefreshIsRunning = false;
+                    _firstRefresh = false;
                 }
 
-                _reference.LockApplication(false);
-
-
-                ListRefreshIsRunning = false;
-
-
-                _firstRefresh = false;
+                if (error != null && error is not OperationCanceledException)
+                    PremadeDialogs.GenericError(error);
+                else if (!waitForCompletion && Snapshot.Warnings.Count > 0)
+                    MessageBoxes.IncompleteScan(true, Snapshot.Warnings);
             }
 
-            dialog.StartWork();
+            if (waitForCompletion)
+            {
+                var error = LoadingDialog.ShowDialog(Form.ActiveForm ?? _reference,
+                    Localisable.LoadingDialogTitlePopulatingList, Discover, waitForWorkOnCancel: true);
+                Finish(error);
+                return;
+            }
+
+            var dialog = LoadingDialog.Show(_reference, Localisable.LoadingDialogTitlePopulatingList,
+                Discover, new Point(-35, -35), ContentAlignment.BottomRight);
+            dialog.FormClosed += (_, args) =>
+            {
+                if (args.CloseReason is CloseReason.WindowsShutDown or CloseReason.ApplicationExitCall
+                    or CloseReason.FormOwnerClosing or CloseReason.TaskManagerClosing) return;
+                Finish(dialog.Error);
+            };
+            dialog.StartWork(waitForWorkOnCancel: true);
         }
 
         public void InvertSelectedItems(object sender, EventArgs e)
@@ -226,11 +249,13 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             ChangeSelection(inverted);
         }
 
-        private void ListRefreshThread(LoadingDialogInterface dialogInterface)
+        private InventorySnapshot ListRefreshThread(LoadingDialogInterface dialogInterface)
         {
             dialogInterface.SetSubProgressVisible(true);
             var progressMax = 0;
-            var uninstallerEntries = ApplicationUninstallerFactory.GetUninstallerEntries(x =>
+            var options = DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture(), _notes,
+                PremadeDialogs.GenericError);
+            void ReportProgress(ListGenerationProgress x)
             {
                 progressMax = x.TotalCount + 1;
                 dialogInterface.SetMaximum(progressMax);
@@ -250,22 +275,24 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
                 if (dialogInterface.Abort)
                     throw new OperationCanceledException();
-            }, DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture(), _notes), PremadeDialogs.GenericError);
+            }
 
+            var snapshot = InventorySnapshot.Discover(options, Program.AssemblyLocation.FullName, reportError =>
+            {
+                var entries = ApplicationUninstallerFactory.GetUninstallerEntries(ReportProgress, options, reportError);
+                if (!string.IsNullOrEmpty(Program.InstalledRegistryKeyName))
+                    entries.RemoveAll(x => PathTools.PathsEqual(x.RegistryKeyName, Program.InstalledRegistryKeyName));
+                return entries;
+            });
+            if (dialogInterface.Abort) throw new OperationCanceledException();
             dialogInterface.SetProgress(progressMax, Localisable.Progress_Finishing, true);
             dialogInterface.SetSubMaximum(2);
             dialogInterface.SetSubProgress(0, string.Empty);
 
-            if (!string.IsNullOrEmpty(Program.InstalledRegistryKeyName))
-                uninstallerEntries.RemoveAll(
-                    x => PathTools.PathsEqual(x.RegistryKeyName, Program.InstalledRegistryKeyName));
-
-            AllUninstallers = uninstallerEntries;
-
             dialogInterface.SetSubProgress(1, Localisable.Progress_Finishing_Icons);
             try
             {
-                _iconGetter.UpdateIconList(AllUninstallers);
+                _iconGetter.UpdateIconList(snapshot.Entries);
             }
             catch (Exception ex)
             {
@@ -280,6 +307,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 if (_reference.WindowState == FormWindowState.Minimized)
                     _reference.WindowState = FormWindowState.Normal;
             });
+            if (dialogInterface.Abort) throw new OperationCanceledException();
+            return snapshot;
         }
 
         internal void ReassignStartupEntries(bool refreshListView, IEnumerable<StartupEntryBase> items)

@@ -177,8 +177,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void TestJunkSearcher(object sender, EventArgs e)
         {
-            _appUninstaller.AdvancedUninstall(_listView.SelectedUninstallers,
-                _listView.AllUninstallers.Except(_listView.SelectedUninstallers));
+            _appUninstaller.AdvancedUninstall(_listView.SelectedUninstallers, excludeSelected: true);
         }
 
         private void button8_Click(object sender, EventArgs e)

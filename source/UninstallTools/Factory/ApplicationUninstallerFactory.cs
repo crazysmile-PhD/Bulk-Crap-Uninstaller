@@ -50,7 +50,7 @@ namespace UninstallTools.Factory
             if (notes != null)
             {
                 try { noteSession = notes.BeginTransferSession(); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { reportError(ex); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { (options.ReportNoteError ?? reportError)(ex); }
             }
             Action<string?, string?>? recordNoteTransfer = noteSession == null ? null : noteSession.Record;
 
@@ -218,7 +218,7 @@ namespace UninstallTools.Factory
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        reportError(ex);
+                        (options.ReportNoteError ?? reportError)(ex);
                         snapshot = noteSession.InitialSnapshot;
                     }
                     CustomNotesManager.ApplySnapshot(results, snapshot);
