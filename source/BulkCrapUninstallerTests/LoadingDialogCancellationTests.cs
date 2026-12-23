@@ -1,5 +1,7 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using Klocman.Forms;
@@ -11,7 +13,12 @@ namespace BulkCrapUninstallerTests;
 public class LoadingDialogCancellationTests
 {
     [TestMethod]
-    public void CancellationKeepsDialogOpenUntilWorkerReturns()
+    public void CancellationKeepsDialogOpenUntilWorkerReturns() => VerifyCancellation(true);
+
+    [TestMethod]
+    public void LateCancellationIsNotLostWhenWorkerReturnsNormally() => VerifyCancellation(false);
+
+    private static void VerifyCancellation(bool workerChecksAbort)
     {
         if (!Environment.UserInteractive) Assert.Inconclusive("An interactive Windows desktop is required.");
         using var ready = new ManualResetEventSlim();
@@ -42,7 +49,7 @@ public class LoadingDialogCancellationTests
                     controller = value;
                     ready.Set();
                     if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
-                    if (value.Abort) throw new OperationCanceledException();
+                    if (workerChecksAbort && value.Abort) throw new OperationCanceledException();
                 }, waitForWorkOnCancel: true);
             }
             catch (Exception ex) { failure = ex; }
@@ -54,5 +61,73 @@ public class LoadingDialogCancellationTests
         Assert.IsTrue(remainedVisible, "The dialog closed before its worker finished.");
         Assert.IsTrue(cancelRequested);
         Assert.IsInstanceOfType<OperationCanceledException>(result);
+    }
+
+    [STATestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void CancellationBeforeReadinessSkipsActionAndEndsWorker(bool disposeBeforeStart)
+    {
+        if (!Environment.UserInteractive) Assert.Inconclusive("An interactive Windows desktop is required.");
+        var ran = false;
+        using var dialog = LoadingDialog.Show(null, "Test", _ => ran = true);
+        // A readiness regression must not strand a foreground thread in the test runner.
+        var worker = (Thread)typeof(LoadingDialog).GetField("_workThread", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(dialog)!;
+        worker.IsBackground = true;
+        if (disposeBeforeStart) dialog.Dispose();
+
+        dialog.StartWork(waitForWorkOnCancel: true);
+        if (!disposeBeforeStart) dialog.Close(); // No UI messages have been pumped for the worker yet.
+        PumpUntil(() => !worker.IsAlive);
+
+        Assert.IsTrue(worker.Join(0), "The worker did not stop while waiting for the dialog.");
+        Assert.IsFalse(ran);
+        Assert.IsTrue(dialog.IsDisposed);
+        Assert.IsInstanceOfType<OperationCanceledException>(dialog.Error);
+    }
+
+    private static void PumpUntil(Func<bool> finished)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (!finished() && elapsed.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            Application.DoEvents();
+            Thread.Sleep(1);
+        }
+    }
+
+    [STATestMethod]
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public void ModelessResultIsFinalWhenFormClosedRuns(bool requestClose, bool fail)
+    {
+        if (!Environment.UserInteractive) Assert.Inconclusive("An interactive Windows desktop is required.");
+        var failure = new InvalidOperationException("Synthetic failure");
+        LoadingDialog dialog = null;
+        dialog = LoadingDialog.Show(null, "Test", _ =>
+        {
+            // Queue user cancellation just ahead of the worker's own close.
+            if (requestClose) dialog.BeginInvoke(new Action(dialog.Close));
+            if (fail) throw failure;
+        });
+        using (dialog)
+        {
+            Exception result = null;
+            var closed = false;
+            dialog.FormClosed += (_, _) =>
+            {
+                result = dialog.Error;
+                closed = true;
+            };
+            dialog.StartWork(waitForWorkOnCancel: true);
+            PumpUntil(() => closed);
+
+            Assert.IsTrue(closed, "The dialog did not finish.");
+            if (fail) Assert.AreSame(failure, result);
+            else if (requestClose) Assert.IsInstanceOfType<OperationCanceledException>(result);
+            else Assert.IsNull(result);
+        }
     }
 }

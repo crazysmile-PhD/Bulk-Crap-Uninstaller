@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
+using Klocman.Extensions;
 using Klocman.Tools;
 
 namespace Klocman.Forms
@@ -20,7 +21,7 @@ namespace Klocman.Forms
         private ContentAlignment _ownerAlignment;
         private bool _startAutomatically;
         private bool _waitForWorkOnCancel;
-        private volatile bool _workFinished;
+        private bool _workFinished;
 
         internal LoadingDialog(string title, Action<LoadingDialogInterface> action)
         {
@@ -35,9 +36,9 @@ namespace Klocman.Forms
 
             _workThread = new Thread(() =>
             {
-                _controller.WaitTillDialogIsReady();
                 try
                 {
+                    _controller.WaitTillDialogIsReady();
                     action(_controller);
                 }
                 catch (Exception ex)
@@ -45,8 +46,20 @@ namespace Klocman.Forms
                     Error = ex;
                 }
 
-                _workFinished = true;
-                _controller.CloseDialog();
+                if (!_waitForWorkOnCancel)
+                {
+                    _controller.CloseDialog();
+                    return;
+                }
+
+                // A close request can arrive after the worker's last Abort check.
+                // Publish completion and close in one UI callback so that request still counts.
+                this.SafeInvoke(() =>
+                {
+                    if (_controller.Abort) Error ??= new OperationCanceledException();
+                    _workFinished = true;
+                    _controller.CloseDialog();
+                });
             })
             { Name = "LoadingDialogThread - " + title };
         }
@@ -275,6 +288,12 @@ namespace Klocman.Forms
                 loadBar.ShowDialog(loadBar.Owner);
                 return loadBar.Error;
             }
+        }
+
+        public void StartWork(bool waitForWorkOnCancel)
+        {
+            _waitForWorkOnCancel = waitForWorkOnCancel;
+            StartWork();
         }
 
         public void StartWork()

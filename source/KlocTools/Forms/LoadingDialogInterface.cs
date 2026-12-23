@@ -26,7 +26,11 @@ namespace Klocman.Forms
             };
             _updateTimer.Elapsed += UpdateTimerOnElapsed;
             _updateTimer.Start();
-            dialog.Disposed += (sender, args) => _updateTimer.Dispose();
+            dialog.Disposed += (_, _) =>
+            {
+                Abort = true;
+                _updateTimer.Dispose();
+            };
         }
 
         private void UpdateTimerOnElapsed(object sender, ElapsedEventArgs elapsedEventArgs)
@@ -185,12 +189,16 @@ namespace Klocman.Forms
 
         internal void WaitTillDialogIsReady()
         {
-            var notReady = true;
-            while (notReady)
+            while (!Abort)
             {
-                Dialog.SafeInvoke(() => notReady = !Dialog.Visible);
+                // SafeInvoke can skip the callback when the dialog is being disposed.
+                bool? visible = null;
+                Dialog.SafeInvoke(() => visible = Dialog.Visible);
+                if (Abort || !visible.HasValue) break;
+                if (visible.Value) return;
                 Thread.Sleep(10);
             }
+            throw new OperationCanceledException();
         }
     }
 }
