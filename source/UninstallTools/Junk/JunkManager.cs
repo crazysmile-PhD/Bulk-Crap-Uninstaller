@@ -248,13 +248,8 @@ namespace UninstallTools.Junk
 
         public static IEnumerable<IJunkResult> FindProgramFilesJunk(
             ICollection<ApplicationUninstallerEntry> allUninstallers, IEnumerable<string> customProgramFiles)
-            => FindProgramFilesJunk(allUninstallers, customProgramFiles, null);
-
-        public static IEnumerable<IJunkResult> FindProgramFilesJunk(
-            ICollection<ApplicationUninstallerEntry> allUninstallers, IEnumerable<string> customProgramFiles,
-            Action<Exception> reportError)
         {
-            var pfScanner = new ProgramFilesOrphans(customProgramFiles, reportError);
+            var pfScanner = new ProgramFilesOrphans(customProgramFiles);
             pfScanner.Setup(allUninstallers);
             return CleanUpResults(pfScanner.FindAllJunk().ToList());
         }

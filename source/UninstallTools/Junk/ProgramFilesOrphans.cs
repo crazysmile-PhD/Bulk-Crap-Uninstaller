@@ -23,57 +23,34 @@ namespace UninstallTools.Junk
         private string[] _otherPublishers;
         private List<DirectoryInfo> _programFilesDirectories;
         private readonly string[] _customProgramFiles;
-        private readonly Action<Exception> _reportError;
 
-        public ProgramFilesOrphans(IEnumerable<string> customProgramFiles) : this(customProgramFiles, null) { }
-
-        public ProgramFilesOrphans(IEnumerable<string> customProgramFiles, Action<Exception> reportError)
+        public ProgramFilesOrphans(IEnumerable<string> customProgramFiles)
         {
             _customProgramFiles = customProgramFiles?.ToArray() ?? throw new ArgumentNullException(nameof(customProgramFiles));
-            _reportError = reportError;
         }
 
-        public IEnumerable<IJunkResult> FindAllJunk() => FindAllJunk(_programFilesDirectories);
-
-        internal IEnumerable<IJunkResult> FindAllJunk(IEnumerable<DirectoryInfo> roots,
-            Func<DirectoryInfo, DirectoryInfo[]> getDirectories = null,
-            Func<DirectoryInfo, SearchOption, FileInfo[]> getFiles = null)
+        public IEnumerable<IJunkResult> FindAllJunk()
         {
             var output = new List<FileSystemJunk>();
-            getDirectories ??= directory => directory.GetDirectories();
-            getFiles ??= (directory, option) => directory.GetFiles("*", option);
 
-            foreach (var root in roots)
-                FindJunkRecursively(output, root, 0, getDirectories, getFiles);
+            foreach (var kvp in _programFilesDirectories)
+                FindJunkRecursively(output, kvp, 0);
 
             return output;
         }
 
-        private void FindJunkRecursively(ICollection<FileSystemJunk> returnList, DirectoryInfo parentDirectory, int level,
-            Func<DirectoryInfo, DirectoryInfo[]> getDirectories, Func<DirectoryInfo, SearchOption, FileInfo[]> getFiles)
+        private void FindJunkRecursively(ICollection<FileSystemJunk> returnList, DirectoryInfo parentDirectory, int level)
         {
-            DirectoryInfo[] subDirectories;
             try
             {
-                // Do not use DirectoryInfo.Attributes here: a directory removed
-                // between root collection and scanning can appear as -1 and be
-                // silently mistaken for a system directory.
-                if ((File.GetAttributes(parentDirectory.FullName) & FileAttributes.System) == FileAttributes.System)
+                if ((parentDirectory.Attributes & FileAttributes.System) == FileAttributes.System)
                     return;
-                subDirectories = getDirectories(parentDirectory);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                ReportScanError(parentDirectory, ex);
-                return;
-            }
 
-            foreach (var subDirectory in subDirectories)
-            {
-                try
+                var subDirectories = parentDirectory.GetDirectories();
+
+                foreach (var subDirectory in subDirectories)
                 {
-                    var attributes = File.GetAttributes(subDirectory.FullName);
-                    if (UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory, attributes) || UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
+                    if (UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory) || UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
                         continue;
 
                     if (subDirectory.FullName.ContainsAny(_otherInstallLocations, StringComparison.CurrentCultureIgnoreCase))
@@ -83,9 +60,9 @@ namespace UninstallTools.Junk
 
                     var nameIsUsed = subDirectory.Name.ContainsAny(_otherNames, StringComparison.CurrentCultureIgnoreCase);
 
-                    var allFiles = getFiles(subDirectory, SearchOption.AllDirectories);
+                    var allFiles = subDirectory.GetFiles("*", SearchOption.AllDirectories);
                     var allFilesContainExe = allFiles.Any(x => WindowsTools.IsExectuable(x.Extension, false, true));
-                    var immediateFiles = getFiles(subDirectory, SearchOption.TopDirectoryOnly);
+                    var immediateFiles = subDirectory.GetFiles("*", SearchOption.TopDirectoryOnly);
 
                     ConfidenceRecord resultRecord;
 
@@ -107,7 +84,7 @@ namespace UninstallTools.Junk
 
                         if (level < 1 && !questionableDirName && !nameIsUsed)
                         {
-                            FindJunkRecursively(returnList, subDirectory, level + 1, getDirectories, getFiles);
+                            FindJunkRecursively(returnList, subDirectory, level + 1);
                         }
                     }
 
@@ -131,28 +108,22 @@ namespace UninstallTools.Junk
 
                     newNode.Confidence.Add(level * -2);
 
-                    if (!getDirectories(subDirectory).Any())
+                    if (!subDirectory.GetDirectories().Any())
                         newNode.Confidence.Add(ConfidenceRecords.FolderHasNoSubdirectories);
 
                     returnList.Add(newNode);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    ReportScanError(subDirectory, ex);
-                }
             }
-        }
-
-        private void ReportScanError(DirectoryInfo directory, Exception error)
-        {
-            var failure = new IOException($"Failed to scan directory {directory.FullName}: {error.Message}", error);
-            Trace.WriteLine(failure);
-            _reportError?.Invoke(failure);
+            catch (Exception ex)
+            {
+                if (Debugger.IsAttached) throw;
+                Trace.WriteLine($"Crash while scanning for {CategoryName} junk: {ex}");
+            }
         }
 
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
-            _programFilesDirectories = UninstallToolsGlobalConfig.GetProgramFilesDirectories(_customProgramFiles, _reportError);
+            _programFilesDirectories = UninstallToolsGlobalConfig.GetProgramFilesDirectories(_customProgramFiles);
 
             var applicationUninstallerEntries = allUninstallers as IList<ApplicationUninstallerEntry> ?? allUninstallers.ToList();
 

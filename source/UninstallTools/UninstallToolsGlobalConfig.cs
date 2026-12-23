@@ -23,6 +23,9 @@ namespace UninstallTools
                 dir = dir.Parent;
             AppLocation = dir.FullName;
 
+            UninstallerAutomatizerPath = Path.Combine(AssemblyLocation, @"UninstallerAutomatizer.exe");
+            UninstallerAutomatizerExists = File.Exists(UninstallerAutomatizerPath);
+
             QuestionableDirectoryNames = new[]
             {
                 "install", "settings", "config", "configuration", "users", "data"
@@ -108,7 +111,7 @@ namespace UninstallTools
 
 
 
-        internal static List<DirectoryInfo> GetProgramFilesDirectories(IEnumerable<string> customProgramFiles, Action<Exception> reportError = null)
+        internal static List<DirectoryInfo> GetProgramFilesDirectories(IEnumerable<string> customProgramFiles)
         {
             var pfDirectories = new List<string>(2);
 
@@ -128,20 +131,13 @@ namespace UninstallTools
 
                 try
                 {
-                    // DirectoryInfo.Exists also returns false for access errors. Check the
-                    // attributes explicitly so unreadable roots cannot look like missing ones.
-                    var attributes = File.GetAttributes(directory);
-                    if ((attributes & FileAttributes.Directory) == 0)
-                        throw new IOException($"Program files root is not a directory: {directory}");
-                    output.Add(new DirectoryInfo(directory));
+                    var di = new DirectoryInfo(directory);
+                    if (di.Exists)
+                        output.Add(di);
                 }
-                catch (DirectoryNotFoundException) { }
-                catch (FileNotFoundException) { }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex)
                 {
-                    var failure = new IOException($"Failed to access program files root {directory}: {ex.Message}", ex);
-                    Trace.WriteLine(failure);
-                    reportError?.Invoke(failure);
+                    Debug.Fail("Failed to open dir", ex.Message);
                 }
             }
 
@@ -166,11 +162,9 @@ namespace UninstallTools
 
 
 
-        public static bool IsSystemDirectory(DirectoryInfo dir) => IsSystemDirectory(dir, dir.Attributes);
-
-        internal static bool IsSystemDirectory(DirectoryInfo dir, FileAttributes attributes)
+        public static bool IsSystemDirectory(DirectoryInfo dir)
         {
-            return (attributes & FileAttributes.System) == FileAttributes.System
+            return (dir.Attributes & FileAttributes.System) == FileAttributes.System
                    || dir.FullName.StartsWith(WindowsDirectory, StringComparison.OrdinalIgnoreCase)
                    || KnownDirectorySnapshot.DownloadsDirectory != null && dir.FullName.StartsWith(KnownDirectorySnapshot.DownloadsDirectory, StringComparison.OrdinalIgnoreCase)
                    || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));
@@ -201,6 +195,8 @@ namespace UninstallTools
             }
         }
 
+        public static string UninstallerAutomatizerPath { get; }
+        public static bool UninstallerAutomatizerExists { get; }
 
 
         private static class KnownDirectorySnapshot

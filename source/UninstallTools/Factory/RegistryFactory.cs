@@ -4,7 +4,6 @@
 */
 
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -59,15 +58,10 @@ namespace UninstallTools.Factory
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
             => GetUninstallerEntries(GetUninstallRoots(), progressCallback);
 
-        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
-            Action<Exception> reportError)
-            => GetUninstallerEntries(GetUninstallRoots(), progressCallback, reportError);
-
         internal IList<ApplicationUninstallerEntry> GetUninstallerEntries(IEnumerable<RegistryLocation> roots,
-            ListGenerationProgress.ListGenerationCallback progressCallback, Action<Exception> reportError = null)
+            ListGenerationProgress.ListGenerationCallback progressCallback)
         {
             ArgumentNullException.ThrowIfNull(progressCallback);
-            var errors = new ConcurrentQueue<Exception>();
             progressCallback(new ListGenerationProgress(0, -1, Localisation.Progress_Registry_Gathering));
             var locations = new List<RegistryLocation>();
             foreach (var root in roots)
@@ -82,7 +76,6 @@ namespace UninstallTools.Factory
                 catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
                 {
                     Trace.WriteLine($@"Failed to enumerate registry key {root.Hive.Name}\{root.Path} - {ex}");
-                    errors.Enqueue(new IOException($@"Failed to enumerate registry key {root.Hive.Name}\{root.Path}: {ex.Message}", ex));
                 }
             }
 
@@ -90,13 +83,11 @@ namespace UninstallTools.Factory
             var results = ThreadedWorkSpreader.Run(new IList<RegistryLocation>[] { locations },
                 count => new List<ApplicationUninstallerEntry>(count),
                 location => string.Format(CultureInfo.CurrentCulture, progressFormat, Path.GetFileName(location.Path)),
-                (location, entries) => ReadEntry(location, entries, errors), progressCallback);
-            if (reportError != null)
-                while (errors.TryDequeue(out var error)) reportError(error);
+                ReadEntry, progressCallback);
             return results.SelectMany(entries => entries).ToList();
         }
 
-        private void ReadEntry(RegistryLocation location, List<ApplicationUninstallerEntry> entries, ConcurrentQueue<Exception> errors)
+        private void ReadEntry(RegistryLocation location, List<ApplicationUninstallerEntry> entries)
         {
             try
             {
@@ -109,7 +100,6 @@ namespace UninstallTools.Factory
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 Trace.WriteLine($@"Failed to extract reg entry {location.Hive.Name}\{location.Path} - {ex}");
-                errors.Enqueue(new IOException($@"Failed to read registry entry {location.Hive.Name}\{location.Path}: {ex.Message}", ex));
             }
         }
 
