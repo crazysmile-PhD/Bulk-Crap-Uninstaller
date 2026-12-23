@@ -250,21 +250,30 @@ namespace UninstallTools.Factory
 
         public static IEnumerable<IIndependantUninstallerFactory> CreateDefaultIndependentFactories(ApplicationDiscoveryOptions options)
         {
-            if (options == null) throw new ArgumentNullException(nameof(options));
+            ArgumentNullException.ThrowIfNull(options);
+            return EnabledSources(options).Select(source => source.Create());
+        }
 
-            (bool Enabled, Func<IIndependantUninstallerFactory> Create)[] creators =
-            {
-                (options.ScanChocolatey, () => new ChocolateyFactory()),
-                (options.ScanOculus, () => new OculusFactory()),
-                (options.ScanPreDefined, () => new PredefinedFactory()),
-                (options.ScanScoop, () => new ScoopFactory()),
-                (options.ScanPreDefined, () => new ScriptFactory()),
-                (options.ScanSteam, () => new SteamFactory()),
-                (options.ScanStoreApps, () => new StoreAppFactory()),
-                (options.ScanWinFeatures, () => new WindowsFeatureFactory()),
-                (options.ScanWinUpdates, () => new WindowsUpdateFactory())
-            };
-            return creators.Where(x => x.Enabled).Select(x => x.Create());
+        // Use the same registration and switches for inventory and the desktop cleanup guard.
+        public static IEnumerable<string> GetRequiredHelperFileNames(ApplicationDiscoveryOptions options)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+            return EnabledSources(options).Where(source => source.Helper != null).Select(source => source.Helper!.FileName);
+        }
+
+        private static IEnumerable<(Func<IIndependantUninstallerFactory> Create, DiscoveryHelper? Helper)>
+            EnabledSources(ApplicationDiscoveryOptions options)
+        {
+            // The merge order matters. Construct only enabled factories, and only during discovery.
+            if (options.ScanChocolatey) yield return (static () => new ChocolateyFactory(), null);
+            if (options.ScanOculus) yield return (static () => new OculusFactory(), DiscoveryHelper.Oculus);
+            if (options.ScanPreDefined) yield return (static () => new PredefinedFactory(), null);
+            if (options.ScanScoop) yield return (static () => new ScoopFactory(), null);
+            if (options.ScanPreDefined) yield return (static () => new ScriptFactory(), DiscoveryHelper.Script);
+            if (options.ScanSteam) yield return (static () => new SteamFactory(), DiscoveryHelper.Steam);
+            if (options.ScanStoreApps) yield return (static () => new StoreAppFactory(), DiscoveryHelper.Store);
+            if (options.ScanWinFeatures) yield return (static () => new WindowsFeatureFactory(), null);
+            if (options.ScanWinUpdates) yield return (static () => new WindowsUpdateFactory(), DiscoveryHelper.WindowsUpdate);
         }
 
         internal static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(

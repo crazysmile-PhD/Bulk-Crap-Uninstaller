@@ -18,40 +18,21 @@ namespace UninstallTools.Factory
 {
     public class SteamFactory : IIndependantUninstallerFactory, IJunkCreator
     {
-        private static bool GetSteamInfo(out string steamLocation)
-        {
-            steamLocation = null;
-
-            if (File.Exists(SteamHelperPath))
-            {
-                // The location probe also exits with a nonzero code when Steam is not installed.
-                var output = FactoryTools.StartHelperAndReadOutput(SteamHelperPath, "steam", optionalProbe: true);
-                if (!string.IsNullOrEmpty(output)
-                    && !output.Contains("error", StringComparison.InvariantCultureIgnoreCase)
-                    && Directory.Exists(output = output.Trim().TrimEnd('\\', '/')))
-                {
-                    steamLocation = output;
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        internal static string SteamHelperPath { get; } = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, @"SteamHelper.exe");
-
         #region IIndependantUninstallerFactory
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
         {
+            var location = DiscoveryHelper.ProbeSteamLocation();
+            if (string.IsNullOrEmpty(location) || location.Contains("error", StringComparison.InvariantCultureIgnoreCase))
+                return [];
+            var steamLocation = location.Trim().TrimEnd('\\', '/');
+            if (!Directory.Exists(steamLocation)) return [];
+
+            if (!DiscoveryHelper.Steam.TryQuery(out var records)) return [];
             var results = new List<ApplicationUninstallerEntry>();
-            if (!GetSteamInfo(out var steamLocation)) return results;
 
-            var output = FactoryTools.StartHelperAndReadOutput(SteamHelperPath, "l /i");
-            if (string.IsNullOrEmpty(output)) return results;
-
-            foreach (var data in FactoryTools.ExtractAppDataSetsFromHelperOutput(output))
+            foreach (var data in records)
             {
                 if (!int.TryParse(data["AppId"], out var appId)) continue;
 

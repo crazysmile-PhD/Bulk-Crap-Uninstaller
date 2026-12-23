@@ -43,7 +43,7 @@ namespace BulkCrapUninstallerTests
             var result = StoreAppHelper.Program.Run(QueryArguments, () => apps,
                 _ => throw new AssertFailedException("Query must not uninstall"), output,
                 ex => throw new AssertFailedException("Query unexpectedly logged: " + ex));
-            var records = FactoryTools.ExtractAppDataSetsFromHelperOutput(output.ToString()).ToArray();
+            var records = DiscoveryHelper.ParseRecords(output.ToString()).ToArray();
 
             Assert.AreEqual(0, result);
             Assert.AreEqual(2, records.Length);

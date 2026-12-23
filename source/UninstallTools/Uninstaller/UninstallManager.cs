@@ -163,7 +163,7 @@ namespace UninstallTools.Uninstaller
             var steam = entry.UninstallerKind == UninstallerType.Steam;
             if (!steam && entry.UninstallerKind != UninstallerType.Oculus)
                 throw new ArgumentException("The entry is not a supported store application.", nameof(entry));
-            var helper = Path.Combine(helperDirectory, steam ? "SteamHelper.exe" : "OculusHelper.exe");
+            var helper = Path.Combine(helperDirectory, (steam ? DiscoveryHelper.Steam : DiscoveryHelper.Oculus).FileName);
             if (!File.Exists(helper)) throw new IOException("The store helper is unavailable.");
             var start = new ProcessStartInfo(helper);
             if (steam)

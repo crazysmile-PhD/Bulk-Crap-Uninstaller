@@ -15,18 +15,12 @@ namespace UninstallTools.Factory
 {
     public class OculusFactory : IIndependantUninstallerFactory
     {
-        private static string HelperPath { get; } = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, @"OculusHelper.exe");
-        private static bool IsHelperAvailable() => File.Exists(HelperPath);
-
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
         {
+            if (!DiscoveryHelper.Oculus.TryQuery(out var records)) return [];
             var results = new List<ApplicationUninstallerEntry>();
-            if (!IsHelperAvailable()) return results;
 
-            var output = FactoryTools.StartHelperAndReadOutput(HelperPath, "/query");
-            if (string.IsNullOrEmpty(output)) return results;
-
-            foreach (var data in FactoryTools.ExtractAppDataSetsFromHelperOutput(output))
+            foreach (var data in records)
             {
                 if (!data.ContainsKey("CanonicalName")) continue;
                 var name = data["CanonicalName"];
@@ -45,7 +39,7 @@ namespace UninstallTools.Factory
 
                 if (!entry.IsProtected && data.TryGetValue("LibraryLocation", out var library) &&
                     Path.IsPathFullyQualified(library) && OculusCommandArgumentIsSafe(name) && OculusCommandArgumentIsSafe(library))
-                    entry.UninstallString = $"\"{HelperPath}\" /uninstall \"{name}\" \"{library}\"";
+                    entry.UninstallString = $"\"{DiscoveryHelper.Oculus.ExecutablePath}\" /uninstall \"{name}\" \"{library}\"";
 
                 var executable = data["LaunchFile"];
                 if (File.Exists(executable))

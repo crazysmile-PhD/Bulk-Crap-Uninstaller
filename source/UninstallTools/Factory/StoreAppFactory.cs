@@ -17,9 +17,6 @@ namespace UninstallTools.Factory
 {
     public class StoreAppFactory : IIndependantUninstallerFactory
     {
-        private static string HelperPath { get; } = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, @"StoreAppHelper.exe");
-        private static bool IsHelperAvailable() => File.Exists(HelperPath);
-
         public static string GetPowerShellRemoveCommand(string fullName)
         {
             ArgumentNullException.ThrowIfNull(fullName);
@@ -47,21 +44,17 @@ namespace UninstallTools.Factory
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
         {
+            if (!DiscoveryHelper.Store.TryQuery(out var records)) return [];
             var results = new List<ApplicationUninstallerEntry>();
-            if (!IsHelperAvailable()) return results;
-
-            var output = FactoryTools.StartHelperAndReadOutput(HelperPath, "/query");
-            if (string.IsNullOrEmpty(output)) return results;
-
             var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
 
-            foreach (var data in FactoryTools.ExtractAppDataSetsFromHelperOutput(output))
+            foreach (var data in records)
             {
                 if (!data.ContainsKey("InstalledLocation") || !Directory.Exists(data["InstalledLocation"])) continue;
 
                 var fullName = data["FullName"];
                 var separatorIndex = fullName.IndexOf("_", StringComparison.Ordinal);
-                var uninstallStr = $"\"{HelperPath}\" /uninstall \"{fullName}\"";
+                var uninstallStr = $"\"{DiscoveryHelper.Store.ExecutablePath}\" /uninstall \"{fullName}\"";
                 var isProtected = data.ContainsKey("IsProtected") && Convert.ToBoolean(data["IsProtected"], CultureInfo.InvariantCulture);
                 var result = new ApplicationUninstallerEntry
                 {

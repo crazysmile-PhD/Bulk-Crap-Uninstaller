@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -11,21 +12,61 @@ namespace BulkCrapUninstallerTests;
 public sealed class HelperQueryTests
 {
     [TestMethod]
+    public void CleanupRequirementsFollowTheActiveSourcesAndTheirExistingCommands()
+    {
+        var options = new ApplicationDiscoveryOptions();
+        var expected = new[] { DiscoveryHelper.Oculus, DiscoveryHelper.Script, DiscoveryHelper.Steam,
+            DiscoveryHelper.Store, DiscoveryHelper.WindowsUpdate };
+        CollectionAssert.AreEqual(expected.Select(x => x.FileName).ToArray(),
+            ApplicationUninstallerFactory.GetRequiredHelperFileNames(options).ToArray());
+        CollectionAssert.AreEqual(new[] { "/query", "list", "l /i", "/query", "list" },
+            expected.Select(x => x.Query).ToArray());
+
+        var subset = new ApplicationDiscoveryOptions
+        {
+            ScanOculus = false, ScanStoreApps = false, ScanPreDefined = false
+        };
+        CollectionAssert.AreEqual(new[] { "SteamHelper.exe", "WinUpdateHelper.exe" },
+            ApplicationUninstallerFactory.GetRequiredHelperFileNames(subset).ToArray());
+    }
+
+    [TestMethod]
+    public void ProtocolReaderPreservesColonsUnicodeAndUnterminatedRecords()
+    {
+        const string output = "\r\nName: Game: 遊戲\r\nLocation: C:\\Apps\\Game\r\nKey:   \r\n\r\n\nName: 第二筆\nNote: a:b";
+        var records = DiscoveryHelper.ParseRecords(output).ToArray();
+        Assert.HasCount(2, records);
+        Assert.AreEqual("Game: 遊戲", records[0]["Name"]);
+        Assert.AreEqual(@"C:\Apps\Game", records[0]["Location"]);
+        Assert.AreEqual(string.Empty, records[0]["Key"]);
+        Assert.AreEqual("第二筆", records[1]["Name"]);
+        Assert.AreEqual("a:b", records[1]["Note"]);
+        Assert.IsFalse(DiscoveryHelper.ParseRecords("\n\r\n").Any());
+    }
+
+    [TestMethod]
+    public void DuplicateFieldsAreRejectedInsteadOfSilentlyOverwritingAnEarlierValue()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            DiscoveryHelper.ParseRecords("Name: first\nName: second\n").ToList());
+    }
+
+    [TestMethod]
     public void SuccessfulQueriesPreserveEmptyAndNonemptyOutput()
     {
-        Assert.AreEqual(string.Empty, FactoryTools.CheckHelperOutput("StoreAppHelper.exe", 0, string.Empty));
+        Assert.AreEqual(string.Empty, DiscoveryHelper.CheckOutput("StoreAppHelper.exe", 0, string.Empty));
         const string output = "Name: 測試\r\n\r\n";
-        Assert.AreEqual(output, FactoryTools.CheckHelperOutput("OculusHelper.exe", 0, output));
+        Assert.AreEqual(output, DiscoveryHelper.CheckOutput("OculusHelper.exe", 0, output));
     }
 
     [TestMethod]
     public void MissingSteamIsOptionalOnlyDuringLocationProbe()
     {
         const int failure = 59;
-        Assert.IsNull(FactoryTools.CheckHelperOutput("SteamHelper.exe", failure, "ignored", optionalProbe: true));
-        Assert.Throws<IOException>(() => FactoryTools.CheckHelperOutput("SteamHelper.exe", failure, string.Empty));
+        Assert.IsNull(DiscoveryHelper.CheckOutput("SteamHelper.exe", failure, "ignored", optionalProbe: true));
+        Assert.Throws<IOException>(() => DiscoveryHelper.CheckOutput("SteamHelper.exe", failure, string.Empty));
         const string directory = @"C:\Games\Steam";
-        Assert.AreEqual(directory, FactoryTools.CheckHelperOutput("SteamHelper.exe", 0, directory, optionalProbe: true));
+        Assert.AreEqual(directory, DiscoveryHelper.CheckOutput("SteamHelper.exe", 0, directory, optionalProbe: true));
     }
 
     [TestMethod]
@@ -48,6 +89,6 @@ public sealed class HelperQueryTests
         public string DisplayName => "Synthetic query";
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback) =>
-            [new ApplicationUninstallerEntry { DisplayName = FactoryTools.CheckHelperOutput("StoreAppHelper.exe", exitCode, output) }];
+            [new ApplicationUninstallerEntry { DisplayName = DiscoveryHelper.CheckOutput("StoreAppHelper.exe", exitCode, output) }];
     }
 }

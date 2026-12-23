@@ -53,9 +53,9 @@ internal sealed class InventorySnapshot
     internal bool Matches(ApplicationDiscoveryOptions current) =>
         Sources != null &&
         Sources.ScanRegistry == current.ScanRegistry && Sources.ScanDrives == current.ScanDrives &&
-        Sources.ScanPreDefined == current.ScanPreDefined && Sources.ScanSteam == current.ScanSteam &&
-        Sources.ScanOculus == current.ScanOculus && Sources.ScanStoreApps == current.ScanStoreApps &&
-        Sources.ScanWinUpdates == current.ScanWinUpdates && Sources.ScanWinFeatures == current.ScanWinFeatures &&
+        Sources.ScanWinFeatures == current.ScanWinFeatures &&
+        ApplicationUninstallerFactory.GetRequiredHelperFileNames(Sources)
+            .SequenceEqual(ApplicationUninstallerFactory.GetRequiredHelperFileNames(current)) &&
         Sources.ScanChocolatey == current.ScanChocolatey && Sources.ScanScoop == current.ScanScoop &&
         Sources.AutoDetectCustomProgramFiles == current.AutoDetectCustomProgramFiles &&
         Sources.AutoDetectScanRemovable == current.AutoDetectScanRemovable &&
@@ -65,17 +65,9 @@ internal sealed class InventorySnapshot
         Func<Action<Exception>, IEnumerable<ApplicationUninstallerEntry>> discover)
     {
         var warnings = new ConcurrentQueue<Exception>();
-        void Require(bool enabled, string file)
-        {
-            if (enabled && !File.Exists(Path.Combine(directory, file)))
+        foreach (var file in ApplicationUninstallerFactory.GetRequiredHelperFileNames(options))
+            if (!File.Exists(Path.Combine(directory, file)))
                 warnings.Enqueue(new FileNotFoundException(file, file));
-        }
-
-        Require(options.ScanSteam, "SteamHelper.exe");
-        Require(options.ScanOculus, "OculusHelper.exe");
-        Require(options.ScanStoreApps, "StoreAppHelper.exe");
-        Require(options.ScanPreDefined, "ScriptHelper.exe");
-        Require(options.ScanWinUpdates, "WinUpdateHelper.exe");
 
         // Materialize before checking warnings. Independent sources can report concurrently.
         return new InventorySnapshot(discover(warnings.Enqueue), options.ScanRegistry)

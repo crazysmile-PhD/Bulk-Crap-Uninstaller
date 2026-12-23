@@ -138,7 +138,7 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 AddMissingInformation(entry, skipRunLast);
                 if (msiProducts != null)
-                    entry.IsValid = FactoryTools.CheckIsValid(entry, msiProducts);
+                    entry.IsValid = HasValidUninstaller(entry, msiProducts);
             }
 
             string GetRoot(ApplicationUninstallerEntry entry)
@@ -153,6 +153,30 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 #nullable restore annotations
+
+        private static bool HasValidUninstaller(ApplicationUninstallerEntry target, IEnumerable<Guid> msiProducts)
+        {
+            if (string.IsNullOrEmpty(target.UninstallerFullFilename))
+                return false;
+
+            bool isPathRooted;
+            try
+            {
+                isPathRooted = Path.IsPathRooted(target.UninstallerFullFilename);
+            }
+            catch (ArgumentException)
+            {
+                isPathRooted = false;
+            }
+
+            if (isPathRooted && File.Exists(target.UninstallerFullFilename))
+                return true;
+
+            if (target.UninstallerKind == UninstallerType.Msiexec)
+                return msiProducts.Contains(target.BundleProviderKey);
+
+            return !isPathRooted;
+        }
 
         public void TryAddFieldInformation(ApplicationUninstallerEntry target, string targetValueName)
         {
