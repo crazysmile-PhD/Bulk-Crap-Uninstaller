@@ -24,7 +24,8 @@ namespace UninstallTools.Factory
 
             if (File.Exists(SteamHelperPath))
             {
-                var output = FactoryTools.StartHelperAndReadOutput(SteamHelperPath, "steam");
+                // The location probe also exits with a nonzero code when Steam is not installed.
+                var output = FactoryTools.StartHelperAndReadOutput(SteamHelperPath, "steam", optionalProbe: true);
                 if (!string.IsNullOrEmpty(output)
                     && !output.Contains("error", StringComparison.InvariantCultureIgnoreCase)
                     && Directory.Exists(output = output.Trim().TrimEnd('\\', '/')))

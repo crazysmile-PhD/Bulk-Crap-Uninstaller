@@ -18,9 +18,9 @@ namespace UninstallTools.Factory
 
 
 
-        internal static string StartHelperAndReadOutput(string filename, string args)
+        internal static string StartHelperAndReadOutput(string filename, string args, bool optionalProbe = false)
         {
-            if (!File.Exists(filename)) return null;
+            if (optionalProbe && !File.Exists(filename)) return null;
 
             using (var process = Process.Start(new ProcessStartInfo(filename, args)
             {
@@ -32,10 +32,21 @@ namespace UninstallTools.Factory
             }))
             {
                 var sw = Stopwatch.StartNew();
-                var output = process?.StandardOutput.ReadToEnd();
+                if (process == null) throw new IOException($"Could not start {Path.GetFileName(filename)}.");
+                var output = process.StandardOutput.ReadToEnd();
+                // Closing stdout can precede process exit. Drain it before waiting to avoid a full pipe.
+                process.WaitForExit();
                 Trace.WriteLine($"[Performance] Running command {filename} {args} took {sw.ElapsedMilliseconds}ms");
-                return process?.ExitCode == 0 ? output : null;
+                return CheckHelperOutput(filename, process.ExitCode, output, optionalProbe);
             }
+        }
+
+        internal static string CheckHelperOutput(string filename, int exitCode, string output, bool optionalProbe = false)
+        {
+            if (exitCode == 0) return output;
+            if (optionalProbe) return null;
+            // The discovery coordinator reports this failure and continues with the other sources.
+            throw new IOException($"{Path.GetFileName(filename)} exited with code 0x{exitCode:X8}.");
         }
 
         internal static IEnumerable<Dictionary<string, string>> ExtractAppDataSetsFromHelperOutput(string helperOutput)
