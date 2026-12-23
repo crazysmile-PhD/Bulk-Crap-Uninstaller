@@ -4,109 +4,33 @@
 */
 
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
 using Klocman;
 using Microsoft.Win32.Interop;
 
-namespace WinUpdateHelper
+namespace WinUpdateHelper;
+
+internal static class Program
 {
-
-
-
-
-
-
-
-    internal static class Program
+    private static int Main(string[] args)
     {
-        private static QueryType _queryType;
-
-        private static string _updateId;
-
-        private static int Main(string[] args)
+        try
         {
-            try
-            {
-                try { Console.OutputEncoding = Encoding.Unicode; }
-                catch (IOException) {  }
-
-                ProcessCommandlineArguments(args);
-
-                switch (_queryType)
-                {
-                    case QueryType.Uninstall:
-                        UpdateManager.UninstallUpdate(_updateId);
-                        break;
-
-                    case QueryType.List:
-                        UpdateManager.WriteUpdateList();
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(_queryType), _queryType, null);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                return (int)ResultWin32.ERROR_CANCELLED;
-            }
-            catch (COMException ex)
-            {
-                LogWriter.WriteMessageToLog(ex.ToString());
-                Console.WriteLine("Error: {0}", Hresult.ConvertHresultToDetails(ex.ErrorCode));
-                return (int)ResultWin32.ERROR_UNEXP_NET_ERR;
-            }
-            catch (Exception ex)
-            {
-                LogWriter.WriteMessageToLog(ex.ToString());
-                Console.WriteLine("Error: {0}", ex.Message);
-                return (int)ResultWin32.ERROR_UNEXP_NET_ERR;
-            }
-            return (int)ResultWin32.ERROR_SUCCESS;
+            HelperTools.SetupEncoding();
+            return Run(args, UpdateManager.WriteUpdateList, UpdateManager.UninstallUpdate);
         }
-
-        private static void ProcessCommandlineArguments(IEnumerable<string> args)
+        catch (OperationCanceledException)
         {
-            foreach (var arg in args)
-            {
-                switch (arg.ToLowerInvariant())
-                {
-                    case @"u":
-                    case @"uninstall":
-                        if (_queryType != QueryType.None) throw new ArgumentException(@"Multiple commands specified");
-                        _queryType = QueryType.Uninstall;
-                        break;
-
-                    case @"l":
-                    case @"list":
-                        if (_queryType != QueryType.None) throw new ArgumentException(@"Multiple commands specified");
-                        _queryType = QueryType.List;
-                        break;
-
-                    default:
-                        if (_queryType != QueryType.Uninstall)
-                            throw new ArgumentException($@"Unknown argument: {arg}");
-                        if (_updateId != null)
-                            throw new ArgumentException(@"Multiple UpdateIDs specified");
-                        _updateId = arg;
-                        break;
-                }
-            }
-
-            if (_queryType == QueryType.None)
-                throw new ArgumentException(@"No commands specified");
-
-            if (_queryType == QueryType.Uninstall && _updateId == null)
-                throw new ArgumentException(@"No UpdateID specified");
+            return (int)ResultWin32.ERROR_CANCELLED;
         }
-
-        private enum QueryType
+        catch (Exception ex)
         {
-            None,
-            Uninstall,
-            List
+            LogWriter.WriteMessageToLog(ex.ToString());
+            Console.WriteLine("Error: {0}", ex is COMException com ? Hresult.ConvertHresultToDetails(com.ErrorCode) : ex.Message);
+            return (int)ResultWin32.ERROR_UNEXP_NET_ERR;
         }
     }
+
+    internal static int Run(string[] args, Action list, Action<string> uninstall) =>
+        ListCommands.Run(args, list, uninstall, windowsUpdate: true);
 }

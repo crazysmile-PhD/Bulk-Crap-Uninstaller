@@ -9,7 +9,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using Klocman;
 using Microsoft.Win32.Interop;
 
@@ -18,74 +17,55 @@ namespace SteamHelper
     internal static class Program
     {
 
+        private static int Main(string[] args) =>
+            HelperTools.RunCommand(() => Execute(ParseCommandlineArguments(args)));
+
         [SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "The helper output is a fixed command-line protocol.")]
-        private static int Main(string[] args)
+        private static int Execute(CommandOptions options)
         {
-            try
+            switch (options.Query)
             {
-                try { Console.OutputEncoding = Encoding.Unicode; }
-                catch (IOException) {  }
+                case QueryType.GetInfo:
+                    var appInfo = SteamApplicationInfo.FromAppId(options.AppId);
+                    appInfo.WriteTo(Console.Out);
+                    break;
 
-                var options = ParseCommandlineArguments(args);
+                case QueryType.Uninstall:
+                    return SteamUninstaller.UninstallSteamApp(options.AppId, options.Silent);
 
-                switch (options.Query)
-                {
-                    case QueryType.GetInfo:
-                        var appInfo = SteamApplicationInfo.FromAppId(options.AppId);
-                        appInfo.WriteTo(Console.Out);
-                        break;
+                case QueryType.List:
+                    if (!options.IncludeInfo)
+                    {
+                        foreach (var result in SteamInstallation.Instance.SteamAppsLocations
+                                .SelectMany(x => Directory.EnumerateFiles(x, @"appmanifest_*.acf"))
+                                .Select(path => SteamApplicationInfo.TryGetManifestAppId(Path.GetFileName(path), out var appId) ? (int?)appId : null)
+                                .Where(appId => appId.HasValue)
+                                .Select(appId => appId.GetValueOrDefault())
+                                .Distinct()
+                                .OrderBy(appId => appId))
+                            Console.WriteLine(result);
+                    }
+                    else
+                    {
+                        var query = from appsLocStr in SteamInstallation.Instance.SteamAppsLocations
+                                    let appsLocation = new DirectoryInfo(appsLocStr)
+                                    from manifest in appsLocation.EnumerateFiles(@"appmanifest_*.acf")
+                                    let info = SteamApplicationInfo.FromAppManifest(manifest, appsLocation)
+                                    where info != null
+                                    orderby info.AppId
+                                    select info;
+                        foreach (var applicationInfo in query)
+                            Console.WriteLine(HelperTools.ObjectToConsoleOutput(applicationInfo, CultureInfo.InvariantCulture));
+                    }
 
-                    case QueryType.Uninstall:
-                        return SteamUninstaller.UninstallSteamApp(options.AppId, options.Silent);
+                    break;
 
-                    case QueryType.List:
-                        if (!options.IncludeInfo)
-                        {
-                            foreach (var result in SteamInstallation.Instance.SteamAppsLocations
-                                    .SelectMany(x => Directory.EnumerateFiles(x, @"appmanifest_*.acf"))
-                                    .Select(path => SteamApplicationInfo.TryGetManifestAppId(Path.GetFileName(path), out var appId) ? (int?)appId : null)
-                                    .Where(appId => appId.HasValue)
-                                    .Select(appId => appId.GetValueOrDefault())
-                                    .Distinct()
-                                    .OrderBy(appId => appId))
-                                Console.WriteLine(result);
-                        }
-                        else
-                        {
-                            var query = from appsLocStr in SteamInstallation.Instance.SteamAppsLocations
-                                        let appsLocation = new DirectoryInfo(appsLocStr)
-                                        from manifest in appsLocation.EnumerateFiles(@"appmanifest_*.acf")
-                                        let info = SteamApplicationInfo.FromAppManifest(manifest, appsLocation)
-                                        where info != null
-                                        orderby info.AppId
-                                        select info;
-                            foreach (var applicationInfo in query)
-                                Console.WriteLine(HelperTools.ObjectToConsoleOutput(applicationInfo, CultureInfo.InvariantCulture));
-                        }
+                case QueryType.SteamDir:
+                    Console.WriteLine(SteamInstallation.Instance.InstallationDirectory);
+                    break;
 
-                        break;
-
-                    case QueryType.SteamDir:
-                        Console.WriteLine(SteamInstallation.Instance.InstallationDirectory);
-                        break;
-
-                    default:
-                        throw new InvalidOperationException("Unsupported query type: " + options.Query);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                return (int)ResultWin32.ERROR_CANCELLED;
-            }
-            catch (FormatException ex)
-            {
-                LogWriter.WriteExceptionToLog(ex);
-                return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
-            }
-            catch (Exception ex)
-            {
-                LogWriter.WriteExceptionToLog(ex);
-                return (int)ResultWin32.ERROR_UNEXP_NET_ERR;
+                default:
+                    throw new InvalidOperationException("Unsupported query type: " + options.Query);
             }
             return (int)ResultWin32.ERROR_SUCCESS;
         }

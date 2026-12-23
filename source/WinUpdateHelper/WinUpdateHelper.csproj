@@ -9,6 +9,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
 		<COMReference Include="WUApiLib">
 			<Guid>{B596CC9F-56E5-419E-A622-E01BB457431E}</Guid>
 			<VersionMajor>2</VersionMajor>

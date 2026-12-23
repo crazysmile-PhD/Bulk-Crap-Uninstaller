@@ -10,15 +10,14 @@
   </PropertyGroup>
   <!-- Compile the console protocol only into its providers. Keep all files visible in the shared project. -->
   <PropertyGroup>
-    <_HelperConsole Condition="'$(MSBuildProjectName)' == 'HelperTools' Or
-                               '$(MSBuildProjectName)' == 'OculusHelper' Or
-                               '$(MSBuildProjectName)' == 'ScriptHelper' Or
-                               '$(MSBuildProjectName)' == 'SteamHelper' Or
-                               '$(MSBuildProjectName)' == 'StoreAppHelper' Or
-                               '$(MSBuildProjectName)' == 'WinUpdateHelper'">true</_HelperConsole>
+    <_StoreCommands Condition="'$(MSBuildProjectName)' == 'OculusHelper' Or '$(MSBuildProjectName)' == 'StoreAppHelper' Or '$(MSBuildProjectName)' == 'HelperTools'">true</_StoreCommands>
+    <_ListCommands Condition="'$(MSBuildProjectName)' == 'ScriptHelper' Or '$(MSBuildProjectName)' == 'WinUpdateHelper' Or '$(MSBuildProjectName)' == 'HelperTools'">true</_ListCommands>
+    <_HelperConsole Condition="'$(_StoreCommands)' == 'true' Or '$(_ListCommands)' == 'true' Or '$(MSBuildProjectName)' == 'SteamHelper'">true</_HelperConsole>
   </PropertyGroup>
   <ItemGroup Condition="'$(_HelperConsole)' == 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)HelperTools.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)StoreCommands.cs" Condition="'$(_StoreCommands)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)ListCommands.cs" Condition="'$(_ListCommands)' == 'true'" />
   </ItemGroup>
   <ItemGroup Condition="'$(_HelperConsole)' == 'true' Or
                         '$(MSBuildProjectName)' == 'BulkCrapUninstaller' Or

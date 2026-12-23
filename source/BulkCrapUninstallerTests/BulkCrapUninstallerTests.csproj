@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
 	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
+	<ProjectReference Include="..\ScriptHelper\ScriptHelper.csproj" />
+	<ProjectReference Include="..\WinUpdateHelper\WinUpdateHelper.csproj" />
 	<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" />
 	<ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" />
 	<ProjectReference Include="..\BulkCrapUninstaller\BulkCrapUninstaller.csproj" />

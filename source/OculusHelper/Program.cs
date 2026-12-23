@@ -4,6 +4,7 @@
 */
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -18,55 +19,27 @@ namespace OculusHelper
     internal static class Program
     {
         internal const int ClientUninstallUnconfirmed = 0x40002001;
+        private const string ClientTitle = "Meta Quest Link / Oculus";
 
         [STAThread]
         internal static int Main(string[] args)
         {
             if (args.Length == 0) return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
             HelperTools.SetupEncoding();
-
-            if (args.Length == 1 && string.Equals(args[0], "/query", StringComparison.OrdinalIgnoreCase))
-            {
-                try
-                {
-                    foreach (var app in OculusManager.QueryOculusApps())
-                        Console.WriteLine(HelperTools.ObjectToConsoleOutput(app, CultureInfo.InvariantCulture));
-                    return (int)ResultWin32.ERROR_SUCCESS;
-                }
-                catch (IOException ex)
-                {
-                    LogWriter.WriteExceptionToLog(ex);
-                    return (int)HelperTools.ExtractHrefCode(ex);
-                }
-                catch (Exception ex)
-                {
-                    LogWriter.WriteExceptionToLog(ex);
-                    return (int)ResultWin32.ERROR_FUNCTION_FAILED;
-                }
-            }
-
-            if ((args.Length == 3 || args.Length == 4) && string.Equals(args[0], "/uninstall", StringComparison.OrdinalIgnoreCase))
-            {
-                try
-                {
-                    var clientPath = FindClientPath();
-                    return OpenClientForUninstall(args[1], args[2], clientPath,
-                        start => { using var launched = Process.Start(start); },
-                        message => MessageBox.Show(message, "Meta Quest Link / Oculus", MessageBoxButtons.OK, MessageBoxIcon.Information),
-                        args.Length == 4 ? args[3] : null);
-                }
-                catch (Exception ex)
-                {
-                    LogWriter.WriteExceptionToLog(ex);
-                    MessageBox.Show(ex.Message, "Meta Quest Link / Oculus", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return (int)ResultWin32.ERROR_FUNCTION_FAILED;
-                }
-            }
-
-            return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
+            return Run(args, OculusManager.QueryOculusApps,
+                (name, library, label) => OpenClientForUninstall(name, library, FindClientPath(),
+                    start => { using var launched = Process.Start(start); },
+                    message => MessageBox.Show(message, ClientTitle, MessageBoxButtons.OK, MessageBoxIcon.Information), label),
+                Console.Out, LogWriter.WriteExceptionToLog,
+                message => MessageBox.Show(message, ClientTitle, MessageBoxButtons.OK, MessageBoxIcon.Error));
         }
 
 #nullable enable annotations
+        internal static int Run(string[] args, Func<IEnumerable<OculusApp>> queryApps,
+            Func<string, string, string?, int> uninstall, TextWriter output, Action<Exception> logException, Action<string> showError) =>
+            StoreCommands.Run(args, queryApps, () => uninstall(args[1], args[2], args.Length == 4 ? args[3] : null),
+                output, logException, oculus: true, showError);
+
         internal static int OpenClientForUninstall(string name, string library, string clientPath,
             Action<ProcessStartInfo> launch, Action<string> showInstructions, string? displayName = null)
         {
