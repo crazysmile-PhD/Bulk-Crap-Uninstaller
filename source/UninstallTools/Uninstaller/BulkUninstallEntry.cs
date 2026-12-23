@@ -10,6 +10,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.IO;
 using Klocman.Tools;
@@ -519,7 +520,7 @@ namespace UninstallTools.Uninstaller
 
         internal static bool IsVendorHandoff(UninstallerType kind, int? exitCode, bool simulated) =>
             !simulated && (kind is UninstallerType.Steam or UninstallerType.Oculus) &&
-            (exitCode == null || exitCode == 0x40002001);
+            (exitCode == null || exitCode == GameClient.UnconfirmedExitCode);
 
         private static IEnumerable<string> SafeGetProcessNames(IEnumerable<Process> processes)
         {

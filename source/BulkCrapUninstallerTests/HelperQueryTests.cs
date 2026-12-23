@@ -12,6 +12,16 @@ namespace BulkCrapUninstallerTests;
 public sealed class HelperQueryTests
 {
     [TestMethod]
+    public void SteamCleanupAndClientHandoffRequireAnExactPositiveAppId()
+    {
+        Assert.IsTrue(SteamFactory.TryGetAppId("steam app 123", out var appId));
+        Assert.AreEqual(123u, appId);
+        foreach (var value in new[] { null, "", "Steam", "Steam App 0", "Steam App -1", "Steam App +1",
+                     "Steam App  123", "Steam App 123 ", "Steam App 123/other", "Steam App 4294967296" })
+            Assert.IsFalse(SteamFactory.TryGetAppId(value, out _), value);
+    }
+
+    [TestMethod]
     public void CleanupRequirementsFollowTheActiveSourcesAndTheirExistingCommands()
     {
         var options = new ApplicationDiscoveryOptions();

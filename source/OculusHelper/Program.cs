@@ -18,7 +18,6 @@ namespace OculusHelper
 {
     internal static class Program
     {
-        internal const int ClientUninstallUnconfirmed = 0x40002001;
         private const string ClientTitle = "Meta Quest Link / Oculus";
 
         [STAThread]
@@ -28,7 +27,7 @@ namespace OculusHelper
             HelperTools.SetupEncoding();
             return Run(args, OculusManager.QueryOculusApps,
                 (name, library, label) => OpenClientForUninstall(name, library, FindClientPath(),
-                    start => { using var launched = Process.Start(start); },
+                    GameClient.Launch,
                     message => MessageBox.Show(message, ClientTitle, MessageBoxButtons.OK, MessageBoxIcon.Information), label),
                 Console.Out, LogWriter.WriteExceptionToLog,
                 message => MessageBox.Show(message, ClientTitle, MessageBoxButtons.OK, MessageBoxIcon.Error));
@@ -53,8 +52,7 @@ namespace OculusHelper
             var installPath = Path.Combine(Path.GetFullPath(library), "Software", name);
             launch(new ProcessStartInfo(clientPath) { UseShellExecute = true });
             showInstructions(FormatInstructions(name, installPath, displayName));
-            // Opening the client does not establish that the user removed the game.
-            return ClientUninstallUnconfirmed;
+            return GameClient.UnconfirmedExitCode;
         }
 
         private static string FormatInstructions(string name, string path, string? displayName)

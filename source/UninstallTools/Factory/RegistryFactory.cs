@@ -282,7 +282,7 @@ namespace UninstallTools.Factory
             }
 
 
-            if (uninstallerKey.GetKeyName().StartsWith("Steam App ", StringComparison.Ordinal))
+            if (uninstallerKey.GetKeyName().StartsWith(SteamFactory.RatingPrefix, StringComparison.Ordinal))
             {
                 return UninstallerType.Steam;
             }

@@ -18,6 +18,16 @@ namespace UninstallTools.Factory
 {
     public class SteamFactory : IIndependantUninstallerFactory, IJunkCreator
     {
+        internal const string RatingPrefix = "Steam App ";
+
+        internal static bool TryGetAppId(string ratingId, out uint appId)
+        {
+            appId = 0;
+            return ratingId != null && ratingId.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase) &&
+                   uint.TryParse(ratingId.AsSpan(RatingPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out appId) &&
+                   appId != 0;
+        }
+
         #region IIndependantUninstallerFactory
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
@@ -44,7 +54,7 @@ namespace UninstallTools.Factory
                     UninstallerKind = UninstallerType.Steam,
                     IsValid = true,
                     IsOrphaned = true,
-                    RatingId = "Steam App " + appId.ToString("G")
+                    RatingId = RatingPrefix + appId.ToString("G")
                 };
 
                 if (long.TryParse(data["SizeOnDisk"], out var bytes))
@@ -83,11 +93,9 @@ namespace UninstallTools.Factory
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) { }
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            const string ratingPrefix = "Steam App ";
             if (target.UninstallerKind != UninstallerType.Steam ||
                 string.IsNullOrWhiteSpace(target.InstallLocation) || !Path.IsPathFullyQualified(target.InstallLocation) ||
-                target.RatingId == null || !target.RatingId.StartsWith(ratingPrefix, StringComparison.OrdinalIgnoreCase) ||
-                !uint.TryParse(target.RatingId.Substring(ratingPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var appId) || appId == 0)
+                !TryGetAppId(target.RatingId, out var appId))
                 return Enumerable.Empty<IJunkResult>();
 
             var results = new List<IJunkResult>();

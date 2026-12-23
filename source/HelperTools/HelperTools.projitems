@@ -25,6 +25,12 @@
                         '$(MSBuildProjectName)' == 'UninstallerAutomatizer'">
     <Compile Include="$(MSBuildThisFileDirectory)LogWriter.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'HelperTools' Or
+                        '$(MSBuildProjectName)' == 'SteamHelper' Or
+                        '$(MSBuildProjectName)' == 'OculusHelper' Or
+                        '$(MSBuildProjectName)' == 'UninstallTools'">
+    <Compile Include="$(MSBuildThisFileDirectory)GameClient.cs" />
+  </ItemGroup>
   <!-- Keep the entire error table for HRESULT lookup and MSI error messages. -->
   <ItemGroup Condition="'$(_HelperConsole)' == 'true' Or
                         '$(MSBuildProjectName)' == 'KlocTools' Or
