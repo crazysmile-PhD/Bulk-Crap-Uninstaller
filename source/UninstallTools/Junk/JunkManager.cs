@@ -199,7 +199,8 @@ namespace UninstallTools.Junk
                 () => new WerScanner(),
                 () => new SteamFactory()
             };
-            return creators.Attempt(create => create());
+            // A scanner that failed to start must not silently disappear from a cleanup scan.
+            return creators.Select(create => create());
         }
 
 
@@ -234,7 +235,7 @@ namespace UninstallTools.Junk
                     progressCallback(scannerProgress);
 
                     try { results.AddRange(junkCreator.FindJunk(target)); }
-                    catch (SystemException ex) { reportError(ex); }
+                    catch (SystemException ex) when (ex is not OperationCanceledException) { reportError(ex); }
                 }
             }
 
@@ -248,8 +249,13 @@ namespace UninstallTools.Junk
 
         public static IEnumerable<IJunkResult> FindProgramFilesJunk(
             ICollection<ApplicationUninstallerEntry> allUninstallers, IEnumerable<string> customProgramFiles)
+            => FindProgramFilesJunk(allUninstallers, customProgramFiles, null);
+
+        public static IEnumerable<IJunkResult> FindProgramFilesJunk(
+            ICollection<ApplicationUninstallerEntry> allUninstallers, IEnumerable<string> customProgramFiles,
+            Action<Exception> reportError)
         {
-            var pfScanner = new ProgramFilesOrphans(customProgramFiles);
+            var pfScanner = new ProgramFilesOrphans(customProgramFiles, reportError);
             pfScanner.Setup(allUninstallers);
             return CleanUpResults(pfScanner.FindAllJunk().ToList());
         }

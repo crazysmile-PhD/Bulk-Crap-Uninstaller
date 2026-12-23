@@ -29,6 +29,7 @@ public sealed class RegistryDiscoveryTests
                 new(root, "Removed", false),
                 new(root, "Wow", false)
             ];
+            var errors = new List<Exception>();
             var reports = new List<ListGenerationProgress>();
             var entries = new RegistryFactory([]).GetUninstallerEntries(roots, progress =>
             {
@@ -39,8 +40,9 @@ public sealed class RegistryDiscoveryTests
                     WriteEntry(root, @"Native\First", "Replacement");
                     root.DeleteSubKey(@"Removed\Second");
                 }
-            });
+            }, errors.Add);
 
+            Assert.HasCount(0, errors, "Missing optional roots and deleted subkeys do not indicate a read error.");
             CollectionAssert.AreEqual(new[] { "Replacement", "Third" }, entries.Select(entry => entry.RawDisplayName).ToArray());
             Assert.AreEqual(MachineType.X64, entries[0].Is64Bit);
             Assert.AreEqual(MachineType.X86, entries[1].Is64Bit);
@@ -49,6 +51,27 @@ public sealed class RegistryDiscoveryTests
             Assert.IsTrue(entries[0].IsRegistered);
             CollectionAssert.AreEqual(new[] { -1, 3, 3, 3 }, reports.Select(progress => progress.TotalCount).ToArray());
             StringAssert.Contains(reports[1].Message, "First", StringComparison.Ordinal);
+        });
+    }
+
+    [TestMethod]
+    public void ScanReportsUnreadableEntryAndKeepsOtherResults()
+    {
+        WithTemporaryRoot(root =>
+        {
+            WriteEntry(root, @"Apps\Good", "Good");
+            WriteEntry(root, @"Apps\Broken", "Broken");
+            using (var broken = root.OpenSubKey(@"Apps\Broken", true))
+                broken.SetValue(RegistryFactory.RegistryNameSystemComponent, "not a number");
+            RegistryFactory.RegistryLocation[] roots = [new(root, "Apps", false)];
+            var errors = new List<Exception>();
+
+            var entries = new RegistryFactory([]).GetUninstallerEntries(roots, _ => { }, errors.Add);
+
+            CollectionAssert.AreEqual(new[] { "Good" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            Assert.HasCount(1, errors);
+            StringAssert.Contains(errors[0].Message, @"Apps\Broken", StringComparison.Ordinal);
+            Assert.IsInstanceOfType<FormatException>(errors[0].InnerException);
         });
     }
 

@@ -81,7 +81,7 @@ namespace UninstallTools.Factory
                     {
                         regProgress.Inner = report;
                         callback(regProgress);
-                    });
+                    }, reportError);
                     Trace.WriteLine($"[Performance] Factory {nameof(RegistryFactory)} took {sw.ElapsedMilliseconds}ms to finish");
 
 
@@ -264,7 +264,7 @@ namespace UninstallTools.Factory
                 (options.ScanWinFeatures, () => new WindowsFeatureFactory()),
                 (options.ScanWinUpdates, () => new WindowsUpdateFactory())
             };
-            return creators.Where(x => x.Enabled).Attempt(x => x.Create());
+            return creators.Where(x => x.Enabled).Select(x => x.Create());
         }
 
         internal static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(

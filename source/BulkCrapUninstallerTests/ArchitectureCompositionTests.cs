@@ -179,6 +179,23 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void JunkScanCancellationStopsBeforeTheNextScanner()
+        {
+            var target = new ApplicationUninstallerEntry { DisplayName = "Test application" };
+            var cancellation = new OperationCanceledException();
+            var reported = new List<Exception>();
+            var next = new FakeJunkScanner();
+            var scanners = new IJunkCreator[] { new ThrowingJunkScanner(cancellation), next };
+
+            var error = Assert.Throws<OperationCanceledException>(() =>
+                JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList());
+
+            Assert.AreSame(cancellation, error);
+            Assert.HasCount(0, reported);
+            Assert.AreEqual(0, next.ScanCalls);
+        }
+
+        [TestMethod]
         public void OrdinaryJunkScanDoesNotIncludeOrphanDirectoryScanner()
         {
             var scanners = JunkManager.CreateDefaultJunkScanners(Array.Empty<string>()).ToArray();
