@@ -361,17 +361,25 @@ public sealed class WinFormsCleanupSafetyTests
                 "Audio Studio", app, new UninstallTools.Junk.Finders.TargetedReferences());
             registration.Confidence.Add(ConfidenceRecords.ExplicitConnection);
             direct.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            var folder = new FileSystemJunk(new DirectoryInfo(@"C:\Example\Audio Studio"), app,
+                new UninstallTools.Junk.Finders.Drive.InstallLocationScanner([]));
+            folder.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            var link = new FileSystemJunk(new FileInfo(@"C:\Users\Public\Desktop\Audio Studio.lnk"), app,
+                new UninstallTools.Junk.Finders.Misc.ShortcutTarget(@"C:\Users\Public\Desktop\Audio Studio.lnk",
+                    @"C:\Example\Audio Studio\Audio Studio.exe"));
+            link.Confidence.Add(ConfidenceRecords.ExplicitConnection);
             var other = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Studio", app, null);
             other.Confidence.Add(100);
-            using var window = new JunkRemoveWindow([direct, registration, other], true, targeted: true);
+            using var window = new JunkRemoveWindow([folder, link, direct, registration, other], true, targeted: true);
             window.Show();
             Application.DoEvents();
-            CollectionAssert.AreEquivalent(new IJunkResult[] { direct, registration }, new List<IJunkResult>(window.SelectedJunk));
+            CollectionAssert.AreEquivalent(new IJunkResult[] { folder, link, direct, registration }, new List<IJunkResult>(window.SelectedJunk));
             Assert.AreSame(window.CancelButton, window.AcceptButton);
             Assert.IsFalse(window.Controls.Find("comboBoxChecker", true)[0].Visible);
             Assert.IsFalse(window.Controls.Find("checkBoxHideLowConfidence", true)[0].Visible);
             var list = (ListView)window.Controls.Find("objectListViewMain", true)[0];
-            Assert.AreEqual(2, list.Items.Count);
+            Assert.AreEqual(4, list.Items.Count);
+            Assert.IsTrue(list.Height >= window.LogicalToDeviceUnits(160));
             Assert.AreEqual("項目類型", list.Columns[1].Text);
             Assert.IsTrue(window.Controls.Find("buttonAccept", true)[0].Height >= window.LogicalToDeviceUnits(40));
             WindowImage.Capture(window, "Leftovers-zh-Hant.png");

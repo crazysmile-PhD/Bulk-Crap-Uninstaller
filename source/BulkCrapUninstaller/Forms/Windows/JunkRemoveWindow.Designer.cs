@@ -12,6 +12,7 @@ namespace BulkCrapUninstaller.Forms
         {
             if (disposing && (components != null))
             {
+                _headingFont?.Dispose();
                 components.Dispose();
             }
             base.Dispose(disposing);

@@ -83,14 +83,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         CancelButton = _cancel;
         _accept.Click += Confirm;
         _accept.TabIndex = 1;
-        if (!SystemInformation.HighContrast)
-        {
-            _accept.FlatStyle = FlatStyle.Flat;
-            _accept.FlatAppearance.BorderSize = 0;
-            _accept.BackColor = Color.FromArgb(9, 83, 157);
-            _accept.ForeColor = Color.White;
-            _accept.UseVisualStyleBackColor = false;
-        }
+        DialogLayout.Primary(_accept);
         _restore.Padding = new Padding(0, 10, 4, 10);
         var footer = new TableLayoutPanel
         {

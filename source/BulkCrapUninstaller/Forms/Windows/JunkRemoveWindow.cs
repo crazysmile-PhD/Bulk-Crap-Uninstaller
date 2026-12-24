@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -32,8 +33,9 @@ namespace BulkCrapUninstaller.Forms
         private static readonly string BackupDateFormat =
             new CultureInfo("en-US", false).DateTimeFormat.SortableDateTimePattern.Replace(':', '-').Replace('T', '_');
 
-        private readonly IReadOnlyList<IJunkResult> _candidates;
+        private readonly List<IJunkResult> _candidates;
         private bool _confirmLowConfidenceMessageShown;
+        private Font? _headingFont;
 
         internal JunkRemoveWindow(IEnumerable<IJunkResult> junk, bool scanComplete, bool targeted = false)
         {
@@ -47,6 +49,7 @@ namespace BulkCrapUninstaller.Forms
                 var count = SelectedJunk.Count();
                 buttonAccept.Enabled = scanComplete && count > 0;
                 Text = $"{title} ({count}/{objectListViewMain.Items.Count})";
+                if (targeted) headerConfTitle.Text = Text;
             }
 
 #nullable enable annotations
@@ -63,8 +66,8 @@ namespace BulkCrapUninstaller.Forms
             _candidates = targeted ? junk.Where(item => item.Confidence.HasDirectEvidence).ToList() : junk.ToList();
 
             AcceptButton = buttonCancel;
-            ActiveControl = buttonCancel;
             if (targeted) ConfigureTargetedReview();
+            ActiveControl = buttonCancel;
             SetupListView(_candidates, targeted);
 
             if (!targeted && _candidates.All(x => x.Confidence.RawConfidence < 0))
@@ -371,34 +374,69 @@ namespace BulkCrapUninstaller.Forms
         private void ConfigureTargetedReview()
         {
             var labels = new ComponentResourceManager(typeof(JunkRemoveWindow));
-            comboBoxChecker.Visible = checkBoxHideLowConfidence.Visible = false;
-            headerConfTitle.Visible = headerConfInfo.Visible = false;
-            detailsToolStripMenuItem.Visible = false;
+            SuspendLayout();
+            AutoScaleDimensions = new SizeF(96, 96);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            Font = objectListViewMain.Font;
+            BackColor = SystemColors.Window;
+            MinimumSize = new Size(650, 360);
+            ClientSize = new Size(972, 240 + Math.Clamp(_candidates.Count, 4, 10) * 40);
+            Padding = new Padding(16);
+            StartPosition = FormStartPosition.CenterParent;
+            MinimizeBox = false;
+
+            // Keep the advanced search's confidence controls out of the normal review.
+            groupBox1.Visible = panel1.Visible = detailsToolStripMenuItem.Visible = false;
+            _headingFont = new Font(Font.FontFamily, 15f, FontStyle.Bold);
+            headerConfTitle.Font = _headingFont;
+            headerConfTitle.Padding = new Padding(0, 0, 0, 8);
             headerIntro.Text = labels.GetString("DirectCleanupIntro", CultureInfo.CurrentUICulture);
+            headerIntro.Padding = new Padding(0, 0, 0, 12);
+            foreach (var label in new[] { headerConfTitle, headerIntro })
+            {
+                label.AutoSize = true;
+                label.MaximumSize = Size.Empty;
+                label.Dock = DockStyle.Fill;
+                label.UseMnemonic = false;
+            }
+
             olvColumnSafety.Text = labels.GetString("DirectCleanupType", CultureInfo.CurrentUICulture);
-            olvColumnSafety.Width = LogicalToDeviceUnits(165);
-            olvColumnUninstallerName.Width = LogicalToDeviceUnits(186);
+            olvColumnSafety.Width = LogicalToDeviceUnits(154);
+            olvColumnUninstallerName.Text = UninstallTools.Properties.Localisation.DisplayName;
+            olvColumnUninstallerName.Width = LogicalToDeviceUnits(184);
             olvColumnPath.MinimumWidth = LogicalToDeviceUnits(210);
             olvColumnPath.FillsFreeSpace = true;
+            objectListViewMain.AccessibleName = Text;
             objectListViewMain.CheckOnRowClick = true;
+            objectListViewMain.GridLines = false;
             objectListViewMain.RebuildColumns();
 
-            var actions = new FlowLayoutPanel
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 4 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            foreach (var control in new Control[] { headerConfTitle, headerIntro, objectListViewMain })
             {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.RightToLeft,
-                WrapContents = false
-            };
-            panel1.Controls.Add(actions);
-            panel1.Height = LogicalToDeviceUnits(56);
-            foreach (var button in new[] { buttonCancel, buttonAccept, buttonExport })
+                layout.Controls.Add(control);
+                layout.SetColumnSpan(control, 3);
+            }
+            var column = 0;
+            foreach (var button in new[] { buttonExport, buttonAccept, buttonCancel })
             {
                 button.AutoSize = true;
-                button.MinimumSize = LogicalToDeviceUnits(new System.Drawing.Size(112, 40));
-                button.Margin = new Padding(LogicalToDeviceUnits(5));
-                button.Anchor = AnchorStyles.Top;
-                actions.Controls.Add(button);
+                button.MinimumSize = new Size(112, 42);
+                button.Padding = new Padding(10, 3, 10, 3);
+                button.Margin = new Padding(3, 12, 3, 0);
+                button.Anchor = AnchorStyles.Left;
+                layout.Controls.Add(button, column++, 3);
             }
+            DialogLayout.Primary(buttonAccept);
+            Controls.Add(layout);
+            ResumeLayout(true);
         }
 
         private void SetupListView(IEnumerable<IJunkResult> junk, bool targeted)

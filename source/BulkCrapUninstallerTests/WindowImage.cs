@@ -21,15 +21,33 @@ internal static class WindowImage
         if (!string.IsNullOrEmpty(output))
         {
             Directory.CreateDirectory(output);
+            window.Refresh();
+            Application.DoEvents();
             using var image = new Bitmap(window.Width, window.Height);
             // Capture only this synthetic window. The desktop may contain other applications.
             using (var canvas = Graphics.FromImage(image))
             {
-                var dc = canvas.GetHdc();
-                try { Assert.IsTrue(PrintWindow(window.Handle, dc, 2)); }
-                finally { canvas.ReleaseHdc(dc); }
+                // DWM can return a black client area on hosted Windows desktops.
+                // Retry through WM_PRINT without capturing the desktop.
+                foreach (var flags in new uint[] { 2, 0 })
+                {
+                    var dc = canvas.GetHdc();
+                    try { Assert.IsTrue(PrintWindow(window.Handle, dc, flags)); }
+                    finally { canvas.ReleaseHdc(dc); }
+                    if (HasContent(image)) break;
+                }
             }
+            Assert.IsTrue(HasContent(image), filename);
             image.Save(Path.Combine(output, filename), ImageFormat.Png);
         }
+    }
+
+    private static bool HasContent(Bitmap image)
+    {
+        var sample = image.GetPixel(36, 68);
+        for (var y = 68; y < image.Height - 24; y += 7)
+            for (var x = 36; x < image.Width - 36; x += 7)
+                if (image.GetPixel(x, y) != sample) return true;
+        return false;
     }
 }

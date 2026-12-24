@@ -490,7 +490,7 @@
     <value>CenterParent</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Leftover removal</value>
+    <value>Review leftovers</value>
   </data>
   <data name="&gt;&gt;exportDialog.Name" xml:space="preserve">
     <value>exportDialog</value>
