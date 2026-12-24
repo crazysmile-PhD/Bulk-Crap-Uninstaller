@@ -1,410 +1,68 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Linq;
-using System.Text;
-using Klocman.Extensions;
-using Klocman.Properties;
 using Microsoft.Win32;
 
-namespace Klocman.Tools
+namespace Klocman.Tools;
+
+public static class RegistryTools
 {
-    public static class RegistryTools
+    // Registry separators are backslashes only. Forward slashes, dots and
+    // trailing spaces are valid data and must not become path instructions.
+    private static (RegistryKey Hive, string Alias, string Child) Split(string path)
     {
-        private const string HklmShortRootName = "HKLM";
-        private const string HklmRootName = "HKEY_LOCAL_MACHINE";
-        private const string HkcrRootName = "HKEY_CLASSES_ROOT";
-        private const string HkcrShortRootName = "HKCR";
-        private const string HkcuRootName = "HKEY_CURRENT_USER";
-        private const string HkcuShortRootName = "HKCU";
-        private const string HkuRootName = "HKEY_USERS";
-        private const string HkuShortRootName = "HKUS";
-        private const string HkuShortRootName2 = "HKU";
-        private const string HkccRootName = "HKEY_CURRENT_CONFIG";
-        private const string HkccShortRootName = "HKCC";
-
-
-
-
-        public static void RenameSubKey(this RegistryKey parentKey,
-            string subKeyName, string newSubKeyName)
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (path.Contains('\0', StringComparison.Ordinal)) throw new ArgumentException("Invalid key.", nameof(path));
+        var slash = path.IndexOf('\\', StringComparison.Ordinal);
+        var name = slash < 0 ? path : path[..slash];
+        var child = slash < 0 ? string.Empty : path[(slash + 1)..];
+        return name.ToUpperInvariant() switch
         {
-            CopySubKey(parentKey, subKeyName, newSubKeyName);
-            parentKey.DeleteSubKeyTree(subKeyName);
-        }
-
-
-
-
-        public static void MoveSubKey(this RegistryKey parentKey,
-            string subKeyName, RegistryKey newParentKey, string newSubKeyName)
-        {
-            CopySubKey(parentKey, subKeyName, newParentKey, newSubKeyName);
-            parentKey.DeleteSubKeyTree(subKeyName);
-        }
-
-
-
-
-        public static void CopySubKey(this RegistryKey parentKey,
-            string subKeyName, string newSubKeyName)
-        {
-            CopySubKey(parentKey, subKeyName, parentKey, newSubKeyName);
-        }
-
-
-
-
-        public static void CopySubKey(this RegistryKey parentKey,
-            string subKeyName, RegistryKey newParentKey, string newSubKeyName)
-        {
-            using (var destinationKey = newParentKey.CreateSubKey(newSubKeyName))
-            using (var sourceKey = parentKey.OpenSubKey(subKeyName, true))
-                RecurseCopyKey(sourceKey, destinationKey);
-        }
-
-        private static void RecurseCopyKey(RegistryKey sourceKey, RegistryKey destinationKey)
-        {
-            foreach (var valueName in sourceKey.GetValueNames())
-            {
-                var valueData = sourceKey.GetValue(valueName);
-                var valueKind = sourceKey.GetValueKind(valueName);
-                destinationKey.SetValue(valueName, valueData!, valueKind);
-            }
-
-            foreach (var sourceSubKeyName in sourceKey.GetSubKeyNames())
-            {
-                using (var destSubKey = destinationKey.CreateSubKey(sourceSubKeyName))
-                using (var sourceSubKey = sourceKey.OpenSubKey(sourceSubKeyName, true))
-                    RecurseCopyKey(sourceSubKey, destSubKey);
-            }
-        }
-
-        public static void AddRegToRegistry(string fullFilename, bool silent)
-        {
-            if (fullFilename == null)
-                throw new ArgumentNullException(nameof(fullFilename));
-            if (!File.Exists(fullFilename) || !fullFilename.EndsWith(".reg", StringComparison.CurrentCultureIgnoreCase))
-                throw new ArgumentException(Localisation.RegistryTools_AddRegToRegistry_FileNotExist,
-                    nameof(fullFilename));
-
-            RunRegeditCommand($"{(silent ? "/s " : string.Empty)}\"{fullFilename}\"");
-        }
-
-
-
-
-
-
-
-        public static bool ExportRegistry(string outputFileName, IEnumerable<string> registryPaths)
-        {
-            var result = new List<string>();
-            var firstPass = true;
-
-            foreach (var regPath in registryPaths)
-            {
-                var output = ExportRegistryHelper(regPath);
-                if (output == null || output.Length < 2)
-                    continue;
-
-                if (!firstPass)
-                {
-                    output = output.SubArray(1, output.Length - 1);
-                }
-
-                firstPass = false;
-
-                result.AddRange(output);
-            }
-
-            if (result.Count < 2)
-                return false;
-
-            File.WriteAllLines(outputFileName, result.ToArray(), Encoding.Unicode);
-            return true;
-        }
-
-
-
-
-
-
-
-        public static void ExportRegistryStringValues(string outputFileName, string containingKeyPath,
-            params KeyValuePair<string, string>[] values)
-        {
-            var builder = new StringBuilder();
-            builder.AppendLine(@"Windows Registry Editor Version 5.00");
-            foreach (var value in values)
-            {
-                builder.AppendLine();
-                builder.AppendFormat(@"[{0}]", containingKeyPath);
-                builder.AppendLine();
-                builder.AppendFormat("\"{0}\"=\"{1}\"", value.Key, 
-                    (value.Value ?? string.Empty).Replace(@"\", @"\\").Replace("\"", "\\\""));
-                builder.AppendLine();
-            }
-            File.WriteAllText(outputFileName, builder.ToString());
-        }
-
-
-        public static void ExportRegistry(string outputFileName, string registryPath)
-        {
-            RunRegeditCommand($"/e \"{outputFileName}\" \"{registryPath}\"");
-        }
-
-
-
-
-
-
-        public static RegistryKey OpenRegistryKey(string fullPath)
-        {
-            return OpenRegistryKey(fullPath, false);
-        }
-
-
-
-
-
-
-
-
-        public static RegistryKey OpenRegistryKey(string fullPath, bool writable, bool ignoreAccessExceptions)
-        {
-            if(!ignoreAccessExceptions)
-                return OpenRegistryKey(fullPath, writable);
-
-            try
-            {
-                return OpenRegistryKey(fullPath, writable);
-            }
-            catch (Exception ex)
-            {
-                if (ex is UnauthorizedAccessException || ex is System.Security.SecurityException || ex is IOException)
-                {
-                    Debug.WriteLine(ex);
-                    return null;
-                }
-
-                throw;
-            }
-        }
-
-
-
-
-
-
-
-        public static RegistryKey OpenRegistryKey(string fullPath, bool writable)
-        {
-            if (fullPath == null)
-                throw new ArgumentNullException(nameof(fullPath));
-
-            if (fullPath.Length < 4)
-                throw new ArgumentException("Path is too short/invalid");
-
-            var rootKey = GetRootHive(fullPath);
-
-            var result = rootKey.OpenSubKey(StripKeyRoot(fullPath), writable);
-
-
-            return result;
-        }
-
-        [return: NotNull]
-        private static RegistryKey GetRootHive(string fullPath)
-        {
-            RegistryKey rootKey;
-            switch (GetKeyRoot(fullPath, true))
-            {
-                case HklmShortRootName:
-                    rootKey = Registry.LocalMachine;
-                    break;
-                case HkcrShortRootName:
-                    rootKey = Registry.ClassesRoot;
-                    break;
-                case HkcuShortRootName:
-                    rootKey = Registry.CurrentUser;
-                    break;
-                case HkuShortRootName:
-                case HkuShortRootName2:
-                    rootKey = Registry.Users;
-                    break;
-                case HkccShortRootName:
-                    rootKey = Registry.CurrentConfig;
-                    break;
-
-                default:
-                    throw new ArgumentException("Path root is invalid or missing");
-            }
-
-            return rootKey;
-        }
-
-
-
-
-
-
-        public static RegistryKey CreateSubKeyRecursively(string fullPath)
-        {
-            if (fullPath == null)
-                throw new ArgumentNullException(nameof(fullPath));
-
-            if (fullPath.Length < 4)
-                throw new ArgumentException("Path is too short/invalid");
-
-            var previousKey = GetRootHive(fullPath);
-
-            var parts = StripKeyRoot(fullPath).Split(new[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
-
-            for (var i = 0; i < parts.Length; i++)
-            {
-                var newKey = previousKey!.CreateSubKey(parts[i]);
-
-                if (i > 0)
-                    previousKey.Close();
-                previousKey = newKey;
-            }
-
-            return previousKey;
-        }
-
-        public static string GetKeyRoot(string fullPath, bool shortStyle)
-        {
-            if (fullPath == null)
-                throw new ArgumentNullException(nameof(fullPath));
-
-            if (fullPath.Length < 3)
-                throw new ArgumentException("Path is too short/invalid");
-
-            var firstSplitter = fullPath.IndexOf('\\');
-            if (firstSplitter < 0) firstSplitter = fullPath.Length;
-            var rootName = fullPath.Substring(0, firstSplitter).ToUpperInvariant();
-
-            switch (rootName)
-            {
-                case HklmRootName:
-                case HklmShortRootName:
-                    return shortStyle ? HklmShortRootName : HklmRootName;
-                case HkcrRootName:
-                case HkcrShortRootName:
-                    return shortStyle ? HkcrShortRootName : HkcrRootName;
-                case HkcuRootName:
-                case HkcuShortRootName:
-                    return shortStyle ? HkcuShortRootName : HkcuRootName;
-                case HkuRootName:
-                case HkuShortRootName:
-                case HkuShortRootName2:
-                    return shortStyle ? HkuShortRootName : HkuRootName;
-                case HkccRootName:
-                case HkccShortRootName:
-                    return shortStyle ? HkccShortRootName : HkccRootName;
-
-                default:
-                    throw new ArgumentException("Path root is invalid or missing");
-            }
-        }
-
-        public static string StripKeyRoot(string fullPath)
-        {
-            if (fullPath == null)
-                throw new ArgumentNullException(nameof(fullPath));
-
-            if (fullPath.Length < 4)
-                throw new ArgumentException("Path is too short/invalid");
-
-            var firstSplitter = fullPath.IndexOf('\\');
-            if (firstSplitter < 0) firstSplitter = fullPath.Length;
-            return firstSplitter >= fullPath.Length - 1
-                ? string.Empty
-                : fullPath.Substring(firstSplitter + 1);
-        }
-
-        private static void RunRegeditCommand(string command)
-        {
-            foreach (var process in Process.GetProcessesByName("regedit"))
-            {
-                try { process.Kill(); }
-                catch (InvalidOperationException) { }
-                catch (Win32Exception) { }
-            }
-
-            var startInfo = new ProcessStartInfo("regedit.exe", command)
-            { UseShellExecute = false };
-            var pr = startInfo.Start();
-
-            if (!pr.WaitForExit(50000))
-            {
-                pr.Kill();
-                throw new IOException("regedit.exe failed to execute properly");
-            }
-            if (pr.ExitCode != 0)
-                throw new IOException("regedit.exe returned error code: " + pr.ExitCode);
-        }
-
-        private static string[] ExportRegistryHelper(string registryPath)
-        {
-
-            try
-            {
-                OpenRegistryKey(registryPath).Close();
-            }
-            catch
-            {
-                return null;
-            }
-
-            var temp = Path.GetTempPath();
-            var tempDirectory = Directory.CreateDirectory(Path.Combine(temp, "BCU"));
-            var tempFile = Path.Combine(tempDirectory.FullName, "tempBackup.reg");
-
-            File.Delete(tempFile);
-
-            try
-            {
-                RunRegeditCommand($"/e \"{tempFile}\" \"{registryPath}\"");
-                return File.ReadAllLines(tempFile, Encoding.Unicode);
-            }
-            finally
-            {
-                File.Delete(tempFile);
-            }
-        }
-
-
-        public static void OpenRegKeyInRegedit(string registryPath)
-        {
-            try
-            {
-                if (!ProcessTools.SafeKillProcess("regedit"))
-                    throw new IOException("Could not close running instance of Regedit");
-
-                var regeditSettings =
-                    Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit",
-                        RegistryKeyPermissionCheck.ReadWriteSubTree);
-
-                if (regeditSettings == null)
-                    throw new IOException("Failed to set the last user registry key");
-
-                regeditSettings.SetValue("LastKey", registryPath, RegistryValueKind.String);
-                Process.Start("regedit.exe");
-            }
-            catch (Exception ex)
-            {
-                throw new IOException("Failed to open regedit.exe", ex);
-            }
-        }
+            "HKLM" or "HKEY_LOCAL_MACHINE" => (Registry.LocalMachine, "HKLM", child),
+            "HKCU" or "HKEY_CURRENT_USER" => (Registry.CurrentUser, "HKCU", child),
+            "HKCR" or "HKEY_CLASSES_ROOT" => (Registry.ClassesRoot, "HKCR", child),
+            "HKU" or "HKUS" or "HKEY_USERS" => (Registry.Users, "HKU", child),
+            "HKCC" or "HKEY_CURRENT_CONFIG" => (Registry.CurrentConfig, "HKCC", child),
+            _ => throw new ArgumentException("Unknown registry hive.", nameof(path))
+        };
+    }
+
+    public static string GetKeyRoot(string fullPath, bool shortStyle)
+    {
+        var path = Split(fullPath);
+        return shortStyle ? path.Alias : path.Hive.Name;
+    }
+
+    public static string StripKeyRoot(string fullPath) => Split(fullPath).Child;
+
+    public static RegistryKey? OpenRegistryKey(string fullPath, bool writable = false)
+    {
+        var (root, _, child) = Split(fullPath);
+        if (writable && string.IsNullOrEmpty(child)) throw new IOException("Cannot modify a registry hive.");
+        return root.OpenSubKey(child, writable);
+    }
+
+    public static RegistryKey CreateSubKeyRecursively(string fullPath)
+    {
+        var (root, _, child) = Split(fullPath);
+        if (string.IsNullOrEmpty(child)) throw new IOException("Cannot create a registry hive.");
+        return root.CreateSubKey(child) ?? throw new IOException($"Cannot create {fullPath}.");
+    }
+
+    public static void OpenRegKeyInRegedit(string registryPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(registryPath);
+        using var settings = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit");
+        settings.SetValue("LastKey", registryPath, RegistryValueKind.String);
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        if (!Path.IsPathFullyQualified(windows)) throw new DirectoryNotFoundException();
+        using var process = Process.Start(new ProcessStartInfo(Path.Combine(windows, "regedit.exe"), "/m")
+            { UseShellExecute = true });
     }
 }

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
+using Klocman.Tools;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 using UninstallTools.Junk.Containers;
@@ -13,7 +14,7 @@ namespace UninstallTools.Junk;
 
 // Recheck the reviewed key or value immediately before removal. A shared key can
 // legitimately change when another selected value in that same key is removed.
-internal sealed record RegistryReview(RegistryValueKind Kind, object Data)
+internal sealed record RegistryReview(uint Kind, object Data)
 {
     private readonly record struct KeyStamp(string Name, uint Children, uint Values, long LastWriteTime);
 
@@ -23,8 +24,9 @@ internal sealed record RegistryReview(RegistryValueKind Kind, object Data)
         if (key == null) return null;
         if (item is RegistryValueJunk value)
         {
-            var data = key.GetValue(value.ValueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-            return data == null ? null : new RegistryReview(key.GetValueKind(value.ValueName), data);
+            if (key.GetValue(value.ValueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames) == null) return null;
+            var data = RegistryBackup.ReadValue(key, value.ValueName, out var kind);
+            return new RegistryReview(kind, data);
         }
 
         // A change to a grandchild need not update the parent's timestamp.
@@ -37,7 +39,7 @@ internal sealed record RegistryReview(RegistryValueKind Kind, object Data)
                 throw new IOException($"Cannot verify registry key {node.Name}.", new Win32Exception(result));
             stamps.Add(new KeyStamp(node.Name, children, values, written));
         });
-        return new RegistryReview(RegistryValueKind.Unknown, stamps.ToArray());
+        return new RegistryReview(uint.MaxValue, stamps.ToArray());
     }
 
     internal static void Validate(RegistryKeyJunk item, RegistryReview? reviewed)

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.Win32;
 
-namespace UninstallTools.Junk;
+namespace Klocman.Tools;
 
 // Recursive removal covers the whole tree, including branches which cannot
 // nominate a cleanup result. Keep at most the root and one child open.

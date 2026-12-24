@@ -77,14 +77,8 @@ namespace UninstallTools.Startup.Service
         {
             var path = @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\services\" + ProgramName;
 
-            using (var key = RegistryTools.OpenRegistryKey(path))
-            {
-                if (key == null)
-                    throw new IOException();
-            }
-
-            var filename = PathTools.SanitizeFileName(FullLongName) + ".reg";
-            RegistryTools.ExportRegistry(Path.Combine(backupPath, filename), new[] { path });
+            var filename = PathTools.SanitizeFileName(FullLongName ?? ProgramName) + ".reg";
+            RegistryBackup.Export(Path.Combine(backupPath, filename), [path]);
         }
     }
 }

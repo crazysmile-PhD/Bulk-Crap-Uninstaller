@@ -4,7 +4,9 @@
 */
 
 using System;
+using System.Collections;
 using System.IO;
+using Microsoft.Win32;
 using System.Linq;
 using Klocman.Tools;
 using UninstallTools.Properties;
@@ -41,12 +43,36 @@ namespace UninstallTools.Startup.Browser
             {
                 if (_disabled == value) return;
 
-                using (var key = RegistryTools.OpenRegistryKey(GetRealParentPath(), true))
-                using (var newKey = RegistryTools.CreateSubKeyRecursively(GetRealParentPath(true)))
-                    key.MoveSubKey(EntryLongName, newKey, EntryLongName);
+                MoveRegistration();
 
                 _disabled = value;
             }
+        }
+
+        private void MoveRegistration()
+        {
+            if (!BrowserEntryFactory.Matches(this)) throw new IOException($"The browser registration changed: {EntryLongName}");
+            using var from = RegistryTools.OpenRegistryKey(GetRealParentPath(), true) ?? throw new IOException(EntryLongName);
+            using var source = from.OpenSubKey(EntryLongName) ?? throw new IOException(EntryLongName);
+            using var to = RegistryTools.CreateSubKeyRecursively(GetRealParentPath(true));
+            if (source.SubKeyCount != 0 || to.GetSubKeyNames().Contains(EntryLongName, StringComparer.OrdinalIgnoreCase))
+                throw new IOException($"Cannot move a shared or conflicting browser registration: {EntryLongName}");
+
+            var names = source.GetValueNames();
+            using var target = to.CreateSubKey(EntryLongName);
+            if (target.ValueCount != 0 || target.SubKeyCount != 0) throw new IOException(EntryLongName);
+            foreach (var name in names)
+            {
+                var value = source.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) ?? throw new IOException(name);
+                target.SetValue(name, value, source.GetValueKind(name));
+            }
+            if (source.ValueCount != names.Length || target.ValueCount != names.Length ||
+                !names.All(name => source.GetValueKind(name) == target.GetValueKind(name) &&
+                    StructuralComparisons.StructuralEqualityComparer.Equals(
+                        source.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames),
+                        target.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames))))
+                throw new IOException($"The browser registration changed: {EntryLongName}");
+            from.DeleteSubKey(EntryLongName);
         }
 
         public override string ParentShortName
@@ -78,9 +104,8 @@ namespace UninstallTools.Startup.Browser
 
         public override void CreateBackup(string backupPath)
         {
-            RegistryTools.ExportRegistry(Path.Combine(backupPath,
-                $@"{Localisation.Startup_Shortname_BrowserHelper} - {ProgramName}.reg"),
-                Path.Combine(GetRealParentPath(), EntryLongName));
+            var name = PathTools.SanitizeFileName(Localisation.Startup_Shortname_BrowserHelper + " - " + ProgramName);
+            RegistryBackup.Export(Path.Combine(backupPath, name + ".reg"), [Path.Combine(GetRealParentPath(), EntryLongName)]);
         }
     }
 }

@@ -23,6 +23,8 @@ internal static class DiscoveryQueryProbe
     {
         switch (args)
         {
+            case ["registry-fixture"]:
+                return RegistryBackupTests.VerifyWindowsImport();
             case ["folder-fixture"]:
                 return FolderRemovalTests.VerifyLinkBoundary();
             case ["msi-fixture"]:

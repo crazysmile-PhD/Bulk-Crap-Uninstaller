@@ -56,7 +56,7 @@ namespace UninstallTools.Junk.Containers
         {
             var fileName = PathTools.SanitizeFileName(FullRegKeyPath.TrimStart('\\')) + ".reg";
             var path = Path.Combine(CreateBackupDirectory(backupDirectory), fileName);
-            RegistryTools.ExportRegistry(path, new[] { FullRegKeyPath });
+            RegistryBackup.Export(path, [FullRegKeyPath]);
         }
 
         internal override void Delete()

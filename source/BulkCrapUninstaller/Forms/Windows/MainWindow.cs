@@ -678,8 +678,8 @@ namespace BulkCrapUninstaller.Forms
 
             try
             {
-                RegistryTools.ExportRegistry(createBackupFileDialog.FileName,
-                    _listView.SelectedUninstallers.Select(x => x.RegistryPath));
+                RegistryBackup.Export(createBackupFileDialog.FileName,
+                    _listView.SelectedUninstallers.Select(x => x.RegistryPath), overwrite: true);
             }
             catch (Exception ex)
             {

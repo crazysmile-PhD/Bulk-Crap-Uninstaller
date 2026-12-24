@@ -200,6 +200,10 @@ jobs:
       timeout-minutes: 2
       run: dotnet source\BulkCrapUninstallerTests\bin\BulkCrapUninstallerTests.dll folder-fixture
 
+    - name: Restore a disposable HKCU backup using Windows and verify every value
+      timeout-minutes: 2
+      run: dotnet source\BulkCrapUninstallerTests\bin\BulkCrapUninstallerTests.dll registry-fixture
+
     - name: Upload test results
       if: always()
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

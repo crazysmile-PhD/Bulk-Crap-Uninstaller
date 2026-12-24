@@ -7,7 +7,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Text;
 using Klocman;
 using Klocman.Tools;
 using Microsoft.Win32;
@@ -142,19 +141,6 @@ public static class StartupEntryManager
             return;
         }
 
-        static string Escape(string value) => value.Replace("\\", "\\\\", StringComparison.Ordinal)
-            .Replace("\"", "\\\"", StringComparison.Ordinal);
-        if (entry.EntryLongName.AsSpan().ContainsAny('\r', '\n') || entry.RawValue.AsSpan().ContainsAny('\r', '\n'))
-            throw new IOException("Cannot export a multiline startup command.");
-        var data = entry.ValueKind == RegistryValueKind.ExpandString
-            ? "hex(2):" + string.Join(',', Encoding.Unicode.GetBytes(entry.RawValue + '\0')
-                .Select(b => b.ToString("x2", System.Globalization.CultureInfo.InvariantCulture)))
-            : "\"" + Escape(entry.RawValue) + "\"";
-        using var file = new FileStream(path + ".reg", FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        using var output = new StreamWriter(file, Encoding.Unicode);
-        output.WriteLine("Windows Registry Editor Version 5.00");
-        output.WriteLine();
-        output.WriteLine($"[{entry.Point.Path}]");
-        output.WriteLine($"\"{Escape(entry.EntryLongName)}\"={data}");
+        RegistryBackup.ExportValue(path + ".reg", entry.Point.Path, entry.EntryLongName);
     }
 }
