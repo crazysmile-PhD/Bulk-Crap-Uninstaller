@@ -4,7 +4,6 @@
     <GenerateProgramFile>false</GenerateProgramFile>
     <IsPublishable>false</IsPublishable>
     <OutputPath>bin</OutputPath>
-    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\UniversalUninstaller\UniversalUninstaller.csproj" />

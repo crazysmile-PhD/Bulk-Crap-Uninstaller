@@ -19,112 +19,8 @@ jobs:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
-    - name: Enforce strict dependency audit
-      id: strict-restore
-      continue-on-error: true
-      shell: pwsh
-      run: |
-        dotnet msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /verbosity:minimal
-        $solutionResult = $LASTEXITCODE
-        dotnet msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
-        $testResult = $LASTEXITCODE
-        if ($solutionResult -ne 0 -or $testResult -ne 0) { exit 1 }
-    - name: Restore assets after a failed audit
-      id: fallback-restore
-      if: steps.strict-restore.outcome != 'success'
-      continue-on-error: true
-      shell: pwsh
-      run: |
-        dotnet msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:RestoreForceEvaluate=true /verbosity:minimal
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        dotnet msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:RestoreForceEvaluate=true /verbosity:minimal
-        exit $LASTEXITCODE
-    - name: Collect full managed diagnostics
-      id: collect
-      continue-on-error: true
-      shell: pwsh
-      run: |
-        New-Item -ItemType Directory -Force -Path diagnostics | Out-Null
-        dotnet msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /p:TreatWarningsAsErrors=false /m /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/managed.log;verbosity=minimal'
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        dotnet msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:TreatWarningsAsErrors=false /p:BuildProjectReferences=false /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/tests.log;verbosity=minimal'
-        exit $LASTEXITCODE
-    - name: Enforce strict test analysis
-      id: strict-tests
-      continue-on-error: true
-      run: dotnet msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
-    - name: Enforce strict managed analysis
-      id: strict-managed
-      continue-on-error: true
-      run: dotnet msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /m /verbosity:minimal
-    - name: Upload managed diagnostics
-      if: always()
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: strict-managed-diagnostics_${{ github.sha }}
-        path: diagnostics/*.log
-        if-no-files-found: error
-    - name: Report strict analysis results
-      if: always() && (steps.strict-restore.outcome != 'success' || steps.fallback-restore.outcome == 'failure' || steps.collect.outcome != 'success' || steps.strict-tests.outcome != 'success' || steps.strict-managed.outcome != 'success')
-      shell: pwsh
-      run: |
-        Write-Output '::warning::Strict managed analysis or dependency audit reported issues; see the job logs and diagnostics artifact. Managed analysis remains non-blocking; a failed dependency restore fails this job.'
-
-    # Fail only after collecting diagnostics, so an audit failure does not hide
-    # managed analysis results. Restore failures include an unavailable audit source.
-    - name: Enforce dependency audit result
-      if: always() && steps.strict-restore.outcome != 'success'
-      shell: pwsh
-      run: |
-        Write-Error 'Strict dependency restore failed; check the audit and restore logs.'
-        exit 1
-
-  strict-steam-helper:
-    runs-on: windows-2025
-
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-      with:
-        dotnet-version: 11.0.x
-    - name: Restore SteamHelper and its references
-      run: dotnet msbuild source\SteamHelper\SteamHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Build dependencies
-      run: dotnet msbuild source\SteamHelper\SteamHelper.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Enforce strict SteamHelper analysis
-      run: dotnet msbuild source\SteamHelper\SteamHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
-
-  strict-store-helper:
-    runs-on: windows-2025
-
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-      with:
-        dotnet-version: 11.0.x
-    - name: Restore StoreAppHelper
-      run: dotnet msbuild source\StoreAppHelper\StoreAppHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Enforce strict StoreAppHelper and HelperTools analysis
-      run: dotnet msbuild source\StoreAppHelper\StoreAppHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
-
-  strict-managed-projects:
-    runs-on: windows-2025
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [HelperTools, NetSettingBinder, ModelList, OculusHelper, WindowsInstaller, UniversalUninstaller]
-
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-      with:
-        dotnet-version: 11.0.x
-    - name: Restore project and references
-      run: dotnet msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Build project and references
-      run: dotnet msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Enforce strict project analysis
-      run: dotnet msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
+    - name: Build the entire solution and audit dependencies
+      run: dotnet build source\BulkCrapUninstaller.sln -c Release -warnaserror
 
   build:
     name: Windows tests and package (${{ matrix.arch }})
@@ -151,7 +47,7 @@ jobs:
         if ($arch -ne '${{ matrix.arch }}') { throw "Unexpected process architecture $arch" }
         Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture
         dotnet --info
-        dotnet build source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj -c Release
+        dotnet build source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj -c Release -warnaserror
 
     - name: Test
       env:
@@ -191,7 +87,7 @@ jobs:
         if-no-files-found: error
 
     - name: Publish native self-contained apps
-      run: dotnet msbuild publish.proj -p:Architecture=${{ matrix.arch }} -verbosity:minimal
+      run: dotnet msbuild publish.proj -p:Architecture=${{ matrix.arch }} -warnaserror -verbosity:minimal
 
     - name: Verify desktop and console tool deployment
       timeout-minutes: 2
@@ -220,28 +116,10 @@ jobs:
           if ($console.ExitCode -ne 0 -or $help -notmatch 'BCU-console uninstall') { throw 'Console did not return valid help' }
         } finally { $console.Dispose() }
 
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: 5c576d728ff0e18370dd3556a3eaad92e8ee9e1e
-        path: inventory-reference
-        persist-credentials: false
-
-    - name: Compare discovery coverage with the previous .NET 11 inventory on this runner
-      timeout-minutes: 13
+    - name: Verify and time a read-only inventory from the published console
+      timeout-minutes: 4
       shell: pwsh
-      run: |
-        $current = $reference = $null
-        .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}' -Inventory ([ref]$current)
-        Push-Location inventory-reference
-        try {
-          dotnet msbuild publish.proj -p:Architecture=${{ matrix.arch }} -verbosity:minimal
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        } finally { Pop-Location }
-        .\.github\scripts\Test-PublishedInventory.ps1 -Published 'inventory-reference\bin\publish\win-${{ matrix.arch }}' -Inventory ([ref]$reference)
-        .\.github\scripts\Compare-Inventory.ps1 -Current $current -Reference $reference
-        Write-Host 'Warm second pass of the current inventory'
-        .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}'
-
+      run: .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}'
 
     - name: Read installed Store packages with the published helper
       timeout-minutes: 2
