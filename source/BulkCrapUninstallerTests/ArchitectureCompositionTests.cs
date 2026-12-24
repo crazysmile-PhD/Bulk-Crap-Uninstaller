@@ -57,10 +57,10 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void RetiredUninstallerIdCannotBeMistakenForAnotherKind()
         {
-            Assert.AreEqual(7, (int)UninstallerType.WindowsFeature);
+            Assert.AreEqual(nameof(UninstallerType.WindowsFeature), Enum.GetName((UninstallerType)7));
             Assert.IsFalse(Enum.IsDefined((UninstallerType)8));
-            Assert.AreEqual(9, (int)UninstallerType.StoreApp);
-            Assert.AreEqual(13, (int)UninstallerType.PowerShell);
+            Assert.AreEqual(nameof(UninstallerType.StoreApp), Enum.GetName((UninstallerType)9));
+            Assert.AreEqual(nameof(UninstallerType.PowerShell), Enum.GetName((UninstallerType)13));
         }
 
         [TestMethod]
