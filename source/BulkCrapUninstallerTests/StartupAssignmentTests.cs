@@ -5,12 +5,27 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Startup;
+using UninstallTools.Startup.Service;
 
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
     public class StartupAssignmentTests
     {
+        [TestMethod]
+        public void ServiceDiscoveryKeepsApplicationProcessesAndExcludesSystemCommands()
+        {
+            const string app = @"C:\Apps\Example\service.exe";
+            const string windows = @"C:\Windows";
+            Assert.IsTrue(ServiceEntryFactory.IsApplicationService("Own Process", app, windows));
+            Assert.IsTrue(ServiceEntryFactory.IsApplicationService("Share Process", app, windows));
+            Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Kernel Driver", app, windows));
+            Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Own Process", app, string.Empty));
+            foreach (var command in new[] { " ", @"c:\WINDOWS\System32\service.exe",
+                         @"%systemroot%\System32\service.exe", @"%WinDir%\System32\service.exe" })
+                Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Own Process", command, windows), command);
+        }
+
         [TestMethod]
         public void StartupDiscoveryUsesOnlyTheSuppliedSourcesAndErrorHandler()
         {

@@ -11,6 +11,85 @@ namespace BulkCrapUninstallerTests
     public class ApplicationEntryMergerTests
     {
         [TestMethod]
+        public void DerivedNameTracksTheEffectiveNameIncludingTheRegistryFallback()
+        {
+            var app = new ApplicationUninstallerEntry { RegistryKeyName = "FictionalEditor 1.2" };
+            Assert.AreEqual("FictionalEditor", app.DisplayNameTrimmed);
+            app.RegistryKeyName = "ExampleBrowser 3.4";
+            Assert.AreEqual("ExampleBrowser", app.DisplayNameTrimmed);
+            app.DisplayName = "ExampleStudio 4.5";
+            Assert.AreEqual("ExampleStudio", app.DisplayNameTrimmed);
+            app.DisplayName = null;
+            Assert.AreEqual("ExampleBrowser", app.DisplayNameTrimmed);
+        }
+
+        [TestMethod]
+        public void OrphanMatchRequiresAnActualUninstallerAncestor()
+        {
+            var sibling = new ApplicationUninstallerEntry { UninstallString = @"""C:\Apps\FooBar\uninstall.exe"" /log C:\Apps\Foo" };
+            var correct = new ApplicationUninstallerEntry { UninstallerLocation = @"C:\Apps\Foo\bin" };
+            var orphan = new ApplicationUninstallerEntry { InstallLocation = @"c:\apps\foo", IsOrphaned = true, Comment = "matched" };
+            Assert.IsTrue(ApplicationEntryTools.AreEntriesRelated(sibling, orphan) < 100);
+            Assert.AreEqual(100, ApplicationEntryTools.AreEntriesRelated(correct, orphan));
+            ApplicationEntryMerger.MergeResults(new List<ApplicationUninstallerEntry> { sibling, correct }, [orphan], null);
+            Assert.IsNull(sibling.Comment);
+            Assert.AreEqual(orphan.Comment, correct.Comment);
+        }
+
+        [TestMethod]
+        public void UncOrphanMatchesTheRegisteredUninstallerWithinTheSameShare()
+        {
+            var registered = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Registered Suite", IsRegistered = true,
+                UninstallerFullFilename = @"\\server\share\Product\bin\remove.exe"
+            };
+            var orphan = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Different Name", IsOrphaned = true,
+                InstallLocation = @"//SERVER/Share/Other/../product/", Comment = "matched"
+            };
+            var entries = new List<ApplicationUninstallerEntry> { registered };
+            Assert.AreEqual(100, ApplicationEntryTools.AreEntriesRelated(registered, orphan));
+            ApplicationEntryMerger.MergeResults(entries, [orphan], null);
+            Assert.AreSame(registered, entries.Single());
+            Assert.AreEqual(orphan.Comment, registered.Comment);
+        }
+
+        [TestMethod]
+        public void DirectoryKeysStopBelowTheShareRootAndRejectOtherHostsAndShares()
+        {
+            var registered = new ApplicationUninstallerEntry { UninstallerLocation = @"\\server\share\Product\bin" };
+            CollectionAssert.AreEqual(new[] { @"\\server\share\Product\bin", @"\\server\share\Product" },
+                EntryMatchIndex.UninstallerParents(registered).ToArray());
+            Assert.IsNull(EntryMatchIndex.DirectoryKey(@"\\server\share\"));
+            Assert.IsNull(EntryMatchIndex.DirectoryKey(@"C:\"));
+            Assert.IsNull(EntryMatchIndex.DirectoryKey(@"server\share\Product"));
+            foreach (var path in new[] { @"\\server\other\Product", @"\\other\share\Product", @"\\server\share\Prod" })
+            {
+                var orphan = new ApplicationUninstallerEntry { IsOrphaned = true, InstallLocation = path };
+                Assert.IsTrue(ApplicationEntryTools.AreEntriesRelated(registered, orphan) < 100);
+            }
+        }
+
+        [TestMethod]
+        public void EarlierCommandBeatsALaterLocationMatchAndRefreshesChangedKeys()
+        {
+            var first = new ApplicationUninstallerEntry { InstallLocation = @"C:\Old", UninstallString = @"C:\Other\remove.exe" };
+            var second = new ApplicationUninstallerEntry { InstallLocation = @"C:\LongerLocation" };
+            var incoming = new ApplicationUninstallerEntry { InstallLocation = second.InstallLocation, UninstallString = first.UninstallString };
+            var later = new ApplicationUninstallerEntry { InstallLocation = second.InstallLocation, Comment = "new location" };
+            var old = new ApplicationUninstallerEntry { InstallLocation = @"C:\Old", Comment = "different" };
+            var entries = new List<ApplicationUninstallerEntry> { first, second };
+
+            ApplicationEntryMerger.MergeResults(entries, [incoming, later, old], null);
+
+            Assert.AreEqual(later.Comment, first.Comment);
+            Assert.IsNull(second.Comment);
+            Assert.AreSame(old, entries.Last());
+        }
+
+        [TestMethod]
         public void MergeMatchesPreviousSelectionOnVariedInputs()
         {
             for (var seed = 0; seed < 30; seed++)

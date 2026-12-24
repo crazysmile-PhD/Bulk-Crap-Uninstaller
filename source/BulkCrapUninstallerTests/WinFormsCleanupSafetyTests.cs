@@ -29,8 +29,7 @@ public sealed class WinFormsCleanupSafetyTests
         ScanSteam = helper == "SteamHelper.exe",
         ScanOculus = helper == "OculusHelper.exe",
         ScanStoreApps = helper == "StoreAppHelper.exe",
-        ScanPreDefined = helper == "ScriptHelper.exe",
-        ScanWinUpdates = helper == "WinUpdateHelper.exe"
+        ScanPreDefined = helper == "ScriptHelper.exe"
     };
 
     [TestMethod]
@@ -38,7 +37,6 @@ public sealed class WinFormsCleanupSafetyTests
     [DataRow("OculusHelper.exe")]
     [DataRow("StoreAppHelper.exe")]
     [DataRow("ScriptHelper.exe")]
-    [DataRow("WinUpdateHelper.exe")]
     public void OnlyEnabledHelpersAreRequired(string helper)
     {
         InventorySnapshot Discover(string enabled) =>
@@ -51,6 +49,17 @@ public sealed class WinFormsCleanupSafetyTests
         Assert.AreEqual(helper, ((FileNotFoundException)missing.Warnings[0]).FileName);
         File.WriteAllText(Path.Combine(_folder.FullName, helper), string.Empty);
         Assert.IsTrue(Discover(helper).CanClean);
+    }
+
+    [TestMethod]
+    public void DefaultInventoryCanBeReviewedWithOnlyTheFourApplicationHelpers()
+    {
+        foreach (var helper in new[] { "SteamHelper.exe", "OculusHelper.exe", "StoreAppHelper.exe", "ScriptHelper.exe" })
+            File.WriteAllText(Path.Combine(_folder.FullName, helper), string.Empty);
+
+        var snapshot = InventorySnapshot.Discover(new ApplicationDiscoveryOptions(), _folder.FullName, _ => [_app]);
+        Assert.IsEmpty(snapshot.Warnings);
+        Assert.IsTrue(snapshot.CanClean);
     }
 
     [TestMethod]
@@ -339,6 +348,23 @@ public sealed class WinFormsCleanupSafetyTests
         Assert.Throws<IOException>(() => review.Process(failure));
         review.Process(success);
         Assert.IsEmpty(review.CompletedApplications(source.Entries));
+    }
+
+    [STATestMethod]
+    public void PreviewCountsOnlyVisibleCheckedItemsAndDisablesEmptySelection()
+    {
+        var recommended = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Example", _app, null);
+        recommended.Confidence.Add(4);
+        var uncertain = new RegistryValueJunk(@"HKEY_CURRENT_USER\Software\Other", "Name", _app, null);
+        uncertain.Confidence.Add(1);
+        using var window = new JunkRemoveWindow([recommended, uncertain], true);
+        var button = window.Controls.Find("buttonAccept", true)[0];
+        Assert.IsTrue(button.Enabled);
+        StringAssert.Contains(window.Text, "(1/2)", StringComparison.Ordinal);
+
+        using var empty = new JunkRemoveWindow([uncertain], true);
+        Assert.IsFalse(empty.Controls.Find("buttonAccept", true)[0].Enabled);
+        StringAssert.Contains(empty.Text, "(0/1)", StringComparison.Ordinal);
     }
 
     [STATestMethod]

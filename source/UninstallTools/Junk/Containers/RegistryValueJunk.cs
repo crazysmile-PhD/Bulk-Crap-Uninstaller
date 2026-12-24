@@ -10,12 +10,13 @@ using Klocman.Extensions;
 using Klocman.Tools;
 using Microsoft.Win32;
 
+#nullable enable annotations
 namespace UninstallTools.Junk.Containers
 {
     public class RegistryValueJunk : RegistryKeyJunk
     {
         public RegistryValueJunk(string containingKeyPath, string valueName, ApplicationUninstallerEntry application,
-            IJunkSource source) : base(containingKeyPath, application, source)
+            IJunkSource? source) : base(containingKeyPath, application, source)
         {
             ValueName = valueName;
         }
@@ -25,7 +26,7 @@ namespace UninstallTools.Junk.Containers
 
 
 
-        public string DisplayValueName { get; set; }
+        public string? DisplayValueName { get; set; }
 
         public override void Backup(string backupDirectory)
         {

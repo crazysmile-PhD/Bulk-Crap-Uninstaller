@@ -118,19 +118,13 @@
     <value>Windows Store apps</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Windows onderdelen</value>
+    <value>Windows-onderdelen (langzamere scan)</value>
   </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>De detectie van Windows onderdelen gebruikt WMI en kan traag zijn of zelfs mislukken op sommige systemen (meestal een gevolg van systeem corruptie).</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows update</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Detectie van Windows updates gebruikt WUA, wat traag verloopt. Dit kan enkele minuten duren tot het is afgerond.</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Instellingen voor Windows Update openen</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Programma opslaan om te scannen</value>
+    <value>Andere bronnen</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>Detectie</value>

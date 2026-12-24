@@ -422,9 +422,6 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Hiányzó információk létrehozása...</value>
   </data>
-  <data name="UninstallerType_WindowsUpdate" xml:space="preserve">
-    <value>Windows frissítés</value>
-  </data>
   <data name="Progress_Startup" xml:space="preserve">
     <value>Indítópult bejegyzések keresése</value>
   </data>
@@ -433,9 +430,6 @@
   </data>
   <data name="UninstallerType_Oculus" xml:space="preserve">
     <value>Oculus</value>
-  </data>
-  <data name="Progress_AppStores_WinUpdates" xml:space="preserve">
-    <value>Windows frissítések keresése</value>
   </data>
   <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
     <value>Tűzfal szabály</value>

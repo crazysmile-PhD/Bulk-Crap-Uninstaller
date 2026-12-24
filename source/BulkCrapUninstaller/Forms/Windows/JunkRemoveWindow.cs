@@ -41,7 +41,25 @@ namespace BulkCrapUninstaller.Forms
         internal JunkRemoveWindow(IEnumerable<IJunkResult> junk, bool scanComplete)
         {
             InitializeComponent();
-            buttonAccept.Enabled = scanComplete;
+            var title = Text;
+            var updatePending = false;
+            void UpdateSelection()
+            {
+                updatePending = false;
+                if (IsDisposed || Disposing) return;
+                var count = SelectedJunk.Count();
+                buttonAccept.Enabled = scanComplete && count > 0;
+                Text = $"{title} ({count}/{objectListViewMain.Items.Count})";
+            }
+
+#nullable enable annotations
+            void QueueSelectionUpdate(object? sender, EventArgs args)
+#nullable restore annotations
+            {
+                if (updatePending || !IsHandleCreated || Disposing || IsDisposed) return;
+                updatePending = true;
+                BeginInvoke((Action)UpdateSelection);
+            }
 
             Icon = Resources.Icon_Logo;
 
@@ -61,6 +79,10 @@ namespace BulkCrapUninstaller.Forms
             new[] { ConfidenceLevel.VeryGood, ConfidenceLevel.Good, ConfidenceLevel.Questionable, ConfidenceLevel.Bad }
                 .ForEach(x => comboBoxChecker.Items.Add(new LocalisedEnumWrapper(x)));
             comboBoxChecker_DropDownClosed(this, EventArgs.Empty);
+            objectListViewMain.ItemChecked += QueueSelectionUpdate;
+            checkBoxHideLowConfidence.CheckedChanged += QueueSelectionUpdate;
+            Shown += QueueSelectionUpdate;
+            UpdateSelection();
         }
 
         public IEnumerable<IJunkResult> SelectedJunk => _listViewWrapper.CheckedObjects.Where(JunkListFilter);
@@ -70,20 +92,22 @@ namespace BulkCrapUninstaller.Forms
             if (!buttonAccept.Enabled) return;
             var selected = SelectedJunk.ToList();
             if (selected.Count == 0) return;
-            if (CleanupSelection.HasConflict(_candidates, selected))
+            if (CleanupSelection.FindConflict(_candidates, selected) is { } conflict)
             {
                 MessageBox.Show(this, Localisable.ResourceManager.GetString("CleanupSelectionConflict",
-                    CultureInfo.CurrentUICulture), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    CultureInfo.CurrentUICulture) + Environment.NewLine + Environment.NewLine +
+                    "☑ " + conflict.Parent.GetDisplayName() + Environment.NewLine +
+                    "☐ " + conflict.Unchecked.GetDisplayName(), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             Enabled = false;
             try
             {
-                var filters = SelectedJunk.OfType<FileSystemJunk>().Select(x => x.Path.FullName).Distinct().ToArray();
+                var filters = selected.OfType<FileSystemJunk>().Select(x => x.Path.FullName).Distinct().ToArray();
                 if (!AppUninstaller.CheckForRunningProcesses(filters, false, this))
                     return;
 
-                if (SelectedJunk.Any(x => !(x is FileSystemJunk)))
+                if (selected.Any(x => x is not FileSystemJunk))
                 {
                     if (Settings.Default.BackupLeftovers == YesNoAsk.Ask)
                     {

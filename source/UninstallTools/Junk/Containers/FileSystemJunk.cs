@@ -8,11 +8,12 @@ using System.IO;
 using Klocman.Tools;
 using Microsoft.VisualBasic.FileIO;
 
+#nullable enable annotations
 namespace UninstallTools.Junk.Containers
 {
     public class FileSystemJunk : JunkResultBase
     {
-        public FileSystemJunk(FileSystemInfo path, ApplicationUninstallerEntry application, IJunkSource source) : base(application, source)
+        public FileSystemJunk(FileSystemInfo path, ApplicationUninstallerEntry? application, IJunkSource? source) : base(application, source)
         {
             Path = path ?? throw new ArgumentNullException(nameof(path));
             _reviewedPath = path.FullName;

@@ -422,12 +422,6 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Ustvarjanje manjkajočih podatkov...</value>
   </data>
-  <data name="UninstallerType_WindowsUpdate" xml:space="preserve">
-    <value>Posodobitev Windows</value>
-  </data>
-  <data name="Progress_AppStores_WinUpdates" xml:space="preserve">
-    <value>Iskanje posodobitev Windows</value>
-  </data>
   <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
     <value>Pravilo požarnega zidu</value>
   </data>

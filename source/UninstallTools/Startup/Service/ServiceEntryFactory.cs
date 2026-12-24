@@ -17,85 +17,55 @@ namespace UninstallTools.Startup.Service
 {
     internal static class ServiceEntryFactory
     {
-        internal enum StartMode
-        {
-            Auto,
-            Manual,
-            Disabled
-        }
-
-
-
-
-
-
-
-
-
-
-
         public static IEnumerable<ServiceEntry> GetServiceEntries()
         {
             var results = new List<ServiceEntry>();
             try
             {
-                var searcher = new ManagementObjectSearcher("root\\CIMV2",
-                    "SELECT * FROM Win32_Service");
-
-                foreach (var queryObj in searcher.Get())
+                var windowsDirectory = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
+                using var searcher = new ManagementObjectSearcher(@"root\CIMV2",
+                    "SELECT Name, DisplayName, ServiceType, PathName FROM Win32_Service");
+                using var services = searcher.Get();
+                foreach (ManagementBaseObject service in services)
                 {
+                    using (service)
+                    {
+                        if (service["ServiceType"] is not string type || service["PathName"] is not string command ||
+                            !IsApplicationService(type, command, windowsDirectory) || service["Name"] is not string name)
+                            continue;
 
-                    if (queryObj["ServiceType"] is not string serviceType || !serviceType.Contains("Process"))
-                        continue;
-
-
-                    if (queryObj["PathName"] is not string filename || filename.Contains(
-                        WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS),
-                        StringComparison.InvariantCultureIgnoreCase))
-                        continue;
-
-                    var e = new ServiceEntry((string)queryObj["Name"], queryObj["DisplayName"] as string, filename);
-
-
-
-
-
-                    results.Add(e);
+                        results.Add(new ServiceEntry(name, service["DisplayName"] as string ?? name, command));
+                    }
                 }
             }
-            catch (Exception ex) when (ex is TypeInitializationException || ex is ManagementException || ex is ExternalException || ex is PlatformNotSupportedException)
+            catch (Exception ex) when (ex is TypeInitializationException or ManagementException or ExternalException or PlatformNotSupportedException)
             {
                 Trace.WriteLine(@"Error while gathering services - " + ex);
             }
 
-            return results.ToArray();
+            return results;
         }
 
-        private static bool GetEnabledState(ManagementBaseObject queryObj)
-        {
-            return queryObj["StartMode"] as string != nameof(StartMode.Auto);
-        }
+        internal static bool IsApplicationService(string type, string command, string windowsDirectory) =>
+            type.Contains("Process", StringComparison.Ordinal) &&
+            !string.IsNullOrWhiteSpace(command) && !string.IsNullOrWhiteSpace(windowsDirectory) &&
+            !command.Contains(windowsDirectory, StringComparison.InvariantCultureIgnoreCase) &&
+            !command.Contains("%SystemRoot%", StringComparison.OrdinalIgnoreCase) &&
+            !command.Contains("%windir%", StringComparison.OrdinalIgnoreCase);
 
         public static void EnableService(string serviceName, bool newState)
         {
-            var classInstance = GetServiceObject(serviceName);
-
-
-            var inParams = classInstance.GetMethodParameters("ChangeStartMode");
-
-
+            using var service = GetServiceObject(serviceName);
+            using var inParams = service.GetMethodParameters("ChangeStartMode");
             inParams["StartMode"] = newState ? "Automatic" : "Disabled";
-
-
-            var outParams = classInstance.InvokeMethod("ChangeStartMode", inParams, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
-            CheckReturnValue(outParams);
+            using var result = service.InvokeMethod("ChangeStartMode", inParams, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
+            CheckReturnValue(result);
         }
 
-        public static bool CheckServiceEnabled(string serviceName)
+        public static bool IsAutomaticStartDisabled(string serviceName)
         {
-            var classInstance = GetServiceObject(serviceName);
-
-            return GetEnabledState(classInstance);
+            using var service = GetServiceObject(serviceName);
+            return service["StartMode"] as string != "Auto";
         }
 
         public static void DeleteService(string serviceName)
@@ -103,11 +73,9 @@ namespace UninstallTools.Startup.Service
             try { EnableService(serviceName, false); }
             catch (ManagementException) { }
 
-            var classInstance = GetServiceObject(serviceName);
-
-
-            var outParams = classInstance.InvokeMethod("Delete", null, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
-            CheckReturnValue(outParams, 16);
+            using var service = GetServiceObject(serviceName);
+            using var result = service.InvokeMethod("Delete", null, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
+            CheckReturnValue(result, 16);
         }
 
         private static void CheckReturnValue(ManagementBaseObject outParams, params UInt32[] ignoredCodes)

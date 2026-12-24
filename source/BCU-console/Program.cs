@@ -465,7 +465,6 @@ Return codes:
         {
             var discoveryOptions = new ApplicationDiscoveryOptions
             {
-                ScanWinUpdates = false,
                 AutoDetectCustomProgramFiles = true,
                 CustomNotes = new CustomNotesManager(Path.Combine(
                     Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml")),

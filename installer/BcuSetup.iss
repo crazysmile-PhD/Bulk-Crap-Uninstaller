@@ -184,6 +184,13 @@ Source: "{#InputDir}\win-x86\CleanLogs.bat";    DestDir: "{app}\win-x86"; Compon
 
 [InstallDelete]
 Name: {app}\BCU-launcher.exe; Type: files
+; Remove the retired helper from older flat installations.
+Name: "{app}\WinUpdateHelper.exe"; Type: files
+Name: "{app}\WinUpdateHelper.dll"; Type: files
+Name: "{app}\WinUpdateHelper.deps.json"; Type: files
+Name: "{app}\WinUpdateHelper.runtimeconfig.json"; Type: files
+Name: "{app}\WinUpdateHelper.pdb"; Type: files
+Name: "{app}\Interop.WUApiLib.dll"; Type: files
 
 Name: {app}\win-x64; Type: filesandordirs
 Name: {app}\win-x86; Type: filesandordirs

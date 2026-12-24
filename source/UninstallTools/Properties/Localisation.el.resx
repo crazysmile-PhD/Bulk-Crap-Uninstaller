@@ -422,12 +422,6 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Δημιουργία χαμένων πληροφοριών...</value>
   </data>
-  <data name="UninstallerType_WindowsUpdate" xml:space="preserve">
-    <value>Ενημέρωση των Windows</value>
-  </data>
-  <data name="Progress_AppStores_WinUpdates" xml:space="preserve">
-    <value>Αναζήτηση για ενημερώσεις των Windows</value>
-  </data>
   <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
     <value>Κανόνας τείχους προστασίας</value>
   </data>

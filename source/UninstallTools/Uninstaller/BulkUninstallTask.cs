@@ -170,10 +170,8 @@ namespace UninstallTools.Uninstaller
 
             try
             {
-                do
-                {
+                while (AdvanceQueue())
                     Thread.Sleep(500);
-                } while (AdvanceQueue());
             }
             finally
             {
@@ -352,7 +350,6 @@ namespace UninstallTools.Uninstaller
                 case UninstallerType.InstallShield:
                 case UninstallerType.SdbInst:
                 case UninstallerType.WindowsFeature:
-                case UninstallerType.WindowsUpdate:
                 case UninstallerType.Unknown:
 
                 case UninstallerType.Chocolatey:

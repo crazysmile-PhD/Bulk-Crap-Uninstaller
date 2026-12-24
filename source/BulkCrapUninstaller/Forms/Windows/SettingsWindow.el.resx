@@ -152,17 +152,11 @@
   <data name="tabPageUninstallation.Text" xml:space="preserve">
     <value>Απεγκατάσταση</value>
   </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Ο εντοπισμός των Ενημερώσεων των Windows χρησιμοποιεί το WUA, που είναι αργό. Μπορεί να πάρει αρκετά λεπτά για να ολοκληρωθεί.</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Ενημέρωση των Windows</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Ο εντοπισμός των Δυνατοτήτων των Windows χρησιμοποιεί το WMI, και μπορεί να είναι αργό ή να αποτύχει σε κάποια συστήματα (συνήθως υποδεικνύει αλλοίωση του συστήματος).</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Άνοιγμα ρυθμίσεων του Windows Update</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Δυνατότητες των Windows</value>
+    <value>Δυνατότητες Windows (αργή σάρωση)</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
     <value>Εφαρμογές του Windows Store</value>
@@ -180,7 +174,7 @@
     <value>Chocolatey</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Καταστήματα εφαρμογών προς σάρωση</value>
+    <value>Πρόσθετες πηγές</value>
   </data>
   <data name="checkBoxScanRegistry.Text" xml:space="preserve">
     <value>Μητρώο (προτείνεται να είναι ενεργό)</value>

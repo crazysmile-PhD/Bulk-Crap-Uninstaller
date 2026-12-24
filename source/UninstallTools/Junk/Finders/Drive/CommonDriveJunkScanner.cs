@@ -1,24 +1,24 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Klocman.Extensions;
-using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Junk.Finders.Drive
 {
-    public class CommonDriveJunkScanner : JunkCreatorBase
+    public class CommonDriveJunkScanner : JunkCreatorBase, IReportingJunkCreator
     {
         private readonly string[] _searchRoots;
-        private IEnumerable<DirectoryInfo> _foldersToCheck;
+        private Lazy<DriveDirectorySnapshot[]>? _roots;
+        private Action<string> _reportProgress = _ => { };
 
         public CommonDriveJunkScanner(IEnumerable<string> searchRoots)
         {
@@ -26,104 +26,66 @@ namespace UninstallTools.Junk.Finders.Drive
         }
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
+            => Setup(allUninstallers, error => throw error, _ => { });
+
+        public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers,
+            Action<Exception> reportError, Action<string> reportProgress)
         {
             base.Setup(allUninstallers);
-
-            var folders = new List<DirectoryInfo>();
-            foreach (var root in _searchRoots)
-            {
-                if (string.IsNullOrWhiteSpace(root) || JunkPath.HasLink(root)) continue;
-                try
-                {
-                    if ((File.GetAttributes(root) & FileAttributes.Directory) == 0)
-                        throw new IOException($"Junk scan root is not a directory: {root}");
-                    folders.Add(new DirectoryInfo(root));
-                }
-                catch (DirectoryNotFoundException) { }
-                catch (FileNotFoundException) { }
-            }
-            _foldersToCheck = folders.DistinctBy(dir => dir.FullName, StringComparer.OrdinalIgnoreCase).ToList();
+            _reportProgress = reportProgress;
+            _roots = new Lazy<DriveDirectorySnapshot[]>(() =>
+                DriveDirectorySnapshot.Read(_searchRoots, reportError, reportProgress).ToArray());
         }
 
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            return _foldersToCheck.SelectMany(x => FindJunkRecursively(x, target));
+            ArgumentNullException.ThrowIfNull(target);
+            if (_roots == null) throw new InvalidOperationException("Set up the scanner before scanning for leftovers.");
+            var matches = new List<FileSystemJunk>();
+            var matcher = new ProductNameMatcher(target);
+            foreach (var root in _roots.Value)
+                MatchChildren(root, target, matcher, matches);
+            return matches;
         }
 
         public override string CategoryName => Localisation.Junk_Drive_GroupName;
 
-        private IEnumerable<FileSystemJunk> FindJunkRecursively(DirectoryInfo directory, ApplicationUninstallerEntry uninstaller, int level = 0)
+        private bool MatchChildren(DriveDirectorySnapshot parent, ApplicationUninstallerEntry target,
+            ProductNameMatcher matcher, List<FileSystemJunk> matches, int depth = 0)
         {
-            var added = new List<FileSystemJunk>();
-            IEnumerable<FileSystemJunk> results = added;
-
-            try
+            _reportProgress(parent.Directory.FullName);
+            List<KeyValuePair<JunkResultBase, string>>? siblings = null;
+            var allMatched = parent.AllChildrenScanned;
+            foreach (var child in parent.Children)
             {
-                var dirs = directory.GetDirectories();
-
-                foreach (var dir in dirs)
+                FileSystemJunk? node = null;
+                var score = child.KnownFolder ? -1 : matcher.Match(child.Name);
+                if (score >= 0)
                 {
-                    if ((dir.Attributes & FileAttributes.ReparsePoint) != 0 || UninstallToolsGlobalConfig.IsSystemDirectory(dir))
-                        continue;
-
-                    FileSystemJunk newNode = null;
-                    if (!UninstallToolsGlobalConfig.IsKnownFolder(dir))
+                    var evidence = ConfidenceGenerators.GenerateConfidence(child.Name, score,
+                        parent.Directory.FullName, depth, target).ToList();
+                    if (evidence.Any(record => record.Change > 0))
                     {
-                        var generatedConfidence = GenerateConfidence(dir.GetNameWithoutExtension(), directory.FullName, uninstaller, level).ToList();
+                        node = new FileSystemJunk(child.Directory, target, this);
+                        node.Confidence.AddRange(evidence);
+                        if (UninstallToolsGlobalConfig.QuestionableDirectoryNames.Contains(child.Name, StringComparer.OrdinalIgnoreCase))
+                            node.Confidence.Add(ConfidenceRecords.QuestionableDirectoryName);
+                        if (CheckIfDirIsStillUsed(child.Directory.FullName, GetOtherInstallLocations(target)))
+                            node.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
 
-                        if (generatedConfidence.Any())
-                        {
-                            newNode = new FileSystemJunk(dir, uninstaller, this);
-                            newNode.Confidence.AddRange(generatedConfidence);
-
-                            if (CheckIfDirIsStillUsed(dir.FullName, GetOtherInstallLocations(uninstaller)))
-                                newNode.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
-
-                            added.Add(newNode);
-                        }
-                    }
-
-                    if (level > 1) continue;
-
-                    var junkNodes = FindJunkRecursively(dir, uninstaller, level + 1).ToList();
-                    // ReSharper disable once PossibleMultipleEnumeration
-                    results = results.Concat(junkNodes);
-
-                    if (newNode != null)
-                    {
-
-                        if (!dir.GetFiles().Any())
-                        {
-                            var subDirs = dir.GetDirectories();
-                            if (!subDirs.Any() || subDirs.All(d => junkNodes.Any(y => PathTools.PathsEqual(d.FullName, y.Path.FullName))))
-                                newNode.Confidence.Add(ConfidenceRecords.AllSubdirsMatched);
-                        }
+                        matches.Add(node);
+                        (siblings ??= []).Add(new(node, child.Name));
                     }
                 }
 
-                ConfidenceGenerators.TestForSimilarNames(uninstaller, AllUninstallers, added.Select(x => new KeyValuePair<JunkResultBase, string>(x, x.Path.GetNameWithoutExtension())).ToList());
+                if (node == null) allMatched = false;
+                if (depth < 2 && MatchChildren(child, target, matcher, matches, depth + 1) &&
+                    node != null && node.CanReview && !child.Directory.EnumerateFiles().Any())
+                    node.Confidence.Add(ConfidenceRecords.AllSubdirsMatched);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                throw new IOException($"Failed to scan directory {directory.FullName}: {ex.Message}", ex);
-            }
 
-            // ReSharper disable once PossibleMultipleEnumeration
-            return results;
-        }
-
-        private static IEnumerable<ConfidenceRecord> GenerateConfidence(string itemName, string itemParentPath,
-            ApplicationUninstallerEntry uninstaller, int level)
-        {
-            var baseOutput = ConfidenceGenerators.GenerateConfidence(itemName, itemParentPath, level, uninstaller).ToList();
-
-            if (!baseOutput.Any(x => x.Change > 0))
-                return Enumerable.Empty<ConfidenceRecord>();
-
-            if (UninstallToolsGlobalConfig.QuestionableDirectoryNames.Contains(itemName, StringComparison.OrdinalIgnoreCase))
-                baseOutput.Add(ConfidenceRecords.QuestionableDirectoryName);
-
-            return baseOutput;
+            if (siblings != null) ConfidenceGenerators.TestForSimilarNames(target, AllUninstallers, siblings);
+            return allMatched;
         }
     }
 }

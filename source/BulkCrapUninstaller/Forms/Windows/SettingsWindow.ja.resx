@@ -153,17 +153,11 @@
   <data name="tabPageUninstallation.Text" xml:space="preserve">
     <value>アンインストール</value>
   </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Windowsアップデートの検出にはWUAを使用しており、これが遅い場合があります。完了するまでに数分かかることがあります。</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windowsアップデート</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Windows機能の検出にはWMIを使用しており、一部のシステムでは遅くなったり、失敗したりすることがあります（通常はシステムの破損を示しています）。</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Windows Update の設定を開く</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Windowsの機能</value>
+    <value>Windows の機能（スキャンが遅くなります）</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
     <value>Windowsストアアプリ</value>
@@ -181,7 +175,7 @@
     <value>Chocolatey</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>スキャンするアプリケーションストア</value>
+    <value>その他のスキャン対象</value>
   </data>
   <data name="checkBoxScanRegistry.Text" xml:space="preserve">
     <value>レジストリ（有効のままにすることを推奨）</value>

@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -57,6 +58,13 @@ namespace UninstallTools
         internal static readonly IEnumerable<string> CompanyNameEndTrimmers =
             new[] { "corp", "corporation", "limited", "inc", "incorporated" };
 
+        // The effective name can change through RawDisplayName or its registry fallback.
+        // Publish the input and derived value together for concurrent readers.
+        private sealed record CachedName(string Original, string Trimmed);
+#nullable enable annotations
+        private volatile CachedName? _cachedName;
+#nullable restore annotations
+
         private X509Certificate2 _certificate;
         private bool _certificateGotten;
         private bool? _certificateValid;
@@ -76,6 +84,7 @@ namespace UninstallTools
 
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayName))]
+        [AllowNull]
         public string DisplayName
         {
             get { return (string.IsNullOrEmpty(RawDisplayName) ? RegistryKeyName : RawDisplayName) ?? string.Empty; }
@@ -84,7 +93,18 @@ namespace UninstallTools
 
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayNameTrimmed))]
-        public string DisplayNameTrimmed => StringTools.StripStringFromVersionNumber(DisplayName);
+        public string DisplayNameTrimmed
+        {
+            get
+            {
+                var name = DisplayName;
+                var cached = _cachedName;
+                if (cached != null && cached.Original == name) return cached.Trimmed;
+                var trimmed = StringTools.StripStringFromVersionNumber(name);
+                _cachedName = new CachedName(name, trimmed);
+                return trimmed;
+            }
+        }
 
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.PublisherTrimmed))]
@@ -321,7 +341,9 @@ namespace UninstallTools
             }
         }
 
-        internal string RawDisplayName { get; set; }
+#nullable enable annotations
+        internal string? RawDisplayName { get; set; }
+#nullable restore annotations
 
         internal Icon IconBitmap { get; set; }
 

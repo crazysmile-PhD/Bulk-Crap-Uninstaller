@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+using System;
 using System.Collections.Generic;
 using UninstallTools.Junk.Containers;
 
@@ -14,6 +15,12 @@ namespace UninstallTools.Junk
         string CategoryName { get; }
     }
 
+
+    internal interface IReportingJunkCreator : IJunkCreator
+    {
+        void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers, Action<Exception> reportError,
+            Action<string> reportProgress);
+    }
 
     public interface IJunkCreator : IJunkSource
     {

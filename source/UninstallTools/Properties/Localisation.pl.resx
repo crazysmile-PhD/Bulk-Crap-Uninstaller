@@ -422,12 +422,6 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Generowanie brakujących informacji...</value>
   </data>
-  <data name="UninstallerType_WindowsUpdate" xml:space="preserve">
-    <value>Aktualizacja systemu Windows</value>
-  </data>
-  <data name="Progress_AppStores_WinUpdates" xml:space="preserve">
-    <value>Wyszukiwanie aktualizacji systemu Windows</value>
-  </data>
   <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
     <value>Regula zapory</value>
   </data>

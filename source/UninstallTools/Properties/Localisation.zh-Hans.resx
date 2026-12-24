@@ -422,12 +422,6 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>正在生成丢失的信息...</value>
   </data>
-  <data name="UninstallerType_WindowsUpdate" xml:space="preserve">
-    <value>Windows更新</value>
-  </data>
-  <data name="Progress_AppStores_WinUpdates" xml:space="preserve">
-    <value>正在搜索Windows更新</value>
-  </data>
   <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
     <value>防火墙规则</value>
   </data>

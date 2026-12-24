@@ -847,15 +847,6 @@ namespace UninstallTools.Properties {
 
 
 
-        internal static string Progress_AppStores_WinUpdates {
-            get {
-                return ResourceManager.GetString("Progress_AppStores_WinUpdates", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string Progress_DriveScan {
             get {
                 return ResourceManager.GetString("Progress_DriveScan", resourceCulture);
@@ -1250,15 +1241,6 @@ namespace UninstallTools.Properties {
         internal static string UninstallerType_WindowsFeature {
             get {
                 return ResourceManager.GetString("UninstallerType_WindowsFeature", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string UninstallerType_WindowsUpdate {
-            get {
-                return ResourceManager.GetString("UninstallerType_WindowsUpdate", resourceCulture);
             }
         }
         

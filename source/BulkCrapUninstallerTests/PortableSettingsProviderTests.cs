@@ -25,6 +25,12 @@ namespace BulkCrapUninstallerTests
         public void DeleteSettingsFolder() => _folder.Delete(true);
 
         [TestMethod]
+        public void NewUserIdIsNotTheUninitializedSettingsValue()
+        {
+            Assert.AreNotEqual(0UL, BulkCrapUninstaller.Program.CreateUserId());
+        }
+
+        [TestMethod]
         public void InvalidSettingsRootIsReplacedAndValuesRoundTrip()
         {
             var oldPath = Provider.AppSettingsPathOverride;

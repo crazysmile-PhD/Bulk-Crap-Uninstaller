@@ -5,6 +5,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Functions;
@@ -27,6 +28,21 @@ namespace BulkCrapUninstaller.Forms
         public SettingsWindow()
         {
             InitializeComponent();
+        }
+
+        internal static ProcessStartInfo CreateWindowsUpdateSettingsCommand() =>
+            new("ms-settings:windowsupdate") { UseShellExecute = true };
+
+        private static void OpenWindowsUpdateSettings(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            try
+            {
+                using var settings = Process.Start(CreateWindowsUpdateSettingsCommand());
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
+            {
+                PremadeDialogs.GenericError(ex);
+            }
         }
 
         protected override void OnLoad(EventArgs e)
@@ -62,7 +78,6 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(checkBoxScanStoreApps, x => x.ScanStoreApps, this);
             _settings.BindControl(checkBoxOculus, x => x.ScanOculus, this);
             _settings.BindControl(checkBoxScanWinFeatures, x => x.ScanWinFeatures, this);
-            _settings.BindControl(checkBoxScanWinUpdates, x => x.ScanWinUpdates, this);
 
             _settings.BindControl(checkBoxScanDrives, x => x.ScanDrives, this);
             _settings.BindControl(checkBoxScanRegistry, x => x.ScanRegistry, this);

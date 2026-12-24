@@ -31,7 +31,7 @@ namespace UninstallTools.Junk.Confidence
             if (similarityToEntry < 0)
                 yield break;
 
-            yield return similarityToEntry < 2
+            yield return similarityToEntry == 0
                 ? ConfidenceRecords.ProductNamePerfectMatch
                 : ConfidenceRecords.ProductNameDodgyMatch;
 
@@ -56,48 +56,7 @@ namespace UninstallTools.Junk.Confidence
 
 
         internal static int MatchStringToProductName(ApplicationUninstallerEntry applicationUninstallerEntry, string str)
-        {
-            var productName = applicationUninstallerEntry.DisplayNameTrimmed.ToLowerInvariant();
-            str = str.Replace('_', ' ').ToLowerInvariant().Trim();
-            var lowestLength = Math.Min(productName.Length, str.Length);
-
-
-            if (lowestLength <= 4)
-                return -1;
-
-            var result = Sift4.SimplestDistance(productName, str, 1);
-
-
-            if (result <= 1)
-                return result;
-
-
-            var publisher = applicationUninstallerEntry.PublisherTrimmed.ToLower();
-            if (publisher.Length > 4 && productName.Contains(publisher))
-            {
-                var trimmedProductName = productName.Replace(publisher, "").Trim();
-                if (trimmedProductName.Length <= 4)
-                    return -1;
-
-                var trimmedResult = Sift4.SimplestDistance(trimmedProductName, str, 1);
-
-                if (trimmedResult <= 1)
-                    return trimmedResult;
-            }
-
-            var dirToName = str.Contains(productName);
-            var nameToDir = productName.Contains(str);
-
-            if (dirToName || nameToDir)
-                return 2;
-
-
-            if (result < lowestLength / 3)
-                return result;
-
-            return -1;
-        }
-
+            => new ProductNameMatcher(applicationUninstallerEntry).Match(str);
 
         internal static bool ItemNameEqualsCompanyName(ApplicationUninstallerEntry applicationUninstallerEntry, string itemName)
         {
@@ -118,8 +77,10 @@ namespace UninstallTools.Junk.Confidence
             var thisDisplayName = thisUninstaller.DisplayNameTrimmed;
 
 
-            var otherFiltered = otherUninstallers.Where(x => x != thisUninstaller && !x.DisplayNameTrimmed.Contains(thisDisplayName)).ToList();
-            var matchingWithOther = createdJunk.Where(x => otherFiltered.Any(y => y.DisplayNameTrimmed.Contains(x.Value)));
+            var otherNames = otherUninstallers.Where(x => x != thisUninstaller)
+                .Select(x => x.DisplayNameTrimmed).ToArray();
+            var matchingWithOther = createdJunk.Where(x =>
+                otherNames.Any(name => name.Contains(x.Value.Replace('_', ' '), StringComparison.OrdinalIgnoreCase)));
 
             if (createdJunk.Count >= 2)
             {

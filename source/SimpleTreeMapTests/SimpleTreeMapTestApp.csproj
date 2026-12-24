@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <IsPublishable>false</IsPublishable>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 		<OutputPath>bin</OutputPath>
   </PropertyGroup>

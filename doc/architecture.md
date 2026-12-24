@@ -28,6 +28,11 @@ Startup discovery likewise accepts named `StartupDiscoverySource` objects;
 `StartupManager.CreateDefaultSources` creates the built-ins in order. Callers
 can replace or extend the list without mutating a process-wide registry.
 
+Windows Update management belongs to Windows Settings. A link on the detection
+tab opens `ms-settings:windowsupdate` only when clicked. Neither client queries
+the Windows Update Agent or requires an update helper for cleanup. Windows
+optional features and the filter for application patches remain independent.
+
 Each scan waits for its independent sources and its registry, directory and
 enrichment workers before returning. Workers report progress one at a time.
 A failed or cancelled worker stops further items from starting in that stage.
@@ -66,10 +71,17 @@ filesystem provider.
 
 `ApplicationEntryMerger` combines entries independently of the orchestrator or
 enrichment manager. `ApplicationEntryPropertyMetadata` defines copy order and
-the uninstaller fields that must travel with `UninstallerKind`. The merger
-reuses trimmed names only for one operation and refreshes them after a name
-change. It retains the existing scoring, first-match tie order and delayed
-addition of unmatched entries.
+the uninstaller fields that must travel with `UninstallerKind`. Each entry caches its
+version-trimmed name alongside the effective display name, including the
+registry fallback. A changed name invalidates the cached value on the next read.
+
+`EntryMatchIndex` looks up install paths and uninstall commands before comparing
+metadata. For orphan directories it also indexes full ancestors of the parsed
+uninstaller directory. UNC paths retain both leading separators. The walk stops
+below a drive or share root. A prefix such as `Foo` in `FooBar` or a path in an argument
+does not establish ownership. Original inventory positions break ties across
+all three lookups. A merge removes the old keys and indexes the updated entry.
+Unmatched entries join the inventory only after the batch finishes.
 
 ## Paths, startup matching and leftovers
 
@@ -89,11 +101,36 @@ rechecking mutable global roots for every pair.
 
 `JunkManager.CreateDefaultJunkScanners` receives protected program roots and
 creates application-specific scanners in order. Its custom-scanner overload
-allows callers to supply another sequence. Each `CommonDriveJunkScanner` owns
-its search directories; another scan cannot overwrite them. `ProgramFilesOrphans`
-remains separate through `FindProgramFilesJunk`, which receives custom program
-directories explicitly. A leftover's `IJunkSource` identifies its category;
-only an `IJunkCreator` also needs to scan applications.
+allows callers to supply another sequence. The common directory and software registry
+scanners read their trees on the first target and share metadata across the
+batch. Calling `Setup` again discards that metadata. Progress reports include
+the current path at most once per 100 ms during traversal. Read errors allow
+other branches to be previewed and prevent deletion for that review. Registry
+hives are matched independently. A shared relative key name alone cannot
+transfer confidence between hives. Drive roots and shared program roots cannot
+establish direct ownership. A location belonging to another
+installed product protects the enclosing key. The normal search stops at three
+levels under each Software root. If a candidate covers deeper or excluded
+branches, scan those branches on demand for conflicts only. Reuse this
+evidence across the batch. Unattributed conflicting
+paths keep the key out of the default selection. Subkey evidence never promotes
+a vendor parent to a match.
+
+`CleanupOwnership` indexes installed locations, uninstallers, executables and
+registrations together with their ancestors. The index protects both a shared
+parent and a path within another installation. Nested installations retain
+their own subtree and Steam can identify per-game caches. Protected roots
+and their ancestors are filtered even for additional helper results.
+`ProgramFilesOrphans` has a separate entry point through `FindProgramFilesJunk`.
+
+`CleanupSelection` groups checked descendants under the outermost checked
+action. A conflict identifies both the selected parent and the unchecked row,
+including hidden rows. `CleanupReview` rechecks filesystem identities and
+reviewed registry entries before each action, including covered rows.
+`RegistryReview` compares a selected value's type and data. For recursive key
+removal it compares names, modification times, child counts and value counts
+across the entire subtree in stable order. These checks cannot prevent changes
+between validation and deletion.
 
 ## Uninstall task lifetime
 
@@ -103,6 +140,12 @@ daemon only. A later task may retry if the setting is still enabled. This
 changes the previous process-wide failure flag, which silently disabled the
 feature for subsequent tasks. The helper path and availability are captured at
 task creation. Simulated tests use a missing helper and never run uninstallers.
+
+`UninstallProcessWatch` tracks the launcher and its children, excludes
+pre-existing processes and releases duplicate handles between polls.
+Processes found only by installation directory are observation-only. The
+worker can wake on the launcher's exit when it is the only watched process.
+Missing samples or ambiguous process names cannot establish an idle timeout.
 
 ## Notes, identity and persistence
 

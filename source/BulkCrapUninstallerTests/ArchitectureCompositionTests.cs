@@ -55,6 +55,15 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void RetiredUninstallerIdCannotBeMistakenForAnotherKind()
+        {
+            Assert.AreEqual(nameof(UninstallerType.WindowsFeature), Enum.GetName((UninstallerType)7));
+            Assert.IsFalse(Enum.IsDefined((UninstallerType)8));
+            Assert.AreEqual(nameof(UninstallerType.StoreApp), Enum.GetName((UninstallerType)9));
+            Assert.AreEqual(nameof(UninstallerType.PowerShell), Enum.GetName((UninstallerType)13));
+        }
+
+        [TestMethod]
         public void BuiltInIndependentSourcesKeepTheirMergeOrder()
         {
             var actual = ApplicationUninstallerFactory.CreateDefaultIndependentFactories(new ApplicationDiscoveryOptions()).Select(x => x.GetType()).ToArray();
@@ -62,7 +71,7 @@ namespace BulkCrapUninstallerTests
             {
                 typeof(ChocolateyFactory), typeof(OculusFactory), typeof(PredefinedFactory),
                 typeof(ScoopFactory), typeof(ScriptFactory), typeof(SteamFactory),
-                typeof(StoreAppFactory), typeof(WindowsFeatureFactory), typeof(WindowsUpdateFactory)
+                typeof(StoreAppFactory), typeof(WindowsFeatureFactory)
             };
             CollectionAssert.AreEqual(expected, actual);
         }
@@ -73,10 +82,10 @@ namespace BulkCrapUninstallerTests
             var options = new ApplicationDiscoveryOptions
             {
                 ScanChocolatey = false, ScanOculus = false, ScanPreDefined = false, ScanScoop = false,
-                ScanStoreApps = false, ScanWinFeatures = false, ScanSteam = true, ScanWinUpdates = true
+                ScanStoreApps = false, ScanWinFeatures = false, ScanSteam = true
             };
             var sources = ApplicationUninstallerFactory.CreateDefaultIndependentFactories(options).Select(x => x.GetType()).ToArray();
-            CollectionAssert.AreEqual(new[] { typeof(SteamFactory), typeof(WindowsUpdateFactory) }, sources);
+            CollectionAssert.AreEqual(new[] { typeof(SteamFactory) }, sources);
         }
 
         [TestMethod]
@@ -139,13 +148,13 @@ namespace BulkCrapUninstallerTests
             var settings = new Settings
             {
                 ScanRegistry = false, ScanDrives = true, ScanPreDefined = false, ScanSteam = true,
-                ScanStoreApps = false, ScanOculus = true, ScanWinFeatures = false, ScanWinUpdates = true,
+                ScanStoreApps = false, ScanOculus = true, ScanWinFeatures = false,
                 ScanChocolatey = false, ScanScoop = true
             };
             var options = DesktopDiscoverySettings.Capture(settings, null);
-            CollectionAssert.AreEqual(new[] { false, true, false, true, false, true, false, true, false, true },
+            CollectionAssert.AreEqual(new[] { false, true, false, true, false, true, false, false, true },
                 new[] { options.ScanRegistry, options.ScanDrives, options.ScanPreDefined, options.ScanSteam,
-                    options.ScanStoreApps, options.ScanOculus, options.ScanWinFeatures, options.ScanWinUpdates,
+                    options.ScanStoreApps, options.ScanOculus, options.ScanWinFeatures,
                     options.ScanChocolatey, options.ScanScoop });
         }
 
@@ -209,9 +218,9 @@ namespace BulkCrapUninstallerTests
         public void JunkResultCanIdentifyItsSourceWithoutRequiringAnApplicationScanner()
         {
             var source = new FakeJunkSource();
-            var result = new FileSystemJunk(new DirectoryInfo(@"C:\Example"), null!, source);
+            var result = new FileSystemJunk(new DirectoryInfo(@"C:\Example"), null, source);
             Assert.AreSame(source, result.Source);
-            Assert.AreEqual("Separate source", result.Source.CategoryName);
+            Assert.AreEqual("Separate source", result.Source?.CategoryName);
         }
 
         [TestMethod]

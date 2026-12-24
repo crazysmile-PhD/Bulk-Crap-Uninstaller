@@ -45,7 +45,7 @@ namespace UninstallTools.Startup.Service
             {
                 try
                 {
-                    return ServiceEntryFactory.CheckServiceEnabled(ProgramName);
+                    return ServiceEntryFactory.IsAutomaticStartDisabled(ProgramName);
                 }
                 catch (ManagementException)
                 {
@@ -64,7 +64,7 @@ namespace UninstallTools.Startup.Service
         {
             try
             {
-                ServiceEntryFactory.CheckServiceEnabled(ProgramName);
+                ServiceEntryFactory.IsAutomaticStartDisabled(ProgramName);
                 return true;
             }
             catch (ManagementException)

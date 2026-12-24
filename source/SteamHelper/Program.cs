@@ -12,6 +12,7 @@ using System.Linq;
 using Klocman;
 using Microsoft.Win32.Interop;
 
+#nullable enable
 namespace SteamHelper
 {
     internal static class Program
@@ -69,7 +70,7 @@ namespace SteamHelper
             return (int)ResultWin32.ERROR_SUCCESS;
         }
 
-        internal static int ProbeSteamLocation(Func<string> find, TextWriter output, TextWriter error)
+        internal static int ProbeSteamLocation(Func<string?> find, TextWriter output, TextWriter error)
         {
             try
             {

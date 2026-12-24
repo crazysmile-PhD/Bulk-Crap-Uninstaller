@@ -21,7 +21,7 @@ namespace UninstallTools.Uninstaller
 {
     public class BulkUninstallEntry
     {
-        private static readonly string[] NamesOfIgnoredProcesses =
+        private static readonly HashSet<string> NamesOfIgnoredProcesses =
             WindowsTools.GetInstalledWebBrowsers().Select(s =>
             {
                 try
@@ -40,11 +40,11 @@ namespace UninstallTools.Uninstaller
                         return null;
                     }
                 }
-            }).Where(x => !string.IsNullOrEmpty(x)).Concat(new[] { "explorer" }).Distinct().ToArray();
+            }).OfType<string>().Where(x => x.Length > 0).Append("explorer").ToHashSet(StringComparer.InvariantCultureIgnoreCase);
 
         private readonly object _operationLock = new();
 
-        private readonly Dictionary<string, PerfCounterEntry> _perfCounterBuffer = new();
+        private readonly Dictionary<string, PerfCounterEntry> _perfCounterBuffer = new(StringComparer.OrdinalIgnoreCase);
 
         private bool _retry;
         private volatile SkipCurrentLevel _skipLevel;
@@ -242,9 +242,9 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        private bool TestUninstallerForStalls(IEnumerable<string> childProcesses)
+        private bool TestUninstallerForStalls(UninstallProcessWatch watch)
         {
-            var childProcessNames = childProcesses as IList<string> ?? childProcesses.ToList();
+            var childProcessNames = SafeGetProcessNames(watch.Processes).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             foreach (var perfCounterEntry in _perfCounterBuffer.ToList())
             {
@@ -257,6 +257,7 @@ namespace UninstallTools.Uninstaller
 
             foreach (var childProcessName in childProcessNames)
             {
+                if (_perfCounterBuffer.ContainsKey(childProcessName)) continue;
                 PerformanceCounter[] perfCounters = null;
                 try
                 {
@@ -281,7 +282,10 @@ namespace UninstallTools.Uninstaller
             }
 
 
-            Thread.Sleep(1100);
+            if (watch.WaitForLauncherExit(1100)) return false;
+            // Missing counters and duplicate process names make the idle sample ambiguous.
+            if (childProcessNames.Count != watch.Processes.Count || _perfCounterBuffer.Count != childProcessNames.Count)
+                return false;
 
             bool? anyWorking = null;
 
@@ -317,7 +321,7 @@ namespace UninstallTools.Uninstaller
             }
 
 
-            return anyWorking.HasValue && !anyWorking.Value;
+            return anyWorking == false && _perfCounterBuffer.Count == childProcessNames.Count;
         }
 
         private void UninstallThread(object parameters)
@@ -331,7 +335,7 @@ namespace UninstallTools.Uninstaller
             var isVendor = UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus;
             try
             {
-                var processSnapshot = Process.GetProcesses().Select(x => x.Id).ToArray();
+                var processSnapshot = UninstallProcessWatch.CaptureRunningIds();
                 if (_skipLevel != SkipCurrentLevel.None || options.Owner.Aborted)
                     throw new OperationCanceledException();
 
@@ -353,10 +357,7 @@ namespace UninstallTools.Uninstaller
 
                     var checkCounters = quiet && options.AutoKillStuckQuiet;
 
-                    var watchedProcesses = new List<Process> { uninstaller };
-                    // Processes located by a directory match are observation-only. They may
-                    // belong to another program sharing the installation directory.
-                    var observingOnly = false;
+                    using var watch = new UninstallProcessWatch(uninstaller, processSnapshot, NamesOfIgnoredProcesses);
                     int[] previousWatchedProcessIds = { };
 
                     var idleCounter = 0;
@@ -366,35 +367,15 @@ namespace UninstallTools.Uninstaller
                         if (_skipLevel == SkipCurrentLevel.Skip)
                             break;
 
-                        if (!isVendor)
-                            foreach (var watchedProcess in watchedProcesses.ToList())
-                                watchedProcesses.AddRange(watchedProcess.GetChildProcesses());
+                        if (!watch.Refresh(isVendor, UninstallerEntry.InstallLocation)) break;
 
-                        watchedProcesses = CleanupDeadProcesses(watchedProcesses, processSnapshot).ToList();
-
-
-
-                        if (watchedProcesses.Count == 0)
-                        {
-                            if (isVendor || string.IsNullOrEmpty(UninstallerEntry.InstallLocation))
-                                break;
-
-                            observingOnly = true;
-                            FindAndAddProcessesToWatch(watchedProcesses, processSnapshot);
-
-                            if (watchedProcesses.Count == 0)
-                                break;
-                        }
-
-
-
-                        if (!observingOnly && quiet && options.Owner.QuietAutomationEnabled && !_retry)
+                        if (!watch.ObservationOnly && quiet && options.Owner.QuietAutomationEnabled && !_retry)
                         {
 
                             if (!UninstallerEntry.QuietUninstallerIsCLI() && !UninstallerEntry.QuietUninstallString
                                 .Contains(UninstallToolsGlobalConfig.AppLocation, StringComparison.OrdinalIgnoreCase))
                             {
-                                var processIds = SafeGetProcessIds(watchedProcesses).ToArray();
+                                var processIds = SafeGetProcessIds(watch.Processes).ToArray();
 
                                 options.Owner.SendProcessesToWatchToDeamon(processIds.Except(previousWatchedProcessIds));
 
@@ -404,11 +385,9 @@ namespace UninstallTools.Uninstaller
 
 
 
-                        if (checkCounters && !observingOnly)
+                        if (checkCounters && !watch.ObservationOnly)
                         {
-                            var processNames = SafeGetProcessNames(watchedProcesses);
-
-                            if (TestUninstallerForStalls(processNames))
+                            if (TestUninstallerForStalls(watch))
                                 idleCounter++;
                             else
                                 idleCounter = 0;
@@ -416,17 +395,17 @@ namespace UninstallTools.Uninstaller
 
                             if (idleCounter > 30)
                             {
-                                KillProcesses(watchedProcesses);
+                                KillProcesses(watch.Processes);
                                 throw new IOException(Localisation.UninstallError_UninstallerTimedOut);
                             }
                         }
-                        else Thread.Sleep(1000);
+                        else watch.WaitForLauncherExit(1000);
 
 
                         if (_skipLevel == SkipCurrentLevel.Terminate)
                         {
                             // Never terminate system-wide MSI processes or unrelated applications.
-                            if (!observingOnly) KillProcesses(watchedProcesses);
+                            if (!watch.ObservationOnly) KillProcesses(watch.Processes);
                             break;
                         }
                     }
@@ -543,7 +522,7 @@ namespace UninstallTools.Uninstaller
                     if (x.MainWindowHandle == IntPtr.Zero)
                         return -1;
 
-                    Debug.WriteLine("Process ID " + x.Id + " is running: " + !Process.GetProcessById(x.Id).HasExited);
+                    Debug.WriteLine("Process ID " + x.Id + " is running: " + !x.HasExited);
                     return x.Id;
                 }
                 catch
@@ -558,55 +537,6 @@ namespace UninstallTools.Uninstaller
             !string.IsNullOrWhiteSpace(directory) && Path.IsPathFullyQualified(directory) &&
             Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(directory)) != null &&
             PathTools.IsFilesystemPathInsideBasePath(directory, filename, false);
-
-        private void FindAndAddProcessesToWatch(ICollection<Process> watchedProcesses, int[] runningProcessIds)
-        {
-            var candidates = Process.GetProcesses().Where(x => !runningProcessIds.Contains(x.Id));
-            foreach (var process in candidates)
-            {
-                try
-                {
-                    if (IsInstalledExecutable(UninstallerEntry.InstallLocation, process.MainModule?.FileName))
-                    {
-                        watchedProcesses.Add(process);
-                    }
-                }
-                catch
-                {
-
-                }
-            }
-        }
-
-
-
-
-        private static IEnumerable<Process> CleanupDeadProcesses(IEnumerable<Process> watchedProcesses, int[] runningProcessIds)
-        {
-            return watchedProcesses.DistinctBy(x => x.Id).Where(p =>
-            {
-                try
-                {
-                    if (p.HasExited)
-                        return false;
-
-                    var pName = p.ProcessName;
-                    if (NamesOfIgnoredProcesses.Any(n =>
-                        pName.Equals(n, StringComparison.InvariantCultureIgnoreCase)))
-                        return false;
-                }
-                catch (Win32Exception)
-                {
-                    return false;
-                }
-                catch (InvalidOperationException)
-                {
-                    return false;
-                }
-
-                return !runningProcessIds.Contains(p.Id);
-            });
-        }
 
         private sealed class PerfCounterEntry : IDisposable
         {

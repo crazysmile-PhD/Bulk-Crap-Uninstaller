@@ -8,6 +8,7 @@ using System.IO;
 using Klocman.Tools;
 using Microsoft.Win32;
 
+#nullable enable annotations
 namespace UninstallTools.Junk.Containers
 {
     public class RegistryKeyJunk : JunkResultBase
@@ -19,8 +20,23 @@ namespace UninstallTools.Junk.Containers
             return RegistryTools.OpenRegistryKey(FullRegKeyPath, writable);
         }
 
-        public string RegKeyParentPath => Path.GetDirectoryName(FullRegKeyPath);
-        public string RegKeyName => Path.GetFileName(FullRegKeyPath);
+        public string RegKeyParentPath => ParentOf(FullRegKeyPath) ??
+            throw new InvalidOperationException("A registry hive has no parent key.");
+        public string RegKeyName => FullRegKeyPath[(FullRegKeyPath.LastIndexOf('\\', StringComparison.Ordinal) + 1)..];
+
+        // Forward slashes and trailing spaces are legal parts of a registry key name.
+        internal static string? ParentOf(string path)
+        {
+            var index = path.LastIndexOf('\\', StringComparison.Ordinal);
+            return index > 0 ? path[..index] : null;
+        }
+
+        internal static string CanonicalPath(string path)
+        {
+            var root = RegistryTools.GetKeyRoot(path, false);
+            var child = string.Join('\\', RegistryTools.StripKeyRoot(path).Split('\\', StringSplitOptions.RemoveEmptyEntries));
+            return child.Length == 0 ? root : root + "\\" + child;
+        }
 
         public bool RegKeyExists()
         {
@@ -28,12 +44,12 @@ namespace UninstallTools.Junk.Containers
                 return key != null;
         }
 
-        public RegistryKeyJunk(string fullRegKeyPath, ApplicationUninstallerEntry application, IJunkSource source) : base(application, source)
+        public RegistryKeyJunk(string fullRegKeyPath, ApplicationUninstallerEntry application, IJunkSource? source) : base(application, source)
         {
             if (string.IsNullOrEmpty(fullRegKeyPath))
                 throw new ArgumentException(@"Argument is null or empty", nameof(fullRegKeyPath));
 
-            FullRegKeyPath = fullRegKeyPath.TrimEnd('\\', '/', ' ');
+            FullRegKeyPath = CanonicalPath(fullRegKeyPath);
         }
 
         public override void Backup(string backupDirectory)

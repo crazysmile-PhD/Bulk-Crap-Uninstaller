@@ -14,30 +14,24 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class DiscoveryQueryTests
 {
-    // Run an isolated, finite script as a stand-in for a helper. No BCU or package manager is launched.
-    private static ProcessStartInfo Fake(string script) => new(Path.Combine(Environment.SystemDirectory,
-        @"WindowsPowerShell\v1.0\powershell.exe"))
-    {
-        ArgumentList = { "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script }
-    };
-
     [TestMethod]
     public void ReadsBothPipesAndRejectsPartialResultsFromFailedCommands()
     {
-        var success = Fake("[Console]::OutputEncoding = [Text.Encoding]::Unicode; " +
-            "[Console]::Error.Write('x' * 131072); [Console]::Write('A' * 131072)");
-        Assert.AreEqual(new string('A', 131072), DiscoveryQuery.Read(success, Encoding.Unicode, CancellationToken.None));
+        var success = DiscoveryQueryProbe.Start("pipes");
+        var output = DiscoveryQuery.Read(success, Encoding.Unicode, CancellationToken.None);
+        Assert.AreEqual(131072, output.Length);
+        Assert.AreEqual(new string('A', 131072), output);
         var failure = Assert.Throws<IOException>(() =>
-            DiscoveryQuery.Read(Fake("[Console]::Write('partial'); exit 7"), Encoding.Default, CancellationToken.None));
+            DiscoveryQuery.Read(DiscoveryQueryProbe.Start("fail"), Encoding.Default, CancellationToken.None));
         StringAssert.Contains(failure.Message, "0x00000007", StringComparison.Ordinal);
         Assert.Throws<IOException>(() => DiscoveryHelper.CheckOutput("SteamHelper.exe", 7, "", optionalProbe: true));
-        Assert.Throws<IOException>(() => DiscoveryHelper.CheckOutput("WinUpdateHelper.exe", 0, " Error: failure"));
+        Assert.Throws<IOException>(() => DiscoveryHelper.CheckOutput("StoreAppHelper.exe", 59, "partial"));
     }
 
     [TestMethod]
     public void DeadlineAppliesEvenIfTheQueryClosesItsOutputEarly()
     {
-        var command = Fake("[Console]::Out.Close(); [Threading.Thread]::Sleep(30000)");
+        var command = DiscoveryQueryProbe.Start("close-pipes");
         var elapsed = Stopwatch.StartNew();
         Assert.Throws<TimeoutException>(() =>
             DiscoveryQuery.Read(command, Encoding.Default, CancellationToken.None, timeoutSeconds: 1));
@@ -52,7 +46,7 @@ public sealed class DiscoveryQueryTests
         var marker = Path.Combine(directory.FullName, "started");
         try
         {
-            var command = Fake("[IO.File]::WriteAllText($env:BCU_QUERY_MARKER, [string]$PID); [Threading.Thread]::Sleep(30000)");
+            var command = DiscoveryQueryProbe.Start("quiet");
             command.Environment["BCU_QUERY_MARKER"] = marker;
             var warnings = new List<Exception>();
             using var scan = new ConcurrentApplicationFactory((progress, token) =>

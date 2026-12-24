@@ -6,6 +6,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using Klocman.Extensions;
 using Klocman.Tools;
 
@@ -30,30 +31,18 @@ namespace UninstallTools.Factory
 
 
         public static int AreEntriesRelated(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry)
-            => AreEntriesRelated(baseEntry, otherEntry, static entry => entry.DisplayNameTrimmed);
-
-        internal static int AreEntriesRelated(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry,
-            Func<ApplicationUninstallerEntry, string> getTrimmedName)
         {
-            if (PathTools.PathsEqual(baseEntry.InstallLocation, otherEntry.InstallLocation))
+            if (PathTools.PathsEqual(baseEntry.InstallLocation, otherEntry.InstallLocation) ||
+                PathTools.PathsEqual(baseEntry.UninstallString, otherEntry.UninstallString) ||
+                otherEntry.IsOrphaned && EntryMatchIndex.DirectoryKey(otherEntry.InstallLocation) is { } location &&
+                EntryMatchIndex.UninstallerParents(baseEntry).Contains(location, StringComparer.OrdinalIgnoreCase))
                 return 100;
 
-            if (!string.IsNullOrEmpty(baseEntry.UninstallString))
-            {
-                if (PathTools.PathsEqual(baseEntry.UninstallString, otherEntry.UninstallString))
-                    return 100;
+            return ScoreMetadata(baseEntry, otherEntry);
+        }
 
-                if (otherEntry.IsOrphaned 
-                    && !string.IsNullOrEmpty(otherEntry.InstallLocation) 
-                    && baseEntry.UninstallString.Contains(otherEntry.InstallLocation, StringComparison.InvariantCultureIgnoreCase))
-                    return 100;
-            }
-
-            if (otherEntry.IsOrphaned 
-                && !string.IsNullOrEmpty(baseEntry.UninstallerLocation) && !string.IsNullOrEmpty(otherEntry.InstallLocation)
-                && baseEntry.UninstallerLocation.StartsWith(otherEntry.InstallLocation, StringComparison.InvariantCultureIgnoreCase))
-                return 100;
-            
+        internal static int ScoreMetadata(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry)
+        {
             var score = 0;
 
             if(!string.IsNullOrEmpty(baseEntry.RatingId) && !string.IsNullOrEmpty(otherEntry.RatingId))
@@ -81,7 +70,7 @@ namespace UninstallTools.Factory
             AddScore(ref score, -5, -2, 8, nameSimilarity);
             if (!nameSimilarity.HasValue || nameSimilarity == false)
             {
-                var trimmedSimilarity = CompareStrings(getTrimmedName(baseEntry), getTrimmedName(otherEntry));
+                var trimmedSimilarity = CompareStrings(baseEntry.DisplayNameTrimmed, otherEntry.DisplayNameTrimmed);
 
 
                 AddScore(ref score, -5, -2, 8, trimmedSimilarity);
@@ -89,7 +78,7 @@ namespace UninstallTools.Factory
 
             try
             {
-                var trimmedName = getTrimmedName(baseEntry);
+                var trimmedName = baseEntry.DisplayNameTrimmed;
                 AddScore(ref score, -2, -2, 5, CompareStrings(trimmedName.Length < 5 ?
                     baseEntry.DisplayName : trimmedName, Path.GetFileName(otherEntry.InstallLocation)));
             }

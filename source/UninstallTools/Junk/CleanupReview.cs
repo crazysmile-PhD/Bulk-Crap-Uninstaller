@@ -13,6 +13,9 @@ namespace UninstallTools.Junk;
 public sealed class CleanupReview
 {
     private readonly InventorySnapshot _source;
+#nullable enable annotations
+    private readonly Dictionary<RegistryKeyJunk, RegistryReview?> _registry = new(ReferenceEqualityComparer.Instance);
+#nullable restore annotations
     private readonly BatchCleanupHistory _attempted;
     private IJunkResult[] _selection;
     private Dictionary<IJunkResult, List<IJunkResult>> _pending;
@@ -27,6 +30,11 @@ public sealed class CleanupReview
         _attempted = attempted;
         var warnings = new List<Exception>();
         Candidates = scan(warnings.Add).Where(x => attempted?.Contains(x) != true).ToList();
+        foreach (var item in Candidates.OfType<RegistryKeyJunk>())
+        {
+            try { _registry[item] = RegistryReview.Capture(item); }
+            catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }
+        }
         Warnings = warnings;
     }
 
@@ -66,6 +74,8 @@ public sealed class CleanupReview
         // also need revalidation even though their Delete methods will not be called.
         foreach (var path in group.OfType<FileSystemJunk>())
             if (!ReferenceEquals(path, item)) path.ValidateForRemoval();
+        foreach (var registryItem in group.OfType<RegistryKeyJunk>())
+            RegistryReview.Validate(registryItem, _registry[registryItem]);
         if (_attempted != null)
             foreach (var member in group) _attempted.Record(member);
         item.Delete();
@@ -76,10 +86,9 @@ public sealed class CleanupReview
     // A command alone does not establish that the application was removed.
     public IReadOnlyCollection<ApplicationUninstallerEntry> CompletedApplications(
         IReadOnlyCollection<ApplicationUninstallerEntry> targets) =>
-        (_selection ?? []).Where(x => x.Application != null && targets.Contains(x.Application))
-            .GroupBy(x => x.Application)
+        (_selection ?? []).GroupBy(x => x.Application)
             .Where(group => group.Any(x => x is not RunProcessJunk) && group.All(_removed.Contains))
-            .Select(group => group.Key).ToArray();
+            .Select(group => group.Key).OfType<ApplicationUninstallerEntry>().Where(targets.Contains).ToArray();
 
     // A removed shortcut, cache or startup entry is not evidence that the product is gone.
     // The operator must have removed an installation marker and no known marker may remain.
@@ -93,7 +102,7 @@ public sealed class CleanupReview
         if (app.IsRegistered && !app.IsRegistryKeyDefinitelyMissing()) return false;
         var deletedKey = app.IsRegistered && _removed.Any(item => item.Application == app &&
             item is RegistryKeyJunk key and not RegistryValueJunk &&
-            string.Equals(key.FullRegKeyPath, app.RegistryPath, StringComparison.OrdinalIgnoreCase));
+            string.Equals(key.FullRegKeyPath, RegistryKeyJunk.CanonicalPath(app.RegistryPath), StringComparison.OrdinalIgnoreCase));
         if (string.IsNullOrWhiteSpace(app.InstallLocation)) return deletedKey;
         var location = PathTools.NormalizeFilesystemPathForComparison(app.InstallLocation);
         if (location == null) return false;

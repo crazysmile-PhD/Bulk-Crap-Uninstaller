@@ -8,6 +8,9 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Xml;
+using System.Xml.Linq;
+using System.Xml.Serialization;
 using Klocman.Extensions;
 using Klocman.Tools;
 
@@ -60,15 +63,6 @@ namespace UninstallTools.Factory
         public string Filename { get; set; }
         public bool SerializeIcons { get; set; }
 
-        private static byte[] SerializeIcon(Icon ic)
-        {
-            using (var stream = new MemoryStream())
-            {
-                ic.Save(stream);
-                return stream.ToArray();
-            }
-        }
-
         private static Icon DeserializeIcon(byte[] bytes)
         {
             using (var stream = new MemoryStream(bytes, false))
@@ -82,10 +76,8 @@ namespace UninstallTools.Factory
                 if (_retired) return;
                 try
                 {
-                    var result = SerializationTools.DeserializeFromXml<List<CacheEntry>>(Filename);
-
+                    var result = ReadEntries();
                     Cache.Clear();
-
 
                     foreach (var group in result
                                           .GroupBy(x => x.Entry.GetCacheId())
@@ -108,6 +100,31 @@ namespace UninstallTools.Factory
             }
         }
 
+        private List<CacheEntry> ReadEntries()
+        {
+            try
+            {
+                return SerializationTools.DeserializeFromXml<List<CacheEntry>>(Filename);
+            }
+            catch (InvalidOperationException)
+            {
+                // XmlSerializer rejects the entire cache when it encounters a retired enum name.
+                // Only take this migration path for old files. Leave unrelated failures to Read.
+                using var input = XmlReader.Create(Filename, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+                var document = XDocument.Load(input);
+                var obsolete = document.Root?.Elements(nameof(CacheEntry))
+                    .Where(item => item.Element(nameof(CacheEntry.Entry))?.Element(nameof(ApplicationUninstallerEntry.UninstallerKind))?.Value == "WindowsUpdate")
+                    .ToArray();
+                if (obsolete == null || obsolete.Length == 0) throw;
+
+                obsolete.Remove();
+                using var reader = document.CreateReader();
+                if (new XmlSerializer(typeof(List<CacheEntry>)).Deserialize(reader) is List<CacheEntry> entries)
+                    return entries;
+                throw;
+            }
+        }
+
         public void Save()
         {
             lock (_sync)
@@ -115,7 +132,7 @@ namespace UninstallTools.Factory
                 if (_retired) return;
                 SerializationTools.SerializeToXml(Filename, Cache.Select(x => new CacheEntry(
                     x.Value,
-                    SerializeIcons && x.Value.IconBitmap != null ? SerializeIcon(x.Value.IconBitmap) : null))
+                    SerializeIcons && x.Value.IconBitmap != null ? DrawingTools.SerializeIcon(x.Value.IconBitmap) : null))
                     .ToList());
             }
         }

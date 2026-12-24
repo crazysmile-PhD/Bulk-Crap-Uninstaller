@@ -26,10 +26,9 @@ namespace UninstallTools
         SdbInst,
         [LocalisedName(typeof(Localisation), "UninstallerType_WindowsFeature")]
         WindowsFeature,
-        [LocalisedName(typeof(Localisation), "UninstallerType_WindowsUpdate")]
-        WindowsUpdate,
+        // Value 8 belonged to the retired update provider. Keep all later IDs stable.
         [LocalisedName(typeof(Localisation), "UninstallerType_StoreApp")]
-        StoreApp,
+        StoreApp = 9,
         [LocalisedName(typeof(Localisation), "UninstallerType_SimpleDelete")]
         SimpleDelete,
         [LocalisedName(typeof(Localisation), "UninstallerType_Chocolatey")]
