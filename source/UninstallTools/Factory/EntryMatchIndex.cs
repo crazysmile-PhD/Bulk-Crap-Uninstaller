@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -85,15 +86,16 @@ internal sealed class EntryMatchIndex
     internal static IEnumerable<string> UninstallerParents(ApplicationUninstallerEntry entry)
     {
         var path = DirectoryKey(entry.UninstallerLocation);
-        while (path != null)
+        // A UNC share root need not end in a separator. Neither it nor a drive
+        // root can identify an individual installation.
+        while (path != null && Path.GetDirectoryName(path) is { } parent)
         {
             yield return path;
-            path = Path.GetDirectoryName(path);
-            if (string.IsNullOrEmpty(path) || Path.EndsInDirectorySeparator(path)) yield break;
+            path = parent;
         }
     }
 
-    internal static string DirectoryKey(string path)
+    internal static string? DirectoryKey(string? path)
     {
         var normalized = PathTools.NormalizeFilesystemPathForComparison(path)?.Replace('/', Path.DirectorySeparatorChar);
         return normalized != null && Path.IsPathFullyQualified(normalized) && Path.GetDirectoryName(normalized) != null

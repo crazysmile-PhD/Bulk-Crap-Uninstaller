@@ -72,7 +72,8 @@ registry fallback. A changed name invalidates the cached value on the next read.
 
 `EntryMatchIndex` looks up install paths and uninstall commands before comparing
 metadata. For orphan directories it also indexes full ancestors of the parsed
-uninstaller directory. A prefix such as `Foo` in `FooBar` or a path in an argument
+uninstaller directory. UNC paths retain both leading separators. The walk stops
+below a drive or share root. A prefix such as `Foo` in `FooBar` or a path in an argument
 does not establish ownership. Original inventory positions break ties across
 all three lookups. A merge removes the old keys and indexes the updated entry.
 Unmatched entries join the inventory only after the batch finishes.

@@ -358,8 +358,8 @@ namespace Klocman.Tools
             {
                 path = path.Trim().Trim('"');
                 if (!Path.IsPathFullyQualified(path) || path.IndexOfAny(Path.GetInvalidPathChars()) >= 0) return null;
-                // Resolve before trimming separators: C:\\ is a root, but C: is relative.
-                return NormalizePath(Path.GetFullPath(path)).Replace('\\', '/');
+                // Resolve first. Trim only the end so a UNC path retains its server and share root.
+                return Path.GetFullPath(path).SafeNormalize().TrimEnd(PathTrimChars).Replace('\\', '/');
             }
             catch (SystemException) { return null; }
         }

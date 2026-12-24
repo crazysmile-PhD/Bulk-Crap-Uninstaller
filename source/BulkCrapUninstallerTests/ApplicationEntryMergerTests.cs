@@ -37,6 +37,42 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void UncOrphanMatchesTheRegisteredUninstallerWithinTheSameShare()
+        {
+            var registered = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Registered Suite", IsRegistered = true,
+                UninstallerFullFilename = @"\\server\share\Product\bin\remove.exe"
+            };
+            var orphan = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Different Name", IsOrphaned = true,
+                InstallLocation = @"//SERVER/Share/Other/../product/", Comment = "matched"
+            };
+            var entries = new List<ApplicationUninstallerEntry> { registered };
+            Assert.AreEqual(100, ApplicationEntryTools.AreEntriesRelated(registered, orphan));
+            ApplicationEntryMerger.MergeResults(entries, [orphan], null);
+            Assert.AreSame(registered, entries.Single());
+            Assert.AreEqual(orphan.Comment, registered.Comment);
+        }
+
+        [TestMethod]
+        public void DirectoryKeysStopBelowTheShareRootAndRejectOtherHostsAndShares()
+        {
+            var registered = new ApplicationUninstallerEntry { UninstallerLocation = @"\\server\share\Product\bin" };
+            CollectionAssert.AreEqual(new[] { @"\\server\share\Product\bin", @"\\server\share\Product" },
+                EntryMatchIndex.UninstallerParents(registered).ToArray());
+            Assert.IsNull(EntryMatchIndex.DirectoryKey(@"\\server\share\"));
+            Assert.IsNull(EntryMatchIndex.DirectoryKey(@"C:\"));
+            Assert.IsNull(EntryMatchIndex.DirectoryKey(@"server\share\Product"));
+            foreach (var path in new[] { @"\\server\other\Product", @"\\other\share\Product", @"\\server\share\Prod" })
+            {
+                var orphan = new ApplicationUninstallerEntry { IsOrphaned = true, InstallLocation = path };
+                Assert.IsTrue(ApplicationEntryTools.AreEntriesRelated(registered, orphan) < 100);
+            }
+        }
+
+        [TestMethod]
         public void EarlierCommandBeatsALaterLocationMatchAndRefreshesChangedKeys()
         {
             var first = new ApplicationUninstallerEntry { InstallLocation = @"C:\Old", UninstallString = @"C:\Other\remove.exe" };
