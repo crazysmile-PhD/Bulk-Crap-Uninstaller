@@ -35,6 +35,37 @@ public sealed class OrphanScanCompletenessTests
     }
 
     [TestMethod]
+    public void OccupiedParentsAreExcludedWithoutHidingUnrelatedSiblings()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-occupied-");
+        try
+        {
+            var vendor = root.CreateSubdirectory("Vendor");
+            var product = vendor.CreateSubdirectory("Product");
+            var sibling = vendor.CreateSubdirectory("ProductPlus");
+            var shared = root.CreateSubdirectory("Shared");
+            var tools = shared.CreateSubdirectory("Tools");
+            File.WriteAllText(Path.Combine(vendor.FullName, "shared.txt"), "fixture");
+            var app = new ApplicationUninstallerEntry
+            {
+                InstallLocation = product.FullName.ToUpperInvariant(),
+                UninstallerLocation = Path.Combine(shared.FullName, ".", tools.Name) + Path.DirectorySeparatorChar
+            };
+            var errors = new List<Exception>();
+            var scanner = new ProgramFilesOrphans(Array.Empty<string>(), errors.Add);
+            scanner.Setup(new[] { app });
+            errors.Clear();
+
+            var matches = scanner.FindAllJunk(new[] { root }).OfType<FileSystemJunk>().ToArray();
+
+            Assert.HasCount(0, errors);
+            Assert.HasCount(1, matches);
+            Assert.AreEqual(sibling.FullName, matches[0].Path.FullName);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
     public void PreviouslyDiscoveredRootDisappearingDuringScanIsReported()
     {
         var root = Directory.CreateTempSubdirectory("bcu-orphan-test-");

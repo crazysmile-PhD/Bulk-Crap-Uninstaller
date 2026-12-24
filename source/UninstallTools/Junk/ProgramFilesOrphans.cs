@@ -76,8 +76,19 @@ namespace UninstallTools.Junk
                     if (UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory, attributes) || UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
                         continue;
 
-                    if (subDirectory.FullName.ContainsAny(_otherInstallLocations, StringComparison.CurrentCultureIgnoreCase))
+                    var path = PathTools.NormalizeFilesystemPathForComparison(subDirectory.FullName);
+                    if (path == null || _otherInstallLocations.Any(other =>
+                            PathTools.SubPathIsInsideBasePath(other, path, false, true)))
                         continue;
+
+                    // A publisher directory can contain both a live product and an abandoned sibling.
+                    // Never offer the parent or enumerate the live product's files.
+                    if (_otherInstallLocations.Any(other => PathTools.SubPathIsInsideBasePath(path, other, false, false)))
+                    {
+                        if (level < 1)
+                            FindJunkRecursively(returnList, subDirectory, level + 1, getDirectories, getFiles);
+                        continue;
+                    }
 
                     var questionableDirName = subDirectory.Name.ContainsAny(UninstallToolsGlobalConfig.QuestionableDirectoryNames, StringComparison.CurrentCultureIgnoreCase);
 
@@ -158,7 +169,8 @@ namespace UninstallTools.Junk
 
             _otherInstallLocations =
                 applicationUninstallerEntries.SelectMany(x => new[] { x.InstallLocation, x.UninstallerLocation })
-                    .Where(x => x.IsNotEmpty()).Distinct().ToArray();
+                    .Select(PathTools.NormalizeFilesystemPathForComparison)
+                    .Where(x => x != null).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
             _otherPublishers =
                 applicationUninstallerEntries.Select(x => x.PublisherTrimmed).Where(x => x != null && x.Length > 3)

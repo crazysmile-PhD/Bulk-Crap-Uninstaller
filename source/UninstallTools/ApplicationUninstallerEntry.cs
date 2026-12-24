@@ -516,7 +516,16 @@ namespace UninstallTools
             if (!isFilename)
             {
 
-                var trimmed = path.Trim('"', ' ', '\'', '\\', '/');
+                // Preserve UNC prefixes and drive roots when normalizing directory values.
+                var trimmed = path.Trim('"', ' ', '\'');
+                if (Path.IsPathFullyQualified(trimmed))
+                {
+                    var root = Path.GetPathRoot(trimmed);
+                    trimmed = trimmed.TrimEnd('\\', '/');
+                    if (trimmed.Length < root.Length) trimmed = root;
+                }
+                else
+                    trimmed = trimmed.Trim('\\', '/');
 
                 if (!trimmed.ContainsAny(InvalidPathChars))
                     return trimmed;

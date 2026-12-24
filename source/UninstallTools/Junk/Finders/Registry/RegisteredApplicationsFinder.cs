@@ -64,17 +64,18 @@ namespace UninstallTools.Junk.Finders.Registry
             {
                 using (var rootKey = RegistryTools.OpenRegistryKey(targetRootName))
                 {
-                    using (var regAppsKey = rootKey.OpenSubKey(RegAppsSubKeyPath))
+                    using (var regAppsKey = rootKey?.OpenSubKey(RegAppsSubKeyPath))
                     {
                         if (regAppsKey == null) continue;
 
-                        var names = regAppsKey.GetValueNames();
-
-                        var results = names.Attempt(n => new { name = n, value = regAppsKey.GetStringSafe(n) })
-                                .Where(x => !string.IsNullOrEmpty(x.value))
-                                .ToList();
-
-                        _regAppsValueCache.AddRange(results.Select(x => new RegAppEntry(x.name, targetRootName, x.value.Trim('\\', ' ', '"', '\''))));
+                        foreach (var name in regAppsKey.GetValueNames())
+                        {
+                            string path;
+                            try { path = regAppsKey.GetStringSafe(name); }
+                            catch (ArgumentException) { continue; }
+                            if (string.IsNullOrEmpty(path)) continue;
+                            _regAppsValueCache.Add(new RegAppEntry(name, targetRootName, path.Trim('\\', ' ', '"', '\'')));
+                        }
                     }
                 }
             }

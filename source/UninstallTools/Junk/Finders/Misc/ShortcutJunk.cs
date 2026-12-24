@@ -34,12 +34,7 @@ namespace UninstallTools.Junk.Finders.Misc
             {
                 return Directory.GetFiles(WindowsTools.GetEnvironmentPath(directory), "*.lnk", option);
             }
-            catch (Exception ex)
-            {
-                Trace.WriteLine(ex);
-                Debug.Fail(ex.ToString());
-            }
-            return Enumerable.Empty<string>();
+            catch (DirectoryNotFoundException) { return Enumerable.Empty<string>(); }
         }
 
         private static List<Shortcut> GetShortcuts()

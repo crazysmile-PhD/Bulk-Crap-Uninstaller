@@ -57,9 +57,11 @@ namespace UninstallTools.Junk.Finders
         {
             try
             {
+                if (PathTools.NormalizeFilesystemPathForComparison(directory) == null) return null;
                 var dirInfo = new DirectoryInfo(directory);
-
-                if (dirInfo.FullName.Contains(FullWindowsDirectoryName) || !dirInfo.Exists || dirInfo.Parent == null)
+                if (dirInfo.Parent == null ||
+                    PathTools.IsFilesystemPathInsideBasePath(FullWindowsDirectoryName, dirInfo.FullName, true) ||
+                    (File.GetAttributes(dirInfo.FullName) & FileAttributes.Directory) == 0)
                     return null;
 
                 var newNode = new FileSystemJunk(dirInfo, app, this);
@@ -70,10 +72,8 @@ namespace UninstallTools.Junk.Finders
 
                 return newNode;
             }
-            catch
-            {
-                return null;
-            }
+            catch (DirectoryNotFoundException) { return null; }
+            catch (FileNotFoundException) { return null; }
         }
     }
 }

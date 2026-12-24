@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
+using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Drive;
 
@@ -11,6 +13,52 @@ namespace BulkCrapUninstallerTests
     [TestClass]
     public class JunkScannerIsolationTests
     {
+        [TestMethod]
+        public void AllDirectorySourcesRespectRootsAndOtherApplications()
+        {
+            var target = new ApplicationUninstallerEntry { DisplayName = "Removed" };
+            var installed = new ApplicationUninstallerEntry
+            {
+                InstallLocation = @"C:\FictionalApps\Foo\bin",
+                UninstallerLocation = @"C:\FictionalApps\Shared"
+            };
+            var source = new InstallLocationScanner(Array.Empty<string>());
+            const string sibling = @"C:\FictionalApps\FooPlus";
+            foreach (var path in new[] { @"C:\", @"C:\FictionalApps\Foo", @"C:\FictionalApps\Shared", sibling })
+                target.AdditionalJunk.Add(new FileSystemJunk(new DirectoryInfo(path), target, source));
+
+            var results = JunkManager.FindJunk(new[] { target }, new[] { target, installed }, _ => { },
+                Array.Empty<IJunkCreator>(), error => Assert.Fail(error.Message)).ToList();
+
+            Assert.HasCount(1, results);
+            Assert.AreEqual(sibling, results[0].GetDisplayName());
+        }
+
+        [TestMethod]
+        public void InvalidSearchRootIsReportedButMissingOptionalRootIsIgnored()
+        {
+            var root = Directory.CreateTempSubdirectory("bcu-junk-roots-");
+            try
+            {
+                var file = Path.Combine(root.FullName, "fixture.txt");
+                File.WriteAllText(file, "fixture");
+                var missing = Path.Combine(root.FullName, "missing");
+                var target = new ApplicationUninstallerEntry { DisplayName = "FictionalProductAlpha" };
+                var healthy = root.CreateSubdirectory(target.DisplayName);
+                var errors = new List<Exception>();
+                var scanners = new[] { new CommonDriveJunkScanner(new[] { file }),
+                    new CommonDriveJunkScanner(new[] { missing, root.FullName }) };
+
+                var results = JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, errors.Add).ToList();
+
+                Assert.HasCount(1, errors);
+                StringAssert.Contains(errors[0].Message, file, StringComparison.OrdinalIgnoreCase);
+                Assert.HasCount(1, results);
+                Assert.AreEqual(healthy.FullName, results[0].GetDisplayName());
+            }
+            finally { root.Delete(true); }
+        }
+
         [TestMethod]
         public void SeparateScannersKeepTheirOwnSearchRoots()
         {

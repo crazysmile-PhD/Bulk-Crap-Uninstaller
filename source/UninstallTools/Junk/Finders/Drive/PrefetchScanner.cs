@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
@@ -23,10 +22,10 @@ namespace UninstallTools.Junk.Finders.Drive
         {
             base.Setup(allUninstallers);
 
+            _pfFiles = null;
             try
             {
                 var prefetchDir = Path.Combine(WindowsTools.GetEnvironmentPath(Klocman.Native.CSIDL.CSIDL_WINDOWS), "Prefetch");
-                if (!Directory.Exists(prefetchDir)) return;
 
                 _pfFiles = Directory.GetFiles(prefetchDir)
                     .Where(x => x.EndsWith(".pf", StringComparison.OrdinalIgnoreCase))
@@ -43,10 +42,7 @@ namespace UninstallTools.Junk.Finders.Drive
                     .Where(x => x != null)
                     .ToLookup(arg => arg.appFilename.ToLowerInvariant(), arg => arg.fullPath);
             }
-            catch (SystemException ex)
-            {
-                Trace.WriteLine("Failed to gather prefetch files - " + ex);
-            }
+            catch (DirectoryNotFoundException) { }
         }
 
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)

@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using Klocman.Extensions;
 using Klocman.Tools;
@@ -65,13 +66,30 @@ namespace UninstallTools.Junk
             return key == null;
         }
 
-        private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input)
+        private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input,
+            IEnumerable<ApplicationUninstallerEntry> inventory)
         {
             var prohibitedLocations = GetProhibitedLocations();
+            // A negative confidence score alone still permits manual deletion. Cover every
+            // directory source, including additional junk supplied by a helper.
+            var occupied = inventory.SelectMany(app => new[] { app.InstallLocation, app.UninstallerLocation }
+                .Select(path => (App: app, Path: PathTools.NormalizeFilesystemPathForComparison(path))))
+                .Where(item => item.Path != null).ToArray();
+
+            bool CanRemoveDirectory(IJunkResult result)
+            {
+                if (result is not FileSystemJunk { Path: DirectoryInfo directory }) return true;
+                var path = PathTools.NormalizeFilesystemPathForComparison(directory.FullName);
+                return path != null && directory.Parent != null &&
+                       !PathTools.IsFilesystemPathInsideBasePath(directory.FullName, UninstallToolsGlobalConfig.AppLocation, true) &&
+                       !occupied.Any(item => item.App != result.Application &&
+                           PathTools.SubPathIsInsideBasePath(path, item.Path, false, true));
+            }
 
             return RemoveDuplicates(input)
                 .Where(x => JunkDoesNotPointToDirectories(x, prohibitedLocations))
-                .Where(JunkDoesNotPointToSelf);
+                .Where(JunkDoesNotPointToSelf)
+                .Where(CanRemoveDirectory);
         }
 
 
@@ -82,13 +100,13 @@ namespace UninstallTools.Junk
             if (x is FileSystemJunk fileSystemJunk)
             {
                 return fileSystemJunk.Path == null || 
-                       !fileSystemJunk.Path.FullName.StartsWith(UninstallToolsGlobalConfig.AppLocation, StringComparison.OrdinalIgnoreCase);
+                       !PathTools.IsFilesystemPathInsideBasePath(UninstallToolsGlobalConfig.AppLocation, fileSystemJunk.Path.FullName, true);
             }
 
             if (x is StartupJunkNode startupJunk)
             {
                 return startupJunk.Entry?.CommandFilePath == null || 
-                       !startupJunk.Entry.CommandFilePath.StartsWith(UninstallToolsGlobalConfig.AppLocation, StringComparison.OrdinalIgnoreCase);
+                       !PathTools.IsFilesystemPathInsideBasePath(UninstallToolsGlobalConfig.AppLocation, startupJunk.Entry.CommandFilePath, true);
             }
 
             return true;
@@ -214,11 +232,15 @@ namespace UninstallTools.Junk
 
             progressCallback(new ListGenerationProgress(-1, 0, Localisation.Junk_Progress_Startup));
 
-            var scanners = junkScanners.ToList();
-
-            foreach (var junkCreator in scanners)
+            var scanners = new List<IJunkCreator>();
+            foreach (var junkCreator in junkScanners)
             {
-                junkCreator.Setup(allUninstallers);
+                try
+                {
+                    junkCreator.Setup(allUninstallers);
+                    scanners.Add(junkCreator);
+                }
+                catch (SystemException ex) when (ex is not OperationCanceledException) { reportError(ex); }
             }
 
             var results = new List<IJunkResult>();
@@ -244,7 +266,7 @@ namespace UninstallTools.Junk
             foreach (var target in targetEntries)
                 results.AddRange(target.AdditionalJunk);
 
-            return CleanUpResults(results);
+            return CleanUpResults(results, allUninstallers);
         }
 
         public static IEnumerable<IJunkResult> FindProgramFilesJunk(
@@ -257,7 +279,7 @@ namespace UninstallTools.Junk
         {
             var pfScanner = new ProgramFilesOrphans(customProgramFiles, reportError);
             pfScanner.Setup(allUninstallers);
-            return CleanUpResults(pfScanner.FindAllJunk().ToList());
+            return CleanUpResults(pfScanner.FindAllJunk().ToList(), allUninstallers);
         }
     }
 }
