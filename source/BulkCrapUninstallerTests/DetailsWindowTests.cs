@@ -15,6 +15,36 @@ namespace BulkCrapUninstallerTests;
 public sealed class DetailsWindowTests
 {
     [TestMethod]
+    public void AboutShowsCurrentRuntimeAndCreditsWithAnAccessibleCloseAction()
+    {
+        var ui = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hant");
+            using var window = new AboutBox();
+            window.Show();
+            var layout = window.Controls.OfType<TableLayoutPanel>().Single();
+            var labels = layout.Controls.OfType<Label>().Select(x => x.Text).ToList();
+            Assert.IsTrue(labels.Exists(text => text.Contains(System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+                StringComparison.Ordinal)));
+            var credits = layout.Controls.OfType<ListBox>().Single();
+            Assert.IsTrue(credits.Items.Count >= 23);
+            Assert.IsFalse(string.IsNullOrEmpty(credits.AccessibleName));
+            var actions = layout.Controls.OfType<FlowLayoutPanel>().Single();
+            var close = actions.Controls.OfType<Button>().Single(x => x.DialogResult == DialogResult.Cancel);
+            Assert.AreSame(close, window.AcceptButton);
+            Assert.AreSame(close, window.CancelButton);
+            Assert.IsTrue(actions.Controls.OfType<Button>().All(x => x.Visible && actions.ClientRectangle.Contains(x.Bounds)));
+            WindowImage.Capture(window, "About-zh-Hant.png");
+            window.Size = window.MinimumSize;
+            window.PerformLayout();
+            Assert.IsTrue(credits.Height >= credits.ItemHeight);
+            Assert.IsTrue(actions.Controls.OfType<Button>().All(x => actions.ClientRectangle.Contains(x.Bounds)));
+        }
+        finally { CultureInfo.CurrentUICulture = ui; }
+    }
+
+    [TestMethod]
     public void DetailsUseOnePickerAndOnlyPublishTheLatestPage()
     {
         var ui = CultureInfo.CurrentUICulture;

@@ -628,11 +628,6 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void donateButton_Click(object? sender, EventArgs e)
-        {
-            OpenUrls(new[] { new Uri(Resources.DonateLink) });
-        }
-
         private void exitToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             Close();

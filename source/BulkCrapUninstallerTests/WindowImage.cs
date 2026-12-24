@@ -37,6 +37,8 @@ internal static class WindowImage
                     if (HasContent(image)) break;
                 }
             }
+            // Some window managers paint only the frame and the empty client background.
+            if (!HasContent(image)) window.DrawToBitmap(image, new Rectangle(Point.Empty, image.Size));
             Assert.IsTrue(HasContent(image), filename);
             image.Save(Path.Combine(output, filename), ImageFormat.Png);
         }
@@ -45,7 +47,7 @@ internal static class WindowImage
     private static bool HasContent(Bitmap image)
     {
         var sample = image.GetPixel(36, 68);
-        for (var y = 68; y < image.Height - 24; y += 7)
+        for (var y = 68; y < image.Height - 56; y += 7)
             for (var x = 36; x < image.Width - 36; x += 7)
                 if (image.GetPixel(x, y) != sample) return true;
         return false;

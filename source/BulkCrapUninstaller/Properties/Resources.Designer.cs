@@ -177,11 +177,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string ContactUrl {
-            get {
-                return ResourceManager.GetString("ContactUrl", resourceCulture);
-            }
-        }
         
 
 
@@ -235,21 +230,10 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static System.Drawing.Bitmap donate_button {
-            get {
-                object obj = ResourceManager.GetObject("donate_button", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
         
 
 
 
-        internal static string DonateLink {
-            get {
-                return ResourceManager.GetString("DonateLink", resourceCulture);
-            }
-        }
         
 
 
@@ -298,11 +282,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string GithubLink {
-            get {
-                return ResourceManager.GetString("GithubLink", resourceCulture);
-            }
-        }
         
 
 
@@ -311,11 +290,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string GithubReleasesLink {
-            get {
-                return ResourceManager.GetString("GithubReleasesLink", resourceCulture);
-            }
-        }
         
 
 
@@ -669,11 +643,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string TranslateLink {
-            get {
-                return ResourceManager.GetString("TranslateLink", resourceCulture);
-            }
-        }
         
 
 
