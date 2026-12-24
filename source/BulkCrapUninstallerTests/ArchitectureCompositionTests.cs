@@ -164,7 +164,7 @@ namespace BulkCrapUninstallerTests
         {
             var target = new ApplicationUninstallerEntry { DisplayName = "Test application" };
             var scanner = new FakeJunkScanner();
-            var results = JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, new[] { scanner }, _ => { }).ToList();
+            var results = JunkManager.ScanWith(new[] { target }, new[] { target }, _ => { }, new[] { scanner }, _ => { }).ToList();
 
             Assert.AreEqual(0, results.Count);
             Assert.AreEqual(1, scanner.SetupCalls);
@@ -181,7 +181,7 @@ namespace BulkCrapUninstallerTests
             var next = new FakeJunkScanner();
             var scanners = new IJunkCreator[] { new ThrowingJunkScanner(failure), next };
 
-            _ = JunkManager.FindJunk([target], [target], _ => { }, scanners, reported.Add).ToList();
+            _ = JunkManager.ScanWith([target], [target], _ => { }, scanners, reported.Add).ToList();
 
             Assert.AreEqual(1, reported.Count);
             Assert.AreSame(failure, reported[0]);
@@ -198,7 +198,7 @@ namespace BulkCrapUninstallerTests
             var scanners = new IJunkCreator[] { new ThrowingJunkScanner(cancellation), next };
 
             var error = Assert.Throws<OperationCanceledException>(() =>
-                JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList());
+                JunkManager.ScanWith(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList());
 
             Assert.AreSame(cancellation, error);
             Assert.HasCount(0, reported);

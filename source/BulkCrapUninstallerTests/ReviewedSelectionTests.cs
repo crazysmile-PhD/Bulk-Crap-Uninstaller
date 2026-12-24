@@ -47,6 +47,32 @@ public sealed class ReviewedSelectionTests
     }
 
     [TestMethod]
+    public void EmptyProgramRootsStillUseTheNormalApplicationScanners()
+    {
+        _ = RemovedInstallation(out _);
+        _app.DisplayName = "BCU-" + Guid.NewGuid().ToString("N");
+        var other = new ApplicationUninstallerEntry { DisplayName = "Other" };
+        var result = JunkManager.FindJunk([_app], [other], _ => { }, [], error => Assert.Fail(error.Message));
+        Assert.AreEqual(_root.FullName, result.Single().GetDisplayName());
+    }
+
+    [TestMethod]
+    public void AProductReinstalledBeforeReviewCannotFallBackToFileByFileRemoval()
+    {
+        var item = RemovedInstallation(out var key);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        using (Registry.CurrentUser.CreateSubKey(key, true, RegistryOptions.Volatile)) { }
+        try
+        {
+            var review = new CleanupReview(snapshot, _ => [item]);
+            Assert.IsFalse(review.CanDelete(snapshot));
+            Assert.IsFalse(review.TryBeginRemoval(snapshot, [item], () => Assert.Fail()));
+            Assert.AreEqual(0, item.Calls);
+        }
+        finally { Registry.CurrentUser.DeleteSubKey(key); }
+    }
+
+    [TestMethod]
     public void AReinstalledProductProtectsItsRemainingFolder()
     {
         var item = RemovedInstallation(out var key);
@@ -146,7 +172,7 @@ public sealed class ReviewedSelectionTests
         scanner.Items.Add(new RegistryKeyJunk(Key + @"\Child", _app, null));
         scanner.Items.Add(new RegistryKeyJunk(@"HKEY_LOCAL_MACHINE\Software\Example", _app, null));
         scanner.Items.Add(new RegistryKeyJunk(Key + "Plus", _app, null));
-        var result = JunkManager.FindJunk([_app], [replacement], _ => { }, [scanner],
+        var result = JunkManager.ScanWith([_app], [replacement], _ => { }, [scanner],
             ex => Assert.Fail(ex.Message)).Single();
         Assert.AreEqual(Key + "Plus", result.GetDisplayName());
     }

@@ -78,7 +78,7 @@ namespace UninstallTools.Junk
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
             IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError, bool extended = false)
-            => FindJunk(targets, allUninstallers, progressCallback,
+            => ScanWith(targets, allUninstallers, progressCallback,
                 extended ? CreateExtendedJunkScanners(programFileRoots) : CreateDefaultJunkScanners(programFileRoots),
                 reportError, programFileRoots).Where(item => extended || item.Confidence.HasDirectEvidence);
 
@@ -116,14 +116,9 @@ namespace UninstallTools.Junk
         }
 
 
-        public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
+        internal static IEnumerable<IJunkResult> ScanWith(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
-            IEnumerable<IJunkCreator> junkScanners, Action<Exception> reportError)
-            => FindJunk(targets, allUninstallers, progressCallback, junkScanners, reportError, []);
-
-        internal static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
-            ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
-            IEnumerable<IJunkCreator> junkScanners, Action<Exception> reportError, IEnumerable<string> programRoots)
+            IEnumerable<IJunkCreator> junkScanners, Action<Exception> reportError, IEnumerable<string>? programRoots = null)
         {
             ArgumentNullException.ThrowIfNull(progressCallback);
             ArgumentNullException.ThrowIfNull(junkScanners);
@@ -177,7 +172,7 @@ namespace UninstallTools.Junk
 
             progressCallback(new ListGenerationProgress(-1, 0, Localisation.Junk_Progress_Finishing));
 
-            return CleanUpResults(results, allUninstallers, programRoots);
+            return CleanUpResults(results, allUninstallers, programRoots ?? []);
         }
 
         public static IEnumerable<IJunkResult> FindProgramFilesJunk(

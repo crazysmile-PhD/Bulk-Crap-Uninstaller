@@ -79,9 +79,9 @@ internal static class FolderProbe
             new InfoAdderManager(false).AddMissingInformation(app);
             review = new CleanupReview(inventory, report => JunkManager.FindJunk([app], [other], _ => { }, [], report));
             if (review.Warnings.Count != 0) throw new AggregateException(review.Warnings);
-            if (app.SortedExecutables != null || review.Candidates.Single() is not FileSystemJunk root ||
+            if (app.SortedExecutables != null || review.Candidates is not [FileSystemJunk root] ||
                 root.Path is not DirectoryInfo || !string.Equals(root.Path.FullName, target.FullName, StringComparison.Ordinal) ||
-                !review.TryBeginRemoval(inventory, [root], () => { }) || review.Actions.Single() != root)
+                !review.TryBeginRemoval(inventory, [root], () => { }) || review.Actions.Count != 1 || review.Actions[0] != root)
                 throw new InvalidDataException("Expected one whole-folder action with no executable index.");
             folder = root;
             Console.WriteLine($"Reviewed {count} executable markers as {review.Actions.Count} folder while directory listing was denied.");

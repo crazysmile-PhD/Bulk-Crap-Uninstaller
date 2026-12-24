@@ -213,7 +213,7 @@ public sealed class RegistryJunkReadTests
         var scanners = failures.Select<Exception, IJunkCreator>(error => new UnavailableRegistrySource(error))
             .Append(new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path + @"\Optional"]));
 
-        var results = JunkManager.FindJunk([_app], new[] { _app }, _ => { }, scanners, errors.Add).ToList();
+        var results = JunkManager.ScanWith([_app], new[] { _app }, _ => { }, scanners, errors.Add).ToList();
 
         CollectionAssert.AreEqual(failures, errors);
         Assert.HasCount(1, results);
@@ -225,7 +225,7 @@ public sealed class RegistryJunkReadTests
         var scanner = new UnavailableRegistrySource(new OperationCanceledException());
         var errors = new List<Exception>();
         Assert.Throws<OperationCanceledException>(() =>
-            JunkManager.FindJunk([], Array.Empty<ApplicationUninstallerEntry>(), _ => { }, new[] { scanner }, errors.Add).ToList());
+            JunkManager.ScanWith([], Array.Empty<ApplicationUninstallerEntry>(), _ => { }, new[] { scanner }, errors.Add).ToList());
         Assert.HasCount(0, errors);
     }
 

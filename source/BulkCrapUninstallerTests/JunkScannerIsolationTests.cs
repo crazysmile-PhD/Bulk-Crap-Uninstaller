@@ -28,7 +28,7 @@ namespace BulkCrapUninstallerTests
             foreach (var path in new[] { @"C:\", @"C:\FictionalApps\Foo", @"C:\FictionalApps\Shared", sibling })
                 scanner.Items.Add(new FileSystemJunk(new DirectoryInfo(path), target, source));
 
-            var results = JunkManager.FindJunk(new[] { target }, new[] { target, installed }, _ => { },
+            var results = JunkManager.ScanWith(new[] { target }, new[] { target, installed }, _ => { },
                 [scanner], error => Assert.Fail(error.Message)).ToList();
 
             Assert.HasCount(1, results);
@@ -50,7 +50,7 @@ namespace BulkCrapUninstallerTests
                 var scanners = new[] { new CommonDriveJunkScanner(new[] { file }),
                     new CommonDriveJunkScanner(new[] { missing, root.FullName }) };
 
-                var results = JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, errors.Add).ToList();
+                var results = JunkManager.ScanWith(new[] { target }, new[] { target }, _ => { }, scanners, errors.Add).ToList();
 
                 Assert.HasCount(1, errors);
                 StringAssert.Contains(errors[0].Message, file, StringComparison.OrdinalIgnoreCase);

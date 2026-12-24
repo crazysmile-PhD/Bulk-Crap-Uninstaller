@@ -7,6 +7,7 @@ using Klocman;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Junk.Finders.Misc;
 
 namespace UninstallTools.Junk;
@@ -57,7 +58,15 @@ public sealed class CleanupReview
                         folder.ValidateForRemoval();
                         _directories.Add(folder, null);
                     }
-                    else _directories.Add(folder, FolderRemoval.Review(folder.ReviewedPath, budget: budget));
+                    else
+                    {
+                        // A manual review may target an entry in this inventory. A previously
+                        // removed registration must never fall back to recursive removal.
+                        if (folder.Source is InstallLocationScanner && folder.Application is { IsRegistered: true } app &&
+                            !source.Entries.Contains(app))
+                            throw new IOException($"Cannot confirm removal of the registered installation: {folder.ReviewedPath}");
+                        _directories.Add(folder, FolderRemoval.Review(folder.ReviewedPath, budget: budget));
+                    }
                 }
             }
             catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }

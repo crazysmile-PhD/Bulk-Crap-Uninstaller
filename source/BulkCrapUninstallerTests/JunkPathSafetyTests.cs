@@ -90,7 +90,7 @@ public sealed class JunkPathSafetyTests
         foreach (FileSystemInfo path in new FileSystemInfo[] { host, game, shared, file })
             scanner.Items.Add(new FileSystemJunk(path, target, null));
 
-        var found = JunkManager.FindJunk([target], new[] { installed, target }, _ => { }, [new SteamFactory(), scanner],
+        var found = JunkManager.ScanWith([target], new[] { installed, target }, _ => { }, [new SteamFactory(), scanner],
             error => Assert.Fail(error.Message)).Select(item => item.GetDisplayName()).ToArray();
 
         CollectionAssert.AreEquivalent(new[] { game.FullName, cache.FullName }, found);
@@ -247,7 +247,7 @@ public sealed class JunkPathSafetyTests
         var scanner = new CandidateScanner();
         foreach (var directory in new[] { _root, programs, sibling })
             scanner.Items.Add(new FileSystemJunk(directory, _first, null));
-        var candidates = JunkManager.FindJunk([_first], [_first], _ => { }, [scanner],
+        var candidates = JunkManager.ScanWith([_first], [_first], _ => { }, [scanner],
             error => Assert.Fail(error.Message), [programs.FullName + "\\"]);
         Assert.AreEqual(sibling.FullName, candidates.Single().GetDisplayName());
     }
@@ -313,7 +313,7 @@ public sealed class JunkPathSafetyTests
         var inventory = new[] { _first, _second };
         var snapshot = new InventorySnapshot(inventory, true);
         var review = new CleanupReview(snapshot, warn =>
-            JunkManager.FindJunk(inventory, inventory, _ => { }, [scanner], warn));
+            JunkManager.ScanWith(inventory, inventory, _ => { }, [scanner], warn));
 
         Assert.HasCount(1, review.Warnings);
         Assert.AreEqual(valid.FullName, review.Candidates.Single().GetDisplayName());
@@ -375,7 +375,7 @@ public sealed class JunkPathSafetyTests
                 DisplayValueName = "Same label"
             });
 
-        var names = JunkManager.FindJunk([_first], [_first], _ => { }, [scanner],
+        var names = JunkManager.ScanWith([_first], [_first], _ => { }, [scanner],
             error => Assert.Fail(error.Message)).Cast<RegistryValueJunk>().Select(value => value.ValueName).ToArray();
         CollectionAssert.AreEqual((string[])["one", "two"], names);
     }
