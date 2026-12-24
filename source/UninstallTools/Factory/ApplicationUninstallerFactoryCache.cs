@@ -84,14 +84,37 @@ public sealed class ApplicationUninstallerFactoryCache(string filename) : IAppli
         lock (_sync)
         {
             if (_retired) return;
-            var next = Index(Snapshot(inventory));
-            LocalFile.Replace(filename, file =>
-            {
-                JsonSerializer.Serialize(file, [.. next.Values], DisplayCacheJson.Default.DisplayMetadataArray);
-                if (file.Length > MaxBytes) throw new IOException("Application metadata exceeds the cache size limit.");
-            });
-            _cache = next;
+            Write(Index(Snapshot(inventory)));
         }
+    }
+
+    // Merge into the current snapshot, never replay an old inventory. A clear
+    // retires the instance and a refresh cancels its outstanding measurements.
+    internal void SaveMeasuredSizes(Dictionary<CacheKey, long> sizes, CancellationToken token)
+    {
+        if (sizes.Count == 0) return;
+        lock (_sync)
+        {
+            if (_retired || token.IsCancellationRequested) return;
+            Dictionary<CacheKey, DisplayMetadata>? next = null;
+            foreach (var (key, kb) in sizes)
+            {
+                if (kb <= 0 || !_cache.TryGetValue(key, out var row) || row.Kilobytes > 0) continue;
+                next ??= new(_cache);
+                next[key] = row with { Kilobytes = kb };
+            }
+            if (next != null && !token.IsCancellationRequested) Write(next);
+        }
+    }
+
+    private void Write(Dictionary<CacheKey, DisplayMetadata> next)
+    {
+        LocalFile.Replace(filename, file =>
+        {
+            JsonSerializer.Serialize(file, [.. next.Values], DisplayCacheJson.Default.DisplayMetadataArray);
+            if (file.Length > MaxBytes) throw new IOException("Application metadata exceeds the cache size limit.");
+        });
+        _cache = next;
     }
 
     private IEnumerable<DisplayMetadata> Snapshot(IEnumerable<ApplicationUninstallerEntry> inventory)

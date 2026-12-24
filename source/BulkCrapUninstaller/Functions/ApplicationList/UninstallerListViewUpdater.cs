@@ -69,6 +69,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         internal void InvalidateInventory()
         {
+            _reference.StopInventoryReaders();
             Snapshot = InventorySnapshot.Empty;
             RefreshRequired = true;
         }

@@ -52,6 +52,7 @@ namespace BulkCrapUninstaller.Forms
         private ApplicationCategories _categories;
 
         private readonly CertificateScanner _certificates;
+        private readonly DirectorySizeScanner _sizes;
 
         public MainWindow()
         {
@@ -75,7 +76,8 @@ namespace BulkCrapUninstaller.Forms
             _listView = new UninstallerListViewUpdater(this, _notes);
 
             _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible);
-            _certificates = new CertificateScanner(_appUninstaller.PublicUninstallLock, PostCertificateUpdate, ShowCertificateProgress);
+            _sizes = new DirectorySizeScanner(PostInventoryUpdate, ShowSizeProgress);
+            _certificates = new CertificateScanner(_appUninstaller.PublicUninstallLock, PostInventoryUpdate, ShowCertificateProgress);
             _setMan.Selected.Subscribe(OnTestCertificatesChanged, x => x.AdvancedTestCertificates, this);
 
             _uninstallerListConfigurator = new UninstallerListConfigurator(this);
@@ -184,6 +186,7 @@ namespace BulkCrapUninstaller.Forms
             try
             {
 
+                _sizes.Dispose();
                 _certificates.Dispose();
                 ClearDisabledCache();
                 _listLegendWindow?.Dispose();
@@ -214,11 +217,24 @@ namespace BulkCrapUninstaller.Forms
             _setMan.Selected.Subscribe((o, args) => _listView.RefreshList(), x => x.MiscColorblind, this);
         }
 
-        private void PostCertificateUpdate(Action update)
+        private void PostInventoryUpdate(Action update)
         {
             if (!IsHandleCreated || IsDisposed || Disposing) return;
             try { BeginInvoke(update); }
             catch (InvalidOperationException) when (!IsHandleCreated || IsDisposed || Disposing) { }
+        }
+
+        private void ShowSizeProgress(IReadOnlyList<ApplicationUninstallerEntry> changed, int remaining)
+        {
+            if (_listView.CheckIsAppDisposed() || _listView.Snapshot == InventorySnapshot.Empty) return;
+            var rows = uninstallerObjectListView.Rows;
+            // Keep targets stationary while estimates arrive. Resort or rebuild the map once.
+            if (remaining == 0 && (rows.Primary == olvColumnSize || rows.Secondary == olvColumnSize))
+                uninstallerObjectListView.Rebuild();
+            else if (changed.Count != 0)
+                uninstallerObjectListView.RefreshObjects(changed);
+            RefreshStatusbarTotalLabel(this, EventArgs.Empty);
+            if (remaining == 0 && treeMap1.Visible) UpdateTreeMap(this, EventArgs.Empty);
         }
 
         private void ShowCertificateProgress(IReadOnlyList<ApplicationUninstallerEntry> items, int remaining)
@@ -1064,12 +1080,18 @@ namespace BulkCrapUninstaller.Forms
         }
 
 
+        internal void StopInventoryReaders()
+        {
+            _sizes.Stop();
+            _certificates.Stop();
+        }
+
         private void listView_ListRefreshIsRunningChanged(object sender,
             UninstallerListViewUpdater.ListRefreshEventArgs e)
         {
             if (e.RefreshIsRunning)
             {
-                _certificates.Stop();
+                StopInventoryReaders();
                 return;
             }
 
@@ -1103,6 +1125,8 @@ namespace BulkCrapUninstaller.Forms
             OnApplicationListVisibleItemsChanged(sender, e);
 
             if (e.FirstRefresh) filterEditor1.FocusSearchbox();
+            if (_listView.Snapshot != InventorySnapshot.Empty)
+                _sizes.Scan(_listView.FilteredUninstallers.Concat(_listView.AllUninstallers), Program.AppInfoCache.Capture());
         }
 
         private void openStartupManagerToolStripMenuItem_Click(object sender, EventArgs e)

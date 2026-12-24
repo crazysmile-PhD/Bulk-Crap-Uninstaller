@@ -37,12 +37,12 @@ namespace UninstallTools.Factory.InfoAdders
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
             ArgumentNullException.ThrowIfNull(target);
-            if (string.IsNullOrEmpty(target.ConfirmedInstallLocation) || !_canMeasure(target.ConfirmedInstallLocation)) return;
-
-            var size = _sizeProvider.Value(target.ConfirmedInstallLocation);
-            if (size.HasValue)
-                target.EstimatedSize = size.Value;
+            if (target.ConfirmedInstallLocation is { } path && Measure(path) is { } size)
+                target.EstimatedSize = size;
         }
+
+        internal FileSize? Measure(string path) => !string.IsNullOrWhiteSpace(path) && _canMeasure(path)
+            ? _sizeProvider.Value(path) : null;
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
