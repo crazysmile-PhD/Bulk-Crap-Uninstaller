@@ -452,18 +452,22 @@ namespace UninstallTools
 
 
 
-        public bool RegKeyStillExists()
+        public bool RegKeyStillExists() => ReadRegistration(OpenRegKey) == true;
+
+        // An absent registration, an unreadable registration and a missing path are distinct.
+        public bool IsRegistryKeyDefinitelyMissing() => IsRegistered && ReadRegistration(OpenRegKey) == false;
+
+        internal bool? ReadRegistration(Func<RegistryKey> openKey)
         {
-            if (string.IsNullOrEmpty(RegistryPath))
-                return false;
+            if (string.IsNullOrWhiteSpace(RegistryPath)) return null;
             try
             {
-                using (var key = OpenRegKey())
-                    return key != null;
+                using var key = openKey();
+                return key != null;
             }
-            catch
+            catch (SystemException)
             {
-                return false;
+                return null;
             }
         }
 

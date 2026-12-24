@@ -203,18 +203,18 @@ namespace BulkCrapUninstaller.Forms
             if (!_currentTargetStatus.Aborted && _currentTargetStatus.Configuration.PreferQuiet)
             {
                 var failedSilent = _currentTargetStatus.AllUninstallersList
-                    .Where(x => x.CurrentStatus == UninstallStatus.Failed && x.IsSilentPossible).ToList();
+                    .Where(x => x.CurrentStatus == UninstallStatus.Failed && x.IsSilentPossible &&
+                                x.UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus))
+                    .ToList();
                 if (failedSilent.Count > 0 && MessageBoxes.AskToRetryFailedQuietAsLoud(this, failedSilent.Select(x => x.UninstallerEntry.DisplayName)))
                 {
-                    foreach (var uninstallEntry in failedSilent)
+                    if (QueueInteractive(failedSilent))
                     {
-                        uninstallEntry.Reset();
-                        uninstallEntry.IsSilentPossible = false;
+                        objectListView1.UpdateObjects(failedSilent);
+                        objectListView1.BuildGroups();
+                        _currentTargetStatus.Start();
+                        return;
                     }
-                    objectListView1.UpdateObjects(failedSilent);
-                    objectListView1.BuildGroups();
-                    _currentTargetStatus.Start();
-                    return;
                 }
             }
 
@@ -336,24 +336,24 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
+        private bool QueueInteractive(IEnumerable<BulkUninstallEntry> entries)
+        {
+            if (_currentTargetStatus.Aborted) return false;
+            var queued = false;
+            foreach (var entry in entries)
+                queued |= entry.TryQueueInteractive();
+            return queued;
+        }
+
         private void toolStripButtonRun_Click(object sender, EventArgs e)
         {
-            var targetGroups = SelectedTaskEntries.GroupBy(x => x.IsRunning).ToList();
-            var running = targetGroups.SingleOrDefault(x => x.Key);
-            var notRunning = targetGroups.SingleOrDefault(x => !x.Key);
-
-            if (running != null && running.Any())
+            var selected = SelectedTaskEntries.ToList();
+            var running = selected.Where(x => x.IsRunning).ToList();
+            if (running.Count != 0)
                 MessageBoxes.ForceRunUninstallFailedError(this,
                     running.Select(x => x.UninstallerEntry.DisplayName).OrderBy(x => x));
 
-            if (notRunning == null || !notRunning.Any()) return;
-
-            foreach (var target in notRunning)
-            {
-                target.Reset();
-                target.IsSilentPossible = false;
-            }
-
+            if (!QueueInteractive(selected.Except(running))) return;
             OnTaskUpdated();
 
             if (_currentTargetStatus.Finished)
@@ -367,9 +367,7 @@ namespace BulkCrapUninstaller.Forms
             toolStripButtonFolderOpen.Enabled = ste.Any(x => x.UninstallerEntry.InstallLocation.IsNotEmpty());
             toolStripButtonProperties.Enabled = ste.Any();
 
-            toolStripButtonRun.Enabled = ste.Any(x =>
-                x.CurrentStatus == UninstallStatus.Waiting || x.CurrentStatus == UninstallStatus.Failed ||
-                x.CurrentStatus == UninstallStatus.Skipped);
+            toolStripButtonRun.Enabled = _currentTargetStatus?.Aborted != true && ste.Any(x => x.CanRunInteractively);
 
             toolStripButtonSkip.Enabled = ste.Any(x =>
                 x.CurrentStatus != UninstallStatus.Skipped && x.CurrentStatus != UninstallStatus.Completed &&
