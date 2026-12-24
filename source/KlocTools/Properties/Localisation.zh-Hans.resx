@@ -143,15 +143,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>意外错误</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>你可能会丢失任何未保存的数据。为防止数据丢失，请手动关闭应用程序。</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>确定要终止所有进程吗?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>终止运行中的进程</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>路径未指向有效的.reg文件</value>
   </data>

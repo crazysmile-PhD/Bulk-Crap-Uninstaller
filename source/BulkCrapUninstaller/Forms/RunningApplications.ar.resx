@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>انظار حتى انتهاء العمليات...</value></data>
+  <data name="Continue" xml:space="preserve"><value>تجاهل</value></data>
+  <data name="Details" xml:space="preserve"><value>قد تستخدم العمليات التالية الملفات التي سيتم الغاء تثبيتها الان ، الرجاء اغلاقها قبل المتابعة. اذا قررت عدم اغلاقها ، فقد يفشل الغاء تثبيت بعض المواد او تسبب مشاكل. قد تفقد ايضا ايه بيانات غير محفوظه تم فتحها في تلك التطبيقات.</value></data>
+</root>

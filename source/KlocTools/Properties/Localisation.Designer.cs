@@ -418,33 +418,6 @@ namespace Klocman.Properties {
 
 
 
-        public static string PremadeDialogs_KillRunningProcessesQuestion_Details {
-            get {
-                return ResourceManager.GetString("PremadeDialogs_KillRunningProcessesQuestion_Details", resourceCulture);
-            }
-        }
-        
-
-
-
-        public static string PremadeDialogs_KillRunningProcessesQuestion_Message {
-            get {
-                return ResourceManager.GetString("PremadeDialogs_KillRunningProcessesQuestion_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        public static string PremadeDialogs_KillRunningProcessesQuestion_Title {
-            get {
-                return ResourceManager.GetString("PremadeDialogs_KillRunningProcessesQuestion_Title", resourceCulture);
-            }
-        }
-        
-
-
-
         public static string RegistryTools_AddRegToRegistry_FileNotExist {
             get {
                 return ResourceManager.GetString("RegistryTools_AddRegToRegistry_FileNotExist", resourceCulture);

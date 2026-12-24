@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Дождитесь остановки процессов...</value></data>
+  <data name="Continue" xml:space="preserve"><value>Игнор</value></data>
+  <data name="Details" xml:space="preserve"><value>Следующие процессы могут использовать файлы, которые будут сейчас удалены, пожалуйста, закройте их перед продолжением. Если Вы решили не закрывать их, то удаление некоторых элементов может не произойти или вызвать проблемы. Также Вы можете потерять все несохранённые данные в этих приложениях.</value></data>
+</root>

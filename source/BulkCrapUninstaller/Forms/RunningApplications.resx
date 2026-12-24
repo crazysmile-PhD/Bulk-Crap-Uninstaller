@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Close these apps to continue</value></data>
+  <data name="Details" xml:space="preserve"><value>Save your work and close the listed apps. BCU will continue when they close. Continuing now could leave files in use and cause data loss.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue anyway</value></data>
+</root>

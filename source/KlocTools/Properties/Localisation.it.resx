@@ -143,15 +143,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Errore inaspettato</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Potresti perdere dei dati non salvati. Per evitare la perdita dei dati chiudi l'applicazione manualmente.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Sei sicuro di voler terminare tutti i processi?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Terminare i processi in esecuzione</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Il percorso non punta ad un file .reg valido</value>
   </data>

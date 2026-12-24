@@ -143,15 +143,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Oväntat fel</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Du kan förlora eventuella osparade data. För att förhindra förlust av data, stäng apparna manuellt.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Är du säker på att du vill avsluta alla processer?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Avsluta körande processer</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Sökvägen pekar inte på en giltig .reg-fil</value>
   </data>

@@ -42,9 +42,6 @@ namespace BulkCrapUninstaller.Functions
 
         public readonly object PublicUninstallLock = new();
 
-        private static readonly int MyProcessId = Environment.ProcessId;
-
-
         internal AppUninstaller(UninstallerListViewUpdater listView, Action<bool> applicationLockCallback, Action<bool> visibleCallback)
         {
             _listView = listView ?? throw new ArgumentNullException(nameof(listView));
@@ -75,85 +72,6 @@ namespace BulkCrapUninstaller.Functions
                 return false;
             }
             return true;
-        }
-
-        private static string[] ProcessFilters(IEnumerable<ApplicationUninstallerEntry> entries) =>
-            entries.SelectMany(e => new[] { e.InstallLocation, e.UninstallerLocation })
-                .Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-
-        internal static int[] GetRelatedProcessIds(IEnumerable<ApplicationUninstallerEntry> entries, bool doNotKillSteam) =>
-            GetRelatedProcessIds(ProcessFilters(entries), doNotKillSteam);
-
-        private static bool CheckForRunningProcessesBeforeUninstall(IEnumerable<ApplicationUninstallerEntry> entries, bool doNotKillSteam) =>
-            CheckForRunningProcesses(ProcessFilters(entries), doNotKillSteam);
-
-        private static bool CheckForRunningProcessesBeforeCleanup(IEnumerable<IJunkResult> entries)
-        {
-            var filters = entries.OfType<FileSystemJunk>()
-                .Select(x => x.Path.FullName)
-                .Distinct().ToArray();
-
-            return CheckForRunningProcesses(filters, false);
-        }
-
-        public static IEnumerable<ApplicationUninstallerEntry> GetApplicationsFromProcess(
-            IEnumerable<ApplicationUninstallerEntry> allApplications, Process targetProcess)
-        {
-            if (targetProcess == null) throw new ArgumentNullException(nameof(targetProcess));
-            if (targetProcess.MainModule?.FileName == null) throw new ArgumentException("MainModule is null");
-
-            var mainFilename = targetProcess.MainModule.FileName;
-            var programFileRoots = UninstallToolsGlobalConfig.CaptureProgramFileRoots(DesktopDiscoverySettings.CustomProgramFiles(Settings.Default));
-            return allApplications.Where(app =>
-                new ProcessPathFilter([app.InstallLocation, app.UninstallerLocation], programFileRoots).Matches(mainFilename));
-        }
-
-        internal static bool CheckForRunningProcesses(string[] filters, bool doNotKillSteam, Form parentForm = null)
-        {
-            var idsToCheck = GetRelatedProcessIds(filters, doNotKillSteam);
-
-            if (idsToCheck.Length > 0)
-            {
-                if (!ProcessWaiter.ShowDialog(parentForm ?? MessageBoxes.DefaultOwner, idsToCheck.ToArray(), false))
-                    return false;
-            }
-
-            return true;
-        }
-
-        private static int[] GetRelatedProcessIds(string[] filters, bool doNotKillSteam)
-        {
-            var programRoots = UninstallToolsGlobalConfig.CaptureProgramFileRoots(
-                DesktopDiscoverySettings.CustomProgramFiles(Settings.Default));
-            var paths = new ProcessPathFilter(filters, programRoots);
-            if (paths.IsEmpty) return [];
-
-            var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
-            var idsToCheck = new List<int>();
-            foreach (var process in Process.GetProcesses())
-            {
-                using var handle = process;
-                try
-                {
-                    if (process.Id == MyProcessId || process.HasExited) continue;
-                    if (doNotKillSteam && process.ProcessName.Equals("steam", StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    var main = process.MainModule?.FileName;
-                    if (string.IsNullOrEmpty(main) || PathTools.IsFilesystemPathInsideBasePath(system, main, true))
-                        continue;
-
-                    if (paths.Matches(main) ||
-                        process.Modules.Cast<ProcessModule>().Any(module => paths.Matches(module.FileName)))
-                        idsToCheck.Add(process.Id);
-                }
-                catch (SystemException)
-                {
-                    // A process may exit or refuse access while we enumerate it.
-                }
-            }
-
-            return idsToCheck.ToArray();
         }
 
         public void RunUninstall(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers, bool quiet)
@@ -432,7 +350,10 @@ namespace BulkCrapUninstaller.Functions
             {
                 if (junkWindow.ShowDialog() != DialogResult.OK || !review.CanDelete(_listView.Snapshot)) return [];
                 var selectedJunk = junkWindow.SelectedJunk.ToList();
-                if (selectedJunk.Count == 0 || !CheckForRunningProcessesBeforeCleanup(selectedJunk)) return [];
+                if (selectedJunk.Count == 0) return [];
+                var paths = selectedJunk.OfType<FileSystemJunk>().Select(item => item.Path.FullName);
+                if (!RunningApplications.Confirm(MessageBoxes.DefaultOwner,
+                        RunningApplications.Find(paths, false, CancellationToken.None))) return [];
                 if (!review.TryBeginRemoval(_listView.Snapshot, selectedJunk, _listView.InvalidateInventory)) return [];
                 ActivityHistory.Current.Record(ReportActivity.RemoveLeftovers);
 
@@ -517,7 +438,8 @@ namespace BulkCrapUninstaller.Functions
                     MessageBoxes.ModifyCommandMissing();
                     return;
                 }
-                if (!CheckForRunningProcessesBeforeUninstall(new[] { selected }, true)) return;
+                if (!_settings.AdvancedSimulate && !RunningApplications.Confirm(MessageBoxes.DefaultOwner,
+                        RunningApplications.Find([selected], true, CancellationToken.None))) return;
                 _listView.InvalidateInventory();
                 try
                 {

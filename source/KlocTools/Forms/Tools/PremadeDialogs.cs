@@ -116,21 +116,6 @@ namespace Klocman.Forms.Tools
             return details;
         }
 
-        public static bool KillRunningProcessesQuestion()
-        {
-            var result = false;
-
-            if (DefaultOwner != null)
-                DefaultOwner.SafeInvoke(() => result = KillRunningProcessesQuestionSafe());
-            else
-                result = KillRunningProcessesQuestionSafe();
-
-            return result;
-        }
-
-
-
-
         public static void GenericError(string errorType, string additionalInfo = null)
         {
             if (string.IsNullOrEmpty(errorType))
@@ -151,16 +136,6 @@ namespace Klocman.Forms.Tools
                 DefaultOwner.SafeInvoke(() => GenericErrorSafe(errorType, additionalInfo));
             else
                 GenericErrorSafe(errorType, additionalInfo);
-        }
-
-        private static bool KillRunningProcessesQuestionSafe()
-        {
-            return CustomMessageBox.ShowDialog(DefaultOwner,
-                new CmbBasicSettings(Localisation.PremadeDialogs_KillRunningProcessesQuestion_Title,
-                    Localisation.PremadeDialogs_KillRunningProcessesQuestion_Message,
-                    Localisation.PremadeDialogs_KillRunningProcessesQuestion_Details
-                    , SystemIcons.Question, Buttons.ButtonOk, Buttons.ButtonCancel))
-                   == CustomMessageBox.PressedButton.Middle;
         }
 
         private static void GenericErrorSafe(string errorType, string fullInfo)

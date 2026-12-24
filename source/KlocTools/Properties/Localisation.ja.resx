@@ -143,15 +143,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>予期しないエラー</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>保存されていないデータが失われる可能性があります。データ損失を防ぐために、アプリケーションを手動で閉じてください。</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>すべてのプロセスを終了してもよろしいですか？</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>実行中のプロセスを終了</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>パスが有効な .reg ファイルを指していません</value>
   </data>

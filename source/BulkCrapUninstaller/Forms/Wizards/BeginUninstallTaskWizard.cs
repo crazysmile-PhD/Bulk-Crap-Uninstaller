@@ -24,6 +24,7 @@ internal sealed class BeginUninstallTaskWizard : Form
 {
     private static readonly ComponentResourceManager Captions = new(typeof(BeginUninstallTaskWizard));
     private static readonly ComponentResourceManager OptionLabels = new(typeof(UninstallationSettings));
+    private readonly bool _restoreAvailable = SysRestore.SysRestoreAvailable();
     private readonly CancellationTokenSource _lifetime = new();
     private readonly Font _bodyFont = new(SystemFonts.MessageBoxFont!.FontFamily, 10.5f);
     private readonly Font _titleFont = new(SystemFonts.MessageBoxFont!.FontFamily, 15f, FontStyle.Bold);
@@ -128,7 +129,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         _selected = selected;
         _all = inventory;
         _restoreSetting = Settings.Default.MessagesRestorePoints;
-        _restore.Checked = _restoreSetting != YesNoAsk.No;
+        _restore.Checked = _restoreAvailable && _restoreSetting != YesNoAsk.No;
         RefreshChoices(true);
     }
 
@@ -151,7 +152,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         if (_restoreSetting != settings.MessagesRestorePoints)
         {
             _restoreSetting = settings.MessagesRestorePoints;
-            _restore.Checked = _restoreSetting != YesNoAsk.No;
+            _restore.Checked = _restoreAvailable && _restoreSetting != YesNoAsk.No;
         }
         _confirmation.SetEntries(_selected.Concat(_suggestions?.Selected ?? []), _quiet,
             settings.AdvancedDisableProtection, initialize, settings.AdvancedIntelligentUninstallerSorting);
@@ -205,7 +206,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         _summary.Text = $"{Caption("label7")}  {selected.Count}     ·     {Caption("label9")}  {size}";
         _details.Text = $"{UninstallConfirmation.Caption("olvColumnQuiet")}  {quiet} / {selected.Count}     ·     " +
             $"{Caption("label17")}  {(settings.UninstallConcurrency ? settings.UninstallConcurrentMaxCount : 1)}";
-        _restore.Enabled = review && !simulate && SysRestore.SysRestoreAvailable() && !_checking;
+        _restore.Enabled = review && !simulate && _restoreAvailable && !_checking;
         _restore.Visible = review && !simulate;
         _accept.Text = !review ? Caption("tabPage2") : simulate ? Option("checkBoxSimulate") : Caption("button2");
         _accept.Enabled = !_checking && (!review || selected.Count > 0);
@@ -236,10 +237,10 @@ internal sealed class BeginUninstallTaskWizard : Form
                 var apps = selected.Select(row => row.UninstallerEntry).ToArray();
                 var skipSteam = !selected.Any(row => row.IsSilentPossible);
                 UseWaitCursor = true;
-                var running = await Task.Run(() => AppUninstaller.GetRelatedProcessIds(apps, skipSteam), token);
+                var running = await Task.Run(() => RunningApplications.Find(apps, skipSteam, token), token);
                 if (token.IsCancellationRequested || !Visible) return;
                 UseWaitCursor = false;
-                if (running.Length > 0 && !ProcessWaiter.ShowDialog(this, running, false)) return;
+                if (!RunningApplications.Confirm(this, running)) return;
             }
             if (token.IsCancellationRequested || !Visible) return;
             Results = selected;

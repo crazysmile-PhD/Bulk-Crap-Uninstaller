@@ -143,15 +143,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Error inesperado</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Puede perder los datos no guardados. Para evitarlo, cierre manualmente las aplicaciones.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>¿Está seguro de que desea terminar todos los procesos?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Terminar los procesos en ejecución</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Ruta de acceso no apunta a un archivo .reg válido</value>
   </data>

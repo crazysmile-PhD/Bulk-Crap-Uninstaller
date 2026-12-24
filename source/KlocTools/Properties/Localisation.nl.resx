@@ -140,15 +140,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Onverwachte fout!</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Alle niet opgeslagen gegevens gaan mogelijk verloren. Om gegevensverlies te voorkomen, sluit u de applicaties handmatig.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Weet u het zeker, dat u alle processen wilt beëindigen?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Lopende processen beëindigen</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Het pad verwijst niet naar een geldig .reg bestand</value>
   </data>

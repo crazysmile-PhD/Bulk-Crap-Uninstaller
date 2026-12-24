@@ -143,15 +143,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Μη αναμενόμενο σφάλμα</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Μπορεί να χάσετε όλα τα μη αποθηκευμένα δεδομένα. Για να αποφύγετε την απώλεια δεδομένων κλείστε τις εφαρμογές χειροκίνητα.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Θέλετε σίγουρα να τερματίσετε όλες τις διεργασίες ?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Τερματισμός εκτελούμενων διεργασιών</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Η διαδρομή δεν δείχνει ένα έγκυρο αρχείο .reg</value>
   </data>

@@ -102,10 +102,6 @@ namespace BulkCrapUninstaller.Forms
             Enabled = false;
             try
             {
-                var filters = selected.OfType<FileSystemJunk>().Select(x => x.Path.FullName).Distinct().ToArray();
-                if (!AppUninstaller.CheckForRunningProcesses(filters, false, this))
-                    return;
-
                 if (selected.Any(x => x is not FileSystemJunk))
                 {
                     if (Settings.Default.BackupLeftovers == YesNoAsk.Ask)

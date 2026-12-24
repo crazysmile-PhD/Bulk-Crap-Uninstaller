@@ -140,15 +140,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Lỗi không mong muốn</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Bạn có thể bị mất bất kỳ dữ liệu nào chưa lưu. Để tránh mất dữ liệu, hãy đóng các ứng dụng này thủ công.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Bạn có chắc chắn muốn chấm dứt tất cả các tiến trình này không?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Chấm dứt các tiến trình đang chạy</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Đường dẫn không trỏ tới một tệp .reg hợp lệ</value>
   </data>

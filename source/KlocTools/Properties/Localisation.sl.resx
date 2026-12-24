@@ -140,15 +140,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Nepričakovana napaka</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Morda boste izgubili neshranjene podatke. Da bi preprečili izgubo podatkov,  ročno zaprite aplikacije.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Ali ste prepričani, da želite prekiniti vse te procese </value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Prekini delujoče procese</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Pot ne kaže na veljavno .reg datoteko</value>
   </data>

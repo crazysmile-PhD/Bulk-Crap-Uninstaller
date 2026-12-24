@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Globalization;
@@ -31,6 +32,25 @@ internal sealed class UninstallReviewTests
         UninstallString = name + ".exe", EstimatedSize = new FileSize(131072),
         QuietUninstallString = quiet ? name + ".exe /q" : string.Empty
     };
+
+    [TestMethod]
+    public void WaitingForOpenAppsNeverTreatsAReusedPidAsTheOriginalApp()
+    {
+        using var process = Process.GetCurrentProcess();
+        var current = RunningApplications.Instance.Capture(process);
+        var stale = current with { Started = current.Started.AddSeconds(-1) };
+        Assert.IsTrue(current.IsRunning());
+        Assert.IsFalse(stale.IsRunning());
+        Assert.IsTrue(RunningApplications.Confirm(null, [stale]));
+        var page = RunningApplications.CreatePage([current]);
+        Assert.Contains(current.Name, page.Text ?? string.Empty);
+        Assert.AreSame(page.Buttons[1], page.DefaultButton);
+        Assert.IsTrue(page.AllowCancel);
+        Assert.HasCount(2, page.Buttons);
+        Assert.IsFalse(process.HasExited);
+        Assert.ThrowsExactly<OperationCanceledException>(() =>
+            RunningApplications.Find(new[] { "Example" }, false, new CancellationToken(true)));
+    }
 
     [TestMethod]
     public void ReturningToReviewKeepsOrderExclusionsAndQuietChoices()

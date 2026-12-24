@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>En attente de la sortie des processus...</value></data>
+  <data name="Continue" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="Details" xml:space="preserve"><value>Les processus suivants pourraient utiliser des fichiers qui vont maintenant être désinstallés ; veuillez les fermer avant de continuer. Si vous décidez de ne pas les fermer, la désinstallation de quelques éléments pourrait échouer ou causer des problèmes. Vous pourriez aussi perdre toute donnée non sauvegardée ouverte dans ces applications.</value></data>
+</root>

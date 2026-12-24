@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Čekání na ukončení procesu ...</value></data>
+  <data name="Continue" xml:space="preserve"><value>Ignorovat</value></data>
+  <data name="Details" xml:space="preserve"><value>Následující procesy by mohly používat soubory, které bude nyní možné odinstalovat, zavřete je prosím před pokračováním. Pokud se rozhodnete k neuzavření, odinstalování některých položek může dojít k selhání nebo způsobit problémy. Můžete také přijít o neuložená data otevřené v těchto aplikacích.</value></data>
+</root>
