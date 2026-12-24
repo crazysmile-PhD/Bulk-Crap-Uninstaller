@@ -7,7 +7,6 @@ using ModelList;
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Functions.ApplicationList;
 using BulkCrapUninstaller.Functions.Tools;
-using BulkCrapUninstaller.Functions.Tracking;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
 using Klocman.Events;
@@ -125,7 +124,6 @@ namespace BulkCrapUninstaller.Forms
             advancedFilters1.UnsavedChangesChanged += RefreshTitleBar;
             advancedFilters1.SelectedEntryGetter = () => _listView.SelectedUninstallers;
 
-            if (!_setMan.Selected.Settings.MiscFirstRun) BackgroundSearchForUpdates();
 
             Icon = Resources.Icon_Logo;
 
@@ -159,7 +157,6 @@ namespace BulkCrapUninstaller.Forms
             if (isDebug)
                 _setMan.Selected.Settings.AdvancedSimulate = true;
 
-            UsageManager.DataSender = new DatabaseStatSender(Settings.Default.MiscUserId);
 
             filterEditor1.ComparisonMethodChanged += SearchCriteriaChanged;
 
@@ -213,7 +210,6 @@ namespace BulkCrapUninstaller.Forms
         {
             try
             {
-                new Thread(UsageTrackerSendData).Start();
 
                 DisposeListPostProcessor(this, e);
                 _listLegendWindow?.Dispose();
@@ -452,23 +448,18 @@ namespace BulkCrapUninstaller.Forms
 
         internal static void OpenUrls(IEnumerable<Uri> urls)
         {
-            if (WindowsTools.IsNetworkAvailable())
+            var links = urls.Where(uri => uri is { IsAbsoluteUri: true, Scheme: "https" or "http", UserInfo.Length: 0 })
+                .DistinctBy(uri => uri.AbsoluteUri, StringComparer.Ordinal).ToList();
+            if (!MessageBoxes.OpenUrlsMessageBox(links.Count)) return;
+            try
             {
-                var urlList = urls as IList<Uri> ?? urls.ToList();
-                if (MessageBoxes.OpenUrlsMessageBox(urlList.Count))
-                {
-                    try
-                    {
-                        urlList.ForEach(x => Process.Start(new ProcessStartInfo(x.AbsoluteUri) { UseShellExecute = true }));
-                    }
-                    catch (Exception e)
-                    {
-                        MessageBoxes.OpenUrlError(e);
-                    }
-                }
+                foreach (var link in links)
+                    Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true })?.Dispose();
             }
-            else
-                MessageBoxes.NoNetworkConnected();
+            catch (Exception error) when (error is Win32Exception or InvalidOperationException)
+            {
+                MessageBoxes.OpenUrlError(error);
+            }
         }
 
         private void aboutToolStripMenuItem_Click(object sender, EventArgs e)
@@ -509,12 +500,6 @@ namespace BulkCrapUninstaller.Forms
         private static void TakeOwnership(string directoryPath)
         {
             PremadeDialogs.StartProcessSafely("cmd.exe", $"/c takeown /f \"{directoryPath}\" && icacls \"{directoryPath}\" /grant administrators:F && pause");
-        }
-
-        private void BackgroundSearchForUpdates()
-        {
-            UpdateGrabber.AutoUpdate(() => _listView.FirstRefreshCompleted,
-                v => this.SafeInvoke(() => UpdateGrabber.AskAndBeginUpdate(v)));
         }
 
         private void basicOperationsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
@@ -603,16 +588,32 @@ namespace BulkCrapUninstaller.Forms
 
         private bool IsAdvancedFilteringEnabled => advancedFilters1.CurrentList != null;
 
-        private void checkForUpdatesToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void checkForUpdatesToolStripMenuItem_Click(object sender, EventArgs e) =>
+            await CheckForUpdatesAsync(true);
+
+        private async System.Threading.Tasks.Task CheckForUpdatesAsync(bool manual)
         {
-            if (WindowsTools.IsNetworkAvailable())
+            if (!checkForUpdatesToolStripMenuItem.Enabled) return;
+            checkForUpdatesToolStripMenuItem.Enabled = false;
+            try
             {
-                LockApplication(true);
-                UpdateGrabber.LookForUpdates();
-                LockApplication(false);
+                var version = await UpdateGrabber.CheckLatestVersionAsync();
+                if (IsDisposed || Disposing || (!manual && !Settings.Default.MiscCheckForUpdates)) return;
+                if (version > Program.AssemblyVersion)
+                {
+                    if (MessageBoxes.UpdateAskToDownload(version))
+                        PremadeDialogs.StartProcessSafely(ProjectLinks.LatestRelease.AbsoluteUri);
+                }
+                else if (manual) MessageBoxes.UpdateUptodate();
             }
-            else
-                MessageBoxes.NoNetworkConnected();
+            catch (Exception error) when (error is System.Net.Http.HttpRequestException or OperationCanceledException or InvalidDataException)
+            {
+                if (manual && !IsDisposed && !Disposing) MessageBoxes.UpdateFailed(error.Message);
+            }
+            finally
+            {
+                if (!IsDisposed && !Disposing) checkForUpdatesToolStripMenuItem.Enabled = true;
+            }
         }
 
         private void cleanUpProgramFilesToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1185,32 +1186,6 @@ namespace BulkCrapUninstaller.Forms
                 runToolStripMenuItem.DropDownItems.Add(executable);
         }
 
-        private void UsageTrackerSendData()
-        {
-            if (_setMan.Selected.Settings.MiscSendStatistics)
-            {
-                UsageManager.FinishCollectingData();
-
-                if (Program.EnableDebug || !WindowsTools.IsNetworkAvailable()) return;
-
-                var count = UsageManager.AppLaunchCount;
-
-                if (count != 2 && (count <= 0 || count % 5 != 0)) return;
-
-                try
-                {
-                    UsageManager.SendUsageData();
-                }
-                catch
-                {
-
-                }
-            }
-            else
-            {
-                UsageManager.RemoveStoredData();
-            }
-        }
 
         private void listView_ListRefreshIsRunningChanged(object sender,
             UninstallerListViewUpdater.ListRefreshEventArgs e)
@@ -1264,6 +1239,8 @@ namespace BulkCrapUninstaller.Forms
 
                 // The setup wizard remains available from Help. Opening the
                 // inventory never opts the user into a network feature.
+                if (!_setMan.Selected.Settings.MiscFirstRun && _setMan.Selected.Settings.MiscCheckForUpdates)
+                    _ = CheckForUpdatesAsync(false);
                 _setMan.Selected.Settings.MiscFirstRun = false;
             }
 

@@ -158,9 +158,6 @@ Editor | Versión | Fecha | Tamaño | Registro | Tipo de desinstalación | Caden
     <value>{0} aplicaciones</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Promedio de calificación: {0}; Mi calificación: {1}</value>
-  </data>
   <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
     <value>.NET Framework v4.0 no encontrado</value>
   </data>

@@ -556,9 +556,6 @@ The lists are separated by a single newline.</comment>
     <value>{0} applications</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Note moyenne: {0}; Ma note: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Les désinstalleurs suivants ont échoué à l'exécution, sûrement en raison d'une collision. Veuillez attendre que les autres désinstalleurs aient fini et réessayer.
 {0}

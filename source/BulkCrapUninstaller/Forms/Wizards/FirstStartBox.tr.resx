@@ -107,12 +107,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● İstediğinizde GitHub'ı açmak.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Anonim kullanım istatistiklerini gönder.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Uygulama puanlarını almak ve yükle.</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU sürümler ve hata türüyle GitHub taslağını açar ve Gezgin’de ZIP'i seçer. Eklemeden önce dosyayı inceleyin.</value>
   </data>
@@ -121,15 +115,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Güncellemeleri menü çubuğundan elle arayabilirsiniz.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Anonim kullanım istatistiklerini otomatik olarak gönder</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Bu istatistikleri göndermek BCUninstaller'ı iyileştirmeye yardımcı olacaktır.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Uygulamaların kullanıcı derecelendirmelerini etkinleştir</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Bozulmuş kaldırıcılar</value>

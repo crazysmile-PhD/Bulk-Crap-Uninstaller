@@ -25,9 +25,12 @@ namespace BulkCrapUninstallerTests
         public void DeleteSettingsFolder() => _folder.Delete(true);
 
         [TestMethod]
-        public void NewUserIdIsNotTheUninitializedSettingsValue()
+        public void ApplicationSettingsDoNotGenerateAnIdentityOrEnableTelemetry()
         {
-            Assert.AreNotEqual(0UL, BulkCrapUninstaller.Program.CreateUserId());
+            var properties = BulkCrapUninstaller.Properties.Settings.Default.Properties;
+            Assert.IsNull(properties["MiscUserId"]);
+            Assert.IsNull(properties["MiscSendStatistics"]);
+            Assert.IsNull(properties["MiscRatingCacheDate"]);
         }
 
         [TestMethod]

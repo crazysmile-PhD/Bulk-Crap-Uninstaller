@@ -3,13 +3,7 @@
     partial class FirstStartBox
     {
 
-
-
         private System.ComponentModel.IContainer components = null;
-
-
-
-
 
         protected override void Dispose(bool disposing)
         {
@@ -57,14 +51,9 @@
             p4netDesc = new System.Windows.Forms.Label();
             p4netDesc1 = new System.Windows.Forms.Label();
             p4netDesc2 = new System.Windows.Forms.Label();
-            p4netDesc3 = new System.Windows.Forms.Label();
-            p4netDesc4 = new System.Windows.Forms.Label();
             p4netErrors = new System.Windows.Forms.Label();
             checkBoxUpdateSearch = new System.Windows.Forms.CheckBox();
             p4netUpdateAdd = new System.Windows.Forms.Label();
-            checkBoxSendStats = new System.Windows.Forms.CheckBox();
-            p4netUsageAdd = new System.Windows.Forms.Label();
-            checkBoxRatings = new System.Windows.Forms.CheckBox();
             panel5 = new System.Windows.Forms.Panel();
             pageCorrupted = new System.Windows.Forms.Panel();
             flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
@@ -141,8 +130,6 @@
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
 
-
-
             panelNavigation.BackColor = System.Drawing.SystemColors.Control;
             panelNavigation.Controls.Add(labelProgress);
             panelNavigation.Controls.Add(buttonExit);
@@ -152,13 +139,9 @@
             resources.ApplyResources(panelNavigation, "panelNavigation");
             panelNavigation.Name = "panelNavigation";
 
-
-
             resources.ApplyResources(labelProgress, "labelProgress");
             labelProgress.ForeColor = System.Drawing.SystemColors.GrayText;
             labelProgress.Name = "labelProgress";
-
-
 
             resources.ApplyResources(buttonExit, "buttonExit");
             buttonExit.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -166,26 +149,18 @@
             buttonExit.UseVisualStyleBackColor = true;
             buttonExit.Click += CloseWizard;
 
-
-
             resources.ApplyResources(buttonPrev, "buttonPrev");
             buttonPrev.Name = "buttonPrev";
             buttonPrev.UseVisualStyleBackColor = true;
             buttonPrev.Click += buttonPrev_Click;
 
-
-
             resources.ApplyResources(panel4, "panel4");
             panel4.Name = "panel4";
-
-
 
             resources.ApplyResources(buttonNext, "buttonNext");
             buttonNext.Name = "buttonNext";
             buttonNext.UseVisualStyleBackColor = true;
             buttonNext.Click += buttonNext_Click;
-
-
 
             resources.ApplyResources(scrollPanel, "scrollPanel");
             scrollPanel.Controls.Add(panel3);
@@ -203,17 +178,11 @@
             scrollPanel.Controls.Add(page1);
             scrollPanel.Name = "scrollPanel";
 
-
-
             resources.ApplyResources(panel3, "panel3");
             panel3.Name = "panel3";
 
-
-
             resources.ApplyResources(panel2, "panel2");
             panel2.Name = "panel2";
-
-
 
             page5.Controls.Add(panel12);
             page5.Controls.Add(flowLayoutPanel6);
@@ -221,15 +190,11 @@
             resources.ApplyResources(page5, "page5");
             page5.Name = "page5";
 
-
-
             panel12.Controls.Add(buttonMore);
             panel12.Controls.Add(buttonHelp);
             panel12.Controls.Add(buttonFinish);
             resources.ApplyResources(panel12, "panel12");
             panel12.Name = "panel12";
-
-
 
             resources.ApplyResources(buttonMore, "buttonMore");
             buttonMore.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -237,23 +202,17 @@
             buttonMore.UseVisualStyleBackColor = true;
             buttonMore.Click += buttonMore_Click;
 
-
-
             resources.ApplyResources(buttonHelp, "buttonHelp");
             buttonHelp.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonHelp.Name = "buttonHelp";
             buttonHelp.UseVisualStyleBackColor = true;
             buttonHelp.Click += buttonHelp_Click;
 
-
-
             resources.ApplyResources(buttonFinish, "buttonFinish");
             buttonFinish.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             buttonFinish.Name = "buttonFinish";
             buttonFinish.UseVisualStyleBackColor = true;
             buttonFinish.Click += CloseWizard;
-
-
 
             resources.ApplyResources(flowLayoutPanel6, "flowLayoutPanel6");
             flowLayoutPanel6.Controls.Add(p5finishContact);
@@ -262,138 +221,70 @@
             flowLayoutPanel6.Controls.Add(p5LinkHomepage);
             flowLayoutPanel6.Name = "flowLayoutPanel6";
 
-
-
             resources.ApplyResources(p5finishContact, "p5finishContact");
             p5finishContact.Name = "p5finishContact";
-
-
 
             resources.ApplyResources(p5LinkContact, "p5LinkContact");
             p5LinkContact.Name = "p5LinkContact";
             p5LinkContact.TabStop = true;
             p5LinkContact.LinkClicked += OpenContactForm;
 
-
-
             resources.ApplyResources(p5finishHomepage, "p5finishHomepage");
             p5finishHomepage.Name = "p5finishHomepage";
-
-
 
             resources.ApplyResources(p5LinkHomepage, "p5LinkHomepage");
             p5LinkHomepage.Name = "p5LinkHomepage";
             p5LinkHomepage.TabStop = true;
             p5LinkHomepage.LinkClicked += OpenHomepage;
 
-
-
             resources.ApplyResources(p5finishTitle, "p5finishTitle");
             p5finishTitle.Name = "p5finishTitle";
 
-
-
             resources.ApplyResources(spacer4, "spacer4");
             spacer4.Name = "spacer4";
-
-
 
             pageNetwork.Controls.Add(flowLayoutPanel2);
             resources.ApplyResources(pageNetwork, "pageNetwork");
             pageNetwork.Name = "pageNetwork";
 
-
-
             flowLayoutPanel2.Controls.Add(p4netTitle);
             flowLayoutPanel2.Controls.Add(p4netDesc);
             flowLayoutPanel2.Controls.Add(p4netDesc1);
             flowLayoutPanel2.Controls.Add(p4netDesc2);
-            flowLayoutPanel2.Controls.Add(p4netDesc3);
-            flowLayoutPanel2.Controls.Add(p4netDesc4);
             flowLayoutPanel2.Controls.Add(p4netErrors);
             flowLayoutPanel2.Controls.Add(checkBoxUpdateSearch);
             flowLayoutPanel2.Controls.Add(p4netUpdateAdd);
-            flowLayoutPanel2.Controls.Add(checkBoxSendStats);
-            flowLayoutPanel2.Controls.Add(p4netUsageAdd);
-            flowLayoutPanel2.Controls.Add(checkBoxRatings);
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Name = "flowLayoutPanel2";
-
-
 
             resources.ApplyResources(p4netTitle, "p4netTitle");
             p4netTitle.Name = "p4netTitle";
 
-
-
             resources.ApplyResources(p4netDesc, "p4netDesc");
             p4netDesc.Name = "p4netDesc";
-
-
 
             resources.ApplyResources(p4netDesc1, "p4netDesc1");
             p4netDesc1.Name = "p4netDesc1";
 
-
-
             resources.ApplyResources(p4netDesc2, "p4netDesc2");
             p4netDesc2.Name = "p4netDesc2";
 
-
-
-            resources.ApplyResources(p4netDesc3, "p4netDesc3");
-            p4netDesc3.Name = "p4netDesc3";
-
-
-
-            resources.ApplyResources(p4netDesc4, "p4netDesc4");
-            p4netDesc4.Name = "p4netDesc4";
-
-
-
             resources.ApplyResources(p4netErrors, "p4netErrors");
             p4netErrors.Name = "p4netErrors";
-
-
 
             resources.ApplyResources(checkBoxUpdateSearch, "checkBoxUpdateSearch");
             checkBoxUpdateSearch.Name = "checkBoxUpdateSearch";
             checkBoxUpdateSearch.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(p4netUpdateAdd, "p4netUpdateAdd");
             p4netUpdateAdd.Name = "p4netUpdateAdd";
-
-
-
-            resources.ApplyResources(checkBoxSendStats, "checkBoxSendStats");
-            checkBoxSendStats.Name = "checkBoxSendStats";
-            checkBoxSendStats.UseVisualStyleBackColor = true;
-
-
-
-            resources.ApplyResources(p4netUsageAdd, "p4netUsageAdd");
-            p4netUsageAdd.Name = "p4netUsageAdd";
-
-
-
-            resources.ApplyResources(checkBoxRatings, "checkBoxRatings");
-            checkBoxRatings.Name = "checkBoxRatings";
-            checkBoxRatings.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(panel5, "panel5");
             panel5.Name = "panel5";
 
-
-
             pageCorrupted.Controls.Add(flowLayoutPanel1);
             resources.ApplyResources(pageCorrupted, "pageCorrupted");
             pageCorrupted.Name = "pageCorrupted";
-
-
 
             flowLayoutPanel1.Controls.Add(pCorTitle);
             flowLayoutPanel1.Controls.Add(pCorDesc);
@@ -408,70 +299,44 @@
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Name = "flowLayoutPanel1";
 
-
-
             resources.ApplyResources(pCorTitle, "pCorTitle");
             pCorTitle.Name = "pCorTitle";
-
-
 
             resources.ApplyResources(pCorDesc, "pCorDesc");
             pCorDesc.Name = "pCorDesc";
 
-
-
             resources.ApplyResources(pCorViewInvalidTitle, "pCorViewInvalidTitle");
             pCorViewInvalidTitle.Name = "pCorViewInvalidTitle";
 
-
-
             resources.ApplyResources(pCorViewInvalid, "pCorViewInvalid");
             pCorViewInvalid.Name = "pCorViewInvalid";
-
-
 
             resources.ApplyResources(checkBoxInvalidTest, "checkBoxInvalidTest");
             checkBoxInvalidTest.Name = "checkBoxInvalidTest";
             checkBoxInvalidTest.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(pCorViewinvalidComment, "pCorViewinvalidComment");
             pCorViewinvalidComment.Name = "pCorViewinvalidComment";
-
-
 
             resources.ApplyResources(pCorOrphansTitle, "pCorOrphansTitle");
             pCorOrphansTitle.Name = "pCorOrphansTitle";
 
-
-
             resources.ApplyResources(pCorOrphansMessage, "pCorOrphansMessage");
             pCorOrphansMessage.Name = "pCorOrphansMessage";
-
-
 
             resources.ApplyResources(checkBoxOrphans, "checkBoxOrphans");
             checkBoxOrphans.Name = "checkBoxOrphans";
             checkBoxOrphans.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(pCorOrphansComment, "pCorOrphansComment");
             pCorOrphansComment.Name = "pCorOrphansComment";
-
-
 
             resources.ApplyResources(spacer3, "spacer3");
             spacer3.Name = "spacer3";
 
-
-
             page3.Controls.Add(flowLayoutPanel4);
             resources.ApplyResources(page3, "page3");
             page3.Name = "page3";
-
-
 
             flowLayoutPanel4.Controls.Add(p3advTitle);
             flowLayoutPanel4.Controls.Add(p3advDesc);
@@ -486,71 +351,45 @@
             resources.ApplyResources(flowLayoutPanel4, "flowLayoutPanel4");
             flowLayoutPanel4.Name = "flowLayoutPanel4";
 
-
-
             resources.ApplyResources(p3advTitle, "p3advTitle");
             p3advTitle.Name = "p3advTitle";
-
-
 
             resources.ApplyResources(p3advDesc, "p3advDesc");
             p3advDesc.Name = "p3advDesc";
 
-
-
             resources.ApplyResources(p3advSyscompTitle, "p3advSyscompTitle");
             p3advSyscompTitle.Name = "p3advSyscompTitle";
 
-
-
             resources.ApplyResources(p3advSyscomp, "p3advSyscomp");
             p3advSyscomp.Name = "p3advSyscomp";
-
-
 
             resources.ApplyResources(checkBoxListSysComp, "checkBoxListSysComp");
             checkBoxListSysComp.Name = "checkBoxListSysComp";
             checkBoxListSysComp.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(p3advProtectTitle, "p3advProtectTitle");
             p3advProtectTitle.Name = "p3advProtectTitle";
 
-
-
             resources.ApplyResources(p3advProtect, "p3advProtect");
             p3advProtect.Name = "p3advProtect";
-
-
 
             resources.ApplyResources(checkBoxListProtected, "checkBoxListProtected");
             checkBoxListProtected.Name = "checkBoxListProtected";
             checkBoxListProtected.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxDiisableProtection, "checkBoxDiisableProtection");
             checkBoxDiisableProtection.Name = "checkBoxDiisableProtection";
             checkBoxDiisableProtection.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(p3advProtectAdd, "p3advProtectAdd");
             p3advProtectAdd.Name = "p3advProtectAdd";
-
-
 
             resources.ApplyResources(spacer2, "spacer2");
             spacer2.Name = "spacer2";
 
-
-
             page2.Controls.Add(flowLayoutPanel3);
             resources.ApplyResources(page2, "page2");
             page2.Name = "page2";
-
-
 
             flowLayoutPanel3.Controls.Add(p2viewTitle);
             flowLayoutPanel3.Controls.Add(p2viewDetail);
@@ -566,77 +405,49 @@
             resources.ApplyResources(flowLayoutPanel3, "flowLayoutPanel3");
             flowLayoutPanel3.Name = "flowLayoutPanel3";
 
-
-
             resources.ApplyResources(p2viewTitle, "p2viewTitle");
             p2viewTitle.Name = "p2viewTitle";
-
-
 
             resources.ApplyResources(p2viewDetail, "p2viewDetail");
             p2viewDetail.Name = "p2viewDetail";
 
-
-
             resources.ApplyResources(p2viewDetail1, "p2viewDetail1");
             p2viewDetail1.Name = "p2viewDetail1";
-
-
 
             resources.ApplyResources(p2viewDetail2, "p2viewDetail2");
             p2viewDetail2.Name = "p2viewDetail2";
 
-
-
             resources.ApplyResources(p2viewDetail3, "p2viewDetail3");
             p2viewDetail3.Name = "p2viewDetail3";
-
-
 
             resources.ApplyResources(checkBoxGroups, "checkBoxGroups");
             checkBoxGroups.Name = "checkBoxGroups";
             checkBoxGroups.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxCheckboxes, "checkBoxCheckboxes");
             checkBoxCheckboxes.Name = "checkBoxCheckboxes";
             checkBoxCheckboxes.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(p2viewCertsTitle, "p2viewCertsTitle");
             p2viewCertsTitle.Name = "p2viewCertsTitle";
 
-
-
             resources.ApplyResources(p2viewCerts, "p2viewCerts");
             p2viewCerts.Name = "p2viewCerts";
-
-
 
             resources.ApplyResources(checkBoxCertTest, "checkBoxCertTest");
             checkBoxCertTest.Name = "checkBoxCertTest";
             checkBoxCertTest.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(p2viewAdd, "p2viewAdd");
             p2viewAdd.Name = "p2viewAdd";
 
-
-
             resources.ApplyResources(spacer1, "spacer1");
             spacer1.Name = "spacer1";
-
-
 
             page1.Controls.Add(flowLayoutPanel5);
             page1.Controls.Add(panel1);
             resources.ApplyResources(page1, "page1");
             page1.Name = "page1";
-
-
 
             flowLayoutPanel5.Controls.Add(p1welcomeHeading);
             flowLayoutPanel5.Controls.Add(p1welcomeSubheading);
@@ -648,85 +459,57 @@
             resources.ApplyResources(flowLayoutPanel5, "flowLayoutPanel5");
             flowLayoutPanel5.Name = "flowLayoutPanel5";
 
-
-
             resources.ApplyResources(p1welcomeHeading, "p1welcomeHeading");
             p1welcomeHeading.Name = "p1welcomeHeading";
-
-
 
             resources.ApplyResources(p1welcomeSubheading, "p1welcomeSubheading");
             p1welcomeSubheading.Name = "p1welcomeSubheading";
 
-
-
             resources.ApplyResources(p1languageHeading, "p1languageHeading");
             p1languageHeading.Name = "p1languageHeading";
 
-
-
             resources.ApplyResources(p1languageDesc, "p1languageDesc");
             p1languageDesc.Name = "p1languageDesc";
-
-
 
             panel9.Controls.Add(comboBoxLanguage);
             panel9.Controls.Add(buttonLanguageApply);
             resources.ApplyResources(panel9, "panel9");
             panel9.Name = "panel9";
 
-
-
             comboBoxLanguage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboBoxLanguage.FormattingEnabled = true;
             resources.ApplyResources(comboBoxLanguage, "comboBoxLanguage");
             comboBoxLanguage.Name = "comboBoxLanguage";
-
-
 
             resources.ApplyResources(buttonLanguageApply, "buttonLanguageApply");
             buttonLanguageApply.Name = "buttonLanguageApply";
             buttonLanguageApply.UseVisualStyleBackColor = true;
             buttonLanguageApply.Click += buttonLanguageApply_Click;
 
-
-
             resources.ApplyResources(p1languageExtradetails, "p1languageExtradetails");
             p1languageExtradetails.Name = "p1languageExtradetails";
-
-
 
             resources.ApplyResources(p1linkLabelContact, "p1linkLabelContact");
             p1linkLabelContact.Name = "p1linkLabelContact";
             p1linkLabelContact.TabStop = true;
             p1linkLabelContact.LinkClicked += OpenContactForm;
 
-
-
             panel1.Controls.Add(pictureBox1);
             panel1.Controls.Add(label2);
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-
-
 
             resources.ApplyResources(pictureBox1, "pictureBox1");
             pictureBox1.Image = Properties.Resources._bcu_logo;
             pictureBox1.Name = "pictureBox1";
             pictureBox1.TabStop = false;
 
-
-
             resources.ApplyResources(label2, "label2");
             label2.ForeColor = System.Drawing.Color.FromArgb(64, 64, 64);
             label2.Name = "label2";
 
-
-
             timer1.Interval = 15;
             timer1.Tick += timer1_Tick;
-
-
 
             AcceptButton = buttonNext;
             resources.ApplyResources(this, "$this");
@@ -793,12 +576,9 @@
         private System.Windows.Forms.Label p4netDesc;
         private System.Windows.Forms.Label p4netDesc1;
         private System.Windows.Forms.Label p4netDesc2;
-        private System.Windows.Forms.Label p4netDesc3;
         private System.Windows.Forms.Label p4netErrors;
         private System.Windows.Forms.CheckBox checkBoxUpdateSearch;
         private System.Windows.Forms.Label p4netUpdateAdd;
-        private System.Windows.Forms.CheckBox checkBoxSendStats;
-        private System.Windows.Forms.Label p4netUsageAdd;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel3;
         private System.Windows.Forms.Label p2viewTitle;
         private System.Windows.Forms.Label p2viewDetail;
@@ -862,8 +642,6 @@
         private System.Windows.Forms.CheckBox checkBoxGroups;
         private System.Windows.Forms.CheckBox checkBoxCheckboxes;
         private System.Windows.Forms.Button buttonMore;
-        private System.Windows.Forms.Label p4netDesc4;
-        private System.Windows.Forms.CheckBox checkBoxRatings;
         private System.Windows.Forms.Button buttonHelp;
         private System.Windows.Forms.Label labelProgress;
         private System.Windows.Forms.Panel panel4;

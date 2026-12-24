@@ -7,10 +7,8 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using System.Xml.Linq;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
@@ -59,7 +57,6 @@ namespace BulkCrapUninstaller
 
 
 
-        public static Uri ConnectionString { get; } = Debugger.IsAttached ? new Uri(@"http://localhost:7721") : new Uri(@"http://bugsklocman.ddns.net:7721");
 
         public static string InstalledRegistryKeyName
         {
@@ -133,8 +130,6 @@ namespace BulkCrapUninstaller
             }
 
 
-            if (Settings.Default.MiscUserId == 0)
-                Settings.Default.MiscUserId = CreateUserId();
 
             if (IsAfterUpgrade)
                 ClearCaches(false);
@@ -142,16 +137,6 @@ namespace BulkCrapUninstaller
 
 
 
-
-        // This ID is persisted with the settings. Creating it must not depend on
-        // network adapter discovery or permission to enumerate Windows token claims.
-        internal static ulong CreateUserId()
-        {
-            ulong id;
-            do { id = BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(sizeof(ulong))); }
-            while (id == 0);
-            return id;
-        }
 
         private static void GetInstalledRegKey()
         {
@@ -207,14 +192,5 @@ namespace BulkCrapUninstaller
             }
         }
 
-        public static HttpClient HomeServerClient
-        {
-            get
-            {
-                var cl = new HttpClient();
-                cl.BaseAddress = ConnectionString;
-                return cl;
-            }
-        }
     }
 }

@@ -1,177 +1,65 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Net.Http;
 using System.Text.Json;
 
-namespace BulkCrapUninstaller.Functions.Ratings
+namespace BulkCrapUninstaller.Functions.Ratings;
+
+// Accessed by the UI thread. Save only on a deliberate edit, never on launch or exit.
+internal sealed class UninstallerRatingManager
 {
-    public partial class UninstallerRatingManager
+    private readonly string _path;
+    private Dictionary<string, UninstallerRating> _ratings = new(StringComparer.Ordinal);
+
+    internal UninstallerRatingManager(string directory)
     {
-        private readonly Dictionary<ulong, int> _ratingsToSend = new();
-        private readonly Dictionary<ulong, int> _avgRatings = new();
-        private readonly Dictionary<ulong, int> _myRatings = new();
-        private readonly Func<HttpClient> _createClient;
-
-        public UninstallerRatingManager(ulong userId, Func<HttpClient> createClient)
+        _path = Path.Combine(directory, "Ratings.json");
+        if (!File.Exists(_path)) return;
+        using var file = File.OpenRead(_path);
+        var entries = JsonSerializer.Deserialize<Dictionary<string, UninstallerRating>>(file);
+        if (entries == null) throw new InvalidDataException("Missing application ratings.");
+        foreach (var (key, value) in entries)
         {
-            if (userId == 0) throw new ArgumentOutOfRangeException(nameof(userId));
-            _createClient = createClient ?? throw new ArgumentNullException(nameof(createClient));
-            UserId = userId;
+            if (string.IsNullOrEmpty(key) || !IsRating(value))
+                throw new InvalidDataException("Invalid application rating.");
+            _ratings.Add(key, value);
         }
+    }
 
-        private ulong UserId { get; }
+    internal UninstallerRating GetRating(string? key) =>
+        key != null && _ratings.TryGetValue(key, out var rating) ? rating : UninstallerRating.Unknown;
 
-        public int RemoteRatingCount => _avgRatings.Count;
+    private static bool IsRating(UninstallerRating value) =>
+        value is UninstallerRating.Good or UninstallerRating.Neutral or UninstallerRating.Bad;
 
-        public int UserRatingCount => _myRatings.Count;
-        
-        public void FetchRatings()
+    internal void SetRatings(IEnumerable<string> keys, UninstallerRating rating)
+    {
+        if (!IsRating(rating)) throw new ArgumentOutOfRangeException(nameof(rating));
+        var next = new Dictionary<string, UninstallerRating>(_ratings, StringComparer.Ordinal);
+        var changed = false;
+        foreach (var key in keys)
         {
-            using var cl = _createClient();
-
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-
-            var txt = cl.GetStringAsync(new Uri(@"GetAverageRatingsComp", UriKind.Relative)).Result.Trim('"');
-            var bytes = Convert.FromBase64String(txt);
-            var remoteAvgRatings = Utils.DecompressAndDeserialize<List<Utils.AverageRatingEntry>>(bytes, options);
-
-            var txt2 = cl.GetStringAsync(new Uri(@"GetUserRatings?userId=" + UserId, UriKind.Relative)).Result;
-            var remoteMyRatings = JsonSerializer.Deserialize<List<Utils.UserRatingEntry>>(txt2, options);
-
-            _avgRatings.Clear();
-            foreach (Utils.AverageRatingEntry entry in remoteAvgRatings)
-                _avgRatings.Add(entry.AppId, entry.AverageRating);
-
-            if (remoteMyRatings != null)
-            {
-                _myRatings.Clear();
-                foreach (Utils.UserRatingEntry entry in remoteMyRatings)
-                    _myRatings.Add(entry.AppId, entry.Rating);
-            }
+            ArgumentException.ThrowIfNullOrEmpty(key);
+            if (GetRating(key) == rating) continue;
+            next[key] = rating;
+            changed = true;
         }
+        if (!changed) return;
 
-        public void UploadRatings()
+        var directory = Path.GetDirectoryName(_path)!;
+        Directory.CreateDirectory(directory);
+        var temporary = Path.Combine(directory, Path.GetRandomFileName());
+        var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        try
         {
-            lock (_ratingsToSend)
-                if (_ratingsToSend.Count < 1) return;
-
-            using var cl = _createClient();
-
-            lock (_ratingsToSend)
-            {
-                foreach (var uninstallerRating in _ratingsToSend)
-                {
-                    var msg = cl.PutAsync(new Uri($@"SetUserRating?userId={UserId}&appId={uninstallerRating.Key}&rating={uninstallerRating.Value}", UriKind.Relative), null!).Result;
-                    msg.EnsureSuccessStatusCode();
-                }
-
-                _ratingsToSend.Clear();
-            }
+            using (file) JsonSerializer.Serialize(file, next);
+            File.Move(temporary, _path, true);
+            _ratings = next;
         }
-
-        public void SetMyRating(string appKey, UninstallerRating rating)
+        finally
         {
-            if (string.IsNullOrEmpty(appKey))
-                throw new ArgumentNullException(nameof(appKey));
-            if (rating == UninstallerRating.Unknown)
-                throw new ArgumentException("Can't set unknown rating", nameof(rating));
-
-            lock (_ratingsToSend)
-            {
-                var appId = Utils.StableHash(appKey);
-                _ratingsToSend[appId] = (int)rating;
-                _myRatings[appId] = (int)rating;
-            }
-        }
-
-        public RatingEntry GetRating(string appName)
-        {
-            var appId = Utils.StableHash(appName);
-            int? avg = null;
-            int? my = null;
-            if (_avgRatings.TryGetValue(appId, out var a)) avg = a;
-            if (_myRatings.TryGetValue(appId, out var m)) my = m;
-            return new RatingEntry { ApplicationName = appName, AverageRating = avg, MyRating = my };
-        }
-
-        public void SerializeCache(DirectoryInfo directory)
-        {
-            if (directory == null) throw new ArgumentNullException(nameof(directory));
-            lock (_ratingsToSend)
-            {
-                var dir = directory.FullName;
-                var avgPath = Path.Combine(dir, "RatingCashe_Avg.json");
-                var myPath = Path.Combine(dir, "RatingCashe_User.json");
-                var pendingPath = Path.Combine(dir, "RatingCashe_Pending.json");
-
-                File.WriteAllText(avgPath, JsonSerializer.Serialize(_avgRatings));
-                File.WriteAllText(myPath, JsonSerializer.Serialize(_myRatings));
-                File.WriteAllText(pendingPath, JsonSerializer.Serialize(_ratingsToSend));
-            }
-        }
-
-        public static void DeleteCache(DirectoryInfo directory)
-        {
-            if (directory == null) throw new ArgumentNullException(nameof(directory));
-            var dir = directory.FullName;
-            var avgPath = Path.Combine(dir, "RatingCashe_Avg.json");
-            var myPath = Path.Combine(dir, "RatingCashe_User.json");
-            var pendingPath = Path.Combine(dir, "RatingCashe_Pending.json");
-            File.Delete(avgPath);
-            File.Delete(myPath);
-            File.Delete(pendingPath);
-        }
-
-        public void DeserializeCache(DirectoryInfo directory)
-        {
-            if (directory == null) throw new ArgumentNullException(nameof(directory));
-            lock (_ratingsToSend)
-            {
-                var dir = directory.FullName;
-                var avgPath = Path.Combine(dir, "RatingCashe_Avg.json");
-                var myPath = Path.Combine(dir, "RatingCashe_User.json");
-                var pendingPath = Path.Combine(dir, "RatingCashe_Pending.json");
-
-                LoadFromFile(avgPath, _avgRatings);
-                LoadFromFile(myPath, _myRatings);
-                LoadFromFile(pendingPath, _ratingsToSend);
-            }
-        }
-
-        private static void LoadFromFile(string path, Dictionary<ulong, int> target)
-        {
-            try
-            {
-                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                var avgRatings = JsonSerializer.Deserialize<Dictionary<ulong, int>>(File.ReadAllText(path), options);
-
-                if (avgRatings != null)
-                {
-                    target.Clear();
-                    foreach (var avgRating in avgRatings)
-                        target.Add(avgRating.Key, avgRating.Value);
-                }
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-            }
-        }
-
-        public void ClearRatings()
-        {
-            lock (_ratingsToSend)
-            {
-                _ratingsToSend.Clear();
-                _myRatings.Clear();
-                _avgRatings.Clear();
-            }
+            File.Delete(temporary);
         }
     }
 }

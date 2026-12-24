@@ -71,11 +71,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Шукати оновлення під час запуску</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Надсилати анонімну статистику використання</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Увімкнути користувацький рейтинг програм</value>
+    <value>Зберігати мої оцінки на цьому комп’ютері</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Мова програми:</value>
@@ -223,9 +220,6 @@ BCU чекатиме завершення поточної команди, пе�
   <data name="checkBoxDpiaware.Text" xml:space="preserve">
     <value>Увімкнути масштабування інтерфейсу з урахуванням DPI</value>
   </data>
-  <metadata name="usageTracker1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>

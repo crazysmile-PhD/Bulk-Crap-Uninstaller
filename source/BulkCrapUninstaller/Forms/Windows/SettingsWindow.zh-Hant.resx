@@ -82,13 +82,10 @@
     <value>啟動時自動載入名為"Default.bcul"的移除程式清單</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>啟用應用程式使用者評分</value>
+    <value>在本機儲存我的應用程式評分</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>啟動時搜尋更新</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>發送匿名使用情況統計資訊</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>應用程式語言：</value>

@@ -107,12 +107,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● 요청 시 GitHub를 엽니다.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● 익명 사용 통계 전송합니다.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● 응용 프로그램 평가를 가져오고 업로드합니다</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>버전과 오류 유형이 포함된 GitHub 초안을 열고 탐색기에서 ZIP을 선택합니다. 첨부하기 전에 파일을 확인하세요.</value>
   </data>
@@ -121,15 +115,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>차림표 모음에서 수동으로 업데이트를 검색할 수 있습니다.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>익명 사용 통계를 자동으로 전송</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>이러한 통계를 전송하면 BCUninstaller를 개선하는 데 도움이 됩니다.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>사용자의 응용 프로그램 평가 기능을 사용 설정</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>손상된 제거 프로그램들</value>

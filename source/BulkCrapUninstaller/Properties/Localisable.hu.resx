@@ -554,9 +554,6 @@ The lists are separated by a single newline.</comment>
     <value>{0} program</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Átlagos értékelés: {0}; Saját értékelés: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>A következő eltávolítók futtatása, feltehetően összeütközés miatt nem sikerült. Kérem várjon, amíg az egyéb eltávolítók végeznek, majd próbálja meg újra. 
 {0}

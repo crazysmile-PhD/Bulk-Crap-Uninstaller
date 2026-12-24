@@ -1,14 +1,11 @@
 using System.ComponentModel;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Controls;
-using BulkCrapUninstaller.Functions.Tracking;
 
 namespace BulkCrapUninstaller.Forms
 {
     partial class MainWindow
     {
-
-
 
         private IContainer components = null;
 
@@ -230,7 +227,6 @@ namespace BulkCrapUninstaller.Forms
             debugToolStripMenuItem = new ToolStripMenuItem();
             createBackupFileDialog = new SaveFileDialog();
             globalHotkeys1 = new Klocman.Subsystems.GlobalHotkeys();
-            usageTracker = new UsageTracker();
             editCustomNoteMenuItem = new ToolStripMenuItem();
             ((ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
@@ -250,50 +246,32 @@ namespace BulkCrapUninstaller.Forms
             menuStrip.SuspendLayout();
             SuspendLayout();
 
-
-
             resources.ApplyResources(splitContainer1, "splitContainer1");
             splitContainer1.FixedPanel = FixedPanel.Panel1;
             splitContainer1.Name = "splitContainer1";
 
-
-
             splitContainer1.Panel1.Controls.Add(advancedFilters1);
             resources.ApplyResources(splitContainer1.Panel1, "splitContainer1.Panel1");
-
-
 
             splitContainer1.Panel2.Controls.Add(splitContainerListAndMap);
             splitContainer1.Panel2.Controls.Add(toolStrip);
             splitContainer1.Panel2.Controls.Add(statusStrip1);
 
-
-
             resources.ApplyResources(advancedFilters1, "advancedFilters1");
             advancedFilters1.Name = "advancedFilters1";
-
-
 
             resources.ApplyResources(splitContainerListAndMap, "splitContainerListAndMap");
             splitContainerListAndMap.FixedPanel = FixedPanel.Panel2;
             splitContainerListAndMap.Name = "splitContainerListAndMap";
 
-
-
             splitContainerListAndMap.Panel1.Controls.Add(listViewPanel);
 
-
-
             splitContainerListAndMap.Panel2.Controls.Add(treeMap1);
-
-
 
             listViewPanel.BorderStyle = BorderStyle.FixedSingle;
             listViewPanel.Controls.Add(uninstallerObjectListView);
             resources.ApplyResources(listViewPanel, "listViewPanel");
             listViewPanel.Name = "listViewPanel";
-
-
 
             uninstallerObjectListView.AllColumns.Add(olvColumnDisplayName);
             uninstallerObjectListView.AllColumns.Add(olvColumnCustomNote);
@@ -335,103 +313,57 @@ namespace BulkCrapUninstaller.Forms
             uninstallerObjectListView.KeyDown += uninstallerObjectListView_KeyDown;
             uninstallerObjectListView.KeyUp += HandleListViewMenuKeystroke;
 
-
-
             olvColumnDisplayName.Hideable = false;
             resources.ApplyResources(olvColumnDisplayName, "olvColumnDisplayName");
 
-
-
             resources.ApplyResources(olvColumnPublisher, "olvColumnPublisher");
 
-
-
             resources.ApplyResources(olvColumnCertificate, "olvColumnCertificate");
-
-
 
             olvColumnRating.MaximumWidth = 160;
             olvColumnRating.MinimumWidth = 80;
             resources.ApplyResources(olvColumnRating, "olvColumnRating");
             olvColumnRating.CanFilter = false;
 
-
-
             resources.ApplyResources(olvColumnDisplayVersion, "olvColumnDisplayVersion");
-
-
 
             resources.ApplyResources(olvColumnInstallDate, "olvColumnInstallDate");
 
-
-
             resources.ApplyResources(olvColumnSize, "olvColumnSize");
-
-
 
             resources.ApplyResources(olvColumnStartup, "olvColumnStartup");
 
-
-
             resources.ApplyResources(olvColumnIs64, "olvColumnIs64");
-
-
 
             resources.ApplyResources(olvColumnUninstallString, "olvColumnUninstallString");
 
-
-
             resources.ApplyResources(olvColumnAbout, "olvColumnAbout");
-
-
 
             resources.ApplyResources(olvColumnInstallSource, "olvColumnInstallSource");
 
-
-
             resources.ApplyResources(olvColumnInstallLocation, "olvColumnInstallLocation");
-
-
 
             resources.ApplyResources(olvColumnUninstallerKind, "olvColumnUninstallerKind");
 
-
-
             resources.ApplyResources(olvColumnSystemComponent, "olvColumnSystemComponent");
-
-
 
             resources.ApplyResources(olvColumnIntegrity, "olvColumnIntegrity");
 
-
-
             resources.ApplyResources(olvColumnProtected, "olvColumnProtected");
-
-
 
             resources.ApplyResources(olvColumnRegistryKeyName, "olvColumnRegistryKeyName");
 
-
-
             resources.ApplyResources(olvColumnGuid, "olvColumnGuid");
-
-
 
             resources.ApplyResources(olvColumnQuietUninstallString, "olvColumnQuietUninstallString");
 
-
-
             olvColumnCustomNote.Text = "Custom Note";
             olvColumnCustomNote.Width = 150;
-
-
 
             resources.ApplyResources(treeMap1, "treeMap1");
             treeMap1.Name = "treeMap1";
             treeMap1.ShowToolTip = false;
             treeMap1.UseLogValueScaling = false;
-
-
 
             toolStrip.GripStyle = ToolStripGripStyle.Hidden;
             toolStrip.ImageScalingSize = new System.Drawing.Size(22, 22);
@@ -441,41 +373,27 @@ namespace BulkCrapUninstaller.Forms
             toolStrip.Name = "toolStrip";
             toolStrip.TabStop = true;
 
-
-
             resources.ApplyResources(toolStripButton1, "toolStripButton1");
             toolStripButton1.Name = "toolStripButton1";
             toolStripButton1.Click += ReloadUninstallers;
 
-
-
             toolStripSeparator22.Name = "toolStripSeparator22";
             resources.ApplyResources(toolStripSeparator22, "toolStripSeparator22");
-
-
 
             toolStripButtonSelAll.DisplayStyle = ToolStripItemDisplayStyle.Image;
             resources.ApplyResources(toolStripButtonSelAll, "toolStripButtonSelAll");
             toolStripButtonSelAll.Name = "toolStripButtonSelAll";
 
-
-
             toolStripButtonSelNone.DisplayStyle = ToolStripItemDisplayStyle.Image;
             resources.ApplyResources(toolStripButtonSelNone, "toolStripButtonSelNone");
             toolStripButtonSelNone.Name = "toolStripButtonSelNone";
-
-
 
             toolStripButtonSelInv.DisplayStyle = ToolStripItemDisplayStyle.Image;
             resources.ApplyResources(toolStripButtonSelInv, "toolStripButtonSelInv");
             toolStripButtonSelInv.Name = "toolStripButtonSelInv";
 
-
-
             toolStripSeparator23.Name = "toolStripSeparator23";
             resources.ApplyResources(toolStripSeparator23, "toolStripSeparator23");
-
-
 
             toolStripButtonTarget.DisplayStyle = ToolStripItemDisplayStyle.Image;
             toolStripButtonTarget.Image = Properties.Resources.target;
@@ -483,24 +401,16 @@ namespace BulkCrapUninstaller.Forms
             toolStripButtonTarget.Name = "toolStripButtonTarget";
             toolStripButtonTarget.Click += OpenTargetWindow;
 
-
-
             toolStripSeparator21.Name = "toolStripSeparator21";
             resources.ApplyResources(toolStripSeparator21, "toolStripSeparator21");
-
-
 
             resources.ApplyResources(toolStripButtonUninstall, "toolStripButtonUninstall");
             toolStripButtonUninstall.Name = "toolStripButtonUninstall";
             toolStripButtonUninstall.Click += RunLoudUninstall;
 
-
-
             resources.ApplyResources(toolStripButton2, "toolStripButton2");
             toolStripButton2.Name = "toolStripButton2";
             toolStripButton2.Click += RunQuietUninstall;
-
-
 
             toolStripButtonModify.DisplayStyle = ToolStripItemDisplayStyle.Image;
             toolStripButtonModify.Image = Properties.Resources.edit_box;
@@ -508,24 +418,16 @@ namespace BulkCrapUninstaller.Forms
             toolStripButtonModify.Name = "toolStripButtonModify";
             toolStripButtonModify.Click += modifyToolStripMenuItem_Click;
 
-
-
             toolStripSeparator4.Name = "toolStripSeparator4";
             resources.ApplyResources(toolStripSeparator4, "toolStripSeparator4");
-
-
 
             toolStripButtonProperties.Image = Properties.Resources.properties;
             resources.ApplyResources(toolStripButtonProperties, "toolStripButtonProperties");
             toolStripButtonProperties.Name = "toolStripButtonProperties";
             toolStripButtonProperties.Click += OpenProperties;
 
-
-
             toolStripSeparator24.Name = "toolStripSeparator24";
             resources.ApplyResources(toolStripSeparator24, "toolStripSeparator24");
-
-
 
             toolStripButton7.DisplayStyle = ToolStripItemDisplayStyle.Image;
             toolStripButton7.Image = Properties.Resources.settings;
@@ -533,23 +435,17 @@ namespace BulkCrapUninstaller.Forms
             toolStripButton7.Name = "toolStripButton7";
             toolStripButton7.Click += settingsToolStripMenuItem_Click;
 
-
-
             toolStripButton8.DisplayStyle = ToolStripItemDisplayStyle.Image;
             toolStripButton8.Image = Properties.Resources.information_circle;
             resources.ApplyResources(toolStripButton8, "toolStripButton8");
             toolStripButton8.Name = "toolStripButton8";
             toolStripButton8.Click += openHelpToolStripMenuItem_Click;
 
-
-
             statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripLabelStatus, toolStripLabelSize, toolStripLabelTotal });
             resources.ApplyResources(statusStrip1, "statusStrip1");
             statusStrip1.Name = "statusStrip1";
             statusStrip1.RenderMode = ToolStripRenderMode.ManagerRenderMode;
-
-
 
             toolStripLabelStatus.BorderSides = ToolStripStatusLabelBorderSides.Left | ToolStripStatusLabelBorderSides.Top | ToolStripStatusLabelBorderSides.Right | ToolStripStatusLabelBorderSides.Bottom;
             toolStripLabelStatus.BorderStyle = Border3DStyle.Sunken;
@@ -558,21 +454,15 @@ namespace BulkCrapUninstaller.Forms
             toolStripLabelStatus.Spring = true;
             toolStripLabelStatus.TextChanged += toolStripLabelStatus_TextChanged;
 
-
-
             resources.ApplyResources(toolStripLabelSize, "toolStripLabelSize");
             toolStripLabelSize.BorderSides = ToolStripStatusLabelBorderSides.Left | ToolStripStatusLabelBorderSides.Top | ToolStripStatusLabelBorderSides.Right | ToolStripStatusLabelBorderSides.Bottom;
             toolStripLabelSize.BorderStyle = Border3DStyle.Sunken;
             toolStripLabelSize.Name = "toolStripLabelSize";
 
-
-
             resources.ApplyResources(toolStripLabelTotal, "toolStripLabelTotal");
             toolStripLabelTotal.BorderSides = ToolStripStatusLabelBorderSides.Left | ToolStripStatusLabelBorderSides.Top | ToolStripStatusLabelBorderSides.Right | ToolStripStatusLabelBorderSides.Bottom;
             toolStripLabelTotal.BorderStyle = Border3DStyle.Sunken;
             toolStripLabelTotal.Name = "toolStripLabelTotal";
-
-
 
             resources.ApplyResources(settingsSidebarPanel, "settingsSidebarPanel");
             settingsSidebarPanel.Controls.Add(propertiesSidebar);
@@ -580,17 +470,11 @@ namespace BulkCrapUninstaller.Forms
             settingsSidebarPanel.Controls.Add(groupBox1);
             settingsSidebarPanel.Name = "settingsSidebarPanel";
 
-
-
             resources.ApplyResources(propertiesSidebar, "propertiesSidebar");
             propertiesSidebar.Name = "propertiesSidebar";
 
-
-
             resources.ApplyResources(label1, "label1");
             label1.Name = "label1";
-
-
 
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Controls.Add(buttonAdvFiltering);
@@ -598,20 +482,14 @@ namespace BulkCrapUninstaller.Forms
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
 
-
-
             resources.ApplyResources(buttonAdvFiltering, "buttonAdvFiltering");
             buttonAdvFiltering.Name = "buttonAdvFiltering";
             buttonAdvFiltering.UseVisualStyleBackColor = true;
             buttonAdvFiltering.Click += buttonAdvFiltering_Click;
 
-
-
             resources.ApplyResources(filterEditor1, "filterEditor1");
             filterEditor1.Name = "filterEditor1";
             filterEditor1.FocusSearchTarget += filterEditor1_FocusSearchTarget;
-
-
 
             uninstallListContextMenuStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
             uninstallListContextMenuStrip.Items.AddRange(new ToolStripItem[] { uninstallContextMenuStripItem, quietUninstallContextMenuStripItem, manualUninstallToolStripMenuItem1, uninstallUsingMsiExecContextMenuStripItem, toolStripSeparator3, excludeToolStripMenuItem, includeToolStripMenuItem, toolStripSeparatorFiltering, runToolStripMenuItem, toolStripSeparator8, copyToClipboardContextMenuStripItem, deleteRegistryEntryContextMenuStripItem, renameContextMenuStripItem, toolStripSeparator6, openInExplorerContextMenuStripItem, openWebPageContextMenuStripItem, lookUpOnlineToolStripMenuItem, rateToolStripMenuItem, toolStripSeparator7, editCustomNoteMenuItem, propertiesContextMenuStripItem });
@@ -619,254 +497,168 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(uninstallListContextMenuStrip, "uninstallListContextMenuStrip");
             uninstallListContextMenuStrip.Opening += UpdateUninstallListContextMenuStrip;
 
-
-
             resources.ApplyResources(uninstallContextMenuStripItem, "uninstallContextMenuStripItem");
             uninstallContextMenuStripItem.Name = "uninstallContextMenuStripItem";
             uninstallContextMenuStripItem.Click += RunLoudUninstall;
-
-
 
             resources.ApplyResources(quietUninstallContextMenuStripItem, "quietUninstallContextMenuStripItem");
             quietUninstallContextMenuStripItem.Name = "quietUninstallContextMenuStripItem";
             quietUninstallContextMenuStripItem.Click += RunQuietUninstall;
 
-
-
             manualUninstallToolStripMenuItem1.Name = "manualUninstallToolStripMenuItem1";
             resources.ApplyResources(manualUninstallToolStripMenuItem1, "manualUninstallToolStripMenuItem1");
             manualUninstallToolStripMenuItem1.Click += RunAdvancedUninstall;
-
-
 
             uninstallUsingMsiExecContextMenuStripItem.DropDownItems.AddRange(new ToolStripItem[] { msiInstallContextMenuStripItem, msiUninstallContextMenuStripItem, msiQuietUninstallContextMenuStripItem });
             uninstallUsingMsiExecContextMenuStripItem.Name = "uninstallUsingMsiExecContextMenuStripItem";
             resources.ApplyResources(uninstallUsingMsiExecContextMenuStripItem, "uninstallUsingMsiExecContextMenuStripItem");
 
-
-
             msiInstallContextMenuStripItem.Name = "msiInstallContextMenuStripItem";
             resources.ApplyResources(msiInstallContextMenuStripItem, "msiInstallContextMenuStripItem");
             msiInstallContextMenuStripItem.Click += msiInstallContextMenuStripItem_Click;
-
-
 
             msiUninstallContextMenuStripItem.Name = "msiUninstallContextMenuStripItem";
             resources.ApplyResources(msiUninstallContextMenuStripItem, "msiUninstallContextMenuStripItem");
             msiUninstallContextMenuStripItem.Click += msiUninstallContextMenuStripItem_Click;
 
-
-
             msiQuietUninstallContextMenuStripItem.Name = "msiQuietUninstallContextMenuStripItem";
             resources.ApplyResources(msiQuietUninstallContextMenuStripItem, "msiQuietUninstallContextMenuStripItem");
             msiQuietUninstallContextMenuStripItem.Click += msiQuietUninstallContextMenuStripItem_Click;
 
-
-
             toolStripSeparator3.Name = "toolStripSeparator3";
             resources.ApplyResources(toolStripSeparator3, "toolStripSeparator3");
-
-
 
             excludeToolStripMenuItem.Name = "excludeToolStripMenuItem";
             resources.ApplyResources(excludeToolStripMenuItem, "excludeToolStripMenuItem");
             excludeToolStripMenuItem.Click += excludeToolStripMenuItem_Click;
 
-
-
             includeToolStripMenuItem.Name = "includeToolStripMenuItem";
             resources.ApplyResources(includeToolStripMenuItem, "includeToolStripMenuItem");
             includeToolStripMenuItem.Click += includeToolStripMenuItem_Click;
 
-
-
             toolStripSeparatorFiltering.Name = "toolStripSeparatorFiltering";
             resources.ApplyResources(toolStripSeparatorFiltering, "toolStripSeparatorFiltering");
-
-
 
             runToolStripMenuItem.Name = "runToolStripMenuItem";
             resources.ApplyResources(runToolStripMenuItem, "runToolStripMenuItem");
             runToolStripMenuItem.DropDownItemClicked += runToolStripMenuItem_DropDownItemClicked;
 
-
-
             toolStripSeparator8.Name = "toolStripSeparator8";
             resources.ApplyResources(toolStripSeparator8, "toolStripSeparator8");
-
-
 
             copyToClipboardContextMenuStripItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem9, toolStripSeparator9, fullInformationCopyContextMenuStripItem, programNameCopyContextMenuStripItem, gUIDProductCodeCopyContextMenuStripItem, fullRegistryPathCopyContextMenuStripItem, uninstallStringCopyContextMenuStripItem });
             resources.ApplyResources(copyToClipboardContextMenuStripItem, "copyToClipboardContextMenuStripItem");
             copyToClipboardContextMenuStripItem.Name = "copyToClipboardContextMenuStripItem";
 
-
-
             toolStripMenuItem9.Name = "toolStripMenuItem9";
             resources.ApplyResources(toolStripMenuItem9, "toolStripMenuItem9");
             toolStripMenuItem9.Click += OpenAdvancedClipboardCopy;
 
-
-
             toolStripSeparator9.Name = "toolStripSeparator9";
             resources.ApplyResources(toolStripSeparator9, "toolStripSeparator9");
-
-
 
             fullInformationCopyContextMenuStripItem.Name = "fullInformationCopyContextMenuStripItem";
             resources.ApplyResources(fullInformationCopyContextMenuStripItem, "fullInformationCopyContextMenuStripItem");
             fullInformationCopyContextMenuStripItem.Click += ClipboardCopyFullInformation;
 
-
-
             programNameCopyContextMenuStripItem.Name = "programNameCopyContextMenuStripItem";
             resources.ApplyResources(programNameCopyContextMenuStripItem, "programNameCopyContextMenuStripItem");
             programNameCopyContextMenuStripItem.Click += ClipboardCopyProgramName;
-
-
 
             gUIDProductCodeCopyContextMenuStripItem.Name = "gUIDProductCodeCopyContextMenuStripItem";
             resources.ApplyResources(gUIDProductCodeCopyContextMenuStripItem, "gUIDProductCodeCopyContextMenuStripItem");
             gUIDProductCodeCopyContextMenuStripItem.Click += ClipboardCopyGuids;
 
-
-
             fullRegistryPathCopyContextMenuStripItem.Name = "fullRegistryPathCopyContextMenuStripItem";
             resources.ApplyResources(fullRegistryPathCopyContextMenuStripItem, "fullRegistryPathCopyContextMenuStripItem");
             fullRegistryPathCopyContextMenuStripItem.Click += ClipboardCopyRegistryPath;
-
-
 
             uninstallStringCopyContextMenuStripItem.Name = "uninstallStringCopyContextMenuStripItem";
             resources.ApplyResources(uninstallStringCopyContextMenuStripItem, "uninstallStringCopyContextMenuStripItem");
             uninstallStringCopyContextMenuStripItem.Click += ClipboardCopyUninstallString;
 
-
-
             deleteRegistryEntryContextMenuStripItem.Name = "deleteRegistryEntryContextMenuStripItem";
             resources.ApplyResources(deleteRegistryEntryContextMenuStripItem, "deleteRegistryEntryContextMenuStripItem");
             deleteRegistryEntryContextMenuStripItem.Click += DeleteRegistryEntries;
-
-
 
             renameContextMenuStripItem.Name = "renameContextMenuStripItem";
             resources.ApplyResources(renameContextMenuStripItem, "renameContextMenuStripItem");
             renameContextMenuStripItem.Click += RenameEntries;
 
-
-
             editCustomNoteMenuItem.Name = "editCustomNoteMenuItem";
             editCustomNoteMenuItem.Text = "Edit note...";
             editCustomNoteMenuItem.Click += editCustomNoteMenuItem_Click;
 
-
-
             toolStripSeparator6.Name = "toolStripSeparator6";
             resources.ApplyResources(toolStripSeparator6, "toolStripSeparator6");
-
-
 
             openInExplorerContextMenuStripItem.DropDownItems.AddRange(new ToolStripItem[] { installLocationOpenInExplorerContextMenuStripItem, uninstallerLocationOpenInExplorerContextMenuStripItem, sourceLocationOpenInExplorerContextMenuStripItem });
             resources.ApplyResources(openInExplorerContextMenuStripItem, "openInExplorerContextMenuStripItem");
             openInExplorerContextMenuStripItem.Name = "openInExplorerContextMenuStripItem";
 
-
-
             installLocationOpenInExplorerContextMenuStripItem.Name = "installLocationOpenInExplorerContextMenuStripItem";
             resources.ApplyResources(installLocationOpenInExplorerContextMenuStripItem, "installLocationOpenInExplorerContextMenuStripItem");
             installLocationOpenInExplorerContextMenuStripItem.Click += OpenInstallLocation;
-
-
 
             uninstallerLocationOpenInExplorerContextMenuStripItem.Name = "uninstallerLocationOpenInExplorerContextMenuStripItem";
             resources.ApplyResources(uninstallerLocationOpenInExplorerContextMenuStripItem, "uninstallerLocationOpenInExplorerContextMenuStripItem");
             uninstallerLocationOpenInExplorerContextMenuStripItem.Click += OpenUninstallerLocation;
 
-
-
             sourceLocationOpenInExplorerContextMenuStripItem.Name = "sourceLocationOpenInExplorerContextMenuStripItem";
             resources.ApplyResources(sourceLocationOpenInExplorerContextMenuStripItem, "sourceLocationOpenInExplorerContextMenuStripItem");
             sourceLocationOpenInExplorerContextMenuStripItem.Click += OpenInstallationSource;
-
-
 
             openWebPageContextMenuStripItem.Name = "openWebPageContextMenuStripItem";
             resources.ApplyResources(openWebPageContextMenuStripItem, "openWebPageContextMenuStripItem");
             openWebPageContextMenuStripItem.Click += OpenAssociatedWebPage;
 
-
-
             lookUpOnlineToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem15, toolStripMenuItem16, slantcoToolStripMenuItem, toolStripSeparator26, fossHubcomToolStripMenuItem, sourceForgecomToolStripMenuItem, gitHubcomToolStripMenuItem, fileHippocomToolStripMenuItem });
             resources.ApplyResources(lookUpOnlineToolStripMenuItem, "lookUpOnlineToolStripMenuItem");
             lookUpOnlineToolStripMenuItem.Name = "lookUpOnlineToolStripMenuItem";
-
-
 
             toolStripMenuItem15.Name = "toolStripMenuItem15";
             resources.ApplyResources(toolStripMenuItem15, "toolStripMenuItem15");
             toolStripMenuItem15.Click += googleToolStripMenuItem_Click;
 
-
-
             toolStripMenuItem16.Name = "toolStripMenuItem16";
             resources.ApplyResources(toolStripMenuItem16, "toolStripMenuItem16");
             toolStripMenuItem16.Click += alternativeToToolStripMenuItem_Click;
-
-
 
             slantcoToolStripMenuItem.Name = "slantcoToolStripMenuItem";
             resources.ApplyResources(slantcoToolStripMenuItem, "slantcoToolStripMenuItem");
             slantcoToolStripMenuItem.Click += slantcoToolStripMenuItem_Click;
 
-
-
             toolStripSeparator26.Name = "toolStripSeparator26";
             resources.ApplyResources(toolStripSeparator26, "toolStripSeparator26");
-
-
 
             fossHubcomToolStripMenuItem.Name = "fossHubcomToolStripMenuItem";
             resources.ApplyResources(fossHubcomToolStripMenuItem, "fossHubcomToolStripMenuItem");
             fossHubcomToolStripMenuItem.Click += fossHubcomToolStripMenuItem_Click;
 
-
-
             sourceForgecomToolStripMenuItem.Name = "sourceForgecomToolStripMenuItem";
             resources.ApplyResources(sourceForgecomToolStripMenuItem, "sourceForgecomToolStripMenuItem");
             sourceForgecomToolStripMenuItem.Click += sourceForgecomToolStripMenuItem_Click;
-
-
 
             gitHubcomToolStripMenuItem.Name = "gitHubcomToolStripMenuItem";
             resources.ApplyResources(gitHubcomToolStripMenuItem, "gitHubcomToolStripMenuItem");
             gitHubcomToolStripMenuItem.Click += gitHubcomToolStripMenuItem_Click;
 
-
-
             fileHippocomToolStripMenuItem.Name = "fileHippocomToolStripMenuItem";
             resources.ApplyResources(fileHippocomToolStripMenuItem, "fileHippocomToolStripMenuItem");
             fileHippocomToolStripMenuItem.Click += fileHippocomToolStripMenuItem_Click;
-
-
 
             rateToolStripMenuItem.Image = Properties.Resources.star;
             rateToolStripMenuItem.Name = "rateToolStripMenuItem";
             resources.ApplyResources(rateToolStripMenuItem, "rateToolStripMenuItem");
             rateToolStripMenuItem.Click += rateToolStripMenuItem_Click;
 
-
-
             toolStripSeparator7.Name = "toolStripSeparator7";
             resources.ApplyResources(toolStripSeparator7, "toolStripSeparator7");
-
-
 
             resources.ApplyResources(propertiesContextMenuStripItem, "propertiesContextMenuStripItem");
             propertiesContextMenuStripItem.Image = Properties.Resources.magnifybrowse;
             propertiesContextMenuStripItem.Name = "propertiesContextMenuStripItem";
             propertiesContextMenuStripItem.Click += OpenProperties;
-
-
 
             exportDialog.DefaultExt = "txt";
             exportDialog.FileName = "New BCUninstaller Export";
@@ -874,682 +666,445 @@ namespace BulkCrapUninstaller.Forms
             exportDialog.RestoreDirectory = true;
             exportDialog.FileOk += exportDialog_FileOk;
 
-
-
             menuStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
             menuStrip.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, viewToolStripMenuItem, filteringToolStripMenuItem, basicOperationsToolStripMenuItem, advancedOperationsToolStripMenuItem, toolsToolStripMenuItem, helpToolStripMenuItem, debugToolStripMenuItem });
             resources.ApplyResources(menuStrip, "menuStrip");
             menuStrip.Name = "menuStrip";
-
-
 
             fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { reloadUninstallersToolStripMenuItem, toolStripSeparator1, loadUninstallerListToolStripMenuItem, toolStripSeparator30, exportSelectedToolStripMenuItem, exportToABatchUninstallScriptToolStripMenuItem, exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem, toolStripSeparator10, exitToolStripMenuItem });
             fileToolStripMenuItem.Name = "fileToolStripMenuItem";
             resources.ApplyResources(fileToolStripMenuItem, "fileToolStripMenuItem");
             fileToolStripMenuItem.DropDownOpening += fileToolStripMenuItem_DropDownOpening;
 
-
-
             resources.ApplyResources(reloadUninstallersToolStripMenuItem, "reloadUninstallersToolStripMenuItem");
             reloadUninstallersToolStripMenuItem.Name = "reloadUninstallersToolStripMenuItem";
             reloadUninstallersToolStripMenuItem.Click += ReloadUninstallers;
 
-
-
             toolStripSeparator1.Name = "toolStripSeparator1";
             resources.ApplyResources(toolStripSeparator1, "toolStripSeparator1");
-
-
 
             resources.ApplyResources(loadUninstallerListToolStripMenuItem, "loadUninstallerListToolStripMenuItem");
             loadUninstallerListToolStripMenuItem.Name = "loadUninstallerListToolStripMenuItem";
             loadUninstallerListToolStripMenuItem.Click += OpenUninstallLists;
 
-
-
             toolStripSeparator30.Name = "toolStripSeparator30";
             resources.ApplyResources(toolStripSeparator30, "toolStripSeparator30");
-
-
 
             exportSelectedToolStripMenuItem.Name = "exportSelectedToolStripMenuItem";
             resources.ApplyResources(exportSelectedToolStripMenuItem, "exportSelectedToolStripMenuItem");
             exportSelectedToolStripMenuItem.Click += exportSelectedToolStripMenuItem_Click;
 
-
-
             exportToABatchUninstallScriptToolStripMenuItem.Name = "exportToABatchUninstallScriptToolStripMenuItem";
             resources.ApplyResources(exportToABatchUninstallScriptToolStripMenuItem, "exportToABatchUninstallScriptToolStripMenuItem");
             exportToABatchUninstallScriptToolStripMenuItem.Click += exportToABatchUninstallScriptToolStripMenuItem_Click;
-
-
 
             exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Name = "exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem";
             resources.ApplyResources(exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem, "exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem");
             exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Click += exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem_Click;
 
-
-
             toolStripSeparator10.Name = "toolStripSeparator10";
             resources.ApplyResources(toolStripSeparator10, "toolStripSeparator10");
-
-
 
             exitToolStripMenuItem.Name = "exitToolStripMenuItem";
             resources.ApplyResources(exitToolStripMenuItem, "exitToolStripMenuItem");
             exitToolStripMenuItem.Click += exitToolStripMenuItem_Click;
-
-
 
             viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { showColorLegendToolStripMenuItem, displayToolbarToolStripMenuItem, showTreemapToolStripMenuItem, displaySettingsToolStripMenuItem, displayStatusbarToolStripMenuItem, toolStripSeparator12, useSystemThemeToolStripMenuItem, toolStripSeparator33, autosizeAllColumnsToolStripMenuItem });
             viewToolStripMenuItem.Name = "viewToolStripMenuItem";
             resources.ApplyResources(viewToolStripMenuItem, "viewToolStripMenuItem");
             viewToolStripMenuItem.DropDownOpening += viewToolStripMenuItem_DropDownOpening;
 
-
-
             showColorLegendToolStripMenuItem.Name = "showColorLegendToolStripMenuItem";
             resources.ApplyResources(showColorLegendToolStripMenuItem, "showColorLegendToolStripMenuItem");
-
-
 
             displayToolbarToolStripMenuItem.Checked = true;
             displayToolbarToolStripMenuItem.CheckState = CheckState.Checked;
             displayToolbarToolStripMenuItem.Name = "displayToolbarToolStripMenuItem";
             resources.ApplyResources(displayToolbarToolStripMenuItem, "displayToolbarToolStripMenuItem");
 
-
-
             showTreemapToolStripMenuItem.Name = "showTreemapToolStripMenuItem";
             resources.ApplyResources(showTreemapToolStripMenuItem, "showTreemapToolStripMenuItem");
-
-
 
             displaySettingsToolStripMenuItem.Checked = true;
             displaySettingsToolStripMenuItem.CheckState = CheckState.Checked;
             displaySettingsToolStripMenuItem.Name = "displaySettingsToolStripMenuItem";
             resources.ApplyResources(displaySettingsToolStripMenuItem, "displaySettingsToolStripMenuItem");
 
-
-
             displayStatusbarToolStripMenuItem.Checked = true;
             displayStatusbarToolStripMenuItem.CheckState = CheckState.Checked;
             displayStatusbarToolStripMenuItem.Name = "displayStatusbarToolStripMenuItem";
             resources.ApplyResources(displayStatusbarToolStripMenuItem, "displayStatusbarToolStripMenuItem");
 
-
-
             toolStripSeparator12.Name = "toolStripSeparator12";
             resources.ApplyResources(toolStripSeparator12, "toolStripSeparator12");
-
-
 
             useSystemThemeToolStripMenuItem.Checked = true;
             useSystemThemeToolStripMenuItem.CheckState = CheckState.Checked;
             useSystemThemeToolStripMenuItem.Name = "useSystemThemeToolStripMenuItem";
             resources.ApplyResources(useSystemThemeToolStripMenuItem, "useSystemThemeToolStripMenuItem");
 
-
-
             toolStripSeparator33.Name = "toolStripSeparator33";
             resources.ApplyResources(toolStripSeparator33, "toolStripSeparator33");
-
-
 
             autosizeAllColumnsToolStripMenuItem.Name = "autosizeAllColumnsToolStripMenuItem";
             resources.ApplyResources(autosizeAllColumnsToolStripMenuItem, "autosizeAllColumnsToolStripMenuItem");
             autosizeAllColumnsToolStripMenuItem.Click += autosizeAllColumnsToolStripMenuItem_Click;
-
-
 
             filteringToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { advancedApplicationsToolStripMenuItem, basicApplicationsToolStripMenuItem, systemComponentsToolStripMenuItem, everythingToolStripMenuItem, toolStripSeparator20, automaticallyStartedToolStripMenuItem, onlyWebBrowsersToolStripMenuItem, toolStripSeparator31, viewTweaksToolStripMenuItem, viewUnregisteredToolStripMenuItem, viewUpdatesToolStripMenuItem, viewInvalidToolStripMenuItem, viewWindowsFeaturesToolStripMenuItem, viewWindowsStoreAppsToolStripMenuItem, toolStripSeparator28, searchToolStripMenuItem });
             filteringToolStripMenuItem.Name = "filteringToolStripMenuItem";
             resources.ApplyResources(filteringToolStripMenuItem, "filteringToolStripMenuItem");
             filteringToolStripMenuItem.DropDownOpening += filteringToolStripMenuItem_DropDownOpening;
 
-
-
             advancedApplicationsToolStripMenuItem.Image = Properties.Resources.filter;
             advancedApplicationsToolStripMenuItem.Name = "advancedApplicationsToolStripMenuItem";
             resources.ApplyResources(advancedApplicationsToolStripMenuItem, "advancedApplicationsToolStripMenuItem");
             advancedApplicationsToolStripMenuItem.Click += advancedApplicationsToolStripMenuItem_Click;
 
-
-
             basicApplicationsToolStripMenuItem.Name = "basicApplicationsToolStripMenuItem";
             resources.ApplyResources(basicApplicationsToolStripMenuItem, "basicApplicationsToolStripMenuItem");
             basicApplicationsToolStripMenuItem.Click += basicApplicationsToolStripMenuItem_Click;
-
-
 
             systemComponentsToolStripMenuItem.Name = "systemComponentsToolStripMenuItem";
             resources.ApplyResources(systemComponentsToolStripMenuItem, "systemComponentsToolStripMenuItem");
             systemComponentsToolStripMenuItem.Click += systemComponentsToolStripMenuItem_Click;
 
-
-
             everythingToolStripMenuItem.Name = "everythingToolStripMenuItem";
             resources.ApplyResources(everythingToolStripMenuItem, "everythingToolStripMenuItem");
             everythingToolStripMenuItem.Click += everythingToolStripMenuItem_Click;
 
-
-
             toolStripSeparator20.Name = "toolStripSeparator20";
             resources.ApplyResources(toolStripSeparator20, "toolStripSeparator20");
-
-
 
             automaticallyStartedToolStripMenuItem.Image = Properties.Resources.timer;
             automaticallyStartedToolStripMenuItem.Name = "automaticallyStartedToolStripMenuItem";
             resources.ApplyResources(automaticallyStartedToolStripMenuItem, "automaticallyStartedToolStripMenuItem");
             automaticallyStartedToolStripMenuItem.Click += automaticallyStartedToolStripMenuItem_Click;
 
-
-
             onlyWebBrowsersToolStripMenuItem.Name = "onlyWebBrowsersToolStripMenuItem";
             resources.ApplyResources(onlyWebBrowsersToolStripMenuItem, "onlyWebBrowsersToolStripMenuItem");
             onlyWebBrowsersToolStripMenuItem.Click += onlyWebBrowsersToolStripMenuItem_Click;
 
-
-
             toolStripSeparator31.Name = "toolStripSeparator31";
             resources.ApplyResources(toolStripSeparator31, "toolStripSeparator31");
-
-
 
             viewTweaksToolStripMenuItem.Name = "viewTweaksToolStripMenuItem";
             resources.ApplyResources(viewTweaksToolStripMenuItem, "viewTweaksToolStripMenuItem");
             viewTweaksToolStripMenuItem.Click += viewTweaksToolStripMenuItem_Click;
 
-
-
             viewUnregisteredToolStripMenuItem.Name = "viewUnregisteredToolStripMenuItem";
             resources.ApplyResources(viewUnregisteredToolStripMenuItem, "viewUnregisteredToolStripMenuItem");
             viewUnregisteredToolStripMenuItem.Click += viewUnregisteredToolStripMenuItem_Click;
-
-
 
             viewUpdatesToolStripMenuItem.Name = "viewUpdatesToolStripMenuItem";
             resources.ApplyResources(viewUpdatesToolStripMenuItem, "viewUpdatesToolStripMenuItem");
             viewUpdatesToolStripMenuItem.Click += viewUpdatesToolStripMenuItem_Click;
 
-
-
             viewInvalidToolStripMenuItem.Name = "viewInvalidToolStripMenuItem";
             resources.ApplyResources(viewInvalidToolStripMenuItem, "viewInvalidToolStripMenuItem");
             viewInvalidToolStripMenuItem.Click += viewInvalidToolStripMenuItem_Click;
-
-
 
             viewWindowsFeaturesToolStripMenuItem.Name = "viewWindowsFeaturesToolStripMenuItem";
             resources.ApplyResources(viewWindowsFeaturesToolStripMenuItem, "viewWindowsFeaturesToolStripMenuItem");
             viewWindowsFeaturesToolStripMenuItem.Click += viewWindowsFeaturesToolStripMenuItem_Click;
 
-
-
             viewWindowsStoreAppsToolStripMenuItem.Name = "viewWindowsStoreAppsToolStripMenuItem";
             resources.ApplyResources(viewWindowsStoreAppsToolStripMenuItem, "viewWindowsStoreAppsToolStripMenuItem");
             viewWindowsStoreAppsToolStripMenuItem.Click += viewWindowsStoreAppsToolStripMenuItem_Click;
 
-
-
             toolStripSeparator28.Name = "toolStripSeparator28";
             resources.ApplyResources(toolStripSeparator28, "toolStripSeparator28");
-
-
 
             resources.ApplyResources(searchToolStripMenuItem, "searchToolStripMenuItem");
             searchToolStripMenuItem.Name = "searchToolStripMenuItem";
             searchToolStripMenuItem.Click += searchToolStripMenuItem_Click;
-
-
 
             basicOperationsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { uninstallToolStripMenuItem, quietUninstallToolStripMenuItem, modifyToolStripMenuItem, toolStripSeparator2, toolStripMenuItem8, toolStripMenuItem1, toolStripMenuItem14, onlineSearchToolStripMenuItem, rateToolStripMenuItem1, toolStripSeparator15, propertiesToolStripMenuItem });
             resources.ApplyResources(basicOperationsToolStripMenuItem, "basicOperationsToolStripMenuItem");
             basicOperationsToolStripMenuItem.Name = "basicOperationsToolStripMenuItem";
             basicOperationsToolStripMenuItem.DropDownOpening += basicOperationsToolStripMenuItem_DropDownOpening;
 
-
-
             resources.ApplyResources(uninstallToolStripMenuItem, "uninstallToolStripMenuItem");
             uninstallToolStripMenuItem.Name = "uninstallToolStripMenuItem";
             uninstallToolStripMenuItem.Click += RunLoudUninstall;
 
-
-
             resources.ApplyResources(quietUninstallToolStripMenuItem, "quietUninstallToolStripMenuItem");
             quietUninstallToolStripMenuItem.Name = "quietUninstallToolStripMenuItem";
             quietUninstallToolStripMenuItem.Click += RunQuietUninstall;
-
-
 
             modifyToolStripMenuItem.Image = Properties.Resources.edit_box;
             modifyToolStripMenuItem.Name = "modifyToolStripMenuItem";
             resources.ApplyResources(modifyToolStripMenuItem, "modifyToolStripMenuItem");
             modifyToolStripMenuItem.Click += modifyToolStripMenuItem_Click;
 
-
-
             toolStripSeparator2.Name = "toolStripSeparator2";
             resources.ApplyResources(toolStripSeparator2, "toolStripSeparator2");
-
-
 
             toolStripMenuItem8.DropDownItems.AddRange(new ToolStripItem[] { advancedClipCopyToolStripMenuItem, toolStripSeparator11, copyFullInformationToolStripMenuItem, toolStripMenuItem10, toolStripMenuItem11, toolStripMenuItem12, toolStripMenuItem13 });
             resources.ApplyResources(toolStripMenuItem8, "toolStripMenuItem8");
             toolStripMenuItem8.Name = "toolStripMenuItem8";
 
-
-
             advancedClipCopyToolStripMenuItem.Name = "advancedClipCopyToolStripMenuItem";
             resources.ApplyResources(advancedClipCopyToolStripMenuItem, "advancedClipCopyToolStripMenuItem");
             advancedClipCopyToolStripMenuItem.Click += OpenAdvancedClipboardCopy;
 
-
-
             toolStripSeparator11.Name = "toolStripSeparator11";
             resources.ApplyResources(toolStripSeparator11, "toolStripSeparator11");
-
-
 
             copyFullInformationToolStripMenuItem.Name = "copyFullInformationToolStripMenuItem";
             resources.ApplyResources(copyFullInformationToolStripMenuItem, "copyFullInformationToolStripMenuItem");
             copyFullInformationToolStripMenuItem.Click += ClipboardCopyFullInformation;
 
-
-
             toolStripMenuItem10.Name = "toolStripMenuItem10";
             resources.ApplyResources(toolStripMenuItem10, "toolStripMenuItem10");
             toolStripMenuItem10.Click += ClipboardCopyProgramName;
-
-
 
             toolStripMenuItem11.Name = "toolStripMenuItem11";
             resources.ApplyResources(toolStripMenuItem11, "toolStripMenuItem11");
             toolStripMenuItem11.Click += ClipboardCopyGuids;
 
-
-
             toolStripMenuItem12.Name = "toolStripMenuItem12";
             resources.ApplyResources(toolStripMenuItem12, "toolStripMenuItem12");
             toolStripMenuItem12.Click += ClipboardCopyRegistryPath;
-
-
 
             toolStripMenuItem13.Name = "toolStripMenuItem13";
             resources.ApplyResources(toolStripMenuItem13, "toolStripMenuItem13");
             toolStripMenuItem13.Click += ClipboardCopyUninstallString;
 
-
-
             toolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem5, toolStripMenuItem6, toolStripMenuItem7 });
             resources.ApplyResources(toolStripMenuItem1, "toolStripMenuItem1");
             toolStripMenuItem1.Name = "toolStripMenuItem1";
-
-
 
             toolStripMenuItem5.Name = "toolStripMenuItem5";
             resources.ApplyResources(toolStripMenuItem5, "toolStripMenuItem5");
             toolStripMenuItem5.Click += OpenInstallLocation;
 
-
-
             toolStripMenuItem6.Name = "toolStripMenuItem6";
             resources.ApplyResources(toolStripMenuItem6, "toolStripMenuItem6");
             toolStripMenuItem6.Click += OpenUninstallerLocation;
-
-
 
             toolStripMenuItem7.Name = "toolStripMenuItem7";
             resources.ApplyResources(toolStripMenuItem7, "toolStripMenuItem7");
             toolStripMenuItem7.Click += OpenInstallationSource;
 
-
-
             toolStripMenuItem14.Name = "toolStripMenuItem14";
             resources.ApplyResources(toolStripMenuItem14, "toolStripMenuItem14");
             toolStripMenuItem14.Click += OpenAssociatedWebPage;
-
-
 
             onlineSearchToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { googleToolStripMenuItem, alternativeToToolStripMenuItem, slantcoToolStripMenuItem1, toolStripSeparator27, toolStripMenuItem17, toolStripMenuItem18, toolStripMenuItem20, toolStripMenuItem19 });
             resources.ApplyResources(onlineSearchToolStripMenuItem, "onlineSearchToolStripMenuItem");
             onlineSearchToolStripMenuItem.Name = "onlineSearchToolStripMenuItem";
 
-
-
             googleToolStripMenuItem.Name = "googleToolStripMenuItem";
             resources.ApplyResources(googleToolStripMenuItem, "googleToolStripMenuItem");
             googleToolStripMenuItem.Click += googleToolStripMenuItem_Click;
-
-
 
             alternativeToToolStripMenuItem.Name = "alternativeToToolStripMenuItem";
             resources.ApplyResources(alternativeToToolStripMenuItem, "alternativeToToolStripMenuItem");
             alternativeToToolStripMenuItem.Click += alternativeToToolStripMenuItem_Click;
 
-
-
             slantcoToolStripMenuItem1.Name = "slantcoToolStripMenuItem1";
             resources.ApplyResources(slantcoToolStripMenuItem1, "slantcoToolStripMenuItem1");
             slantcoToolStripMenuItem1.Click += slantcoToolStripMenuItem_Click;
 
-
-
             toolStripSeparator27.Name = "toolStripSeparator27";
             resources.ApplyResources(toolStripSeparator27, "toolStripSeparator27");
-
-
 
             toolStripMenuItem17.Name = "toolStripMenuItem17";
             resources.ApplyResources(toolStripMenuItem17, "toolStripMenuItem17");
             toolStripMenuItem17.Click += fossHubcomToolStripMenuItem_Click;
 
-
-
             toolStripMenuItem18.Name = "toolStripMenuItem18";
             resources.ApplyResources(toolStripMenuItem18, "toolStripMenuItem18");
             toolStripMenuItem18.Click += sourceForgecomToolStripMenuItem_Click;
-
-
 
             toolStripMenuItem20.Name = "toolStripMenuItem20";
             resources.ApplyResources(toolStripMenuItem20, "toolStripMenuItem20");
             toolStripMenuItem20.Click += gitHubcomToolStripMenuItem_Click;
 
-
-
             toolStripMenuItem19.Name = "toolStripMenuItem19";
             resources.ApplyResources(toolStripMenuItem19, "toolStripMenuItem19");
             toolStripMenuItem19.Click += gitHubcomToolStripMenuItem_Click;
-
-
 
             rateToolStripMenuItem1.Image = Properties.Resources.star;
             rateToolStripMenuItem1.Name = "rateToolStripMenuItem1";
             resources.ApplyResources(rateToolStripMenuItem1, "rateToolStripMenuItem1");
             rateToolStripMenuItem1.Click += rateToolStripMenuItem_Click;
 
-
-
             toolStripSeparator15.Name = "toolStripSeparator15";
             resources.ApplyResources(toolStripSeparator15, "toolStripSeparator15");
-
-
 
             propertiesToolStripMenuItem.Image = Properties.Resources.properties;
             propertiesToolStripMenuItem.Name = "propertiesToolStripMenuItem";
             resources.ApplyResources(propertiesToolStripMenuItem, "propertiesToolStripMenuItem");
             propertiesToolStripMenuItem.Click += OpenProperties;
 
-
-
             advancedOperationsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { manualUninstallToolStripMenuItem, msiUninstalltoolStripMenuItem, toolStripSeparator14, renameToolStripMenuItem, disableAutostartToolStripMenuItem, deleteToolStripMenuItem, toolStripSeparator5, createBackupToolStripMenuItem, openKeyInRegeditToolStripMenuItem, toolStripSeparator32, takeOwnershipToolStripMenuItem });
             resources.ApplyResources(advancedOperationsToolStripMenuItem, "advancedOperationsToolStripMenuItem");
             advancedOperationsToolStripMenuItem.Name = "advancedOperationsToolStripMenuItem";
             advancedOperationsToolStripMenuItem.DropDownOpening += advancedOperationsToolStripMenuItem_DropDownOpening;
-
-
 
             manualUninstallToolStripMenuItem.Image = Properties.Resources.list;
             manualUninstallToolStripMenuItem.Name = "manualUninstallToolStripMenuItem";
             resources.ApplyResources(manualUninstallToolStripMenuItem, "manualUninstallToolStripMenuItem");
             manualUninstallToolStripMenuItem.Click += RunAdvancedUninstall;
 
-
-
             msiUninstalltoolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem2, toolStripMenuItem3, toolStripMenuItem4 });
             msiUninstalltoolStripMenuItem.Name = "msiUninstalltoolStripMenuItem";
             resources.ApplyResources(msiUninstalltoolStripMenuItem, "msiUninstalltoolStripMenuItem");
-
-
 
             toolStripMenuItem2.Name = "toolStripMenuItem2";
             resources.ApplyResources(toolStripMenuItem2, "toolStripMenuItem2");
             toolStripMenuItem2.Click += msiInstallContextMenuStripItem_Click;
 
-
-
             toolStripMenuItem3.Name = "toolStripMenuItem3";
             resources.ApplyResources(toolStripMenuItem3, "toolStripMenuItem3");
             toolStripMenuItem3.Click += msiUninstallContextMenuStripItem_Click;
-
-
 
             toolStripMenuItem4.Name = "toolStripMenuItem4";
             resources.ApplyResources(toolStripMenuItem4, "toolStripMenuItem4");
             toolStripMenuItem4.Click += msiQuietUninstallContextMenuStripItem_Click;
 
-
-
             toolStripSeparator14.Name = "toolStripSeparator14";
             resources.ApplyResources(toolStripSeparator14, "toolStripSeparator14");
-
-
 
             renameToolStripMenuItem.Name = "renameToolStripMenuItem";
             resources.ApplyResources(renameToolStripMenuItem, "renameToolStripMenuItem");
             renameToolStripMenuItem.Click += RenameEntries;
 
-
-
             disableAutostartToolStripMenuItem.Name = "disableAutostartToolStripMenuItem";
             resources.ApplyResources(disableAutostartToolStripMenuItem, "disableAutostartToolStripMenuItem");
             disableAutostartToolStripMenuItem.Click += disableAutostartToolStripMenuItem_Click;
-
-
 
             resources.ApplyResources(deleteToolStripMenuItem, "deleteToolStripMenuItem");
             deleteToolStripMenuItem.Name = "deleteToolStripMenuItem";
             deleteToolStripMenuItem.Click += DeleteRegistryEntries;
 
-
-
             toolStripSeparator5.Name = "toolStripSeparator5";
             resources.ApplyResources(toolStripSeparator5, "toolStripSeparator5");
-
-
 
             createBackupToolStripMenuItem.Name = "createBackupToolStripMenuItem";
             resources.ApplyResources(createBackupToolStripMenuItem, "createBackupToolStripMenuItem");
             createBackupToolStripMenuItem.Click += CreateRegistryBackup;
 
-
-
             openKeyInRegeditToolStripMenuItem.Name = "openKeyInRegeditToolStripMenuItem";
             resources.ApplyResources(openKeyInRegeditToolStripMenuItem, "openKeyInRegeditToolStripMenuItem");
             openKeyInRegeditToolStripMenuItem.Click += OpenInRegedit;
 
-
-
             toolStripSeparator32.Name = "toolStripSeparator32";
             resources.ApplyResources(toolStripSeparator32, "toolStripSeparator32");
 
-
-
             takeOwnershipToolStripMenuItem.Name = "takeOwnershipToolStripMenuItem";
             resources.ApplyResources(takeOwnershipToolStripMenuItem, "takeOwnershipToolStripMenuItem");
-
-
 
             toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openStartupManagerToolStripMenuItem, toolStripSeparator25, cleanUpProgramFilesToolStripMenuItem, targetMenuItem, uninstallFromDirectoryToolStripMenuItem, toolStripSeparator13, startDiskCleanupToolStripMenuItem, createRestorePointToolStripMenuItem, toolStripSeparator29, openProgramsAndFeaturesToolStripMenuItem, openSystemRestoreToolStripMenuItem, toolStripSeparator19, settingsToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             resources.ApplyResources(toolsToolStripMenuItem, "toolsToolStripMenuItem");
             toolsToolStripMenuItem.DropDownOpening += toolsToolStripMenuItem_DropDownOpening;
 
-
-
             resources.ApplyResources(openStartupManagerToolStripMenuItem, "openStartupManagerToolStripMenuItem");
             openStartupManagerToolStripMenuItem.Name = "openStartupManagerToolStripMenuItem";
             openStartupManagerToolStripMenuItem.Click += openStartupManagerToolStripMenuItem_Click;
 
-
-
             toolStripSeparator25.Name = "toolStripSeparator25";
             resources.ApplyResources(toolStripSeparator25, "toolStripSeparator25");
-
-
 
             resources.ApplyResources(cleanUpProgramFilesToolStripMenuItem, "cleanUpProgramFilesToolStripMenuItem");
             cleanUpProgramFilesToolStripMenuItem.Name = "cleanUpProgramFilesToolStripMenuItem";
             cleanUpProgramFilesToolStripMenuItem.Click += cleanUpProgramFilesToolStripMenuItem_Click;
-
-
 
             targetMenuItem.Image = Properties.Resources.target;
             resources.ApplyResources(targetMenuItem, "targetMenuItem");
             targetMenuItem.Name = "targetMenuItem";
             targetMenuItem.Click += OpenTargetWindow;
 
-
-
             uninstallFromDirectoryToolStripMenuItem.Name = "uninstallFromDirectoryToolStripMenuItem";
             resources.ApplyResources(uninstallFromDirectoryToolStripMenuItem, "uninstallFromDirectoryToolStripMenuItem");
             uninstallFromDirectoryToolStripMenuItem.Click += uninstallFromDirectoryToolStripMenuItem_Click;
 
-
-
             toolStripSeparator13.Name = "toolStripSeparator13";
             resources.ApplyResources(toolStripSeparator13, "toolStripSeparator13");
-
-
-
-
-
 
             startDiskCleanupToolStripMenuItem.Name = "startDiskCleanupToolStripMenuItem";
             resources.ApplyResources(startDiskCleanupToolStripMenuItem, "startDiskCleanupToolStripMenuItem");
             startDiskCleanupToolStripMenuItem.Click += startDiskCleanupToolStripMenuItem_Click;
 
-
-
-
-
-
             createRestorePointToolStripMenuItem.Name = "createRestorePointToolStripMenuItem";
             resources.ApplyResources(createRestorePointToolStripMenuItem, "createRestorePointToolStripMenuItem");
             createRestorePointToolStripMenuItem.Click += createRestorePointToolStripMenuItem_Click;
 
-
-
             toolStripSeparator29.Name = "toolStripSeparator29";
             resources.ApplyResources(toolStripSeparator29, "toolStripSeparator29");
-
-
 
             openProgramsAndFeaturesToolStripMenuItem.Name = "openProgramsAndFeaturesToolStripMenuItem";
             resources.ApplyResources(openProgramsAndFeaturesToolStripMenuItem, "openProgramsAndFeaturesToolStripMenuItem");
             openProgramsAndFeaturesToolStripMenuItem.Click += openProgramsAndFeaturesToolStripMenuItem_Click;
 
-
-
             openSystemRestoreToolStripMenuItem.Name = "openSystemRestoreToolStripMenuItem";
             resources.ApplyResources(openSystemRestoreToolStripMenuItem, "openSystemRestoreToolStripMenuItem");
             openSystemRestoreToolStripMenuItem.Click += openSystemRestoreToolStripMenuItem_Click;
 
-
-
             toolStripSeparator19.Name = "toolStripSeparator19";
             resources.ApplyResources(toolStripSeparator19, "toolStripSeparator19");
-
-
 
             resources.ApplyResources(settingsToolStripMenuItem, "settingsToolStripMenuItem");
             settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
             settingsToolStripMenuItem.Click += settingsToolStripMenuItem_Click;
-
-
 
             helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openHelpToolStripMenuItem, startSetupWizardToolStripMenuItem, toolStripSeparator16, checkForUpdatesToolStripMenuItem, submitFeedbackToolStripMenuItem, toolStripSeparator18, resetSettingsToolStripMenuItem, uninstallBCUninstallToolstripMenuItem, toolStripSeparator17, aboutToolStripMenuItem });
             helpToolStripMenuItem.Name = "helpToolStripMenuItem";
             resources.ApplyResources(helpToolStripMenuItem, "helpToolStripMenuItem");
             helpToolStripMenuItem.DropDownOpening += helpToolStripMenuItem_DropDownOpening;
 
-
-
             openHelpToolStripMenuItem.Image = Properties.Resources.information_circle;
             openHelpToolStripMenuItem.Name = "openHelpToolStripMenuItem";
             resources.ApplyResources(openHelpToolStripMenuItem, "openHelpToolStripMenuItem");
             openHelpToolStripMenuItem.Click += openHelpToolStripMenuItem_Click;
 
-
-
             startSetupWizardToolStripMenuItem.Name = "startSetupWizardToolStripMenuItem";
             resources.ApplyResources(startSetupWizardToolStripMenuItem, "startSetupWizardToolStripMenuItem");
             startSetupWizardToolStripMenuItem.Click += OnClickStartSetupWizard;
 
-
-
             toolStripSeparator16.Name = "toolStripSeparator16";
             resources.ApplyResources(toolStripSeparator16, "toolStripSeparator16");
-
-
 
             checkForUpdatesToolStripMenuItem.Name = "checkForUpdatesToolStripMenuItem";
             resources.ApplyResources(checkForUpdatesToolStripMenuItem, "checkForUpdatesToolStripMenuItem");
             checkForUpdatesToolStripMenuItem.Click += checkForUpdatesToolStripMenuItem_Click;
 
-
-
             resources.ApplyResources(submitFeedbackToolStripMenuItem, "submitFeedbackToolStripMenuItem");
             submitFeedbackToolStripMenuItem.Name = "submitFeedbackToolStripMenuItem";
             submitFeedbackToolStripMenuItem.Click += ReportIssue;
 
-
-
             toolStripSeparator18.Name = "toolStripSeparator18";
             resources.ApplyResources(toolStripSeparator18, "toolStripSeparator18");
-
-
 
             resetSettingsToolStripMenuItem.Name = "resetSettingsToolStripMenuItem";
             resources.ApplyResources(resetSettingsToolStripMenuItem, "resetSettingsToolStripMenuItem");
             resetSettingsToolStripMenuItem.Click += ResetSettingsDialog;
 
-
-
             uninstallBCUninstallToolstripMenuItem.Name = "uninstallBCUninstallToolstripMenuItem";
             resources.ApplyResources(uninstallBCUninstallToolstripMenuItem, "uninstallBCUninstallToolstripMenuItem");
             uninstallBCUninstallToolstripMenuItem.Click += uninstallBCUninstallToolstripMenuItem_Click;
 
-
-
             toolStripSeparator17.Name = "toolStripSeparator17";
             resources.ApplyResources(toolStripSeparator17, "toolStripSeparator17");
-
-
 
             resources.ApplyResources(aboutToolStripMenuItem, "aboutToolStripMenuItem");
             aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
             aboutToolStripMenuItem.Click += aboutToolStripMenuItem_Click;
 
-
-
             debugToolStripMenuItem.Name = "debugToolStripMenuItem";
             resources.ApplyResources(debugToolStripMenuItem, "debugToolStripMenuItem");
             debugToolStripMenuItem.Click += OpenDebugWindow;
-
-
 
             createBackupFileDialog.DefaultExt = "reg";
             createBackupFileDialog.FileName = "New Uninstaller Backup";
             resources.ApplyResources(createBackupFileDialog, "createBackupFileDialog");
             createBackupFileDialog.FileOk += createBackupFileDialog_FileOk;
 
-
-
             globalHotkeys1.ContainerControl = this;
             globalHotkeys1.StopWhenFormIsDisabled = true;
             globalHotkeys1.SuppressKeyPresses = true;
-
-
-
-
-
-
-            usageTracker.ContainerControl = this;
-
-
 
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
@@ -1693,7 +1248,6 @@ namespace BulkCrapUninstaller.Forms
         private PropertiesSidebar propertiesSidebar;
         private ToolStripMenuItem debugToolStripMenuItem;
         private ToolStripMenuItem uninstallBCUninstallToolstripMenuItem;
-        private UsageTracker usageTracker;
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel toolStripLabelStatus;
         private ToolStripStatusLabel toolStripLabelSize;

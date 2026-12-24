@@ -71,11 +71,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Frissítések keresése a program elindításakor</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Névtelen használati statisztika küldése</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Programok felhasználói értékelésének engedélyezése</value>
+    <value>Értékeléseim mentése erre a gépre</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>A program nyelve:</value>

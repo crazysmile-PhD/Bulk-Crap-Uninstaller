@@ -101,9 +101,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Otevřít GitHub na vyžádání.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Chcete-li poslat anonymní statistiku používání.</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU otevře koncept na GitHubu s verzemi a typem chyby a vybere ZIP v Průzkumníku. Před přiložením soubor zkontrolujte.</value>
   </data>
@@ -112,12 +109,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Můžete vyhledávat aktualizace ručně  na liště nabídky.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Automaticky posílat anonymní statistiku používání programu</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Odesláním této statistiky pomůže zlepšit BCUninstaller.</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Poškozený odinstalátor</value>
@@ -237,12 +228,6 @@ Upozornění: Ověření může trvat delší dobu.</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
     <value>Vítejte v BCUninstaller</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Chcete-li načíst a nahrajte aplikační ratingy</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Aktivovat uživatelských ratingy aplikací</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
     <value>ulk crap

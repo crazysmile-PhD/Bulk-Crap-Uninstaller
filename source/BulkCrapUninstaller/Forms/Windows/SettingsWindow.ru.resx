@@ -71,11 +71,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Поиск обновлений при запуске</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Отправлять анонимную статистику</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Включить пользовательский рейтинг приложений</value>
+    <value>Хранить мои оценки на этом компьютере</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Язык приложения:</value>
@@ -220,9 +217,6 @@ BCU будет ждать завершения одной команды для 
   <data name="checkBoxDpiaware.Text" xml:space="preserve">
     <value>масштабирование интерфейса с учётом DPI</value>
   </data>
-  <metadata name="usageTracker1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>

@@ -107,12 +107,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● 根据你的请求打开 GitHub。</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● 发送匿名使用情况统计信息。</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● 获取和上传应用程序评分</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU 会打开已填写版本和错误类型的 GitHub 草稿，并在文件资源管理器选中 ZIP。请先检查文件，拖入页面时 GitHub 就会收到附件。</value>
   </data>
@@ -121,15 +115,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>你可以从菜单栏手动搜索更新。</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>自动发送匿名使用情况统计信息</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>发送这些统计信息将有助于改进BCUninstaller</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>启用应用程序的用户评分</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>已损坏的卸载程序</value>

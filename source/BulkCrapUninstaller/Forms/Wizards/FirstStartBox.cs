@@ -57,9 +57,7 @@ namespace BulkCrapUninstaller.Forms
             _settings.BindControl(checkBoxOrphans, x => x.AdvancedDisplayOrphans, this);
 
 
-            _settings.BindControl(checkBoxSendStats, x => x.MiscSendStatistics, this);
             _settings.BindControl(checkBoxUpdateSearch, x => x.MiscCheckForUpdates, this);
-            _settings.BindControl(checkBoxRatings, x => x.MiscUserRatings, this);
 
             SettingsChoices.AddLanguages(comboBoxLanguage);
             SettingsChoices.SelectLanguage(comboBoxLanguage, _settings.Settings.Language);
@@ -151,8 +149,6 @@ namespace BulkCrapUninstaller.Forms
             {
                 resultXPos = _targetXPos;
             }
-
-
 
             resultXPos = Math.Clamp(resultXPos, scrollPanel.HorizontalScroll.Minimum, scrollPanel.HorizontalScroll.Maximum);
 

@@ -11,7 +11,6 @@ using System.Threading;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Functions.ApplicationList;
-using BulkCrapUninstaller.Functions.Tracking;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
@@ -58,10 +57,6 @@ namespace BulkCrapUninstaller.Forms
             checkBoxSysRestoreAvail.Checked = SysRestore.SysRestoreAvailable();
         }
 
-        private void button13_Click(object sender, EventArgs e)
-        {
-            UsageManager.FinishCollectingData();
-        }
 
         private void button1_Click_1(object sender, EventArgs e)
         {
@@ -81,14 +76,6 @@ namespace BulkCrapUninstaller.Forms
         private void button4_Click(object sender, EventArgs e)
         {
 
-
-
-
-
-
-
-
-
         }
 
         private void button5_Click(object sender, EventArgs e)
@@ -99,10 +86,6 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void button6_Click(object sender, EventArgs e)
-        {
-            UsageManager.SendUsageData();
-        }
 
         private void button7_Click(object sender, EventArgs e)
         {

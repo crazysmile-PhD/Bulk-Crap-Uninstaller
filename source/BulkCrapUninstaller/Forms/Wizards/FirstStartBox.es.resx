@@ -68,9 +68,6 @@
   <data name="p1languageExtradetails.Text" xml:space="preserve">
     <value>Si usted está dispuesto a ayudar a traducir BCUninstaller a su idioma, haga clic en el enlace de abajo para ponerse en contacto conmigo. ¡Toda ayuda es muy apreciada!</value>
   </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Para capturar y cargar puntuaciones de aplicaciones</value>
-  </data>
   <data name="buttonNext.Text" xml:space="preserve">
     <value>Continuar</value>
   </data>
@@ -82,9 +79,6 @@
   </data>
   <data name="p4netTitle.Text" xml:space="preserve">
     <value>Acceso a Internet</value>
-  </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Para enviar estadísticas de uso anónimas.</value>
   </data>
   <data name="p2viewDetail.Text" xml:space="preserve">
     <value>Todos los desinstaladores que se encuentran en el sistema están en la lista principal. Estas son algunas formas de navegar por estos datos:</value>
@@ -120,9 +114,6 @@ Si no está el desinstalador original tendrá que utilizar la opción "Desinstal
   <data name="checkBoxListProtected.Text" xml:space="preserve">
     <value>Mostrar desinstaladores marcados como "protegidos"</value>
   </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Habilitar puntuación de las aplicaciones</value>
-  </data>
   <data name="buttonLanguageApply.Text" xml:space="preserve">
     <value>Aplicar</value>
   </data>
@@ -140,9 +131,6 @@ Si no está el desinstalador original tendrá que utilizar la opción "Desinstal
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU abre un borrador de GitHub con las versiones y el tipo de error y selecciona el ZIP en el Explorador. Revise el archivo antes de adjuntarlo.</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>El envío de estas estadísticas ayudará a mejorar BCUninstaller.</value>
   </data>
   <data name="p5finishContact.Text" xml:space="preserve">
     <value>Ahora puede comenzar a utilizar BCUninstaller. Si tiene alguna pregunta o desea sugerir una nueva característica visite el siguiente enlace.</value>
@@ -204,9 +192,6 @@ como "protegidos"</value>
   </data>
   <data name="checkBoxCheckboxes.Text" xml:space="preserve">
     <value>Seleccionar usando checkboxes</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Enviar automáticamente estadísticas de uso anónimas</value>
   </data>
   <data name="p5finishTitle.Text" xml:space="preserve">
     <value>La instalación ha terminado

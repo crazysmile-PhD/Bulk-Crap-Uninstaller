@@ -104,12 +104,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Открыть GitHub по вашему запросу.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Для отправки анонимной статистики.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Для получения и загрузки рейтинга программ</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU откроет черновик на GitHub с версиями и типом ошибки и выделит ZIP в Проводнике. Проверьте файл перед прикреплением.</value>
   </data>
@@ -118,15 +112,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Вы можете искать обновления вручную в строке меню.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Отправлять анонимную статистику использования</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Эти статистические данные помогут улучшить BCUninstaller.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Включить пользовательские оценки приложений</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Повреждённые деинсталляторы</value>

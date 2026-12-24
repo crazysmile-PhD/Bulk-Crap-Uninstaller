@@ -68,9 +68,6 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Szukaj uaktualnień po starcie aplikacji</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Wysyłaj anonimowe statystyki</value>
-  </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Język aplikacji</value>
   </data>
@@ -138,7 +135,7 @@ Użyj pełnych ścieżek folderów, jedna ścieżka na linię. Nieprawidłowe ś
     <value>Automatycznie otwórz listę "Default.bcul" na starcie</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Włącz oceny użytkowników dla aplikacji</value>
+    <value>Zapisuj moje oceny na tym komputerze</value>
   </data>
   <data name="radioButtonBackupAsk.Text" xml:space="preserve">
     <value>Zawsze proś o utworzenie</value>

@@ -68,11 +68,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Zoeken naar updates tijdens het starten</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Anonieme gebruikers statistieken sturen</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Inschakelen gebruikers waarderingen van programma's</value>
+    <value>Mijn beoordelingen op deze pc opslaan</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Taal:</value>

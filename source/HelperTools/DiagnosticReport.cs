@@ -14,7 +14,7 @@ namespace Klocman;
 // independent of the machine name, user ID, logs, file paths and exception messages.
 internal sealed class DiagnosticReport
 {
-    internal const string Issues = "https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues";
+    internal const string Issues = ProjectLinks.Repository + "/issues";
     internal const int MaxBytes = 5 * 1024 * 1024;
     internal const int MaxReports = 5;
     private const string Prefix = "BCU-report-";

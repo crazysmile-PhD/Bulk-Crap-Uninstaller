@@ -98,9 +98,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Otwieranie GitHub na żądanie.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Aby wysłać anonimowe dane statystyczne.</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU otworzy szkic zgłoszenia w serwisie GitHub z wersjami i typem błędu oraz zaznaczy ZIP w Eksploratorze. Sprawdź plik przed dołączeniem.</value>
   </data>
@@ -109,12 +106,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Możesz ręcznie sprawdzać aktualizacje na Pasku Menu</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Automatycznie przesyłaj dane statystyczne</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Wysyłanie tych statystyk pomoże usprawnić działanie BCUninstaller.</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Uszkodzone dezinstalatory</value>
@@ -242,12 +233,6 @@ uninstaller</value>
   </data>
   <data name="buttonMore.Text" xml:space="preserve">
     <value>Więcej ustawień</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Aby pobrać i wysłać oceny aplikacji</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Włącz oceny użytkowników dla aplikacji</value>
   </data>
   <data name="buttonHelp.Text" xml:space="preserve">
     <value>Pokaż pomoc</value>

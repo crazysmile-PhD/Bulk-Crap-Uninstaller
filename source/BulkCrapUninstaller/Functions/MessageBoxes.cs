@@ -209,14 +209,6 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Information, Buttons.ButtonOk));
         }
 
-        internal static void NoNetworkConnected()
-        {
-            CustomMessageBox.ShowDialog(DefaultOwner,
-                new CmbBasicSettings(Localisable.MessageBoxes_NoNetworkConnected_Open_online_content,
-                    Localisable.MessageBoxes_NoNetworkConnected_Message,
-                    Localisable.MessageBoxes_NoNetworkConnected_Details,
-                    SystemIcons.Error, Buttons.ButtonOk));
-        }
 
         internal static void NothingToCopy()
         {

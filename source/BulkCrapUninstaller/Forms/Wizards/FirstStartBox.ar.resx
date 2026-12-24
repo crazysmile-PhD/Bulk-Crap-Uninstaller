@@ -86,12 +86,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● فتح GitHub عند طلبك.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>? لارسال احصاءات الاستخدام المجهول.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>? لجلب وتحميل تصنيفات التطبيق</value>
-  </data>
   <data name="checkBoxListSysComp.Text" xml:space="preserve">
     <value>"اظهار المثبتات التي تم وضع علامة عليها على انها "مكونات النظام</value>
   </data>
@@ -171,15 +165,6 @@ uninstaller</value>
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>يمكنك البحث عن التحديثات يدويا من شريط القوائم.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>ارسال احصائيات الاستخدام المجهول تلقائيا</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>سيساعد ارسال هذه الاحصاءات على تحسين المثبت.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>تمكين تصنيفات المستخدم للتطبيقات</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>الغاء التثبيت معطوب</value>

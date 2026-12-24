@@ -107,13 +107,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Άνοιγμα του GitHub κατόπιν αιτήματος.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Για αποστολή ανώνυμων στατιστικών χρήσης.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Για την ανάκτηση και αποστολή αξιολογήσεων εφαρμογής.
-</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>Το BCU ανοίγει ένα προσχέδιο στο GitHub με τις εκδόσεις και τον τύπο σφάλματος και επιλέγει το ZIP στην Εξερεύνηση. Ελέγξτε το αρχείο πριν το επισυνάψετε.</value>
   </data>
@@ -122,15 +115,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Μπορείτε να ψάξετε για ενημερώσεις χειροκίνητα από την μπάρα μενού.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Αυτόματη αποστολή ανώνυμων στατιστικών χρήσης</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Στέλνοντας αυτά τα στατιστικά θα βοηθηθεί η βελτίωση του BCUninstaller.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Ενεργοποίηση της βαθμολογίας εφαρμογών από τον χρήστη</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Κατεστραμμένοι απεγκαταστάτες</value>

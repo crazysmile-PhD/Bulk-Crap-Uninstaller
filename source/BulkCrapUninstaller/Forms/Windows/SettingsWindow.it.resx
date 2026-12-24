@@ -71,11 +71,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Cerca aggiornamenti all'avvio</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Invia statistiche d'uso anonime</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Abilita valutazioni utente delle applicazioni</value>
+    <value>Salva i miei voti su questo PC</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Lingua applicazione:</value>

@@ -552,9 +552,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_RatingUnavailable_Message" xml:space="preserve">
     <value>Nelze hodnotit aplikace, které nejsou správně nainstalovány.</value>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Průměrné hodnocení: {0}; Mé hodnocení: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Odinstalace programů se nezdařila, pravděpodobně kvůli kolizim. Počkejte na ostatní dokončení odinstalací a akci opakujte.  
 {0}

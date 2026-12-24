@@ -107,12 +107,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Mở GitHub khi bạn yêu cầu.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Để gửi số liệu thống kê sử dụng ẩn danh.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Để tải về và tải lên các đánh giá ứng dụng.</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU mở bản nháp GitHub với phiên bản và loại lỗi, rồi chọn ZIP trong Explorer. Hãy kiểm tra tệp trước khi đính kèm.</value>
   </data>
@@ -121,15 +115,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Bạn có thể kiểm tra cập nhật thủ công từ thanh menu.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Tự động gửi số liệu thống kê sử dụng ẩn danh</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Việc gửi các số liệu thống kê này sẽ giúp cải thiện BCUninstaller tốt hơn.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Bật tính năng hiển thị đánh giá ứng dụng từ người dùng</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Trình gỡ cài đặt bị lỗi</value>

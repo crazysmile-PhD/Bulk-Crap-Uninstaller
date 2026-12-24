@@ -83,13 +83,10 @@
     <value>起動時に「Default.bcul」という名前のアンインストールリストを自動的に読み込む</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>アプリケーションのユーザー評価を有効にする</value>
+    <value>アプリの評価をこの PC に保存する</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>起動時にアップデートを確認</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>匿名の使用統計を送信</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>アプリケーション言語:</value>

@@ -107,12 +107,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Öppna GitHub på begäran.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● För att skicka anonym användarstatistik.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● För att hämta och ladda upp appbetyg</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU öppnar ett utkast på GitHub med versioner och feltyp och markerar ZIP-filen i Utforskaren. Kontrollera filen innan du bifogar den.</value>
   </data>
@@ -121,15 +115,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Du kan söka efter uppdateringar manuellt från menyraden.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Skicka anonym användningsstatistik automatiskt</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Att skicka denna statistik hjälper till att förbättra BCUninstaller.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Aktivera användarbetyg för appar</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Korrupta avinstallationsprogram</value>

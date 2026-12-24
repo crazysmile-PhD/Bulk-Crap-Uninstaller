@@ -551,9 +551,6 @@ The lists are separated by a single newline.</comment>
     <value>{0} ứng dụng</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Đánh giá trung bình: {0}; Đánh giá của tôi: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Các bộ gỡ cài đặt sau đây không thể thực thi, rất có thể là do xung đột tiến trình chồng chéo. Vui lòng chờ các bộ gỡ cài đặt khác chạy xong rồi thử lại.
 {0}

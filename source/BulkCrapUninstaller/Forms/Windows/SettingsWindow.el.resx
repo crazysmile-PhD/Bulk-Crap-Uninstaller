@@ -82,13 +82,10 @@
     <value>Αυτόματη φόρτωση λίστας Απεγκατάστασης με όνομα "Default.bcul" κατά την εκκίνηση</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Ενεργοποίηση των βαθμολογιών χρήστη</value>
+    <value>Αποθήκευση αξιολογήσεων σε αυτόν τον υπολογιστή</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Έλεγχος για ενημερώσεις κατά την εκκίνηση</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Αποστολή ανώνυμων στατιστικών χρήσης</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Γλώσσα εφαρμογής</value>

@@ -49,7 +49,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             RatingManagerWrapper = new RatingManagerWrapper();
             RatingManagerWrapper.InitializeRatingColumn(_reference.olvColumnRating, _reference.uninstallerObjectListView);
-            _reference.FormClosed += (x, y) => { RatingManagerWrapper.ProcessGatheredRatings(); };
 
             _settings.Subscribe((sender, args) => RatingManagerWrapper.InitializeRatings(), x => x.MiscUserRatings, this);
         }

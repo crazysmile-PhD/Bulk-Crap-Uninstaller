@@ -559,9 +559,6 @@ Actualizando informações de inicialização...</value>
     <value>{0} aplicações</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Média da avaliação: {0}; A minha avaliação: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Os seguintes desinstaladores falharam a execução, ao que parece por causa de conflito. Por favor espere que outros desinstaladores  terminem a sua tarefa e tente de novo. 
 {0}

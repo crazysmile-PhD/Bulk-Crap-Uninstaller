@@ -68,9 +68,6 @@
   <data name="p4netTitle.Text" xml:space="preserve">
     <value>Omrežni dostop</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Za pošiljanje anonimne statistike o uporabi.</value>
-  </data>
   <data name="p2viewDetail.Text" xml:space="preserve">
     <value>Vsi najdeni odstranjevalci v vašem sistemu so v glavnem pogledu seznama. Tukaj je nekaj načinov za brskanje teh podatkov:</value>
   </data>
@@ -136,9 +133,6 @@ Iz menijske vrstice lahko ročno poiščete posodobitve.</value>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU odpre osnutek na GitHubu z različicami in vrsto napake ter izbere ZIP v Raziskovalcu. Preden priložite datoteko, jo preglejte.</value>
   </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Pošiljanje teh statistik nam bo pomagalo izboljšati BCUninstaller.</value>
-  </data>
   <data name="p1welcomeSubheading.Text" xml:space="preserve">
     <value>Ta čarovnik vam bo nudil hiter ogled in pomagal nastaviti aplikacijo.</value>
   </data>
@@ -199,9 +193,6 @@ Iz menijske vrstice lahko ročno poiščete posodobitve.</value>
   <data name="checkBoxCheckboxes.Text" xml:space="preserve">
     <value>Izberi s pomočjo potrditvenih polj</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Samodejno pošlji anonimno statistiko uporabe</value>
-  </data>
   <data name="p5finishTitle.Text" xml:space="preserve">
     <value>Namestitev je končana</value>
   </data>
@@ -244,12 +235,6 @@ uninstaller</value>
   </data>
   <data name="p1languageHeading.Text" xml:space="preserve">
     <value>Izbran jezik</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Za pridobivanje in nalaganje ocen aplikacije</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Omogoči uporabnikovo ocenjevanje aplikacije</value>
   </data>
   <data name="buttonHelp.Text" xml:space="preserve">
     <value>Prikaz pomoči</value>

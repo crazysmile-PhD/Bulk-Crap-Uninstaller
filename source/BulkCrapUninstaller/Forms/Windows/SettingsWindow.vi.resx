@@ -82,13 +82,10 @@
     <value>Tự động tải Danh sách bộ lọc gỡ cài đặt "Default.bcul" khi khởi động</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Bật tính năng hiển thị đánh giá ứng dụng từ người dùng</value>
+    <value>Lưu đánh giá của tôi trên máy tính này</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Tự động kiểm tra cập nhật khi khởi động</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Gửi số liệu thống kê sử dụng ẩn danh</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Ngôn ngữ ứng dụng:</value>

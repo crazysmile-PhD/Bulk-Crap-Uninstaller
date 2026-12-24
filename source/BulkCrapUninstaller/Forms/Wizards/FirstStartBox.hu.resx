@@ -104,12 +104,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● A GitHub megnyitása kérésre.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Névtelen használati statisztika elküldése.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Alkalmazás minősítések fel- és letöltése.</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>A BCU megnyitja a GitHub-vázlatot a verziókkal és a hibatípussal, majd kijelöli a ZIP-et az Intézőben. Csatolás előtt ellenőrizze a fájlt.</value>
   </data>
@@ -118,15 +112,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>A frissítéseket kézzel is megkeresheti a menüsorban.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Névtelen használati statisztika elküldése</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Ezeknek a statisztikáknak az elküldésével segíthet a program jobbá tételében.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Alkalmazások minősítésének engedélyezése</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Sérült eltávolítók</value>

@@ -663,9 +663,6 @@ The lists are separated by a single newline.</comment>
     <value>{0}應用程式</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>平均評分:{0};我的評分:{1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>在移除程式執行失敗後，可能是因為衝突。請等待其他移除程式完成後再試一次。
 {0}

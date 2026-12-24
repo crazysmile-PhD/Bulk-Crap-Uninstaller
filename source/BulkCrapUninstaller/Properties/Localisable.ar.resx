@@ -558,9 +558,6 @@ The lists are separated by a single newline.</comment>
     <value>{0} تطبيق(ات)</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>متوسط التقييم: {0}؛ تقييمي: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>فشل تنفيذ برامج إلغاء التثبيت التالية، على الأرجح بسبب تعارض. يرجى الانتظار حتى تنتهي برامج إلغاء التثبيت الأخرى ثم المحاولة مرة أخرى. 
 {0}

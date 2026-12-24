@@ -107,12 +107,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● 指示に応じて GitHub を開きます。</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● 匿名の使用統計を送信するため。</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● アプリケーションの評価を取得しアップロードするため。</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>バージョンとエラーの種類を記入した GitHub の下書きを開き、エクスプローラーで ZIP を選択します。添付する前に内容を確認してください。</value>
   </data>
@@ -121,15 +115,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>メニューバーから手動で更新を検索できます。</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>匿名の使用統計を自動的に送信する</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>これらの統計を送信することで、BCUninstallerの改善に役立ちます。</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>アプリケーションのユーザー評価を有効にする</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>壊れたアンインストーラー</value>

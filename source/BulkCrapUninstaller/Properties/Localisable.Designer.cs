@@ -1786,11 +1786,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string RatingEntry_ToString {
-            get {
-                return ResourceManager.GetString("RatingEntry_ToString", resourceCulture);
-            }
-        }
         
 
 

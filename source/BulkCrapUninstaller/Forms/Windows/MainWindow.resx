@@ -3280,12 +3280,6 @@
   <data name="&gt;&gt;splashScreen1.Type" xml:space="preserve">
     <value>Klocman.Forms.SplashScreen, KlocTools, Culture=neutral, PublicKeyToken=null</value>
   </data>
-  <data name="&gt;&gt;usageTracker.Name" xml:space="preserve">
-    <value>usageTracker</value>
-  </data>
-  <data name="&gt;&gt;usageTracker.Type" xml:space="preserve">
-    <value>BulkCrapUninstaller.Functions.Tracking.UsageTracker, BCUninstaller, Culture=neutral, PublicKeyToken=null</value>
-  </data>
   <data name="&gt;&gt;$this.Name" xml:space="preserve">
     <value>MainWindow</value>
   </data>
@@ -3294,9 +3288,6 @@
   </data>
   <metadata name="splashScreen1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>1175, 17</value>
-  </metadata>
-  <metadata name="usageTracker.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 60</value>
   </metadata>
   <data name="InventoryTitle" xml:space="preserve">
     <value>Applications</value>

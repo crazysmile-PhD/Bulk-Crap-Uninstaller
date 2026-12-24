@@ -8,11 +8,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
-using System.Security.Principal;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Klocman.Extensions;
 using Klocman.Native;
@@ -189,7 +186,6 @@ namespace Klocman.Tools
             "ZL9"
         };
 
-        private static long _uniqueUserId;
         public static string DefaultValueName => string.Empty;
 
         public static string GetProgramFilesX86Path()
@@ -215,30 +211,6 @@ namespace Klocman.Tools
         public static string GetSystemDriveName()
         {
             return Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows))?.TrimEnd('\\', '/');
-        }
-
-
-
-
-        public static long GetUniqueUserId()
-        {
-            if (_uniqueUserId == 0)
-            {
-                var digitsOnly = new Regex(@"[^\d]");
-                var parts = digitsOnly.Replace(GetUserSid().Value, " ")
-                    .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-
-                foreach (var part in parts)
-                {
-                    _uniqueUserId += long.Parse(part);
-                }
-            }
-            return _uniqueUserId;
-        }
-
-        public static SecurityIdentifier GetUserSid()
-        {
-            return WindowsIdentity.GetCurrent().User;
         }
 
 
@@ -325,54 +297,6 @@ namespace Klocman.Tools
 
 
 
-
-
-
-
-
-        public static bool IsNetworkAvailable()
-        {
-            return IsNetworkAvailable(0);
-        }
-
-
-
-
-
-
-
-
-
-        public static bool IsNetworkAvailable(long minimumSpeed)
-        {
-            if (!NetworkInterface.GetIsNetworkAvailable())
-                return false;
-
-            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
-            {
-
-                if ((ni.OperationalStatus != OperationalStatus.Up) ||
-                    (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) ||
-                    (ni.NetworkInterfaceType == NetworkInterfaceType.Tunnel))
-                    continue;
-
-
-                if (ni.Speed < minimumSpeed)
-                    continue;
-
-
-                if ((ni.Description.Contains("virtual", StringComparison.OrdinalIgnoreCase)) ||
-                    (ni.Name.Contains("virtual", StringComparison.OrdinalIgnoreCase)))
-                    continue;
-
-
-                if (ni.Description.Equals("Microsoft Loopback Adapter", StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                return true;
-            }
-            return false;
-        }
 
 
 

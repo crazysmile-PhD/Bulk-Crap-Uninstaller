@@ -1,27 +1,13 @@
-BCUninstaller by Marcin Szeniak collects the following information:
-- Anonymous usage statistics
-- User-selected application ratings
+BCUninstaller privacy
 
-All collected information is not personally identifiable, and does not include any sensitive information.
+This build does not generate a tracking ID or send usage statistics, ratings or crash reports to a developer server. If you enable personal ratings, they are stored in %LOCALAPPDATA%\BCUninstaller\Ratings.json on your computer. Disable ratings to hide them. You can delete that file to remove them.
 
-During first start of BCU an user ID is generated to help keep track of application ratings and usage statistics. It can be freely changed and is not guaranteed to be unique.
-
-Marcin Szeniak collects this information in order to provide the following benefits:
-- Improve BCUninstaller
-- Provide overall application ratings
-- Help plan future features and/or applications
-
-Marcin Szeniak shares this information with the following parties:
-- No one
-
-User-selected application ratings are used to generate overall application ratings, which are visible to all users.
+Update checks and links that you choose to open make network requests. Your browser or network provider may record them.
 
 GitHub issue reporting
 
 Choose Report a problem on GitHub to open a public issue draft. The browser URL includes the BCU, Windows and .NET versions, architecture, build ID, recent BCU action categories, error type, error code and BCU method name when available. These fields are sent to GitHub and may appear in your browser history.
 
-File Explorer selects a ZIP containing those fields, BCU method names and selected startup and scan timings from up to five recent BCU logs. It excludes raw log lines, exception messages, local paths, command lines and the generated user ID. Review the ZIP before dragging it into the issue. GitHub receives files as soon as you attach them, even before you submit. Issues and their attachments are public. BCU does not upload attachments or submit issues automatically.
+File Explorer selects a ZIP containing those fields, BCU method names and selected startup and scan timings from up to five recent BCU logs. It excludes raw log lines, exception messages, local paths, command lines and user IDs. Review the ZIP before dragging it into the issue. GitHub receives files as soon as you attach them, even before you submit. Issues and their attachments are public. BCU does not upload attachments or submit issues automatically.
 
 Generated ZIPs are at most 5 MiB each. BCU keeps the latest five in %LOCALAPPDATA%\BCUninstaller\Reports. You can delete them at any time.
-
-This policy is subject to change without notice. Please check this page for the latest privacy policy. If you disagree with this policy, please discontinue use of the application.

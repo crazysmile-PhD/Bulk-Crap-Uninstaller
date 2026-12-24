@@ -79,13 +79,10 @@
     <value>杂项</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>启用应用程序用户评分</value>
+    <value>在本机保存我的应用评分</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>启动时搜索更新</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>发送匿名使用情况统计信息</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>应用程序语言:</value>

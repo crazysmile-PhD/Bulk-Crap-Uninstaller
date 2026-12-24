@@ -1,19 +1,12 @@
 ﻿using System.ComponentModel;
 using System.Windows.Forms;
-using BulkCrapUninstaller.Functions.Tracking;
 
 namespace BulkCrapUninstaller.Forms
 {
     partial class JunkRemoveWindow
     {
 
-
-
         private IContainer components = null;
-
-
-
-
 
         protected override void Dispose(bool disposing)
         {
@@ -50,7 +43,6 @@ namespace BulkCrapUninstaller.Forms
             headerIntro = new Label();
             headerConfTitle = new Label();
             headerConfInfo = new Label();
-            usageTracker1 = new UsageTracker();
             listViewContextMenuStrip = new ContextMenuStrip(components);
             openToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator1 = new ToolStripSeparator();
@@ -63,36 +55,26 @@ namespace BulkCrapUninstaller.Forms
             listViewContextMenuStrip.SuspendLayout();
             SuspendLayout();
 
-
-
             exportDialog.DefaultExt = "txt";
             exportDialog.FileName = "New BCUninstaller Junk Export";
             resources.ApplyResources(exportDialog, "exportDialog");
             exportDialog.RestoreDirectory = true;
             exportDialog.FileOk += exportDialog_FileOk;
 
-
-
             resources.ApplyResources(buttonCancel, "buttonCancel");
             buttonCancel.DialogResult = DialogResult.Cancel;
             buttonCancel.Name = "buttonCancel";
             buttonCancel.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(buttonAccept, "buttonAccept");
             buttonAccept.Name = "buttonAccept";
             buttonAccept.UseVisualStyleBackColor = true;
             buttonAccept.Click += buttonAccept_Click;
 
-
-
             resources.ApplyResources(buttonExport, "buttonExport");
             buttonExport.Name = "buttonExport";
             buttonExport.UseVisualStyleBackColor = true;
             buttonExport.Click += buttonExport_Click;
-
-
 
             comboBoxChecker.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxChecker.FormattingEnabled = true;
@@ -102,8 +84,6 @@ namespace BulkCrapUninstaller.Forms
             comboBoxChecker.SelectedIndexChanged += comboBoxChecker_SelectedIndexChanged;
             comboBoxChecker.DropDownClosed += comboBoxChecker_DropDownClosed;
 
-
-
             resources.ApplyResources(checkBoxHideLowConfidence, "checkBoxHideLowConfidence");
             checkBoxHideLowConfidence.Checked = true;
             checkBoxHideLowConfidence.CheckState = CheckState.Checked;
@@ -111,8 +91,6 @@ namespace BulkCrapUninstaller.Forms
             checkBoxHideLowConfidence.UseVisualStyleBackColor = true;
             checkBoxHideLowConfidence.CheckedChanged += checkBoxHideLowConfidence_CheckedChanged;
             checkBoxHideLowConfidence.Click += checkBoxHideLowConfidence_Click;
-
-
 
             panel1.Controls.Add(buttonAccept);
             panel1.Controls.Add(buttonCancel);
@@ -122,15 +100,11 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
 
-
-
             groupBox1.Controls.Add(objectListViewMain);
             groupBox1.Controls.Add(flowLayoutPanel1);
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-
-
 
             objectListViewMain.AllColumns.Add(olvColumnPath);
             objectListViewMain.AllColumns.Add(olvColumnSafety);
@@ -148,19 +122,11 @@ namespace BulkCrapUninstaller.Forms
             objectListViewMain.CellDoubleClick += objectListViewMain_CellDoubleClick;
             objectListViewMain.CellRightClick += objectListViewMain_CellRightClick;
 
-
-
             resources.ApplyResources(olvColumnPath, "olvColumnPath");
-
-
 
             resources.ApplyResources(olvColumnSafety, "olvColumnSafety");
 
-
-
             resources.ApplyResources(olvColumnUninstallerName, "olvColumnUninstallerName");
-
-
 
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(headerIntro);
@@ -168,58 +134,36 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1.Controls.Add(headerConfInfo);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
 
-
-
             resources.ApplyResources(headerIntro, "headerIntro");
             headerIntro.Name = "headerIntro";
-
-
 
             resources.ApplyResources(headerConfTitle, "headerConfTitle");
             headerConfTitle.Name = "headerConfTitle";
 
-
-
             resources.ApplyResources(headerConfInfo, "headerConfInfo");
             headerConfInfo.Name = "headerConfInfo";
-
-
-
-            usageTracker1.ContainerControl = this;
-
-
 
             listViewContextMenuStrip.Items.AddRange(new ToolStripItem[] { openToolStripMenuItem, toolStripSeparator1, copyToClipboardToolStripMenuItem, detailsToolStripMenuItem });
             listViewContextMenuStrip.Name = "listViewContextMenuStrip";
             resources.ApplyResources(listViewContextMenuStrip, "listViewContextMenuStrip");
-
-
 
             resources.ApplyResources(openToolStripMenuItem, "openToolStripMenuItem");
             openToolStripMenuItem.Image = Properties.Resources.folderopen;
             openToolStripMenuItem.Name = "openToolStripMenuItem";
             openToolStripMenuItem.Click += openToolStripMenuItem_Click;
 
-
-
             toolStripSeparator1.Name = "toolStripSeparator1";
             resources.ApplyResources(toolStripSeparator1, "toolStripSeparator1");
-
-
 
             copyToClipboardToolStripMenuItem.Image = Properties.Resources.pagecopy;
             copyToClipboardToolStripMenuItem.Name = "copyToClipboardToolStripMenuItem";
             resources.ApplyResources(copyToClipboardToolStripMenuItem, "copyToClipboardToolStripMenuItem");
             copyToClipboardToolStripMenuItem.Click += copyToClipboardToolStripMenuItem_Click;
 
-
-
             detailsToolStripMenuItem.Image = Properties.Resources.magnifybrowse;
             detailsToolStripMenuItem.Name = "detailsToolStripMenuItem";
             resources.ApplyResources(detailsToolStripMenuItem, "detailsToolStripMenuItem");
             detailsToolStripMenuItem.Click += detailsToolStripMenuItem_Click;
-
-
 
             AcceptButton = buttonAccept;
             resources.ApplyResources(this, "$this");
@@ -254,7 +198,6 @@ namespace BulkCrapUninstaller.Forms
         private ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult> olvColumnPath;
         private ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult> olvColumnSafety;
         private ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult> olvColumnUninstallerName;
-        private UsageTracker usageTracker1;
         private FlowLayoutPanel flowLayoutPanel1;
         private Label headerConfInfo;
         private Label headerIntro;

@@ -549,9 +549,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_RatingUnavailable_Message" xml:space="preserve">
     <value>Ne morete ocenjevati nepravilno nameščenih aplikacij.</value>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Povprečna ocena: {0}; Moja ocena: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Naslednji odstranjevalci se niso uspešno zagnali, verjetno zaradi spora. Prosimo, da najprej počakate, da drugi odstranjevalci končajo delo in nato poskusite znova. 
 {0}

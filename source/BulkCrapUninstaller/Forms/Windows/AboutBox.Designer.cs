@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Windows.Forms;
-using BulkCrapUninstaller.Functions.Tracking;
 
 namespace BulkCrapUninstaller.Forms
 {
@@ -56,7 +55,6 @@ namespace BulkCrapUninstaller.Forms
             panel2 = new Panel();
             groupBox4 = new GroupBox();
             flowLayoutPanel2 = new FlowLayoutPanel();
-            usageTracker1 = new UsageTracker();
             groupBox1.SuspendLayout();
             panel1.SuspendLayout();
             panel4.SuspendLayout();
@@ -226,10 +224,6 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Name = "flowLayoutPanel2";
 
-
-            usageTracker1.ContainerControl = this;
-
-
             AcceptButton = button1;
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
@@ -281,7 +275,6 @@ namespace BulkCrapUninstaller.Forms
         private Label labelis64;
         private LinkLabel linkLabel6;
         private Label labelPortable;
-        private UsageTracker usageTracker1;
         private Label imageBox;
         private Panel panel1;
         private Panel panel3;

@@ -558,9 +558,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_RatingUnavailable_Message" xml:space="preserve">
     <value>Sie können Anwendungen nicht bewerteten wenn sie nicht vollständig installiert wurden.</value>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Durchschnittliche Bewertung: {0}; Meine Bewertung: {1}</value>
-  </data>
   <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
     <value>.NET Framework v4.0 nicht gefunden</value>
   </data>

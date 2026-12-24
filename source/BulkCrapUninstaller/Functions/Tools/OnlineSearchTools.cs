@@ -7,45 +7,44 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Web;
-using Klocman.Tools;
+using System.ComponentModel;
 using UninstallTools;
 
 namespace BulkCrapUninstaller.Functions.Tools
 {
-    public static class OnlineSearchTools
+    internal static class OnlineSearchTools
     {
         public static void SearchGoogle(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://www.google.com/search?q=", GetFullName, SearchSeparatorType.Plus);
+            SearchOnline(selectedUninstallers, @"https://www.google.com/search?q=", GetFullName);
         }
         public static void SearchFilehippo(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"http://filehippo.com/search?q=", GetTrimmedName, SearchSeparatorType.Plus);
+            SearchOnline(selectedUninstallers, @"https://filehippo.com/search?q=", GetTrimmedName);
         }
         public static void SearchSourceforge(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://sourceforge.net/directory/?q=", GetTrimmedName, SearchSeparatorType.Escaped);
+            SearchOnline(selectedUninstallers, @"https://sourceforge.net/directory/?q=", GetTrimmedName);
         }
 
         public static void SearchFosshub(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://www.fosshub.com/search/", GetTrimmedName, SearchSeparatorType.Escaped);
+            SearchOnline(selectedUninstallers, @"https://www.fosshub.com/search/", GetTrimmedName);
         }
 
         public static void SearchAlternativeTo(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://alternativeto.net/browse/search/?q=", GetTrimmedName, SearchSeparatorType.Plus);
+            SearchOnline(selectedUninstallers, @"https://alternativeto.net/browse/search/?q=", GetTrimmedName);
         }
 
         public static void SearchGithub(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://github.com/search?q=", GetTrimmedName, SearchSeparatorType.Plus);
+            SearchOnline(selectedUninstallers, @"https://github.com/search?q=", GetTrimmedName);
         }
 
         public static void SearchSlantCo(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers)
         {
-            SearchOnline(selectedUninstallers, @"https://www.slant.co/search?query=", GetTrimmedName, SearchSeparatorType.Escaped);
+            SearchOnline(selectedUninstallers, @"https://www.slant.co/search?query=", GetTrimmedName);
         }
 
         private static string GetTrimmedName(ApplicationUninstallerEntry entry)
@@ -59,47 +58,21 @@ namespace BulkCrapUninstaller.Functions.Tools
             return entry.DisplayName;
         }
 
-        public static void SearchOnline(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers, string searchString, Func<ApplicationUninstallerEntry, string> searchStringGetter, SearchSeparatorType spaceReplacement)
+        private static void SearchOnline(IEnumerable<ApplicationUninstallerEntry> entries, string prefix,
+            Func<ApplicationUninstallerEntry, string> getName)
         {
-            if (WindowsTools.IsNetworkAvailable())
+            var names = entries.Select(getName).Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.Ordinal).ToList();
+            if (MessageBoxes.SearchOnlineMessageBox(names.Count) != MessageBoxes.PressedButton.Yes) return;
+            try
             {
-                var items = selectedUninstallers
-                    .Select(searchStringGetter)
-                    .Where(x => !string.IsNullOrEmpty(x))
-                    .Select(str =>
-                    {
-                        switch (spaceReplacement)
-                        {
-                            case SearchSeparatorType.Plus:
-                                return HttpUtility.UrlEncode(str);
-
-                            case SearchSeparatorType.Escaped:
-                                return HttpUtility.UrlEncode(str).Replace("+", "%20");
-                            default:
-                                throw new ArgumentOutOfRangeException(nameof(spaceReplacement), spaceReplacement, null);
-                        }
-                    }).Select(y => string.Concat(searchString, y)).ToList();
-
-                if (MessageBoxes.SearchOnlineMessageBox(items.Count) == MessageBoxes.PressedButton.Yes)
-                {
-                    try
-                    {
-                        items.ForEach(x => Process.Start(new ProcessStartInfo(x) { UseShellExecute = true }));
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBoxes.SearchOnlineError(ex);
-                    }
-                }
+                foreach (var name in names)
+                    Process.Start(new ProcessStartInfo(prefix + Uri.EscapeDataString(name)) { UseShellExecute = true })?.Dispose();
             }
-            else
-                MessageBoxes.NoNetworkConnected();
-        }
-
-        public enum SearchSeparatorType
-        {
-            Plus,
-            Escaped
+            catch (Exception error) when (error is Win32Exception or InvalidOperationException)
+            {
+                MessageBoxes.SearchOnlineError(error);
+            }
         }
     }
 }

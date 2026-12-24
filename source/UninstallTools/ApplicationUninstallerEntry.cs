@@ -422,25 +422,13 @@ namespace UninstallTools
 
         public Uri GetAboutUri()
         {
-            var temp = AboutUrl;
-            if (!temp.IsNotEmpty()) return null;
+            var value = AboutUrl?.Trim();
+            if (string.IsNullOrEmpty(value)) return null;
+            if (value.StartsWith("www.", StringComparison.OrdinalIgnoreCase)) value = "https://" + value;
 
-            temp = temp.ToLowerInvariant().Replace("www.",
-                temp.StartsWith("www.", StringComparison.InvariantCulture) ? @"http://www." : string.Empty);
-
-            try
-            {
-                return new Uri(temp, UriKind.Absolute);
-            }
-            catch
-            {
-                return null;
-            }
+            return Uri.TryCreate(value, UriKind.Absolute, out var link)
+                && link is { Scheme: "https" or "http", UserInfo.Length: 0, Host.Length: > 0 } ? link : null;
         }
-
-
-
-
 
         public bool? IsCertificateValid(bool onlyStored)
         {

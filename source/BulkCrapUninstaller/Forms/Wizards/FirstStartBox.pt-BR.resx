@@ -86,12 +86,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Abrir o GitHub quando solicitado.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Para enviar estatísticas anônimas de utilização.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Para obter e fazer upload de classificações de aplicativos</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>O BCU abre um rascunho no GitHub com as versões e o tipo de erro e seleciona o ZIP no Explorador. Confira o arquivo antes de anexá-lo.</value>
   </data>
@@ -100,15 +94,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Você pode procurar atualizações manualmente na barra de menus.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Enviar automaticamente estatísticas de uso anônimo</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>O envio dessas estatísticas ajudará a melhorar o BCUninstaller.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Habilitar classificações de usuários de aplicativos</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Desinstaladores corrompidos</value>

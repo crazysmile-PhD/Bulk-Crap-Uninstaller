@@ -68,9 +68,6 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Vyhledat aktualizace po spuštění</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Poslat anonymní statistiky používání</value>
-  </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Jazyk aplikace:</value>
   </data>
@@ -135,7 +132,7 @@ Použít celou cestu ke složce, jedna cesta na řádek. Neplatné cesty a neexi
     <value>Automaticky otevřený seznam "Default.bcul" na startu</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Aktivovat uživatelských ratingy aplikací</value>
+    <value>Ukládat má hodnocení do tohoto počítače</value>
   </data>
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Vždy zobrazovat nepotřebné s nízkou důvěrou</value>
@@ -203,9 +200,6 @@ Použít celou cestu ke složce, jedna cesta na řádek. Neplatné cesty a neexi
   <data name="checkBoxChoco.Text" xml:space="preserve">
     <value>Chocolatey</value>
   </data>
-  <metadata name="usageTracker1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>

@@ -98,9 +98,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Ouvrir GitHub à votre demande.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Pour envoyer des statistiques anonymes d'utilisation.</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU ouvre un brouillon GitHub avec les versions et le type d’erreur, puis sélectionne le ZIP dans l’Explorateur. Vérifiez le fichier avant de le joindre.</value>
   </data>
@@ -110,12 +107,6 @@ de l'application</value>
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Vous pouvez chercher manuellement les mises à jour depuis la barre de menus.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Envoyer automatiquement les statistiques anonymes d'utilisation</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>L'envoi de ces statistiques aidera à améliorer BCUninstaller.</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Désinstalleurs corrompus</value>
@@ -245,12 +236,6 @@ uninstaller</value>
   </data>
   <data name="buttonMore.Text" xml:space="preserve">
     <value>Plus de réglages</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Pour récupérer et envoyer les notes d'application.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Activer les notes utilisateur des applications</value>
   </data>
   <data name="buttonHelp.Text" xml:space="preserve">
     <value>Voir l'aide</value>

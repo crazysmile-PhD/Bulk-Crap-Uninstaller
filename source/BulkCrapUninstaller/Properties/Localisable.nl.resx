@@ -399,9 +399,6 @@ The lists are separated by a single newline.</comment>
   <data name="Progress_Finishing_Icons" xml:space="preserve">
     <value>Pictogrammen laden...</value>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Gemiddelde waardering: {0}; Mijn waardering: {1}</value>
-  </data>
   <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
     <value>Controleer dat de netwerkkabel is aangesloten. Indien u gebruik maakt van Wi-Fi, controleer dan de signaalsterkte.</value>
   </data>

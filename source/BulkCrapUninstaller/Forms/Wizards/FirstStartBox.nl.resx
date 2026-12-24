@@ -105,12 +105,6 @@ Als u vragen hebt of een nieuwe functie wilt voorstellen, gelieve onderstaande l
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● GitHub op uw verzoek openen.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Voor het versturen van anonieme gebruikers statistieken.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Voor het ophalen en uploaden van toepassings waarderingen</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU opent een concept op GitHub met versies en het fouttype en selecteert de ZIP in Verkenner. Controleer het bestand voordat u het bijvoegt.</value>
   </data>
@@ -119,15 +113,6 @@ Als u vragen hebt of een nieuwe functie wilt voorstellen, gelieve onderstaande l
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>In de menubalk kunt u ook handmatig naar updates zoeken.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Automatisch anonieme gebruiks statistieken versturen</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Deze statistieken helpen om BCUninstaller te verbeteren.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Inschakelen gebruikers beoordelingen voor programma's.</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Beschadigde de-installer</value>

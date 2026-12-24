@@ -82,13 +82,10 @@
     <value>Automatisk laddning av avinstallationslista med namnet "Default.bcul" vid start</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Aktivera användarbedömningar av appar</value>
+    <value>Spara mina betyg på den här datorn</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Sök efter uppdateringar vid start</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Skicka anonym användningsstatistik</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Appspråk:</value>

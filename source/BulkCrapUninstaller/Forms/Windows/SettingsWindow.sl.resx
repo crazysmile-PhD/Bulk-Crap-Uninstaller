@@ -71,9 +71,6 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Ob zagonu, pošči posodobitve</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Pošlji anonimno statistiko uporabe</value>
-  </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Jezik aplikacije:</value>
   </data>
@@ -135,7 +132,7 @@ Uporabite polne poti imenikov, eno pot na vrstico. Neveljavne poti in neobstoje�
     <value>Nastavitve BCUninstallerja</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Omogoči uporabnikove ocene aplikacij</value>
+    <value>Shrani moje ocene v ta računalnik</value>
   </data>
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Vedno pokaži smeti z nizko oceno</value>
@@ -210,9 +207,6 @@ Uporabite polne poti imenikov, eno pot na vrstico. Neveljavne poti in neobstoje�
     <value>Preišči odstranljive diske</value>
     <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
-  <metadata name="usageTracker1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>

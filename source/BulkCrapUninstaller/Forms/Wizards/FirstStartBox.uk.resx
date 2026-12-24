@@ -104,12 +104,6 @@
   <data name="p4netDesc2.Text" xml:space="preserve">
     <value>● Відкрити GitHub на ваш запит.</value>
   </data>
-  <data name="p4netDesc3.Text" xml:space="preserve">
-    <value>● Для надсилання анонімної статистики використання.</value>
-  </data>
-  <data name="p4netDesc4.Text" xml:space="preserve">
-    <value>● Для отримання та надсилання оцінок програм</value>
-  </data>
   <data name="p4netErrors.Text" xml:space="preserve">
     <value>BCU відкриє чернетку на GitHub з версіями й типом помилки та вибере ZIP у Провіднику. Перевірте файл перед прикріпленням.</value>
   </data>
@@ -118,15 +112,6 @@
   </data>
   <data name="p4netUpdateAdd.Text" xml:space="preserve">
     <value>Ви можете шукати оновлення вручну через рядок меню.</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Автоматично надсилати анонімну статистику використання</value>
-  </data>
-  <data name="p4netUsageAdd.Text" xml:space="preserve">
-    <value>Надсилання цієї статистики допоможе покращити BCUninstaller.</value>
-  </data>
-  <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Увімкнути користувацькі оцінки програм</value>
   </data>
   <data name="pCorTitle.Text" xml:space="preserve">
     <value>Пошкоджені деінсталятори</value>

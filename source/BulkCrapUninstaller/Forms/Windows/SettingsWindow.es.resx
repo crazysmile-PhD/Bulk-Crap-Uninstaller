@@ -75,7 +75,7 @@
     <value>Cargar automáticamente la lista de desinstalación llamada "Default.bcul" al iniciar</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Activar calificaciones de las aplicaciones</value>
+    <value>Guardar mis valoraciones en este equipo</value>
   </data>
   <data name="tabPageFolders.Text" xml:space="preserve">
     <value>Carpetas</value>
@@ -103,9 +103,6 @@
   </data>
   <data name="groupBoxMessages.Text" xml:space="preserve">
     <value>Cajas de mensaje</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Enviar estadísticas de uso anónimas</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Buscar restos tras desinstalar</value>

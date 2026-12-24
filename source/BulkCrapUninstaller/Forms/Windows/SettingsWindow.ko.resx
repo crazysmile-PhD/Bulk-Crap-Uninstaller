@@ -82,13 +82,10 @@
     <value>시작할 때 "Default.bcul"이라는 이름의 제거 목록을 자동으로 불러오기</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>응용 프로그램들에 대한 사용자 평가 기능을 사용 설정</value>
+    <value>이 PC에 내 앱 평점 저장</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>시작할 때 업데이트를 검색</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>익명 사용 통계를 보냄</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>응용 프로그램 언어:</value>

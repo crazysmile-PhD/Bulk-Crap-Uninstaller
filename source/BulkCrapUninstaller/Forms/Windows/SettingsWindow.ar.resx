@@ -74,11 +74,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>البحث عن التحديثات عند بدء التشغيل</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>ارسال احصائيات الاستخدام المجهول</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>تمكين تصنيفات المستخدم للتطبيقات</value>
+    <value>حفظ تقييماتي على هذا الكمبيوتر</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>لغة التطبيق:</value>

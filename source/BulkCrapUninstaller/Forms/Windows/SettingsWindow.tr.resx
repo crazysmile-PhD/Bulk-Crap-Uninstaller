@@ -76,13 +76,10 @@
     <value>Çeşitli</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Uygulamaların kullanıcı derecelendirmelerini etkinleştir</value>
+    <value>Puanlarımı bu bilgisayara kaydet</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Başlangıçta güncellemeleri denetle</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Anonim kullanım istatistikleri gönder</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Uygulama dili:</value>
