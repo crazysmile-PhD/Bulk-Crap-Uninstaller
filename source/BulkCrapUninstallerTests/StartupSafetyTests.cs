@@ -122,6 +122,36 @@ public sealed class StartupSafetyTests
     }
 
     [TestMethod]
+    public void NestedReplacedOrSharedTasksCannotPassAReview()
+    {
+        Assert.IsTrue(TaskRegistration.IsRootTask("App", @"\App"));
+        Assert.IsFalse(TaskRegistration.IsRootTask("App", @"\Folder\App"));
+        Assert.IsFalse(TaskRegistration.IsRootTask(@"Folder\App", @"\Folder\App"));
+        Assert.IsFalse(TaskRegistration.IsRootTask("..", @"\.."));
+        var expected = new TaskRegistration("App", "one action", true);
+        expected.Verify(expected with { });
+        Assert.ThrowsExactly<IOException>(() => expected.Verify(expected with { Name = "Other" }));
+        Assert.ThrowsExactly<IOException>(() => expected.Verify(expected with { Xml = "a different action" }));
+        Assert.ThrowsExactly<IOException>(() => expected.Verify(expected with { Enabled = false }));
+    }
+
+    [TestMethod]
+    public void TaskBackupPreservesTheDeclaredEncodingAndOnlyContainsTheReviewedDefinition()
+    {
+        const string xml = """
+            <?xml version="1.0" encoding="UTF-16"?>
+            <Task xmlns="urn:test"><Actions><Exec><Command>C:\測試\程式.exe</Command></Exec></Actions></Task>
+            """;
+        var command = TaskEntryFactory.SingleAction(xml);
+        Assert.IsNotNull(command);
+        var entry = new TaskEntry(new TaskRegistration("程式", xml, true), command);
+        entry.CreateBackup(_folder.FullName);
+        var file = _folder.GetFiles("*.xml").Single();
+        Assert.AreEqual(xml, File.ReadAllText(file.FullName));
+        Assert.AreEqual("Task", System.Xml.Linq.XDocument.Load(file.FullName).Root?.Name.LocalName);
+    }
+
+    [TestMethod]
     public void ATaskWithOtherActionsCannotBelongToOneExecutable()
     {
         static string Task(string actions) => $"<Task xmlns='urn:test'><Actions>{actions}</Actions></Task>";
@@ -129,6 +159,8 @@ public sealed class StartupSafetyTests
         Assert.IsNull(TaskEntryFactory.SingleAction(Task(run + run)));
         Assert.IsNull(TaskEntryFactory.SingleAction(Task("<ComHandler/>" + run)));
         Assert.IsNull(TaskEntryFactory.SingleAction(Task("<Exec/>")));
+        Assert.IsNull(TaskEntryFactory.SingleAction(Task("<Exec><Command>one</Command><Command>two</Command></Exec>")));
+        Assert.ThrowsExactly<System.Xml.XmlException>(() => TaskEntryFactory.SingleAction("<!DOCTYPE Task>" + Task(run)));
         var command = TaskEntryFactory.SingleAction(Task(run));
         Assert.IsNotNull(command);
         Assert.AreEqual(@"C:\Fixture\app.exe", command.FileName);

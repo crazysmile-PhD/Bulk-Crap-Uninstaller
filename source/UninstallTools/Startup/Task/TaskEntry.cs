@@ -7,77 +7,49 @@
 using System;
 using System.IO;
 using Klocman.Tools;
-using Microsoft.Win32.TaskScheduler;
+using Klocman;
+using System.Text;
 using UninstallTools.Properties;
-using ScheduledTask = Microsoft.Win32.TaskScheduler.Task;
 
 namespace UninstallTools.Startup.Task;
 
 public sealed class TaskEntry : StartupEntryBase
 {
-    private readonly string _path;
-    private string _xml;
-    private bool _disabled;
+    private TaskRegistration _registration;
 
-    internal TaskEntry(string name, string path, string xml, bool enabled, ProcessStartCommand command)
+    internal TaskEntry(TaskRegistration registration, ProcessStartCommand command)
     {
-        _path = path;
-        _xml = xml;
-        _disabled = !enabled;
-        ProgramName = name;
+        _registration = registration;
+        ProgramName = EntryLongName = registration.Name;
         Command = command.ToString();
         CommandFilePath = Environment.ExpandEnvironmentVariables(command.FileName);
-        ParentShortName = Localisation.Startup_ShortName_Task;
-        ParentLongName = ParentShortName + path;
-        EntryLongName = name;
+        ParentLongName = ParentShortName = Localisation.Startup_ShortName_Task;
         FillInformationFromFile(CommandFilePath);
     }
 
     public override bool Disabled
     {
-        get => _disabled;
+        get => !_registration.Enabled;
         set
         {
-            if (value == _disabled) return;
-            using var task = OpenReviewed();
-            task.Enabled = !value;
-            _xml = task.Xml;
-            _disabled = value;
+            if (value == Disabled) return;
+            if (!CanModify) throw new IOException($"Cannot modify task {ProgramName}.");
+            _registration = ScheduledTasks.SetEnabled(_registration, !value);
         }
     }
 
-    private ScheduledTask OpenReviewed()
-    {
-        var task = TaskService.Instance.GetTask(_path);
-        try
-        {
-            if (task != null && string.Equals(task.Path, _path, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(task.Xml, _xml, StringComparison.Ordinal)) return task;
-            throw new IOException($"The startup task is missing or changed: {_path}");
-        }
-        catch
-        {
-            task?.Dispose();
-            throw;
-        }
-    }
+    internal override void DeleteCore() => ScheduledTasks.Delete(_registration);
 
-    internal override void DeleteCore()
-    {
-        using var task = OpenReviewed();
-        using var folder = task.Folder;
-        folder.DeleteTask(task.Name, true);
-    }
-
-    public override bool StillExists()
-    {
-        using var task = TaskService.Instance.GetTask(_path);
-        return task != null && string.Equals(task.Xml, _xml, StringComparison.Ordinal);
-    }
+    public override bool StillExists() => ScheduledTasks.Matches(_registration);
 
     public override void CreateBackup(string backupPath)
     {
         var name = PathTools.SanitizeFileName(ParentShortName + " - " + EntryLongName) + ".xml";
-        File.WriteAllText(Path.Combine(backupPath, name), _xml);
+        LocalFile.Replace(Path.Combine(backupPath, name), stream =>
+        {
+            // IRegisteredTask.Xml declares UTF-16.
+            using var output = new StreamWriter(stream, Encoding.Unicode, leaveOpen: true);
+            output.Write(_registration.Xml);
+        });
     }
 }

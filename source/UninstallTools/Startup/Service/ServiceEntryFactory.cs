@@ -31,6 +31,12 @@ internal static class ServiceEntryFactory
 {
     internal static IEnumerable<ServiceEntry> GetServiceEntries()
     {
+        foreach (var registration in ReadRegistrations())
+            yield return new ServiceEntry(registration);
+    }
+
+    internal static IEnumerable<ServiceRegistration> ReadRegistrations()
+    {
         // Reading the enabled state while painting or sorting a row used to issue a WMI
         // request per property access. Capture every field in the same forward-only query.
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -43,7 +49,7 @@ internal static class ServiceEntryFactory
             ServiceRegistration? registration;
             using (service) registration = Read(service);
             if (registration != null && IsApplicationService(registration.Type, registration.Command, windows))
-                yield return new ServiceEntry(registration);
+                yield return registration;
         }
     }
 
