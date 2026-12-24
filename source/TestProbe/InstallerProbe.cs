@@ -13,6 +13,8 @@ using UninstallTools.Uninstaller;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Finders;
+using UninstallTools.Junk.Finders.Misc;
+using UninstallTools.Junk.Containers;
 
 namespace BulkCrapUninstallerTests;
 
@@ -89,7 +91,6 @@ internal static class InstallerProbe
             throw new InvalidDataException($"Expected {id:B}, worker returned {workerProduct:B}, STA returned {uiProduct:B}.");
         var copy = Path.Combine(desktop, name + ".lnk");
         File.Copy(shortcut, copy);
-        var original = File.ReadAllBytes(copy);
 
         var entry = ReadRegistration(id);
         if (!entry.IsRegistered || entry.DisplayName != name || entry.BundleProviderKey != id ||
@@ -97,6 +98,7 @@ internal static class InstallerProbe
             throw new InvalidDataException("The synthetic MSI registration did not identify the expected product.");
         var links = new TargetedReferences([], [], [desktop]);
         links.Setup([entry]);
+        links.CaptureInstallerLinks(entry);
         var policy = new RemovalPolicy([entry], []);
         if (policy.Allows(links.FindJunk(entry).Single()))
             throw new InvalidDataException("An active product's shortcut was offered for cleanup.");
@@ -107,27 +109,18 @@ internal static class InstallerProbe
         if (exit != 0 || !entry.IsRegistryKeyDefinitelyMissing() || !MsiProduct.IsMissing(id) || File.Exists(file) || File.Exists(exe) || File.Exists(shortcut) ||
             MsiProduct.EnumerateProducts(CancellationToken.None).Contains(id))
             throw new InvalidOperationException($"The MSI fixture was not completely removed (exit {exit}).");
-        if (!File.Exists(copy)) throw new InvalidDataException("Windows removed the copied shortcut.");
-        if (!File.ReadAllBytes(copy).AsSpan().SequenceEqual(original))
-            throw new InvalidDataException("Windows rewrote the copied shortcut.");
-        var remaining = links.FindJunk(entry).SingleOrDefault();
-        if (remaining == null || !policy.Allows(remaining))
+        if (links.FindJunk(entry).SingleOrDefault() is not FileSystemJunk { Source: ShortcutTarget evidence } remaining ||
+            !policy.Allows(remaining))
+            throw new InvalidDataException("The unchanged copy was not recognized after the product was removed.");
+        evidence.Verify(remaining);
+        File.AppendAllText(copy, "changed");
+        if (links.FindJunk(entry).Any()) throw new InvalidDataException("A changed link retained its previous owner.");
+        try
         {
-            var result = -1;
-            var linked = string.Empty;
-            var reader = new Thread(() =>
-            {
-                _ = System.Windows.Forms.Application.OleRequired();
-                Span<char> buffer = stackalloc char[39];
-                buffer.Clear();
-                result = Klocman.WindowsInstaller.NativeMethods.GetShortcutTarget(copy, buffer, 0, 0);
-                linked = buffer[..38].TrimEnd('\0').ToString();
-            });
-            reader.SetApartmentState(ApartmentState.STA);
-            reader.Start();
-            reader.Join();
-            throw new InvalidDataException($"Expected {id:B}. Link present: {remaining != null}, worker: {MsiProduct.ShortcutProduct(copy):B}, STA: {result} {linked}.");
+            evidence.Verify(remaining);
+            throw new InvalidOperationException("The stale link passed the final check.");
         }
+        catch (IOException) { /* A changed link must be rejected. */ }
         Console.WriteLine($"Verified protected folder and advertised shortcut for {id:B} before and after uninstall.");
     }
 

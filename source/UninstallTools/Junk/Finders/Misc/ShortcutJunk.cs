@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Enumeration;
+using System.Security.Cryptography;
 using Klocman;
 using Klocman.Tools;
 using Klocman.WindowsInstaller;
@@ -40,21 +41,38 @@ internal sealed record ShortcutTarget(string Filename, string Destination, Guid 
         return ShortcutJunk.PointsToLocation(Destination, owner.ConfirmedInstallLocation, false);
     }
 
+    // Windows can stop decoding the advertised link when its MSI is removed.
+    // Preserve just its file identity and digest for this uninstall attempt.
+    private sealed record LinkState(FileSystemGuard.Identity Identity, string Digest);
+    private LinkState? State { get; init; }
+
+    internal static ShortcutTarget? Capture(string filename, Guid product)
+    {
+        if (product == Guid.Empty || ReadState(filename, product) is not { } state) return null;
+        return new ShortcutTarget(filename, string.Empty, product) { State = state };
+    }
+
+    private static LinkState? ReadState(string filename, Guid expected = default)
+    {
+        if (!File.Exists(filename) || FileSystemGuard.HasLink(filename)) return null;
+        using var stream = File.Open(filename, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (stream.Length > 1024 * 1024 ||
+            (expected != Guid.Empty && MsiProduct.ShortcutProduct(filename) != expected) ||
+            FileSystemGuard.ReadIdentity(filename, false) is not { } identity) return null;
+        return new LinkState(identity, Convert.ToHexString(SHA256.HashData(stream)));
+    }
+
+    internal bool Unchanged => State != null && State == ReadState(Filename);
+
     internal void Verify(FileSystemJunk item)
     {
-        if (!Describes(item) || Read(Filename) != this)
+        if (!Describes(item) || (ProductCode == Guid.Empty ? Read(Filename) != this : !Unchanged))
             throw new IOException($"The shortcut changed during review: {Filename}");
     }
 
-    internal static ShortcutTarget? Read(string filename)
-    {
-        if (!WindowsCommands.IsDrivePath(filename) || !filename.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
-            return null;
-        var product = MsiProduct.ShortcutProduct(filename);
-        return product == Guid.Empty
-            ? FromCommand(filename, WindowsTools.ResolveShortcutCommand(filename))
-            : new ShortcutTarget(filename, string.Empty, product);
-    }
+    internal static ShortcutTarget? Read(string filename) =>
+        WindowsCommands.IsDrivePath(filename) && filename.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)
+            ? FromCommand(filename, WindowsTools.ResolveShortcutCommand(filename)) : null;
 
     internal static ShortcutTarget? FromCommand(string filename, string command)
     {
@@ -74,7 +92,6 @@ internal sealed record ShortcutTarget(string Filename, string Destination, Guid 
 public sealed class ShortcutJunk : IJunkCreator
 {
     private readonly TargetFileIndex<ShortcutTarget> _links = new();
-    private readonly Dictionary<Guid, List<ShortcutTarget>> _advertised = [];
     private readonly List<ShortcutTarget> _games = [];
 
     public string CategoryName => Localisation.Junk_Shortcut_GroupName;
@@ -82,7 +99,6 @@ public sealed class ShortcutJunk : IJunkCreator
     public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
     {
         _links.Clear();
-        _advertised.Clear();
         _games.Clear();
         var budget = ScanBudget.FileTree();
         var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -122,13 +138,7 @@ public sealed class ShortcutJunk : IJunkCreator
 
     internal void Add(ShortcutTarget target)
     {
-        if (target.ProductCode != Guid.Empty)
-        {
-            if (!_advertised.TryGetValue(target.ProductCode, out var links))
-                _advertised.Add(target.ProductCode, links = []);
-            links.Add(target);
-        }
-        else if (target.Destination.StartsWith("steam://", StringComparison.OrdinalIgnoreCase)) _games.Add(target);
+        if (target.Destination.StartsWith("steam://", StringComparison.OrdinalIgnoreCase)) _games.Add(target);
         else _links.Add(target.Destination, target);
     }
 
@@ -137,8 +147,6 @@ public sealed class ShortcutJunk : IJunkCreator
         ArgumentNullException.ThrowIfNull(target);
         if (target.IsProtected || target.Package != null) yield break;
 
-        if (_advertised.TryGetValue(ShortcutTarget.RegisteredProduct(target), out var advertised))
-            foreach (var link in advertised) yield return Create(link, target);
         foreach (var link in _links.Below(target.ConfirmedInstallLocation))
             yield return Create(link, target);
         if (target.UninstallerKind == UninstallerType.Steam &&

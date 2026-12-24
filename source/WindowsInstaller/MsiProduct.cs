@@ -30,7 +30,7 @@ internal sealed class MsiProduct
     internal static bool IsMissing(Guid id) =>
         id != Guid.Empty && NativeMethods.QueryProductState(id.ToString("B").ToUpperInvariant()) == InstallState.Unknown;
 
-    // Read the product code embedded in an advertised link, even after uninstall.
+    // Read the advertised link while Windows Installer still knows the product.
     // Do not resolve the feature, trigger a repair or open the cached package.
     internal static Guid ShortcutProduct(string path)
     {

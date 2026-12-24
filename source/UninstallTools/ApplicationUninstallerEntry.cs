@@ -209,6 +209,7 @@ namespace UninstallTools
         }
 
         internal RegisteredAction? Registration { get; set; }
+        internal Dictionary<string, Junk.Finders.Misc.ShortcutTarget>? InstallerLinks { get; set; }
         internal string? RawDisplayName { get; set; }
 
         internal Icon? IconBitmap { get; set; }

@@ -11,6 +11,7 @@ using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Uninstaller;
 using UninstallTools.Junk.Finders.Misc;
+using UninstallTools.Junk.Containers;
 
 namespace BulkCrapUninstallerTests;
 
@@ -25,24 +26,23 @@ public sealed class WindowsInstallerTests
         {
             BundleProviderKey = id, UninstallerKind = UninstallerType.Msiexec, IsRegistered = true
         };
-        var scanner = new ShortcutJunk();
         var directory = Directory.CreateTempSubdirectory();
         try
         {
             var link = Path.Combine(directory.FullName, "Editor.lnk");
             File.WriteAllText(link, "inert");
             var evidence = new ShortcutTarget(link, string.Empty, id);
-            scanner.Add(evidence);
+            var item = new FileSystemJunk(new FileInfo(link), owner, evidence);
             Assert.IsNull(owner.ConfirmedInstallLocation);
-            Assert.AreSame(evidence, scanner.FindJunk(owner).Single().Source);
+            Assert.IsTrue(evidence.Describes(item));
             owner.BundleProviderKey = Guid.NewGuid();
-            Assert.IsEmpty(scanner.FindJunk(owner));
+            Assert.IsFalse(evidence.Describes(item));
             owner.BundleProviderKey = id;
             owner.IsRegistered = false;
-            Assert.IsEmpty(scanner.FindJunk(owner));
+            Assert.IsFalse(evidence.Describes(item));
             owner.IsRegistered = true;
             owner.UninstallerKind = UninstallerType.Unknown;
-            Assert.IsEmpty(scanner.FindJunk(owner));
+            Assert.IsFalse(evidence.Describes(item));
         }
         finally { directory.Delete(true); }
     }

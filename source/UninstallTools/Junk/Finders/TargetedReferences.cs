@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Diagnostics;
 using System.Linq;
 using Klocman;
 using Klocman.Tools;
@@ -38,6 +39,39 @@ internal sealed class TargetedReferences : IJunkCreator
 
     public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) => _owners = new CleanupOwnership(allUninstallers);
 
+    internal void CaptureInstallerLinks(ApplicationUninstallerEntry target)
+    {
+        target.InstallerLinks = null;
+        var product = ShortcutTarget.RegisteredProduct(target);
+        if (target.IsProtected || product == Guid.Empty) return;
+        foreach (var path in LinkPaths(target, ProductNames(target, target.ConfirmedInstallLocation)))
+        {
+            try
+            {
+                if (ShortcutTarget.Capture(path, product) is not { } link) continue;
+                target.InstallerLinks ??= new(StringComparer.OrdinalIgnoreCase);
+                target.InstallerLinks[path] = link;
+            }
+            catch (Exception ex) when (ExternalFailure.Deployment(ex)) { Trace.WriteLine(ex.GetType().Name); }
+        }
+    }
+
+    private IEnumerable<string> LinkPaths(ApplicationUninstallerEntry target, HashSet<string> names) =>
+        ShortcutPaths(_menus, _desktops, names, SafeName(target.Publisher) ? target.Publisher : null);
+
+    private static HashSet<string> ProductNames(ApplicationUninstallerEntry target, string? directory)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (SafeName(target.DisplayName)) names.Add(target.DisplayName);
+        if (SafeName(target.DisplayNameTrimmed)) names.Add(target.DisplayNameTrimmed);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            var folder = Path.GetFileName(Path.TrimEndingDirectorySeparator(directory));
+            if (SafeName(folder)) names.Add(folder);
+        }
+        return names;
+    }
+
     public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
     {
         if (target.IsProtected || target.Package != null ||
@@ -46,52 +80,41 @@ internal sealed class TargetedReferences : IJunkCreator
         var directory = target.ConfirmedInstallLocation;
         var exclusive = FolderRemoval.IsCandidate(directory) && _owners?.HasExclusiveFolder(target) == true &&
                         !FileSystemGuard.HasLink(directory);
-        if (!exclusive && ShortcutTarget.RegisteredProduct(target) == Guid.Empty) yield break;
-
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        Add(target.DisplayName);
-        Add(target.DisplayNameTrimmed);
-        var publisher = SafeName(target.Publisher) ? target.Publisher : null;
-
-        if (exclusive && directory != null)
+        if (target.InstallerLinks != null)
         {
-            Add(Path.GetFileName(Path.TrimEndingDirectorySeparator(directory)));
-            foreach (var root in _software)
+            foreach (var link in target.InstallerLinks.Values)
             {
-                using var clients = RegistryTools.OpenRegistryKey(root + @"\RegisteredApplications");
-                foreach (var name in names)
-                {
-                    if (clients != null && FileRegistration.ReadClient(clients, name) is { } client &&
-                        PathTools.IsFilesystemPathInsideBasePath(directory, client.File, false))
-                        yield return Owned(new RegistryValueJunk(client.Key, name, target, client));
+                if (!link.Unchanged) continue;
+                var candidate = new FileSystemJunk(new FileInfo(link.Filename), target, link);
+                if (link.Describes(candidate)) yield return Owned(candidate);
+            }
+        }
+        if (!exclusive || directory == null) yield break;
 
-                    foreach (var path in ProductKeys(root, name, publisher))
-                    {
-                        using var key = RegistryTools.OpenRegistryKey(path);
-                        if (key != null && ReferencesOnly(key, directory))
-                            yield return Owned(new RegistryKeyJunk(key.Name, target, this));
-                    }
+        var names = ProductNames(target, directory);
+        var publisher = SafeName(target.Publisher) ? target.Publisher : null;
+        foreach (var root in _software)
+        {
+            using var clients = RegistryTools.OpenRegistryKey(root + @"\RegisteredApplications");
+            foreach (var name in names)
+            {
+                if (clients != null && FileRegistration.ReadClient(clients, name) is { } client &&
+                    PathTools.IsFilesystemPathInsideBasePath(directory, client.File, false))
+                    yield return Owned(new RegistryValueJunk(client.Key, name, target, client));
+                foreach (var path in ProductKeys(root, name, publisher))
+                {
+                    using var key = RegistryTools.OpenRegistryKey(path);
+                    if (key != null && ReferencesOnly(key, directory))
+                        yield return Owned(new RegistryKeyJunk(key.Name, target, this));
                 }
             }
-
-            // Executable basenames help locate shortcuts but never identify registry trees.
-            foreach (var file in (target.SortedExecutables ?? []).Take(4))
-                if (PathTools.IsFilesystemPathInsideBasePath(directory, file, false))
-                    Add(Path.GetFileNameWithoutExtension(file));
         }
-
-        foreach (var path in ShortcutPaths(_menus, _desktops, names, publisher))
+        foreach (var path in LinkPaths(target, names))
         {
-            if (FileSystemGuard.HasLink(path) || !File.Exists(path)) continue;
-            if (ShortcutTarget.Read(path) is not { } shortcut || (!exclusive && shortcut.ProductCode == Guid.Empty))
-                continue;
+            if (target.InstallerLinks?.ContainsKey(path) == true || !File.Exists(path) || FileSystemGuard.HasLink(path)) continue;
+            if (ShortcutTarget.Read(path) is not { } shortcut) continue;
             var item = new FileSystemJunk(new FileInfo(path), target, shortcut);
             if (shortcut.Describes(item)) yield return Owned(item);
-        }
-
-        void Add(string? name)
-        {
-            if (name != null && SafeName(name)) names.Add(name);
         }
 
         static IJunkResult Owned(IJunkResult item)
