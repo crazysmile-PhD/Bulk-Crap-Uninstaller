@@ -8,13 +8,11 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Net.NetworkInformation;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Security.Principal;
+using System.Security.Cryptography;
 using System.Xml.Linq;
 using BulkCrapUninstaller.Forms;
-using BulkCrapUninstaller.Functions.Ratings;
 using BulkCrapUninstaller.Properties;
 using Klocman.Extensions;
 using Klocman.Forms.Tools;
@@ -141,7 +139,7 @@ namespace BulkCrapUninstaller
 
 
             if (Settings.Default.MiscUserId == 0)
-                Settings.Default.MiscUserId = GetUniqueUserId();
+                Settings.Default.MiscUserId = CreateUserId();
 
             if (IsAfterUpgrade)
                 ClearCaches(false);
@@ -150,29 +148,15 @@ namespace BulkCrapUninstaller
 
 
 
-        private static ulong GetUniqueUserId()
+        // This ID is persisted with the settings. Creating it must not depend on
+        // network adapter discovery or permission to enumerate Windows token claims.
+        internal static ulong CreateUserId()
         {
-            var windowsIdentity = WindowsIdentity.GetCurrent();
-
-            string networkIdentity;
-            try
-            {
-                var networkInterfaces = NetworkInterface.GetAllNetworkInterfaces();
-                networkIdentity = string.Join("", networkInterfaces.Select(x => x.GetPhysicalAddress().ToString()));
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                networkIdentity = e.ToString();
-            }
-
-            var idStr = windowsIdentity.User?.Value + string.Join("", windowsIdentity.Claims.Select(x => x.Value)) + networkIdentity;
-            return UninstallerRatingManager.Utils.StableHash(idStr);
+            ulong id;
+            do { id = BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(sizeof(ulong))); }
+            while (id == 0);
+            return id;
         }
-
-
-
-
 
         private static void GetInstalledRegKey()
         {
