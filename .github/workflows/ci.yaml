@@ -64,7 +64,7 @@ jobs:
       timeout-minutes: 4
       run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll msi-fixture
 
-    - name: Check that directory links cannot expand a removal
+    - name: Review a folder without listing its executables and protect linked data
       timeout-minutes: 2
       run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll folder-fixture
 
@@ -155,7 +155,7 @@ jobs:
         $install = Start-Process $setup.FullName -ArgumentList @('/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES', '/NOICONS', "/DIR=`"$destination`"") -Wait -PassThru
         if ($install.ExitCode -ne 0) { throw "Install failed with $($install.ExitCode)" }
         $expected = Resolve-Path 'bin\publish\win-${{ matrix.arch }}'
-        foreach ($name in 'BCUninstaller.exe','BCUninstaller.dll','HelperTools.dll','coreclr.dll') {
+        foreach ($name in 'BCUninstaller.exe','BCUninstaller.dll','HelperTools.dll','coreclr.dll','BCU_manual.html','PrivacyPolicy.txt') {
           $original = Get-FileHash (Join-Path $expected $name)
           $installed = Get-FileHash (Join-Path $destination $name)
           if ($original.Hash -ne $installed.Hash) { throw "Incorrect installed file $name" }
