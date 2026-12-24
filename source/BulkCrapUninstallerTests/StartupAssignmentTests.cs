@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -23,8 +24,28 @@ namespace BulkCrapUninstallerTests
             Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Kernel Driver", app, windows));
             Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Own Process", app, string.Empty));
             foreach (var command in new[] { " ", @"c:\WINDOWS\System32\service.exe",
-                         @"%systemroot%\System32\service.exe", @"%WinDir%\System32\service.exe" })
+                         @"C:\Apps\..\Windows\System32\service.exe", @"\\host\service.exe",
+                         "relative.exe", @"%systemroot%\System32\service.exe", @"%WinDir%\System32\service.exe" })
                 Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Own Process", command, windows), command);
+        }
+
+        [TestMethod]
+        public void PaintingServiceRowsOnlyUsesTheSnapshotAndSharedHostsRemainReadOnly()
+        {
+            var registration = new ServiceRegistration("bcu-fixture", "Example", "Own Process",
+                @"C:\Fixture\example.exe --service", "Auto");
+            var automatic = new ServiceEntry(registration);
+            var manual = new ServiceEntry(registration with { StartMode = "Manual" });
+            var shared = new ServiceEntry(registration with { Type = "Share Process" });
+            Assert.IsFalse(automatic.Disabled);
+            Assert.IsTrue(manual.Disabled);
+            Assert.IsFalse(shared.CanModify);
+            Assert.ThrowsExactly<IOException>(() => shared.Disabled = true);
+            Assert.ThrowsExactly<IOException>(shared.Delete);
+            registration.Verify(registration);
+            Assert.ThrowsExactly<IOException>(() => registration.Verify(registration with { StartMode = "Disabled" }));
+            Assert.ThrowsExactly<IOException>(() => registration.Verify(registration with { Type = "Share Process" }));
+            Assert.ThrowsExactly<IOException>(() => registration.Verify(registration with { Command = @"C:\Other\service.exe" }));
         }
 
         [TestMethod]

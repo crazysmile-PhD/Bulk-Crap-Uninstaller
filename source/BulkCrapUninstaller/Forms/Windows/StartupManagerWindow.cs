@@ -3,14 +3,18 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
+using BulkCrapUninstaller.Functions.Tools;
 using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
@@ -21,437 +25,229 @@ using UninstallTools.Startup.Normal;
 using UninstallTools.Startup.Service;
 using UninstallTools.Startup.Task;
 
-namespace BulkCrapUninstaller.Forms
+namespace BulkCrapUninstaller.Forms;
+
+internal sealed partial class StartupManagerWindow : Form
 {
-    public partial class StartupManagerWindow : Form
+    private static readonly ComponentResourceManager TextResources = new(typeof(StartupManagerWindow));
+    private readonly CancellationTokenSource _lifetime = new();
+    private StartupListData? _data;
+    private bool _loading;
+    private readonly IReadOnlyList<StartupDiscoverySource> _sources;
+
+    private static string GetText(string key) => TextResources.GetString(key, CultureInfo.CurrentUICulture)
+        ?? throw new InvalidOperationException($"Missing startup manager text: {key}");
+
+    internal StartupManagerWindow(IReadOnlyList<StartupDiscoverySource>? sources = null)
     {
-        private enum WindowText
+        _sources = sources ?? StartupManager.CreateDefaultSources();
+        ActivityHistory.Current.Record(ReportActivity.StartupManager);
+        InitializeComponent();
+        Icon = Properties.Resources.Icon_Logo;
+        comboBoxFilter.SelectedIndex = 0;
+        var program = Column("columnHeader1.Text", 195, entry => entry.ProgramName);
+        program.ImageIndexFor = entry => _data?.ImageIndex(entry) ?? -1;
+        Column("columnHeader5.Text", 95, entry => entry.Disabled).Format = value => (value is false).ToYesNo();
+        Column("columnHeader2.Text", 165, entry => entry.Company);
+        Column("columnHeader3.Text", 144, entry => entry.ParentShortName);
+        Column("columnHeader4.Text", 332, entry => entry.Command);
+        listView1.Rows.Primary = program;
+        RefreshSelection();
+        listView1.FormatRow = (entry, item) =>
+            item.ForeColor = entry.Disabled ? SystemColors.GrayText : SystemColors.ControlText;
+    }
+
+    private IReadOnlyList<StartupEntryBase> Selection => listView1.SelectedObjects;
+
+    internal static IReadOnlyList<StartupEntryBase>? ShowManagerDialog(Form owner)
+    {
+        using var window = new StartupManagerWindow { StartPosition = FormStartPosition.CenterParent, Icon = owner.Icon };
+        window.ShowDialog(owner);
+        return window._loading ? null : window._data?.Items;
+    }
+
+    internal static StartupManagerWindow ShowManagerWindow() => new();
+
+    // Keep the previous snapshot until the next one is complete. Closing the window
+    // while a source is busy cannot publish a partially scanned set of startup entries.
+    private async void ReloadItems(object? sender, EventArgs e)
+    {
+        if (_loading || IsDisposed) return;
+        _loading = true;
+        var cancellation = _lifetime.Token;
+        buttonRefresh.Enabled = listView1.Enabled = false;
+        RefreshSelection();
+        listView1.EmptyListMsg = GetText("StartupManager_Loading");
+        try
         {
-            Error_InvalidPath,
-            StartupManager_Loading,
-            StartupManager_Message_Delete_Details,
-            StartupManager_Message_Delete_Header,
-            StartupManager_Message_Delete_Title
-        }
-
-        private static readonly ComponentResourceManager TextResources = new(typeof(StartupManagerWindow));
-
-        private static string GetText(WindowText text) => TextResources.GetString(text.ToString())
-            ?? throw new InvalidOperationException($"Missing startup manager text: {text}");
-
-        private StartupManagerWindow()
-        {
-            ActivityHistory.Current.Record(ReportActivity.StartupManager);
-            InitializeComponent();
-
-            comboBoxFilter.SelectedIndex = 0;
-
-            columnHeader1.Value = entry => entry.ProgramName;
-            columnHeader1.ImageIndexFor = entry => listView1.RowImages?.Images.IndexOfKey(entry.ProgramName) ?? -1;
-            columnHeader2.Value = entry => entry.Company;
-            columnHeader3.Value = entry => entry.ParentShortName;
-            columnHeader4.Value = entry => entry.Command;
-            columnHeader5.Value = entry => entry.Disabled;
-            columnHeader5.Format = value => (value is false).ToYesNo();
-            listView1.Rows.Primary = columnHeader1;
-            listView1.FormatRow = (entry, item) =>
-                item.ForeColor = entry.Disabled ? SystemColors.GrayText : SystemColors.ControlText;
-        }
-
-        private List<StartupEntryBase> AllItems { get; set; }
-
-        private IEnumerable<StartupEntryBase> Selection => listView1.SelectedObjects;
-
-        public static IEnumerable<StartupEntryBase> ShowManagerDialog(Form owner)
-        {
-            using (var window = new StartupManagerWindow())
+            var next = await Task.Run(() => StartupListData.Read(_sources, cancellation),
+                cancellation).ConfigureAwait(true);
+            if (IsDisposed || Disposing || cancellation.IsCancellationRequested)
             {
-                if (owner != null)
-                {
-                    window.StartPosition = FormStartPosition.CenterParent;
-                    window.Icon = owner.Icon;
-                }
-                window.ShowDialog(owner);
-                return window.AllItems;
+                next.Dispose();
+                return;
             }
-        }
-
-        public static StartupManagerWindow ShowManagerWindow()
-        {
-            var window = new StartupManagerWindow();
-            try
-            {
-                window.Icon = DrawingTools.GetIconFromEntryExe();
-            }
-            catch (Exception e)
-            {
-                Trace.WriteLine(e);
-            }
-            return window;
-        }
-
-        private void buttonExport_Click(object sender, EventArgs e)
-        {
-            exportDialog.ShowDialog();
-        }
-
-        private void buttonRefresh_Click(object sender, EventArgs e)
-        {
-            ReloadItems(sender, e);
-        }
-
-        private void contextMenuStrip1_Opening(object sender, CancelEventArgs e)
-        {
-            e.Cancel = true;
-            moveToRegistryToolStripMenuItem.Enabled = false;
-
-            CheckState? enableCheckState = null;
-            CheckState? allUserCheckState = null;
-            foreach (var item in Selection)
-            {
-                e.Cancel = false;
-
-                if (!enableCheckState.HasValue)
-                    enableCheckState = item.Disabled ? CheckState.Unchecked : CheckState.Checked;
-                else if (enableCheckState.Value != (item.Disabled ? CheckState.Unchecked : CheckState.Checked))
-                    enableCheckState = CheckState.Indeterminate;
-
-                if (item is StartupEntry normalStartupEntry)
-                {
-                    if (!allUserCheckState.HasValue)
-                        allUserCheckState = normalStartupEntry.AllUsers ? CheckState.Checked : CheckState.Unchecked;
-                    else if (allUserCheckState.Value !=
-                             (normalStartupEntry.AllUsers ? CheckState.Checked : CheckState.Unchecked))
-                        allUserCheckState = CheckState.Indeterminate;
-
-                    if (!normalStartupEntry.IsRegKey)
-                        moveToRegistryToolStripMenuItem.Enabled = true;
-                }
-            }
-
-            enableToolStripMenuItem.Enabled = enableCheckState.HasValue;
-            enableToolStripMenuItem.CheckState = enableCheckState ?? CheckState.Unchecked;
-
-            runForAllUsersToolStripMenuItem.Enabled = allUserCheckState.HasValue;
-            runForAllUsersToolStripMenuItem.CheckState = allUserCheckState ?? CheckState.Unchecked;
-        }
-
-        private void copyToClipboardToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            var parts = Selection.Select(x => x.ToLongString()).ToArray();
-            if (parts.Any())
-            {
-                try
-                {
-                    Clipboard.SetText(string.Join(Environment.NewLine, parts));
-                }
-                catch (Exception ex)
-                {
-                    ShowSecurityOrGenericError(ex, "copying to clipboard");
-                }
-            }
-        }
-
-        private void ShowSecurityOrGenericError(Exception ex, string context, string extraInfo = null)
-        {
-            if (ex is System.Security.SecurityException || ex is UnauthorizedAccessException)
-            {
-                PremadeDialogs.GenericError(
-                    $"Access denied while {context}." + (string.IsNullOrWhiteSpace(extraInfo) ? "" : $" {extraInfo}") +
-                    $"\nError: {ex.Message}\n\n" +
-                    "You may not have sufficient permissions to perform this operation. Here are some possible causes:\n" +
-                    "1.\tService/File Permissions: The user (even admin) may lack permissions on the specific item. Security descriptors can restrict who can modify or delete a service/file.\n" +
-                    "2.\tWMI Namespace Permissions: The user may lack permissions on the root\\CIMV2 namespace.\n" +
-                    "3.\tService/File in Use: Some system services cannot be deleted or modified, even by administrators.\n" +
-                    "4.\tAnti-malware/AV: Security software may block service modifications.");
-            }
-            else
-            {
-                PremadeDialogs.GenericError(ex);
-            }
-        }
-
-        private void DeleteSelected()
-        {
-            var selected = Selection.ToArray();
-            if (selected.Length == 0) return;
-            var names = string.Join(Environment.NewLine, selected.Select(x => x.ProgramName));
-            if (CustomMessageBox.ShowDialog(this, new CmbBasicSettings(
-                GetText(WindowText.StartupManager_Message_Delete_Title), GetText(WindowText.StartupManager_Message_Delete_Header),
-                GetText(WindowText.StartupManager_Message_Delete_Details) + Environment.NewLine + names,
-                SystemIcons.Question, Buttons.ButtonRemove, Buttons.ButtonCancel)) ==
-                CustomMessageBox.PressedButton.Middle)
-            {
-                try
-                {
-                    foreach (var item in selected)
-                    {
-                        try
-                        {
-                            if (!Properties.Settings.Default.AdvancedSimulate) item.Delete();
-                        }
-                        catch (Exception ex)
-                        {
-                            ShowSecurityOrGenericError(ex, "removing startup item", $"Startup item: {item.ProgramName}");
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ShowSecurityOrGenericError(ex, "removing startup item");
-                }
-            }
-        }
-
-        private void deleteToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            DeleteSelected();
-
-            ReloadItems(sender, e);
-        }
-
-        private void listView1_MouseClick(object sender, MouseEventArgs e)
-        {
-            if (e.Button == MouseButtons.Right)
-            {
-                if (listView1.SelectedItems.Count > 0 && listView1.FocusedItem.Bounds.Contains(e.Location))
-                {
-                    contextMenuStrip.Show(Cursor.Position);
-                }
-            }
-        }
-
-        private void listView1_MouseDoubleClick(object sender, MouseEventArgs e)
-        {
-            if (listView1.SelectedItems.Count > 0 && listView1.FocusedItem.Bounds.Contains(e.Location))
-            {
-                openFileLocationToolStripMenuItem_Click(sender, e);
-            }
-        }
-
-        private void openFileLocationToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            foreach (var item in Selection)
-            {
-                try
-                {
-                    if (item.CommandFilePath == null)
-                        throw new IOException(GetText(WindowText.Error_InvalidPath) + "\n" + item.Command);
-                    WindowsTools.OpenExplorerFocusedOnObject(item.CommandFilePath);
-                }
-                catch (Exception ex)
-                {
-                    ShowSecurityOrGenericError(ex, "opening file location", $"Path: {item.CommandFilePath}");
-                }
-            }
-        }
-
-        private void openLinkLocationToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                StartupManager.OpenStartupEntryLocations(Selection);
-            }
-            catch (Exception ex)
-            {
-                ShowSecurityOrGenericError(ex, "opening link location");
-            }
-        }
-
-        private void ReloadItems(object sender, EventArgs e)
-        {
-            Cursor = Cursors.WaitCursor;
-            if (listView1.Items.Count < 1)
-            {
-                listView1.EmptyListMsg = GetText(WindowText.StartupManager_Loading);
-                listView1.Update();
-            }
-
-            SelectionChanged(sender, e);
-
-            listView1.BeginUpdate();
-
-            AllItems = StartupManager.GetAllStartupItems(StartupManager.CreateDefaultSources(), PremadeDialogs.GenericError).ToList();
-
-            if (listView1.RowImages == null)
-                listView1.RowImages = new ImageList();
-            listView1.RowImages.Images.Clear();
-            listView1.RowImages.Images.Add(SystemIcons.Warning);
-            foreach (var entry in AllItems)
-            {
-                if (entry.CommandFilePath != null && !listView1.RowImages.Images.ContainsKey(entry.ProgramName))
-                {
-                    var icon = DrawingTools.TryExtractAssociatedIcon(entry.CommandFilePath);
-                    if (icon != null)
-                        listView1.RowImages.Images.Add(entry.ProgramName, icon);
-                }
-            }
-
-            UpdateList(false);
-
-            listView1.EndUpdate();
-            Cursor = Cursors.Default;
-            listView1.EmptyListMsg = null;
-        }
-
-        private void UpdateList(bool pauseLvUpdates = true)
-        {
-            if (pauseLvUpdates)
-            {
-                Cursor = Cursors.WaitCursor;
-            }
-
-            listView1.SetObjects(comboBoxFilter.SelectedIndex switch
-            {
-                1 => AllItems.OfType<StartupEntry>(),
-                2 => AllItems.OfType<TaskEntry>(),
-                3 => AllItems.OfType<ServiceEntry>(),
-                _ => AllItems
-            });
-
-            if (pauseLvUpdates)
-            {
-                Cursor = Cursors.Default;
-            }
-        }
-
-        private void runCommandToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            foreach (var command in Selection)
-            {
-                if (!PremadeDialogs.StartProcessSafely(command.Command))
-                    break;
-            }
-        }
-
-        private void saveFileDialog1_FileOk(object sender, CancelEventArgs e)
-        {
-            var parts = Selection.Select(x => x.ToLongString()).ToArray();
-            if (parts.Any())
-            {
-                try
-                {
-                    File.WriteAllText(exportDialog.FileName, string.Join(Environment.NewLine, parts));
-                }
-                catch (Exception ex)
-                {
-                    ShowSecurityOrGenericError(ex, "saving file", $"File: {exportDialog.FileName}");
-                    e.Cancel = true;
-                }
-            }
-        }
-
-        private void SelectionChanged(object sender, EventArgs e)
-        {
-            var sel = listView1.SelectedItems.Count > 0;
-            buttonExport.Enabled = sel;
-        }
-
-        private void StartupManagerWindow_Shown(object sender, EventArgs e)
-        {
-            Refresh();
-            ReloadItems(sender, e);
-        }
-
-        private void enableToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            enableToolStripMenuItem.CheckState = enableToolStripMenuItem.CheckState == CheckState.Unchecked
-                ? CheckState.Checked
-                : CheckState.Unchecked;
-
-            foreach (var item in Selection)
-            {
-                try
-                {
-                    item.Disabled = enableToolStripMenuItem.CheckState == CheckState.Unchecked;
-                }
-                catch (Exception ex)
-                {
-                    ShowSecurityOrGenericError(ex, "enabling/disabling entry", $"Entry: {item.ProgramName}");
-                }
-            }
-
+            var previous = _data;
+            _data = next;
+            listView1.RowImages = next.Images;
+            previous?.Dispose();
             UpdateList();
         }
-
-        private void runForAllUsersToolStripMenuItem_Click(object sender, EventArgs e)
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (Exception ex) when (StartupManager.IsAccessFailure(ex))
         {
-            runForAllUsersToolStripMenuItem.CheckState = runForAllUsersToolStripMenuItem.CheckState ==
-                                                         CheckState.Unchecked
-                ? CheckState.Checked
-                : CheckState.Unchecked;
-
-            foreach (var item in Selection.OfType<StartupEntry>())
-            {
-                try
-                {
-                    item.AllUsers = runForAllUsersToolStripMenuItem.CheckState == CheckState.Checked;
-                }
-                catch (Exception ex)
-                {
-                    ShowSecurityOrGenericError(ex, "setting run for all users", $"Entry: {item.ProgramName}");
-                }
-            }
-
-            UpdateList();
+            if (!IsDisposed && !Disposing) PremadeDialogs.GenericError(ex.Message);
         }
-
-        private void moveToRegistryToolStripMenuItem_Click(object sender, EventArgs e)
+        finally
         {
-            foreach (var item in Selection.OfType<StartupEntry>())
+            _loading = false;
+            if (!IsDisposed && !Disposing)
             {
-                try
-                {
-                    StartupEntryManager.MoveToRegistry(item);
-                }
-                catch (Exception ex)
-                {
-                    ShowSecurityOrGenericError(ex, "moving to registry", $"Entry: {item.ProgramName}");
-                }
+                buttonRefresh.Enabled = listView1.Enabled = true;
+                RefreshSelection();
+                listView1.EmptyListMsg = null;
             }
-
-            UpdateList();
         }
+    }
 
-        private void createBackupToolStripMenuItem_Click(object sender, EventArgs e)
+    private void UpdateList()
+    {
+        if (_data == null) return;
+        listView1.SetObjects(comboBoxFilter.SelectedIndex switch
         {
-            folderBrowserDialog.ShowDialog(this);
-            if (!Directory.Exists(folderBrowserDialog.SelectedPath)) return;
+            1 => _data.Items.OfType<StartupEntry>(),
+            2 => _data.Items.OfType<TaskEntry>(),
+            3 => _data.Items.OfType<ServiceEntry>(),
+            _ => _data.Items
+        }, true);
+        RefreshSelection();
+    }
 
-            foreach (var item in Selection)
-            {
-                try
-                {
-                    item.CreateBackup(folderBrowserDialog.SelectedPath);
-                }
-                catch (Exception ex)
-                {
-                    ShowSecurityOrGenericError(ex, "creating backup", $"Entry: {item.ProgramName}");
-                }
-            }
+    private void comboBoxFilter_SelectedIndexChanged(object? sender, EventArgs e) => UpdateList();
 
-            try
-            {
-                using var explorer = Process.Start(WindowsCommands.OpenDirectory(folderBrowserDialog.SelectedPath));
-            }
-            catch (Exception ex)
-            {
-                ShowSecurityOrGenericError(ex, "opening backup folder", $"Path: {folderBrowserDialog.SelectedPath}");
-            }
+    private void SelectionChanged(object? sender, EventArgs e) => RefreshSelection();
 
-            UpdateList();
-        }
+    private void RefreshSelection()
+    {
+        var items = Selection;
+        buttonExport.Enabled = !_loading && items.Count > 0;
+        _open.Enabled = buttonExport.Enabled && items.Any(item => WindowsCommands.IsDrivePath(item.CommandFilePath));
+        _enabled.Enabled = !_loading && CanEdit(items, Properties.Settings.Default.AdvancedSimulate);
+        _enabled.CheckState = CombinedState(items.Select(item => !item.Disabled));
+    }
 
-        private void comboBoxFilter_SelectedIndexChanged(object sender, EventArgs e)
+    private void contextMenuStrip1_Opening(object? sender, CancelEventArgs e)
+    {
+        var items = Selection;
+        e.Cancel = _loading || items.Count == 0;
+        if (e.Cancel) return;
+        var normal = items.OfType<StartupEntry>().ToArray();
+        var mutable = CanEdit(items, Properties.Settings.Default.AdvancedSimulate);
+        deleteToolStripMenuItem.Enabled = enableToolStripMenuItem.Enabled = mutable;
+        enableToolStripMenuItem.CheckState = CombinedState(items.Select(item => !item.Disabled));
+        runForAllUsersToolStripMenuItem.Enabled = mutable && normal.Length == items.Count;
+        runForAllUsersToolStripMenuItem.CheckState = CombinedState(normal.Select(item => item.AllUsers));
+        moveToRegistryToolStripMenuItem.Enabled = mutable && normal.Length == items.Count && normal.All(item => !item.IsRegKey);
+    }
+
+    internal static bool CanEdit(IReadOnlyList<StartupEntryBase> items, bool simulate) =>
+        !simulate && items.Count > 0 && items.All(item => item.CanModify);
+
+    internal static CheckState CombinedState(IEnumerable<bool> states)
+    {
+        bool? first = null;
+        foreach (var state in states)
         {
-            if (AllItems != null)
-                UpdateList();
+            first ??= state;
+            if (first != state) return CheckState.Indeterminate;
         }
+        return first == true ? CheckState.Checked : CheckState.Unchecked;
+    }
 
-        private void buttonCancel_Click(object sender, EventArgs e)
+    private static bool TryAction(Action action)
+    {
+        try
         {
-            DialogResult = DialogResult.OK;
-            Close();
+            action();
+            return true;
         }
+        catch (Exception ex) when (StartupManager.IsAccessFailure(ex))
+        {
+            PremadeDialogs.GenericError(ex.Message);
+            return false;
+        }
+    }
+
+    private void ChangeSelection(Action<StartupEntryBase> action)
+    {
+        var items = Selection;
+        if (_loading || !CanEdit(items, Properties.Settings.Default.AdvancedSimulate)) return;
+        foreach (var item in items)
+            if (!TryAction(() => action(item))) break;
+        UpdateList();
+    }
+
+    private void enableToolStripMenuItem_Click(object? sender, EventArgs e)
+    {
+        var disable = Selection.All(item => !item.Disabled);
+        ChangeSelection(item => item.Disabled = disable);
+    }
+
+    private void runForAllUsersToolStripMenuItem_Click(object? sender, EventArgs e)
+    {
+        var allUsers = !Selection.OfType<StartupEntry>().All(item => item.AllUsers);
+        ChangeSelection(item => { if (item is StartupEntry normal) normal.AllUsers = allUsers; });
+    }
+
+    private void moveToRegistryToolStripMenuItem_Click(object? sender, EventArgs e) =>
+        ChangeSelection(item => { if (item is StartupEntry { IsRegKey: false } normal) StartupEntryManager.MoveToRegistry(normal); });
+
+    private void deleteToolStripMenuItem_Click(object? sender, EventArgs e)
+    {
+        var items = Selection;
+        if (_loading || !CanEdit(items, Properties.Settings.Default.AdvancedSimulate)) return;
+        var names = string.Join(Environment.NewLine, items.Select(x => $"{x.ProgramName} · {x.ParentShortName} · {x.CommandFilePath}"));
+        var confirmation = new CmbBasicSettings(GetText("StartupManager_Message_Delete_Title"),
+            GetText("StartupManager_Message_Delete_Header"),
+            GetText("StartupManager_Message_Delete_Details") + Environment.NewLine + names,
+            SystemIcons.Warning, Buttons.ButtonRemove, Buttons.ButtonCancel);
+        if (CustomMessageBox.ShowDialog(this, confirmation) != CustomMessageBox.PressedButton.Middle) return;
+        foreach (var item in items)
+            if (!TryAction(item.Delete)) break;
+        ReloadItems(sender, e);
+    }
+
+    private void openFileLocationToolStripMenuItem_Click(object? sender, EventArgs e) =>
+        InventoryFolders.Open(Selection.Select(item => item.CommandFilePath), selectFile: true);
+
+    private void openLinkLocationToolStripMenuItem_Click(object? sender, EventArgs e) =>
+        TryAction(() => StartupManager.OpenStartupEntryLocations(Selection));
+
+    private void copyToClipboardToolStripMenuItem_Click(object? sender, EventArgs e)
+    {
+        var items = Selection;
+        if (items.Count > 0)
+            TryAction(() => Clipboard.SetText(string.Join(Environment.NewLine, items.Select(item => item.ToLongString()))));
+    }
+
+    private void buttonExport_Click(object? sender, EventArgs e) => exportDialog.ShowDialog(this);
+
+    private void saveFileDialog1_FileOk(object? sender, CancelEventArgs e)
+    {
+        var items = Selection;
+        e.Cancel = items.Count == 0 || !TryAction(() => LocalFile.Replace(exportDialog.FileName, stream =>
+        {
+            using var output = new StreamWriter(stream, leaveOpen: true);
+            foreach (var item in items) output.WriteLine(item.ToLongString());
+        }));
+    }
+
+    private void createBackupToolStripMenuItem_Click(object? sender, EventArgs e)
+    {
+        if (folderBrowserDialog.ShowDialog(this) != DialogResult.OK || !Directory.Exists(folderBrowserDialog.SelectedPath)) return;
+        var folder = folderBrowserDialog.SelectedPath;
+        foreach (var item in Selection)
+            if (!TryAction(() => item.CreateBackup(folder))) return;
+        InventoryFolders.Open([folder]);
     }
 }

@@ -101,9 +101,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>Öppna länkplatsen</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Kör kommando</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Kopiera till urklipp</value>
   </data>

@@ -101,9 +101,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>فتح موقع الارتباط</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;تشغيل الامر</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;نسخ الى الحافظة</value>
   </data>

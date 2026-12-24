@@ -175,6 +175,10 @@ jobs:
       timeout-minutes: 2
       run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll registry-fixture
 
+    - name: Read application services and scheduled tasks without changing Windows
+      timeout-minutes: 2
+      run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll startup-read
+
     - name: Upload test results
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

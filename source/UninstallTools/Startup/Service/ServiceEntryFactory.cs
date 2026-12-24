@@ -3,106 +3,109 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Management;
-using System.Runtime.InteropServices;
 using System.Security;
+using Klocman;
 using Klocman.Tools;
 
-namespace UninstallTools.Startup.Service
+namespace UninstallTools.Startup.Service;
+
+internal sealed record ServiceRegistration(string Name, string DisplayName, string Type, string Command, string StartMode)
 {
-    internal static class ServiceEntryFactory
+    internal bool Automatic => StartMode == "Auto";
+    internal bool Exclusive => Type == "Own Process" && StartMode is "Auto" or "Disabled" or "Manual";
+
+    internal void Verify(ServiceRegistration current)
     {
-        public static IEnumerable<ServiceEntry> GetServiceEntries()
+        if (!Exclusive || this != current ||
+            !ServiceEntryFactory.IsApplicationService(Type, Command, Environment.GetFolderPath(Environment.SpecialFolder.Windows)))
+            throw new IOException($"The service is shared or its configuration changed: {Name}");
+    }
+}
+
+internal static class ServiceEntryFactory
+{
+    internal static IEnumerable<ServiceEntry> GetServiceEntries()
+    {
+        // Reading the enabled state while painting or sorting a row used to issue a WMI
+        // request per property access. Capture every field in the same forward-only query.
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        using var searcher = new ManagementObjectSearcher(@"root\CIMV2",
+            "SELECT Name, DisplayName, ServiceType, PathName, StartMode FROM Win32_Service",
+            new System.Management.EnumerationOptions { Rewindable = false, ReturnImmediately = true });
+        using var services = searcher.Get();
+        foreach (ManagementBaseObject service in services)
         {
-            var results = new List<ServiceEntry>();
-            try
-            {
-                var windowsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-                using var searcher = new ManagementObjectSearcher(@"root\CIMV2",
-                    "SELECT Name, DisplayName, ServiceType, PathName FROM Win32_Service");
-                using var services = searcher.Get();
-                foreach (ManagementBaseObject service in services)
-                {
-                    using (service)
-                    {
-                        if (service["ServiceType"] is not string type || service["PathName"] is not string command ||
-                            !IsApplicationService(type, command, windowsDirectory) || service["Name"] is not string name)
-                            continue;
-
-                        results.Add(new ServiceEntry(name, service["DisplayName"] as string ?? name, command));
-                    }
-                }
-            }
-            catch (Exception ex) when (ex is TypeInitializationException or ManagementException or ExternalException or PlatformNotSupportedException)
-            {
-                Trace.WriteLine(@"Error while gathering services - " + ex);
-            }
-
-            return results;
+            ServiceRegistration? registration;
+            using (service) registration = Read(service);
+            if (registration != null && IsApplicationService(registration.Type, registration.Command, windows))
+                yield return new ServiceEntry(registration);
         }
+    }
 
-        internal static bool IsApplicationService(string type, string command, string windowsDirectory) =>
-            type.Contains("Process", StringComparison.Ordinal) &&
-            !string.IsNullOrWhiteSpace(command) && !string.IsNullOrWhiteSpace(windowsDirectory) &&
-            !command.Contains(windowsDirectory, StringComparison.InvariantCultureIgnoreCase) &&
-            !command.Contains("%SystemRoot%", StringComparison.OrdinalIgnoreCase) &&
-            !command.Contains("%windir%", StringComparison.OrdinalIgnoreCase);
+    internal static bool IsApplicationService(string type, string command, string windowsDirectory) =>
+        type is "Own Process" or "Share Process" && !string.IsNullOrWhiteSpace(windowsDirectory) &&
+        ProcessStartCommand.TryParse(command, out var program) &&
+        WindowsCommands.IsDrivePath(program.FileName) &&
+        program.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+        !PathTools.IsFilesystemPathInsideBasePath(windowsDirectory, program.FileName, true);
 
-        public static void EnableService(string serviceName, bool newState)
+    private static ServiceRegistration? Read(ManagementBaseObject service) =>
+        service["Name"] is string name && service["PathName"] is string command &&
+        service["ServiceType"] is string type && service["StartMode"] is string startMode
+            ? new ServiceRegistration(name, service["DisplayName"] as string ?? name, type, command, startMode)
+            : null;
+
+    internal static bool Matches(ServiceRegistration expected)
+    {
+        try
         {
-            using var service = GetServiceObject(serviceName);
-            using var inParams = service.GetMethodParameters("ChangeStartMode");
-            inParams["StartMode"] = newState ? "Automatic" : "Disabled";
-            using var result = service.InvokeMethod("ChangeStartMode", inParams, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
-            CheckReturnValue(result);
+            using var service = Open(expected.Name);
+            return Read(service) == expected;
         }
+        catch (ManagementException ex) when (ex.ErrorCode == ManagementStatus.NotFound) { return false; }
+    }
 
-        public static bool IsAutomaticStartDisabled(string serviceName)
-        {
-            using var service = GetServiceObject(serviceName);
-            return service["StartMode"] as string != "Auto";
-        }
+    internal static ServiceRegistration SetAutomatic(ServiceRegistration expected, bool enabled)
+    {
+        using var service = Open(expected.Name);
+        Verify(expected, service);
+        using var parameters = service.GetMethodParameters("ChangeStartMode");
+        parameters["StartMode"] = enabled ? "Automatic" : "Disabled";
+        Invoke(service, "ChangeStartMode", parameters);
+        return expected with { StartMode = enabled ? "Auto" : "Disabled" };
+    }
 
-        internal static void DeleteService(string serviceName, string expectedCommand)
-        {
-            using var service = GetServiceObject(serviceName);
-            service.Get();
-            if (service["PathName"] is not string command ||
-                !string.Equals(command, expectedCommand, StringComparison.Ordinal) ||
-                service["ServiceType"] is not string type ||
-                !IsApplicationService(type, command, Environment.GetFolderPath(Environment.SpecialFolder.Windows)))
-                throw new IOException($"The service configuration changed: {serviceName}");
+    internal static void Delete(ServiceRegistration expected)
+    {
+        using var service = Open(expected.Name);
+        Verify(expected, service);
+        if (service["State"] is not "Stopped")
+            throw new IOException($"The service is not stopped: {expected.Name}");
+        Invoke(service, "Delete", null);
+    }
 
-            using var result = service.InvokeMethod("Delete", null, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
-            CheckReturnValue(result);
-        }
+    private static void Verify(ServiceRegistration expected, ManagementObject service) =>
+        expected.Verify(Read(service) ?? throw new IOException($"Cannot verify service {expected.Name}."));
 
-        private static void CheckReturnValue(ManagementBaseObject outParams, params UInt32[] ignoredCodes)
-        {
-            if (outParams == null) throw new ManagementException("The service operation did not return a status.");
+    private static void Invoke(ManagementObject service, string method, ManagementBaseObject? parameters)
+    {
+        using var result = service.InvokeMethod(method, parameters, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
+        if (result?["ReturnValue"] is not uint status) throw new ManagementException("No service status returned.");
+        if (status == 2) throw new SecurityException("Access to the service was denied.");
+        if (status != 0) throw new ManagementException($"{method} failed with service status {status}.");
+    }
 
-            var exitCode = (UInt32)outParams["ReturnValue"];
-            if (exitCode == 0 || ignoredCodes.Any(x => x == exitCode)) return;
-
-            if (exitCode == 2)
-                throw new SecurityException("The user does not have the necessary access.");
-
-            throw new ManagementException("Action failed with return value " + outParams["ReturnValue"] +
-                ". Check return codes of Win32_Service class methods for more information.");
-        }
-
-        private static ManagementObject GetServiceObject(string serviceName)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(serviceName);
-            if (serviceName.AsSpan().ContainsAny('\\', '/', '\''))
-                throw new ArgumentException("Invalid service name.", nameof(serviceName));
-            return new ManagementObject("root\\CIMV2",
-                $"Win32_Service.Name='{serviceName}'", new ObjectGetOptions { Timeout = TimeSpan.FromMinutes(1) });
-        }
+    private static ManagementObject Open(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (name.AsSpan().ContainsAny('\\', '/', '\''))
+            throw new ArgumentException("Invalid service name.", nameof(name));
+        return new ManagementObject(@"root\CIMV2", $"Win32_Service.Name='{name}'",
+            new ObjectGetOptions { Timeout = TimeSpan.FromMinutes(1) });
     }
 }

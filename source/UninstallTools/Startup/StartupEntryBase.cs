@@ -50,12 +50,14 @@ namespace UninstallTools.Startup
         // must compare its live registration with the snapshot before modifying it.
         public void Delete()
         {
-            if (!CanRemove(RemovalLocations.Default))
+            if (!CanModify)
                 throw new IOException($"Cannot verify the startup command for {ProgramName}.");
             DeleteCore();
         }
 
-        internal bool CanRemove(RemovalLocations locations) =>
+        internal bool CanModify => CanRemove(RemovalLocations.Default);
+
+        internal virtual bool CanRemove(RemovalLocations locations) =>
             !string.IsNullOrWhiteSpace(CommandFilePath) && locations.Allows(CommandFilePath, directory: false);
 
         internal abstract void DeleteCore();
@@ -84,7 +86,7 @@ namespace UninstallTools.Startup
 
         protected void FillInformationFromFile(string? commandFilename)
         {
-            if (!File.Exists(commandFilename))
+            if (!WindowsCommands.IsDrivePath(commandFilename) || !File.Exists(commandFilename))
                 return;
 
             try
@@ -100,9 +102,9 @@ namespace UninstallTools.Startup
                         ? info.ProductName
                         : StringTools.StripStringFromVersionNumber(ProgramName);
             }
-            catch
+            catch (Exception ex) when (ExternalFailure.Deployment(ex))
             {
-
+                Trace.WriteLine(ex);
             }
         }
     }

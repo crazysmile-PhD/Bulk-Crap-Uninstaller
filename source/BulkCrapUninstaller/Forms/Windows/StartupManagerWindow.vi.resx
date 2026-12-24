@@ -102,9 +102,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>Mở vị trí liên kết (Shortcut)</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chạy lệnh này (&amp;R)</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>Sao chép vào bảng nhớ tạm (&amp;C)</value>
   </data>

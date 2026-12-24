@@ -102,9 +102,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>Άνοιγμα τοποθεσίας συνδέσμου</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Εκτέλεση εντολή</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Αντιγραφή στο πρόχειρο</value>
   </data>

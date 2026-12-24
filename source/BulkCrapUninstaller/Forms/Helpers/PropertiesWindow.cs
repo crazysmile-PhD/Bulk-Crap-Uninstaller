@@ -47,8 +47,8 @@ internal sealed class PropertiesWindow : Form
         SelectionMode = DataGridViewSelectionMode.CellSelect, GridColor = SystemColors.ControlLight
     };
     private readonly ContextMenuStrip _menu = new();
-    private readonly Button _copy = ActionButton(Caption("copyToClipboardToolStripMenuItem"));
-    private readonly Button _save = ActionButton(Caption("saveToFileToolStripMenuItem"));
+    private readonly Button _copy = DialogLayout.ActionButton(Caption("copyToClipboardToolStripMenuItem"));
+    private readonly Button _save = DialogLayout.ActionButton(Caption("saveToFileToolStripMenuItem"));
     private readonly RadioButton[] _sections =
     [
         Section(InfoType.Overview, "tabPageOverview"),
@@ -67,12 +67,6 @@ internal sealed class PropertiesWindow : Form
         Text = Caption(key), Tag = type, Name = key, Appearance = Appearance.Button,
         Dock = DockStyle.Fill, MinimumSize = new Size(0, 44), TextAlign = ContentAlignment.MiddleCenter,
         AutoSize = true, UseVisualStyleBackColor = true, Margin = new Padding(2, 8, 2, 8)
-    };
-
-    private static Button ActionButton(string text) => new()
-    {
-        Text = text, MinimumSize = new Size(100, 42), AutoSize = true, Padding = new Padding(9, 2, 9, 2),
-        UseVisualStyleBackColor = true
     };
 
     internal PropertiesWindow()
@@ -116,12 +110,12 @@ internal sealed class PropertiesWindow : Form
         _menu.Items.Add(_copy.Text, Resources.pagecopy, CopySelection);
         _menu.Items.Add(_save.Text, Resources.save, SaveSelection);
         _menu.Opening += (_, e) => e.Cancel = _grid.SelectedCells.Count == 0;
-        var selectAll = ActionButton(CommonStrings.SelectAll);
+        var selectAll = DialogLayout.ActionButton(CommonStrings.SelectAll);
         selectAll.Click += (_, _) => _grid.SelectAll();
         _copy.Click += CopySelection;
         _save.Click += SaveSelection;
         _grid.SelectionChanged += (_, _) => _copy.Enabled = _save.Enabled = _grid.SelectedCells.Count > 0;
-        var close = ActionButton(Buttons.ButtonClose);
+        var close = DialogLayout.ActionButton(Buttons.ButtonClose);
         close.DialogResult = DialogResult.Cancel;
         close.Click += (_, _) => Close();
         CancelButton = close;

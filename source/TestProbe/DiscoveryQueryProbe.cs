@@ -22,6 +22,8 @@ internal static class DiscoveryQueryProbe
     {
         switch (args)
         {
+            case ["startup-read"]:
+                return StartupProbe.Read();
             case ["registry-fixture"]:
                 return RegistryBackupFixture.VerifyWindowsImport();
             case ["folder-fixture"]:

@@ -27,6 +27,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using UninstallTools;
+using UninstallTools.Startup;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Lists;
@@ -439,7 +440,7 @@ namespace BulkCrapUninstaller.Forms
             msiUninstalltoolStripMenuItem.Enabled = selectionCount == 1;
 
             var autostart = _listView.SelectedUninstallers.Any(
-                u => u.StartupEntries.Any(se => se.BelongsTo(u) && !se.Disabled));
+                u => u.StartupEntries.Any(se => se.BelongsTo(u) && se.CanModify && !se.Disabled));
             disableAutostartToolStripMenuItem.Enabled = autostart;
         }
 
@@ -1107,6 +1108,7 @@ namespace BulkCrapUninstaller.Forms
         private void openStartupManagerToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var results = StartupManagerWindow.ShowManagerDialog(this);
+            if (results == null) return;
             toolStripLabelStatus.Text = Localisable.MainWindow_Statusbar_RefreshingStartup;
 
             Cursor = Cursors.WaitCursor;
@@ -1123,14 +1125,14 @@ namespace BulkCrapUninstaller.Forms
             {
                 foreach (var entry in uninstaller.StartupEntries)
                 {
-                    if (!entry.BelongsTo(uninstaller)) continue;
+                    if (!entry.BelongsTo(uninstaller) || !entry.CanModify || entry.Disabled) continue;
                     try
                     {
-                        entry.Disabled = true;
+                        if (!_setMan.Selected.Settings.AdvancedSimulate) entry.Disabled = true;
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (StartupManager.IsAccessFailure(ex))
                     {
-                        PremadeDialogs.GenericError(ex);
+                        PremadeDialogs.GenericError(ex.Message);
                     }
                 }
 

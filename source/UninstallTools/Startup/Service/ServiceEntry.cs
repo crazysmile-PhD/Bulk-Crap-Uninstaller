@@ -3,82 +3,52 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System.IO;
-using System.Management;
+using Klocman;
 using Klocman.Tools;
 using UninstallTools.Properties;
 
-namespace UninstallTools.Startup.Service
+namespace UninstallTools.Startup.Service;
+
+public sealed class ServiceEntry : StartupEntryBase
 {
-    public sealed class ServiceEntry : StartupEntryBase
+    private ServiceRegistration _registration;
+
+    internal ServiceEntry(ServiceRegistration registration)
     {
-        public ServiceEntry(string serviceName, string displayName, string command)
+        _registration = registration;
+        ProgramName = registration.Name;
+        EntryLongName = registration.DisplayName;
+        ParentShortName = ParentLongName = Localisation.Startup_ShortName_Service;
+        Command = registration.Command;
+        CommandFilePath = ProcessCommandString(Command);
+        FillInformationFromFile(CommandFilePath);
+    }
+
+    // A shared host can implement several services. Leave it to the Services console.
+    internal override bool CanRemove(RemovalLocations locations) => _registration.Exclusive && base.CanRemove(locations);
+
+    public override bool Disabled
+    {
+        get => !_registration.Automatic;
+        set
         {
-            ProgramName = serviceName;
-            EntryLongName = displayName;
-
-            Command = command;
-
-            if (ProcessStartCommand.TryParse(command, out var pc))
-                CommandFilePath = pc.FileName;
-            else if (File.Exists(command))
-                CommandFilePath = command;
-
-            FillInformationFromFile(CommandFilePath);
+            if (Disabled == value) return;
+            if (!CanModify) throw new IOException($"Cannot modify service {ProgramName}.");
+            _registration = ServiceEntryFactory.SetAutomatic(_registration, !value);
         }
+    }
 
-        public override string ParentShortName
-        {
-            get { return Localisation.Startup_ShortName_Service; }
-            protected set { }
-        }
+    internal override void DeleteCore() => ServiceEntryFactory.Delete(_registration);
 
-        public override string ParentLongName
-        {
-            get { return Localisation.Startup_ShortName_Service; }
-            protected set { }
-        }
+    public override bool StillExists() => ServiceEntryFactory.Matches(_registration);
 
-        public override bool Disabled
-        {
-            get
-            {
-                try
-                {
-                    return ServiceEntryFactory.IsAutomaticStartDisabled(ProgramName);
-                }
-                catch (ManagementException)
-                {
-                    return false;
-                }
-            }
-            set { ServiceEntryFactory.EnableService(ProgramName, !value); }
-        }
-
-        internal override void DeleteCore()
-        {
-            ServiceEntryFactory.DeleteService(ProgramName, Command);
-        }
-
-        public override bool StillExists()
-        {
-            try
-            {
-                ServiceEntryFactory.IsAutomaticStartDisabled(ProgramName);
-                return true;
-            }
-            catch (ManagementException)
-            {
-                return false;
-            }
-        }
-
-        public override void CreateBackup(string backupPath)
-        {
-            var path = @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\services\" + ProgramName;
-
-            var filename = PathTools.SanitizeFileName(FullLongName ?? ProgramName) + ".reg";
-            RegistryBackup.Export(Path.Combine(backupPath, filename), [path]);
-        }
+    public override void CreateBackup(string backupPath)
+    {
+        if (!StillExists()) throw new IOException($"The service changed: {ProgramName}.");
+        var path = @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\services\" + ProgramName;
+        var filename = PathTools.SanitizeFileName(FullLongName ?? ProgramName) + ".reg";
+        RegistryBackup.Export(Path.Combine(backupPath, filename), [path]);
     }
 }

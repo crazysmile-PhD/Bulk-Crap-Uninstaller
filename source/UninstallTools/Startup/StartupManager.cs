@@ -4,6 +4,7 @@ using System.Diagnostics;
 using Klocman;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using Klocman.Tools;
 using UninstallTools.Properties;
 using UninstallTools.Startup.Normal;
@@ -14,6 +15,10 @@ namespace UninstallTools.Startup
 {
     public static class StartupManager
     {
+
+        internal static bool IsAccessFailure(Exception error) =>
+            ExternalFailure.Deployment(error) || error is System.Management.ManagementException or
+                System.Runtime.InteropServices.ExternalException or System.Xml.XmlException or InvalidDataException;
 
         public static IReadOnlyList<StartupDiscoverySource> CreateDefaultSources() => new[]
         {
