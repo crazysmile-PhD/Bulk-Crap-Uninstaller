@@ -45,6 +45,25 @@ namespace BulkCrapUninstallerTests
         }
 
         [STATestMethod]
+        public void ChangingSearchMethodUsesIdentityRegardlessOfTranslatedSortOrder()
+        {
+            using var editor = new FilterEditor();
+            var condition = new FilterCondition("old");
+            editor.TargetFilterCondition = condition;
+            foreach (var method in Enum.GetValues<ComparisonMethod>())
+            {
+                editor.Search("target", method, nameof(ApplicationUninstallerEntry.Publisher), negate: true);
+                Assert.AreEqual(method, condition.ComparisonMethod);
+                Assert.IsTrue(condition.InvertResults);
+                Assert.AreEqual(nameof(ApplicationUninstallerEntry.Publisher), condition.TargetPropertyId);
+            }
+            editor.Search(null, ComparisonMethod.Any);
+            Assert.AreEqual(string.Empty, condition.FilterText);
+            Assert.AreEqual(string.Empty, condition.TargetPropertyId);
+            Assert.IsFalse(condition.InvertResults);
+        }
+
+        [STATestMethod]
         public void FilteringControlsCanEditAndMatchAnEntry()
         {
             using var editor = new FilterEditor();

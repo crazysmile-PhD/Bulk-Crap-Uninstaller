@@ -19,12 +19,12 @@ internal sealed class UninstallerIconGetter : IDisposable
 
     internal int ColumnImageGetter(ApplicationUninstallerEntry entry) => _icons.GetValueOrDefault(entry, -1);
 
-    internal void UpdateIconList(IEnumerable<ApplicationUninstallerEntry> entries)
+    internal void UpdateIconList(IReadOnlyList<ApplicationUninstallerEntry> entries)
     {
         var images = new ImageList { ColorDepth = ColorDepth.Depth32Bit };
         try
         {
-            var map = new Dictionary<ApplicationUninstallerEntry, int>(ReferenceEqualityComparer.Instance);
+            var map = new Dictionary<ApplicationUninstallerEntry, int>(entries.Count, ReferenceEqualityComparer.Instance);
             var names = new Dictionary<string, int>(StringComparer.Ordinal);
             images.Images.Add(SystemIcons.Application);
             images.Images.Add(SystemIcons.Exclamation);

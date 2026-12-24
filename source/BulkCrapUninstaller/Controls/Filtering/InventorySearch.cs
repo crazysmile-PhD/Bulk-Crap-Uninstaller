@@ -32,7 +32,7 @@ internal sealed class InventorySearch : Panel
         _filters.TabIndex = 2;
         _clear = new Button
         {
-            Text = "×",
+            Text = '×'.ToString(),
             AccessibleName = clear,
             Font = _titleFont,
             FlatStyle = FlatStyle.Flat,

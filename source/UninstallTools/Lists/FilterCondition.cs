@@ -3,143 +3,145 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Linq;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
-using Klocman.Extensions;
 using UninstallTools.Properties;
 
-namespace UninstallTools.Lists
+namespace UninstallTools.Lists;
+
+public sealed class FilterCondition : ITestEntry, ICloneable
 {
-    public sealed class FilterCondition : ITestEntry, ICloneable
+    private ApplicationProperty? _target;
+    private string[]? _words;
+    private Regex? _pattern;
+    private bool _patternFailed;
+
+    public FilterCondition() : this(string.Empty) { }
+
+    public FilterCondition(string? filterText) : this(filterText, ComparisonMethod.Any, null) { }
+
+    public FilterCondition(string? filterText, ComparisonMethod comparisonMethod, string? targetPropertyName)
     {
-        public FilterCondition() : this(null)
-        {
-        }
+        TargetPropertyId = targetPropertyName;
+        FilterText = filterText ?? Localisation.UninstallListEditor_NewCondition;
+        ComparisonMethod = comparisonMethod;
+    }
 
-        public FilterCondition(string filterText) : this (filterText, ComparisonMethod.Any, null)
-        {
-        }
+    public bool Enabled { get; set; } = true;
+    public bool InvertResults { get; set; }
+    public ComparisonMethod ComparisonMethod { get; set; }
 
-        public FilterCondition(string filterText, ComparisonMethod comparisonMethod, string targetPropertyName)
+    [AllowNull]
+    public string FilterText
+    {
+        get;
+        set
         {
-            if (string.IsNullOrEmpty(targetPropertyName))
-                TargetProperty = ComparisonTargetInfo.AllTargetComparison;
+            if (field == value) return;
+            field = value ?? string.Empty;
+            _words = null;
+            _pattern = null;
+            _patternFailed = false;
+        }
+    } = string.Empty;
+
+    [AllowNull]
+    public string TargetPropertyId
+    {
+        get => _target?.Id ?? string.Empty;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                _target = null;
+            else if (ApplicationProperty.FilterTargets.TryGetValue(value, out var property))
+                _target = property;
             else
-                TargetPropertyId = targetPropertyName;
-
-            FilterText = filterText ?? Localisation.UninstallListEditor_NewCondition;
-            ComparisonMethod = comparisonMethod;
-        }
-        
-        public object Clone()
-        {
-            return new FilterCondition (FilterText, ComparisonMethod, null)
-            {
-                TargetProperty = TargetProperty
-            };
-        }
-
-
-
-
-        public bool InvertResults { get; set; }
-
-        public ComparisonMethod ComparisonMethod { get; set; }
-        public string FilterText { get; set; }
-
-        public string TargetPropertyId
-        {
-            get { return TargetProperty?.Id ?? string.Empty; }
-            set
-            {
-                if (string.IsNullOrEmpty(value))
-                {
-                    TargetProperty = ComparisonTargetInfo.AllTargetComparison;
-                }
-                else
-                {
-                    TargetProperty = ComparisonTargetInfo.ComparisonTargets
-                        .FirstOrDefault(x => x.Id.Equals(value, StringComparison.InvariantCultureIgnoreCase))
-                                     ?? ComparisonTargetInfo.AllTargetComparison;
-                }
-            }
-        }
-
-        private ComparisonTargetInfo TargetProperty { get; set; }
-
-
-
-
-        public bool? TestEntry(ApplicationUninstallerEntry input)
-        {
-            if (!Enabled) return null;
-
-            var targets = ReferenceEquals(TargetProperty, ComparisonTargetInfo.AllTargetComparison)
-                ? ComparisonTargetInfo.ComparisonTargets.Where(x => x.PossibleStrings == null)
-                    .Select(x => x.Getter(input))
-                : new[] {TargetProperty.Getter(input)};
-
-            bool? result = null;
-
-            foreach (var target in targets.Where(target => !string.IsNullOrEmpty(target)))
-            {
-                try
-                {
-                    switch (ComparisonMethod)
-                    {
-                        case ComparisonMethod.Equals:
-                            result = target.Equals(FilterText, StringComparison.InvariantCultureIgnoreCase);
-                            break;
-
-                        case ComparisonMethod.Any:
-                            result = target.ContainsAny(
-                                FilterText.Split((char[]) null, StringSplitOptions.RemoveEmptyEntries),
-                                StringComparison.InvariantCultureIgnoreCase);
-                            break;
-
-                        case ComparisonMethod.StartsWith:
-                            result = target.StartsWith(FilterText, StringComparison.InvariantCultureIgnoreCase);
-                            break;
-
-                        case ComparisonMethod.EndsWith:
-                            result = target.EndsWith(FilterText, StringComparison.InvariantCultureIgnoreCase);
-                            break;
-
-                        case ComparisonMethod.Contains:
-                            result = target.Contains(FilterText, StringComparison.InvariantCultureIgnoreCase);
-                            break;
-
-                        case ComparisonMethod.Regex:
-                            result = Regex.IsMatch(target, FilterText, RegexOptions.CultureInvariant);
-                            break;
-
-                        default:
-                            throw new InvalidOperationException("Unknown FilterComparisonMethod");
-                    }
-                }
-                catch (InvalidOperationException)
-                {
-                    throw;
-                }
-                catch
-                {
-
-                }
-
-                if (result == true)
-                    return !InvertResults;
-            }
-
-            if (!result.HasValue) return null;
-            return InvertResults ? !result.Value : result.Value;
-        }
-
-        public bool Enabled { get; set; } = true;
-
-        public override string ToString()
-        {
-            return $"{FilterText}";
+                throw new ArgumentException($"Unknown uninstall list field '{value}'.", nameof(value));
         }
     }
+
+    public object Clone() => new FilterCondition(FilterText, ComparisonMethod, TargetPropertyId)
+    {
+        Enabled = Enabled,
+        InvertResults = InvertResults
+    };
+
+    // An invalid or timed-out pattern must never become a positive match via inversion or exclusion.
+    internal bool IsValid
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(FilterText) || !Enum.IsDefined(ComparisonMethod)) return false;
+            if (ComparisonMethod == ComparisonMethod.Regex) return GetPattern() != null;
+            if (ComparisonMethod != ComparisonMethod.Equals || _target?.PossibleStrings is not { } valid) return true;
+            foreach (var choice in valid)
+                if (FilterText.Equals(choice, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+    }
+
+    private Regex? GetPattern()
+    {
+        if (_patternFailed) return null;
+        try
+        {
+            return _pattern ??= new Regex(FilterText, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        }
+        catch (RegexParseException)
+        {
+            _patternFailed = true;
+            return null;
+        }
+    }
+
+    public bool? TestEntry(ApplicationUninstallerEntry input)
+    {
+        if (!Enabled || input == null || !IsValid) return null;
+        try
+        {
+            if (_target != null)
+            {
+                var text = _target.ReadText(input);
+                return string.IsNullOrEmpty(text) ? null : Matches(text) != InvertResults;
+            }
+
+            var hasValue = false;
+            foreach (var property in ApplicationProperty.Searchable)
+            {
+                var text = property.ReadText(input);
+                if (string.IsNullOrEmpty(text)) continue;
+                hasValue = true;
+                if (Matches(text)) return !InvertResults;
+            }
+            return hasValue ? InvertResults : null;
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            _patternFailed = true;
+            return null;
+        }
+    }
+
+    private bool Matches(string text)
+    {
+        const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+        switch (ComparisonMethod)
+        {
+            case ComparisonMethod.Equals: return text.Equals(FilterText, comparison);
+            case ComparisonMethod.StartsWith: return text.StartsWith(FilterText, comparison);
+            case ComparisonMethod.EndsWith: return text.EndsWith(FilterText, comparison);
+            case ComparisonMethod.Contains: return text.Contains(FilterText, comparison);
+            case ComparisonMethod.Regex: return GetPattern()?.IsMatch(text) == true;
+            case ComparisonMethod.Any:
+                _words ??= FilterText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var word in _words)
+                    if (text.Contains(word, comparison)) return true;
+                return false;
+            default: throw new InvalidOperationException("Unknown comparison method.");
+        }
+    }
+
+    public override string ToString() => FilterText;
 }

@@ -68,11 +68,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         {
             var results = new List<Filter>();
 
-            if (string.IsNullOrEmpty(_filteringFilterCondition.FilterText))
-                results.Add(new Filter("Include all", false, new FilterCondition("!",
-                    ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsOrphaned))
-                { InvertResults = true }));
-            else
+            if (!string.IsNullOrWhiteSpace(_filteringFilterCondition.FilterText))
                 results.Add(new Filter(_filteringFilterCondition.FilterText, false,
                     (FilterCondition)_filteringFilterCondition.Clone()));
 

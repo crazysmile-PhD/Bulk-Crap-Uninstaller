@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Properties;
 using Klocman.Forms.Tools;
@@ -10,26 +11,24 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
-using System.Linq;
-using System.Security;
 using System.Windows.Forms;
 using UninstallTools;
 using UninstallTools.Lists;
 
 namespace BulkCrapUninstaller.Controls
 {
-    public partial class AdvancedFilters : UserControl
+    internal sealed partial class AdvancedFilters : UserControl
     {
-        public event EventHandler CurrentListChanged;
-        public event EventHandler CurrentListFileNameChanged;
-        public event EventHandler FiltersChanged;
-        public event EventHandler UnsavedChangesChanged;
+        public event EventHandler? CurrentListChanged;
+        public event EventHandler? CurrentListFileNameChanged;
+        public event EventHandler? FiltersChanged;
+        public event EventHandler? UnsavedChangesChanged;
 
         private static readonly string DefaultUninstallListPath = Path.Combine(Program.AssemblyLocation.FullName, Resources.DefaultUninstallListFilename);
-        private string _currentListFileName;
+        private string _currentListFileName = string.Empty;
         private bool _unsavedChanges;
 
-        public UninstallList CurrentList => uninstallListEditor1.CurrentList;
+        public UninstallList? CurrentList => uninstallListEditor1.CurrentList;
 
         public bool UnsavedChanges
         {
@@ -60,11 +59,6 @@ namespace BulkCrapUninstaller.Controls
         public AdvancedFilters()
         {
             InitializeComponent();
-        }
-
-        protected override void OnLoad(EventArgs e)
-        {
-            base.OnLoad(e);
 
             uninstallListEditor1.CurrentListChanged += OnCurrentListChanged;
             uninstallListEditor1.FiltersChanged += OnFiltersChanged;
@@ -72,7 +66,7 @@ namespace BulkCrapUninstaller.Controls
             toolStripButtonDelete.Enabled = File.Exists(DefaultUninstallListPath);
         }
 
-        private bool AskToSaveUnsaved()
+        internal bool AskToSaveUnsaved()
         {
             if (!UnsavedChanges || uninstallListEditor1.CurrentList == null)
                 return true;
@@ -96,11 +90,13 @@ namespace BulkCrapUninstaller.Controls
             uninstallListEditor1.CurrentList = list;
         }
 
+        public void LoadStartupList(string? fileName, bool useDefault)
+        {
+            if (!string.IsNullOrWhiteSpace(fileName)) LoadUninstallList(fileName);
+            else if (useDefault && File.Exists(DefaultUninstallListPath)) LoadUninstallList(DefaultUninstallListPath);
+        }
 
-
-
-
-        public void LoadUninstallList(string fileName)
+        private void LoadUninstallList(string fileName)
         {
             try
             {
@@ -110,26 +106,19 @@ namespace BulkCrapUninstaller.Controls
                 uninstallListEditor1.CurrentList = result;
                 UnsavedChanges = false;
             }
-            catch (SecurityException ex)
-            {
-                PremadeDialogs.GenericError(ex);
-            }
-            catch (Exception ex)
+            catch (Exception ex) when (Klocman.ExternalFailure.Path(ex) || ex is InvalidDataException)
             {
                 MessageBoxes.OpenUninstallListError(
                     Localisable.MessageBoxes_Error_details + ex.Message);
             }
         }
 
-
-
-
         public void LoadUninstallList()
         {
             toolStripButtonOpenUl_Click(this, EventArgs.Empty);
         }
 
-        private void OnCurrentListChanged(object sender, EventArgs e)
+        private void OnCurrentListChanged(object? sender, EventArgs e)
         {
             if (CurrentList == null)
                 CurrentListFileName = string.Empty;
@@ -138,85 +127,69 @@ namespace BulkCrapUninstaller.Controls
             CurrentListChanged?.Invoke(sender, e);
         }
 
-        private void OnFiltersChanged(object sender, EventArgs e)
+        private void OnFiltersChanged(object? sender, EventArgs e)
         {
             UnsavedChanges = true;
             FiltersChanged?.Invoke(sender, e);
         }
 
-        private void openUlDialog_FileOk(object sender, CancelEventArgs e)
+        private void openUlDialog_FileOk(object? sender, CancelEventArgs e)
         {
             LoadUninstallList(openUlDialog.FileName);
         }
 
-        private void saveUlDialog_FileOk(object sender, CancelEventArgs e)
+        private void saveUlDialog_FileOk(object? sender, CancelEventArgs e)
         {
+            e.Cancel = !Save(saveUlDialog.FileName);
+        }
+
+        private bool Save(string path)
+        {
+            if (CurrentList == null) return false;
             try
             {
-                CurrentList.SaveToFile(saveUlDialog.FileName);
-                CurrentListFileName = saveUlDialog.FileName;
+                CurrentList.SaveToFile(path);
+                CurrentListFileName = path;
                 UnsavedChanges = false;
+                return true;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (Klocman.ExternalFailure.Path(ex) || ex is InvalidDataException or System.Xml.XmlException)
             {
-                PremadeDialogs.GenericError(ex);
+                MessageBoxes.SaveUninstallListError(ex.Message);
+                return false;
             }
         }
 
-        private void ShowSaveDialog(object sender, EventArgs e)
+        private void ShowSaveDialog(object? sender, EventArgs e)
         {
             ShowSaveDialog();
         }
 
         private bool ShowSaveDialog()
         {
-            if (!string.IsNullOrEmpty(CurrentListFileName))
-            {
-                try
-                {
-                    saveUlDialog.InitialDirectory = Path.GetDirectoryName(CurrentListFileName);
-                    saveUlDialog.FileName = Path.GetFileName(CurrentListFileName);
-                }
-                catch (ArgumentException)
-                {
-                }
-                catch (PathTooLongException)
-                {
-                }
-            }
-            return saveUlDialog.ShowDialog(this) == DialogResult.OK;
+            SetPath(saveUlDialog);
+            return saveUlDialog.ShowDialog(this) == DialogResult.OK && !UnsavedChanges;
         }
 
-        private void toolStripButtonOpenUl_Click(object sender, EventArgs e)
+        private void SetPath(FileDialog dialog)
+        {
+            dialog.InitialDirectory = Path.GetDirectoryName(CurrentListFileName) ?? string.Empty;
+            dialog.FileName = Path.GetFileName(CurrentListFileName);
+        }
+
+        private void toolStripButtonOpenUl_Click(object? sender, EventArgs e)
         {
             if (!AskToSaveUnsaved()) return;
-
-            if (!string.IsNullOrEmpty(CurrentListFileName))
-            {
-                try
-                {
-                    openUlDialog.InitialDirectory = Path.GetDirectoryName(CurrentListFileName);
-                    openUlDialog.FileName = Path.GetFileName(CurrentListFileName);
-                }
-                catch (ArgumentException)
-                {
-                }
-                catch (PathTooLongException)
-                {
-                }
-            }
+            SetPath(openUlDialog);
             openUlDialog.ShowDialog(this);
         }
 
-        private void toolStripButtonSaveUlDef_Click(object sender, EventArgs e)
+        private void toolStripButtonSaveUlDef_Click(object? sender, EventArgs e)
         {
-            CurrentList.SaveToFile(DefaultUninstallListPath);
-            CurrentListFileName = DefaultUninstallListPath;
-
-            toolStripButtonDelete.Enabled = true;
+            if (Save(DefaultUninstallListPath)) toolStripButtonDelete.Enabled = true;
         }
 
-        private void toolStripButtonToBasicFilters_Click(object sender, EventArgs e)
+        private void toolStripButtonToBasicFilters_Click(object? sender, EventArgs e)
         {
             if (!AskToSaveUnsaved()) return;
 
@@ -224,31 +197,22 @@ namespace BulkCrapUninstaller.Controls
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public Func<IEnumerable<ApplicationUninstallerEntry>> SelectedEntryGetter { get; set; }
+        public Func<IEnumerable<ApplicationUninstallerEntry>>? SelectedEntryGetter { get; set; }
 
-        private void toolStripButtonAddSelectedAsFilters_Click(object sender, EventArgs e)
+        private void toolStripButtonAddSelectedAsFilters_Click(object? sender, EventArgs e)
         {
-            if (SelectedEntryGetter == null) throw new InvalidOperationException(nameof(SelectedEntryGetter) + " is null");
-            if (CurrentList == null) throw new InvalidOperationException(nameof(CurrentList) + " is null");
-
-            var entries = SelectedEntryGetter();
-            var filters = entries.Select(x => new Filter(x.DisplayName, false,
-                new FilterCondition(x.DisplayName, ComparisonMethod.Equals,
-                    nameof(ApplicationUninstallerEntry.DisplayName))));
-
-            CurrentList.AddItems(filters);
-
-            RepopulateList();
+            if (SelectedEntryGetter != null) AddSelected(SelectedEntryGetter(), false);
         }
 
-        public void RepopulateList()
+        internal void AddSelected(IEnumerable<ApplicationUninstallerEntry> entries, bool exclude)
         {
+            if (CurrentList == null) return;
+            CurrentList.AddApplications(entries, exclude);
             uninstallListEditor1.PopulateList();
-
             OnFiltersChanged(this, EventArgs.Empty);
         }
 
-        private void toolStripButtonDelete_Click(object sender, EventArgs e)
+        private void toolStripButtonDelete_Click(object? sender, EventArgs e)
         {
             try
             {
@@ -256,7 +220,7 @@ namespace BulkCrapUninstaller.Controls
 
                 toolStripButtonDelete.Enabled = false;
             }
-            catch (SystemException ex)
+            catch (Exception ex) when (Klocman.ExternalFailure.Path(ex))
             {
                 PremadeDialogs.GenericError(ex);
             }

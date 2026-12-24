@@ -254,10 +254,10 @@ Return codes:
             try
             {
                 list = UninstallList.ReadFromFile(args[0]);
-                if (list == null || list.Filters.Count == 0)
-                    throw new IOException("List is empty");
+                if (!list.CanUninstall)
+                    throw new InvalidDataException("At least one valid, enabled include rule is required.");
             }
-            catch (SystemException ex)
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or System.Security.SecurityException)
             {
                 return ShowInvalidSyntaxError(
                     $"Invalid or damaged uninstall list file - \"{args[0]}\"\nError: {ex.Message}\n");
@@ -302,6 +302,11 @@ Return codes:
                 return 13;
             }
             var apps = inventory.Entries.Where(a => list.TestEntry(a) == true).OrderBy(x => x.DisplayName).ToList();
+            if (!list.CanUninstall)
+            {
+                Console.Error.WriteLine("A filter failed while matching applications. No changes were made.");
+                return 1;
+            }
 
             if (apps.Count == 0)
             {

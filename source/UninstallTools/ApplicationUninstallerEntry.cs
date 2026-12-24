@@ -16,14 +16,11 @@ using System.Text;
 using System.Xml.Serialization;
 using Klocman.Extensions;
 using Klocman.IO;
-using Klocman.Localising;
 using Klocman.Tools;
 using Klocman.WindowsInstaller;
 using Microsoft.Win32;
 using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
-using UninstallTools.Lists;
-using UninstallTools.Properties;
 using UninstallTools.Startup;
 
 namespace UninstallTools
@@ -63,8 +60,6 @@ namespace UninstallTools
         internal Uninstaller.PackageRemoval? Package { get; init; }
 #nullable restore annotations
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayName))]
         [AllowNull]
         public string DisplayName
         {
@@ -73,7 +68,6 @@ namespace UninstallTools
         }
 
         [XmlIgnore]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayNameTrimmed))]
         public string DisplayNameTrimmed
         {
             get
@@ -88,14 +82,12 @@ namespace UninstallTools
         }
 
         [XmlIgnore]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.PublisherTrimmed))]
         public string PublisherTrimmed => string.IsNullOrEmpty(Publisher)
             ? string.Empty
             : Publisher.Replace("(R)", string.Empty)
                 .ExtendedTrimEndAny(CompanyNameEndTrimmers, StringComparison.CurrentCultureIgnoreCase);
 
         [XmlIgnore]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.QuietUninstallPossible))]
         public bool QuietUninstallPossible => !string.IsNullOrWhiteSpace(QuietUninstallString) ||
             CanGenerateMsiCommand;
 
@@ -103,11 +95,8 @@ namespace UninstallTools
             BundleProviderKey != Guid.Empty && (!UninstallPossible || MsiCommand.Targets(UninstallString, BundleProviderKey));
 
         [XmlIgnore]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallPossible))]
         public bool UninstallPossible => !string.IsNullOrEmpty(UninstallString);
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.AboutUrl))]
 #nullable enable annotations
         public string? AboutUrl { get; set; }
 #nullable restore annotations
@@ -115,20 +104,15 @@ namespace UninstallTools
 
 
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.BundleProviderKey))]
         public Guid BundleProviderKey { get; set; }
 
-        [LocalisedName(typeof(Localisation), nameof(Localisation.Comment))]
 #nullable enable annotations
         public string? Comment { get; set; }
 #nullable restore annotations
 
         [XmlIgnore]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.CustomNote))]
         public string CustomNote { get; set; } = string.Empty;
 
-        [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayIcon))]
 #nullable enable annotations
         public string? DisplayIcon
         {
@@ -137,95 +121,67 @@ namespace UninstallTools
         }
 #nullable restore annotations
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayVersion))]
         public string DisplayVersion { get; set; }
 
-        [LocalisedName(typeof(Localisation), nameof(Localisation.EstimatedSize))]
         public FileSize EstimatedSize { get; set; }
 
-        [LocalisedName(typeof(Localisation), nameof(Localisation.InstallDate))]
         public DateTime InstallDate { get; set; }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.InstallLocation))]
         public string InstallLocation
         {
             get { return _installLocation; }
             set { _installLocation = CleanupPath(value); }
         }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.InstallSource))]
         public string InstallSource
         {
             get { return _installSource; }
             set { _installSource = CleanupPath(value); }
         }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.Is64Bit))]
         public MachineType Is64Bit { get; set; }
 
 
 
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.IsProtected))]
         public bool IsProtected { get; set; }
 
 
 
 
-        [LocalisedName(typeof(Localisation), nameof(Localisation.IsRegistered))]
         public bool IsRegistered { get; set; }
 
 
 
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.IsOrphaned))]
         public bool IsOrphaned { get; set; }
 
 
 
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.IsUpdate))]
         public bool IsUpdate { get; set; }
 
 
 
 
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.IsValid))]
         public bool IsValid { get; set; }
 
 
 
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.IsWebBrowser))]
         public bool IsWebBrowser { get; set; }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.ModifyPath))]
         public string ModifyPath
         {
             get { return _modifyPath; }
             set { _modifyPath = CleanupPath(value); }
         }
 
-        [LocalisedName(typeof(Localisation), nameof(Localisation.ParentKeyName))]
         public string ParentKeyName { get; set; }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.Publisher))]
         public string Publisher { get; set; }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.QuietUninstallString))]
         public string QuietUninstallString { get; set; }
 
 
@@ -266,30 +222,20 @@ namespace UninstallTools
             set { _ratingId = value; }
         }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.RegistryKeyName))]
         public string RegistryKeyName { get; set; }
 
 
 
 
-        [LocalisedName(typeof(Localisation), nameof(Localisation.RegistryPath))]
         public string RegistryPath { get; set; }
 
         [XmlIgnore]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.StartupEntries))]
         public IEnumerable<StartupEntryBase> StartupEntries { get; set; }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.HasStartupEntries))]
         public bool HasStartups => StartupEntries != null && StartupEntries.Any();
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.SystemComponent))]
         public bool SystemComponent { get; set; }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallerFullFilename))]
         public string UninstallerFullFilename
         {
             get { return _uninstallerFullFilename; }
@@ -302,18 +248,13 @@ namespace UninstallTools
             }
         }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallerKind))]
         public UninstallerType UninstallerKind { get; set; }
 
 
 
 
-        [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallerLocation))]
         public string UninstallerLocation { get; set; }
 
-        [ComparisonTarget]
-        [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallString))]
         public string UninstallString
         {
             get { return _uninstallString; }

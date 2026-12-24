@@ -3,22 +3,22 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Lists
 {
-    public class Filter : ITestEntry
+    public sealed class Filter : ITestEntry
     {
         public Filter()
         {
         }
 
-        public Filter(string name, string filterText)
+        public Filter(string? name, string filterText)
         {
             if (!string.IsNullOrEmpty(name))
                 Name = name;
@@ -32,7 +32,7 @@ namespace UninstallTools.Lists
             ComparisonEntries.Add(new FilterCondition { FilterText = filterText });
         }
 
-        public Filter(string name, bool exclude, params FilterCondition[] conditions)
+        public Filter(string? name, bool exclude, params FilterCondition[] conditions)
         {
             if (!string.IsNullOrEmpty(name))
                 Name = name;
@@ -40,45 +40,76 @@ namespace UninstallTools.Lists
             ComparisonEntries.AddRange(conditions);
         }
 
+        internal static Filter ForApplication(ApplicationUninstallerEntry app, bool exclude)
+        {
+            var filter = new Filter { Name = app.DisplayName, Exclude = exclude };
+            Add(nameof(app.DisplayName), app.DisplayName);
+            Add(nameof(app.UninstallerKind), app.UninstallerKind.ToString());
+            Add(nameof(app.RegistryPath), app.RegistryPath);
+            Add(nameof(app.InstallLocation), app.InstallLocation);
+            Add(nameof(app.Publisher), app.Publisher);
+            if (string.IsNullOrWhiteSpace(app.RegistryPath) && string.IsNullOrWhiteSpace(app.InstallLocation))
+                Add(nameof(app.UninstallString), app.UninstallString);
+            return filter;
+
+            void Add(string id, string? value)
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                    filter.ComparisonEntries.Add(new FilterCondition(value, ComparisonMethod.Equals, id));
+            }
+        }
+
+        internal bool HasSameConditions(Filter other)
+        {
+            if (ComparisonEntries.Count != other.ComparisonEntries.Count) return false;
+            for (var i = 0; i < ComparisonEntries.Count; i++)
+            {
+                var left = ComparisonEntries[i];
+                var right = other.ComparisonEntries[i];
+                if (left.TargetPropertyId != right.TargetPropertyId || left.ComparisonMethod != right.ComparisonMethod ||
+                    left.InvertResults != right.InvertResults || left.Enabled != right.Enabled ||
+                    !left.FilterText.Equals(right.FilterText, StringComparison.OrdinalIgnoreCase)) return false;
+            }
+            return true;
+        }
+
         public string Name { get; set; } = Localisation.UninstallListEditor_NewFilter;
-
-
-
 
         public bool Exclude { get; set; }
 
+        internal List<FilterCondition> ComparisonEntries { get; } = [];
 
-
-
-        public List<FilterCondition> ComparisonEntries { get; set; } = new();
-
-
-
-
+        internal bool IsValid
+        {
+            get
+            {
+                var active = false;
+                foreach (var condition in ComparisonEntries)
+                {
+                    if (!condition.Enabled) continue;
+                    if (!condition.IsValid) return false;
+                    active = true;
+                }
+                return active;
+            }
+        }
 
         public bool? TestEntry(ApplicationUninstallerEntry input)
         {
             if (!Enabled || input == null) return null;
-
-            var filteredCompEntries = ComparisonEntries.Where(x => !string.IsNullOrEmpty(x.FilterText)).ToList();
-            if (filteredCompEntries.Count < 1) return null;
-
-            var tests = filteredCompEntries.Select(x => x.TestEntry(input)).Where(x => x.HasValue).Select(x => x.Value).ToList();
-            if (tests.Count < 1) return null;
-
-            return tests.All(x => x);
+            var active = false;
+            foreach (var condition in ComparisonEntries)
+            {
+                if (!condition.Enabled) continue;
+                // All enabled conditions must match. Missing metadata cannot weaken an include.
+                if (condition.TestEntry(input) != true) return false;
+                active = true;
+            }
+            return active ? true : null;
         }
 
         public bool Enabled { get; set; } = true;
 
-        public override string ToString()
-        {
-            return $"{Name} | {ExcludeToString(Exclude)}";
-        }
-
-        public static string ExcludeToString(bool exclude)
-        {
-            return exclude ? "Exclude" : "Include";
-        }
+        public override string ToString() => Name;
     }
 }

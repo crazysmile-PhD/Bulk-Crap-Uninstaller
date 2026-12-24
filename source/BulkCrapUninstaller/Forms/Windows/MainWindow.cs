@@ -171,6 +171,13 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (!e.Cancel && e.CloseReason == CloseReason.UserClosing && !advancedFilters1.AskToSaveUnsaved())
+                e.Cancel = true;
+        }
+
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             try
@@ -1099,28 +1106,8 @@ namespace BulkCrapUninstaller.Forms
 
             if (e.FirstRefresh)
             {
-                var dir = StartupArgumentTools.GetStartupUninstallListPath(Environment.GetCommandLineArgs());
-                if (!string.IsNullOrEmpty(dir))
-                {
-                    try
-                    {
-                        advancedFilters1.LoadUninstallList(dir);
-                    }
-                    catch (Exception ex)
-                    { PremadeDialogs.GenericError(ex); }
-                }
-                if (advancedFilters1.CurrentList == null && _setMan.Selected.Settings.MiscAutoLoadDefaultList)
-                {
-                    try
-                    {
-                        var defaultUninstallListPath = Path.Combine(Program.AssemblyLocation.FullName, Resources.DefaultUninstallListFilename);
-                        if (File.Exists(defaultUninstallListPath))
-                            advancedFilters1.LoadUninstallList(defaultUninstallListPath);
-                    }
-                    catch (Exception ex)
-                    { PremadeDialogs.GenericError(ex); }
-                }
-
+                advancedFilters1.LoadStartupList(StartupArgumentTools.GetStartupUninstallListPath(Environment.GetCommandLineArgs()),
+                    _setMan.Selected.Settings.MiscAutoLoadDefaultList);
 
                 _listLegendWindow.Opacity = 0;
                 SetupAndShowLegendWindow();
@@ -1309,15 +1296,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void AddSelectedAsAdvancedFilters(bool exclude)
         {
-            var selectedUninstallers = _listView.SelectedUninstallers;
-            var filters = advancedFilters1.CurrentList.Filters;
-
-            var existingFilters = filters.Where(x => selectedUninstallers.Any(y => x.Name == y.DisplayName));
-            filters.RemoveAll(existingFilters.ToList());
-
-            filters.AddRange(selectedUninstallers.Select(x => new Filter(x.DisplayName, exclude, new FilterCondition(x.DisplayName, ComparisonMethod.Equals,
-                    nameof(ApplicationUninstallerEntry.DisplayName)))));
-            advancedFilters1.RepopulateList();
+            advancedFilters1.AddSelected(_listView.SelectedUninstallers, exclude);
         }
 
         private void viewUnregisteredToolStripMenuItem_Click(object sender, EventArgs e)
