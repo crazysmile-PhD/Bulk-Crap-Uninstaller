@@ -70,9 +70,6 @@
 (色盲の方に配慮した色に切り替えます)</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>DPI対応インターフェーススケーリングを有効にする</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>アプリケーションリストでのダブルクリック</value>
   </data>

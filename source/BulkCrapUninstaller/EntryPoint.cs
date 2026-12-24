@@ -38,8 +38,7 @@ internal static class EntryPoint
             Console.WriteLine(ex);
         }
 
-        Application.SetCompatibleTextRenderingDefault(false);
-        Application.EnableVisualStyles();
+        ApplicationConfiguration.Initialize();
         // Existence of the handle denotes a running instance. No thread takes
         // ownership, so a restart only needs to close it before starting the child.
         _instance = new Mutex(false, InstanceName, out var created);
@@ -53,8 +52,6 @@ internal static class EntryPoint
 
             Program.PrepareSettings();
             CultureConfigurator.SetupCulture();
-            if (Properties.Settings.Default.WindowDpiAware)
-                Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 
             var startup = args.Contains("/startupmanager", StringComparer.OrdinalIgnoreCase) ||
                           args.Contains("/sm", StringComparer.OrdinalIgnoreCase);

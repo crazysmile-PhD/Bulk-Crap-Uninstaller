@@ -153,9 +153,6 @@ Soronként egy teljes elérési útvonalat adjon meg. Az érvénytelen útvonala
     <value>Színvak mód</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Felhasználó felület DPI-méretezésének engedélyezése</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Dupla kattintás az alkalmazáslistán</value>
   </data>

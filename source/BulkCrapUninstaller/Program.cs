@@ -3,178 +3,64 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Xml.Linq;
-using BulkCrapUninstaller.Forms;
+using System.Security;
 using BulkCrapUninstaller.Properties;
-using Klocman.Extensions;
+using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
-using Klocman.Tools;
 using Microsoft.Win32;
 using UninstallTools;
 using UninstallTools.Factory;
 
 namespace BulkCrapUninstaller
 {
-
-    public static class Program
+    internal static class Program
     {
-        private static DirectoryInfo _assemblyLocation;
-        private static string _installedRegistryKeyName;
-        private static bool? _isInstalled;
+        private const string Name = "BCUninstaller";
+        private const string InstallKey = "{f4fef76c-1aa9-441c-af7e-d27f58d898d1}_is1";
         private static readonly Lazy<ApplicationInfoCacheSession> InfoCacheSession =
             new(() => new ApplicationInfoCacheSession(UninstallToolsGlobalConfig.AppInfoCachePath));
         internal static ApplicationInfoCacheSession AppInfoCache => InfoCacheSession.Value;
 
-        public static DirectoryInfo AssemblyLocation
-        {
-            get
-            {
-                if (_assemblyLocation == null)
-                {
-                    var location = Assembly.GetAssembly(typeof(Program))?.Location;
-                    if (location == null) throw new InvalidOperationException("Failed to get entry assembly location");
-                    if (Path.HasExtension(location))
-                        location = PathTools.GetDirectory(location);
-                    _assemblyLocation = new DirectoryInfo(location);
-                }
-                return _assemblyLocation;
-            }
-        }
-
-        public static Version AssemblyVersion => Assembly.GetExecutingAssembly().GetName().Version;
-
-
-
-
+        public static DirectoryInfo AssemblyLocation { get; } = new(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
+        public static Version AssemblyVersion { get; } = typeof(Program).Assembly.GetName().Version
+            ?? throw new InvalidOperationException("Missing application version.");
         public static bool EnableDebug => Debugger.IsAttached || Settings.Default.Debug;
-
-
-
-
-
-        public static string InstalledRegistryKeyName
-        {
-            get
-            {
-                if (_installedRegistryKeyName == null)
-                    GetInstalledRegKey();
-                return _installedRegistryKeyName;
-            }
-        }
-
-        public static bool IsAfterUpgrade { get; private set; }
-
-
-
-
-        public static bool IsInstalled
-        {
-            get
-            {
-                if (!_isInstalled.HasValue)
-                    _isInstalled = InstalledRegistryKeyName.IsNotEmpty();
-                return _isInstalled.Value;
-            }
-            internal set { _isInstalled = value; }
-        }
-
-        internal static string ConfigFileFullname { get; private set; }
-
-
-
-
+        public static string InstalledRegistryKeyName { get; } = FindRegistration();
+        public static bool IsInstalled { get; internal set; } = InstalledRegistryKeyName.Length != 0;
+        internal static string ConfigFileFullname { get; } = Path.Combine(AssemblyLocation.FullName, Name + ".settings");
 
         internal static void PrepareSettings()
         {
-            const string exeName = "BCUninstaller";
-
-            IsAfterUpgrade = false;
-            try
-            {
-                var settingsDir = AssemblyLocation.FullName;
-                ConfigFileFullname = Path.Combine(settingsDir, exeName + ".settings");
-
-                PortableSettingsProvider.PortableSettingsProvider.AppSettingsPathOverride = settingsDir;
-                PortableSettingsProvider.PortableSettingsProvider.ApplicationNameOverride = exeName;
-
-                var settingsXmlDocument = XDocument.Parse(File.ReadAllText(ConfigFileFullname));
-                if (settingsXmlDocument.Root == null) throw new FormatException("Missing root element");
-                
-                var result = settingsXmlDocument.Root.Element("MiscVersion");
-                if (result == null) throw new FormatException("Invalid version number");
-                if (result.Value.Equals("Reset")) throw new OperationCanceledException("Settings reset was requested");
-
-                if (!string.IsNullOrWhiteSpace(result.Value) && new Version(result.Value) < AssemblyVersion)
-                    IsAfterUpgrade = true;
-
-
-
-                Settings.Default.Reload();
-                Settings.Default.AdvancedSimulate = Settings.Default.AdvancedSimulate;
-            }
-            catch (Exception ex)
-            {
-                if (ex is FileNotFoundException)
-                    Console.WriteLine(@"Settings file not found, creating new one.");
-                else if (ex is not OperationCanceledException)
-                    Console.WriteLine(@"Failed to load settings from the config file: " + ex);
-
-                File.Delete(ConfigFileFullname);
-                Settings.Default.Reload();
-            }
-
-
-
-            if (IsAfterUpgrade)
-                ClearCaches(false);
+            PortableSettingsProvider.AppSettingsPathOverride = AssemblyLocation.FullName;
+            PortableSettingsProvider.ApplicationNameOverride = Name;
+            Settings.Default.Reload();
         }
 
-
-
-
-        private static void GetInstalledRegKey()
+        private static string FindRegistration()
         {
-
-            const string appId = "f4fef76c-1aa9-441c-af7e-d27f58d898d1";
-            const string regUninstallersKeyDirect = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
-
             try
             {
-                using var regKey = Registry.LocalMachine.OpenSubKey(regUninstallersKeyDirect);
-
-                if (regKey == null)
-                    throw new ArgumentException("Could not open Software registry key");
-
-                var keyNames = regKey.GetSubKeyNames().Where(x => x.Contains(appId, StringComparison.InvariantCultureIgnoreCase));
-
-                foreach (var keyName in keyNames)
-                {
-                    using var subKey = regKey.OpenSubKey(keyName, true);
-
-                    var installLocation = subKey?.GetStringSafe(RegistryFactory.RegistryNameInstallLocation);
-                    if (string.IsNullOrEmpty(installLocation)) continue;
-
-                    if (PathTools.SubPathIsInsideBasePath(installLocation, AssemblyLocation.FullName, true, true))
-                    {
-
-                        _installedRegistryKeyName = keyName;
-
-
-                        subKey.SetValue("DisplayVersion", AssemblyVersion.ToString(), RegistryValueKind.String);
-                    }
-                }
+                using var key = Registry.LocalMachine.OpenSubKey(
+                    @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + InstallKey);
+                if (key?.GetValue(RegistryFactory.RegistryNameInstallLocation) is string path &&
+                    MatchesInstallLocation(path, AssemblyLocation.FullName))
+                    return InstallKey;
             }
-            catch
+            catch (Exception ex) when (ex is IOException or SecurityException or UnauthorizedAccessException)
             {
-                _installedRegistryKeyName = String.Empty;
+                Trace.WriteLine(ex);
             }
+            return string.Empty;
         }
+
+        internal static bool MatchesInstallLocation(string? registered, string appDirectory) =>
+            !string.IsNullOrWhiteSpace(registered) &&
+            string.Equals(Path.TrimEndingDirectorySeparator(registered), Path.TrimEndingDirectorySeparator(appDirectory),
+                StringComparison.OrdinalIgnoreCase);
 
         public static void ClearCaches(bool showErrors)
         {

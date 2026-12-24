@@ -2,6 +2,11 @@
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <RootNamespace>Klocman.Binding.Settings</RootNamespace>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>enable</Nullable>
+    <Description>Portable application settings and typed WinForms bindings.</Description>
+    <Company>Marcin Szeniak, HakanL, CodeChimp</Company>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HelperTools\HelperTools.csproj" />
+  </ItemGroup>
 </Project>

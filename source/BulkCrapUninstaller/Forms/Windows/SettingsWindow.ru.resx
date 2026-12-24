@@ -211,9 +211,6 @@ BCU будет ждать завершения одной команды для 
     <value>Режим цветовой слепоты (для дальтоников)</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>масштабирование интерфейса с учётом DPI</value>
-  </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>

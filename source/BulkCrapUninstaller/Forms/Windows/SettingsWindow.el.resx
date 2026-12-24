@@ -69,9 +69,6 @@
     <value>Λειτουργία αχρωματοψίας χρωμάτων</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Ενεργοποίηση κλιμάκωσης DPI</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Διπλό κλικ στην λίστα εφαρμογών</value>
   </data>

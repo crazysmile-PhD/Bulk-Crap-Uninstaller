@@ -120,7 +120,6 @@ namespace BulkCrapUninstaller.Functions.Tools
                 Selected.Settings.UninstallerListSortOrder = _mainWindow.uninstallerObjectListView.Rows.Direction;
                 Selected.Settings.UninstallerListSortColumn = _mainWindow.uninstallerObjectListView.Columns.IndexOf(
                     _mainWindow.uninstallerObjectListView.Rows.Primary);
-                Selected.Settings.MiscVersion = Program.AssemblyVersion.ToString();
 
                 try
                 {

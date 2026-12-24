@@ -204,9 +204,6 @@ BCU, o sırada çalışan komutun bir sonraki çalıştırılmadan önce tamamla
   <data name="$this.Text" xml:space="preserve">
     <value>Toplu Düzeltme Kaldırıcı Ayarları</value>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>DPI farkındalı arayüz ölçeklendirmeyi etkinleştirin</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Uygulama listesinde çift tıklama</value>
   </data>

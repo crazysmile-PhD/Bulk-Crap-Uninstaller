@@ -34,7 +34,6 @@ namespace BulkCrapUninstaller.Forms
             groupBoxMisc = new GroupBox();
             flowLayoutPanel3 = new FlowLayoutPanel();
             checkBoxColorblind = new CheckBox();
-            checkBoxDpiaware = new CheckBox();
             panel5 = new Panel();
             comboBoxDoubleClick = new ComboBox();
             label3 = new Label();
@@ -167,16 +166,11 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(flowLayoutPanel3, "flowLayoutPanel3");
             flowLayoutPanel3.Controls.Add(checkBoxColorblind);
             flowLayoutPanel3.Controls.Add(checkBoxRatings);
-            flowLayoutPanel3.Controls.Add(checkBoxDpiaware);
             flowLayoutPanel3.Name = "flowLayoutPanel3";
 
             resources.ApplyResources(checkBoxColorblind, "checkBoxColorblind");
             checkBoxColorblind.Name = "checkBoxColorblind";
             checkBoxColorblind.UseVisualStyleBackColor = true;
-
-            resources.ApplyResources(checkBoxDpiaware, "checkBoxDpiaware");
-            checkBoxDpiaware.Name = "checkBoxDpiaware";
-            checkBoxDpiaware.UseVisualStyleBackColor = true;
 
             resources.ApplyResources(panel5, "panel5");
             panel5.Controls.Add(comboBoxDoubleClick);
@@ -443,7 +437,6 @@ namespace BulkCrapUninstaller.Forms
             checkBoxScanDrives.Name = "checkBoxScanDrives";
             checkBoxScanDrives.UseVisualStyleBackColor = true;
 
-
             tabPageExternal.Controls.Add(groupBoxExternal);
             resources.ApplyResources(tabPageExternal, "tabPageExternal");
             tabPageExternal.Name = "tabPageExternal";
@@ -656,7 +649,6 @@ namespace BulkCrapUninstaller.Forms
         private CheckBox checkBoxRemovable;
         private CheckBox checkBoxColorblind;
         private CheckBox checkBoxScoop;
-        private CheckBox checkBoxDpiaware;
         private GroupBox groupBox2;
         private FlowLayoutPanel flowLayoutPanel4;
         private Panel panel5;

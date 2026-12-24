@@ -69,9 +69,6 @@
     <value>Chế độ cho người mù màu</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Bật tính năng DPI-aware</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Nhấp đúp vào danh sách ứng dụng</value>
   </data>

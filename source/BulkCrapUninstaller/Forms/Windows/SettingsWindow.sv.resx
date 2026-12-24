@@ -69,9 +69,6 @@
     <value>Färgblind läge</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Aktivera DPI-anpassning för gränssnittsskalning</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Dubbelklicka i applistan</value>
   </data>

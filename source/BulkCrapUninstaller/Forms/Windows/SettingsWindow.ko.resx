@@ -69,9 +69,6 @@
     <value>색맹 모드</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>DPI 인식 인터페이스 크기 조정을 사용 설정</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>응용 프로그램 목록에서 두 번 클릭</value>
   </data>

@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Specialized;
+using System.Configuration;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Xml;
+
+#nullable enable
+namespace Klocman.Binding.Settings
+{
+    /// <summary>
+    /// License: The Code Project Open License (CPOL) 1.02
+    /// 18 Oct 2007 - CodeChimp - Public VB release
+    /// Mar 26, 2016 - HakanL - Converted project to C#, cleanup
+    /// 2010-2018 - Marcin Szeniak - Bugfixes, cleanup, improvements
+    /// </summary>
+    public class PortableSettingsProvider : SettingsProvider
+    {
+
+        private const string SettingsRootName = "Settings";
+        private static readonly Lock SaveLock = new();
+        private readonly string _localMachineName;
+
+        public static string? ApplicationNameOverride { get; set; }
+        public static string? AppSettingsPathOverride { get; set; }
+
+        public override string ApplicationName
+        {
+            get => ApplicationNameOverride ?? AppDomain.CurrentDomain.FriendlyName;
+            set { }
+        }
+
+        public PortableSettingsProvider()
+        {
+            _localMachineName = XmlConvert.EncodeName(Environment.MachineName);
+        }
+
+        public override void Initialize(string name, NameValueCollection config)
+        {
+            base.Initialize(ApplicationName, config);
+        }
+
+        public virtual string GetAppSettingsPath()
+        {
+            var overridePath = AppSettingsPathOverride;
+            if (overridePath != null && Directory.Exists(overridePath)) return overridePath;
+
+            return AppContext.BaseDirectory;
+        }
+
+        public virtual string GetAppSettingsFilename() => ApplicationName + ".settings";
+
+        private static XmlElement LoadSettings(string filename, bool forSave = false)
+        {
+            var document = new XmlDocument { XmlResolver = null };
+            try
+            {
+                using var file = new FileStream(filename, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                using var reader = XmlReader.Create(file, new XmlReaderSettings
+                {
+                    DtdProcessing = DtdProcessing.Prohibit,
+                    XmlResolver = null,
+                    MaxCharactersInDocument = 16 * 1024 * 1024
+                });
+                document.Load(reader);
+                if (document.DocumentElement is { Name: SettingsRootName, NamespaceURI: "" } root)
+                    return root;
+                throw new XmlException("Expected a Settings root element.");
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                // A missing file is normal at first launch.
+            }
+            catch (Exception ex) when (!forSave && ex is IOException or UnauthorizedAccessException or XmlException)
+            {
+                Console.Error.WriteLine("Could not read settings. Using defaults for this session. " + ex.Message);
+            }
+
+            document.RemoveAll();
+            var newRoot = document.CreateElement(SettingsRootName);
+            document.AppendChild(newRoot);
+            return newRoot;
+        }
+
+        public override SettingsPropertyValueCollection GetPropertyValues(SettingsContext context, SettingsPropertyCollection collection)
+        {
+            ArgumentNullException.ThrowIfNull(collection);
+            var root = LoadSettings(Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename()));
+            var machine = root[_localMachineName, string.Empty];
+            var values = new SettingsPropertyValueCollection();
+            foreach (SettingsProperty setting in collection)
+            {
+                var parent = IsRoaming(setting) ? root : machine;
+                values.Add(new SettingsPropertyValue(setting)
+                {
+                    IsDirty = false,
+                    SerializedValue = parent?[setting.Name, string.Empty]?.InnerText ?? setting.DefaultValue?.ToString() ?? string.Empty
+                });
+            }
+            return values;
+        }
+
+        public override void SetPropertyValues(SettingsContext context, SettingsPropertyValueCollection collection)
+        {
+            ArgumentNullException.ThrowIfNull(collection);
+            lock (SaveLock)
+            {
+                var filename = Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename());
+                var root = LoadSettings(filename, forSave: true);
+
+                foreach (SettingsPropertyValue value in collection)
+                {
+                    var serialized = value.SerializedValue ?? throw new ArgumentException("The serialized value must not be null.", nameof(collection));
+                    var parent = IsRoaming(value.Property) ? root : GetOrCreateChild(root, _localMachineName);
+                    GetOrCreateChild(parent, value.Name).InnerText = serialized.ToString() ?? string.Empty;
+                }
+
+                // Publish only a complete document. A locked file or a malformed input
+                // is reported to the caller and must never be deleted on startup.
+                LocalFile.Replace(filename, stream =>
+                {
+                    using var writer = XmlWriter.Create(stream, new XmlWriterSettings
+                    {
+                        Indent = true,
+                        NewLineHandling = NewLineHandling.Entitize
+                    });
+                    root.OwnerDocument.Save(writer);
+                });
+            }
+        }
+
+        private static bool IsRoaming(SettingsProperty property) =>
+            property.Attributes?.Values.OfType<SettingsManageabilityAttribute>()
+                .Any(attribute => attribute.Manageability == SettingsManageability.Roaming) == true;
+
+        private static XmlElement GetOrCreateChild(XmlElement parent, string name)
+        {
+            if (parent[name, string.Empty] is { } existing) return existing;
+            var child = parent.OwnerDocument.CreateElement(name);
+            parent.AppendChild(child);
+            return child;
+        }
+    }
+}

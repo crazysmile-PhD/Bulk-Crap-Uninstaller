@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
+		<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 		<AssemblyName>BCUninstaller</AssemblyName>
 		
 		<Product>Bulk Crap Uninstaller</Product>
@@ -39,7 +40,6 @@
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
 		<ProjectReference Include="..\NetSettingBinder\NetSettingBinder.csproj" />
 		<ProjectReference Include="..\ModelList\ModelList.csproj" />
-		<ProjectReference Include="..\PortableSettingsProvider\PortableSettingsProvider.csproj" />
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
 	</ItemGroup>
 

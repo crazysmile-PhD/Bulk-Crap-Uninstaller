@@ -69,9 +69,6 @@
     <value>身障者模式</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>啟用DPI感知介面縮放</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>在應用程式清單雙擊</value>
   </data>

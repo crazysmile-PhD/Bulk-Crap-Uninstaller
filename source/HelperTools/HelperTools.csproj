@@ -10,6 +10,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="BCUninstaller" />
     <InternalsVisibleTo Include="KlocTools" />
+    <InternalsVisibleTo Include="NetSettingBinder" />
     <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
     <InternalsVisibleTo Include="OculusHelper" />
     <InternalsVisibleTo Include="SteamHelper" />

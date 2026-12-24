@@ -7,28 +7,14 @@ namespace Klocman.Binding.Settings
     internal static class ReflectionTools
     {
 
-
-
-
-
-
-
         public static string GetPropertyName<TProperty, TClass>(Expression<Func<TClass, TProperty>> memberLamda)
         {
             return GetPropertyInfo(memberLamda).Name;
         }
 
-
-
-
-
-
-
-
         public static PropertyInfo GetPropertyInfo<TProperty, TClass>(Expression<Func<TClass, TProperty>> memberLamda)
         {
-            if (memberLamda == null)
-                throw new ArgumentNullException(nameof(memberLamda));
+            ArgumentNullException.ThrowIfNull(memberLamda);
 
             if (memberLamda.Body is not MemberExpression memberSelectorExpression)
                 throw new ArgumentException(
@@ -43,14 +29,6 @@ namespace Klocman.Binding.Settings
 
             return property;
         }
-
-
-
-
-
-
-
-
 
         public static void SetPropertyValue<TClass>(TClass classInstance, Expression<Func<TClass, object>> memberLamda,
             object value)

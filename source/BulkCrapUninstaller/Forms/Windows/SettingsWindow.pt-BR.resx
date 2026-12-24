@@ -201,9 +201,6 @@ Use caminhos de diretório completo, um caminho por linha. Caminhos inválidos e
     <value>Modo para daltônicos</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Habilitar escalonamento de interface com DPI</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Clique duplo na lista de aplicação</value>
   </data>
