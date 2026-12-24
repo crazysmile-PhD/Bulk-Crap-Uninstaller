@@ -18,6 +18,12 @@ The first screen lists every chosen installation and the requested action. Use S
 
 Open related applications or settings only when needed. Both tabs return to review before any uninstaller can run. Suggestions begin unchecked. Returning to review preserves ordering and exclusions. An empty selection disables the start command. Simulation skips restore, external commands, automation and cleanup. Cancelling a requested restore point stops the operation.
 
+## Reviewing leftovers
+
+After an uninstall, show directly related items together with their path, type and application. Each starts checked. A folder stands for its entire contents. The warning sits above the list, and the title shows the checked count. Click the check area or use Space to keep an item. Cancel has initial focus. Empty selections cannot be removed.
+
+The optional extended search keeps its confidence filters. A hidden or unchecked descendant blocks removal of the enclosing folder. The conflict message identifies both paths. Windows screenshots use disposable examples and verify rendering. Only a usability study can establish how people perform the task.
+
 ## Where to make a change
 
 * Set available fields and first-run visibility in the desktop configurator and `MainWindow.Commands.cs`. The saved layout takes precedence. Add translations in the matching resources.

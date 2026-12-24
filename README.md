@@ -1,36 +1,64 @@
-[![Donate](https://img.shields.io/badge/donate-paypal-brightgreen.svg)](http://klocmansoftware.weebly.com/donate.html)
-[![GitHub release](https://img.shields.io/github/release/klocman/Bulk-Crap-Uninstaller.svg)](https://github.com/Klocman/Bulk-Crap-Uninstaller/releases)
-[![license](https://img.shields.io/github/license/klocman/Bulk-Crap-Uninstaller.svg)](https://github.com/Klocman/Bulk-Crap-Uninstaller/blob/master/Licence.txt)
+# Bulk Crap Uninstaller for Windows 11
 
-### [:warning: Looking for maintainers :warning:](https://github.com/Klocman/Bulk-Crap-Uninstaller/discussions/289)
+Use BCU to find installed applications, review a batch and run the uninstallers
+registered by their publishers. This fork of [Bulk Crap Uninstaller](https://github.com/Klocman/Bulk-Crap-Uninstaller)
+targets Windows 11 version 24H2 (build 26100) or later on x64 and ARM64.
+Both packages include the .NET 11 Desktop Runtime. BCU can also remove 32-bit applications.
 
-# Bulk Crap Uninstaller
-Bulk Crap Uninstaller (or BCUninstaller) is a free (as in speech) program uninstaller. It excels at removing large amounts of applications with minimal user input. It can clean up leftovers, detect orphaned applications, run uninstallers according to premade lists, and much more! Even though BCU was made with IT pros in mind, it can be used by anyone with a basic understanding of how applications are installed/uninstalled in Windows.
+## Get a build
 
-BCU is fully compatible with Windows Store Apps, Steam, Windows Features and has special support for many uninstalling systems (NSIS, InnoSetup, Msiexec, and many other). Check below for a full list of functions.
+Open a successful [Windows build](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/workflows/ci.yaml)
+and find **Artifacts**. Sign in to GitHub to download a build. Select `x64`
+for Intel and AMD processors or `arm64` for Windows on Arm.
 
-Bulk Crap Uninstaller is licensed under Apache 2.0 open source license, and can be used in both private and commercial settings for free and with no obligations, as long as no conditions of the license are broken.
+- **Setup** — extract `BCU-setup-<architecture>_<commit>` and run the installer.
+- **Portable** — extract `BCU-<architecture>_<commit>` and open `BCUninstaller.exe`.
 
-[Visit the official homepage](https://www.bcuninstaller.com/) to see the full list of quirks and features!
+Builds from a pull request contain the proposed changes. Check the branch
+and commit before installing. The included Help file is available offline in
+English and Traditional Chinese.
 
-[Read the online documentation](https://htmlpreview.github.io/?https://github.com/Klocman/Bulk-Crap-Uninstaller/blob/master/doc/BCU_manual.html) if you have any questions or issues (the help file included with all releases). If you didn't find an answer to your question, feel free to [open a new issue](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues/new).
+## Uninstall a batch
 
-## Windows 11 builds
+1. Press **Ctrl+F**, find an application and check its row. Review the checked
+   count after changing a filter. Hidden applications lose their checks.
+2. Choose **Uninstall**. Review the applications and actions, then start the
+   batch. Follow any prompts from Windows or the publisher.
+3. After a confirmed removal, BCU checks for [directly related leftovers](doc/cleanup.md).
+   Clear anything you want to keep. **A checked folder includes all its files,
+   including personal settings and saves.** Cancel to leave the leftovers in place.
 
-Use Windows 11 on x64 or ARM64 (build 26100 or newer). Both packages include the .NET 11 Desktop Runtime. You can still uninstall 32-bit applications.
+A confirmed installation directory can be reviewed as one item without a
+list of its executables. Portable discovery, measuring missing sizes and
+generating quiet commands are optional. Windows Update opens in Windows Settings.
 
-Open a successful [Windows build](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/workflows/ci.yaml) and download the artifact for your processor.
+### Preview from a terminal
 
-- **Setup** installs BCU and adds Start menu shortcuts.
-- **Portable** runs directly after extraction. Launch `BCUninstaller.exe` in the extracted folder.
+```powershell
+.\BCU-console.exe list --format=json
+.\BCU-console.exe uninstall .\targets.bcul --dry-run
+```
 
-## How can I help?
-Please check the [contribution](CONTRIBUTING.md) notes!
+Use a saved BCU uninstall list for the second command. Read `BCU-console help`
+for options and exit codes. Cleanup with `/J` needs a separate confirmation.
 
-## Compiling
-Use the .NET 11 SDK. Run `publish.bat` on Windows to build both self-contained packages, or `dotnet msbuild publish.proj -p:Architecture=x64` for one architecture. Choose `arm64` for Windows on Arm.
-Build the matching installer with Inno Setup 6.7 using `ISCC /DArchitecture=x64 installer\BcuSetup.iss`.
+## Report a problem
 
-## Screenshots
-![preview](../gh-pages/assets/1.png)
-![preview](../gh-pages/assets/4.png)
+Choose **Help → Report a problem on GitHub**. Review the prefilled issue and
+the ZIP selected in File Explorer. Drag the ZIP into the issue and submit.
+Attachments go to GitHub as soon as you drop them. See the [privacy notice](PrivacyPolicy.txt)
+and the [issue tracker for this fork](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues).
+
+## Build and contribute
+
+Use the .NET 11 SDK on Windows 11. Run `publish.bat` for both packages, or
+`dotnet msbuild publish.proj -p:Architecture=x64` for one architecture.
+Choose `arm64` for Windows on Arm. Build the matching installer with
+Inno Setup 6.7 using `ISCC /DArchitecture=x64 installer\BcuSetup.iss`.
+
+See the [contribution guide](CONTRIBUTING.md), [architecture](doc/architecture.md),
+[interaction design](doc/interaction.md) and [cleanup rules](doc/cleanup.md).
+
+BCU is distributed under the [Apache License 2.0](Licence.txt).
+See [NOTICE](NOTICE) for authorship and [the original project](https://www.bcuninstaller.com/)
+for upstream releases.

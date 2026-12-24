@@ -6,8 +6,8 @@ owns application discovery, entry merging, startup data, uninstallation and
 leftover detection. It no longer implements WinForms controls or calls dialog
 helpers. Shared icon extraction lives in `KlocTools`.
 
-This is a boundary around presentation, not a cross-platform claim. Discovery
-and cleanup still use Windows APIs, registry data, COM, `System.Drawing`, and
+The supported desktop is Windows 11 build 26100 or newer on x64 and ARM64.
+Discovery and cleanup use Windows APIs, registry data, COM, `System.Drawing`, and
 shared utilities in `KlocTools`, which itself includes Windows UI components.
 
 ## Settings, discovery and enrichment
@@ -46,8 +46,11 @@ one bucket. Each bucket has at most two workers, whose results are merged in
 partition order.
 
 Registry discovery queues key names and opens each child for the duration of its read.
-Progress includes names that disappear between enumeration and reading. MSI
-component lookups initialize when an entry first needs them.
+Progress includes names that disappear between enumeration and reading.
+Windows Installer exposes registered products and their properties directly.
+Inventory never opens a cached MSI database or enumerates its components.
+The explicit portable program search owns the executable finder. Registered
+applications do not need a directory listing to be shown or uninstalled.
 
 Discovery, startup enumeration and leftover scanning receive an error callback.
 The desktop supplies a dialog handler and the console writes to standard error.
@@ -67,8 +70,9 @@ codes, notes, paths to remove and ownership are always obtained independently.
 sequence of adders. `CreateDefaultInfoAdders` preserves equal-priority ordering.
 The opt-in installer rule recognizes bare NSIS or Inno Setup executables and
 adds documented silent switches. Existing vendor commands take precedence.
-Steam and Oculus require their own client confirmation. `FastSizeGenerator`
-measures each eligible directory once per scan and skips reparse points.
+Steam and Oculus require their own client confirmation. Ordinary lists use
+reported sizes. An explicit size request measures each eligible directory
+once per scan and skips reparse points.
 
 `ApplicationEntryMerger` combines entries independently of the orchestrator or
 enrichment manager. `ApplicationEntryPropertyMetadata` defines copy order and
@@ -95,39 +99,26 @@ holds environment paths and safety policies rather than mutable UI settings.
 Known folders and leftover-search locations are initialized independently when
 needed; obtaining settings or program roots does not enumerate leftover paths.
 
-Startup matching retains name matches, the original path-prefix rules, ties at
-the most specific path, and existing associations when no match is found. It
-calculates names and deepest matching paths once per assignment instead of
-rechecking mutable global roots for every pair.
+Startup associations use executable paths and the most specific matching
+installation. A tie provides no exclusive owner. Application services come
+from the Service Control Manager and scheduled program actions from Task
+Scheduler. Names alone cannot authorize removing a startup entry.
 
-`JunkManager.CreateDefaultJunkScanners` receives protected program roots and
-creates application-specific scanners in order. Its custom-scanner overload
-allows callers to supply another sequence. The common directory and software registry
-scanners read their trees on the first target and share metadata across the
-batch. Calling `Setup` again discards that metadata. Progress reports include
-the current path at most once per 100 ms during traversal. Read errors allow
-other branches to be previewed and prevent deletion for that review. Registry
-hives are matched independently. A shared relative key name alone cannot
-transfer confidence between hives. Drive roots and shared program roots cannot
-establish direct ownership. A location belonging to another
-installed product protects the enclosing key. The normal search stops at three
-levels under each Software root. If a candidate covers deeper or excluded
-branches, scan those branches on demand for conflicts only. Reuse this
-evidence across the batch. Unattributed conflicting
-paths keep the key out of the default selection. Subkey evidence never promotes
-a vendor parent to a match.
-
-`CleanupOwnership` indexes installed locations, uninstallers, executables and
-registrations together with their ancestors. The index protects both a shared
-parent and a path within another installation. Nested installations retain
-their own subtree and Steam can identify per-game caches. Protected roots
-and their ancestors are filtered even for additional helper results.
-`ProgramFilesOrphans` has a separate entry point through `FindProgramFilesJunk`.
+`JunkManager.CreateDefaultJunkScanners` follows the selected application's
+known locations, registrations, startup entries, shortcuts and vendor IDs.
+The [evidence map](cleanup.md) describes the lookups, exclusions and work
+limits. Only an explicit advanced search builds a wider index of directories,
+shell registrations and software keys. `FindProgramFilesJunk` is a separate
+orphan search. Scanners propose candidates. `RemovalPolicy` checks protected
+paths and the current inventory before showing or executing them.
 
 `CleanupSelection` groups checked descendants under the outermost checked
 action. A conflict identifies both the selected parent and the unchecked row,
-including hidden rows. `CleanupReview` rechecks filesystem identities and
-reviewed registry entries before each action, including covered rows.
+including hidden rows. `CleanupReview` rechecks the identity of each selected
+path and registration before each action, including covered rows. A verified
+whole installation is one folder. Its contents can change independently of
+the folder's timestamp, so the confirmation covers the entire current tree.
+Manual file selections retain a per-entry review plan.
 `RegistryReview` compares a selected value's type and data. For recursive key
 removal it compares names, modification times, child counts and value counts
 across the entire subtree in stable order. These checks cannot prevent changes
