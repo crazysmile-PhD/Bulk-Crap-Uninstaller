@@ -87,7 +87,7 @@
     <value>Installationskälla</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Är en 64-bitars app</value>
+    <value>Arkitektur</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Är skyddad</value>

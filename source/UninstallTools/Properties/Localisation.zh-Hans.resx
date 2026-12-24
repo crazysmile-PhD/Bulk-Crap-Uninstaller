@@ -87,7 +87,7 @@
     <value>安装源</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>是否64位应用程序</value>
+    <value>处理器架构</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>是否受保护</value>

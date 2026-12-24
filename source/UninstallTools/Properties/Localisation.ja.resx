@@ -87,7 +87,7 @@
     <value>インストールソース</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>64ビットアプリケーションかどうか</value>
+    <value>アーキテクチャ</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>保護されているか</value>

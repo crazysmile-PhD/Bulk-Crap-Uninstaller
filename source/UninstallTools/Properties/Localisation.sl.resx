@@ -87,7 +87,7 @@
     <value>Vir namestitve</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Je 64 bitna aplikacija</value>
+    <value>Arhitektura</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Je zaščitena</value>

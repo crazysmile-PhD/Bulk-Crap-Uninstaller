@@ -87,7 +87,7 @@
     <value>Источник установки</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>64-бит</value>
+    <value>Архитектура</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Защищен</value>

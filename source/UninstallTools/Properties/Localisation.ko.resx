@@ -87,7 +87,7 @@
     <value>설치 원본</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>64비트 응용 프로그램 여부</value>
+    <value>아키텍처</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>보호됨 여부</value>

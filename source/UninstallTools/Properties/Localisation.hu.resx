@@ -87,7 +87,7 @@
     <value>Telepítőforrás</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>64-bites alkalmazás</value>
+    <value>Architektúra</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Védett</value>

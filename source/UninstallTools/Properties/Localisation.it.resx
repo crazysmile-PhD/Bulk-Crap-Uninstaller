@@ -87,7 +87,7 @@
     <value>Origine di installazione</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>E' una applicazione a 64bit</value>
+    <value>Architettura</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>E' protetta</value>

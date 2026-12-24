@@ -87,7 +87,7 @@
     <value>Zdroj instalace</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Je to 64-bitová aplikace</value>
+    <value>Architektura</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Je chráněn</value>

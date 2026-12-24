@@ -87,7 +87,7 @@
     <value>Πηγή εγκατάστασης</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Είναι εφαρμογή 64bit</value>
+    <value>Αρχιτεκτονική</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Είναι προστατευμένο</value>

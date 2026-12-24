@@ -37,7 +37,7 @@ internal static class AppPropertiesGatherer
             {
                 case InfoType.Overview:
                     foreach (var property in ApplicationProperty.All)
-                        Add(table, property.DisplayName, property.Read(entry));
+                        if (property.InOverview) Add(table, property.DisplayName, property.Read(entry));
                     break;
                 case InfoType.FileInfo:
                     AddFile(table, entry);
@@ -67,6 +67,7 @@ internal static class AppPropertiesGatherer
             null => null,
             Guid guid when guid == Guid.Empty => null,
             DateTime date when date == default => null,
+            DateTime date when date.TimeOfDay == TimeSpan.Zero => date.ToShortDateString(),
             bool flag => flag.ToYesNo(),
             Enum item => item.GetLocalisedName(),
             byte[] bytes => Convert.ToHexString(bytes),

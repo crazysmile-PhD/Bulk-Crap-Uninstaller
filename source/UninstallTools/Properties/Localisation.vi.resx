@@ -87,7 +87,7 @@
     <value>Nguồn cài đặt</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Là úng dụng 64bit</value>
+    <value>Kiến trúc</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Được bảo vệ</value>

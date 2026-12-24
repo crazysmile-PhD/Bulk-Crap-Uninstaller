@@ -87,7 +87,7 @@
     <value>مصدر التثبيت</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>هو تطبيق 64بت</value>
+    <value>المعمارية</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>محمي</value>

@@ -87,7 +87,7 @@
     <value>Installatie bron</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Is een 64bit programma</value>
+    <value>Architectuur</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Is beveiligd</value>

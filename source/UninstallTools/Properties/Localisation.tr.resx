@@ -87,7 +87,7 @@
     <value>Kurulum kaynağı</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>64 bit uygulama</value>
+    <value>Mimari</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Korunuyor</value>

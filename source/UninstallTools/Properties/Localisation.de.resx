@@ -87,7 +87,7 @@
     <value>Installationsquelle</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>64bit Anwendung</value>
+    <value>Architektur</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Geschützt</value>

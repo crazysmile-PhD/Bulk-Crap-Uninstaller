@@ -87,7 +87,7 @@
     <value>安裝來源</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>是否為64位元應用程式</value>
+    <value>處理器架構</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>是否受保護</value>
@@ -102,10 +102,10 @@
     <value>修改路徑</value>
   </data>
   <data name="Publisher" xml:space="preserve">
-    <value>發布人員名稱</value>
+    <value>發行者</value>
   </data>
   <data name="PublisherTrimmed" xml:space="preserve">
-    <value>修飾後的發布人員名稱</value>
+    <value>修飾後的發行者</value>
   </data>
   <data name="QuietUninstallPossible" xml:space="preserve">
     <value>能否靜默卸載</value>
@@ -126,7 +126,7 @@
     <value>移除程式檔案名稱</value>
   </data>
   <data name="UninstallerKind" xml:space="preserve">
-    <value>移除程式類型</value>
+    <value>卸載程式類型</value>
   </data>
   <data name="UninstallPossible" xml:space="preserve">
     <value>能否移除</value>
