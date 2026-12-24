@@ -5,7 +5,8 @@ using System.IO;
 using System.Diagnostics;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
-using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using System.Collections.Concurrent;
 
 namespace Klocman.WindowsInstaller;
 
@@ -35,21 +36,31 @@ internal sealed class MsiProduct
     {
         if (!Path.IsPathFullyQualified(path) || !char.IsAsciiLetter(path[0]) || path[1] != ':' ||
             !path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) return Guid.Empty;
-        // Shell links require COM even in a console or thread-pool worker. Reuse
-        // an existing STA and balance only successful COM initializations.
-        const int changedMode = unchecked((int)0x80010106);
-        var status = NativeMethods.CoInitializeEx(0, 0);
-        if (status < 0 && status != changedMode) Marshal.ThrowExceptionForHR(status);
-        try
+        if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA) return ReadProduct(path);
+        var read = new Task<Guid>(() => ReadProduct(path));
+        ShortcutReads.Value.Add(read);
+        return read.GetAwaiter().GetResult();
+    }
+
+    // Windows Installer returns ERROR_INSTALL_FAILURE for advertised shortcuts
+    // on MTA workers. Share one lazy STA for console and background scans.
+    private static readonly Lazy<BlockingCollection<Task<Guid>>> ShortcutReads = new(() =>
+    {
+        var reads = new BlockingCollection<Task<Guid>>(32);
+        var worker = new Thread(() =>
         {
-            Span<char> product = stackalloc char[39];
-            return NativeMethods.GetShortcutTarget(path, product, 0, 0) == 0 &&
-                   Guid.TryParseExact(product[..38], "B", out var id) ? id : Guid.Empty;
-        }
-        finally
-        {
-            if (status >= 0) NativeMethods.CoUninitialize();
-        }
+            foreach (var read in reads.GetConsumingEnumerable()) read.RunSynchronously(TaskScheduler.Default);
+        }) { IsBackground = true, Name = "BCU shortcut reader" };
+        worker.SetApartmentState(ApartmentState.STA);
+        worker.Start();
+        return reads;
+    });
+
+    private static Guid ReadProduct(string path)
+    {
+        Span<char> product = stackalloc char[39];
+        return NativeMethods.GetShortcutTarget(path, product, 0, 0) == 0 &&
+               Guid.TryParseExact(product[..38], "B", out var id) ? id : Guid.Empty;
     }
 
     internal static IEnumerable<Guid> EnumerateProducts(CancellationToken cancellationToken)

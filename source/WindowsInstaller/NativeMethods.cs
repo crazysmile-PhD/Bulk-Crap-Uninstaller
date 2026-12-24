@@ -22,12 +22,6 @@ internal static partial class NativeMethods
     [LibraryImport(Msi, EntryPoint = "MsiEnumProductsW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial int EnumProducts(int index, Span<char> product);
 
-    [LibraryImport("ole32.dll")]
-    internal static partial int CoInitializeEx(nint reserved, uint flags);
-
-    [LibraryImport("ole32.dll")]
-    internal static partial void CoUninitialize();
-
     [LibraryImport(Msi, EntryPoint = "MsiGetShortcutTargetW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial int GetShortcutTarget(string shortcut, Span<char> product, nint feature, nint component);
 
