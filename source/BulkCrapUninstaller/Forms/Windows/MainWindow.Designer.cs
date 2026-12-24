@@ -379,10 +379,12 @@ namespace BulkCrapUninstaller.Forms
 
             toolStripButtonSelAll.DisplayStyle = ToolStripItemDisplayStyle.Image;
             resources.ApplyResources(toolStripButtonSelAll, "toolStripButtonSelAll");
+            toolStripButtonSelAll.Text = Klocman.Resources.CommonStrings.SelectAll;
             toolStripButtonSelAll.Name = "toolStripButtonSelAll";
 
             toolStripButtonSelNone.DisplayStyle = ToolStripItemDisplayStyle.Image;
             resources.ApplyResources(toolStripButtonSelNone, "toolStripButtonSelNone");
+            toolStripButtonSelNone.Text = Klocman.Resources.CommonStrings.ClearSelection;
             toolStripButtonSelNone.Name = "toolStripButtonSelNone";
 
             toolStripButtonSelInv.DisplayStyle = ToolStripItemDisplayStyle.Image;
@@ -591,6 +593,7 @@ namespace BulkCrapUninstaller.Forms
 
             openInExplorerContextMenuStripItem.DropDownItems.AddRange(new ToolStripItem[] { installLocationOpenInExplorerContextMenuStripItem, uninstallerLocationOpenInExplorerContextMenuStripItem, sourceLocationOpenInExplorerContextMenuStripItem });
             resources.ApplyResources(openInExplorerContextMenuStripItem, "openInExplorerContextMenuStripItem");
+            openInExplorerContextMenuStripItem.Text = Klocman.Resources.CommonStrings.OpenInExplorer;
             openInExplorerContextMenuStripItem.Name = "openInExplorerContextMenuStripItem";
 
             installLocationOpenInExplorerContextMenuStripItem.Name = "installLocationOpenInExplorerContextMenuStripItem";

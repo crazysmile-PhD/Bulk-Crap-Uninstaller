@@ -63,4 +63,13 @@
     <value>Okänd</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Välj alla</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Avvälj alla</value>
+  </data>
+  <data name="OpenInExplorer" xml:space="preserve">
+    <value>Öppna i &amp;utforskaren...</value>
+  </data>
 </root>

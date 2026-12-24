@@ -113,12 +113,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Recarregar desinstaladores</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Seleccionar tudo</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Desmarcar tudo</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Inverter selecção</value>
   </data>
@@ -199,9 +193,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Localização da origem</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Abrir no&amp;explorador...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Abrir &amp;P</value>

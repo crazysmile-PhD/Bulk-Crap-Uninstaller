@@ -63,4 +63,13 @@
     <value>未知</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>取消全选</value>
+  </data>
+  <data name="OpenInExplorer" xml:space="preserve">
+    <value>在&amp;资源管理器中打开...</value>
+  </data>
 </root>

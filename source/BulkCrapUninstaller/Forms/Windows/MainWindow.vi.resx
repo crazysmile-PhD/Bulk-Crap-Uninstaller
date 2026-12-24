@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Tải lại danh sách</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Chọn tất cả</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Bỏ chọn tất cả</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Đảo ngược vùng chọn</value>
   </data>
@@ -220,9 +214,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Thư mục nguồn (&amp;S)</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Mở trong &amp;Explorer...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Mở Trang &amp;web</value>

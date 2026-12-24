@@ -122,12 +122,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Оновити список</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Вибрати все</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Скасувати вибір</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Інвертувати вибір</value>
   </data>
@@ -211,9 +205,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Розташування джерела</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Відкрити в &amp;провіднику...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Відкрити &amp;веб-сторінку</value>

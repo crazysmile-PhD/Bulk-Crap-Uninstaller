@@ -110,12 +110,6 @@
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Bestehende Listen laden...</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Alles auswählen</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Alles abwählen</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Auswahl umkehren</value>
   </data>
@@ -181,9 +175,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Quellpfad</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Im &amp;Explorer öffnen...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Webseite aufrufen</value>

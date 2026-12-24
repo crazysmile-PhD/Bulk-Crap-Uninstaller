@@ -122,12 +122,6 @@
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Odpri sezname odstranjevanja...</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Izberi vse</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Odstrani vse</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Obrni izbor</value>
   </data>
@@ -193,9 +187,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Mesto &amp;vira</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Odpri v Ra&amp;ziskovalcu...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Odpri &amp;spletno stran</value>

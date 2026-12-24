@@ -63,4 +63,13 @@
     <value>Невідомо</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Вибрати все</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Скасувати вибір</value>
+  </data>
+  <data name="OpenInExplorer" xml:space="preserve">
+    <value>Відкрити в &amp;провіднику...</value>
+  </data>
 </root>

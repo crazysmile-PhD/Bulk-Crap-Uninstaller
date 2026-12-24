@@ -59,19 +59,16 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Вибрати все</value>
-  </data>
-  <data name="toolStripButtonExpand.Text" xml:space="preserve">
+  <data name="ExpandAll" xml:space="preserve">
     <value>Розгорнути все</value>
   </data>
-  <data name="toolStripButtonCollapse.Text" xml:space="preserve">
+  <data name="CollapseAll" xml:space="preserve">
     <value>Згорнути все</value>
   </data>
-  <data name="olvColumnName.Text" xml:space="preserve">
+  <data name="Name" xml:space="preserve">
     <value>Назва</value>
   </data>
-  <data name="olvColumnSize.Text" xml:space="preserve">
+  <data name="Size" xml:space="preserve">
     <value>Розмір</value>
   </data>
 </root>

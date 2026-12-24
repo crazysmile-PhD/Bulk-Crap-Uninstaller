@@ -2,11 +2,8 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Imaging;
 using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Forms;
@@ -21,11 +18,6 @@ namespace BulkCrapUninstallerTests;
 [STATestClass]
 public sealed class UninstallReviewTests
 {
-    [DllImport("user32.dll", ExactSpelling = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool PrintWindow(IntPtr window, IntPtr target, uint flags);
-
     private static ApplicationUninstallerEntry App(string name, bool quiet = false) => new()
     {
         DisplayName = name, InstallLocation = @"C:\Example\" + name, IsValid = true,
@@ -157,20 +149,7 @@ public sealed class UninstallReviewTests
             Assert.IsTrue(start.Height >= window.LogicalToDeviceUnits(40));
             Assert.IsTrue(cancel.Height >= window.LogicalToDeviceUnits(40));
             Assert.IsFalse(start.Bounds.IntersectsWith(cancel.Bounds));
-            var output = Environment.GetEnvironmentVariable("BCU_TEST_SCREENSHOTS");
-            if (!string.IsNullOrEmpty(output))
-            {
-                Directory.CreateDirectory(output);
-                using var image = new Bitmap(window.Width, window.Height);
-                // Capture only this synthetic window. The desktop may contain other applications.
-                using (var canvas = Graphics.FromImage(image))
-                {
-                    var dc = canvas.GetHdc();
-                    try { Assert.IsTrue(PrintWindow(window.Handle, dc, 2)); }
-                    finally { canvas.ReleaseHdc(dc); }
-                }
-                image.Save(Path.Combine(output, "Review-zh-Hant.png"), ImageFormat.Png);
-            }
+            WindowImage.Capture(window, "Review-zh-Hant.png");
 
             tabs.SelectedIndex = 2;
             start.PerformClick();

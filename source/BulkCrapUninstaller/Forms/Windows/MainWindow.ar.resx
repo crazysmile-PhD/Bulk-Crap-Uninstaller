@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>اعاده تحميل التثبيت</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>تحديد الكل</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>الغاء تحديد الكل</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>عكس التحديد</value>
   </data>
@@ -214,9 +208,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;موقع المصدر</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>فتح في&amp;المستكشف...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>فتح &amp;صفحه ويب</value>

@@ -63,4 +63,13 @@
     <value>Không xác định</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Chọn tất cả</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Bỏ chọn tất cả</value>
+  </data>
+  <data name="OpenInExplorer" xml:space="preserve">
+    <value>Mở trong &amp;Explorer...</value>
+  </data>
 </root>

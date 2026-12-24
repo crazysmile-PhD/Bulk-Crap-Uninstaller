@@ -115,12 +115,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>제거 프로그램을 다시 불러옴</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>모두 선택</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>모두 선택 취소</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>선택 뒤집기</value>
   </data>
@@ -219,9 +213,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>소스 위치 (&amp;S)</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>...의 탐색기에서 열기(&amp;E)</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>누리집을 열기 (&amp;W)</value>

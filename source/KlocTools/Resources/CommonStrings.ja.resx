@@ -63,4 +63,13 @@
     <value>不明</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>すべて選択解除</value>
+  </data>
+  <data name="OpenInExplorer" xml:space="preserve">
+    <value>エクスプローラーで開く...</value>
+  </data>
 </root>

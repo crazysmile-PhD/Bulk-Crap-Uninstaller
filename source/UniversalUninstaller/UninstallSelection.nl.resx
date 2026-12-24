@@ -59,7 +59,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="labelMessage.Text" xml:space="preserve">
+  <data name="ReviewMessage" xml:space="preserve">
     <value>Selecteer welke bestanden moeten worden verwijderd. U kunt dubbelklikken op elk item om deze te zien in de verkenner. Om het volledige pad te zien, zweeft u boven ieder van de items.
 Waarschuwing: Verwijder alleen bestanden waarvan u weet dat deze niet nodig zijn.</value>
   </data>

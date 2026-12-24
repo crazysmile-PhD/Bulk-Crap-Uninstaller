@@ -122,12 +122,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Επαναφόρτωση απεγκαταστατών</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Επιλογή όλων</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Αποεπιλογή όλων</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Αντιστροφή επιλογής</value>
   </data>

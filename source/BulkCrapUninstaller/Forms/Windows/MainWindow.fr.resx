@@ -170,9 +170,6 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Emplacement de la &amp;source</value>
   </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Ouvrir dans l'&amp;explorateur...</value>
-  </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Ouvrir la Page &amp;Web</value>
   </data>
@@ -349,12 +346,6 @@
   </data>
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Réglages</value>
-  </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Sélectionner tout</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Désélectionner tout</value>
   </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Inverser la sélection</value>

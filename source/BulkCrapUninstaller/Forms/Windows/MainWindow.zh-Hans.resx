@@ -131,12 +131,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>重新加载卸载程序</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>全选</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>取消全选</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>反向选择</value>
   </data>
@@ -235,9 +229,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>源位置</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>在&amp;资源管理器中打开...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>打开&amp;网页</value>

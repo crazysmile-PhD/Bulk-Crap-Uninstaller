@@ -54,12 +54,12 @@ internal sealed class RemovalPlan
         {
             var child = _items[i];
             var parent = child.Parent!;
-            parent.Bytes = checked(parent.Bytes + child.Bytes);
+            parent.IncludeChildTotals(child);
         }
     }
 
     internal RemovalItem Root { get; }
-    internal bool HasSelection => _items.Exists(static item => item.Selected);
+    internal bool HasSelection => Root.SelectedCount != 0;
 
     // A nested file can change without changing any ancestor timestamp. The
     // recycle-bin client must compare every identity before moving the tree.
@@ -124,7 +124,7 @@ internal sealed class RemovalItem
         Parent = parent;
         Identity = FileSystemGuard.ReadIdentity(info.FullName, info is DirectoryInfo) ??
             throw new IOException($"A link or changed item cannot be reviewed: {info.FullName}");
-        Bytes = info is FileInfo ? checked((long)Identity.Size) : 0;
+        SelectedBytes = Bytes = info is FileInfo ? checked((long)Identity.Size) : 0;
     }
 
     internal FileSystemInfo Info { get; }
@@ -132,19 +132,52 @@ internal sealed class RemovalItem
     internal RemovalItem? Parent { get; }
     internal List<RemovalItem> Children { get; } = [];
     internal bool Selected { get; private set; } = true;
-    internal long Bytes { get; set; }
+    internal long Bytes { get; private set; }
+    internal long SelectedBytes { get; private set; }
+    internal int Count { get; private set; } = 1;
+    internal int SelectedCount { get; private set; } = 1;
+
+    internal void IncludeChildTotals(RemovalItem child)
+    {
+        SelectedBytes = Bytes = checked(Bytes + child.Bytes);
+        SelectedCount = Count = checked(Count + child.Count);
+    }
 
     internal void Select(bool selected)
     {
-        var pending = new Stack<RemovalItem>();
-        pending.Push(this);
-        while (pending.TryPop(out var item))
+        // Count directories once as items. Their bytes already belong to their files.
+        // Clearing one child retains all its ancestors until explicitly reselected.
+        var countDelta = (selected ? Count : 0) - SelectedCount;
+        if (countDelta == 0) return;
+        var byteDelta = (selected ? Bytes : 0) - SelectedBytes;
+        if (Children.Count == 0) SelectSubtree(selected);
+        else
         {
-            item.Selected = selected;
-            foreach (var child in item.Children) pending.Push(child);
+            var pending = new Stack<RemovalItem>();
+            pending.Push(this);
+            while (pending.TryPop(out var item))
+            {
+                item.SelectSubtree(selected);
+                foreach (var child in item.Children) pending.Push(child);
+            }
         }
 
-        if (!selected)
-            for (var ancestor = Parent; ancestor != null; ancestor = ancestor.Parent) ancestor.Selected = false;
+        for (var ancestor = Parent; ancestor != null; ancestor = ancestor.Parent)
+        {
+            if (!selected && ancestor.Selected)
+            {
+                ancestor.Selected = false;
+                countDelta--;
+            }
+            ancestor.SelectedCount += countDelta;
+            ancestor.SelectedBytes += byteDelta;
+        }
+    }
+
+    private void SelectSubtree(bool selected)
+    {
+        Selected = selected;
+        SelectedCount = selected ? Count : 0;
+        SelectedBytes = selected ? Bytes : 0;
     }
 }

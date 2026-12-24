@@ -116,12 +116,6 @@
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Seznam otevřených odinstalaci ...</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Vybrat vše</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Zrušit výběr všech</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Obrátit výběr</value>
   </data>
@@ -178,9 +172,6 @@
   </data>
   <data name="renameContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Přejmenovat ...</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Otevřít v &amp;průzkumníku ...</value>
   </data>
   <data name="installLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Umístění instalace</value>

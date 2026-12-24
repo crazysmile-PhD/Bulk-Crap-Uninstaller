@@ -63,4 +63,10 @@
     <value>Άγνωστο</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Επιλογή όλων</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Αποεπιλογή όλων</value>
+  </data>
 </root>

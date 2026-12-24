@@ -59,7 +59,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="labelMessage.Text" xml:space="preserve">
+  <data name="ReviewMessage" xml:space="preserve">
     <value>Vänligen välj vilka filer som ska tas bort. Du kan dubbelklicka på ett objekt för att se det i Utforskaren. För att se hela sökvägen, håll muspekaren över något av objekten. Varning: Radera endast filer som du vet inte behövs.</value>
   </data>
 </root>

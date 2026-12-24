@@ -429,9 +429,6 @@
   <data name="toolStripButtonSelAll.Size" type="System.Drawing.Size, System.Drawing">
     <value>26, 26</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Select all</value>
-  </data>
   <data name="toolStripButtonSelNone.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
@@ -445,9 +442,6 @@
   </data>
   <data name="toolStripButtonSelNone.Size" type="System.Drawing.Size, System.Drawing">
     <value>26, 26</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Deselect all</value>
   </data>
   <data name="toolStripButtonSelInv.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
@@ -1126,9 +1120,6 @@
   </data>
   <data name="openInExplorerContextMenuStripItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>211, 26</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Open in &amp;explorer...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>211, 26</value>
