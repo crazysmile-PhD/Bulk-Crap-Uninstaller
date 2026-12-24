@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -27,22 +26,6 @@ internal static class FileSystemGuard
         AttributesToSkip = FileAttributes.ReparsePoint,
         IgnoreInaccessible = false
     };
-
-    // A recursive deletion covers even entries the scan deliberately did not follow.
-    internal static bool ContainsLink(DirectoryInfo root)
-    {
-        var pending = new Stack<DirectoryInfo>();
-        pending.Push(root);
-        while (pending.TryPop(out var directory))
-        {
-            foreach (var item in directory.EnumerateFileSystemInfos())
-            {
-                if ((item.Attributes & FileAttributes.ReparsePoint) != 0) return true;
-                if (item is DirectoryInfo child) pending.Push(child);
-            }
-        }
-        return false;
-    }
 
     internal readonly record struct Identity(uint Volume, ulong FileId, long Created, long Modified, ulong Size);
 

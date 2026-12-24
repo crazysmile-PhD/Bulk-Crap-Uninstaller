@@ -3,10 +3,12 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Enumeration;
 using System.Linq;
 using Klocman;
 using Klocman.Extensions;
@@ -15,177 +17,191 @@ using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
 
-namespace UninstallTools.Junk
+namespace UninstallTools.Junk;
+
+internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles, Action<Exception>? reportError = null) : IJunkSource
 {
-    public class ProgramFilesOrphans : IJunkSource
+    private PathOwnershipIndex _installed = new();
+    private string[] _names = [];
+    private string[] _publishers = [];
+    private IReadOnlyList<DirectoryInfo> _roots = [];
+    public string CategoryName => Localisation.Junk_ProgramFilesOrphans_GroupName;
+
+    internal void Setup(ICollection<ApplicationUninstallerEntry> inventory)
     {
-        private string[] _otherInstallLocations;
-        private string[] _otherNames;
-        private string[] _otherPublishers;
-        private List<DirectoryInfo> _programFilesDirectories;
-        private readonly string[] _customProgramFiles;
-        private readonly Action<Exception> _reportError;
-
-        public ProgramFilesOrphans(IEnumerable<string> customProgramFiles) : this(customProgramFiles, null) { }
-
-        public ProgramFilesOrphans(IEnumerable<string> customProgramFiles, Action<Exception> reportError)
+        _roots = UninstallToolsGlobalConfig.GetProgramFilesDirectories(customProgramFiles, reportError);
+        _installed = new PathOwnershipIndex();
+        foreach (var entry in inventory)
         {
-            _customProgramFiles = customProgramFiles?.ToArray() ?? throw new ArgumentNullException(nameof(customProgramFiles));
-            _reportError = reportError;
+            _installed.Add(PathTools.NormalizeFilesystemPathForComparison(entry.InstallLocation), entry);
+            _installed.Add(PathTools.NormalizeFilesystemPathForComparison(entry.UninstallerLocation), entry);
         }
 
-        public IEnumerable<IJunkResult> FindAllJunk() => FindAllJunk(_programFilesDirectories);
+        _names = inventory.Select(entry => entry.DisplayNameTrimmed).Where(name => name.Length > 3)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        _publishers = inventory.Select(entry => entry.PublisherTrimmed).Where(name => name.Length > 3)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
 
-        internal IEnumerable<IJunkResult> FindAllJunk(IEnumerable<DirectoryInfo> roots,
-            Func<DirectoryInfo, DirectoryInfo[]> getDirectories = null,
-            Func<DirectoryInfo, SearchOption, FileInfo[]> getFiles = null)
+    internal IEnumerable<IJunkResult> FindAllJunk(Action<DirectoryInfo>? beforeRead = null) => FindAllJunk(_roots, beforeRead);
+
+    internal IEnumerable<IJunkResult> FindAllJunk(IEnumerable<DirectoryInfo> roots, Action<DirectoryInfo>? beforeRead = null)
+    {
+        var results = new List<FileSystemJunk>();
+        foreach (var root in roots)
         {
-            var output = new List<FileSystemJunk>();
-            getDirectories ??= directory => directory.GetDirectories();
-            getFiles ??= (directory, option) => directory.GetFiles("*", FileSystemGuard.ScanOptions(option));
-
-            foreach (var root in roots)
-                FindJunkRecursively(output, root, 0, getDirectories, getFiles);
-
-            return output;
-        }
-
-        private void FindJunkRecursively(ICollection<FileSystemJunk> returnList, DirectoryInfo parentDirectory, int level,
-            Func<DirectoryInfo, DirectoryInfo[]> getDirectories, Func<DirectoryInfo, SearchOption, FileInfo[]> getFiles)
-        {
-            DirectoryInfo[] subDirectories;
             try
             {
-                // Do not use DirectoryInfo.Attributes here: a directory removed
-                // between root collection and scanning can appear as -1 and be
-                // silently mistaken for a system directory.
-                if (FileSystemGuard.HasLink(parentDirectory.FullName) ||
-                    (File.GetAttributes(parentDirectory.FullName) & FileAttributes.System) == FileAttributes.System)
-                    return;
-                subDirectories = getDirectories(parentDirectory);
+                if (FileSystemGuard.HasLink(root.FullName) || IsBlocked(root)) continue;
+                beforeRead?.Invoke(root);
+                foreach (var directory in root.EnumerateDirectories())
+                    InspectProduct(directory, results, beforeRead);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception error) when (ExternalFailure.Path(error)) { Report(root, error); }
+        }
+        return results;
+    }
+
+    private static bool IsBlocked(DirectoryInfo directory) =>
+        (File.GetAttributes(directory.FullName) & (FileAttributes.ReparsePoint | FileAttributes.System)) != 0;
+
+    // A publisher directory can contain both a live product and an abandoned sibling.
+    // Never nominate a container of a live product or open the live product to count files.
+    private void InspectProduct(DirectoryInfo directory, List<FileSystemJunk> results, Action<DirectoryInfo>? beforeRead)
+    {
+        try
+        {
+            var path = PathTools.NormalizeFilesystemPathForComparison(directory.FullName);
+            if (path == null || _installed.HasOtherOwnerAbove(path, null, out _) ||
+                UninstallToolsGlobalConfig.IsSystemDirectory(directory, File.GetAttributes(directory.FullName))) return;
+            var occupied = _installed.HasOtherOwnerBelow(path, null);
+            var children = new List<DirectoryInfo>();
+            var data = new Contents();
+            if (!Read(directory, children, ref data, beforeRead)) return;
+            var split = occupied || (children.Count != 0 && data.Files == 0 && !Questionable(directory.Name) &&
+                                     !InUse(directory.Name));
+            if (!split)
             {
-                ReportScanError(parentDirectory, ex);
+                if (ReadDescendants(children, ref data, beforeRead))
+                    results.Add(Candidate(directory, data, 0));
                 return;
             }
 
-            foreach (var subDirectory in subDirectories)
+            // Determine whether to show the publisher or individual products without
+            // walking either tree twice. A failed or linked branch always vetoes the parent.
+            var start = results.Count;
+            var showChildren = occupied;
+            foreach (var child in children)
             {
                 try
                 {
-                    var attributes = File.GetAttributes(subDirectory.FullName);
-                    if ((attributes & FileAttributes.ReparsePoint) != 0 ||
-                        UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory, attributes) ||
-                        UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
-                        continue;
-
-                    var path = PathTools.NormalizeFilesystemPathForComparison(subDirectory.FullName);
-                    if (path == null || _otherInstallLocations.Any(other =>
-                            PathTools.ContainsNormalizedPath(other, path, true)))
-                        continue;
-
-                    // A publisher directory can contain both a live product and an abandoned sibling.
-                    // Never offer the parent or enumerate the live product's files.
-                    if (_otherInstallLocations.Any(other => PathTools.ContainsNormalizedPath(path, other, false)))
+                    var childPath = PathTools.NormalizeFilesystemPathForComparison(child.FullName);
+                    if (childPath == null || _installed.HasOtherOwnerBelow(childPath, null) ||
+                        _installed.HasOtherOwnerAbove(childPath, null, out _) ||
+                        UninstallToolsGlobalConfig.IsSystemDirectory(child, File.GetAttributes(child.FullName)))
                     {
-                        if (level < 1)
-                            FindJunkRecursively(returnList, subDirectory, level + 1, getDirectories, getFiles);
+                        showChildren = true;
                         continue;
                     }
-
-                    var questionableDirName = subDirectory.Name.ContainsAny(UninstallToolsGlobalConfig.QuestionableDirectoryNames, StringComparison.CurrentCultureIgnoreCase);
-
-                    var nameIsUsed = subDirectory.Name.ContainsAny(_otherNames, StringComparison.CurrentCultureIgnoreCase);
-
-                    var allFiles = getFiles(subDirectory, SearchOption.AllDirectories);
-                    var allFilesContainExe = allFiles.Any(x => WindowsTools.HasExecutableExtension(x.Name, includeLibraries: true));
-                    var immediateFiles = getFiles(subDirectory, SearchOption.TopDirectoryOnly);
-
-                    ConfidenceRecord resultRecord;
-
-                    if (immediateFiles.Any())
+                    var product = new Contents();
+                    var nested = new List<DirectoryInfo>();
+                    if (!Read(child, nested, ref product, beforeRead) || !ReadDescendants(nested, ref product, beforeRead))
                     {
-
-
-                        resultRecord = allFilesContainExe ? ConfidenceRecords.ExecutablesArePresent : ConfidenceRecords.FilesArePresent;
+                        showChildren = true;
+                        continue;
                     }
-                    else if (!allFiles.Any())
-                    {
-
-                        resultRecord = ConfidenceRecords.IsEmptyFolder;
-                    }
-                    else
-                    {
-
-                        resultRecord = allFilesContainExe ? ConfidenceRecords.ExecutablesArePresent : ConfidenceRecords.FilesArePresent;
-
-                        if (level < 1 && !questionableDirName && !nameIsUsed)
-                        {
-                            var before = returnList.Count;
-                            FindJunkRecursively(returnList, subDirectory, level + 1, getDirectories, getFiles);
-                            if (returnList.Count > before) continue;
-                        }
-                    }
-
-                    if (resultRecord == null || FileSystemGuard.ContainsLink(subDirectory)) continue;
-
-                    var newNode = new FileSystemJunk(subDirectory, null, this);
-                    newNode.Confidence.Add(resultRecord);
-
-                    if (subDirectory.Name.ContainsAny(_otherPublishers, StringComparison.CurrentCultureIgnoreCase))
-                        newNode.Confidence.Add(ConfidenceRecords.PublisherIsStillUsed);
-
-                    if (nameIsUsed)
-                        newNode.Confidence.Add(ConfidenceRecords.ProgramNameIsStillUsed);
-
-                    if (questionableDirName)
-                        newNode.Confidence.Add(ConfidenceRecords.QuestionableDirectoryName);
-
-                    if (allFiles.Length > 100)
-                        newNode.Confidence.Add(ConfidenceRecords.ManyFilesArePresent);
-
-
-                    newNode.Confidence.Add(level * -2);
-
-                    if (!getDirectories(subDirectory).Any())
-                        newNode.Confidence.Add(ConfidenceRecords.FolderHasNoSubdirectories);
-
-                    returnList.Add(newNode);
+                    showChildren |= product.Files != 0;
+                    results.Add(Candidate(child, product, 1));
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception error) when (ExternalFailure.Path(error))
                 {
-                    ReportScanError(subDirectory, ex);
+                    showChildren = true;
+                    Report(child, error);
                 }
             }
+            if (showChildren) return;
+            results.RemoveRange(start, results.Count - start);
+            results.Add(Candidate(directory, data, 0));
         }
+        catch (Exception error) when (ExternalFailure.Path(error)) { Report(directory, error); }
+    }
 
-        private void ReportScanError(DirectoryInfo directory, Exception error)
+    private struct Contents
+    {
+        internal long Files;
+        internal bool Executables;
+        internal bool Subdirectories;
+    }
+
+    private readonly record struct Entry(DirectoryInfo? Directory, bool Blocked, bool Executable);
+
+    // The working set grows with pending folders, never with the number of files.
+    // Include reparse points in enumeration so even a deeply nested one vetoes removal.
+    private static bool Read(DirectoryInfo directory, List<DirectoryInfo> pending, ref Contents contents,
+        Action<DirectoryInfo>? beforeRead)
+    {
+        if (IsBlocked(directory)) return false;
+        beforeRead?.Invoke(directory);
+        var entries = new FileSystemEnumerable<Entry>(directory.FullName, static (ref FileSystemEntry item) =>
         {
-            var failure = new IOException($"Failed to scan directory {directory.FullName}: {error.Message}", error);
-            Trace.WriteLine(failure);
-            _reportError?.Invoke(failure);
-        }
+            if ((item.Attributes & (FileAttributes.ReparsePoint | FileAttributes.System)) != 0)
+                return new Entry(null, true, false);
+            return item.IsDirectory
+                ? new Entry((DirectoryInfo)item.ToFileSystemInfo(), false, false)
+                : new Entry(null, false, WindowsTools.HasExecutableExtension(item.FileName, includeLibraries: true));
+        }, new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false });
 
-        public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
+        foreach (var item in entries)
         {
-            _programFilesDirectories = UninstallToolsGlobalConfig.GetProgramFilesDirectories(_customProgramFiles, _reportError);
-
-            var applicationUninstallerEntries = allUninstallers as IList<ApplicationUninstallerEntry> ?? allUninstallers.ToList();
-
-            _otherInstallLocations =
-                applicationUninstallerEntries.SelectMany(x => new[] { x.InstallLocation, x.UninstallerLocation })
-                    .Select(PathTools.NormalizeFilesystemPathForComparison)
-                    .Where(x => x != null).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-
-            _otherPublishers =
-                applicationUninstallerEntries.Select(x => x.PublisherTrimmed).Where(x => x != null && x.Length > 3)
-                    .Distinct().ToArray();
-            _otherNames =
-                applicationUninstallerEntries.Select(x => x.DisplayNameTrimmed).Where(x => x != null && x.Length > 3)
-                    .Distinct().ToArray();
+            if (item.Blocked) return false;
+            if (item.Directory != null)
+            {
+                contents.Subdirectories = true;
+                pending.Add(item.Directory);
+            }
+            else
+            {
+                contents.Files++;
+                contents.Executables |= item.Executable;
+            }
         }
+        return true;
+    }
 
-        public string CategoryName => Localisation.Junk_ProgramFilesOrphans_GroupName;
+    private static bool ReadDescendants(List<DirectoryInfo> pending, ref Contents contents, Action<DirectoryInfo>? beforeRead)
+    {
+        while (pending.Count > 0)
+        {
+            var directory = pending[^1];
+            pending.RemoveAt(pending.Count - 1);
+            if (!Read(directory, pending, ref contents, beforeRead)) return false;
+        }
+        return true;
+    }
+
+    private bool InUse(string name) => name.ContainsAny(_names, StringComparison.OrdinalIgnoreCase);
+    private static bool Questionable(string name) =>
+        name.ContainsAny(UninstallToolsGlobalConfig.QuestionableDirectoryNames, StringComparison.OrdinalIgnoreCase);
+
+    private FileSystemJunk Candidate(DirectoryInfo directory, Contents data, int level)
+    {
+        var item = new FileSystemJunk(directory, null, this);
+        item.Confidence.Add(data.Files == 0 ? ConfidenceRecords.IsEmptyFolder :
+            data.Executables ? ConfidenceRecords.ExecutablesArePresent : ConfidenceRecords.FilesArePresent);
+        if (directory.Name.ContainsAny(_publishers, StringComparison.OrdinalIgnoreCase))
+            item.Confidence.Add(ConfidenceRecords.PublisherIsStillUsed);
+        if (InUse(directory.Name)) item.Confidence.Add(ConfidenceRecords.ProgramNameIsStillUsed);
+        if (Questionable(directory.Name)) item.Confidence.Add(ConfidenceRecords.QuestionableDirectoryName);
+        if (data.Files > 100) item.Confidence.Add(ConfidenceRecords.ManyFilesArePresent);
+        item.Confidence.Add(level * -2);
+        if (!data.Subdirectories) item.Confidence.Add(ConfidenceRecords.FolderHasNoSubdirectories);
+        return item;
+    }
+
+    private void Report(DirectoryInfo directory, Exception error)
+    {
+        var failure = new IOException($"Failed to scan directory {directory.FullName}: {error.Message}", error);
+        Trace.WriteLine(failure);
+        reportError?.Invoke(failure);
     }
 }

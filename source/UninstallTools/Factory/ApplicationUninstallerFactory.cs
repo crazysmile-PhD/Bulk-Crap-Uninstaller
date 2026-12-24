@@ -218,7 +218,7 @@ namespace UninstallTools.Factory
                 try
                 {
                     AttachStartupEntries(results, startupEntries,
-                        UninstallToolsGlobalConfig.GetAllProgramFiles(customProgramFiles).ToArray());
+                        UninstallToolsGlobalConfig.CaptureProgramFileRoots(customProgramFiles));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {

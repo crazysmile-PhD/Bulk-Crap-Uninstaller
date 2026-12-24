@@ -218,7 +218,6 @@ namespace BulkCrapUninstallerTests
             ];
             CollectionAssert.AreEquivalent(expected, scanners.Select(x => x.GetType()).ToArray());
             Assert.IsNull(typeof(IJunkResult).GetMethod("Delete"));
-            Assert.IsFalse(scanners.Any(x => x is ProgramFilesOrphans));
             Assert.IsFalse(typeof(IJunkCreator).IsAssignableFrom(typeof(ProgramFilesOrphans)));
             Assert.IsInstanceOfType<SteamFactory>(scanners[scanners.Length - 1]);
         }

@@ -1,213 +1,119 @@
-﻿using System;
+﻿#nullable enable
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using Klocman.Extensions;
 using Klocman;
 using Klocman.Tools;
+using static System.Environment;
+using static System.Environment.SpecialFolder;
 
-namespace UninstallTools
+namespace UninstallTools;
+
+public static class UninstallToolsGlobalConfig
 {
-    public static class UninstallToolsGlobalConfig
+    public static string AppInfoCachePath { get; } = Path.Combine(GetFolderPath(LocalApplicationData), "BCUninstaller", "InfoCache.json");
+    internal static string AssemblyLocation { get; } = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+    internal static string WindowsDirectory { get; } = GetFolderPath(SpecialFolder.Windows);
+    internal static IEnumerable<string> QuestionableDirectoryNames { get; } =
+        ["install", "settings", "config", "configuration", "users", "data"];
+
+    internal static IReadOnlyList<string> StockProgramFiles { get; } =
+        new[] { GetFolderPath(ProgramFiles), GetFolderPath(ProgramFilesX86) }
+            .Where(Path.IsPathFullyQualified).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+    // A program directory establishes location only. A Windows 11 ARM64 machine may
+    // have native and emulated executables in the same folder.
+    internal static bool InProgramFiles(string? path) =>
+        StockProgramFiles.Any(root => PathTools.IsFilesystemPathInsideBasePath(root, path, true));
+
+    internal static IEnumerable<string> JunkSearchDirs => JunkFolders.Paths;
+
+    private static class JunkFolders
     {
-        static UninstallToolsGlobalConfig()
+        internal static readonly string[] Paths =
+            new[] { GetFolderPath(Programs), GetFolderPath(CommonPrograms), GetFolderPath(ApplicationData),
+                    GetFolderPath(CommonApplicationData), GetFolderPath(LocalApplicationData), RemovalLocations.LocalLow }
+                .OfType<string>().Where(Path.IsPathFullyQualified).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    public static IReadOnlyList<string> CaptureProgramFileRoots(IEnumerable<string> customProgramFiles)
+    {
+        ArgumentNullException.ThrowIfNull(customProgramFiles);
+        return StockProgramFiles.Concat(customProgramFiles).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    internal static List<DirectoryInfo> GetProgramFilesDirectories(IEnumerable<string> customProgramFiles,
+        Action<Exception>? reportError = null)
+    {
+        var output = new List<DirectoryInfo>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var path in StockProgramFiles) Add(path);
+        foreach (var path in customProgramFiles) Add(path);
+        AddPrograms(ApplicationData);
+        AddPrograms(LocalApplicationData);
+        AddPrograms(CommonApplicationData);
+        return output;
+
+        void AddPrograms(SpecialFolder folder)
         {
-            AssemblyLocation = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
-
-            QuestionableDirectoryNames = new[]
-            {
-                "install", "settings", "config", "configuration", "users", "data"
-            };
-
-            WindowsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-
-            StockProgramFiles = new[]
-            {
-                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)
-            }.Distinct().ToList();
-
-            AppInfoCachePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "BCUninstaller", "InfoCache.json");
-
-            _pf32 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-            _pf64 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            if (string.IsNullOrWhiteSpace(_pf64) || PathTools.PathsEqual(_pf32, _pf64)) _pf64 = null;
+            var path = GetFolderPath(folder);
+            if (Path.IsPathFullyQualified(path)) Add(Path.Combine(path, "Programs"));
         }
 
-        public static string AppInfoCachePath { get; }
-
-
-
-
-        internal static string AssemblyLocation { get; }
-
-
-
-
-        internal static string WindowsDirectory { get; }
-
-
-
-
-        internal static IEnumerable<string> JunkSearchDirs => JunkDirectorySnapshot.Folders;
-
-
-
-
-        internal static IEnumerable<string> QuestionableDirectoryNames { get; }
-
-
-
-
-        internal static IEnumerable<string> StockProgramFiles { get; }
-
-
-
-
-        internal static IEnumerable<string> GetAllProgramFiles(IEnumerable<string> customProgramFiles)
+        void Add(string path)
         {
-            if (customProgramFiles == null)
-                return StockProgramFiles;
-
-            return StockProgramFiles.Concat(customProgramFiles).ToList();
-        }
-
-
-        public static IReadOnlyList<string> CaptureProgramFileRoots(IEnumerable<string> customProgramFiles)
-        {
-            if (customProgramFiles == null) throw new ArgumentNullException(nameof(customProgramFiles));
-            return GetAllProgramFiles(customProgramFiles).ToArray();
-        }
-
-        private static readonly string _pf64, _pf32;
-
-
-
-
-
-
-        internal static List<DirectoryInfo> GetProgramFilesDirectories(IEnumerable<string> customProgramFiles, Action<Exception> reportError = null)
-        {
-            var pfDirectories = new List<string>(2);
-
-            pfDirectories.Add(_pf32);
-            if (_pf64 != null) pfDirectories.Add(_pf64);
-
-            if (customProgramFiles != null)
-                pfDirectories.AddRange(customProgramFiles.Where(x => !pfDirectories.Any(y => PathTools.PathsEqual(x, y))));
-
-            pfDirectories.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Programs"));
-            pfDirectories.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"));
-            pfDirectories.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Programs"));
-
-            var output = new List<DirectoryInfo>(pfDirectories.Count);
-            foreach (var directory in pfDirectories)
-            {
-
-                try
-                {
-                    // DirectoryInfo.Exists also returns false for access errors. Check the
-                    // attributes explicitly so unreadable roots cannot look like missing ones.
-                    var attributes = File.GetAttributes(directory);
-                    if ((attributes & FileAttributes.Directory) == 0)
-                        throw new IOException($"Program files root is not a directory: {directory}");
-                    output.Add(new DirectoryInfo(directory));
-                }
-                catch (DirectoryNotFoundException) { }
-                catch (FileNotFoundException) { }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    var failure = new IOException($"Failed to access program files root {directory}: {ex.Message}", ex);
-                    Trace.WriteLine(failure);
-                    reportError?.Invoke(failure);
-                }
-            }
-
-            return output;
-        }
-
-
-
-
-        public static MachineType IsPathInsideProgramFiles(string fullPath)
-        {
-            if (PathTools.IsFilesystemPathInsideBasePath(_pf32, fullPath, true))
-                return MachineType.X86;
-            if (_pf64 != null && PathTools.IsFilesystemPathInsideBasePath(_pf64, fullPath, true))
-                return MachineType.X64;
-            return MachineType.Unknown;
-        }
-
-        public static bool IsKnownFolder(string itemParentPath) => !string.IsNullOrEmpty(itemParentPath) &&
-            RemovalLocations.Default.IsRoot(itemParentPath);
-        public static bool IsKnownFolder(DirectoryInfo dir)
-        {
-            ArgumentNullException.ThrowIfNull(dir);
-            return IsKnownFolder(dir.FullName);
-        }
-
-
-
-
-        public static bool IsSystemDirectory(DirectoryInfo dir) => IsSystemDirectory(dir, dir.Attributes);
-
-        internal static bool IsSystemDirectory(DirectoryInfo dir, FileAttributes attributes)
-        {
-            return (attributes & FileAttributes.System) == FileAttributes.System
-                   || !RemovalLocations.Default.Allows(dir.FullName, directory: true);
-        }
-
-        public static bool IsSystemDirectory(string installLocation)
-        {
-            if (string.IsNullOrEmpty(installLocation)) return false;
-
             try
             {
-                return IsSystemDirectory(new DirectoryInfo(installLocation));
+                if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
+                    throw new IOException("Expected an absolute program directory.");
+                var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+                if (!seen.Add(fullPath)) return;
+                // DirectoryInfo.Exists also hides access errors. A partial inventory
+                // must be reported before it can be used for cleanup.
+                var attributes = File.GetAttributes(fullPath);
+                if ((attributes & FileAttributes.Directory) == 0)
+                    throw new IOException($"Program files root is not a directory: {path}");
+                if ((attributes & FileAttributes.ReparsePoint) == 0) output.Add(new DirectoryInfo(fullPath));
             }
-            catch (ArgumentException ex)
+            catch (DirectoryNotFoundException) { }
+            catch (FileNotFoundException) { }
+            catch (Exception error) when (ExternalFailure.Path(error))
             {
-                Trace.WriteLine(ex);
-
-                return true;
-            }
-            catch (IOException ex)
-            {
-                Trace.WriteLine(ex);
-
-                return true;
+                var failure = new IOException($"Failed to access program files root {path}: {error.Message}", error);
+                Trace.WriteLine(failure);
+                reportError?.Invoke(failure);
             }
         }
+    }
 
+    public static bool IsKnownFolder(string? path) => !string.IsNullOrEmpty(path) && RemovalLocations.Default.IsRoot(path);
 
+    public static bool IsKnownFolder(DirectoryInfo directory)
+    {
+        ArgumentNullException.ThrowIfNull(directory);
+        return IsKnownFolder(directory.FullName);
+    }
 
-        private static class JunkDirectorySnapshot
+    public static bool IsSystemDirectory(DirectoryInfo directory)
+    {
+        ArgumentNullException.ThrowIfNull(directory);
+        return IsSystemDirectory(directory, directory.Attributes);
+    }
+
+    internal static bool IsSystemDirectory(DirectoryInfo directory, FileAttributes attributes) =>
+        (attributes & (FileAttributes.System | FileAttributes.ReparsePoint)) != 0 ||
+        !RemovalLocations.Default.Allows(directory.FullName, directory: true);
+
+    public static bool IsSystemDirectory(string? installLocation)
+    {
+        if (string.IsNullOrEmpty(installLocation)) return false;
+        try { return IsSystemDirectory(new DirectoryInfo(installLocation)); }
+        catch (Exception error) when (ExternalFailure.Path(error))
         {
-            internal static readonly IReadOnlyList<string> Folders;
-
-            static JunkDirectorySnapshot()
-            {
-                var localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                var paths = new List<string>
-                {
-                    Environment.GetFolderPath(Environment.SpecialFolder.Programs),
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                    localData
-                };
-                var appDataParentDir = Path.GetDirectoryName(localData.TrimEnd('\\', '/', ' '));
-                if (!string.IsNullOrEmpty(appDataParentDir))
-                {
-                    var lowDir = Path.Combine(appDataParentDir, "LocalLow");
-                    if (Directory.Exists(lowDir)) paths.Add(lowDir);
-                }
-                var virtualStore = Path.Combine(localData, "VirtualStore");
-                if (Directory.Exists(virtualStore)) paths.AddRange(Directory.GetDirectories(virtualStore));
-                Folders = paths.Distinct().ToList();
-            }
+            Trace.WriteLine(error);
+            return true;
         }
     }
 }

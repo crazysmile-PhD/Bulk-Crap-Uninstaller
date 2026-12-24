@@ -84,7 +84,7 @@ namespace UninstallTools.Factory.InfoAdders
                 {
                     var bestGuess = executables.GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
                                                .Where(x => !string.IsNullOrEmpty(x.Key) && !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key))
-                                               .OrderByDescending(x => UninstallToolsGlobalConfig.IsPathInsideProgramFiles(x.Key))
+                                               .OrderByDescending(x => UninstallToolsGlobalConfig.InProgramFiles(x.Key))
                                                .ThenBy(x => x.Key?.Length)
                                                .FirstOrDefault();
 
@@ -111,7 +111,7 @@ namespace UninstallTools.Factory.InfoAdders
                                      .Where(Path.HasExtension)
                                      .GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
                                      .Where(x => !string.IsNullOrEmpty(x.Key) && !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key))
-                                     .OrderByDescending(x => UninstallToolsGlobalConfig.IsPathInsideProgramFiles(x.Key))
+                                     .OrderByDescending(x => UninstallToolsGlobalConfig.InProgramFiles(x.Key))
                                      .ThenByDescending(x => x.Count())
                                      .ThenBy(x => x.Key?.Length)
                                      .FirstOrDefault();

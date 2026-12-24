@@ -323,9 +323,6 @@ namespace UninstallTools.Factory
 
             foreach (var tempEntry in results)
             {
-                if (tempEntry.Is64Bit == MachineType.Unknown)
-                    tempEntry.Is64Bit = UninstallToolsGlobalConfig.IsPathInsideProgramFiles(directory.FullName);
-
                 tempEntry.IsRegistered = false;
                 tempEntry.IsOrphaned = true;
             }

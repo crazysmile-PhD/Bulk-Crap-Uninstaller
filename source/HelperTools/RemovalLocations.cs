@@ -13,6 +13,7 @@ namespace Klocman;
 // Application folders inside Program Files are legitimate. Files inside Windows are not.
 internal sealed class RemovalLocations
 {
+    internal static string? LocalLow { get; } = KnownFolder(new Guid("a520a1a4-1780-4ff6-bd18-167343c5af16"));
     internal static RemovalLocations Default { get; } = new();
     private readonly HashSet<string> _roots = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _trees = new(StringComparer.OrdinalIgnoreCase);
@@ -33,6 +34,7 @@ internal sealed class RemovalLocations
                 folder is SpecialFolder.Windows or SpecialFolder.System or SpecialFolder.SystemX86);
 
         // .NET's SpecialFolder lacks these redirectable shell locations.
+        Add(LocalLow, false);
         Add(KnownFolder(new Guid("374de290-123f-4565-9164-39c4925e467b")), true); // Downloads
         Add(KnownFolder(new Guid("3d644c9b-1fb8-4f30-9b45-f670235f79c0")), true); // Public Downloads
         Add(KnownFolder(new Guid("dfdf76a2-c82a-4d63-906a-5644ac457385")), false); // Public

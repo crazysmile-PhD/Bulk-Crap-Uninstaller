@@ -312,7 +312,8 @@ namespace BulkCrapUninstaller.Functions
                 Localisable.LoadingDialogTitleLookingForJunk, controller =>
                 {
                     review = new CleanupReview(snapshot, reportError => scanOrphans
-                        ? JunkManager.FindProgramFilesJunk(inventory, customDirectories, reportError)
+                        ? JunkManager.FindProgramFilesJunk(inventory, customDirectories, reportError,
+                            _ => controller.CancellationToken.ThrowIfCancellationRequested())
                         : JunkManager.FindJunk(targets, inventory, x => ReportJunkProgress(controller, x),
                             UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError), attempted);
                     controller.CancellationToken.ThrowIfCancellationRequested();

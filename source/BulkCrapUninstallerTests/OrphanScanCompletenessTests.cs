@@ -6,12 +6,61 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Confidence;
 
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
 public sealed class OrphanScanCompletenessTests
 {
+    [TestMethod]
+    public void EachProductIsReadOnceAndLiveFilesAreNeverInspected()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-once-");
+        try
+        {
+            var vendor = root.CreateSubdirectory("Company");
+            var first = vendor.CreateSubdirectory("Product");
+            var second = vendor.CreateSubdirectory("ProductPlus");
+            var nested = first.CreateSubdirectory(@"bin\tools");
+            var live = root.CreateSubdirectory(@"Other\Installed");
+            var sibling = root.CreateSubdirectory(@"Other\Removed");
+            File.WriteAllText(Path.Combine(nested.FullName, "component.DLL"), "fixture");
+            for (var index = 0; index < 101; index++)
+                File.WriteAllText(Path.Combine(second.FullName, $"item{index}.txt"), "fixture");
+            var inventory = new ApplicationUninstallerEntry { InstallLocation = live.FullName };
+            var scanner = new ProgramFilesOrphans([]);
+            scanner.Setup([inventory]);
+            var opened = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var candidates = scanner.FindAllJunk([root], directory =>
+            {
+                Assert.AreNotEqual(live.FullName, directory.FullName);
+                Assert.IsTrue(opened.Add(directory.FullName), directory.FullName);
+            }).OfType<FileSystemJunk>().ToDictionary(item => item.Path.FullName);
+            CollectionAssert.AreEquivalent(new[] { first.FullName, second.FullName, sibling.FullName }, candidates.Keys.ToArray());
+            Assert.IsTrue(opened.Contains(nested.FullName));
+            Assert.IsTrue(candidates[first.FullName].Confidence.Contains(ConfidenceRecords.ExecutablesArePresent));
+            Assert.IsTrue(candidates[second.FullName].Confidence.Contains(ConfidenceRecords.ManyFilesArePresent));
+            Assert.IsTrue(candidates[sibling.FullName].Confidence.Contains(ConfidenceRecords.IsEmptyFolder));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void EquivalentRootPathsAreReadOnceAndRelativeRootsAreRejected()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-roots-");
+        try
+        {
+            var errors = new List<Exception>();
+            var roots = UninstallToolsGlobalConfig.GetProgramFilesDirectories(
+                [root.FullName, root.FullName.ToUpperInvariant(), Path.Combine(root.FullName, "."), "relative"], errors.Add);
+            Assert.AreEqual(1, roots.Count(x => x.FullName.Equals(root.FullName, StringComparison.OrdinalIgnoreCase)));
+            Assert.IsTrue(errors.Any(error => error.Message.Contains("relative", StringComparison.Ordinal)));
+        }
+        finally { root.Delete(true); }
+    }
+
     [TestMethod]
     public void RootDiscoveryReportsAFileButIgnoresMissingDirectories()
     {
@@ -101,7 +150,7 @@ public sealed class OrphanScanCompletenessTests
             errors.Clear();
 
             var error = Assert.Throws<OperationCanceledException>(() =>
-                scanner.FindAllJunk(new[] { root }, null, (_, _) => throw cancellation).ToArray());
+                scanner.FindAllJunk(new[] { root }, directory => { if (directory != root) throw cancellation; }).ToArray());
 
             Assert.AreSame(cancellation, error);
             Assert.HasCount(0, errors);
@@ -127,7 +176,6 @@ public sealed class OrphanScanCompletenessTests
             var results = scanner.FindAllJunk(new[] { blockedRoot, healthyRoot }, directory =>
             {
                 if (directory.FullName == blockedRoot.FullName) throw new UnauthorizedAccessException("Synthetic access denial");
-                return directory.GetDirectories();
             }).OfType<FileSystemJunk>().ToArray();
 
             Assert.HasCount(1, errors);
@@ -152,10 +200,9 @@ public sealed class OrphanScanCompletenessTests
             scanner.Setup(Array.Empty<ApplicationUninstallerEntry>());
             errors.Clear();
 
-            var results = scanner.FindAllJunk(new[] { root }, null, (directory, search) =>
+            var results = scanner.FindAllJunk(new[] { root }, directory =>
             {
                 if (directory.FullName == blocked.FullName) throw new UnauthorizedAccessException("Synthetic access denial");
-                return directory.GetFiles("*", search);
             }).OfType<FileSystemJunk>().ToArray();
 
             Assert.HasCount(1, errors);

@@ -37,9 +37,9 @@ internal static class WindowsTools
         ".wsf", ".xap", ".xbap", ".xlam", ".xlm", ".xlsm", ".xltm", ".xqt", ".xys", ".zl9",
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-    internal static bool HasExecutableExtension(string filename, bool includeLibraries = false)
+    internal static bool HasExecutableExtension(ReadOnlySpan<char> filename, bool includeLibraries = false)
     {
-        var extension = Path.GetExtension(filename.AsSpan());
+        var extension = Path.GetExtension(filename);
         if (extension.IsEmpty) return false;
         return ExecutableExtensions.GetAlternateLookup<ReadOnlySpan<char>>().Contains(extension) ||
                includeLibraries && (extension.Equals(".dll", StringComparison.OrdinalIgnoreCase) ||
