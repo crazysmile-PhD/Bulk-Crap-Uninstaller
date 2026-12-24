@@ -24,43 +24,50 @@ internal static class MsiPackage
             && !Path.GetFileName(path).Contains(':', StringComparison.Ordinal);
     }
 
-    // Windows Installer distinguishes the two per-user contexts and the
-    // machine context. A null SID scopes per-user queries to the current user.
-    internal static int InstallationContext(string? assignment)
-    {
-        const int userManaged = 1, userUnmanaged = 2, machine = 4;
-        return assignment switch
-        {
-            "1" => machine,
-            "0" => userManaged | userUnmanaged,
-            _ => machine | userManaged | userUnmanaged
-        };
-    }
-
     internal sealed class LookupTimings
     {
-        private int _count;
-        private long _ticks;
-        private int _missing;
+        private readonly Counter _executables = new();
+        private readonly Counter _directory = new();
+        private readonly Counter _retry = new();
+        private readonly Counter _missing = new();
 
-        internal void Add(long start, bool missing)
+        private sealed class Counter
         {
-            Interlocked.Add(ref _ticks, Stopwatch.GetTimestamp() - start);
-            Interlocked.Increment(ref _count);
-            if (missing) Interlocked.Increment(ref _missing);
+            private int _count;
+            private long _ticks;
+
+            internal void Add(long ticks)
+            {
+                Interlocked.Add(ref _ticks, ticks);
+                Interlocked.Increment(ref _count);
+            }
+
+            internal void Report(string name, Action<string, int, TimeSpan> report)
+            {
+                if (_count == 0) return;
+                report(name, _count, Stopwatch.GetElapsedTime(0, _ticks));
+                _count = 0;
+                _ticks = 0;
+            }
+        }
+
+        internal void Add(long start, bool executable, bool retry, bool missing)
+        {
+            var ticks = Stopwatch.GetTimestamp() - start;
+            (executable ? _executables : retry ? _retry : _directory).Add(ticks);
+            if (missing) _missing.Add(ticks);
         }
 
         internal void Report(Action<string, int, TimeSpan> report)
         {
-            if (_count == 0) return;
-            report("MsiComponentPath", _count, Stopwatch.GetElapsedTime(0, _ticks));
-            report("MsiMissingPath", _missing, TimeSpan.Zero);
-            _count = _missing = 0;
-            _ticks = 0;
+            _executables.Report("MsiExecutable", report);
+            _directory.Report("MsiDirectory", report);
+            _retry.Report("MsiRetry", report);
+            _missing.Report("MsiMissingPath", report);
         }
     }
 
-    internal static IReadOnlyCollection<string> FindComponents(string product, string? path, int context,
+    internal static IReadOnlyCollection<string> FindComponents(string product, string? path,
         LookupTimings? timings, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -76,16 +83,7 @@ internal static class MsiPackage
                     return [];
             }
 
-            return ResolveFiles(product, Components(database, cancellationToken), Lookup, cancellationToken);
-
-            string? Lookup(string code, string component)
-            {
-                if (timings == null) return ReadKeyPath(code, component, context);
-                var start = Stopwatch.GetTimestamp();
-                var result = ReadKeyPath(code, component, context);
-                timings.Add(start, result == null);
-                return result;
-            }
+            return ResolveFiles(product, Components(database, cancellationToken), ReadKeyPath, timings, cancellationToken);
         }
         finally
         {
@@ -93,7 +91,7 @@ internal static class MsiPackage
         }
     }
 
-    // MsiGetComponentPathEx opens product state for every call. Large toolchains
+    // MsiGetComponentPath opens product state for every call. Large toolchains
     // have hundreds of thousands of components, most of them not executables.
     // Match the File key AND owning component in memory before querying Windows.
     internal readonly record struct Component(string Id, string Directory, bool Executable);
@@ -139,20 +137,36 @@ internal static class MsiPackage
             ? buffer[..length].ToString() : null;
     }
 
-    internal static IReadOnlyCollection<string> ResolveFiles(string product, IEnumerable<Component> components,
-        Func<string, string, string?> getPath, CancellationToken cancellationToken)
+    internal static HashSet<string> ResolveFiles(string product, IEnumerable<Component> components,
+        Func<string, string, string?> getPath, LookupTimings? timings, CancellationToken cancellationToken)
     {
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var located = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (component, directory, executable) in components)
+        var pending = new List<Component>();
+        var seen = timings == null ? null : new HashSet<string>(StringComparer.Ordinal);
+        // An installed executable already protects its directory. Check all
+        // executable keys first, even when a package lists its data files first.
+        foreach (var key in components)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            // One installed file is enough to veto deletion of the containing
-            // directory. Still resolve all executable keys for identification.
-            if (!executable && located.Contains(directory)) continue;
-            if (!Guid.TryParseExact(component, "B", out var id) || id == Guid.Empty) continue;
+            if (key.Executable) Resolve(key);
+            else if (!located.Contains(key.Directory)) pending.Add(key);
+        }
+        foreach (var key in pending)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!located.Contains(key.Directory)) Resolve(key);
+        }
+        return paths;
+
+        void Resolve(Component key)
+        {
+            var (component, directory, executable) = key;
+            if (!Guid.TryParseExact(component, "B", out var id) || id == Guid.Empty) return;
+            var start = timings == null ? 0 : Stopwatch.GetTimestamp();
             // The same component can be used by many products. Ask Windows about this pair.
             var path = getPath(product, component);
+            timings?.Add(start, executable, seen?.Add(directory) == false, path == null);
             // MSI also returns registry key paths (e.g. 02:\Software). They aren't files.
             if (path is { Length: > 3 } && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
                 Path.IsPathFullyQualified(path) && !path.AsSpan(2).Contains(':') &&
@@ -163,18 +177,17 @@ internal static class MsiPackage
                 located.Add(directory);
             }
         }
-        return paths;
     }
 
-    private static string? ReadKeyPath(string product, string component, int context)
+    private static string? ReadKeyPath(string product, string component)
     {
         Span<char> buffer = stackalloc char[512];
         var length = buffer.Length;
-        var state = NativeMethods.GetComponentPath(product, component, 0, context, buffer, ref length);
+        var state = NativeMethods.GetComponentPath(product, component, buffer, ref length);
         if (state == InstallState.MoreData && length is >= 512 and <= 32767)
         {
             buffer = new char[++length];
-            state = NativeMethods.GetComponentPath(product, component, 0, context, buffer, ref length);
+            state = NativeMethods.GetComponentPath(product, component, buffer, ref length);
         }
         return state == InstallState.Local && length > 0 && length < buffer.Length ? buffer[..length].ToString() : null;
     }

@@ -17,14 +17,6 @@ namespace BulkCrapUninstallerTests;
 public sealed class WindowsInstallerTests
 {
     [TestMethod]
-    [DataRow("1", 4)]
-    [DataRow("0", 3)]
-    [DataRow(null, 7)]
-    [DataRow("unrecognized", 7)]
-    public void ComponentLookupUsesTheRegisteredProductScope(string? assignment, int expected) =>
-        Assert.AreEqual(expected, MsiPackage.InstallationContext(assignment));
-
-    [TestMethod]
     public void RegistryPackingIsReversibleAndMatchesInstallerFormat()
     {
         var id = new Guid("12345678-9abc-def0-1234-56789abcdef0");
@@ -125,16 +117,17 @@ public sealed class WindowsInstallerTests
         var executable = new MsiPackage.Component(Guid.NewGuid().ToString("B"), "Bin", true);
         var data = new MsiPackage.Component(Guid.NewGuid().ToString("B"), "Data", false);
         var calls = 0;
-        var files = MsiPackage.ResolveFiles(id, [first, second, first, executable, data], (_, component) =>
+        var fallback = new MsiPackage.Component(Guid.NewGuid().ToString("B"), "Data", false);
+        var files = MsiPackage.ResolveFiles(id, [first, second, first, executable, data, fallback, data], (_, component) =>
         {
             calls++;
-            if (component == second.Id) return @"C:\Other\lib.dll";
+            Assert.IsTrue(component != first.Id && component != second.Id);
             if (component == executable.Id) return @"C:\Other\editor.exe";
-            if (component == data.Id) return @"C:\External\data.dat";
+            if (component == fallback.Id) return @"C:\External\data.dat";
             return null;
-        }, CancellationToken.None);
-        Assert.AreEqual(4, calls);
-        Assert.HasCount(3, files);
+        }, null, CancellationToken.None);
+        Assert.AreEqual(3, calls);
+        Assert.HasCount(2, files);
         var owner = new ApplicationUninstallerEntry { IsRegistered = true, UninstallerKind = UninstallerType.Msiexec };
         MsiInfoAdder.ApplyComponents(owner, files);
         var app = new ApplicationUninstallerEntry { InstallLocation = @"C:\External" };
@@ -166,11 +159,11 @@ public sealed class WindowsInstallerTests
         var keys = components.Append("bad").Append(Guid.Empty.ToString("B"))
             .Select(id => new MsiPackage.Component(id, "App", true));
         var files = MsiPackage.ResolveFiles(product, keys,
-            GetPath, CancellationToken.None);
+            GetPath, null, CancellationToken.None);
         Assert.AreEqual(7, calls);
         Assert.AreEqual(@"C:\Test\tool.exe", files.Single());
         var stopped = new CancellationToken(true);
-        Assert.Throws<OperationCanceledException>(() => MsiPackage.ResolveFiles(product, keys, GetPath, stopped));
+        Assert.Throws<OperationCanceledException>(() => MsiPackage.ResolveFiles(product, keys, GetPath, null, stopped));
         Assert.Throws<OperationCanceledException>(() => MsiProduct.EnumerateProducts(stopped).First());
     }
 
