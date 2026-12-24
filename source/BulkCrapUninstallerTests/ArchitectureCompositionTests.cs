@@ -209,9 +209,9 @@ namespace BulkCrapUninstallerTests
         public void JunkResultCanIdentifyItsSourceWithoutRequiringAnApplicationScanner()
         {
             var source = new FakeJunkSource();
-            var result = new FileSystemJunk(new DirectoryInfo(@"C:\Example"), null!, source);
+            var result = new FileSystemJunk(new DirectoryInfo(@"C:\Example"), null, source);
             Assert.AreSame(source, result.Source);
-            Assert.AreEqual("Separate source", result.Source.CategoryName);
+            Assert.AreEqual("Separate source", result.Source?.CategoryName);
         }
 
         [TestMethod]
