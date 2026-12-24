@@ -14,7 +14,7 @@ internal static class WindowsCommands
     internal static ProcessStartInfo ShowInExplorer(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (path.Contains('"')) throw new ArgumentException("Invalid path.", nameof(path));
+        if (path.Contains('"', StringComparison.Ordinal)) throw new ArgumentException("Invalid path.", nameof(path));
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         if (!Path.IsPathFullyQualified(windows)) throw new DirectoryNotFoundException();
         return new ProcessStartInfo(Path.Combine(windows, "explorer.exe"), $"/select,\"{Path.GetFullPath(path)}\"")
