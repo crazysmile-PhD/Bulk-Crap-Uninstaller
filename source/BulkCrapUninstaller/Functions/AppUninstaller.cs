@@ -77,21 +77,15 @@ namespace BulkCrapUninstaller.Functions
             return true;
         }
 
-        internal static int[] GetRelatedProcessIds(IEnumerable<ApplicationUninstallerEntry> entries, bool doNotKillSteam)
-        {
-            var filters = entries.SelectMany(e => new[] { e.InstallLocation, e.UninstallerLocation })
-                .Where(s => !string.IsNullOrEmpty(s)).Distinct().ToArray();
+        private static string[] ProcessFilters(IEnumerable<ApplicationUninstallerEntry> entries) =>
+            entries.SelectMany(e => new[] { e.InstallLocation, e.UninstallerLocation })
+                .Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
-            return GetRelatedProcessIds(filters, doNotKillSteam);
-        }
+        internal static int[] GetRelatedProcessIds(IEnumerable<ApplicationUninstallerEntry> entries, bool doNotKillSteam) =>
+            GetRelatedProcessIds(ProcessFilters(entries), doNotKillSteam);
 
-        private static bool CheckForRunningProcessesBeforeUninstall(IEnumerable<ApplicationUninstallerEntry> entries, bool doNotKillSteam)
-        {
-            var filters = entries.SelectMany(e => new[] { e.InstallLocation, e.UninstallerLocation })
-                .Where(s => !string.IsNullOrEmpty(s)).Distinct().ToArray();
-
-            return CheckForRunningProcesses(filters, doNotKillSteam);
-        }
+        private static bool CheckForRunningProcessesBeforeUninstall(IEnumerable<ApplicationUninstallerEntry> entries, bool doNotKillSteam) =>
+            CheckForRunningProcesses(ProcessFilters(entries), doNotKillSteam);
 
         private static bool CheckForRunningProcessesBeforeCleanup(IEnumerable<IJunkResult> entries)
         {
@@ -110,14 +104,8 @@ namespace BulkCrapUninstaller.Functions
 
             var mainFilename = targetProcess.MainModule.FileName;
             var programFileRoots = UninstallToolsGlobalConfig.CaptureProgramFileRoots(DesktopDiscoverySettings.CustomProgramFiles(Settings.Default));
-            return from app in allApplications
-                   where
-                       (app.IsInstallLocationValid(programFileRoots) &&
-                        mainFilename.Contains(app.InstallLocation, StringComparison.InvariantCultureIgnoreCase))
-                       ||
-                       (!string.IsNullOrEmpty(app.UninstallerLocation) &&
-                        mainFilename.Contains(app.UninstallerLocation, StringComparison.InvariantCultureIgnoreCase))
-                   select app;
+            return allApplications.Where(app =>
+                new ProcessPathFilter([app.InstallLocation, app.UninstallerLocation], programFileRoots).Matches(mainFilename));
         }
 
         internal static bool CheckForRunningProcesses(string[] filters, bool doNotKillSteam, Form parentForm = null)
@@ -135,43 +123,33 @@ namespace BulkCrapUninstaller.Functions
 
         private static int[] GetRelatedProcessIds(string[] filters, bool doNotKillSteam)
         {
+            var programRoots = UninstallToolsGlobalConfig.CaptureProgramFileRoots(
+                DesktopDiscoverySettings.CustomProgramFiles(Settings.Default));
+            var paths = new ProcessPathFilter(filters, programRoots);
+            if (paths.IsEmpty) return [];
+
+            var system = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_SYSTEM);
             var idsToCheck = new List<int>();
-            foreach (var pr in Process.GetProcesses())
+            foreach (var process in Process.GetProcesses())
             {
+                using var handle = process;
                 try
                 {
-                    if (pr.Id == MyProcessId || pr.HasExited)
+                    if (process.Id == MyProcessId || process.HasExited) continue;
+                    if (doNotKillSteam && process.ProcessName.Equals("steam", StringComparison.OrdinalIgnoreCase))
                         continue;
 
-                    if (doNotKillSteam && pr.ProcessName.Equals("steam", StringComparison.OrdinalIgnoreCase))
+                    var main = process.MainModule?.FileName;
+                    if (string.IsNullOrEmpty(main) || PathTools.IsFilesystemPathInsideBasePath(system, main, true))
                         continue;
 
-                    if (string.IsNullOrEmpty(pr.MainModule?.FileName) ||
-                        pr.MainModule.FileName.StartsWith(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_SYSTEM), StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    var filenames = pr.Modules.Cast<ProcessModule>()
-                        .Select(x => x.FileName)
-                        .Where(s => !string.IsNullOrEmpty(s))
-                        .Distinct();
-
-                    if (filenames.Any(filename => filters.Any(filter =>
-                    {
-                        if (string.IsNullOrEmpty(filename))
-                            return false;
-
-                        if (!Path.IsPathRooted(filename))
-                            return false;
-
-                        return PathTools.IsFilesystemPathInsideBasePath(filter, filename, true);
-                    })))
-                    {
-                        idsToCheck.Add(pr.Id);
-                    }
+                    if (paths.Matches(main) ||
+                        process.Modules.Cast<ProcessModule>().Any(module => paths.Matches(module.FileName)))
+                        idsToCheck.Add(process.Id);
                 }
-                catch
+                catch (SystemException)
                 {
-
+                    // A process may exit or refuse access while we enumerate it.
                 }
             }
 

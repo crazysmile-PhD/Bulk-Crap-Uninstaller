@@ -170,10 +170,8 @@ namespace UninstallTools.Uninstaller
 
             try
             {
-                do
-                {
+                while (AdvanceQueue())
                     Thread.Sleep(500);
-                } while (AdvanceQueue());
             }
             finally
             {
