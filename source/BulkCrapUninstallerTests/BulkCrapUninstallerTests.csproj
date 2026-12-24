@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-	<OutputType>Library</OutputType>
+	<OutputType>Exe</OutputType>
+	<!-- VSTest loads the assembly. Launch it directly only as the discovery probe. -->
+	<GenerateProgramFile>false</GenerateProgramFile>
 	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	<OutputPath>bin</OutputPath>
 	  <NoWarn>CA1707;CA1861</NoWarn>
