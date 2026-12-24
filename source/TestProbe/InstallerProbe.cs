@@ -10,6 +10,8 @@ using Klocman;
 using Klocman.WindowsInstaller;
 using UninstallTools;
 using UninstallTools.Uninstaller;
+using UninstallTools.Junk;
+using UninstallTools.Junk.Finders;
 
 namespace BulkCrapUninstallerTests;
 
@@ -29,7 +31,7 @@ internal static class InstallerProbe
         try
         {
             File.WriteAllText(Path.Combine(directory.FullName, "proof.txt"), id.ToString("D"));
-            // An inert marker with the extension used by the component lookup. Never execute it.
+            // Target of the advertised shortcut. Never execute it.
             File.WriteAllText(Path.Combine(directory.FullName, "proof.exe"), id.ToString("D"));
             CreatePackage(package, id);
             var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe"))
@@ -40,7 +42,7 @@ internal static class InstallerProbe
             process.WaitForExit();
             if (process.ExitCode != 0) throw new Win32Exception(process.ExitCode);
             installed = true;
-            Verify(id);
+            Verify(id, directory.FullName);
             installed = false;
             return 0;
         }
@@ -55,7 +57,7 @@ internal static class InstallerProbe
         }
     }
 
-    private static void Verify(Guid id)
+    private static void Verify(Guid id, string desktop)
     {
         var name = $"BCU-Fixture-{id:N}";
         var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), name, "proof.txt");
@@ -67,21 +69,37 @@ internal static class InstallerProbe
         var exe = Path.ChangeExtension(file, ".exe");
         if (!File.Exists(exe) || File.ReadAllText(exe) != id.ToString("D"))
             throw new InvalidDataException("The synthetic MSI executable marker did not match.");
-        Console.WriteLine($"Installer folder is registered: {InstallerFolders.Contains(Path.GetDirectoryName(file)!)}");
+        var folder = Path.GetDirectoryName(file)!;
+        if (!InstallerFolders.Contains(folder) || FolderRemoval.IsCandidate(folder))
+            throw new InvalidDataException("An active Installer directory was not protected.");
+        var shortcut = Path.ChangeExtension(file, ".lnk");
+        if (!File.Exists(shortcut) || MsiProduct.ShortcutProduct(shortcut) != id)
+            throw new InvalidDataException("The advertised link did not identify its product.");
+        File.Copy(shortcut, Path.Combine(desktop, name + ".lnk"));
 
         var entry = new ApplicationUninstallerEntry
         {
+            DisplayName = name,
+            IsRegistered = true,
             BundleProviderKey = id,
             UninstallerKind = UninstallerType.Msiexec,
             UninstallString = $"MsiExec.exe /I{id:B}"
         };
+        var links = new TargetedReferences([], [], [desktop]);
+        links.Setup([entry]);
+        var policy = new RemovalPolicy([entry], []);
+        if (policy.Allows(links.FindJunk(entry).Single()))
+            throw new InvalidDataException("An active product's shortcut was offered for cleanup.");
         using var removal = entry.RunUninstaller(silentIfAvailable: true, simulate: false)
             ?? throw new IOException("The normal uninstall path did not start the MSI fixture.");
         removal.WaitForExit();
         var exit = removal.ExitCode;
-        if (exit != 0 || !MsiProduct.IsMissing(id) || File.Exists(file) || File.Exists(exe) ||
+        if (exit != 0 || !MsiProduct.IsMissing(id) || File.Exists(file) || File.Exists(exe) || File.Exists(shortcut) ||
             MsiProduct.EnumerateProducts(CancellationToken.None).Contains(id))
             throw new InvalidOperationException($"The MSI fixture was not completely removed (exit {exit}).");
+        if (!policy.Allows(links.FindJunk(entry).Single()))
+            throw new InvalidDataException("The remaining link was not recognized without an installation path.");
+        Console.WriteLine($"Verified protected folder and advertised shortcut for {id:B} before and after uninstall.");
     }
 
     // MSI write APIs belong only to this fixture. No custom action or elevated installation.
@@ -114,6 +132,8 @@ internal static class InstallerProbe
             INSERT INTO `File` (`File`,`Component_`,`FileName`,`FileSize`,`Attributes`,`Sequence`) VALUES ('Exe','TestExe','proof.exe',36,8192,2)
             CREATE TABLE `Media` (`DiskId` SHORT NOT NULL, `LastSequence` SHORT NOT NULL, `DiskPrompt` CHAR(64), `Cabinet` CHAR(255), `VolumeLabel` CHAR(32), `Source` CHAR(72) PRIMARY KEY `DiskId`)
             INSERT INTO `Media` (`DiskId`,`LastSequence`) VALUES (1,2)
+            CREATE TABLE `Shortcut` (`Shortcut` CHAR(72) NOT NULL, `Directory_` CHAR(72) NOT NULL, `Name` CHAR(128) NOT NULL, `Component_` CHAR(72) NOT NULL, `Target` CHAR(72) NOT NULL, `Arguments` CHAR(255), `Description` CHAR(255), `Hotkey` SHORT, `Icon_` CHAR(72), `IconIndex` SHORT, `ShowCmd` SHORT, `WkDir` CHAR(72) PRIMARY KEY `Shortcut`)
+            INSERT INTO `Shortcut` (`Shortcut`,`Directory_`,`Name`,`Component_`,`Target`) VALUES ('Marker','INSTALLDIR','Proof','TestExe','Main')
             CREATE TABLE `InstallExecuteSequence` (`Action` CHAR(72) NOT NULL, `Condition` CHAR(255), `Sequence` SHORT PRIMARY KEY `Action`)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('CostInitialize',800)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('FileCost',900)
@@ -122,8 +142,10 @@ internal static class InstallerProbe
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('InstallInitialize',1500)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('ProcessComponents',1600)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('UnpublishFeatures',1800)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('RemoveShortcuts',3200)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('RemoveFiles',3500)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('InstallFiles',4000)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('CreateShortcuts',4500)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('RegisterProduct',6100)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('PublishFeatures',6300)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('PublishProduct',6400)

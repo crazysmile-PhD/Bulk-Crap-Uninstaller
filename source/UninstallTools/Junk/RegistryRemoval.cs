@@ -7,6 +7,7 @@ using Klocman.Tools;
 using Klocman.WindowsInstaller;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders;
 using UninstallTools.Junk.Finders.Registry;
 
 namespace UninstallTools.Junk;
@@ -74,6 +75,14 @@ internal static class RegistryRemoval
     internal static void VerifyRegistration(RegistryKeyJunk item)
     {
         if (item.Source is FileRegistration registration) registration.Verify(item);
+        if (item.Source is TargetedReferences)
+        {
+            using var product = item.OpenRegKey();
+            if (product == null || item.Application?.ConfirmedInstallLocation is not { } location ||
+                !TargetedReferences.ReferencesOnly(product, location))
+                throw new IOException($"Application settings changed: {item.FullRegKeyPath}");
+            return;
+        }
         if (!IsRegistration(item.FullRegKeyPath)) return;
         var app = item.Application;
         using var key = item.OpenRegKey();

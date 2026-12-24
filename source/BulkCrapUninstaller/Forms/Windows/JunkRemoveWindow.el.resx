@@ -112,4 +112,10 @@
   <data name="detailsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Λεπτομέρειες</value>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Αποεπιλέξτε όσα θέλετε να κρατήσετε. Η διαγραφή ενός φακέλου περιλαμβάνει και τα περιεχόμενά του.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Τύπος στοιχείου</value>
+  </data>
 </root>

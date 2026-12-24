@@ -12,6 +12,7 @@ using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders;
 using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Junk.Finders.Misc;
 using UninstallTools.Junk.Finders.Registry;
@@ -76,11 +77,24 @@ namespace UninstallTools.Junk
 
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
-            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError)
-            => FindJunk(targets, allUninstallers, progressCallback, CreateDefaultJunkScanners(programFileRoots), reportError, programFileRoots);
+            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError, bool extended = false)
+            => FindJunk(targets, allUninstallers, progressCallback,
+                extended ? CreateExtendedJunkScanners(programFileRoots) : CreateDefaultJunkScanners(programFileRoots),
+                reportError, programFileRoots).Where(item => extended || item.Confidence.HasDirectEvidence);
 
 
         public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners(IReadOnlyCollection<string> programFileRoots)
+        {
+            ArgumentNullException.ThrowIfNull(programFileRoots);
+            return
+            [
+                new InstallLocationScanner(programFileRoots), new StartupJunk(),
+                new UninstallerKeySearcher(), new TargetedReferences(), new SteamFactory()
+            ];
+        }
+
+        // Only an explicit advanced search inspects unrelated branches for weaker matches.
+        internal static IEnumerable<IJunkCreator> CreateExtendedJunkScanners(IReadOnlyCollection<string> programFileRoots)
         {
             ArgumentNullException.ThrowIfNull(programFileRoots);
             var roots = programFileRoots.ToArray();

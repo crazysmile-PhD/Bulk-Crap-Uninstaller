@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Functions;
@@ -344,6 +345,38 @@ public sealed class WinFormsCleanupSafetyTests
         Assert.Throws<IOException>(() => review.Process(failure));
         review.Process(success);
         Assert.IsEmpty(review.CompletedApplications(source.Entries));
+    }
+
+    [STATestMethod]
+    public void DirectReviewUsesOwnershipInsteadOfScoresAndDefaultsToCancel()
+    {
+        var original = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hant");
+            var app = new ApplicationUninstallerEntry { DisplayName = "Audio Studio" };
+            var direct = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Audio Studio", app,
+                new UninstallTools.Junk.Finders.TargetedReferences());
+            var registration = new RegistryValueJunk(@"HKEY_CURRENT_USER\Software\RegisteredApplications",
+                "Audio Studio", app, new UninstallTools.Junk.Finders.TargetedReferences());
+            registration.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            direct.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            var other = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Studio", app, null);
+            other.Confidence.Add(100);
+            using var window = new JunkRemoveWindow([direct, registration, other], true, targeted: true);
+            window.Show();
+            Application.DoEvents();
+            CollectionAssert.AreEquivalent(new IJunkResult[] { direct, registration }, new List<IJunkResult>(window.SelectedJunk));
+            Assert.AreSame(window.CancelButton, window.AcceptButton);
+            Assert.IsFalse(window.Controls.Find("comboBoxChecker", true)[0].Visible);
+            Assert.IsFalse(window.Controls.Find("checkBoxHideLowConfidence", true)[0].Visible);
+            var list = (ListView)window.Controls.Find("objectListViewMain", true)[0];
+            Assert.AreEqual(2, list.Items.Count);
+            Assert.AreEqual("項目類型", list.Columns[1].Text);
+            Assert.IsTrue(window.Controls.Find("buttonAccept", true)[0].Height >= window.LogicalToDeviceUnits(40));
+            WindowImage.Capture(window, "Leftovers-zh-Hant.png");
+        }
+        finally { CultureInfo.CurrentUICulture = original; }
     }
 
     [STATestMethod]

@@ -112,4 +112,10 @@
     <value>Textdateien|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Entfernen Sie das Häkchen bei Einträgen, die Sie behalten möchten. Ordner werden mit Inhalt gelöscht.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Eintragstyp</value>
+  </data>
 </root>

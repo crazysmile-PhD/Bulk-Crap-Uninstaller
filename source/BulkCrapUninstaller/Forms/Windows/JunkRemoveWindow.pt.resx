@@ -125,4 +125,10 @@
   <metadata name="listViewContextMenuStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>454, 17</value>
   </metadata>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Desmarque o que pretende guardar. Eliminar uma pasta também apaga o seu conteúdo.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Tipo de item</value>
+  </data>
 </root>

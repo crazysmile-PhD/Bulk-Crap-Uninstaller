@@ -61,7 +61,9 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         _programRoots = (programRoots ?? UninstallToolsGlobalConfig.StockProgramFiles).ToArray();
     }
 
-    private static IEnumerable<string> DefaultRoots()
+    internal static bool IsExcluded(string name) => Excluded.Contains(name);
+
+    internal static IEnumerable<string> DefaultRoots()
     {
         return [KeyLm, KeyCu, KeyLm + Wow, KeyCu + Wow];
     }
@@ -138,7 +140,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         return locations.ToArray();
     }
 
-    private static IEnumerable<string> ReadLocations(RegistryKey key)
+    internal static IEnumerable<string> ReadLocations(RegistryKey key)
     {
         foreach (var name in key.GetValueNames())
         {

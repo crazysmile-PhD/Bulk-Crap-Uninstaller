@@ -112,4 +112,10 @@
     <value>Text files|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>أزل علامة الاختيار للاحتفاظ بأي عنصر. حذف المجلد يشمل محتوياته.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>نوع العنصر</value>
+  </data>
 </root>

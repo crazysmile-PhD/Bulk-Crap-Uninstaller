@@ -8,8 +8,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Enumeration;
 using Klocman;
 using Klocman.Tools;
+using Klocman.WindowsInstaller;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
@@ -18,14 +20,18 @@ using static System.Environment;
 
 namespace UninstallTools.Junk.Finders.Misc;
 
-internal sealed record ShortcutTarget(string Filename, string Destination) : IJunkSource
+internal sealed record ShortcutTarget(string Filename, string Destination, Guid ProductCode = default) : IJunkSource
 {
     public string CategoryName => Localisation.Junk_Shortcut_GroupName;
+
+    internal static Guid RegisteredProduct(ApplicationUninstallerEntry owner) =>
+        owner.IsRegistered && owner.CanGenerateMsiCommand ? owner.BundleProviderKey : Guid.Empty;
 
     internal bool Describes(FileSystemJunk item)
     {
         if (item.Path is not FileInfo || item.Application is not { } owner ||
             !string.Equals(item.ReviewedPath, Filename, StringComparison.OrdinalIgnoreCase)) return false;
+        if (ProductCode != Guid.Empty) return ProductCode == RegisteredProduct(owner);
         if (Destination.StartsWith("steam://", StringComparison.OrdinalIgnoreCase))
             return owner.UninstallerKind == UninstallerType.Steam &&
                    SteamFactory.TryGetAppId(owner.RatingId ?? owner.RegistryKeyName, out var id) &&
@@ -40,8 +46,15 @@ internal sealed record ShortcutTarget(string Filename, string Destination) : IJu
             throw new IOException($"The shortcut changed during review: {Filename}");
     }
 
-    internal static ShortcutTarget? Read(string filename) =>
-        FromCommand(filename, WindowsTools.ResolveShortcutCommand(filename));
+    internal static ShortcutTarget? Read(string filename)
+    {
+        if (!WindowsCommands.IsDrivePath(filename) || !filename.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+            return null;
+        var product = MsiProduct.ShortcutProduct(filename);
+        return product == Guid.Empty
+            ? FromCommand(filename, WindowsTools.ResolveShortcutCommand(filename))
+            : new ShortcutTarget(filename, string.Empty, product);
+    }
 
     internal static ShortcutTarget? FromCommand(string filename, string command)
     {
@@ -61,6 +74,7 @@ internal sealed record ShortcutTarget(string Filename, string Destination) : IJu
 public sealed class ShortcutJunk : IJunkCreator
 {
     private readonly TargetFileIndex<ShortcutTarget> _links = new();
+    private readonly Dictionary<Guid, List<ShortcutTarget>> _advertised = [];
     private readonly List<ShortcutTarget> _games = [];
 
     public string CategoryName => Localisation.Junk_Shortcut_GroupName;
@@ -68,7 +82,9 @@ public sealed class ShortcutJunk : IJunkCreator
     public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
     {
         _links.Clear();
+        _advertised.Clear();
         _games.Clear();
+        var budget = ScanBudget.FileTree();
         var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         AddFolder(SpecialFolder.Programs, SpecialFolder.Startup);
         AddFolder(SpecialFolder.CommonPrograms, SpecialFolder.CommonStartup);
@@ -80,11 +96,13 @@ public sealed class ShortcutJunk : IJunkCreator
             var root = GetFolderPath(location);
             if (string.IsNullOrWhiteSpace(root) || FileSystemGuard.HasLink(root)) return;
             var excluded = startup.HasValue ? GetFolderPath(startup.Value) : null;
-            var options = FileSystemGuard.ScanOptions(startup.HasValue ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly);
             try
             {
-                foreach (var filename in Directory.EnumerateFiles(root, "*.lnk", options))
+                var files = FileSystemGuard.Files(root, startup.HasValue, budget, static (ref FileSystemEntry file) =>
+                    file.FileName.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? file.ToFullPath() : null);
+                foreach (var filename in files)
                 {
+                    if (filename == null) continue;
                     // Startup shortcuts have separate move, disable and backup semantics.
                     if (!visited.Add(filename) || PathTools.IsFilesystemPathInsideBasePath(excluded, filename, false)) continue;
                     try
@@ -104,7 +122,13 @@ public sealed class ShortcutJunk : IJunkCreator
 
     internal void Add(ShortcutTarget target)
     {
-        if (target.Destination.StartsWith("steam://", StringComparison.OrdinalIgnoreCase)) _games.Add(target);
+        if (target.ProductCode != Guid.Empty)
+        {
+            if (!_advertised.TryGetValue(target.ProductCode, out var links))
+                _advertised.Add(target.ProductCode, links = []);
+            links.Add(target);
+        }
+        else if (target.Destination.StartsWith("steam://", StringComparison.OrdinalIgnoreCase)) _games.Add(target);
         else _links.Add(target.Destination, target);
     }
 
@@ -113,6 +137,8 @@ public sealed class ShortcutJunk : IJunkCreator
         ArgumentNullException.ThrowIfNull(target);
         if (target.IsProtected || target.Package != null) yield break;
 
+        if (_advertised.TryGetValue(ShortcutTarget.RegisteredProduct(target), out var advertised))
+            foreach (var link in advertised) yield return Create(link, target);
         foreach (var link in _links.Below(target.ConfirmedInstallLocation))
             yield return Create(link, target);
         if (target.UninstallerKind == UninstallerType.Steam &&

@@ -112,4 +112,10 @@
     <value>Text filer|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Avmarkera det du vill behålla. Mappar raderas tillsammans med innehållet.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Objekttyp</value>
+  </data>
 </root>

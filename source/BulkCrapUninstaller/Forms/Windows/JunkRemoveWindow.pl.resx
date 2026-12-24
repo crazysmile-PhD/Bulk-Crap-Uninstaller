@@ -112,4 +112,10 @@
     <value>Pliki tekstowe|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Odznacz elementy, które chcesz zachować. Usunięcie folderu obejmuje całą jego zawartość.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Typ elementu</value>
+  </data>
 </root>

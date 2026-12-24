@@ -10,12 +10,50 @@ using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Uninstaller;
+using UninstallTools.Junk.Finders.Misc;
 
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
 public sealed class WindowsInstallerTests
 {
+    [TestMethod]
+    public void AdvertisedLinksMatchOnlyTheRegisteredProductWithoutRequiringAnInstallFolder()
+    {
+        var id = Guid.NewGuid();
+        var owner = new ApplicationUninstallerEntry
+        {
+            BundleProviderKey = id, UninstallerKind = UninstallerType.Msiexec, IsRegistered = true
+        };
+        var scanner = new ShortcutJunk();
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var link = Path.Combine(directory.FullName, "Editor.lnk");
+            File.WriteAllText(link, "inert");
+            var evidence = new ShortcutTarget(link, string.Empty, id);
+            scanner.Add(evidence);
+            Assert.IsNull(owner.ConfirmedInstallLocation);
+            Assert.AreSame(evidence, scanner.FindJunk(owner).Single().Source);
+            owner.BundleProviderKey = Guid.NewGuid();
+            Assert.IsEmpty(scanner.FindJunk(owner));
+            owner.BundleProviderKey = id;
+            owner.IsRegistered = false;
+            Assert.IsEmpty(scanner.FindJunk(owner));
+            owner.IsRegistered = true;
+            owner.UninstallerKind = UninstallerType.Unknown;
+            Assert.IsEmpty(scanner.FindJunk(owner));
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [TestMethod]
+    public void InstallerShortcutLookupIgnoresOtherPaths()
+    {
+        foreach (var path in new[] { "relative.lnk", @"\\share\apps\app.lnk", @"C:\app.exe", @"C:\folder.lnk\app.zip" })
+            Assert.AreEqual(Guid.Empty, MsiProduct.ShortcutProduct(path));
+    }
+
     [TestMethod]
     public void RegistryPackingIsReversibleAndMatchesInstallerFormat()
     {

@@ -28,6 +28,17 @@ internal sealed class MsiProduct
     internal static bool IsMissing(Guid id) =>
         id != Guid.Empty && NativeMethods.QueryProductState(id.ToString("B").ToUpperInvariant()) == InstallState.Unknown;
 
+    // Read the product code embedded in an advertised link, even after uninstall.
+    // Do not resolve the feature, trigger a repair or open the cached package.
+    internal static Guid ShortcutProduct(string path)
+    {
+        if (!Path.IsPathFullyQualified(path) || !char.IsAsciiLetter(path[0]) || path[1] != ':' ||
+            !path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) return Guid.Empty;
+        Span<char> product = stackalloc char[39];
+        return NativeMethods.GetShortcutTarget(path, product, 0, 0) == 0 &&
+               Guid.TryParseExact(product[..38], "B", out var id) ? id : Guid.Empty;
+    }
+
     internal static IEnumerable<Guid> EnumerateProducts(CancellationToken cancellationToken)
     {
         var buffer = new char[39];

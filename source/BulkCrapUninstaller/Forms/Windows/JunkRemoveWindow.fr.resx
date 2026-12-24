@@ -112,4 +112,10 @@
   <data name="detailsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Détails</value>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Décochez les éléments à conserver. La suppression d’un dossier inclut son contenu.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Type d’élément</value>
+  </data>
 </root>

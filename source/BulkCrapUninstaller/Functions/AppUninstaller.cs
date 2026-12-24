@@ -279,7 +279,7 @@ namespace BulkCrapUninstaller.Functions
                 _lockApplication(true);
                 var selected = selectedUninstallers.ToArray();
                 if (selected.Length == 0 || !CanScan(false)) return;
-                ReviewJunk(selected, excludeSelected ? _listView.AllUninstallers.Except(selected) : null);
+                ReviewJunk(selected, excludeSelected ? _listView.AllUninstallers.Except(selected) : null, extended: true);
             }
             finally { FinishOperation(); }
         }
@@ -299,7 +299,7 @@ namespace BulkCrapUninstaller.Functions
 
         private IReadOnlyCollection<ApplicationUninstallerEntry> ReviewJunk(ApplicationUninstallerEntry[] targets,
             IEnumerable<ApplicationUninstallerEntry>? context = null, bool scanOrphans = false,
-            BatchCleanupHistory? attempted = null)
+            BatchCleanupHistory? attempted = null, bool extended = false)
         {
             var snapshot = _listView.Snapshot;
             if (!snapshot.CanClean || (!scanOrphans && targets.Length == 0)) return [];
@@ -314,7 +314,7 @@ namespace BulkCrapUninstaller.Functions
                         ? JunkManager.FindProgramFilesJunk(inventory, customDirectories, reportError,
                             _ => controller.CancellationToken.ThrowIfCancellationRequested())
                         : JunkManager.FindJunk(targets, inventory, x => ReportJunkProgress(controller, x),
-                            UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError), attempted);
+                            UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError, extended), attempted);
                     controller.CancellationToken.ThrowIfCancellationRequested();
                 });
 
@@ -328,11 +328,12 @@ namespace BulkCrapUninstaller.Functions
             if (!complete) MessageBoxes.IncompleteScan(false, review.Warnings);
             if (!review.ShouldPreview(_settings.MessagesShowAllBadJunk))
             {
-                if (complete) MessageBoxes.NoJunkFoundInfo();
+                if (complete && attempted == null) MessageBoxes.NoJunkFoundInfo();
                 return [];
             }
 
-            using (var junkWindow = new JunkRemoveWindow(review.Candidates, complete && !_settings.AdvancedSimulate))
+            using (var junkWindow = new JunkRemoveWindow(review.Candidates, complete && !_settings.AdvancedSimulate,
+                targeted: !extended && !scanOrphans))
             {
                 if (junkWindow.ShowDialog() != DialogResult.OK || _settings.AdvancedSimulate ||
                     !_listView.HasCurrentSources || !review.CanDelete(_listView.Snapshot)) return [];

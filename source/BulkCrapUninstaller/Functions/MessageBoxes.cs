@@ -190,10 +190,6 @@ namespace BulkCrapUninstaller.Functions
 
         internal static void NoJunkFoundInfo()
         {
-
-            if (Settings.Default.MessagesRemoveJunk == YesNoAsk.Yes)
-                return;
-
             CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisable.MessageBoxes_Title_Leftover_removal,
                     Localisable.MessageBoxes_NoJunkFoundInfo_Message,

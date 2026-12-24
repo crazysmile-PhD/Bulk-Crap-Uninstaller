@@ -112,4 +112,10 @@
     <value>文本文件|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>已勾选与所选程序直接相关的项目。取消勾选即可保留。删除文件夹会同时删除其中的文件。</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>项目类型</value>
+  </data>
 </root>

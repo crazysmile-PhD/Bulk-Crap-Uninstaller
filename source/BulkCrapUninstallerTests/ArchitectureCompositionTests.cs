@@ -10,6 +10,7 @@ using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders;
 using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Junk.Finders.Misc;
 using UninstallTools.Junk.Finders.Registry;
@@ -207,7 +208,12 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void OrdinaryJunkScanDoesNotIncludeOrphanDirectoryScanner()
         {
-            var scanners = JunkManager.CreateDefaultJunkScanners(Array.Empty<string>()).ToArray();
+            var ordinary = JunkManager.CreateDefaultJunkScanners([]).Select(x => x.GetType()).ToArray();
+            Type[] targeted = [typeof(InstallLocationScanner), typeof(StartupJunk), typeof(UninstallerKeySearcher),
+                typeof(TargetedReferences), typeof(SteamFactory)];
+            CollectionAssert.AreEquivalent(targeted, ordinary);
+
+            var scanners = JunkManager.CreateExtendedJunkScanners([]).ToArray();
             Type[] expected =
             [
                 typeof(FileRegistrationScanner), typeof(SoftwareRegKeyScanner),

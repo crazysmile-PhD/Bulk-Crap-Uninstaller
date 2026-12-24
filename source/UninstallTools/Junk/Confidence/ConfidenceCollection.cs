@@ -21,6 +21,7 @@ namespace UninstallTools.Junk.Confidence
 
         public IEnumerable<ConfidenceRecord> ConfidenceParts => _items;
         public int RawConfidence { get; private set; }
+        internal bool HasDirectEvidence => _owns && !_ambiguous;
 
         // Names and directory shape alone are leads for manual review.
         // They must never become recommended just by accumulating bonuses.
@@ -29,7 +30,7 @@ namespace UninstallTools.Junk.Confidence
             _ when _items.Count == 0 => ConfidenceLevel.Unknown,
             < 0 => ConfidenceLevel.Bad,
             < 2 => ConfidenceLevel.Questionable,
-            _ when !_owns || _ambiguous => ConfidenceLevel.Questionable,
+            _ when !HasDirectEvidence => ConfidenceLevel.Questionable,
             < 5 => ConfidenceLevel.Good,
             _ => ConfidenceLevel.VeryGood
         };

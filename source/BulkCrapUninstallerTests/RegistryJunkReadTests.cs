@@ -11,6 +11,7 @@ using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders;
 using UninstallTools.Junk.Finders.Registry;
 
 #nullable enable annotations
@@ -33,6 +34,66 @@ public sealed class RegistryJunkReadTests
     {
         _path ??= $@"Software\BCU.RegistryCleanup.{Guid.NewGuid():N}";
         return Registry.CurrentUser.CreateSubKey(_path + "\\" + subkey, true, RegistryOptions.Volatile);
+    }
+
+    private TargetedReferences Targeted(params ApplicationUninstallerEntry[] inventory)
+    {
+        var scanner = new TargetedReferences([@"HKCU\" + _path], [], []);
+        scanner.Setup(inventory);
+        return scanner;
+    }
+
+    [TestMethod]
+    public void TargetedCleanupRequiresAProductPathAndRechecksItBeforeRemoval()
+    {
+        using var key = Create(_app.DisplayName);
+        using var sibling = Create("Editor");
+        sibling.SetValue("InstallDir", @"C:\Apps\EditorPlus");
+        using var unrelated = Create(@"Unrelated\Other");
+        unrelated.SetValue("InstallDir", InstallDirectory);
+        var scanner = Targeted(_app);
+        Assert.IsEmpty(scanner.FindJunk(_app));
+
+        key.SetValue("InstallDir", InstallDirectory);
+        var item = (RegistryKeyJunk)scanner.FindJunk(_app).Single();
+        Assert.AreEqual(key.Name, item.FullRegKeyPath);
+        Assert.IsTrue(new RemovalPolicy([_app], []).Allows(item));
+        RegistryRemoval.VerifyRegistration(item);
+        key.SetValue("InstallDir", @"D:\Other");
+        Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(item));
+        Assert.IsEmpty(scanner.FindJunk(_app));
+    }
+
+    [TestMethod]
+    public void ASharedDirectoryOrAnotherProductsNestedKeyBlocksTargetedCleanup()
+    {
+        _app.Publisher = "Company";
+        using var product = Create("Company\\" + _app.DisplayName);
+        product.SetValue("InstallDir", InstallDirectory);
+        var scanner = Targeted(_app);
+        Assert.AreEqual(product.Name, scanner.FindJunk(_app).Single().GetDisplayName());
+        var other = new ApplicationUninstallerEntry
+        {
+            DisplayName = "Another application", InstallLocation = InstallDirectory + @"\Other"
+        };
+        Assert.IsEmpty(Targeted(_app, other).FindJunk(_app));
+        using var nested = product.CreateSubKey("Other", true, RegistryOptions.Volatile);
+        nested.SetValue("InstallDir", @"D:\Other");
+        Assert.IsEmpty(scanner.FindJunk(_app));
+    }
+
+    [TestMethod]
+    public void TargetedCleanupNeverFollowsProductNamesAsPathsOrUsesGuessedLocations()
+    {
+        using var key = Create(@"Publisher\Outside");
+        key.SetValue("InstallDir", InstallDirectory);
+        _app.DisplayName = @"Publisher\Outside";
+        var scanner = Targeted(_app);
+        Assert.IsEmpty(scanner.FindJunk(_app));
+        _app.DisplayName = "Outside";
+        _app.Publisher = "Publisher";
+        _app.InferInstallLocation(InstallDirectory);
+        Assert.IsEmpty(scanner.FindJunk(_app));
     }
 
     [TestMethod]

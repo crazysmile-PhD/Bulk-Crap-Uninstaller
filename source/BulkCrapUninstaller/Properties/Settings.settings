@@ -57,7 +57,7 @@
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="MessagesRemoveJunk" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="Klocman.YesNoAsk" Scope="User">
-      <Value Profile="(Default)">Ask</Value>
+      <Value Profile="(Default)">Yes</Value>
     </Setting>
     <Setting Name="MiscCheckForUpdates" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>

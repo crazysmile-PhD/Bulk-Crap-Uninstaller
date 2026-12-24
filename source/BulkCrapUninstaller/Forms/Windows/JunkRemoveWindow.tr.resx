@@ -112,4 +112,10 @@
     <value>Text dosyaları|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Saklamak istediğiniz öğelerin işaretini kaldırın. Klasörler içeriğiyle birlikte silinir.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Öğe türü</value>
+  </data>
 </root>

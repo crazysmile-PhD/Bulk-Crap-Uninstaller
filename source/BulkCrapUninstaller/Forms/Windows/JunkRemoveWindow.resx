@@ -582,4 +582,10 @@
   <data name="&gt;&gt;listViewContextMenuStrip.Type" xml:space="preserve">
     <value>System.Windows.Forms.ContextMenuStrip, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Keep anything you still need by clearing its check box. Deleting a folder includes its contents.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Item type</value>
+  </data>
 </root>

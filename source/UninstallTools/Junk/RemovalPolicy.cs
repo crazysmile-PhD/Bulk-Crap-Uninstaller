@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.IO;
 using Klocman;
 using Klocman.Tools;
+using Klocman.WindowsInstaller;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders;
 using UninstallTools.Junk.Finders.Registry;
 using UninstallTools.Junk.Finders.Misc;
 
@@ -30,8 +32,13 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
         if (item is FileSystemJunk folder && item.Application is { ConfirmedInstallLocation: null, InstallLocation: { } guess } &&
             (PathTools.IsFilesystemPathInsideBasePath(guess, folder.ReviewedPath, true) ||
              PathTools.IsFilesystemPathInsideBasePath(folder.ReviewedPath, guess, true))) return false;
-        if (item.Source is ShortcutTarget shortcut && (item is not FileSystemJunk link || !shortcut.Describes(link))) return false;
-        if (item.Source is FileRegistration or ShortcutTarget &&
+        if (item.Source is ShortcutTarget shortcut)
+        {
+            if (item is not FileSystemJunk link || !shortcut.Describes(link)) return false;
+            if (shortcut.ProductCode != Guid.Empty)
+                return MsiProduct.IsMissing(shortcut.ProductCode) && _locations.Allows(link.ReviewedPath, directory: false);
+        }
+        if (item.Source is FileRegistration or ShortcutTarget or TargetedReferences &&
             (item.Application is not { } owner || !_locations.Allows(owner.ConfirmedInstallLocation, directory: true) ||
              !_owners.HasExclusiveFolder(owner))) return false;
         return item switch

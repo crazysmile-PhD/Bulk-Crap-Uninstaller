@@ -35,9 +35,7 @@ namespace BulkCrapUninstaller.Forms
         private readonly IReadOnlyList<IJunkResult> _candidates;
         private bool _confirmLowConfidenceMessageShown;
 
-        public JunkRemoveWindow(IEnumerable<IJunkResult> junk) : this(junk, true) { }
-
-        internal JunkRemoveWindow(IEnumerable<IJunkResult> junk, bool scanComplete)
+        internal JunkRemoveWindow(IEnumerable<IJunkResult> junk, bool scanComplete, bool targeted = false)
         {
             InitializeComponent();
             var title = Text;
@@ -62,22 +60,28 @@ namespace BulkCrapUninstaller.Forms
 
             Icon = Resources.Icon_Logo;
 
-            _candidates = junk.ToList();
+            _candidates = targeted ? junk.Where(item => item.Confidence.HasDirectEvidence).ToList() : junk.ToList();
 
-            SetupListView(_candidates);
+            AcceptButton = buttonCancel;
+            ActiveControl = buttonCancel;
+            if (targeted) ConfigureTargetedReview();
+            SetupListView(_candidates, targeted);
 
-            if (_candidates.All(x => x.Confidence.RawConfidence < 0))
+            if (!targeted && _candidates.All(x => x.Confidence.RawConfidence < 0))
             {
                 _confirmLowConfidenceMessageShown = true;
                 checkBoxHideLowConfidence.Checked = false;
                 checkBoxHideLowConfidence.Enabled = false;
             }
-            else if (_candidates.All(x => x.Confidence.RawConfidence >= 0))
+            else if (!targeted && _candidates.All(x => x.Confidence.RawConfidence >= 0))
                 checkBoxHideLowConfidence.Enabled = false;
 
-            new[] { ConfidenceLevel.VeryGood, ConfidenceLevel.Good, ConfidenceLevel.Questionable, ConfidenceLevel.Bad }
-                .ForEach(x => comboBoxChecker.Items.Add(new Choice<ConfidenceLevel>(x, static value => value.GetLocalisedName())));
-            comboBoxChecker_DropDownClosed(this, EventArgs.Empty);
+            if (!targeted)
+            {
+                new[] { ConfidenceLevel.VeryGood, ConfidenceLevel.Good, ConfidenceLevel.Questionable, ConfidenceLevel.Bad }
+                    .ForEach(x => comboBoxChecker.Items.Add(new Choice<ConfidenceLevel>(x, static value => value.GetLocalisedName())));
+                comboBoxChecker_DropDownClosed(this, EventArgs.Empty);
+            }
             objectListViewMain.ChecksChanged += QueueSelectionUpdate;
             checkBoxHideLowConfidence.CheckedChanged += QueueSelectionUpdate;
             Shown += QueueSelectionUpdate;
@@ -364,37 +368,57 @@ namespace BulkCrapUninstaller.Forms
                 .Where(x => x.Confidence.Level >= selectedConfidenceLevel));
         }
 
-        private void SetupListView(IEnumerable<IJunkResult> junk)
+        private void ConfigureTargetedReview()
         {
+            var labels = new ComponentResourceManager(typeof(JunkRemoveWindow));
+            comboBoxChecker.Visible = checkBoxHideLowConfidence.Visible = false;
+            headerConfTitle.Visible = headerConfInfo.Visible = false;
+            detailsToolStripMenuItem.Visible = false;
+            headerIntro.Text = labels.GetString("DirectCleanupIntro", CultureInfo.CurrentUICulture);
+            olvColumnSafety.Text = labels.GetString("DirectCleanupType", CultureInfo.CurrentUICulture);
+            olvColumnSafety.Width = LogicalToDeviceUnits(165);
+            olvColumnUninstallerName.Width = LogicalToDeviceUnits(186);
+            olvColumnPath.MinimumWidth = LogicalToDeviceUnits(210);
+            olvColumnPath.FillsFreeSpace = true;
+            objectListViewMain.CheckOnRowClick = true;
+            objectListViewMain.RebuildColumns();
 
-            olvColumnSafety.Value = x => ((x as IJunkResult)?.Confidence?.Level ?? ConfidenceLevel.Unknown).GetLocalisedName();
-            olvColumnPath.GroupBy = x => (x as IJunkResult)?.Source?.CategoryName ?? CommonStrings.Unknown;
-            olvColumnPath.Value = rowObject => (rowObject as IJunkResult)?.GetDisplayName();
-            olvColumnUninstallerName.Value = rowObject =>
+            var actions = new FlowLayoutPanel
             {
-                if (rowObject is not IJunkResult junkResult)
-                    return null;
-
-                var displayName = junkResult.Application?.DisplayName;
-                if (!string.IsNullOrEmpty(displayName))
-                    return displayName;
-
-                var categoryName = junkResult.Source?.CategoryName;
-                if (!string.IsNullOrEmpty(categoryName))
-                    return categoryName;
-
-                return Localisable.NotAvailable;
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false
             };
+            panel1.Controls.Add(actions);
+            panel1.Height = LogicalToDeviceUnits(56);
+            foreach (var button in new[] { buttonCancel, buttonAccept, buttonExport })
+            {
+                button.AutoSize = true;
+                button.MinimumSize = LogicalToDeviceUnits(new System.Drawing.Size(112, 40));
+                button.Margin = new Padding(LogicalToDeviceUnits(5));
+                button.Anchor = AnchorStyles.Top;
+                actions.Controls.Add(button);
+            }
+        }
 
-            objectListViewMain.Rows.Filter = JunkListFilter;
-
+        private void SetupListView(IEnumerable<IJunkResult> junk, bool targeted)
+        {
+            olvColumnSafety.Value = targeted
+                ? static item => item.Source?.CategoryName ?? CommonStrings.Unknown
+                : static item => item.Confidence.Level.GetLocalisedName();
+            olvColumnPath.GroupBy = static item => item.Source?.CategoryName ?? CommonStrings.Unknown;
+            olvColumnPath.Value = static item => item.GetDisplayName();
+            olvColumnUninstallerName.Value = static item =>
+                !string.IsNullOrEmpty(item.Application?.DisplayName) ? item.Application.DisplayName :
+                item.Source?.CategoryName ?? Localisable.NotAvailable;
+            if (!targeted) objectListViewMain.Rows.Filter = JunkListFilter;
             objectListViewMain.Rows.Primary = olvColumnUninstallerName;
             objectListViewMain.Rows.Direction = SortOrder.Ascending;
-
             objectListViewMain.SetObjects(junk);
-
-            SelectUpTo(ConfidenceLevel.Good);
-
+            if (targeted)
+                objectListViewMain.SetChecks(objectListViewMain.FilteredObjects);
+            else
+                SelectUpTo(ConfidenceLevel.Good);
         }
     }
 }

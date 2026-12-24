@@ -1,0 +1,158 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Klocman;
+using Klocman.Tools;
+using Microsoft.Win32;
+using UninstallTools.Junk.Confidence;
+using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Misc;
+using UninstallTools.Junk.Finders.Registry;
+using UninstallTools.Properties;
+using static System.Environment;
+
+namespace UninstallTools.Junk.Finders;
+
+// A name is a lookup hint, never authority. Ordinary cleanup follows direct
+// references to the selected installation. No hive, CLSID or desktop walk.
+internal sealed class TargetedReferences : IJunkCreator
+{
+    private readonly string[] _software;
+    private readonly string[] _menus;
+    private readonly string[] _desktops;
+    private CleanupOwnership? _owners;
+
+    internal TargetedReferences() : this(SoftwareRegKeyScanner.DefaultRoots().ToArray(),
+        [GetFolderPath(SpecialFolder.Programs), GetFolderPath(SpecialFolder.CommonPrograms)],
+        [GetFolderPath(SpecialFolder.DesktopDirectory), GetFolderPath(SpecialFolder.CommonDesktopDirectory)]) { }
+
+    internal TargetedReferences(string[] software, string[] menus, string[] desktops)
+    {
+        _software = software;
+        _menus = menus;
+        _desktops = desktops;
+    }
+
+    public string CategoryName => Localisation.Junk_Registry_GroupName;
+
+    public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) => _owners = new CleanupOwnership(allUninstallers);
+
+    public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
+    {
+        if (target.IsProtected || target.Package != null ||
+            target.UninstallerKind is UninstallerType.WindowsFeature or UninstallerType.StoreApp) yield break;
+
+        var directory = target.ConfirmedInstallLocation;
+        var exclusive = FolderRemoval.IsCandidate(directory) && _owners?.HasExclusiveFolder(target) == true &&
+                        !FileSystemGuard.HasLink(directory);
+        if (!exclusive && ShortcutTarget.RegisteredProduct(target) == Guid.Empty) yield break;
+
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        Add(target.DisplayName);
+        Add(target.DisplayNameTrimmed);
+        var publisher = SafeName(target.Publisher) ? target.Publisher : null;
+
+        if (exclusive && directory != null)
+        {
+            Add(Path.GetFileName(Path.TrimEndingDirectorySeparator(directory)));
+            foreach (var root in _software)
+            {
+                using var clients = RegistryTools.OpenRegistryKey(root + @"\RegisteredApplications");
+                foreach (var name in names)
+                {
+                    if (clients != null && FileRegistration.ReadClient(clients, name) is { } client &&
+                        PathTools.IsFilesystemPathInsideBasePath(directory, client.File, false))
+                        yield return Owned(new RegistryValueJunk(client.Key, name, target, client));
+
+                    foreach (var path in ProductKeys(root, name, publisher))
+                    {
+                        using var key = RegistryTools.OpenRegistryKey(path);
+                        if (key != null && ReferencesOnly(key, directory))
+                            yield return Owned(new RegistryKeyJunk(key.Name, target, this));
+                    }
+                }
+            }
+
+            // Executable basenames help locate shortcuts but never identify registry trees.
+            foreach (var file in (target.SortedExecutables ?? []).Take(4))
+                if (PathTools.IsFilesystemPathInsideBasePath(directory, file, false))
+                    Add(Path.GetFileNameWithoutExtension(file));
+        }
+
+        foreach (var path in ShortcutPaths(_menus, _desktops, names, publisher))
+        {
+            if (FileSystemGuard.HasLink(path) || !File.Exists(path)) continue;
+            if (ShortcutTarget.Read(path) is not { } shortcut || (!exclusive && shortcut.ProductCode == Guid.Empty))
+                continue;
+            var item = new FileSystemJunk(new FileInfo(path), target, shortcut);
+            if (shortcut.Describes(item)) yield return Owned(item);
+        }
+
+        void Add(string? name)
+        {
+            if (name != null && SafeName(name)) names.Add(name);
+        }
+
+        static IJunkResult Owned(IJunkResult item)
+        {
+            item.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            return item;
+        }
+    }
+
+    private static IEnumerable<string> ProductKeys(string root, string name, string? publisher)
+    {
+        yield return root + "\\" + name;
+        if (publisher != null) yield return root + "\\" + publisher + "\\" + name;
+    }
+
+    internal static bool ReferencesOnly(RegistryKey key, string directory)
+    {
+        var root = PathTools.NormalizeFilesystemPathForComparison(directory);
+        if (root == null) return false;
+        var direct = false;
+        foreach (var location in SoftwareRegKeyScanner.ReadLocations(key))
+        {
+            if (!string.Equals(location, root, StringComparison.OrdinalIgnoreCase)) return false;
+            direct = true;
+        }
+        if (!direct) return false;
+
+        // An expansion under an exact match can still contain another product.
+        var conflict = false;
+        RegistryTree.Visit(key, child =>
+        {
+            if (child != key && SoftwareRegKeyScanner.ReadLocations(child)
+                    .Any(path => !PathTools.ContainsNormalizedPath(root, path, true)))
+                conflict = true;
+        });
+        return !conflict;
+    }
+
+    private static bool SafeName(string? value) =>
+        value is { Length: > 0 and <= 128 } && value[^1] is not ('.' or ' ') &&
+        !char.IsWhiteSpace(value[0]) && value.AsSpan().IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+        !SoftwareRegKeyScanner.IsExcluded(value);
+
+    internal static IEnumerable<string> ShortcutPaths(string[] menus, string[] desktops,
+        HashSet<string> names, string? publisher)
+    {
+        foreach (var desktop in desktops)
+            if (WindowsCommands.IsDrivePath(desktop))
+                foreach (var name in names) yield return Path.Combine(desktop, name + ".lnk");
+
+        foreach (var menu in menus)
+        {
+            if (!WindowsCommands.IsDrivePath(menu)) continue;
+            foreach (var name in names)
+            {
+                var link = name + ".lnk";
+                yield return Path.Combine(menu, link);
+                yield return Path.Combine(menu, name, link);
+                if (publisher != null && !string.Equals(publisher, name, StringComparison.OrdinalIgnoreCase))
+                    yield return Path.Combine(menu, publisher, link);
+            }
+        }
+    }
+}
