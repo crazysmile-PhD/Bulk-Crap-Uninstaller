@@ -24,13 +24,12 @@ internal static class Program
         try
         {
             if (quiet) return FolderRemoval.Review(targets[0]).DeleteSelected();
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            ApplicationConfiguration.Initialize();
             using var window = new UninstallSelection(new DirectoryInfo(targets[0]));
             Application.Run(window);
             return window.ExitCode;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or NotSupportedException or OverflowException)
         {
             LogWriter.WriteExceptionToLog(ex);
             return 161;

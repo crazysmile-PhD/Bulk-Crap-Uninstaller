@@ -26,7 +26,10 @@ internal sealed partial class UninstallSelection : Form
         buttonDelete.Enabled = false;
         Text = string.Format(CultureInfo.CurrentCulture, TitleFormat, target.Name);
         try { Icon = ProcessTools.GetIconFromEntryExe(); }
-        catch (Exception ex) { LogWriter.WriteExceptionToLog(ex); }
+        catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException)
+        {
+            LogWriter.WriteExceptionToLog(ex);
+        }
     }
 
     protected override void OnShown(EventArgs e)

@@ -157,6 +157,9 @@ internal sealed partial class TargetList : UserControl
     {
         if (e.Node?.Tag is not RemovalItem item || item.Info is DirectoryInfo) return;
         try { WindowsTools.OpenExplorerFocusedOnObject(item.Info.FullName); }
-        catch (Exception ex) { LogWriter.WriteExceptionToLog(ex); }
+        catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or InvalidOperationException)
+        {
+            LogWriter.WriteExceptionToLog(ex);
+        }
     }
 }
