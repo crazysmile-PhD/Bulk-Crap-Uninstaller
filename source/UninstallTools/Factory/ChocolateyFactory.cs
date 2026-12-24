@@ -1,11 +1,12 @@
 ﻿using Klocman.Tools;
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Factory
@@ -20,42 +21,37 @@ namespace UninstallTools.Factory
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
             CancellationToken cancellationToken)
         {
-            var results = new List<ApplicationUninstallerEntry>();
-
-
             var chocoFullFilename = PathTools.GetFullPathOfExecutable("choco.exe");
-            if (string.IsNullOrEmpty(chocoFullFilename)) return results;
+            if (string.IsNullOrEmpty(chocoFullFilename)) return [];
             string Query(string args) => DiscoveryQuery.Read(new ProcessStartInfo(chocoFullFilename, args), Encoding.Default, cancellationToken);
             var versionString = Query("--version").Trim();
             if (!Version.TryParse(versionString, out var version))
                 throw new InvalidDataException("Failed to parse Chocolatey version: " + versionString);
 
             var result = Query(version.Major >= 2 ? "list -nocolor --detail" : "list -lo -nocolor --detail");
-            if (string.IsNullOrEmpty(result)) return results;
+            return ParsePackages(chocoFullFilename, result);
+        }
 
-            var re = new System.Text.RegularExpressions.Regex(@"\n\w.+\r\n Title:");
-            var match = re.Match(result);
-            if (!match.Success) return results;
-            var begin = match.Index + 1;
+        internal static List<ApplicationUninstallerEntry> ParsePackages(string chocoFullFilename, string result)
+        {
+            var results = new List<ApplicationUninstallerEntry>();
+            if (string.IsNullOrWhiteSpace(result)) return results;
 
-            while (true)
+            // The last package may have neither a count footer nor a trailing newline.
+            var headers = Regex.Matches(result, @"^(\w[\w.+-]*)[ \t]+(\S[^\r\n]*)\r?\n Title:", RegexOptions.Multiline);
+            for (var index = 0; index < headers.Count; index++)
             {
-                match = match.NextMatch();
-                if (!match.Success) break;
-                var end = match.Index + 1;
-                var info = result.Substring(begin, end - begin);
-                int i = info.IndexOf(' '), j = info.IndexOf("\r\n", StringComparison.Ordinal);
-                var appName = new { name = info.Substring(0, i), version = info.Substring(i + 1, j - i - 1) };
-
-                var kvps = ExtractPackageInformation(info);
-                if (kvps.Count == 0) continue;
-
+                var header = headers[index];
+                var name = header.Groups[1].Value;
+                var version = header.Groups[2].Value.Trim();
+                var end = index + 1 < headers.Count ? headers[index + 1].Index : result.Length;
+                var kvps = ExtractPackageInformation(result[header.Index..end]);
                 var entry = new ApplicationUninstallerEntry();
 
-                AddInfo(entry, kvps, "Title", (e, s) => e.RawDisplayName = s);
+                entry.RawDisplayName = kvps.TryGetValue("Title", out var title) && !string.IsNullOrWhiteSpace(title) ? title : name;
 
-                entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(appName.version);
-                entry.RatingId = "Choco " + appName.name;
+                entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(version);
+                entry.RatingId = "Choco " + name;
                 entry.UninstallerKind = UninstallerType.Chocolatey;
 
                 AddInfo(entry, kvps, "Summary", (e, s) => e.Comment = s);
@@ -74,7 +70,7 @@ namespace UninstallTools.Factory
                         AddInfo(entry, kvps, "Chocolatey Package Source", (e, s) => e.AboutUrl = s);
                 }
 
-                var psc = new ProcessStartCommand(chocoFullFilename, $"uninstall {appName.name} -y -r");
+                var psc = new ProcessStartCommand(chocoFullFilename, $"uninstall {name} -y -r");
 
                 entry.UninstallString = psc.ToString();
 
@@ -89,9 +85,11 @@ namespace UninstallTools.Factory
                 entry.AdditionalJunk.Add(junk);
 
                 results.Add(entry);
-                begin = end;
             }
 
+            var count = Regex.Match(result, @"^(\d+) packages? installed\.?\r?$", RegexOptions.Multiline);
+            if (count.Success && int.TryParse(count.Groups[1].Value, out var expected) && expected != results.Count)
+                throw new InvalidDataException($"Chocolatey reported {expected} packages but returned {results.Count} readable entries.");
             return results;
         }
 

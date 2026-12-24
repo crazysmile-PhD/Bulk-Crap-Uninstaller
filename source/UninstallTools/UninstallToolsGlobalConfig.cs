@@ -156,9 +156,9 @@ namespace UninstallTools
 
         public static MachineType IsPathInsideProgramFiles(string fullPath)
         {
-            if (fullPath.StartsWith(_pf32, StringComparison.InvariantCultureIgnoreCase))
+            if (PathTools.IsFilesystemPathInsideBasePath(_pf32, fullPath, true))
                 return MachineType.X86;
-            if (_pf64 != null && fullPath.StartsWith(_pf64, StringComparison.InvariantCultureIgnoreCase))
+            if (_pf64 != null && PathTools.IsFilesystemPathInsideBasePath(_pf64, fullPath, true))
                 return MachineType.X64;
             return MachineType.Unknown;
         }
@@ -174,8 +174,8 @@ namespace UninstallTools
         internal static bool IsSystemDirectory(DirectoryInfo dir, FileAttributes attributes)
         {
             return (attributes & FileAttributes.System) == FileAttributes.System
-                   || dir.FullName.StartsWith(WindowsDirectory, StringComparison.OrdinalIgnoreCase)
-                   || KnownDirectorySnapshot.DownloadsDirectory != null && dir.FullName.StartsWith(KnownDirectorySnapshot.DownloadsDirectory, StringComparison.OrdinalIgnoreCase)
+                   || PathTools.IsFilesystemPathInsideBasePath(WindowsDirectory, dir.FullName, true)
+                   || KnownDirectorySnapshot.DownloadsDirectory != null && PathTools.IsFilesystemPathInsideBasePath(KnownDirectorySnapshot.DownloadsDirectory, dir.FullName, true)
                    || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));
         }
 

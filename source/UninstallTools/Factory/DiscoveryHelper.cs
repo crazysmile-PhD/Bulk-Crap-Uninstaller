@@ -32,14 +32,13 @@ namespace UninstallTools.Factory
         internal string Query { get; }
         internal string ExecutablePath => Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, FileName);
 
-        // Keep "no output" distinct from a nonempty response containing no valid records.
-        // Steam adds the client itself only when the list command produced output.
+        // A successful Steam query can have zero games while the client is still installed.
         internal bool TryQuery(out IEnumerable<Dictionary<string, string>> records, CancellationToken cancellationToken = default)
         {
             records = [];
             if (!File.Exists(ExecutablePath)) return false;
             var output = DiscoveryQuery.Read(new ProcessStartInfo(ExecutablePath, Query), Encoding.Unicode, cancellationToken);
-            if (string.IsNullOrEmpty(output)) return false;
+            if (string.IsNullOrEmpty(output)) return this == Steam;
 
             records = ParseRecords(output);
             return true;

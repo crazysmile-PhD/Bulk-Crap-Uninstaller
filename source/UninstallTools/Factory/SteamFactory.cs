@@ -48,21 +48,32 @@ namespace UninstallTools.Factory
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
             CancellationToken cancellationToken)
         {
-            var steamLocation = ResolveSteamLocation(DiscoveryHelper.ProbeSteamLocation(cancellationToken));
-            if (steamLocation == null) return [];
+            return ReadEntries(DiscoveryHelper.ProbeSteamLocation(cancellationToken), () =>
+                DiscoveryHelper.Steam.TryQuery(out var records, cancellationToken)
+                    ? records : throw new FileNotFoundException(DiscoveryHelper.Steam.FileName));
+        }
 
-            if (!DiscoveryHelper.Steam.TryQuery(out var records, cancellationToken)) return [];
+        internal static IList<ApplicationUninstallerEntry> ReadEntries(string probe, Func<IEnumerable<Dictionary<string, string>>> query)
+        {
+            if (probe == null) return [];
+            var steamLocation = ResolveSteamLocation(probe) ??
+                throw new InvalidDataException("SteamHelper returned an invalid Steam installation directory.");
             var results = new List<ApplicationUninstallerEntry>();
 
-            foreach (var data in records)
+            foreach (var data in query())
             {
-                if (!int.TryParse(data["AppId"], out var appId)) continue;
+                if (!data.TryGetValue("AppId", out var id) ||
+                    !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var appId) || appId <= 0)
+                    throw new InvalidDataException("SteamHelper returned an invalid AppId.");
+                if (!data.TryGetValue("InstallDirectory", out var directory) ||
+                    (!string.IsNullOrEmpty(directory) && !Path.IsPathFullyQualified(directory)))
+                    throw new InvalidDataException("SteamHelper returned an invalid game directory.");
 
                 var entry = new ApplicationUninstallerEntry
                 {
                     DisplayName = data["Name"],
                     UninstallString = data["UninstallString"],
-                    InstallLocation = data["InstallDirectory"],
+                    InstallLocation = directory,
                     UninstallerKind = UninstallerType.Steam,
                     IsValid = true,
                     IsOrphaned = true,

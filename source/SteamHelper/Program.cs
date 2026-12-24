@@ -61,13 +61,29 @@ namespace SteamHelper
                     break;
 
                 case QueryType.SteamDir:
-                    Console.WriteLine(SteamInstallation.Instance.InstallationDirectory);
-                    break;
+                    return ProbeSteamLocation(SteamInstallation.FindSteamInstallationLocation, Console.Out, Console.Error);
 
                 default:
                     throw new InvalidOperationException("Unsupported query type: " + options.Query);
             }
             return (int)ResultWin32.ERROR_SUCCESS;
+        }
+
+        internal static int ProbeSteamLocation(Func<string> find, TextWriter output, TextWriter error)
+        {
+            try
+            {
+                var location = find();
+                if (location == null) return (int)ResultWin32.ERROR_UNEXP_NET_ERR;
+                output.WriteLine(location);
+                return (int)ResultWin32.ERROR_SUCCESS;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // RunCommand maps general exceptions to 59, reserved here for a missing client.
+                error.WriteLine(ex.Message);
+                return (int)ResultWin32.ERROR_READ_FAULT;
+            }
         }
 
         internal static CommandOptions ParseCommandlineArguments(IEnumerable<string> args)

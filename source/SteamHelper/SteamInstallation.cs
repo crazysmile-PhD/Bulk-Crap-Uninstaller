@@ -22,7 +22,8 @@ namespace SteamHelper
 
         private SteamInstallation()
         {
-            InstallationDirectory = FindSteamInstallationLocation();
+            InstallationDirectory = FindSteamInstallationLocation() ??
+                throw new IOException("Failed to detect your Steam installation. Launch Steam, exit it gracefully, and try again.");
             MainExecutableFilename = Path.Combine(InstallationDirectory, "Steam.exe");
         }
 
@@ -41,7 +42,7 @@ namespace SteamHelper
 
             foreach (var vdfPath in LibraryFolderFiles.Select(x => Path.Combine(installationDirectory, x)))
             {
-                if (!File.Exists(vdfPath)) continue;
+                if (!Exists(vdfPath, directory: false)) continue;
 
                 foreach (var line in File.ReadLines(vdfPath))
                 {
@@ -56,7 +57,19 @@ namespace SteamHelper
                 }
             }
 
-            return libraryLocations.Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists);
+            return libraryLocations.Distinct(StringComparer.OrdinalIgnoreCase).Where(path => Exists(path, directory: true));
+        }
+
+        // Missing libraries are optional. File.Exists and Directory.Exists also hide access and IO errors.
+        private static bool Exists(string path, bool directory)
+        {
+            FileAttributes attributes;
+            try { attributes = File.GetAttributes(path); }
+            catch (FileNotFoundException) { return false; }
+            catch (DirectoryNotFoundException) { return false; }
+            if (((attributes & FileAttributes.Directory) != 0) != directory)
+                throw new InvalidDataException($"Unexpected Steam path type: {path}");
+            return true;
         }
 
         internal static string GetExecutableFromCommand(string command)
@@ -80,7 +93,7 @@ namespace SteamHelper
                         (index == 0 || command[index - 1] == '\\' || command[index - 1] == '/'))
                     {
                         var candidate = command.Substring(0, end);
-                        if (File.Exists(candidate)) existingExecutable = candidate;
+                        if (Exists(candidate, directory: false)) existingExecutable = candidate;
                     }
                     start = end;
                 }
@@ -90,7 +103,7 @@ namespace SteamHelper
             return Misc.SeparateArgsFromCommand(command).Key;
         }
 
-        private static string FindSteamInstallationLocation()
+        internal static string? FindSteamInstallationLocation()
         {
             foreach (var keyPath in new[] { @"SOFTWARE\Valve\Steam", @"SOFTWARE\WOW6432Node\Valve\Steam" })
             {
@@ -99,28 +112,16 @@ namespace SteamHelper
                     if (key == null) continue;
 
                     var path = key.GetStringSafe(@"InstallPath");
-                    if (path != null && Directory.Exists(path))
+                    if (!string.IsNullOrWhiteSpace(path) && Exists(path, directory: true))
                         return path;
                 }
             }
 
-            try
-            {
-                using (var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Classes\steam\Shell\Open\Command"))
-                {
-                    var command = key?.GetStringSafe(null);
-                    var path = string.IsNullOrWhiteSpace(command) ? null : Path.GetDirectoryName(GetExecutableFromCommand(command));
-
-                    if (path != null && Directory.Exists(path))
-                        return path;
-                }
-                throw new IOException();
-            }
-            catch (Exception ex)
-            {
-                throw new IOException(
-                    "Failed to detect your Steam installation. Launch Steam, exit it gracefully, and try again.", ex);
-            }
+            using var commandKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Classes\steam\Shell\Open\Command");
+            var command = commandKey?.GetStringSafe(null);
+            if (string.IsNullOrWhiteSpace(command)) return null;
+            var location = Path.GetDirectoryName(GetExecutableFromCommand(command));
+            return !string.IsNullOrWhiteSpace(location) && Exists(location, directory: true) ? location : null;
         }
     }
 }
