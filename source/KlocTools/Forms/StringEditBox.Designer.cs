@@ -92,7 +92,6 @@ namespace Klocman.Forms
             this.Name = "StringEditBox";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "StringEditBox";
-            this.Shown += new System.EventHandler(this.StringEditBox_Shown);
             this.ResumeLayout(false);
             this.PerformLayout();
 

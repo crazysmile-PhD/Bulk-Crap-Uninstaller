@@ -161,7 +161,7 @@ namespace BulkCrapUninstaller.Functions
                 new CmbBasicSettings(Localisable.MessageBoxes_Title_Rename_uninstaller,
                     Localisable.MessageBoxes_InvalidNewEntryName_Message,
                     string.Format(CultureInfo.InvariantCulture, Localisable.MessageBoxes_InvalidNewEntryName_Details,
-                        string.Join(" ", StringTools.InvalidPathChars.Select(x => x.ToString()).ToArray())),
+                        string.Join(" ", Path.GetInvalidPathChars().Where(static ch => !char.IsControl(ch)))),
                     SystemIcons.Warning, Buttons.ButtonOk));
         }
 

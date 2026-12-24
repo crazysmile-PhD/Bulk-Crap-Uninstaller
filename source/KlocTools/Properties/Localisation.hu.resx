@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Hiba részletei:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Emiatt a hiba végett, ugyan nem szükséges leállítania a kérelem, azonban néhány funkciója leállhat. A legtöbb ilyen hiba a fájlrendszer kapcsolódik, és biztonsággal figyelmen kívül hagyható.
-
-Hibaüzenet: {0}
-
-A hibával kapcsolatos részletes információkat kimásolhatja a Vágólapra, ha a "Másolás" gombra kattint. Kérjük, hogy ezeket az információkat küldje el a fejlesztőnek.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Létrehozás ideje</value>
   </data>

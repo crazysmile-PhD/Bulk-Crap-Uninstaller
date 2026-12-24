@@ -173,13 +173,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Fehlerinformationen</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Während dieser Fehler nicht erfordert, dass die Anwendung heruntergefahren wird. Einige Funktionen funktionieren möglicherweise nicht mehr. Die meisten Fehler im Zusammenhang mit dem Dateisystem können problemlos ignoriert werden. 
-
-Fehlermeldung: {0}
-
-Sie können detailierte Informationen dieses Fehlers in die Zwischenablage durch drücken der Copy Schaltfläche kopieren. Bitte überlege, diese Fehlerinformationen an den Entwickler zu senden.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Erstellungsdatum</value>
   </data>

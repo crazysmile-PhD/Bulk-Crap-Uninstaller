@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Error details:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>While this error does not require the application to shut down, some functionality might stop working. Most errors related to the filesystem can be safely ignored.
-
-Error message: {0}
-
-You can copy detailed information about this error to the clipboard by clicking the "Copy" button. Please consider sending this error information to the developer.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Creation Time</value>
   </data>

@@ -149,14 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Pormenores do erro:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Embora este erro não provoque o corte do pedido, alguns recursos podem deixar de funcionar. A maioria dos erros relacionados com o sistema de arquivos pode ser ignorada com segurança.
-
-Mensagens de erro: {0}
-
-Pode copiar informações detalhadas sobre este erro na área de transferência clicando no botão "Copiar". Por favor, considere a hipótese de envio de informações de erro para o programador.
-</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Tempo de Criação</value>
   </data>

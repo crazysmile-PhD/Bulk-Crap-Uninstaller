@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
+using Klocman.Extensions;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32;
@@ -13,6 +14,22 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class RegistryDiscoveryTests
 {
+    [TestMethod]
+    public void RegistryStringsPreserveFileIdentityAndRejectEmbeddedTerminators()
+    {
+        WithTemporaryRoot(root =>
+        {
+            const string decomposed = "C:\\Cafe\u0301\\uninstall.exe";
+            root.SetValue("Command", decomposed);
+            Assert.AreEqual(decomposed, root.GetStringSafe("Command"));
+            root.SetValue("Command", "tool.exe\0 /all", RegistryValueKind.String);
+            Assert.Throws<InvalidDataException>(() => root.GetStringSafe("Command"));
+            root.SetValue("Command", 42);
+            Assert.IsNull(root.GetStringSafe("Command"));
+            Assert.IsNull(root.GetStringSafe("Missing"));
+        });
+    }
+
     [TestMethod]
     [DataRow("bad{f74ca810-bbaa-4e32-9695-718cd62772be)")]
     [DataRow("msiexec /x {f74ca810-bbaa-4e32-9695-718cd62772be")]

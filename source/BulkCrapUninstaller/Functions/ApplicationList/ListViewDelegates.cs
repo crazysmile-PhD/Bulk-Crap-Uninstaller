@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using BulkCrapUninstaller.Properties;
 using Klocman.Extensions;
 using Klocman.IO;
@@ -89,16 +90,22 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         }
 
 
-        internal static object GetFirstCharGroupKeyGetter(object rowobject)
+        internal static string GetFirstCharGroupKeyGetter(ApplicationUninstallerEntry entry)
         {
-            var entry = rowobject as ApplicationUninstallerEntry;
-            if (entry?.DisplayName == null)
-                return Localisable.Empty;
-
-            var character = entry.DisplayName.StripAccents().FirstOrDefault(x => !char.IsWhiteSpace(x));
-
-            return character.IsDefault() ? Localisable.Empty : char.ToUpperInvariant(character).ToString();
+            var name = entry.DisplayName.AsSpan().TrimStart();
+            if (name.IsEmpty) return Localisable.Empty;
+            if (char.IsAscii(name[0])) return AsciiGroups[name[0]];
+            var runes = name.EnumerateRunes();
+            if (!runes.MoveNext()) return Localisable.Empty;
+            var rune = runes.Current;
+            var first = Rune.ToUpperInvariant(rune).ToString();
+            if (!Rune.IsLetter(rune)) return first;
+            var decomposed = first.Normalize(NormalizationForm.FormD);
+            return char.IsAsciiLetter(decomposed[0]) ? AsciiGroups[decomposed[0]] : first;
         }
+
+        private static readonly string[] AsciiGroups = Enumerable.Range(0, 128)
+            .Select(static i => char.ToUpperInvariant((char)i).ToString()).ToArray();
 
         internal static object DisplayVersionGroupKeyGetter(object rowObject)
         {

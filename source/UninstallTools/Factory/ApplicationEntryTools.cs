@@ -4,7 +4,6 @@
 */
 
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
@@ -67,18 +66,24 @@ namespace UninstallTools.Factory
                 AddScore(ref score, -5, -2, 8, trimmedSimilarity);
             }
 
-            try
-            {
-                var trimmedName = baseEntry.DisplayNameTrimmed;
-                AddScore(ref score, -2, -2, 5, CompareStrings(trimmedName.Length < 5 ?
-                    baseEntry.DisplayName : trimmedName, Path.GetFileName(otherEntry.InstallLocation)));
-            }
-            catch (Exception ex)
-            {
-                Debug.Fail(ex.Message);
-            }
-
+            AddScore(ref score, -2, -2, 5, CompareFolderName(baseEntry, otherEntry));
             return score;
+        }
+
+        private static bool? CompareFolderName(ApplicationUninstallerEntry entry, ApplicationUninstallerEntry other)
+        {
+            var folder = Path.GetFileName(other.InstallLocation);
+            if (string.IsNullOrEmpty(folder)) return null;
+            var name = entry.DisplayNameTrimmed;
+            // A bare release number is part of the product name. Only an anonymous folder
+            // with the very same publisher may omit it when comparing inventory metadata.
+            if (folder.Length >= 5 && other.DisplayName.Length == 0 &&
+                !string.IsNullOrWhiteSpace(entry.Publisher) &&
+                string.Equals(entry.Publisher, other.Publisher, StringComparison.OrdinalIgnoreCase) &&
+                name.Length > folder.Length + 1 && name[folder.Length] == ' ' &&
+                name.StartsWith(folder, StringComparison.OrdinalIgnoreCase) &&
+                !name.AsSpan(folder.Length + 1).ContainsAnyExceptInRange('0', '9')) return true;
+            return CompareStrings(name.Length < 5 ? entry.DisplayName : name, folder);
         }
 
         private static bool? CompareDates(DateTime a, DateTime b)

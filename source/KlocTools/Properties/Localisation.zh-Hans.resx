@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>错误详细信息:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>虽然此错误不需要关闭应用程序，但某些功能可能会停止工作。大多数与文件系统相关的错误都可以安全地忽略。
-
-错误消息: {0}
-
-你可以通过单击"复制"按钮将有关此错误的详细信息复制到剪贴板。请考虑将此错误信息发送给开发人员。</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>创建时间</value>
   </data>

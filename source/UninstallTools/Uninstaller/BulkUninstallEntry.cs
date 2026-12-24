@@ -22,25 +22,8 @@ namespace UninstallTools.Uninstaller
     public class BulkUninstallEntry
     {
         private static readonly HashSet<string> NamesOfIgnoredProcesses =
-            WindowsTools.GetInstalledWebBrowsers().Select(s =>
-            {
-                try
-                {
-                    return Path.GetFileNameWithoutExtension(s);
-                }
-                catch (ArgumentException)
-                {
-                    try
-                    {
-                        var dash = s.LastIndexOf('\\');
-                        return s.Substring(dash + 1, s.LastIndexOf('.') - dash - 1);
-                    }
-                    catch
-                    {
-                        return null;
-                    }
-                }
-            }).OfType<string>().Where(x => x.Length > 0).Append("explorer").ToHashSet(StringComparer.InvariantCultureIgnoreCase);
+            Factory.InfoAdders.WebBrowserMarker.Executables.Select(static file => Path.GetFileNameWithoutExtension(file))
+                .Append("explorer").ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         private readonly object _operationLock = new();
 

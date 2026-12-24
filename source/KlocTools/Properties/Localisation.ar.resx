@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>تفاصيل الخطا:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>بالرغم من ان هذا الخطا لا يتطلب ايقاف تشغيل التطبيق ، فقد تتوقف بعض الوظائف عن العمل. يمكن تجاهل معظم الاخطاء المتعلقة بالملفات بامان.
-
-{0} :رسالة الخطا
-
-يمكنك نسخ معلومات مفصله حول هذا الخطا الى الحافظة بالنقر فوق الزر "نسخ". الرجاء النظر في ارسال معلومات الخطا هذه الى المطور.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>وقت الانشاء</value>
   </data>

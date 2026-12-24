@@ -147,13 +147,6 @@
     <value>
 Nie można usunąć wartości domyślnej</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>O ile błąd ten nie wymaga zamknięcia aplikacji, niektóre funkcje mogą przestać działać. Większość błędów związanych z systemem plików można bezpiecznie zignorować.
-
-Komunikat o błędzie: {0}
-
-Możesz skopiować szczegółowe informacje na temat tego błędu do schowka klikając przycisk "Kopiuj". Proszę rozważyć wysłanie informacji o błędzie do dewelopera.</value>
-  </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Szczegóły błędu:</value>
   </data>

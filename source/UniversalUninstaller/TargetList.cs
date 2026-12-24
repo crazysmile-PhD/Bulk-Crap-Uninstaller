@@ -136,7 +136,7 @@ internal sealed class TargetList : UserControl
 
     private static TreeNode MakeNode(RemovalItem item)
     {
-        var image = item.Info is DirectoryInfo ? 0 : WindowsTools.IsExectuable(item.Info.Name, false) ? 2 : 1;
+        var image = item.Info is DirectoryInfo ? 0 : WindowsTools.HasExecutableExtension(item.Info.Name) ? 2 : 1;
         var size = FormatSize(item.Bytes);
         var node = new TreeNode(item.Info.Name, image, image)
         {

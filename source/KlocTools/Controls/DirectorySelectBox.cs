@@ -3,97 +3,62 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.ComponentModel;
 using System.IO;
-using System.Linq;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
-namespace Klocman.Controls
+namespace Klocman.Controls;
+
+public sealed partial class DirectorySelectBox : UserControl
 {
+    private string _directory = string.Empty;
 
+    public DirectorySelectBox() => InitializeComponent();
 
-
-
-    public sealed partial class DirectorySelectBox : UserControl
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public string DirectoryPath
     {
-        #region Fields
-
-        private readonly Regex _r;
-
-        #endregion Fields
-
-        #region Constructors
-
-        public DirectorySelectBox()
+        get => _directory;
+        set
         {
-            InitializeComponent();
-
-            var regexSearch = new string(Path.GetInvalidPathChars());
-            _r = new Regex(string.Format("[{0}]", Regex.Escape(regexSearch)));
-        }
-
-        #endregion Constructors
-
-        #region Properties
-
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-        public string DirectoryPath
-        {
-            get { return textBox1.Text; }
-            set
-            {
-                if (textBox1.Text != value)
-                {
-                    textBox1.Text = value;
-                    OnDirectoryPathChanged();
-                }
-            }
-        }
-
-        #endregion Properties
-
-        #region Events
-
-        public event EventHandler DirectoryPathChanged;
-
-        #endregion Events
-
-        #region Methods
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            folderBrowserDialog.ShowDialog();
-            DirectoryPath = folderBrowserDialog.SelectedPath;
-        }
-
-        private void OnDirectoryPathChanged()
-        {
+            textBox1.Text = value;
+            if (_directory == value) return;
+            _directory = value;
             DirectoryPathChanged?.Invoke(this, EventArgs.Empty);
         }
+    }
 
-        private void textBox1_Validating(object sender, CancelEventArgs e)
-        {
-            DirectoryPath = _r.Replace(DirectoryPath, string.Empty);
-            OnDirectoryPathChanged();
-        }
+    public event EventHandler? DirectoryPathChanged;
 
-        #endregion Methods
+    private void button1_Click(object? sender, EventArgs e)
+    {
+        folderBrowserDialog.SelectedPath = DirectoryPath;
+        if (folderBrowserDialog.ShowDialog(this) == DialogResult.OK)
+            DirectoryPath = folderBrowserDialog.SelectedPath;
+    }
 
-        private void OnDragDrop(object sender, DragEventArgs e)
-        {
-            if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Link;
-        }
+    private void textBox1_Validating(object? sender, CancelEventArgs e) =>
+        DirectoryPath = textBox1.Text.Trim().Trim('"');
 
-        private void OnDragEnter(object sender, DragEventArgs e)
-        {
-            string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
+    private static string? DroppedFolder(DragEventArgs e)
+    {
+        if (e.Data?.GetData(DataFormats.FileDrop) is not string[] { Length: 1 } paths ||
+            !Path.IsPathFullyQualified(paths[0]) || !Directory.Exists(paths[0])) return null;
+        return paths[0];
+    }
 
-            var dir = files.FirstOrDefault(Directory.Exists);
+    private static DragDropEffects Effect(DragEventArgs e) =>
+        (e.AllowedEffect & DragDropEffects.Link) != 0 ? DragDropEffects.Link : e.AllowedEffect & DragDropEffects.Copy;
 
-            if (!string.IsNullOrEmpty(dir))
-                DirectoryPath = dir;
-        }
+    internal void OnDragEnter(object? sender, DragEventArgs e) =>
+        e.Effect = DroppedFolder(e) == null ? DragDropEffects.None : Effect(e);
+
+    internal void OnDragDrop(object? sender, DragEventArgs e)
+    {
+        var path = DroppedFolder(e);
+        e.Effect = path == null ? DragDropEffects.None : Effect(e);
+        if (path != null && e.Effect != DragDropEffects.None) DirectoryPath = path;
     }
 }

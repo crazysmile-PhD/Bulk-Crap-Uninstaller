@@ -27,9 +27,6 @@ namespace UninstallTools
 {
     public class ApplicationUninstallerEntry
     {
-        internal static readonly IEnumerable<string> CompanyNameEndTrimmers =
-            new[] { "corp", "corporation", "limited", "inc", "incorporated" };
-
         // The effective name can change through RawDisplayName or its registry fallback.
         // Publish the input and derived value together for concurrent readers.
         private sealed record CachedName(string Original, string Trimmed);
@@ -82,10 +79,7 @@ namespace UninstallTools
         }
 
         [XmlIgnore]
-        public string PublisherTrimmed => string.IsNullOrEmpty(Publisher)
-            ? string.Empty
-            : Publisher.Replace("(R)", string.Empty)
-                .ExtendedTrimEndAny(CompanyNameEndTrimmers, StringComparison.CurrentCultureIgnoreCase);
+        public string PublisherTrimmed => StringTools.PublisherName(Publisher);
 
         [XmlIgnore]
         public bool QuietUninstallPossible => !string.IsNullOrWhiteSpace(QuietUninstallString) ||
@@ -426,7 +420,6 @@ namespace UninstallTools
             return sb.ToString();
         }
 
-        private static readonly char[] InvalidPathChars = Path.GetInvalidPathChars();
         private static string CleanupPath(string path, bool isFilename = false)
         {
             if (string.IsNullOrEmpty(path)) return null;
@@ -445,7 +438,7 @@ namespace UninstallTools
                 else
                     trimmed = trimmed.Trim('\\', '/');
 
-                if (!trimmed.ContainsAny(InvalidPathChars))
+                if (!PathTools.HasInvalidPathCharacters(trimmed))
                     return trimmed;
             }
 

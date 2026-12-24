@@ -1,69 +1,60 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace Klocman.Tools
+namespace Klocman.Tools;
+
+internal sealed class SleepControls
 {
-    public static class SleepControls
+    private const uint Continuous = 0x80000000;
+    private const uint SystemRequired = 0x00000001;
+
+    private IntPtr _blockedWindow;
+    private bool _holdingSleep;
+
+    // Both requests are scoped to the UI thread. Only release requests Windows accepted.
+    internal void Prevent(IntPtr windowHandle, string reason)
     {
-        public static bool PreventSleepOrShutdown(IntPtr windowHandle, string blockReason)
+        if (_blockedWindow != IntPtr.Zero && _blockedWindow != windowHandle) Release();
+        if (!_holdingSleep)
         {
-            try
-            {
-                SetThreadExecutionState(ExecutionState.EsContinuous | ExecutionState.EsSystemRequired);
-                return ShutdownBlockReasonCreate(windowHandle, blockReason);
-            }
-            catch (SystemException ex)
-            {
-                Console.WriteLine(ex);
-                return false;
-            }
+            _holdingSleep = SetThreadExecutionState(Continuous | SystemRequired) != 0;
+            if (!_holdingSleep) Trace.WriteLine("Windows declined the execution-state request.");
         }
+        if (_blockedWindow != IntPtr.Zero) return;
+        if (ShutdownBlockReasonCreate(windowHandle, reason)) _blockedWindow = windowHandle;
+        else Trace.WriteLine("Could not register a reason for delaying shutdown.");
+    }
 
-        public static bool AllowSleepOrShutdown(IntPtr windowHandle)
+    internal void Release()
+    {
+        if (_blockedWindow != IntPtr.Zero)
         {
-            try
-            {
-                SetThreadExecutionState(ExecutionState.EsContinuous);
-                return ShutdownBlockReasonDestroy(windowHandle);
-            }
-            catch (SystemException ex)
-            {
-                Console.WriteLine(ex);
-                return false;
-            }
+            if (!ShutdownBlockReasonDestroy(_blockedWindow)) Trace.WriteLine("Could not remove the shutdown reason.");
+            _blockedWindow = IntPtr.Zero;
         }
-
-        [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        private static extern ExecutionState SetThreadExecutionState(ExecutionState esFlags);
-
-        [Flags]
-        private enum ExecutionState : uint
+        if (_holdingSleep)
         {
-            EsAwaymodeRequired = 0x00000040,
-            EsContinuous = 0x80000000,
-            EsDisplayRequired = 0x00000002,
-            EsSystemRequired = 0x00000001
-        }
-
-        [DllImport("user32.dll")]
-        private static extern bool ShutdownBlockReasonCreate(IntPtr hWnd, [MarshalAs(UnmanagedType.LPWStr)] string pwszReason);
-
-        [DllImport("user32.dll")]
-        private static extern bool ShutdownBlockReasonDestroy(IntPtr hWnd);
-
-        public static bool PutToSleep()
-        {
-            try
-            {
-                return Application.SetSuspendState(PowerState.Suspend, true, true) ||
-                       Application.SetSuspendState(PowerState.Hibernate, true, true);
-            }
-            catch (SystemException ex)
-            {
-                Console.WriteLine(ex);
-                return false;
-            }
+            _holdingSleep = SetThreadExecutionState(Continuous) == 0;
+            if (_holdingSleep) Trace.WriteLine("Could not release the execution-state request.");
         }
     }
+
+    // Honor the explicit sleep request. Do not force suspend or disable wake events.
+    internal static bool PutToSleep() => Application.SetSuspendState(PowerState.Suspend, false, false);
+
+    [DllImport("kernel32.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern uint SetThreadExecutionState(uint flags);
+
+    [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ShutdownBlockReasonCreate(IntPtr window, string reason);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ShutdownBlockReasonDestroy(IntPtr window);
 }

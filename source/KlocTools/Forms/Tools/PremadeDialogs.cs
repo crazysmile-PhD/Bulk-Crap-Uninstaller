@@ -5,7 +5,6 @@
 
 #nullable enable
 using System;
-using System.Globalization;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -108,7 +107,7 @@ namespace Klocman.Forms.Tools
             switch (CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisation.PremadeDialogs_GenericError_Title,
                     Localisation.PremadeDialogs_GenericError_Heading,
-                    string.Format(CultureInfo.CurrentCulture, Localisation.PremadeDialogs_GenericError_Details, errorType), SystemIcons.Error,
+                    errorType, SystemIcons.Error,
                     Buttons.ButtonCopy, Buttons.ButtonDetails, Buttons.ButtonClose)))
             {
                 case CustomMessageBox.PressedButton.Middle:

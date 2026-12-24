@@ -17,8 +17,21 @@ internal static class SettingsChoices
 
     internal static void SelectLanguage(ComboBox box, string name)
     {
-        var match = box.Items.OfType<Choice<CultureInfo>>()
-            .FirstOrDefault(x => x.Value.Name == name);
+        var options = box.Items.OfType<Choice<CultureInfo>>();
+        var match = options.FirstOrDefault(x => x.Value.Name == name);
+        if (match == null && !string.IsNullOrEmpty(name))
+        {
+            try
+            {
+                var parent = CultureInfo.GetCultureInfo(name, predefinedOnly: true).Parent;
+                while (match == null && parent != CultureInfo.InvariantCulture)
+                {
+                    match = options.FirstOrDefault(x => x.Value.Name == parent.Name);
+                    parent = parent.Parent;
+                }
+            }
+            catch (CultureNotFoundException) { /* Default to the Windows language. */ }
+        }
         if (match == null)
             box.SelectedIndex = 0;
         else

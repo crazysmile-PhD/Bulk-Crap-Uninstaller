@@ -3,464 +3,120 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Collections.Generic;
+using System.Collections.Frozen;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Windows.Forms;
-using Klocman.Extensions;
-using Microsoft.Win32;
 
-namespace Klocman.Tools
+namespace Klocman.Tools;
+
+internal static class WindowsTools
 {
-    public static class WindowsTools
+    // These extensions affect an icon and the confidence of orphan candidates, never execution.
+    private static readonly FrozenSet<string> ExecutableExtensions = new string[]
     {
+        ".0xe", ".73k", ".89k", ".a6p", ".ac", ".acc", ".acr", ".actm", ".ahk", ".air",
+        ".app", ".arscript", ".as", ".asb", ".awk", ".azw2", ".bat", ".beam", ".bin", ".btm",
+        ".cel", ".celx", ".chm", ".cmd", ".cof", ".com", ".cpl", ".crt", ".dek", ".dld",
+        ".dmc", ".docm", ".dotm", ".dxl", ".ear", ".ebm", ".ebs", ".ebs2", ".ecf", ".eham",
+        ".elf", ".es", ".ex4", ".exe", ".exopc", ".ezs", ".fas", ".fky", ".fpi", ".frs",
+        ".fxp", ".gadget", ".gs", ".ham", ".hms", ".hpf", ".hta", ".iim", ".inf1", ".ins",
+        ".inx", ".ipf", ".isp", ".isu", ".jar", ".job", ".js", ".jse", ".jsx", ".kix",
+        ".lnk", ".lo", ".ls", ".mam", ".mcr", ".mel", ".mpx", ".mrc", ".ms", ".msc",
+        ".msi", ".msp", ".mst", ".mxe", ".nexe", ".obs", ".ore", ".otm", ".paf", ".pex",
+        ".pif", ".plx", ".potm", ".ppam", ".ppsm", ".pptm", ".prc", ".ps1", ".pvd", ".pwc",
+        ".pyc", ".pyo", ".qpx", ".rbx", ".reg", ".rgs", ".rox", ".rpj", ".s2a", ".sbs",
+        ".sca", ".scar", ".scb", ".scr", ".script", ".sct", ".shb", ".shs", ".smm", ".spr",
+        ".tcp", ".thm", ".tlb", ".tms", ".u3p", ".udf", ".upx", ".url", ".vb", ".vbe",
+        ".vbs", ".vbscript", ".vlx", ".vpm", ".wcm", ".widget", ".wiz", ".wpk", ".wpm", ".ws",
+        ".wsf", ".xap", ".xbap", ".xlam", ".xlm", ".xlsm", ".xltm", ".xqt", ".xys", ".zl9",
+    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-        private static readonly IEnumerable<string> LibraryTypes = new[]
+    internal static bool HasExecutableExtension(string filename, bool includeLibraries = false)
+    {
+        var extension = Path.GetExtension(filename.AsSpan());
+        if (extension.IsEmpty) return false;
+        return ExecutableExtensions.GetAlternateLookup<ReadOnlySpan<char>>().Contains(extension) ||
+               includeLibraries && (extension.Equals(".dll", StringComparison.OrdinalIgnoreCase) ||
+                                    extension.Equals(".sys", StringComparison.OrdinalIgnoreCase));
+    }
+
+    internal static void OpenExplorerFocusedOnObject(string objectPath) =>
+        Process.Start(WindowsCommands.ShowInExplorer(objectPath))?.Dispose();
+
+    internal static string ResolveShortcut(string filename) => ReadShortcut(filename, false);
+    internal static string ResolveShortcutCommand(string filename) => ReadShortcut(filename, true);
+
+    private static string ReadShortcut(string filename, bool includeArguments)
+    {
+        // IPersistFile.Load must surface a failing HRESULT. Never call Resolve: it may search
+        // for a replacement file or invoke Windows Installer without the user's approval.
+        var link = new ShellLink();
+        try
         {
-            "DLL",
-            "SYS"
+            ((IPersistFile)link).Load(filename, 0);
+            var shell = (IShellLinkW)link;
+            const int maxCharacters = 32768;
+            var buffer = new StringBuilder(maxCharacters);
+            shell.GetPath(buffer, maxCharacters, IntPtr.Zero, 0);
+            if (buffer.Length >= maxCharacters - 1)
+                throw new PathTooLongException();
+            var target = buffer.ToString();
+            if (!includeArguments || target.Length == 0) return target;
+            buffer.Clear();
+            shell.GetArguments(buffer, maxCharacters);
+            if (buffer.Length >= maxCharacters - 1)
+                throw new InvalidDataException("Truncated shortcut arguments.");
+            return new ProcessStartCommand(target, buffer.ToString()).ToString();
+        }
+        finally { Marshal.ReleaseComObject(link); }
+    }
+
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    private class ShellLink { }
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+    private interface IShellLinkW
+    {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder file, int capacity, IntPtr findData, uint flags);
+        void GetIDList(out IntPtr list);
+        void SetIDList(IntPtr list);
+        void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder name, int capacity);
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
+        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder folder, int capacity);
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string folder);
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder args, int capacity);
+    }
+
+    internal static void FlashTaskbar(Form form)
+    {
+        if (form.ContainsFocus) return;
+        var info = new FlashInfo
+        {
+            Size = (uint)Marshal.SizeOf<FlashInfo>(), Handle = form.Handle,
+            Flags = 2, // FLASHW_TRAY
+            Count = 3
         };
-
-        private static readonly IEnumerable<string> SystemExecutableTypes = new[]
-        {
-            "BAT",
-            "BIN",
-            "CMD",
-            "COM",
-            "CPL",
-            "EXE",
-            "GADGET",
-            "INF1",
-            "INS",
-            "INX",
-            "ISU",
-            "JOB",
-            "JSE",
-            "LNK",
-            "MSC",
-            "MSI",
-            "MSP",
-            "MST",
-            "PAF",
-            "PIF",
-            "PS1",
-            "REG",
-            "RGS",
-            "SCT",
-            "SHB",
-            "SHS",
-            "U3P",
-            "VB",
-            "VBE",
-            "VBS",
-            "VBSCRIPT",
-            "WS",
-            "WSF"
-        };
-
-        private static readonly IEnumerable<string> ThirdPartyExecutableTypes = new[]
-        {
-            "0XE",
-            "73K",
-            "89K",
-            "A6P",
-            "AC",
-            "ACC",
-            "ACR",
-            "ACTM",
-            "AHK",
-            "AIR",
-            "APP",
-            "ARSCRIPT",
-            "AS",
-            "ASB",
-            "AWK",
-            "AZW2",
-            "BEAM",
-            "BTM",
-            "CEL",
-            "CELX",
-            "CHM",
-            "COF",
-            "CRT",
-            "DEK",
-            "DLD",
-            "DMC",
-            "DOCM",
-            "DOTM",
-            "DXL",
-            "EAR",
-            "EBM",
-            "EBS",
-            "EBS2",
-            "ECF",
-            "EHAM",
-            "ELF",
-            "ES",
-            "EX4",
-            "EXOPC",
-            "EZS",
-            "FAS",
-            "FKY",
-            "FPI",
-            "FRS",
-            "FXP",
-            "GS",
-            "HAM",
-            "HMS",
-            "HPF",
-            "HTA",
-            "IIM",
-            "IPF",
-            "ISP",
-            "JAR",
-            "JS",
-            "JSX",
-            "KIX",
-            "LO",
-            "LS",
-            "MAM",
-            "MCR",
-            "MEL",
-            "MPX",
-            "MRC",
-            "MS",
-            "MS",
-            "MXE",
-            "NEXE",
-            "OBS",
-            "ORE",
-            "OTM",
-            "PEX",
-            "PLX",
-            "POTM",
-            "PPAM",
-            "PPSM",
-            "PPTM",
-            "PRC",
-            "PVD",
-            "PWC",
-            "PYC",
-            "PYO",
-            "QPX",
-            "RBX",
-            "ROX",
-            "RPJ",
-            "S2A",
-            "SBS",
-            "SCA",
-            "SCAR",
-            "SCB",
-            "SCR",
-            "SCRIPT",
-            "SMM",
-            "SPR",
-            "TCP",
-            "THM",
-            "TLB",
-            "TMS",
-            "UDF",
-            "UPX",
-            "URL",
-            "VLX",
-            "VPM",
-            "WCM",
-            "WIDGET",
-            "WIZ",
-            "WPK",
-            "WPM",
-            "XAP",
-            "XBAP",
-            "XLAM",
-            "XLM",
-            "XLSM",
-            "XLTM",
-            "XQT",
-            "XYS",
-            "ZL9"
-        };
-
-        public static string[] GetInstalledWebBrowsers()
-        {
-            var results = new List<string>();
-            foreach (var internetKeyName in new[]
-            {
-                @"SOFTWARE\Clients\StartMenuInternet",
-                @"SOFTWARE\WOW6432Node\Clients\StartMenuInternet"
-            })
-            {
-                using (var key = Registry.LocalMachine.OpenSubKey(internetKeyName))
-                {
-                    if (key == null) continue;
-
-                    foreach (var registryKey in key.GetSubKeyNames())
-                    {
-                        var subkey = registryKey + @"\shell\open\command";
-                        try
-                        {
-                            using var commandKey = key.OpenSubKey(subkey);
-                            var path = commandKey?.GetStringSafe(null);
-                            if (path != null) results.Add(path.Trim('\"'));
-                        }
-                        catch (SystemException e)
-                        {
-
-                            Console.WriteLine($@"Failed to open {key.Name}\{subkey} - {e}");
-                        }
-                    }
-                }
-            }
-
-            return results.Distinct((x, y) => x.Equals(y, StringComparison.InvariantCultureIgnoreCase)).ToArray();
-        }
-
-        public static bool IsExectuable(string filename, bool onlySystemTypes)
-        {
-            return IsExectuable(filename, onlySystemTypes, false);
-        }
-
-        public static bool IsExectuable(string filename, bool onlySystemTypes, bool includeLibraries)
-        {
-            filename = filename.ExtendedTrimEndAny(new[] { "'", "\"" }, StringComparison.CurrentCultureIgnoreCase);
-
-            if (includeLibraries &&
-                LibraryTypes.Any(x => filename.EndsWith(x, StringComparison.CurrentCultureIgnoreCase)))
-                return true;
-
-            if (SystemExecutableTypes.Any(x => filename.EndsWith(x, StringComparison.CurrentCultureIgnoreCase)))
-                return true;
-
-            if (!onlySystemTypes &&
-                ThirdPartyExecutableTypes.Any(x => filename.EndsWith(x, StringComparison.CurrentCultureIgnoreCase)))
-                return true;
-
-            return false;
-        }
-
-        public static void OpenExplorerFocusedOnObject(string objectPath)
-        {
-            using var explorer = Process.Start(WindowsCommands.ShowInExplorer(objectPath));
-        }
-
-        public static string ResolveShortcut(string filename) => ReadShortcut(filename, false);
-
-        public static string ResolveShortcutCommand(string filename) => ReadShortcut(filename, true);
-
-        private static string ReadShortcut(string filename, bool includeArguments)
-        {
-            var link = new NativeMethods.ShellLink();
-            try
-            {
-                ((NativeMethods.IPersistFile)link).Load(filename, NativeMethods.STGM_READ);
-                var shell = (NativeMethods.IShellLinkW)link;
-                var target = new StringBuilder(includeArguments ? 32768 : NativeMethods.MAX_PATH);
-                var data = new NativeMethods.WIN32_FIND_DATAW();
-                shell.GetPath(target, target.Capacity, ref data, 0);
-                if (!includeArguments || target.Length == 0) return target.ToString();
-                var arguments = new StringBuilder(32768);
-                shell.GetArguments(arguments, arguments.Capacity);
-                return new ProcessStartCommand(target.ToString(), arguments.ToString()).ToString();
-            }
-            finally
-            {
-                if (Marshal.IsComObject(link)) Marshal.ReleaseComObject(link);
-            }
-        }
-
-        public static bool FlashWindowEx(Form form)
-        {
-            var hWnd = form.Handle;
-            var fInfo = new NativeMethods.FLASHWINFO();
-
-            fInfo.cbSize = Convert.ToUInt32(Marshal.SizeOf(fInfo));
-            fInfo.hwnd = hWnd;
-            if (!form.Focused)
-            {
-                fInfo.dwFlags = NativeMethods.FLASHW_ALL | NativeMethods.FLASHW_TIMERNOFG;
-                fInfo.uCount = uint.MaxValue;
-                fInfo.dwTimeout = 0;
-            }
-            else
-            {
-                fInfo.dwFlags = NativeMethods.FLASHW_ALL | NativeMethods.FLASHW_TIMER;
-                fInfo.uCount = 3;
-                fInfo.dwTimeout = 0;
-            }
-
-            return NativeMethods.FlashWindowEx(ref fInfo);
-        }
-
-        private static class NativeMethods
-        {
-            [DllImport("user32.dll")]
-            [return: MarshalAs(UnmanagedType.Bool)]
-            internal static extern bool FlashWindowEx(ref FLASHWINFO pwfi);
-
-            [StructLayout(LayoutKind.Sequential)]
-            internal struct FLASHWINFO
-            {
-
-                public uint cbSize;
-
-                public IntPtr hwnd;
-
-                public uint dwFlags;
-
-                public uint uCount;
-
-                public uint dwTimeout;
-            }
-
-            internal const uint FLASHW_STOP = 0;
-
-            internal const uint FLASHW_CAPTION = 1;
-
-            internal const uint FLASHW_TRAY = 2;
-
-            internal const uint FLASHW_ALL = 3;
-
-            internal const uint FLASHW_TIMER = 4;
-
-            internal const uint FLASHW_TIMERNOFG = 12;
-
-            internal const uint STGM_READ = 0;
-            internal const int MAX_PATH = 260;
-
-            [Flags]
-            internal enum SLGP_FLAGS
-            {
-
-                SLGP_SHORTPATH = 0x1,
-
-                SLGP_UNCPRIORITY = 0x2,
-
-                SLGP_RAWPATH = 0x4
-            }
-
-            [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
-            internal struct WIN32_FIND_DATAW
-            {
-                public readonly uint dwFileAttributes;
-                public readonly long ftCreationTime;
-                public readonly long ftLastAccessTime;
-                public readonly long ftLastWriteTime;
-                public readonly uint nFileSizeHigh;
-                public readonly uint nFileSizeLow;
-                public readonly uint dwReserved0;
-                public readonly uint dwReserved1;
-                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
-                public readonly string cFileName;
-                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)]
-                public readonly string cAlternateFileName;
-            }
-
-            [Flags]
-            internal enum SLR_FLAGS
-            {
-
-                SLR_NO_UI = 0x1,
-
-                SLR_ANY_MATCH = 0x2,
-
-                SLR_UPDATE = 0x4,
-
-                SLR_NOUPDATE = 0x8,
-
-                SLR_NOSEARCH = 0x10,
-
-                SLR_NOTRACK = 0x20,
-
-                SLR_NOLINKINFO = 0x40,
-
-                SLR_INVOKE_MSI = 0x80
-            }
-
-            [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown),
-             Guid("000214F9-0000-0000-C000-000000000046")]
-            internal interface IShellLinkW
-            {
-
-                void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile, int cchMaxPath,
-                    ref WIN32_FIND_DATAW pfd, SLGP_FLAGS fFlags);
-
-                void GetIDList(out IntPtr ppidl);
-
-                void SetIDList(IntPtr pidl);
-
-                void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName, int cchMaxName);
-
-                void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
-
-                void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszDir, int cchMaxPath);
-
-                void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
-
-                void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszArgs, int cchMaxPath);
-
-                void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
-
-                void GetHotkey(out short pwHotkey);
-
-                void SetHotkey(short wHotkey);
-
-                void GetShowCmd(out int piShowCmd);
-
-                void SetShowCmd(int iShowCmd);
-
-                void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszIconPath,
-                    int cchIconPath, out int piIcon);
-
-                void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
-
-                void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszPathRel, int dwReserved);
-
-                void Resolve(IntPtr hwnd, SLR_FLAGS fFlags);
-
-                void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
-            }
-
-            [ComImport, Guid("0000010c-0000-0000-c000-000000000046"),
-             InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-            internal interface IPersist
-            {
-                [PreserveSig]
-                void GetClassID(out Guid pClassID);
-            }
-
-            [ComImport, Guid("0000010b-0000-0000-C000-000000000046"),
-             InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-            internal interface IPersistFile : IPersist
-            {
-                new void GetClassID(out Guid pClassID);
-
-                [PreserveSig]
-                int IsDirty();
-
-                [PreserveSig]
-                void Load([In, MarshalAs(UnmanagedType.LPWStr)] string pszFileName, uint dwMode);
-
-                [PreserveSig]
-                void Save([In, MarshalAs(UnmanagedType.LPWStr)] string pszFileName,
-                    [In, MarshalAs(UnmanagedType.Bool)] bool fRemember);
-
-                [PreserveSig]
-                void SaveCompleted([In, MarshalAs(UnmanagedType.LPWStr)] string pszFileName);
-
-                [PreserveSig]
-                void GetCurFile([In, MarshalAs(UnmanagedType.LPWStr)] string ppszFileName);
-            }
-
-            [
-                ComImport,
-                Guid("00021401-0000-0000-C000-000000000046")
-            ]
-            internal class ShellLink
-            {
-            }
-        }
+        FlashWindowEx(ref info);
+    }
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool FlashWindowEx(ref FlashInfo info);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FlashInfo
+    {
+        internal uint Size;
+        internal IntPtr Handle;
+        internal uint Flags;
+        internal uint Count;
+        internal uint Timeout;
     }
 }

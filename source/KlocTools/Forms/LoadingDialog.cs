@@ -146,6 +146,15 @@ internal sealed class LoadingDialog : Form
         // Observe and publish the original exception to the caller, including failures
         // that race with a close request. The UI owns state and FormClosed sees the result.
         await worker.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        if (_released) return;
+        // Even a synchronously completed task must finish behind any close request the
+        // worker already posted to this same control. An await alone can run inline.
+        BeginInvoke(() => CompleteWorker(worker));
+    }
+
+    private void CompleteWorker(Task worker)
+    {
+        if (_released) return;
         Error = worker.Exception?.InnerException;
         if (worker.IsCanceled || _progress.CancellationToken.IsCancellationRequested)
             Error ??= new OperationCanceledException(_progress.CancellationToken);

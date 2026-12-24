@@ -3,90 +3,79 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using Klocman.Extensions;
 
-namespace Klocman.Tools
+namespace Klocman.Tools;
+
+internal static class StringTools
 {
-    internal static class StringTools
+    private static readonly string[] CompanySuffixes = ["corp", "corporation", "limited", "inc", "incorporated"];
+
+    // Names are a hint for matching. Never reduce two different editions, product numbers
+    // or publisher names to one simply because they share a prefix.
+    internal static string StripStringFromVersionNumber(string? input)
     {
-        public static IEnumerable<char> InvalidPathChars => Path.GetInvalidPathChars();
-
-        public static IReadOnlyList<string> NewLineChars { get; } = Array.AsReadOnly(new[] { "\r\n", "\n", "\r" });
-
-        public static string StripStringFromVersionNumber(string input)
+        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+        var name = input.AsSpan().Trim();
+        var end = name.Length;
+        if (name[^1] == ')')
         {
-            if (input == null)
-                return string.Empty;
-
-            int previousLen;
-            do
+            int opening = name.LastIndexOf('(');
+            if (opening > 0)
             {
-                previousLen = input.Length;
-
-                input = input.Trim();
-
-                if (input.Length == 0)
-                    return string.Empty;
-
-                if (input.EndsWith(")", StringComparison.Ordinal))
-                {
-                    var bracketLocation = input.LastIndexOf('(');
-                    if (bracketLocation > 4)
-                    {
-                        input = input.Substring(0, bracketLocation).TrimEnd();
-                    }
-                }
-
-                input = input.ExtendedTrimEndAny(
-                    new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", ",", "-", "_" },
-                    StringComparison.InvariantCultureIgnoreCase).TrimEnd();
-
-                if (input.EndsWith(" v", StringComparison.InvariantCultureIgnoreCase))
-                    input = input.Substring(0, input.Length - 2);
-
-                input = input.ExtendedTrimEndAny(new[] { "Application", "Helper", " v", " CE" },
-                    StringComparison.InvariantCultureIgnoreCase);
-
-                input = input.TrimEnd();
-            } while (previousLen != input.Length);
-
-            return input;
-        }
-
-        public static string ReplaceNonCharacters(string input, char replacement)
-        {
-            var sb = new StringBuilder(input.Length);
-            for (var i = 0; i < input.Length; i++)
-            {
-                if (char.IsSurrogatePair(input, i))
-                {
-                    int c = char.ConvertToUtf32(input, i);
-                    i++;
-                    if (IsValidCodePoint(c))
-                        sb.Append(char.ConvertFromUtf32(c));
-                    else
-                        sb.Append(replacement);
-                }
-                else
-                {
-                    char c = input[i];
-                    if (IsValidCodePoint(c))
-                        sb.Append(c);
-                    else
-                        sb.Append(replacement);
-                }
+                var candidate = name[(opening + 1)..^1].Trim();
+                if (IsVersion(candidate)) end = opening;
             }
-            return sb.ToString();
         }
-
-        private static bool IsValidCodePoint(int point)
+        else
         {
-            return point < 0xfdd0 || point >= 0xfdf0 && (point & 0xffff) != 0xffff && (point & 0xfffe) != 0xfffe && point <= 0x10ffff;
+            var split = name.LastIndexOf(' ');
+            if (split > 0 && IsVersion(name[(split + 1)..])) end = split;
         }
+        if (end < name.Length)
+        {
+            var prefix = name[..end].TrimEnd();
+            if (prefix.EndsWith(" version", StringComparison.OrdinalIgnoreCase))
+                prefix = prefix[..^8].TrimEnd();
+            if (!prefix.IsEmpty) name = prefix;
+        }
+        return name.Length == input.Length ? input : name.ToString();
+    }
+
+    private static bool IsVersion(ReadOnlySpan<char> value)
+    {
+        var labeled = value.StartsWith("v", StringComparison.OrdinalIgnoreCase);
+        if (labeled) value = value[1..];
+        if (value.IsEmpty || !char.IsAsciiDigit(value[0]) || !char.IsAsciiDigit(value[^1])) return false;
+        var separator = false;
+        for (var i = 1; i < value.Length; i++)
+        {
+            if (char.IsAsciiDigit(value[i])) continue;
+            if (value[i] != '.' || !char.IsAsciiDigit(value[i - 1])) return false;
+            separator = true;
+        }
+        return labeled || separator;
+    }
+
+    internal static string PublisherName(string? publisher)
+    {
+        if (string.IsNullOrWhiteSpace(publisher)) return string.Empty;
+        var original = publisher.Replace("(R)", string.Empty, StringComparison.Ordinal);
+        var name = original.AsSpan().Trim().Trim(",. ");
+        while (!name.IsEmpty)
+        {
+            var previous = name;
+            foreach (var suffix in CompanySuffixes)
+            {
+                var boundary = name.Length - suffix.Length;
+                if (boundary <= 0 || name[boundary - 1] is not (' ' or ',') ||
+                    !name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) continue;
+                name = name[..boundary].TrimEnd(",. ");
+                break;
+            }
+            if (previous.Length == name.Length) break;
+        }
+        return name.Length == original.Length ? original : name.ToString();
     }
 }

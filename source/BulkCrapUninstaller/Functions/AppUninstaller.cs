@@ -140,7 +140,7 @@ namespace BulkCrapUninstaller.Functions
                         }
                     }
 
-                    var status = UninstallManager.CreateBulkUninstallTask(taskEntries, GetConfiguration(taskEntries.Any(entry => entry.IsSilentPossible), options.Simulate));
+                    using var status = UninstallManager.CreateBulkUninstallTask(taskEntries, GetConfiguration(taskEntries.Any(entry => entry.IsSilentPossible), options.Simulate));
                     status.OneLoudLimit = _settings.UninstallConcurrentOneLoud;
                     status.ConcurrentUninstallerCount = _settings.UninstallConcurrency
                         ? _settings.UninstallConcurrentMaxCount
@@ -154,7 +154,6 @@ namespace BulkCrapUninstaller.Functions
                         if (!options.Simulate) ReviewDuringUninstall(status, entries, attempted);
                     });
 
-                    // Disposing a progress window can mark the task as finished during an abort.
                     if (!status.Finished || options.Simulate) return;
                     if (!status.Aborted && !status.AllUninstallersList.Any(x => x.IsRunning))
                         OfferCleanup(status.AllUninstallersList, attempted);

@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Λεπτομέρειες σφάλματος:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Ενόσω αυτό το σφάλμα δεν απαιτεί τερματισμό της εφαρμογής, κάποιες λειτουργίες μπορεί να σταματήσουν. Τα περισσότερα σφάλματα σχετικά με το σύστημα αρχείων μπορούν να αγνοηθούν με ασφάλεια.
-
-Μήνυμα σφάλματος: {0}
-
-Μπορείτε να αντιγράψετε λεπτομερείς πληροφορίες σχετικά με αυτό το σφάλμα στο πρόχειρο κλικάροντας το κουμπί "Αντιγραφή". Παρακαλώ εξετάστε το ενδεχόμενο να στείλετε αυτές τις πληροφορίες σφάλματος στον προγραμματιστή.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Ώρα δημιουργίας</value>
   </data>

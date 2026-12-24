@@ -16,6 +16,8 @@ internal static class PathTools
     private static readonly SearchValues<char> InvalidFileName = SearchValues.Create(Path.GetInvalidFileNameChars());
     private static readonly SearchValues<char> InvalidPath = SearchValues.Create(Path.GetInvalidPathChars());
 
+    internal static bool HasInvalidPathCharacters(string path) => path.AsSpan().ContainsAny(InvalidPath);
+
     // Windows preserves combining characters in filenames. Unicode normalization,
     // culture-sensitive comparison and trimming leading slashes can conflate files.
     public static bool PathsEqual(string? left, string? right) =>

@@ -6,8 +6,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Klocman.Extensions;
-using Klocman.Tools;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Lists
@@ -26,7 +24,7 @@ namespace UninstallTools.Lists
             if (string.IsNullOrEmpty(filterText))
                 throw new ArgumentException(Localisation.UninstallListItem_ValueEmpty, nameof(filterText));
 
-            if (filterText.ContainsAny(StringTools.NewLineChars, StringComparison.Ordinal))
+            if (filterText.AsSpan().ContainsAny('\n', '\r'))
                 throw new ArgumentException(Localisation.UninstallListItem_NewLineInValue, nameof(filterText));
 
             ComparisonEntries.Add(new FilterCondition { FilterText = filterText });

@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Podrobnosti o napaki:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Med to napako nipotrebno, zapreti aplikacije toda nekatere funkcije morda bodo prenehale delovati. Večino napak, ki se nanašajo na datotečni sistem lahko varno prezrete.
-
-Sporočilo o napaki: {0}
-
-Podrobne informacije o tej napaki lahko kopirate v odložišče s klikom na gumb "Kopiraj". Prosimo, da razvijalcu programa pošljete podatke o tej napaki.</value>
-  </data>
   <data name="FileInfo_LastWriteTime" xml:space="preserve">
     <value>Čas zadnjega zapisovanja</value>
   </data>

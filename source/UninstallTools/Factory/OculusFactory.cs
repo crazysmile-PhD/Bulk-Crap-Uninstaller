@@ -57,7 +57,7 @@ namespace UninstallTools.Factory
                     entry.InstallDate = Directory.GetCreationTime(entry.InstallLocation);
 
                 if (string.IsNullOrEmpty(entry.RawDisplayName))
-                    entry.RawDisplayName = name.Replace('-', ' ').ToTitleCase();
+                    entry.RawDisplayName = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.Replace('-', ' ').Trim());
 
                 results.Add(entry);
             }

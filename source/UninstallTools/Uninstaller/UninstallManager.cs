@@ -21,7 +21,7 @@ namespace UninstallTools.Uninstaller
 
         public static bool Rename(this ApplicationUninstallerEntry entry, string newName)
         {
-            if (string.IsNullOrEmpty(newName) || newName.ContainsAny(StringTools.InvalidPathChars))
+            if (string.IsNullOrWhiteSpace(newName) || PathTools.HasInvalidPathCharacters(newName))
                 return false;
 
             using (var key = entry.OpenRegKey(true))

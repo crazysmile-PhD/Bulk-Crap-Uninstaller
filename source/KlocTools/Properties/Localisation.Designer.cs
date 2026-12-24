@@ -358,11 +358,6 @@ namespace Klocman.Properties {
 
 
 
-        public static string PremadeDialogs_GenericError_Details {
-            get {
-                return ResourceManager.GetString("PremadeDialogs_GenericError_Details", resourceCulture);
-            }
-        }
         
 
 

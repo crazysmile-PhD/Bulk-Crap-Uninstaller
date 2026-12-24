@@ -146,13 +146,6 @@
   <data name="RegistryTools_RemoveRegistryKey_RemoveDefault" xml:space="preserve">
     <value>Impossible de supprimer la valeur par défaut</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Bien que cette erreur ne nécessite pas l'arrêt de l'application, certaines fonctionnalités pourrait s'arrêter de fonctionner. La plupart des erreurs liées au système de fichiers peuvent être ignorées en toute sécurité.
-
-Message d'erreur : {0}
-
-Vous pouvez copier les informations détaillées concernant cette erreur dans le presse-papiers en cliquant sur le bouton "Copier". Veuillez envisager l'envoi de cette information d'erreur au développeur.</value>
-  </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Détails d'erreur: </value>
   </data>

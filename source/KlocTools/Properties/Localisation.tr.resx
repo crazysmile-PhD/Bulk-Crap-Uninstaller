@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Hata detayları:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Bu hata uygulamanın kapanmasını gerektirmese de, bazı işlevler çalışmayı durdurabilir. Dosya sistemiyle ilgili çoğu hata güvenli bir şekilde göz ardı edilebilir.
-
-Hata mesajı: {0}
-
-“Kopyala” düğmesine tıklayarak bu hatayla ilgili ayrıntılı bilgileri panoya kopyalayabilirsiniz. Lütfen bu hata bilgisini geliştiriciye göndermeyi düşünün.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Oluşturma Zamanı</value>
   </data>

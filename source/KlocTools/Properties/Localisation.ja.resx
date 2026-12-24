@@ -149,17 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>エラーの詳細:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>このエラーはアプリケーションを終了する必要はありませんが、一部の機能が停止する可能性があります。
-
-ファイルシステムに関連するほとんどのエラーは無視しても問題ありません。
-エラーメッセージ: {0}
-
-"コピー"ボタンをクリックすることで、このエラーに関する詳細情報をクリップボードにコピーできます。
-
-このエラー情報を開発者に送信することを検討してください。
-</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>作成日時</value>
   </data>

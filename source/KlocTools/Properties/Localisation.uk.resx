@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Відомості про помилку:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Ця помилка не вимагає закриття програми, однак деякі функції можуть перестати працювати. Більшість помилок, пов'язаних із файловою системою, можна безпечно ігнорувати.
-
-Повідомлення про помилку: {0}
-
-Ви можете скопіювати детальну інформацію про цю помилку в буфер обміну, натиснувши кнопку "Копіювати". Будь ласка, розгляньте можливість надсилання цієї інформації про помилку розробнику.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Час створення</value>
   </data>

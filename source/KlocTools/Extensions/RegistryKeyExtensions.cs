@@ -3,32 +3,30 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Microsoft.Win32;
 
-namespace Klocman.Extensions
+namespace Klocman.Extensions;
+
+internal static class RegistryKeyExtensions
 {
-    internal static class RegistryKeyExtensions
+    internal static string GetKeyName(this RegistryKey key)
     {
-        public static string GetKeyName(this RegistryKey obj)
-        {
-            return obj.Name.Substring(obj.Name.LastIndexOf('\\') + 1);
-        }
+        var path = key.Name;
+        return path[(path.AsSpan().LastIndexOf('\\') + 1)..];
+    }
 
-        public static string GetStringSafe(this RegistryKey key, string valueName)
-        {
-            var v = key.GetValue(valueName, null, RegistryValueOptions.None)?.ToString();
-
-            if (string.IsNullOrEmpty(v)) return v;
-
-            var ni = v.IndexOf('\0');
-            if (ni >= 0)
-                v = v.Substring(0, ni);
-
-            return v.SafeNormalize();
-        }
+    internal static string? GetStringSafe(this RegistryKey key, string? name)
+    {
+        // Windows treats composed and decomposed filenames as distinct. Do not normalize
+        // a command, and do not silently accept the prefix of a malformed string.
+        if (key.GetValue(name) is not string value) return null;
+        var end = value.AsSpan().IndexOf('\0');
+        if (end < 0) return value;
+        if (value.AsSpan(end).ContainsAnyExcept('\0'))
+            throw new InvalidDataException($"Embedded NUL in registry value '{name}'.");
+        return value[..end];
     }
 }

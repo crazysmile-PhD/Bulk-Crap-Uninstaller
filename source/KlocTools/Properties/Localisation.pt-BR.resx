@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Detalhes do erro:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Embora esse erro não exija que o aplicativo seja desligado, algumas funcionalidades podem deixar de funcionar. A maioria dos erros relacionados ao sistema de arquivos pode ser ignorado com segurança.
-
-Mensagem de erro: {0}
-
-Você pode copiar informações detalhadas sobre esse erro para a área de transferência clicando no botão "Copiar". Considere enviar estas informações de erro ao desenvolvedor.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Data de criação</value>
   </data>

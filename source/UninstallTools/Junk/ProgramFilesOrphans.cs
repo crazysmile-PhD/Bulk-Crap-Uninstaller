@@ -99,7 +99,7 @@ namespace UninstallTools.Junk
                     var nameIsUsed = subDirectory.Name.ContainsAny(_otherNames, StringComparison.CurrentCultureIgnoreCase);
 
                     var allFiles = getFiles(subDirectory, SearchOption.AllDirectories);
-                    var allFilesContainExe = allFiles.Any(x => WindowsTools.IsExectuable(x.Extension, false, true));
+                    var allFilesContainExe = allFiles.Any(x => WindowsTools.HasExecutableExtension(x.Name, includeLibraries: true));
                     var immediateFiles = getFiles(subDirectory, SearchOption.TopDirectoryOnly);
 
                     ConfidenceRecord resultRecord;

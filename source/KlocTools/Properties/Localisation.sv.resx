@@ -149,13 +149,6 @@
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Feldetaljer:</value>
   </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Medan detta fel inte kräver att programmet stängs av, kan viss funktionalitet sluta fungera. De flesta fel relaterade till filsystemet kan ignoreras utan risk.
-
-Felmeddelande: {0}
-
-Du kan kopiera detaljerad information om detta fel till urklipp genom att klicka på “Kopiera”-knappen. Överväg att skicka denna felinformation till utvecklaren.</value>
-  </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Skapelse Tid</value>
   </data>
