@@ -5,9 +5,8 @@
 
 using System;
 using System.IO;
-using System.Security;
 using System.Buffers.Binary;
-using Klocman.Extensions;
+using Klocman;
 using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
@@ -65,23 +64,25 @@ namespace UninstallTools.Factory.InfoAdders
                 uninstallString.Contains(".ps1", StringComparison.OrdinalIgnoreCase))
                 return UninstallerType.PowerShell;
 
-            if (ProcessStartCommand.TryParse(uninstallString, out var ps)
-                && Path.IsPathFullyQualified(ps.FileName) && ps.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-                && File.Exists(ps.FileName))
-            {
-                try
-                {
-                    if (IsInnoUninstaller(ps.FileName)) return UninstallerType.InnoSetup;
-
-                    using var input = new FileStream(ps.FileName, FileMode.Open, FileAccess.Read,
-                        FileShare.Read | FileShare.Delete, 1, FileOptions.SequentialScan);
-                    if (HasNsisUninstallerHeader(input)) return UninstallerType.Nsis;
-                }
-                catch (IOException) { }
-                catch (UnauthorizedAccessException) { }
-                catch (SecurityException) { }
-            }
+            if (ProcessStartCommand.TryParse(uninstallString, out var ps) &&
+                WindowsCommands.IsDrivePath(ps.FileName) && ps.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+                IsInnoUninstaller(ps.FileName) && File.Exists(ps.FileName)) return UninstallerType.InnoSetup;
             return UninstallerType.Unknown;
+        }
+
+        // Only the optional quiet-command rule needs an NSIS header. Inventory
+        // and cleanup can use the publisher's command without opening its file.
+        internal static bool IsNsisUninstaller(string path)
+        {
+            if (!WindowsCommands.IsDrivePath(path) || !File.Exists(path)) return false;
+            try
+            {
+                if (FileSystemGuard.HasLink(path)) return false;
+                using var input = new FileStream(path, FileMode.Open, FileAccess.Read,
+                    FileShare.Read | FileShare.Delete, 1, FileOptions.SequentialScan);
+                return HasNsisUninstallerHeader(input);
+            }
+            catch (Exception ex) when (ExternalFailure.Access(ex)) { return false; }
         }
 
         // NSIS writes firstheader at a 512-byte boundary. Search only the stub

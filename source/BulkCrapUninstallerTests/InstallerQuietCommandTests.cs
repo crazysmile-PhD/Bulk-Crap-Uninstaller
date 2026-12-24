@@ -53,6 +53,33 @@ public sealed class InstallerQuietCommandTests
     }
 
     [TestMethod]
+    public void TheNormalInventoryDoesNotInspectUnknownUninstallerBinaries()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = Path.Combine(directory.FullName, "uninstall.exe");
+            var data = new byte[1024];
+            "MZ"u8.CopyTo(data);
+            var header = data.AsSpan(512, 28);
+            header[0] = 1;
+            BinaryPrimitives.WriteUInt32LittleEndian(header[4..], 0xdeadbeef);
+            "NullsoftInst"u8.CopyTo(header[8..]);
+            BinaryPrimitives.WriteUInt32LittleEndian(header[24..], 256);
+            File.WriteAllBytes(path, data);
+            var app = new ApplicationUninstallerEntry { UninstallString = $"\"{path}\"", IsRegistered = true };
+            Assert.AreEqual(UninstallerType.Unknown, UninstallerTypeAdder.GetUninstallerType(app.UninstallString));
+            new InfoAdderManager(false).AddMissingInformation(app);
+            Assert.AreEqual(UninstallerType.Unknown, app.UninstallerKind);
+            Assert.IsFalse(app.QuietUninstallPossible);
+            new InfoAdderManager(true).AddMissingInformation(app);
+            Assert.AreEqual(UninstallerType.Nsis, app.UninstallerKind);
+            Assert.AreEqual($"\"{path}\" /S", app.QuietUninstallString);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [TestMethod]
     public void DetectorReadsOnlyTheStubAndRequiresAnUninstallerHeader()
     {
         using var data = new MemoryStream(2 * 1024 * 1024);
