@@ -477,12 +477,13 @@ namespace UninstallTools.Uninstaller
                 else if (error != null)
                     status = UninstallStatus.Failed;
                 else if (unverifiedRegistration || (!options.Simulate && exitCode == null) ||
+                         (kind == UninstallerType.SimpleDelete && exitCode == FolderRemoval.PartialExitCode) ||
                          IsVendorHandoff(kind, exitCode, options.Simulate))
                     status = UninstallStatus.Unconfirmed;
                 else if (exitCode is null or 0 ||
                          ((kind is UninstallerType.Msiexec or UninstallerType.Chocolatey) && exitCode is 1641 or 3010))
                     status = UninstallStatus.Completed;
-                else if (!_retry && options.RetryFailedQuiet && UseQuietCommand(options) &&
+                else if (kind != UninstallerType.SimpleDelete && !_retry && options.RetryFailedQuiet && UseQuietCommand(options) &&
                          exitCode is not (2 or 3 or 5 or 9009 or -2147024846))
                 {
                     _retry = true;

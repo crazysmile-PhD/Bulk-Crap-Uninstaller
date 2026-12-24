@@ -128,8 +128,4 @@
     <value>TestStack.White</value>
     <comment>I have translated it directly in Japanese, but it may not convey the meaning very well.</comment>
   </data>
-  <data name="linkLabel9.Text" xml:space="preserve">
-    <value>es.exe (CLI pour Everything)</value>
-    <comment>Almost all the translations here were in English</comment>
-  </data>
 </root>

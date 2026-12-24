@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
@@ -41,7 +42,7 @@ namespace UninstallTools.Junk
         {
             var output = new List<FileSystemJunk>();
             getDirectories ??= directory => directory.GetDirectories();
-            getFiles ??= (directory, option) => directory.GetFiles("*", JunkPath.ScanOptions(option));
+            getFiles ??= (directory, option) => directory.GetFiles("*", FileSystemGuard.ScanOptions(option));
 
             foreach (var root in roots)
                 FindJunkRecursively(output, root, 0, getDirectories, getFiles);
@@ -58,7 +59,7 @@ namespace UninstallTools.Junk
                 // Do not use DirectoryInfo.Attributes here: a directory removed
                 // between root collection and scanning can appear as -1 and be
                 // silently mistaken for a system directory.
-                if (JunkPath.HasLink(parentDirectory.FullName) ||
+                if (FileSystemGuard.HasLink(parentDirectory.FullName) ||
                     (File.GetAttributes(parentDirectory.FullName) & FileAttributes.System) == FileAttributes.System)
                     return;
                 subDirectories = getDirectories(parentDirectory);
@@ -127,7 +128,7 @@ namespace UninstallTools.Junk
                         }
                     }
 
-                    if (resultRecord == null || JunkPath.ContainsLink(subDirectory)) continue;
+                    if (resultRecord == null || FileSystemGuard.ContainsLink(subDirectory)) continue;
 
                     var newNode = new FileSystemJunk(subDirectory, null, this);
                     newNode.Confidence.Add(resultRecord);

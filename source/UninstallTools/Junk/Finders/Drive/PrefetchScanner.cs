@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
@@ -27,7 +28,7 @@ namespace UninstallTools.Junk.Finders.Drive
             {
                 var prefetchDir = Path.Combine(WindowsTools.GetEnvironmentPath(Klocman.Native.CSIDL.CSIDL_WINDOWS), "Prefetch");
 
-                if (JunkPath.HasLink(prefetchDir)) return;
+                if (FileSystemGuard.HasLink(prefetchDir)) return;
                 _pfFiles = Directory.GetFiles(prefetchDir)
                     .Where(x => x.EndsWith(".pf", StringComparison.OrdinalIgnoreCase))
                     .Select(

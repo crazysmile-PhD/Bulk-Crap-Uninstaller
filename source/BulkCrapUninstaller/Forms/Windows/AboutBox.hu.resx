@@ -128,7 +128,4 @@
   <data name="$this.Text" xml:space="preserve">
     <value>A BCUninstaller (Bulk Crap Uninstaller) névjegye</value>
   </data>
-  <data name="linkLabel9.Text" xml:space="preserve">
-    <value>es.exe (CLI Everything-hez)</value>
-  </data>
 </root>

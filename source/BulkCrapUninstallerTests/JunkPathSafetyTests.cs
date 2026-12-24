@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -27,13 +28,13 @@ public sealed class JunkPathSafetyTests
     [TestMethod]
     public void ReparseAncestorsAreRejectedBeforeInspectingTheirChildren()
     {
-        Assert.IsTrue(JunkPath.HasLink(@"C:\Junction\Child", path => path switch
+        Assert.IsTrue(FileSystemGuard.HasLink(@"C:\Junction\Child", path => path switch
         {
             @"C:\" => FileAttributes.Directory,
             @"C:\Junction" => FileAttributes.Directory | FileAttributes.ReparsePoint,
             _ => throw new AssertFailedException("Followed a junction")
         }));
-        Assert.AreEqual(FileAttributes.ReparsePoint, JunkPath.ScanOptions(SearchOption.AllDirectories).AttributesToSkip);
+        Assert.AreEqual(FileAttributes.ReparsePoint, FileSystemGuard.ScanOptions(SearchOption.AllDirectories).AttributesToSkip);
     }
 
     [TestMethod]

@@ -323,6 +323,12 @@ Return codes:
                     return CancelledByUser();
             }
 
+            if (!inventory.CanRemoveFolders(apps))
+            {
+                Console.Error.WriteLine("Folder removal requires a complete inventory and an exclusive application directory.");
+                return 13;
+            }
+
             Console.WriteLine(@"Setting-up for the uninstall task...");
             var targets = apps.Select(a => new BulkUninstallEntry(a, isQuiet && a.QuietUninstallPossible,
                 a.IsProtected ? UninstallStatus.Protected : UninstallStatus.Waiting)).ToList();

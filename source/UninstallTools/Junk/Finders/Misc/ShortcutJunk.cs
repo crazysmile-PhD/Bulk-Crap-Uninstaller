@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Native;
 using Klocman.Tools;
@@ -34,8 +35,8 @@ namespace UninstallTools.Junk.Finders.Misc
             try
             {
                 var root = WindowsTools.GetEnvironmentPath(directory);
-                if (string.IsNullOrWhiteSpace(root) || JunkPath.HasLink(root)) return Enumerable.Empty<string>();
-                return Directory.GetFiles(root, "*.lnk", JunkPath.ScanOptions(option));
+                if (string.IsNullOrWhiteSpace(root) || FileSystemGuard.HasLink(root)) return Enumerable.Empty<string>();
+                return Directory.GetFiles(root, "*.lnk", FileSystemGuard.ScanOptions(option));
             }
             catch (DirectoryNotFoundException) { return Enumerable.Empty<string>(); }
         }

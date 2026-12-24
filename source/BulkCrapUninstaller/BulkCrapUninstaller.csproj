@@ -32,11 +32,6 @@
 			<Visible>False</Visible>
 		</Content>
 
-		<Content Include="..\es.exe">
-			<Link>es.exe</Link>
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<Visible>False</Visible>
-		</Content>
 		<Content Include="CleanLogs.bat">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 			<Visible>False</Visible>

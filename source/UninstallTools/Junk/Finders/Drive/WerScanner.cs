@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
@@ -43,7 +44,7 @@ namespace UninstallTools.Junk.Finders.Drive
             {
                 try
                 {
-                    if (JunkPath.HasLink(archive)) continue;
+                    if (FileSystemGuard.HasLink(archive)) continue;
                     foreach (var report in Directory.GetDirectories(archive))
                         _werReportPaths.Add(report);
                 }

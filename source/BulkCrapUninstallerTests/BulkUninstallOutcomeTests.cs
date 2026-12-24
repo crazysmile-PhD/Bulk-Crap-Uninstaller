@@ -77,6 +77,18 @@ internal sealed class BulkUninstallOutcomeTests
     }
 
     [TestMethod]
+    public void PartialFolderRemovalIsNotRetriedOrOfferedForCleanup()
+    {
+        var item = Entry(UninstallerType.SimpleDelete, true);
+        item.CompleteAttempt(Options(), Klocman.FolderRemoval.PartialExitCode);
+        Assert.IsTrue(item.Finished);
+        Assert.IsNull(item.CurrentError);
+        Assert.AreEqual(UninstallStatus.Unconfirmed, item.CurrentStatus);
+        Assert.IsFalse(item.TryQueueInteractive());
+        Assert.IsFalse(BulkCrapUninstaller.Functions.AppUninstaller.CanReviewWithoutVendorConfirmation(item));
+    }
+
+    [TestMethod]
     [DataRow(UninstallerType.Steam)]
     [DataRow(UninstallerType.Oculus)]
     public void AClientHandoffIsUnconfirmedAndClientFailuresAreNeverResent(UninstallerType kind)

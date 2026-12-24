@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Klocman;
 
 namespace UninstallTools.Junk.Finders.Drive;
 
@@ -26,7 +27,7 @@ internal sealed class DriveDirectorySnapshot(DirectoryInfo directory)
             {
                 var directory = new DirectoryInfo(path);
                 var fullPath = Path.TrimEndingDirectorySeparator(directory.FullName);
-                if (!seen.Add(fullPath) || JunkPath.HasLink(fullPath)) continue;
+                if (!seen.Add(fullPath) || FileSystemGuard.HasLink(fullPath)) continue;
                 if ((File.GetAttributes(fullPath) & FileAttributes.Directory) == 0)
                     throw new IOException($"Junk scan root is not a directory: {path}");
                 root = new DriveDirectorySnapshot(directory);

@@ -130,7 +130,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [NetSettingBinder, PortableSettingsProvider, OculusHelper, WindowsInstaller]
+        project: [NetSettingBinder, PortableSettingsProvider, OculusHelper, WindowsInstaller, UniversalUninstaller]
 
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -195,6 +195,10 @@ jobs:
     - name: Verify Windows Installer discovery and removal on a disposable package
       timeout-minutes: 4
       run: dotnet source\BulkCrapUninstallerTests\bin\BulkCrapUninstallerTests.dll msi-fixture
+
+    - name: Check that directory links cannot expand a removal
+      timeout-minutes: 2
+      run: dotnet source\BulkCrapUninstallerTests\bin\BulkCrapUninstallerTests.dll folder-fixture
 
     - name: Upload test results
       if: always()

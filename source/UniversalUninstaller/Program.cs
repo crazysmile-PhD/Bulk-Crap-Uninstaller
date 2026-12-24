@@ -1,149 +1,39 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.IO;
-using System.Linq;
-using System.Threading;
 using System.Windows.Forms;
+using Klocman;
 using UniversalUninstaller.Properties;
 
-namespace UniversalUninstaller
+namespace UniversalUninstaller;
+
+internal static class Program
 {
-    internal static class Program
+    [STAThread]
+    private static int Main(string[] args)
     {
-        private static bool _quietMode;
-
-
-
-
-
-
-
-
-
-
-
-
-        [STAThread]
-        private static int Main()
+        var quiet = Array.Exists(args, static arg => arg.Equals("/q", StringComparison.OrdinalIgnoreCase));
+        var targets = Array.FindAll(args, static arg => !arg.Equals("/q", StringComparison.OrdinalIgnoreCase));
+        if (args.Length != (quiet ? 2 : 1) || targets.Length != 1 || !FolderRemoval.IsCandidate(targets[0]))
         {
+            if (!quiet)
+                MessageBox.Show(Localisation.Program_ShowInvalidArgsBox_Message, Localisation.Program_ShowInvalidArgsBox_Title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return 11;
+        }
+
+        try
+        {
+            if (quiet) return FolderRemoval.Review(targets[0]).DeleteSelected();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-
-            var args = Environment.GetCommandLineArgs().Skip(1).ToList();
-
-            if (args.Any(x => x.Equals("/q", StringComparison.OrdinalIgnoreCase)))
-                _quietMode = true;
-
-            if (args.Count > 2 || args.Count < 1)
-            {
-                ShowInvalidArgsBox();
-                return 11;
-            }
-
-            var strings = args.Where(x => !x.StartsWith("/", StringComparison.Ordinal)).ToList();
-            if (strings.Count != 1)
-            {
-                ShowInvalidArgsBox();
-                return 11;
-            }
-
-            DirectoryInfo dir;
-            try
-            {
-                dir = new DirectoryInfo(strings.Single().Trim(' ', '"'));
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-                ShowInvalidArgsBox();
-                return 11;
-            }
-
-            if (!_quietMode)
-            {
-                var uninstallWindow = new UninstallSelection(dir);
-                Application.Run(uninstallWindow);
-                if (uninstallWindow.WasCancelled)
-                    return 1;
-                if (uninstallWindow.DeleteFailed)
-                    return 161;
-            }
-            else
-            {
-                try
-                {
-                    DeleteItems(new[] {dir});
-                }
-                catch (Exception exception)
-                {
-                    Console.WriteLine(exception);
-                    Klocman.LogWriter.WriteMessageToLog(exception.ToString());
-                    return 161;
-                }
-            }
-
-            return 0;
+            using var window = new UninstallSelection(new DirectoryInfo(targets[0]));
+            Application.Run(window);
+            return window.ExitCode;
         }
-
-        public static void DeleteItems(IEnumerable<FileSystemInfo> it)
+        catch (Exception ex)
         {
-            foreach (var fileSystemInfo in it)
-            {
-                if (fileSystemInfo is DirectoryInfo di)
-                {
-                    RecursiveDelete(di);
-                }
-                else
-                {
-                    ClearReadOnlyFlag(fileSystemInfo);
-                    fileSystemInfo.Delete();
-                }
-            }
-        }
-
-        public static void RecursiveDelete(DirectoryInfo baseDir)
-        {
-            if (!baseDir.Exists)
-                return;
-
-            foreach (var info in baseDir.GetFileSystemInfos())
-            {
-                ClearReadOnlyFlag(info);
-
-                if (info is DirectoryInfo dir)
-                    RecursiveDelete(dir);
-                else
-                    info.Delete();
-            }
-
-            ClearReadOnlyFlag(baseDir);
-            WaitForDirEmpty(baseDir);
-            baseDir.Delete();
-        }
-
-
-
-
-
-        private static void WaitForDirEmpty(DirectoryInfo baseDir)
-        {
-            do Thread.Sleep(100); while (baseDir.GetFileSystemInfos().Any());
-        }
-
-
-
-
-        private static void ClearReadOnlyFlag(FileSystemInfo info)
-        {
-            info.Attributes &= ~FileAttributes.ReadOnly;
-        }
-
-        private static void ShowInvalidArgsBox()
-        {
-            if (_quietMode) return;
-
-            MessageBox.Show(Localisation.Program_ShowInvalidArgsBox_Message,
-                Localisation.Program_ShowInvalidArgsBox_Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            LogWriter.WriteExceptionToLog(ex);
+            return 161;
         }
     }
 }

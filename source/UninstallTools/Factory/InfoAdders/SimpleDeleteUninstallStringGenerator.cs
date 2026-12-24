@@ -4,52 +4,24 @@
 */
 
 using System;
-using System.Diagnostics;
 using System.IO;
+using Klocman;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class SimpleDeleteUninstallStringGenerator : IMissingInfoAdder
+    public sealed class SimpleDeleteUninstallStringGenerator : IMissingInfoAdder
     {
-        static SimpleDeleteUninstallStringGenerator()
-        {
-            try
-            {
-                UniversalUninstallerFilename = new FileInfo(
-                    Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, "UniversalUninstaller.exe"));
-
-                UniversalUninstallerIsAvailable = UniversalUninstallerFilename.Exists;
-            }
-            catch (Exception e)
-            {
-                Trace.WriteLine(e);
-
-                UniversalUninstallerFilename = null;
-                UniversalUninstallerIsAvailable = false;
-            }
-        }
-
-        public static FileInfo UniversalUninstallerFilename { get; }
-        public static bool UniversalUninstallerIsAvailable { get; }
-
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
-            if (target.UninstallerKind != UninstallerType.SimpleDelete)
-                return;
+            ArgumentNullException.ThrowIfNull(target);
+            if (target.UninstallerKind != UninstallerType.SimpleDelete || target.IsProtected ||
+                !FolderRemoval.IsCandidate(target.InstallLocation)) return;
 
-            if (target.UninstallString == null)
-            {
-                target.UninstallString = UniversalUninstallerIsAvailable
-                    ? GetNewUninstallString(target.InstallLocation, false)
-                    : GetOldSimpleDeleteString(target.InstallLocation, false);
-            }
-
-            if (target.QuietUninstallString == null)
-            {
-                target.QuietUninstallString = UniversalUninstallerIsAvailable
-                    ? GetNewUninstallString(target.InstallLocation, true)
-                    : GetOldSimpleDeleteString(target.InstallLocation, true);
-            }
+            var helper = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, FolderRemoval.Executable);
+            if (!File.Exists(helper)) return;
+            var folder = Path.TrimEndingDirectorySeparator(target.InstallLocation);
+            target.UninstallString = $"\"{helper}\" \"{folder}\"";
+            target.QuietUninstallString = $"\"{helper}\" /Q \"{folder}\"";
         }
 
         public string[] RequiredValueNames { get; } = {
@@ -66,19 +38,5 @@ namespace UninstallTools.Factory.InfoAdders
         };
 
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunDeadLast;
-
-        private static string GetNewUninstallString(string installLocation, bool quiet)
-        {
-            return quiet
-                ? $"\"{UniversalUninstallerFilename.FullName}\" /Q \"{installLocation}\\\""
-                : $"\"{UniversalUninstallerFilename.FullName}\" \"{installLocation}\\\"";
-        }
-
-        private static string GetOldSimpleDeleteString(string installLocation, bool quiet)
-        {
-            return quiet
-                ? $"cmd.exe /C del /F /S /Q \"{installLocation}\\\""
-                : $"cmd.exe /C del /S \"{installLocation}\\\" && pause";
-        }
     }
 }

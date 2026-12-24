@@ -87,10 +87,6 @@
     <value>DotNetZip</value>
     <comment>jp translator: what's this?</comment>
   </data>
-  <data name="linkLabel9.Text" xml:space="preserve">
-    <value>es.exe (Everything용 명령줄 도구)</value>
-    <comment>Almost all the translations here were in English</comment>
-  </data>
   <data name="linkLabel3.Text" xml:space="preserve">
     <value>모던 UI 아이콘들</value>
     <comment>Si "Modern UI Icons" significa "Iconos de Interfaz de Usuario Moderno" la traducción será "Iconos Modernos de Interface de Usuario"</comment>

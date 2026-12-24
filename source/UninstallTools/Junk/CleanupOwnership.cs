@@ -29,6 +29,12 @@ internal sealed class CleanupOwnership
         }
     }
 
+    internal bool HasExclusiveFolder(ApplicationUninstallerEntry target)
+    {
+        var path = PathTools.NormalizeFilesystemPathForComparison(target.InstallLocation);
+        return path != null && !_files.HasOtherOwnerBelow(path, target) && !_files.HasOtherOwnerAbove(path, target, out _);
+    }
+
     internal bool CanRemove(IJunkResult item)
     {
         var app = item.Application;

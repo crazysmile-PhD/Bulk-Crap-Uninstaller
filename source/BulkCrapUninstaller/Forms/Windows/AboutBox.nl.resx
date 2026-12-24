@@ -130,7 +130,4 @@ Uninstaller)</value>
   <data name="$this.Text" xml:space="preserve">
     <value>Over BCUninstaller (Bulk Crap Uninstaller)</value>
   </data>
-  <data name="linkLabel9.Text" xml:space="preserve">
-    <value>es.exe (CLI voor Everything)</value>
-  </data>
 </root>

@@ -43,11 +43,12 @@ namespace Klocman.Forms
             timerFadeout.Start();
         }
 
-        protected override void OnClosed(EventArgs e)
+        protected override void OnFormClosed(FormClosedEventArgs e)
         {
             _owner.Move -= OnOwnerMove;
             _owner.Resize -= OnOwnerResize;
             _owner.FormClosed -= OnOwnerClosed;
+            base.OnFormClosed(e);
         }
 
         protected override void OnGotFocus(EventArgs e)

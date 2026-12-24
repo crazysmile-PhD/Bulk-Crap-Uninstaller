@@ -1,8 +1,12 @@
+#nullable enable annotations
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Klocman;
+using Klocman.Tools;
+using UninstallTools.Junk;
 
 namespace UninstallTools.Factory;
 
@@ -52,6 +56,24 @@ public sealed class InventorySnapshot
 
         var matches = Entries.Where(SameIdentity).Take(2).ToArray();
         return matches.Length == 1 ? matches[0] : selected;
+    }
+
+    // Folder-only removal cannot rely on an installer to protect shared components.
+    public bool CanRemoveFolders(IEnumerable<ApplicationUninstallerEntry> targets)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        CleanupOwnership? ownership = null;
+        foreach (var entry in targets)
+        {
+            if (entry.UninstallerKind != UninstallerType.SimpleDelete) continue;
+            if (!CanClean || !Entries.Contains(entry) || entry.IsProtected || !FolderRemoval.IsCandidate(entry.InstallLocation) ||
+                UninstallToolsGlobalConfig.IsKnownFolder(entry.InstallLocation) ||
+                CustomProgramFiles.Any(root => PathTools.IsFilesystemPathInsideBasePath(entry.InstallLocation, root, true)))
+                return false;
+            ownership ??= new CleanupOwnership(Entries);
+            if (!ownership.HasExclusiveFolder(entry)) return false;
+        }
+        return true;
     }
 
     public bool Matches(ApplicationDiscoveryOptions current) =>

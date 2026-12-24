@@ -192,6 +192,15 @@ namespace BulkCrapUninstaller.Functions
                         taskEntries = wizard.Results;
                     }
 
+                    var folders = taskEntries.Select(item => item.UninstallerEntry)
+                        .Where(app => app.UninstallerKind == UninstallerType.SimpleDelete).ToList();
+                    if (folders.Count > 0 && !CanScan(false)) return;
+                    if (!_listView.Snapshot.CanRemoveFolders(folders))
+                    {
+                        MessageBoxes.ProtectedItemError(string.Join(Environment.NewLine, folders.Select(app => app.InstallLocation)));
+                        return;
+                    }
+
                     _visibleCallback(false);
                     _listView.InvalidateInventory();
 

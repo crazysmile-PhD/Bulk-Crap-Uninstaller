@@ -60,6 +60,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="labelMessage.Text" xml:space="preserve">
-    <value>請選擇要刪除的文件。你可以雙擊項目以從檔案總管中查看它。要查看完整路徑，請將滑鼠停在項目上。警告：只刪除你知道且不需要的檔案。</value>
+    <value>只勾選確定要永久刪除的項目。將滑鼠移到項目上可查看完整路徑，按兩下檔案可在檔案總管中查看。</value>
   </data>
 </root>

@@ -8,10 +8,7 @@ namespace BulkCrapUninstaller.Forms
     {
 
 
-
         private IContainer components = null;
-
-
 
 
         protected override void Dispose(bool disposing)
@@ -46,7 +43,6 @@ namespace BulkCrapUninstaller.Forms
             panel5 = new Panel();
             flowLayoutPanel1 = new FlowLayoutPanel();
             linkLabel6 = new LinkLabel();
-            linkLabel9 = new LinkLabel();
             linkLabel3 = new LinkLabel();
             linkLabel1 = new LinkLabel();
             linkLabel5 = new LinkLabel();
@@ -75,10 +71,8 @@ namespace BulkCrapUninstaller.Forms
             SuspendLayout();
 
 
-
             resources.ApplyResources(labelName, "labelName");
             labelName.Name = "labelName";
-
 
 
             resources.ApplyResources(labelVersion, "labelVersion");
@@ -90,10 +84,8 @@ namespace BulkCrapUninstaller.Forms
             labelCopyright.Name = "labelCopyright";
 
 
-
             resources.ApplyResources(labelCompanyName, "labelCompanyName");
             labelCompanyName.Name = "labelCompanyName";
-
 
 
             resources.ApplyResources(groupBox1, "groupBox1");
@@ -104,22 +96,18 @@ namespace BulkCrapUninstaller.Forms
             groupBox1.TabStop = false;
 
 
-
             resources.ApplyResources(panel1, "panel1");
             panel1.Controls.Add(labelis64);
             panel1.Controls.Add(labelPortable);
             panel1.Name = "panel1";
 
 
-
             resources.ApplyResources(labelis64, "labelis64");
             labelis64.Name = "labelis64";
 
 
-
             resources.ApplyResources(labelPortable, "labelPortable");
             labelPortable.Name = "labelPortable";
-
 
 
             resources.ApplyResources(panel4, "panel4");
@@ -128,10 +116,8 @@ namespace BulkCrapUninstaller.Forms
             panel4.Name = "panel4";
 
 
-
             resources.ApplyResources(labelArchitecture, "labelArchitecture");
             labelArchitecture.Name = "labelArchitecture";
-
 
 
             groupBox2.Controls.Add(panel5);
@@ -140,16 +126,13 @@ namespace BulkCrapUninstaller.Forms
             groupBox2.TabStop = false;
 
 
-
             panel5.Controls.Add(flowLayoutPanel1);
             resources.ApplyResources(panel5, "panel5");
             panel5.Name = "panel5";
 
 
-
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(linkLabel6);
-            flowLayoutPanel1.Controls.Add(linkLabel9);
             flowLayoutPanel1.Controls.Add(linkLabel3);
             flowLayoutPanel1.Controls.Add(linkLabel1);
             flowLayoutPanel1.Controls.Add(linkLabel5);
@@ -159,19 +142,10 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1.Name = "flowLayoutPanel1";
 
 
-
             resources.ApplyResources(linkLabel6, "linkLabel6");
             linkLabel6.Name = "linkLabel6";
             linkLabel6.TabStop = true;
             linkLabel6.LinkClicked += linkLabel6_LinkClicked;
-
-
-
-            resources.ApplyResources(linkLabel9, "linkLabel9");
-            linkLabel9.Name = "linkLabel9";
-            linkLabel9.TabStop = true;
-            linkLabel9.LinkClicked += linkLabel9_LinkClicked;
-
 
 
             resources.ApplyResources(linkLabel3, "linkLabel3");
@@ -180,12 +154,10 @@ namespace BulkCrapUninstaller.Forms
             linkLabel3.LinkClicked += linkLabel3_LinkClicked;
 
 
-
             resources.ApplyResources(linkLabel1, "linkLabel1");
             linkLabel1.Name = "linkLabel1";
             linkLabel1.TabStop = true;
             linkLabel1.LinkClicked += linkLabel1_LinkClicked;
-
 
 
             resources.ApplyResources(linkLabel5, "linkLabel5");
@@ -194,12 +166,10 @@ namespace BulkCrapUninstaller.Forms
             linkLabel5.LinkClicked += linkLabel5_LinkClicked;
 
 
-
             resources.ApplyResources(linkLabel2, "linkLabel2");
             linkLabel2.Name = "linkLabel2";
             linkLabel2.TabStop = true;
             linkLabel2.LinkClicked += linkLabel2_LinkClicked;
-
 
 
             resources.ApplyResources(linkLabel7, "linkLabel7");
@@ -208,12 +178,10 @@ namespace BulkCrapUninstaller.Forms
             linkLabel7.LinkClicked += linkLabel7_LinkClicked;
 
 
-
             resources.ApplyResources(linkLabel8, "linkLabel8");
             linkLabel8.Name = "linkLabel8";
             linkLabel8.TabStop = true;
             linkLabel8.LinkClicked += linkLabel8_LinkClicked;
-
 
 
             resources.ApplyResources(button1, "button1");
@@ -223,12 +191,10 @@ namespace BulkCrapUninstaller.Forms
             button1.Click += button1_Click;
 
 
-
             resources.ApplyResources(linkLabel4, "linkLabel4");
             linkLabel4.Name = "linkLabel4";
             linkLabel4.TabStop = true;
             linkLabel4.LinkClicked += linkLabel4_LinkClicked;
-
 
 
             resources.ApplyResources(groupBox3, "groupBox3");
@@ -238,19 +204,16 @@ namespace BulkCrapUninstaller.Forms
             groupBox3.TabStop = false;
 
 
-
             resources.ApplyResources(panel3, "panel3");
             panel3.Controls.Add(labelCopyright);
             panel3.Controls.Add(labelCompanyName);
             panel3.Name = "panel3";
 
 
-
             imageBox.BorderStyle = BorderStyle.Fixed3D;
             resources.ApplyResources(imageBox, "imageBox");
             imageBox.Image = Properties.Resources.bigImage;
             imageBox.Name = "imageBox";
-
 
 
             panel2.Controls.Add(groupBox4);
@@ -262,21 +225,17 @@ namespace BulkCrapUninstaller.Forms
             panel2.Name = "panel2";
 
 
-
             groupBox4.Controls.Add(flowLayoutPanel2);
             resources.ApplyResources(groupBox4, "groupBox4");
             groupBox4.Name = "groupBox4";
             groupBox4.TabStop = false;
 
 
-
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Name = "flowLayoutPanel2";
 
 
-
             usageTracker1.ContainerControl = this;
-
 
 
             AcceptButton = button1;
@@ -343,6 +302,5 @@ namespace BulkCrapUninstaller.Forms
         private FlowLayoutPanel flowLayoutPanel2;
         private Panel panel5;
         private LinkLabel linkLabel8;
-        private LinkLabel linkLabel9;
     }
 }

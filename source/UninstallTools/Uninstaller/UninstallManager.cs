@@ -83,6 +83,12 @@ namespace UninstallTools.Uninstaller
                     // Store entries can be cached; never execute their saved command strings.
                     startInfo = CreateStoreStartInfo(entry, UninstallToolsGlobalConfig.AssemblyLocation);
                 }
+                else if (entry.UninstallerKind == UninstallerType.SimpleDelete)
+                {
+                    // Never execute an old cached del command or let the shell reparse a folder.
+                    startInfo = CreateFolderStartInfo(entry, UninstallToolsGlobalConfig.AssemblyLocation,
+                        silentIfAvailable && entry.QuietUninstallPossible);
+                }
                 else if (silentIfAvailable && entry.QuietUninstallPossible)
                 {
 
@@ -155,6 +161,22 @@ namespace UninstallTools.Uninstaller
             {
                 throw new FormatException(ex.Message, ex);
             }
+        }
+
+        internal static ProcessStartInfo CreateFolderStartInfo(ApplicationUninstallerEntry entry, string directory, bool quiet)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            if (entry.UninstallerKind != UninstallerType.SimpleDelete || entry.IsProtected ||
+                !FolderRemoval.IsCandidate(entry.InstallLocation) || UninstallToolsGlobalConfig.IsKnownFolder(entry.InstallLocation) ||
+                UninstallToolsGlobalConfig.IsSystemDirectory(entry.InstallLocation) || !Path.IsPathFullyQualified(directory))
+                throw new IOException("Cannot verify an application-specific directory.");
+            var helper = Path.Combine(directory, FolderRemoval.Executable);
+            if (!File.Exists(helper) || FileSystemGuard.HasLink(helper))
+                throw new IOException("The folder removal helper is unavailable.");
+            var start = new ProcessStartInfo(helper);
+            if (quiet) start.ArgumentList.Add("/Q");
+            start.ArgumentList.Add(Path.TrimEndingDirectorySeparator(entry.InstallLocation));
+            return start;
         }
 
         internal static ProcessStartInfo CreateStoreStartInfo(ApplicationUninstallerEntry entry, string helperDirectory)

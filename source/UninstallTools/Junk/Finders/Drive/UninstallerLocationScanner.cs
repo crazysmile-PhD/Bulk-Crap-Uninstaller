@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
@@ -32,7 +33,7 @@ namespace UninstallTools.Junk.Finders.Drive
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
             var uninLoc = target.UninstallerLocation;
-            if (string.IsNullOrEmpty(uninLoc) || !Path.IsPathFullyQualified(uninLoc) || JunkPath.HasLink(uninLoc)) yield break;
+            if (string.IsNullOrEmpty(uninLoc) || !Path.IsPathFullyQualified(uninLoc) || FileSystemGuard.HasLink(uninLoc)) yield break;
 
             if (_allProgramFiles.Any(x => PathTools.IsFilesystemPathInsideBasePath(x, uninLoc, false))
                 && !CheckIfDirIsStillUsed(uninLoc, GetOtherInstallLocations(target)))

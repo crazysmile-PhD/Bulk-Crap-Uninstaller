@@ -144,17 +144,6 @@ namespace Klocman.Forms
                 StartWork();
         }
 
-        protected override void OnClosing(CancelEventArgs e)
-        {
-            if (Owner != null)
-            {
-                Owner.Move -= OwnerOnMove;
-                Owner.Resize -= OwnerOnMove;
-            }
-
-            base.OnClosing(e);
-        }
-
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (_waitForWorkOnCancel && !_workFinished && e.CloseReason == CloseReason.UserClosing)
@@ -167,6 +156,11 @@ namespace Klocman.Forms
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            if (Owner != null)
+            {
+                Owner.Move -= OwnerOnMove;
+                Owner.Resize -= OwnerOnMove;
+            }
             _controller.Cancel();
             base.OnFormClosed(e);
         }

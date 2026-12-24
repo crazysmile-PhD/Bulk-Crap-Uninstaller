@@ -1,62 +1,71 @@
-﻿using System;
-using System.Drawing;
+using System;
+using System.Globalization;
 using System.IO;
-using System.Linq;
+using System.Text;
 using System.Windows.Forms;
+using Klocman;
 using Klocman.Forms;
 using Klocman.Tools;
 using UniversalUninstaller.Properties;
 
-namespace UniversalUninstaller
+namespace UniversalUninstaller;
+
+internal sealed partial class UninstallSelection : Form
 {
-    public sealed partial class UninstallSelection : Form
+    private static readonly CompositeFormat TitleFormat = CompositeFormat.Parse(Localisation.UninstallSelection_Title);
+    private readonly string _target;
+    private RemovalPlan? _plan;
+
+    // Closing the window or cancelling work never confirms an uninstall.
+    internal int ExitCode { get; private set; } = 1;
+
+    internal UninstallSelection(DirectoryInfo target)
     {
-        public UninstallSelection(DirectoryInfo target)
-        {
-            InitializeComponent();
-            targetList1.Populate(target);
-
-            try
-            {
-                Icon = ProcessTools.GetIconFromEntryExe();
-            }
-            catch (Exception ex)
-            {
-
-                var handle = Resources.icon.GetHicon();
-                Icon = DrawingTools.CreateOwnedIconFromHandle(handle);
-
-                Console.WriteLine(ex);
-                Klocman.LogWriter.WriteMessageToLog(ex.ToString());
-            }
-
-            Text = string.Format(Localisation.UninstallSelection_Title, target.Name);
-        }
-
-        private void buttonDelete_Click(object sender, EventArgs e)
-        {
-            var ex = LoadingDialog.ShowDialog(this, Localisation.UninstallSelection_DeleteProgress_Title,
-                _ => Program.DeleteItems(targetList1.GetItemsToDelete().ToList()));
-
-            if (ex != null)
-            {
-                Console.WriteLine(ex);
-                MessageBox.Show(ex.ToString(), Localisation.UninstallSelection_DeleteProgress_FailedTitle,
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-                DeleteFailed = true;
-            }
-
-            Close();
-        }
-
-        public bool WasCancelled { get; private set; }
-        public bool DeleteFailed { get; private set; }
-
-        private void buttonCancel_Click(object sender, EventArgs e)
-        {
-            WasCancelled = true;
-            Close();
-        }
+        InitializeComponent();
+        _target = target.FullName;
+        buttonDelete.Enabled = false;
+        Text = string.Format(CultureInfo.CurrentCulture, TitleFormat, target.Name);
+        try { Icon = ProcessTools.GetIconFromEntryExe(); }
+        catch (Exception ex) { LogWriter.WriteExceptionToLog(ex); }
     }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        var error = LoadingDialog.ShowDialog(this, Text,
+            progress => _plan = FolderRemoval.Review(_target, progress.CancellationToken), waitForWorkOnCancel: true);
+        if (error != null || _plan == null)
+        {
+            Finish(error);
+            return;
+        }
+        targetList1.Populate(_plan.Root);
+        buttonDelete.Enabled = true;
+    }
+
+    private void buttonDelete_Click(object? sender, EventArgs e)
+    {
+        var plan = _plan;
+        if (plan == null || !plan.HasSelection) return;
+        buttonDelete.Enabled = false;
+        var result = 1;
+        var error = LoadingDialog.ShowDialog(this, Localisation.UninstallSelection_DeleteProgress_Title,
+            progress => result = plan.DeleteSelected(progress.CancellationToken), waitForWorkOnCancel: true);
+        if (error == null) ExitCode = result;
+        Finish(error);
+    }
+
+    private void Finish(Exception? error)
+    {
+        if (error != null && error is not OperationCanceledException)
+        {
+            ExitCode = 161;
+            LogWriter.WriteExceptionToLog(error);
+            MessageBox.Show(this, error.Message, Localisation.UninstallSelection_DeleteProgress_FailedTitle,
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        Close();
+    }
+
+    private void buttonCancel_Click(object? sender, EventArgs e) => Close();
 }

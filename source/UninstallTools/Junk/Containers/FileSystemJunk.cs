@@ -5,6 +5,7 @@
 
 using System;
 using System.IO;
+using Klocman;
 using Klocman.Tools;
 using Microsoft.VisualBasic.FileIO;
 
@@ -17,13 +18,13 @@ namespace UninstallTools.Junk.Containers
         {
             Path = path ?? throw new ArgumentNullException(nameof(path));
             _reviewedPath = path.FullName;
-            CanReview = path is not DirectoryInfo { Parent: null } && !JunkPath.HasLink(_reviewedPath);
+            CanReview = path is not DirectoryInfo { Parent: null } && !FileSystemGuard.HasLink(_reviewedPath);
             if (CanReview)
-                _identity = JunkPath.ReadIdentity(_reviewedPath, path is DirectoryInfo);
+                _identity = FileSystemGuard.ReadIdentity(_reviewedPath, path is DirectoryInfo);
         }
 
         private readonly string _reviewedPath;
-        private readonly JunkPath.Identity? _identity;
+        private readonly FileSystemGuard.Identity? _identity;
         internal bool CanReview { get; }
         internal string ReviewedPath => _reviewedPath;
         public FileSystemInfo Path { get; }
@@ -42,8 +43,8 @@ namespace UninstallTools.Junk.Containers
         public void ValidateForRemoval()
         {
             if (!CanReview || _identity == null || !string.Equals(_reviewedPath, Path.FullName, StringComparison.Ordinal) ||
-                JunkPath.HasLink(_reviewedPath) || Path is DirectoryInfo directory && JunkPath.ContainsLink(directory) ||
-                JunkPath.ReadIdentity(_reviewedPath, Path is DirectoryInfo) != _identity)
+                FileSystemGuard.HasLink(_reviewedPath) || Path is DirectoryInfo directory && FileSystemGuard.ContainsLink(directory) ||
+                FileSystemGuard.ReadIdentity(_reviewedPath, Path is DirectoryInfo) != _identity)
                 throw new IOException($"Cleanup target changed or cannot be verified: {_reviewedPath}");
         }
 
