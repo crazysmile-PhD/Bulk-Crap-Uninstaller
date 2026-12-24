@@ -60,7 +60,19 @@ namespace UninstallTools.Uninstaller
 
         public Exception CurrentError { get; private set; }
 
-        public UninstallStatus CurrentStatus { get; private set; }
+        // A temporary queue-wide pause must not undo an independent pause, skip or completion.
+        private volatile UninstallStatus _status;
+        internal volatile bool QueuePaused;
+
+        public UninstallStatus CurrentStatus
+        {
+            get
+            {
+                var status = _status;
+                return QueuePaused && status == UninstallStatus.Waiting ? UninstallStatus.Paused : status;
+            }
+            private set => _status = value;
+        }
 
         public bool Finished { get; private set; }
 
@@ -98,10 +110,14 @@ namespace UninstallTools.Uninstaller
 
         public void Reset()
         {
-
-            CurrentError = null;
-            CurrentStatus = UninstallStatus.Waiting;
-            Finished = false;
+            lock (_operationLock)
+            {
+                if (IsRunning) return;
+                CurrentError = null;
+                _skipLevel = SkipCurrentLevel.None;
+                Finished = false;
+                CurrentStatus = UninstallStatus.Waiting;
+            }
         }
 
 
@@ -160,8 +176,12 @@ namespace UninstallTools.Uninstaller
                 if (Finished)
                     return;
 
-                if (!IsRunning && CurrentStatus == UninstallStatus.Waiting)
-                    CurrentStatus = UninstallStatus.Skipped;
+                if (!IsRunning)
+                {
+                    if (CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Paused)
+                        CurrentStatus = UninstallStatus.Skipped;
+                    return;
+                }
 
 
                 if (CurrentStatus == UninstallStatus.Uninstalling &&
@@ -665,7 +685,7 @@ namespace UninstallTools.Uninstaller
         {
             lock (_operationLock)
             {
-                if (CurrentStatus == UninstallStatus.Waiting)
+                if (_status == UninstallStatus.Waiting)
                     CurrentStatus = UninstallStatus.Paused;
             }
         }
@@ -674,7 +694,7 @@ namespace UninstallTools.Uninstaller
         {
             lock (_operationLock)
             {
-                if (CurrentStatus == UninstallStatus.Paused)
+                if (_status == UninstallStatus.Paused)
                     CurrentStatus = UninstallStatus.Waiting;
             }
         }
