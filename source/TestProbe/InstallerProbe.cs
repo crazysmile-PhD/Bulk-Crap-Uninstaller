@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Klocman;
 using Klocman.WindowsInstaller;
 using UninstallTools;
 using UninstallTools.Uninstaller;
@@ -64,8 +65,9 @@ internal static class InstallerProbe
             !File.Exists(file) || File.ReadAllText(file) != id.ToString("D"))
             throw new InvalidDataException("The synthetic MSI identity or payload did not match.");
         var exe = Path.ChangeExtension(file, ".exe");
-        if (!File.Exists(exe) || !product.GetComponents(CancellationToken.None).Contains(exe, StringComparer.OrdinalIgnoreCase))
-            throw new InvalidDataException("Could not resolve the fixture component through its local MSI package.");
+        if (!File.Exists(exe) || File.ReadAllText(exe) != id.ToString("D"))
+            throw new InvalidDataException("The synthetic MSI executable marker did not match.");
+        Console.WriteLine($"Installer folder is registered: {InstallerFolders.Contains(Path.GetDirectoryName(file)!)}");
 
         var entry = new ApplicationUninstallerEntry
         {
@@ -129,7 +131,7 @@ internal static class InstallerProbe
             """;
 
         const int create = 3;
-        Check(NativeMethods.OpenDatabase(path, create, out var database));
+        Check(MsiOpenDatabaseW(path, create, out var database));
         try
         {
             Check(MsiGetSummaryInformationW(database, 0, 7, out var summary));
@@ -144,17 +146,17 @@ internal static class InstallerProbe
                 Check(MsiSummaryInfoSetPropertyW(summary, 15, 3, 0, 0, null));
                 Check(MsiSummaryInfoPersist(summary));
             }
-            finally { _ = NativeMethods.CloseHandle(summary); }
+            finally { _ = MsiCloseHandle(summary); }
 
             foreach (var statement in statements.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
-                Check(NativeMethods.OpenView(database, statement, out var view), statement);
-                try { Check(NativeMethods.ExecuteView(view, 0), statement); }
-                finally { _ = NativeMethods.CloseHandle(view); }
+                Check(MsiDatabaseOpenViewW(database, statement, out var view), statement);
+                try { Check(MsiViewExecute(view, 0), statement); }
+                finally { _ = MsiCloseHandle(view); }
             }
             Check(MsiDatabaseCommit(database));
         }
-        finally { _ = NativeMethods.CloseHandle(database); }
+        finally { _ = MsiCloseHandle(database); }
     }
 
     private static void SetText(uint summary, int field, string value) =>
@@ -164,6 +166,22 @@ internal static class InstallerProbe
     {
         if (result != 0) throw new Win32Exception(result, $"{context} failed with MSI code {result}.");
     }
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("msi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int MsiOpenDatabaseW(string path, nint mode, out uint database);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("msi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int MsiDatabaseOpenViewW(uint database, string query, out uint view);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern int MsiViewExecute(uint view, uint record);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern int MsiCloseHandle(uint handle);
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("msi.dll", ExactSpelling = true)]

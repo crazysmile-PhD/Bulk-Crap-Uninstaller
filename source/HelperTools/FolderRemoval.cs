@@ -43,6 +43,8 @@ internal sealed class RemovalPlan
             var parent = _items[i];
             if (parent.Info is not DirectoryInfo directory) continue;
             cancellationToken.ThrowIfCancellationRequested();
+            if (InstallerFolders.Contains(directory.FullName))
+                throw new IOException($"Windows Installer manages this folder: {directory.FullName}");
             foreach (var entry in directory.EnumerateFileSystemInfos())
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -67,7 +69,8 @@ internal sealed class RemovalPlan
     internal void ValidateContents()
     {
         foreach (var item in _items)
-            if (FileSystemGuard.ReadIdentity(item.Info.FullName, item.Info is DirectoryInfo) != item.Identity)
+            if ((item.Info is DirectoryInfo && InstallerFolders.Contains(item.Info.FullName)) ||
+                FileSystemGuard.ReadIdentity(item.Info.FullName, item.Info is DirectoryInfo) != item.Identity)
                 throw new IOException($"The reviewed item changed: {item.Info.FullName}");
     }
 
@@ -88,7 +91,11 @@ internal sealed class RemovalPlan
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (item.Info is DirectoryInfo)
+                {
+                    if (InstallerFolders.Contains(item.Info.FullName))
+                        throw new IOException($"Windows Installer manages this folder: {item.Info.FullName}");
                     directories.Add(item, FileSystemGuard.OpenReviewed(item.Info.FullName, true, item.Identity, item.Selected));
+                }
                 else if (item.Selected && FileSystemGuard.ReadIdentity(item.Info.FullName, false) != item.Identity)
                     throw new IOException($"The reviewed item changed: {item.Info.FullName}");
             }

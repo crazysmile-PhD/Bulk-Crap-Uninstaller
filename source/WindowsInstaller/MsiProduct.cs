@@ -14,7 +14,6 @@ internal sealed class MsiProduct
 {
     private readonly Func<string, string, string?> _query;
     private readonly Dictionary<string, string?> _properties = new(StringComparer.Ordinal);
-    private IReadOnlyCollection<string>? _components;
 
     internal MsiProduct(Guid id, Func<string, string, string?>? query = null)
     {
@@ -53,15 +52,6 @@ internal sealed class MsiProduct
         }
     }
 
-    internal IReadOnlyCollection<string> GetComponents(CancellationToken cancellationToken, MsiPackage.LookupTimings? timings = null)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        lock (_properties)
-        {
-            return _components ??= MsiPackage.FindComponents(Code, GetProperty("LocalPackage"), timings, cancellationToken);
-        }
-    }
-
     private static string? ReadProperty(string product, string name)
     {
         Span<char> buffer = stackalloc char[512];
@@ -76,10 +66,19 @@ internal sealed class MsiProduct
         return result == 0 && length > 0 && length < buffer.Length ? buffer[..length].ToString() : null;
     }
 
+    internal static bool IsCacheFile(string? path, string windows)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(windows)) return false;
+        var directory = Path.Combine(windows, "Installer");
+        return string.Equals(directory, Path.GetDirectoryName(path), StringComparison.OrdinalIgnoreCase)
+            && path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)
+            && !Path.GetFileName(path).Contains(':', StringComparison.Ordinal);
+    }
+
     internal X509Certificate2? GetCertificate()
     {
         var path = GetProperty("LocalPackage");
-        return MsiPackage.IsCacheFile(path, Environment.GetFolderPath(Environment.SpecialFolder.Windows))
+        return IsCacheFile(path, Environment.GetFolderPath(Environment.SpecialFolder.Windows))
             ? ReadSignature(path!)
             : null;
     }

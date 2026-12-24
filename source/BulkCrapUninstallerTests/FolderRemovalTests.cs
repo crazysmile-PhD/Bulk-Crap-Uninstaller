@@ -25,6 +25,29 @@ public sealed class FolderRemovalTests
         if (Directory.Exists(_root.FullName)) Directory.Delete(_root.FullName, true);
     }
 
+    [TestMethod]
+    public void InstallerFolderVetoAppliesToTheExactPathAndItsChildrenOnly()
+    {
+        var folder = Path.Combine(_root.FullName, "App");
+        var sibling = Path.Combine(_root.FullName, "AppPlus");
+        var child = Path.Combine(folder, "bin");
+        bool Contains(string key) => string.Equals(key, folder + '\\', StringComparison.OrdinalIgnoreCase);
+        Assert.IsTrue(InstallerFolders.Matches(folder, false, Contains));
+        Assert.IsTrue(InstallerFolders.Matches(child, true, Contains));
+        Assert.IsFalse(InstallerFolders.Matches(child, false, Contains));
+        Assert.IsFalse(InstallerFolders.Matches(sibling, true, Contains));
+        Assert.IsFalse(InstallerFolders.Matches(_root.FullName, true, Contains));
+    }
+
+    [TestMethod]
+    public void AnInstallerRegistrationWithoutATrailingSlashIsAlsoProtected()
+    {
+        var folder = Path.Combine(_root.FullName, "Example");
+        Assert.IsTrue(InstallerFolders.Matches(folder + '\\', false, key => key == folder));
+        Assert.IsFalse(InstallerFolders.Matches(folder, true, key =>
+            key == Path.TrimEndingDirectorySeparator(Path.GetTempPath())));
+    }
+
     [STATestMethod]
     public void FolderReviewTracksPartialSelectionDefaultsToCancelAndDisablesEmptyDeletion()
     {

@@ -253,7 +253,8 @@ namespace UninstallTools.Factory
         {
             if (candidates.Count == 0) return [];
             var owners = new CleanupOwnership(installed);
-            return candidates.Where(owners.HasExclusiveFolder).ToList();
+            return candidates.Where(item => owners.HasExclusiveFolder(item) &&
+                FolderRemoval.IsCandidate(item.InstallLocation)).ToList();
         }
 
         private static bool ShouldSkipDirectory(DirectoryInfo directory) =>

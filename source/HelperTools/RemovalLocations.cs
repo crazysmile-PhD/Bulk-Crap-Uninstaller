@@ -111,9 +111,10 @@ internal sealed class RemovalLocations
                 path.Contains(".\\", StringComparison.Ordinal) || path.Contains(" \\", StringComparison.Ordinal) ||
                 !string.Equals(path, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) return false;
             return !IsRoot(path) && !(directory && SharedNames.Contains(Path.GetFileName(path))) &&
-                   !_trees.Any(root => path.StartsWith(root, StringComparison.OrdinalIgnoreCase));
+                   !_trees.Any(root => path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) &&
+                   !InstallerFolders.Contains(directory ? path : Path.GetDirectoryName(path)!, includeParents: true);
         }
-        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
+        catch (Exception ex) when (ExternalFailure.Path(ex))
         {
             return false;
         }

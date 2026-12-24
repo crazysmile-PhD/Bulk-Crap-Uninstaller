@@ -34,8 +34,6 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
         foreach (var entry in inventory)
         {
             _installed.Add(PathTools.NormalizeFilesystemPathForComparison(entry.InstallLocation), entry);
-            foreach (var marker in entry.InstallerFiles ?? [])
-                _installed.Add(PathTools.NormalizeFilesystemPathForComparison(marker), entry);
             _installed.Add(PathTools.NormalizeFilesystemPathForComparison(entry.UninstallerLocation), entry);
         }
 

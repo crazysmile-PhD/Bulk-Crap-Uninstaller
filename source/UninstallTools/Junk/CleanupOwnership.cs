@@ -21,8 +21,6 @@ internal sealed class CleanupOwnership
             _files.Add(PathTools.NormalizeFilesystemPathForComparison(app.InstallLocation), app);
             _files.Add(PathTools.NormalizeFilesystemPathForComparison(app.UninstallerLocation), app);
             _files.Add(PathTools.NormalizeFilesystemPathForComparison(app.UninstallerFullFilename), app);
-            foreach (var marker in app.InstallerFiles ?? [])
-                _files.Add(PathTools.NormalizeFilesystemPathForComparison(marker), app);
             foreach (var executable in app.SortedExecutables ?? [])
                 _files.Add(PathTools.NormalizeFilesystemPathForComparison(executable), app);
 

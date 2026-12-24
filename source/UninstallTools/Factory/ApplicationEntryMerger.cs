@@ -54,7 +54,6 @@ namespace UninstallTools.Factory
             if (string.IsNullOrEmpty(target.CustomNote)) target.CustomNote = source.CustomNote;
             target.WebsiteText ??= source.WebsiteText;
             target.IconBitmap ??= source.IconBitmap;
-            target.InstallerFiles ??= source.InstallerFiles;
             target.SortedExecutables ??= source.SortedExecutables;
             if (target.DisplayIcon == null && source.DisplayIcon != null) target.DisplayIcon = source.DisplayIcon;
             if (target.EstimatedSize == default) target.EstimatedSize = source.EstimatedSize;

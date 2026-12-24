@@ -6,10 +6,7 @@
 #nullable enable
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
-using System.Linq;
 using System.Threading;
 using Klocman.WindowsInstaller;
 
@@ -19,8 +16,6 @@ namespace UninstallTools.Factory.InfoAdders
     {
         private readonly ConcurrentDictionary<Guid, MsiProduct> _products = new();
         private readonly CancellationToken _cancellationToken;
-
-        internal MsiPackage.LookupTimings? Timings { get; init; }
 
         public MsiInfoAdder() : this(CancellationToken.None) { }
 
@@ -35,9 +30,6 @@ namespace UninstallTools.Factory.InfoAdders
             if (!product.IsInstalled) return;
 
             ApplyProperties(target, product);
-            // The normal directory scanner already covers a registered location.
-            if (string.IsNullOrWhiteSpace(target.InstallLocation))
-                ApplyComponents(target, product.GetComponents(_cancellationToken, Timings));
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
@@ -46,7 +38,7 @@ namespace UninstallTools.Factory.InfoAdders
             entry.UninstallerKind == UninstallerType.Msiexec && entry.BundleProviderKey != Guid.Empty &&
             (string.IsNullOrEmpty(entry.RawDisplayName) || string.IsNullOrEmpty(entry.DisplayVersion) ||
              string.IsNullOrEmpty(entry.Publisher) || string.IsNullOrEmpty(entry.InstallLocation) ||
-             string.IsNullOrEmpty(entry.InstallSource) || string.IsNullOrEmpty(entry.UninstallerFullFilename) ||
+             string.IsNullOrEmpty(entry.InstallSource) ||
              string.IsNullOrEmpty(entry.DisplayIcon) || string.IsNullOrEmpty(entry.WebsiteText) || entry.InstallDate == default);
 
         internal static void ApplyProperties(ApplicationUninstallerEntry entry, MsiProduct product)
@@ -64,8 +56,6 @@ namespace UninstallTools.Factory.InfoAdders
                 entry.InstallLocation = location;
             if (string.IsNullOrEmpty(entry.InstallSource) && product.GetProperty("InstallSource") is { } source)
                 entry.InstallSource = source;
-            if (string.IsNullOrEmpty(entry.UninstallerFullFilename) && product.GetProperty("LocalPackage") is { } package)
-                entry.UninstallerFullFilename = package;
             if (string.IsNullOrEmpty(entry.DisplayIcon) && product.GetProperty("ProductIcon") is { } icon)
                 entry.DisplayIcon = icon;
             if (string.IsNullOrEmpty(entry.WebsiteText) &&
@@ -74,30 +64,6 @@ namespace UninstallTools.Factory.InfoAdders
             if (entry.InstallDate == default && DateTime.TryParseExact(product.GetProperty("InstallDate"), "yyyyMMdd",
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out var installed))
                 entry.InstallDate = installed;
-        }
-
-        internal static void ApplyComponents(ApplicationUninstallerEntry entry, IReadOnlyCollection<string> files)
-        {
-            if (files.Count == 0) return;
-            entry.InstallerFiles = files;
-            var executables = files.Where(static path => path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
-                                                         !UninstallToolsGlobalConfig.IsSystemDirectory(Path.GetDirectoryName(path)))
-                .Select(static path => new FileInfo(path)).ToArray();
-            if (executables.Length == 0) return;
-
-            // Components can also belong to shared runtimes. Do not infer a
-            // single application root from the shortest or busiest directory.
-            var location = executables[0].DirectoryName;
-            if (location != null && Path.GetDirectoryName(location) != null &&
-                executables.All(file => string.Equals(file.DirectoryName, location, StringComparison.OrdinalIgnoreCase)))
-                entry.InferInstallLocation(location);
-
-            var combined = entry.SortedExecutables is { Length: > 0 } existing
-                ? executables.Concat(existing.Select(static path => new FileInfo(path)))
-                    .DistinctBy(static file => file.FullName, StringComparer.OrdinalIgnoreCase)
-                : executables.AsEnumerable();
-            entry.SortedExecutables = AppExecutablesSearcher.SortListExecutables(combined, entry.DisplayName)
-                .Select(static file => file.FullName).ToArray();
         }
     }
 }

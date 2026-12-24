@@ -208,9 +208,6 @@ namespace UninstallTools
             }
         }
 
-        // File evidence only vetoes conflicting folder actions. It cannot
-        // authorize a command or select a directory for deletion.
-        internal IReadOnlyCollection<string>? InstallerFiles { get; set; }
         internal RegisteredAction? Registration { get; set; }
         internal string? RawDisplayName { get; set; }
 
