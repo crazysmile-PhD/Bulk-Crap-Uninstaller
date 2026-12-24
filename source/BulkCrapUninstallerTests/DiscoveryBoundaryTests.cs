@@ -12,6 +12,50 @@ namespace BulkCrapUninstallerTests;
 public sealed class DiscoveryBoundaryTests
 {
     [TestMethod]
+    [DataRow("App")]
+    [DataRow("bin")]
+    [DataRow("Client64")]
+    public void AGenericExecutableSubfolderIsNotProofOfOwnershipOfItsParent(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var root = Directory.CreateTempSubdirectory("bcu-shared-");
+        try
+        {
+            var app = root.CreateSubdirectory(name);
+            var docs = root.CreateSubdirectory("Documents");
+            var exe = Path.Combine(app.FullName, "Editor.exe");
+            File.WriteAllText(exe, "fixture");
+            File.WriteAllText(Path.Combine(docs.FullName, "Keep.txt"), "user data");
+            var found = DirectoryFactory.ScanDirectory(root, []).Single();
+            Assert.AreEqual(app.FullName, found.ConfirmedInstallLocation);
+            Assert.AreEqual(exe, found.SortedExecutables!.Single());
+
+            var registered = new ApplicationUninstallerEntry { InstallLocation = root.FullName, IsRegistered = true };
+            new AppExecutablesSearcher().AddMissingInformation(registered);
+            Assert.AreEqual(exe, registered.SortedExecutables!.Single());
+            Assert.AreEqual(root.FullName, registered.ConfirmedInstallLocation);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void AnIgnoredUtilityInBinCannotHideAnIndependentShortNamedSibling()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-bin-");
+        try
+        {
+            var bin = root.CreateSubdirectory("bin");
+            var app = root.CreateSubdirectory("ABC");
+            File.WriteAllText(Path.Combine(bin.FullName, "7z.exe"), "fixture");
+            File.WriteAllText(Path.Combine(app.FullName, "Example.exe"), "fixture");
+            var found = DirectoryFactory.ScanDirectory(root, []).Single();
+            Assert.AreEqual(app.FullName, found.InstallLocation);
+            Assert.AreEqual(Path.Combine(app.FullName, "Example.exe"), found.SortedExecutables!.Single());
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
     public void ExcludingAnInstalledDirectoryPreservesSiblingApplicationsAtBothDepths()
     {
         var root = Directory.CreateTempSubdirectory("bcu-inventory-");

@@ -201,28 +201,22 @@ namespace UninstallTools.Factory
                 return;
 
             var anyFiles = result.ExecutableFiles.Count != 0;
-            if (UninstallToolsGlobalConfig.IsKnownFolder(directory) || !anyFiles && !result.HasBinaryDirectory)
+            if (UninstallToolsGlobalConfig.IsKnownFolder(directory) || !anyFiles)
             {
                 foreach (var dir in result.OtherSubdirs)
                     CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip, reportError);
             }
-            else if (anyFiles)
+            else
             {
-                var entry = new ApplicationUninstallerEntry { IsRegistered = false, IsOrphaned = true };
-
-                if (level > 0 && AppExecutablesSearcher.IsBinaryDirectory(directory.Name))
+                var entry = new ApplicationUninstallerEntry
                 {
-                    entry.InstallLocation = directory.Parent?.FullName;
-                    entry.RawDisplayName = directory.Parent?.Name;
-                }
-                else
-                {
-                    entry.InstallLocation = directory.FullName;
-                    entry.RawDisplayName = directory.Name;
-
-                    if (level > 0)
-                        entry.Publisher = directory.Parent?.Name;
-                }
+                    IsRegistered = false,
+                    IsOrphaned = true,
+                    InstallLocation = directory.FullName,
+                    RawDisplayName = level > 0 && AppExecutablesSearcher.IsBinaryDirectory(directory.Name)
+                        ? $"{directory.Parent?.Name} ({directory.Name})" : directory.Name,
+                    Publisher = level > 0 ? directory.Parent?.Name : null
+                };
 
                 var sorted = AppExecutablesSearcher.SortListExecutables(result.ExecutableFiles, entry.DisplayNameTrimmed).ToArray();
                 entry.SortedExecutables = sorted.Select(x => x.FullName).ToArray();

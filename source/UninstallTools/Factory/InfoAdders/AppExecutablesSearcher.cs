@@ -63,7 +63,7 @@ namespace UninstallTools.Factory.InfoAdders
 
             try
             {
-                var results = ScanDirectory(new DirectoryInfo(target.InstallLocation));
+                var results = ScanDirectory(new DirectoryInfo(target.InstallLocation), knownInstallation: true);
 
                 target.SortedExecutables = SortListExecutables(results.ExecutableFiles, trimmedDispName)
                     .Select(x => x.FullName).ToArray();
@@ -74,7 +74,7 @@ namespace UninstallTools.Factory.InfoAdders
         private static readonly EnumerationOptions TopLevel = FileSystemGuard.ScanOptions(SearchOption.TopDirectoryOnly);
 
         internal static ScanDirectoryResult ScanDirectory(DirectoryInfo directory, Action<Exception>? reportError = null,
-            HashSet<string>? exclusions = null)
+            HashSet<string>? exclusions = null, bool knownInstallation = false)
         {
             var result = new ScanDirectoryResult();
             if (!WindowsCommands.IsDrivePath(directory.FullName) || FileSystemGuard.HasLink(directory.FullName))
@@ -86,7 +86,6 @@ namespace UninstallTools.Factory.InfoAdders
                 ShouldIncludePredicate = static (ref FileSystemEntry entry) => entry.IsDirectory ||
                     entry.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
             };
-            List<DirectoryInfo>? shortNames = null;
             foreach (var item in children)
             {
                 if (item is FileInfo file)
@@ -97,27 +96,23 @@ namespace UninstallTools.Factory.InfoAdders
                 var subdir = (DirectoryInfo)item;
                 if (exclusions != null && PathTools.MatchesAnyAncestor(exclusions, subdir.FullName)) continue;
                 var name = subdir.Name;
-                if (IsBinaryDirectory(name))
+                if (!knownInstallation)
                 {
-                    try
-                    {
-                        foreach (var binary in subdir.EnumerateFiles("*.exe", TopLevel))
-                        {
-                            result.HasBinaryDirectory = true;
-                            Add(binary);
-                        }
-                    }
-                    catch (Exception ex) when (ExternalFailure.Access(ex)) { reportError?.Invoke(ex); }
-                }
-                else if (name.Length > 3)
-                {
+                    // Merely finding App or bin does not prove that this parent
+                    // and its other children belong to the same application.
                     if (name.Length != 5 || name[2] != '-') result.OtherSubdirs.Add(subdir);
+                    continue;
                 }
-                else (shortNames ??= []).Add(subdir);
+
+                if (!IsBinaryDirectory(name)) continue;
+                try
+                {
+                    foreach (var binary in subdir.EnumerateFiles("*.exe", TopLevel))
+                        Add(binary);
+                }
+                catch (Exception ex) when (ExternalFailure.Access(ex)) { reportError?.Invoke(ex); }
             }
 
-            if (shortNames != null && result.ExecutableFiles.Count == 0 && !result.HasBinaryDirectory)
-                result.OtherSubdirs.AddRange(shortNames);
             return result;
 
             void Add(FileInfo candidate)
@@ -156,7 +151,6 @@ namespace UninstallTools.Factory.InfoAdders
         {
             internal List<FileInfo> ExecutableFiles { get; } = [];
             internal List<DirectoryInfo> OtherSubdirs { get; } = [];
-            internal bool HasBinaryDirectory { get; set; }
         }
     }
 }

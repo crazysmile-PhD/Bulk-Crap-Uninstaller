@@ -15,6 +15,21 @@ namespace BulkCrapUninstallerTests;
 public sealed class RegistryDiscoveryTests
 {
     [TestMethod]
+    public void EnvironmentExpansionCannotHideAnEmbeddedTerminatorOrChangeALiteral()
+    {
+        WithTemporaryRoot(root =>
+        {
+            const string value = @"%SystemRoot%\example.exe";
+            root.SetValue("Command", value, RegistryValueKind.String);
+            Assert.AreEqual(value, root.GetStringSafe("Command"));
+            root.SetValue("Command", value, RegistryValueKind.ExpandString);
+            Assert.AreEqual(Environment.ExpandEnvironmentVariables(value), root.GetStringSafe("Command"));
+            root.SetValue("Command", value + "\0 /all", RegistryValueKind.ExpandString);
+            Assert.Throws<InvalidDataException>(() => root.GetStringSafe("Command"));
+        });
+    }
+
+    [TestMethod]
     public void RegistryStringsPreserveFileIdentityAndRejectEmbeddedTerminators()
     {
         WithTemporaryRoot(root =>
