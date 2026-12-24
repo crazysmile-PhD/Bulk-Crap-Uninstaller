@@ -69,9 +69,6 @@
     <value>显示任务</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>显示浏览器扩展</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>显示服务</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

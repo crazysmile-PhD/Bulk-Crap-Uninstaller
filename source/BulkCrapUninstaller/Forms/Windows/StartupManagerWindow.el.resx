@@ -69,9 +69,6 @@
     <value>Εμφάνιση εργασιών</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Εμφάνιση των επεκτάσεων περιηγητή</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Εμφάνιση των υπηρεσιών</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

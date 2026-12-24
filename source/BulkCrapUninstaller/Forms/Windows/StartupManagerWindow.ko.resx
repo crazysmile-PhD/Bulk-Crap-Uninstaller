@@ -69,9 +69,6 @@
     <value>작업을 표시</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>브라우저 확장 프로그램을 표시</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>서비스 표시</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

@@ -69,9 +69,6 @@
     <value>Taken weergeven</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Browser extensies wergeven</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Services weergeven</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

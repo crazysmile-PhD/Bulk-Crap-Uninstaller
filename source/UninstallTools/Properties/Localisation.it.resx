@@ -333,9 +333,6 @@
     <value>Operazione</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Estensione del navigatore</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Il valore non può essere nullo o vuoto</value>
   </data>

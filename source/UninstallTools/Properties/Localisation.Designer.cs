@@ -627,12 +627,6 @@ namespace UninstallTools.Properties {
             }
         }
 
-        internal static string Startup_Shortname_BrowserHelper {
-            get {
-                return ResourceManager.GetString("Startup_Shortname_BrowserHelper", resourceCulture);
-            }
-        }
-
         internal static string Startup_ShortName_Service {
             get {
                 return ResourceManager.GetString("Startup_ShortName_Service", resourceCulture);

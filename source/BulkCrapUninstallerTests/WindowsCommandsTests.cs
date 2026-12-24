@@ -14,6 +14,21 @@ namespace BulkCrapUninstallerTests;
 public sealed class WindowsCommandsTests
 {
     [TestMethod]
+    public void StartupManagementUsesTheSystemConsoleWithOneFixedSnapIn()
+    {
+        var scheduler = WindowsCommands.ScheduledTasks();
+        var services = WindowsCommands.Services();
+        foreach (var start in new[] { scheduler, services })
+        {
+            Assert.AreEqual(Path.Combine(Environment.SystemDirectory, "mmc.exe"), start.FileName);
+            Assert.IsFalse(start.UseShellExecute);
+            Assert.AreEqual(1, start.ArgumentList.Count);
+        }
+        Assert.AreEqual(Path.Combine(Environment.SystemDirectory, "taskschd.msc"), scheduler.ArgumentList[0]);
+        Assert.AreEqual(Path.Combine(Environment.SystemDirectory, "services.msc"), services.ArgumentList[0]);
+    }
+
+    [TestMethod]
     public void SettingsAndSystemProtectionOpenWindowsToolsOutsideTheInventory()
     {
         var apps = WindowsCommands.InstalledApps();

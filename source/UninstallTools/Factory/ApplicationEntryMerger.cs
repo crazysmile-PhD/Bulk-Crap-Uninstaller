@@ -23,7 +23,7 @@ namespace UninstallTools.Factory
 
             foreach (var entry in newResults)
             {
-                progressCallback?.Invoke(new ListGenerationProgress(progress++, newResults.Count, null));
+                progressCallback?.Invoke(new ListGenerationProgress(progress++, newResults.Count, entry.DisplayName));
 
                 var match = index.Find(entry);
                 if (match >= 0)

@@ -333,9 +333,6 @@
     <value>작업들</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>브라우저 도우미 오브젝트들</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>값은 null이거나 비어 있어서는 안 됩니다.</value>
   </data>

@@ -42,10 +42,10 @@ namespace UninstallTools.Factory
             Action<Exception> reportError, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (callback == null) throw new ArgumentNullException(nameof(callback));
-            if (options == null) throw new ArgumentNullException(nameof(options));
-            if (independentFactories == null) throw new ArgumentNullException(nameof(independentFactories));
-            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
+            ArgumentNullException.ThrowIfNull(callback);
+            ArgumentNullException.ThrowIfNull(options);
+            ArgumentNullException.ThrowIfNull(independentFactories);
+            ArgumentNullException.ThrowIfNull(reportError);
 
             const int totalStepCount = 8;
             var currentStep = 1;

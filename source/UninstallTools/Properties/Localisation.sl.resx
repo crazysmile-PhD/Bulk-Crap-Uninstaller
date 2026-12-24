@@ -330,9 +330,6 @@
     <value>Opravilo</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Pomožni predmet brskalnika (BHO)</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Vrednost ne sme niti null ali prazna</value>
   </data>

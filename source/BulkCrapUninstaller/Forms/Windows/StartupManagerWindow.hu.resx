@@ -69,9 +69,6 @@
     <value>Feladatok mutatása</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Böngésző kiterjesztések mutatása</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Show szolgáltatások</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

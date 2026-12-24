@@ -333,9 +333,6 @@
     <value>Εργασία</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Αντικείμενου βοηθού περιηγητή</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Η τιμή δε μπορεί να είναι κενή ή μηδενική</value>
   </data>

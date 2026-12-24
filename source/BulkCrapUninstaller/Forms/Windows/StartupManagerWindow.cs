@@ -17,7 +17,6 @@ using Klocman.Forms;
 using Klocman.Forms.Tools;
 using Klocman.Tools;
 using UninstallTools.Startup;
-using UninstallTools.Startup.Browser;
 using UninstallTools.Startup.Normal;
 using UninstallTools.Startup.Service;
 using UninstallTools.Startup.Task;
@@ -302,15 +301,13 @@ namespace BulkCrapUninstaller.Forms
                 Cursor = Cursors.WaitCursor;
             }
 
-            var query = from item in AllItems
-                        where comboBoxFilter.SelectedIndex == 0 ||
-                              comboBoxFilter.SelectedIndex == 1 && item is StartupEntry ||
-                              comboBoxFilter.SelectedIndex == 2 && item is TaskEntry ||
-                              comboBoxFilter.SelectedIndex == 3 && item is BrowserHelperEntry ||
-                              comboBoxFilter.SelectedIndex == 4 && item is ServiceEntry
-                        select item;
-
-            listView1.SetObjects(query);
+            listView1.SetObjects(comboBoxFilter.SelectedIndex switch
+            {
+                1 => AllItems.OfType<StartupEntry>(),
+                2 => AllItems.OfType<TaskEntry>(),
+                3 => AllItems.OfType<ServiceEntry>(),
+                _ => AllItems
+            });
 
             if (pauseLvUpdates)
             {

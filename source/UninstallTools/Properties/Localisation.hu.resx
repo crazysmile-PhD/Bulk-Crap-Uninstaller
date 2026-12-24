@@ -333,9 +333,6 @@
     <value>Feladat</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Böngésző segítő objektuma</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Az érték nem lehet nulla, vagy üres</value>
   </data>

@@ -79,7 +79,7 @@ public sealed class InventorySnapshot
         new(Entries.Concat(picked).Distinct(), CanClean) { Sources = Sources, Warnings = Warnings };
 
     public bool Matches(ApplicationDiscoveryOptions current) =>
-        Sources != null &&
+        current != null && Sources != null &&
         Sources.ScanRegistry == current.ScanRegistry && Sources.ScanDrives == current.ScanDrives &&
         Sources.ScanWinFeatures == current.ScanWinFeatures &&
         ApplicationUninstallerFactory.GetRequiredHelperFileNames(Sources)
@@ -92,6 +92,7 @@ public sealed class InventorySnapshot
     public static InventorySnapshot Discover(ApplicationDiscoveryOptions options, string directory,
         Func<Action<Exception>, IEnumerable<ApplicationUninstallerEntry>> discover)
     {
+        ArgumentNullException.ThrowIfNull(discover);
         var warnings = new ConcurrentQueue<Exception>();
         var helpers = ApplicationUninstallerFactory.GetRequiredHelperFileNames(options).ToArray();
         var available = helpers.Where(file => File.Exists(Path.Combine(directory, file))).ToArray();

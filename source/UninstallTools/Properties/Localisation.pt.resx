@@ -330,9 +330,6 @@
     <value>Tarefa</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Objectivo do Navegador Auxiliar</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>O valor não pode ser nulo ou estar vazio</value>
   </data>

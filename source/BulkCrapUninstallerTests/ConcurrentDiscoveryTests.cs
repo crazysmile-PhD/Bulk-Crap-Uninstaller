@@ -42,6 +42,7 @@ public sealed class ConcurrentDiscoveryTests
         var results = scan.GetResults(report =>
         {
             Assert.AreSame(parent, report);
+            Assert.IsNotNull(report.Inner);
             messages.Add((report.Inner.Message, report.Inner.Inner?.Message));
             attached.Set();
         }, parent);

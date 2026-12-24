@@ -330,9 +330,6 @@
     <value>Aufgabe</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Browser Helper Objekt</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Wert darf nicht Null oder leer sein</value>
   </data>

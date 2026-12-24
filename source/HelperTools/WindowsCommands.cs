@@ -14,6 +14,16 @@ internal static class WindowsCommands
     internal static ProcessStartInfo SystemProtection() =>
         new(Path.Combine(Environment.SystemDirectory, "SystemPropertiesProtection.exe")) { UseShellExecute = false };
 
+    internal static ProcessStartInfo ScheduledTasks() => Console("taskschd.msc");
+    internal static ProcessStartInfo Services() => Console("services.msc");
+
+    private static ProcessStartInfo Console(string snapIn)
+    {
+        var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "mmc.exe")) { UseShellExecute = false };
+        start.ArgumentList.Add(Path.Combine(Environment.SystemDirectory, snapIn));
+        return start;
+    }
+
     internal static bool IsDrivePath(string? path) =>
         path is { Length: >= 3 } && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
         path[2] is '\\' or '/' && !path.AsSpan(3).ContainsAny(':', '"', '\0');

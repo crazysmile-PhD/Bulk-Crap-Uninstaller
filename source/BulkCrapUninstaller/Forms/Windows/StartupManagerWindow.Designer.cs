@@ -92,7 +92,7 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(comboBoxFilter, "comboBoxFilter");
             comboBoxFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboBoxFilter.FormattingEnabled = true;
-            comboBoxFilter.Items.AddRange(new object[] { resources.GetString("comboBoxFilter.Items"), resources.GetString("comboBoxFilter.Items1"), resources.GetString("comboBoxFilter.Items2"), resources.GetString("comboBoxFilter.Items3"), resources.GetString("comboBoxFilter.Items4") });
+            comboBoxFilter.Items.AddRange(new object[] { resources.GetString("comboBoxFilter.Items"), resources.GetString("comboBoxFilter.Items1"), resources.GetString("comboBoxFilter.Items2"), resources.GetString("comboBoxFilter.Items3") });
             comboBoxFilter.Name = "comboBoxFilter";
             comboBoxFilter.SelectedIndexChanged += comboBoxFilter_SelectedIndexChanged;
 

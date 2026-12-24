@@ -387,9 +387,6 @@
     <value>مهمة</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>كائن مساعد المستعرض</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>لا يمكن ان تكون القيمة خاليه او فارغه</value>
   </data>

@@ -69,9 +69,6 @@
     <value>Hiển thị các tác vụ lịch trình (Tasks)</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Hiển thị các tiện ích mở rộng trình duyệt (Extensions)</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Hiển thị các dịch vụ hệ thống (Services)</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

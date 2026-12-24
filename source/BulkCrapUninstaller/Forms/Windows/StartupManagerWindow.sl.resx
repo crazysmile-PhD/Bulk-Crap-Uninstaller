@@ -68,9 +68,6 @@
   <data name="comboBoxFilter.Items2" xml:space="preserve">
     <value>Prikaži opravila</value>
   </data>
-  <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Prikaži razširitve brskalnika</value>
-  </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
     <value>Osveži</value>
   </data>
@@ -137,7 +134,7 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Upravitelj zagona</value>
   </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
+  <data name="comboBoxFilter.Items3" xml:space="preserve">
     <value>Prikaži storitve</value>
   </data>
   <metadata name="contextMenuStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">

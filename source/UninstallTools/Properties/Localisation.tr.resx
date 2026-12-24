@@ -333,9 +333,6 @@
     <value>Görev</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Tarayıcı Yardımcı Nesnesi</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Değer, içeriksiz veya boş olamaz</value>
   </data>

@@ -69,9 +69,6 @@
     <value>Visa uppgifter</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Visa webbläsartillägg</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Visa tjänster</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

@@ -336,9 +336,6 @@
   <data name="UninstallError_UninstallerTimedOut" xml:space="preserve">
     <value>El desinstalador no responde</value>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Objeto del Ayudante del Navegador</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>El valor no puede ser nulo o vacío</value>
   </data>

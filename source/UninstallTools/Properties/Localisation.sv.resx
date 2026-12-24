@@ -333,9 +333,6 @@
     <value>Uppgift</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Webbläsarhjälpobjekt</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Värde kan inte vara null eller tomt</value>
   </data>

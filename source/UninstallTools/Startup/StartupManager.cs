@@ -1,10 +1,11 @@
-﻿using System;
+﻿#nullable enable
+using System;
+using System.Diagnostics;
+using Klocman;
 using System.Collections.Generic;
 using System.Linq;
 using Klocman.Tools;
-using Microsoft.Win32.TaskScheduler;
 using UninstallTools.Properties;
-using UninstallTools.Startup.Browser;
 using UninstallTools.Startup.Normal;
 using UninstallTools.Startup.Service;
 using UninstallTools.Startup.Task;
@@ -18,11 +19,9 @@ namespace UninstallTools.Startup
         {
             new StartupDiscoverySource(Localisation.StartupEntries, reportError => StartupEntryFactory.GetStartupItems(reportError)),
             new StartupDiscoverySource(Localisation.Startup_ShortName_Task, _ => TaskEntryFactory.GetTaskStartupEntries()),
-            new StartupDiscoverySource(Localisation.Startup_Shortname_BrowserHelper, _ => BrowserEntryFactory.GetBrowserHelpers()),
             new StartupDiscoverySource(Localisation.Startup_ShortName_Service, _ => ServiceEntryFactory.GetServiceEntries())
         };
 
-#nullable enable annotations
         public static void AssignStartupEntries(IEnumerable<ApplicationUninstallerEntry> allUninstallerEntries,
             IEnumerable<StartupEntryBase> allStartupEntries, IReadOnlyCollection<string> programFileRoots)
         {
@@ -32,9 +31,9 @@ namespace UninstallTools.Startup
 
             var roots = new HashSet<string>(programFileRoots.Select(PathTools.NormalizeFilesystemPathForComparison)
                 .OfType<string>(), StringComparer.OrdinalIgnoreCase);
-            allUninstallerEntries.TryGetNonEnumeratedCount(out var count);
+            var capacity = allUninstallerEntries.TryGetNonEnumeratedCount(out var count) ? count * 2 : 0;
             var directories = new Dictionary<string, (ApplicationUninstallerEntry First, List<ApplicationUninstallerEntry>? Shared)>(
-                count * 2, StringComparer.OrdinalIgnoreCase);
+                capacity, StringComparer.OrdinalIgnoreCase);
             foreach (var app in allUninstallerEntries)
             {
                 app.StartupEntries = [];
@@ -83,45 +82,41 @@ namespace UninstallTools.Startup
                 entries.Add(startup);
             }
         }
-#nullable restore annotations
 
         public static IEnumerable<StartupEntryBase> GetAllStartupItems(IEnumerable<StartupDiscoverySource> sources,
             Action<Exception> reportError)
         {
-            if (sources == null) throw new ArgumentNullException(nameof(sources));
-            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
+            ArgumentNullException.ThrowIfNull(sources);
+            ArgumentNullException.ThrowIfNull(reportError);
             return sources.SelectMany(source => source.GetEntries(reportError));
         }
 
         public static void OpenStartupEntryLocations(IEnumerable<StartupEntryBase> selection)
         {
-            var startupEntryBases = selection as IList<StartupEntryBase> ?? selection.ToList();
-            var regOpened = false;
-
-            if (startupEntryBases.Any(x => x is TaskEntry))
-                TaskService.Instance.StartSystemTaskSchedulerManager();
-
-            var browserAddon = startupEntryBases.OfType<BrowserHelperEntry>().FirstOrDefault();
-            if (browserAddon != null)
+            ArgumentNullException.ThrowIfNull(selection);
+            var openedRegistry = false;
+            var openedTasks = false;
+            var openedServices = false;
+            foreach (var item in selection)
             {
-                RegistryTools.OpenRegKeyInRegedit(browserAddon.FullLongName);
-                regOpened = true;
-            }
-
-            foreach (var item in startupEntryBases)
-            {
-                if (item is StartupEntry s && s.IsRegKey)
+                switch (item)
                 {
-                    if (!regOpened)
-                    {
+                    case TaskEntry when !openedTasks:
+                        Process.Start(WindowsCommands.ScheduledTasks())?.Dispose();
+                        openedTasks = true;
+                        break;
+                    case ServiceEntry when !openedServices:
+                        Process.Start(WindowsCommands.Services())?.Dispose();
+                        openedServices = true;
+                        break;
+                    case StartupEntry { IsRegKey: true } when !openedRegistry:
                         RegistryTools.OpenRegKeyInRegedit(item.ParentLongName);
-                        regOpened = true;
-                    }
+                        openedRegistry = true;
+                        break;
+                    case StartupEntry { IsRegKey: false, FullLongName: { } path }:
+                        WindowsTools.OpenExplorerFocusedOnObject(path);
+                        break;
                 }
-                else if (!string.IsNullOrEmpty(item.FullLongName))
-                    WindowsTools.OpenExplorerFocusedOnObject(item.FullLongName);
-                else if (!string.IsNullOrEmpty(item.CommandFilePath))
-                    WindowsTools.OpenExplorerFocusedOnObject(item.CommandFilePath);
             }
         }
     }

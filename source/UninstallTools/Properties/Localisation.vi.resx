@@ -333,9 +333,6 @@
     <value>Tác vụ lịch trình (Task)</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Tiện ích mở rộng trình duyệt (BHO)</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Giá trị không được để trống hoặc mang giá trị null</value>
   </data>

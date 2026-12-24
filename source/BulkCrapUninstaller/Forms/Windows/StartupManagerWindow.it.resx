@@ -69,9 +69,6 @@
     <value>Mostra le attività</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Mostra le estensioni del browser</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Mostra i servizi</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

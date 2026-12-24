@@ -69,9 +69,6 @@
     <value>اظهار المهام</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>اظهار ملحقات المستعرض</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>اظهار الخدمات</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

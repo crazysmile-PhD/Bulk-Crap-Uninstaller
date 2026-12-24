@@ -69,9 +69,6 @@
     <value>Görevleri göster</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Tarayıcı eklentilerini göster</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Servisleri göster</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">

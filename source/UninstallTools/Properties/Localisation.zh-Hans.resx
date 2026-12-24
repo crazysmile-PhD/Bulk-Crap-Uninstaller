@@ -333,9 +333,6 @@
     <value>任务</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>浏览器辅助对象(BHO)</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>值不能为null或empty</value>
   </data>

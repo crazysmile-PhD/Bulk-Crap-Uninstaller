@@ -68,9 +68,6 @@
   <data name="comboBoxFilter.Items2" xml:space="preserve">
     <value>Mostrar tareas</value>
   </data>
-  <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Mostrar extensiones del navegador</value>
-  </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
     <value>Refrescar</value>
   </data>
@@ -137,7 +134,7 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Administrador de inicio</value>
   </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
+  <data name="comboBoxFilter.Items3" xml:space="preserve">
     <value>Mostrar servicios</value>
   </data>
   <data name="Error_InvalidPath" xml:space="preserve">

@@ -69,9 +69,6 @@
     <value>タスクの表示</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>ブラウザ拡張機能を表示</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>サービスを表示</value>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">

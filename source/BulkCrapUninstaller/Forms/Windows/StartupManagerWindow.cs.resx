@@ -68,9 +68,6 @@
   <data name="comboBoxFilter.Items2" xml:space="preserve">
     <value>Zobrazit úlohy</value>
   </data>
-  <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Zobrazit rozšíření prohlížeče</value>
-  </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
     <value>Obnovit</value>
   </data>
@@ -137,7 +134,7 @@
   <data name="buttonExport.Text" xml:space="preserve">
     <value>Export...</value>
   </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
+  <data name="comboBoxFilter.Items3" xml:space="preserve">
     <value>Zobrazit služby</value>
   </data>
   <data name="Error_InvalidPath" xml:space="preserve">

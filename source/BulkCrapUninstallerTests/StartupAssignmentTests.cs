@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Properties;
 using UninstallTools.Startup;
 using UninstallTools.Startup.Service;
 
@@ -43,7 +44,9 @@ namespace BulkCrapUninstallerTests
 
             CollectionAssert.AreEqual(new[] { startup }, entries);
             Assert.AreSame(failure, reported.Single());
-            Assert.AreEqual(4, StartupManager.CreateDefaultSources().Count);
+            CollectionAssert.AreEqual(new[] { Localisation.StartupEntries, Localisation.Startup_ShortName_Task,
+                    Localisation.Startup_ShortName_Service },
+                StartupManager.CreateDefaultSources().Select(item => item.Name).ToArray());
         }
 
         [TestMethod]

@@ -330,9 +330,6 @@
     <value>Завдання</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Об'єкт допомоги браузера</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Значення не може бути порожнім</value>
   </data>
