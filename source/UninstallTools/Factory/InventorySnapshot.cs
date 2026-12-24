@@ -3,15 +3,13 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using UninstallTools;
-using UninstallTools.Factory;
 
-namespace BulkCrapUninstaller.Functions.ApplicationList;
+namespace UninstallTools.Factory;
 
-// One discovery pass. WinForms applies its active filter directly to these rows.
-internal sealed class InventorySnapshot
+// A cleanup decision always refers to the full, unfiltered results of a single discovery pass.
+public sealed class InventorySnapshot
 {
-    internal static readonly InventorySnapshot Empty = new([], false);
+    public static readonly InventorySnapshot Empty = new([], false);
     private ApplicationDiscoveryOptions Sources { get; init; }
 
     internal InventorySnapshot(IEnumerable<ApplicationUninstallerEntry> entries, bool complete)
@@ -20,26 +18,32 @@ internal sealed class InventorySnapshot
         _complete = complete;
     }
 
-    internal IReadOnlyList<ApplicationUninstallerEntry> Entries { get; }
+    public IReadOnlyList<ApplicationUninstallerEntry> Entries { get; }
     private readonly bool _complete;
-    internal bool Complete => _complete && Warnings.Count == 0;
-    internal bool CanClean => Complete && Entries.Count != 0;
-    internal IReadOnlyList<Exception> Warnings { get; private init; } = [];
-    internal IReadOnlyCollection<string> CustomProgramFiles => Sources?.CustomProgramFiles ?? [];
+    public bool Complete => _complete && Warnings.Count == 0;
+    public bool CanClean => Complete && Entries.Count != 0;
+    public IReadOnlyList<Exception> Warnings { get; private init; } = [];
+    public IReadOnlyCollection<string> CustomProgramFiles => Sources?.CustomProgramFiles ?? [];
 
-    internal static InventorySnapshot ForPublication(InventorySnapshot result, Exception error, bool invalidated) =>
+    public static InventorySnapshot ForPublication(InventorySnapshot result, Exception error, bool invalidated) =>
         error == null && !invalidated && result != null ? result : Empty;
 
     // Scanners exclude the current entry by reference. Only rebind an explicit manual
     // selection to a unique, stable identity. A shared directory alone identifies nothing.
-    internal ApplicationUninstallerEntry ResolveManualTarget(ApplicationUninstallerEntry selected)
+    public ApplicationUninstallerEntry ResolveManualTarget(ApplicationUninstallerEntry selected)
     {
         if (Entries.Contains(selected)) return selected;
         bool SameIdentity(ApplicationUninstallerEntry entry)
         {
             if (entry.UninstallerKind != selected.UninstallerKind) return false;
             if (!string.IsNullOrWhiteSpace(selected.RegistryPath))
-                return string.Equals(entry.RegistryPath, selected.RegistryPath, StringComparison.OrdinalIgnoreCase);
+            {
+                if (!string.Equals(entry.RegistryPath, selected.RegistryPath, StringComparison.OrdinalIgnoreCase))
+                    return false;
+                if (selected.BundleProviderKey != Guid.Empty) return entry.BundleProviderKey == selected.BundleProviderKey;
+                return string.Equals(entry.DisplayName, selected.DisplayName, StringComparison.OrdinalIgnoreCase) &&
+                       string.Equals(entry.Publisher, selected.Publisher, StringComparison.OrdinalIgnoreCase);
+            }
             if (selected.BundleProviderKey != Guid.Empty)
                 return entry.BundleProviderKey == selected.BundleProviderKey;
             return !string.IsNullOrWhiteSpace(selected.RatingId) && selected.RatingId == entry.RatingId &&
@@ -50,7 +54,7 @@ internal sealed class InventorySnapshot
         return matches.Length == 1 ? matches[0] : selected;
     }
 
-    internal bool Matches(ApplicationDiscoveryOptions current) =>
+    public bool Matches(ApplicationDiscoveryOptions current) =>
         Sources != null &&
         Sources.ScanRegistry == current.ScanRegistry && Sources.ScanDrives == current.ScanDrives &&
         Sources.ScanWinFeatures == current.ScanWinFeatures &&
@@ -61,16 +65,20 @@ internal sealed class InventorySnapshot
         Sources.AutoDetectScanRemovable == current.AutoDetectScanRemovable &&
         CustomProgramFiles.SequenceEqual(current.CustomProgramFiles, StringComparer.OrdinalIgnoreCase);
 
-    internal static InventorySnapshot Discover(ApplicationDiscoveryOptions options, string directory,
+    public static InventorySnapshot Discover(ApplicationDiscoveryOptions options, string directory,
         Func<Action<Exception>, IEnumerable<ApplicationUninstallerEntry>> discover)
     {
         var warnings = new ConcurrentQueue<Exception>();
-        foreach (var file in ApplicationUninstallerFactory.GetRequiredHelperFileNames(options))
-            if (!File.Exists(Path.Combine(directory, file)))
-                warnings.Enqueue(new FileNotFoundException(file, file));
+        var helpers = ApplicationUninstallerFactory.GetRequiredHelperFileNames(options).ToArray();
+        var available = helpers.Where(file => File.Exists(Path.Combine(directory, file))).ToArray();
 
         // Materialize before checking warnings. Independent sources can report concurrently.
-        return new InventorySnapshot(discover(warnings.Enqueue), options.ScanRegistry)
+        var entries = discover(warnings.Enqueue).ToArray();
+        foreach (var file in helpers)
+            if (!available.Contains(file) || !File.Exists(Path.Combine(directory, file)))
+                warnings.Enqueue(new FileNotFoundException(file, file));
+
+        return new InventorySnapshot(entries, options.ScanRegistry)
         {
             Sources = options,
             Warnings = warnings.ToArray()

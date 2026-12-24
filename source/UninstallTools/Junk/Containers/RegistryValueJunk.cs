@@ -65,7 +65,8 @@ namespace UninstallTools.Junk.Containers
         {
             using (var key = RegistryTools.OpenRegistryKey(FullRegKeyPath, true))
             {
-                key?.DeleteValue(ValueName);
+                if (key == null) throw new IOException($"Registry key is no longer available: {FullRegKeyPath}");
+                key.DeleteValue(ValueName);
             }
         }
     }

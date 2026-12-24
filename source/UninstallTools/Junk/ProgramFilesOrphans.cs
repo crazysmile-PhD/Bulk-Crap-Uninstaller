@@ -41,7 +41,7 @@ namespace UninstallTools.Junk
         {
             var output = new List<FileSystemJunk>();
             getDirectories ??= directory => directory.GetDirectories();
-            getFiles ??= (directory, option) => directory.GetFiles("*", option);
+            getFiles ??= (directory, option) => directory.GetFiles("*", JunkPath.ScanOptions(option));
 
             foreach (var root in roots)
                 FindJunkRecursively(output, root, 0, getDirectories, getFiles);
@@ -58,7 +58,8 @@ namespace UninstallTools.Junk
                 // Do not use DirectoryInfo.Attributes here: a directory removed
                 // between root collection and scanning can appear as -1 and be
                 // silently mistaken for a system directory.
-                if ((File.GetAttributes(parentDirectory.FullName) & FileAttributes.System) == FileAttributes.System)
+                if (JunkPath.HasLink(parentDirectory.FullName) ||
+                    (File.GetAttributes(parentDirectory.FullName) & FileAttributes.System) == FileAttributes.System)
                     return;
                 subDirectories = getDirectories(parentDirectory);
             }
@@ -73,7 +74,9 @@ namespace UninstallTools.Junk
                 try
                 {
                     var attributes = File.GetAttributes(subDirectory.FullName);
-                    if (UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory, attributes) || UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
+                    if ((attributes & FileAttributes.ReparsePoint) != 0 ||
+                        UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory, attributes) ||
+                        UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
                         continue;
 
                     var path = PathTools.NormalizeFilesystemPathForComparison(subDirectory.FullName);
@@ -118,11 +121,13 @@ namespace UninstallTools.Junk
 
                         if (level < 1 && !questionableDirName && !nameIsUsed)
                         {
+                            var before = returnList.Count;
                             FindJunkRecursively(returnList, subDirectory, level + 1, getDirectories, getFiles);
+                            if (returnList.Count > before) continue;
                         }
                     }
 
-                    if (resultRecord == null) continue;
+                    if (resultRecord == null || JunkPath.ContainsLink(subDirectory)) continue;
 
                     var newNode = new FileSystemJunk(subDirectory, null, this);
                     newNode.Confidence.Add(resultRecord);

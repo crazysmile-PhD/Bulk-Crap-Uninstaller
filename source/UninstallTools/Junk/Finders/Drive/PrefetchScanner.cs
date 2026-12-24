@@ -27,6 +27,7 @@ namespace UninstallTools.Junk.Finders.Drive
             {
                 var prefetchDir = Path.Combine(WindowsTools.GetEnvironmentPath(Klocman.Native.CSIDL.CSIDL_WINDOWS), "Prefetch");
 
+                if (JunkPath.HasLink(prefetchDir)) return;
                 _pfFiles = Directory.GetFiles(prefetchDir)
                     .Where(x => x.EndsWith(".pf", StringComparison.OrdinalIgnoreCase))
                     .Select(

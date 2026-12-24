@@ -14,10 +14,37 @@ namespace UninstallTools.Junk.Containers
     {
         public FileSystemJunk(FileSystemInfo path, ApplicationUninstallerEntry application, IJunkSource source) : base(application, source)
         {
-            Path = path;
+            Path = path ?? throw new ArgumentNullException(nameof(path));
+            _reviewedPath = path.FullName;
+            CanReview = path is not DirectoryInfo { Parent: null } && !JunkPath.HasLink(_reviewedPath);
+            if (CanReview)
+                _identity = JunkPath.ReadIdentity(_reviewedPath, path is DirectoryInfo);
         }
 
+        private readonly string _reviewedPath;
+        private readonly JunkPath.Identity? _identity;
+        internal bool CanReview { get; }
+        internal string ReviewedPath => _reviewedPath;
         public FileSystemInfo Path { get; }
+
+        public static bool Covers(FileSystemJunk parent, FileSystemJunk item)
+        {
+            ArgumentNullException.ThrowIfNull(parent);
+            ArgumentNullException.ThrowIfNull(item);
+            if (parent.Path is DirectoryInfo)
+                return PathTools.IsFilesystemPathInsideBasePath(parent._reviewedPath, item._reviewedPath,
+                    item.Path is DirectoryInfo);
+            return item.Path is FileInfo && string.Equals(parent._reviewedPath, item._reviewedPath,
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        public void ValidateForRemoval()
+        {
+            if (!CanReview || _identity == null || !string.Equals(_reviewedPath, Path.FullName, StringComparison.Ordinal) ||
+                JunkPath.HasLink(_reviewedPath) || Path is DirectoryInfo directory && JunkPath.ContainsLink(directory) ||
+                JunkPath.ReadIdentity(_reviewedPath, Path is DirectoryInfo) != _identity)
+                throw new IOException($"Cleanup target changed or cannot be verified: {_reviewedPath}");
+        }
 
         public override void Backup(string backupDirectory)
         {
@@ -30,11 +57,12 @@ namespace UninstallTools.Junk.Containers
             // interactive desktop, even when SendToRecycleBin was requested.
             if (!Environment.UserInteractive)
                 throw new InvalidOperationException("An interactive Windows session is required to recycle files.");
+            ValidateForRemoval();
             if (Path is DirectoryInfo)
-                FileSystem.DeleteDirectory(Path.FullName, UIOption.AllDialogs,
+                FileSystem.DeleteDirectory(_reviewedPath, UIOption.AllDialogs,
                     RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
             else if (Path is FileInfo)
-                FileSystem.DeleteFile(Path.FullName, UIOption.AllDialogs,
+                FileSystem.DeleteFile(_reviewedPath, UIOption.AllDialogs,
                     RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
             else
                 throw new NotSupportedException("Unknown FileSystemInfo implementation");
@@ -42,7 +70,7 @@ namespace UninstallTools.Junk.Containers
 
         public override string GetDisplayName()
         {
-            return Path.FullName;
+            return _reviewedPath;
         }
 
         public override void Open()

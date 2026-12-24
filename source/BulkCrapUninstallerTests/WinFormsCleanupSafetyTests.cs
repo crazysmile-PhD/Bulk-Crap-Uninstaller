@@ -8,6 +8,7 @@ using BulkCrapUninstaller.Functions.ApplicationList;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Uninstaller;
 

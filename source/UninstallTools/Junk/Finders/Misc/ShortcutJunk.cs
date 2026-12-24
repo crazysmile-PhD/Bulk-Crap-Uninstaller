@@ -11,6 +11,7 @@ using System.Linq;
 using Klocman.Extensions;
 using Klocman.Native;
 using Klocman.Tools;
+using UninstallTools.Factory;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
@@ -32,7 +33,9 @@ namespace UninstallTools.Junk.Finders.Misc
         {
             try
             {
-                return Directory.GetFiles(WindowsTools.GetEnvironmentPath(directory), "*.lnk", option);
+                var root = WindowsTools.GetEnvironmentPath(directory);
+                if (string.IsNullOrWhiteSpace(root) || JunkPath.HasLink(root)) return Enumerable.Empty<string>();
+                return Directory.GetFiles(root, "*.lnk", JunkPath.ScanOptions(option));
             }
             catch (DirectoryNotFoundException) { return Enumerable.Empty<string>(); }
         }
@@ -90,7 +93,7 @@ namespace UninstallTools.Junk.Finders.Misc
             {
                 if (!string.IsNullOrEmpty(target.UninstallerFullFilename))
                 {
-                    results.AddRange(GetLinksPointingToLocation(entry => entry.UninstallerFullFilename, target)
+                    results.AddRange(GetLinksPointingToLocation(entry => entry.UninstallerFullFilename, target, true)
                         .DoForEach(x => x.Confidence.Add(ConfidenceRecords.ExplicitConnection)));
                 }
 
@@ -122,26 +125,25 @@ namespace UninstallTools.Junk.Finders.Misc
 
         private IEnumerable<FileSystemJunk> GetLinksPointingToSteamApp(ApplicationUninstallerEntry target)
         {
-            Debug.Assert(target.UninstallerKind == UninstallerType.Steam);
-
-            var appId = System.Text.RegularExpressions.Regex.Replace(target.RatingId ?? target.RegistryKeyName ?? string.Empty, @"[^0-9]", "");
-
-            if (!string.IsNullOrEmpty(appId))
+            if (!SteamFactory.TryGetAppId(target.RatingId ?? target.RegistryKeyName, out var appId)) yield break;
+            foreach (var source in _links)
             {
-                foreach (var source in _links)
-                {
-                    if (source.LinkTarget.Contains(appId, StringComparison.Ordinal)
-                        && source.LinkTarget.Contains("steam", StringComparison.OrdinalIgnoreCase))
-                    {
-                        var result = CreateJunkNode(source, target);
-                        yield return result;
-                    }
-                }
+                if (PointsToSteamApp(source.LinkTarget, appId))
+                    yield return CreateJunkNode(source, target);
             }
-            else
-            {
-                Debug.Fail("Steam app has an invalid RegistryKeyName, it should contain its ID. Actual value: " + target.RegistryKeyName);
-            }
+        }
+
+        internal static bool PointsToSteamApp(string link, uint appId) =>
+            appId != 0 && (string.Equals(link, $"steam://rungameid/{appId}", StringComparison.OrdinalIgnoreCase) ||
+                           string.Equals(link, $"steam://run/{appId}", StringComparison.OrdinalIgnoreCase));
+
+        internal static bool PointsToLocation(string link, string target, bool exactFile)
+        {
+            var path = PathTools.NormalizeFilesystemPathForComparison(target);
+            if (path == null || Path.GetDirectoryName(Path.GetFullPath(target)) == null) return false;
+            var destination = PathTools.NormalizeFilesystemPathForComparison(link);
+            return exactFile ? string.Equals(path, destination, StringComparison.OrdinalIgnoreCase) :
+                PathTools.SubPathIsInsideBasePath(path, destination, false, true);
         }
 
         public override string CategoryName => Localisation.Junk_Shortcut_GroupName;
@@ -152,14 +154,14 @@ namespace UninstallTools.Junk.Finders.Misc
         }
 
         private IEnumerable<FileSystemJunk> GetLinksPointingToLocation(
-            Func<ApplicationUninstallerEntry, string> targetSelector, ApplicationUninstallerEntry entry)
+            Func<ApplicationUninstallerEntry, string> targetSelector, ApplicationUninstallerEntry entry, bool exactFile = false)
         {
             var target = targetSelector(entry);
             var targetIsSafe = !GetOtherUninstallers(entry).Any(x => PathTools.PathsEqual(targetSelector(x), target));
 
             foreach (var source in _links)
             {
-                if (source.LinkTarget.Contains(target, StringComparison.InvariantCultureIgnoreCase))
+                if (PointsToLocation(source.LinkTarget, target, exactFile))
                 {
                     var result = CreateJunkNode(source, entry);
                     if (!targetIsSafe)

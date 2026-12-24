@@ -19,6 +19,7 @@ using Klocman.Forms.Tools;
 using Klocman.Localising;
 using Klocman.Resources;
 using Klocman.Tools;
+using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 
@@ -31,6 +32,7 @@ namespace BulkCrapUninstaller.Forms
         private static readonly string BackupDateFormat =
             new CultureInfo("en-US", false).DateTimeFormat.SortableDateTimePattern.Replace(':', '-').Replace('T', '_');
 
+        private readonly IReadOnlyList<IJunkResult> _candidates;
         private bool _confirmLowConfidenceMessageShown;
         private TypedObjectListView<IJunkResult> _listViewWrapper;
 
@@ -43,17 +45,17 @@ namespace BulkCrapUninstaller.Forms
 
             Icon = Resources.Icon_Logo;
 
-            var junkNodes = junk as IList<IJunkResult> ?? junk.ToList();
+            _candidates = junk.ToList();
 
-            SetupListView(junkNodes);
+            SetupListView(_candidates);
 
-            if (junkNodes.All(x => x.Confidence.GetRawConfidence() < 0))
+            if (_candidates.All(x => x.Confidence.GetRawConfidence() < 0))
             {
                 _confirmLowConfidenceMessageShown = true;
                 checkBoxHideLowConfidence.Checked = false;
                 checkBoxHideLowConfidence.Enabled = false;
             }
-            else if (junkNodes.All(x => x.Confidence.GetRawConfidence() >= 0))
+            else if (_candidates.All(x => x.Confidence.GetRawConfidence() >= 0))
                 checkBoxHideLowConfidence.Enabled = false;
 
             new[] { ConfidenceLevel.VeryGood, ConfidenceLevel.Good, ConfidenceLevel.Questionable, ConfidenceLevel.Bad }
@@ -65,7 +67,15 @@ namespace BulkCrapUninstaller.Forms
 
         private void buttonAccept_Click(object sender, EventArgs e)
         {
-            if (!buttonAccept.Enabled || !SelectedJunk.Any()) return;
+            if (!buttonAccept.Enabled) return;
+            var selected = SelectedJunk.ToList();
+            if (selected.Count == 0) return;
+            if (CleanupSelection.HasConflict(_candidates, selected))
+            {
+                MessageBox.Show(this, Localisable.ResourceManager.GetString("CleanupSelectionConflict",
+                    CultureInfo.CurrentUICulture), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             Enabled = false;
             try
             {

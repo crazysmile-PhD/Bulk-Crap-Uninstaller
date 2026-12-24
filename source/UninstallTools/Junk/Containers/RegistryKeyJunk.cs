@@ -47,7 +47,8 @@ namespace UninstallTools.Junk.Containers
         {
             using (var key = RegistryTools.OpenRegistryKey(RegKeyParentPath, true))
             {
-                key?.DeleteSubKeyTree(RegKeyName);
+                if (key == null) throw new IOException($"Registry key is no longer available: {RegKeyParentPath}");
+                key.DeleteSubKeyTree(RegKeyName);
             }
         }
 

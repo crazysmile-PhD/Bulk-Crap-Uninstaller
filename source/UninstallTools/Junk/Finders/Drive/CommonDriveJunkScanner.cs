@@ -32,7 +32,7 @@ namespace UninstallTools.Junk.Finders.Drive
             var folders = new List<DirectoryInfo>();
             foreach (var root in _searchRoots)
             {
-                if (string.IsNullOrWhiteSpace(root)) continue;
+                if (string.IsNullOrWhiteSpace(root) || JunkPath.HasLink(root)) continue;
                 try
                 {
                     if ((File.GetAttributes(root) & FileAttributes.Directory) == 0)
@@ -63,7 +63,7 @@ namespace UninstallTools.Junk.Finders.Drive
 
                 foreach (var dir in dirs)
                 {
-                    if (UninstallToolsGlobalConfig.IsSystemDirectory(dir))
+                    if ((dir.Attributes & FileAttributes.ReparsePoint) != 0 || UninstallToolsGlobalConfig.IsSystemDirectory(dir))
                         continue;
 
                     FileSystemJunk newNode = null;

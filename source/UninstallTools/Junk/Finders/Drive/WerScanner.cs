@@ -43,6 +43,7 @@ namespace UninstallTools.Junk.Finders.Drive
             {
                 try
                 {
+                    if (JunkPath.HasLink(archive)) continue;
                     foreach (var report in Directory.GetDirectories(archive))
                         _werReportPaths.Add(report);
                 }

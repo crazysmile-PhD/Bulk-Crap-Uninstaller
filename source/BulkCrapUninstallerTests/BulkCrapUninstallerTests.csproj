@@ -6,6 +6,7 @@
 	  <NoWarn>CA1707;CA1861</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+	<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
 	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
 	<ProjectReference Include="..\ScriptHelper\ScriptHelper.csproj" />
 	<ProjectReference Include="..\WinUpdateHelper\WinUpdateHelper.csproj" />

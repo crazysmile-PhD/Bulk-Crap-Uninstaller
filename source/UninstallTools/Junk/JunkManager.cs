@@ -72,24 +72,46 @@ namespace UninstallTools.Junk
             var prohibitedLocations = GetProhibitedLocations();
             // A negative confidence score alone still permits manual deletion. Cover every
             // directory source, including additional junk supplied by a helper.
-            var occupied = inventory.SelectMany(app => new[] { app.InstallLocation, app.UninstallerLocation }
+            var occupied = inventory.SelectMany(app => new[] { app.InstallLocation, app.UninstallerLocation, app.UninstallerFullFilename }
                 .Select(path => (App: app, Path: PathTools.NormalizeFilesystemPathForComparison(path))))
                 .Where(item => item.Path != null).ToArray();
 
-            bool CanRemoveDirectory(IJunkResult result)
+            var registrations = inventory.Where(app => !string.IsNullOrWhiteSpace(app.RegistryPath)).ToArray();
+            bool CanRemovePath(IJunkResult result)
             {
-                if (result is not FileSystemJunk { Path: DirectoryInfo directory }) return true;
-                var path = PathTools.NormalizeFilesystemPathForComparison(directory.FullName);
-                return path != null && directory.Parent != null &&
-                       !PathTools.IsFilesystemPathInsideBasePath(directory.FullName, UninstallToolsGlobalConfig.AppLocation, true) &&
-                       !occupied.Any(item => item.App != result.Application &&
-                           PathTools.SubPathIsInsideBasePath(path, item.Path, false, true));
+                // A key may have been claimed by a different product since the original scan.
+                if (result is RegistryKeyJunk key)
+                    return !registrations.Any(app => app != result.Application &&
+                        (PathTools.SubPathIsInsideBasePath(app.RegistryPath, key.FullRegKeyPath, false, true) ||
+                         (key is not RegistryValueJunk &&
+                          PathTools.SubPathIsInsideBasePath(key.FullRegKeyPath, app.RegistryPath, false, true))));
+                if (result is not FileSystemJunk junk) return true;
+                if (!junk.CanReview) return false;
+
+                var path = PathTools.NormalizeFilesystemPathForComparison(junk.Path.FullName);
+                if (path == null || PathTools.IsFilesystemPathInsideBasePath(junk.Path.FullName, UninstallToolsGlobalConfig.AppLocation, true))
+                    return false;
+
+                var target = PathTools.NormalizeFilesystemPathForComparison(result.Application?.InstallLocation);
+                foreach (var item in occupied)
+                {
+                    if (item.App == result.Application) continue;
+                    if (PathTools.SubPathIsInsideBasePath(path, item.Path, false, true)) return false;
+                    if (!PathTools.SubPathIsInsideBasePath(item.Path, path, false, false)) continue;
+
+                    // A nested installation owns its own tree, not its host's other files.
+                    // SteamFactory additionally identifies the game's per-ID cache directories.
+                    if (!PathTools.SubPathIsInsideBasePath(item.Path, target, false, false) ||
+                        !(result.Source is SteamFactory || PathTools.SubPathIsInsideBasePath(target, path, false, true)))
+                        return false;
+                }
+                return true;
             }
 
             return RemoveDuplicates(input)
                 .Where(x => JunkDoesNotPointToDirectories(x, prohibitedLocations))
                 .Where(JunkDoesNotPointToSelf)
-                .Where(CanRemoveDirectory);
+                .Where(CanRemovePath);
         }
 
 
