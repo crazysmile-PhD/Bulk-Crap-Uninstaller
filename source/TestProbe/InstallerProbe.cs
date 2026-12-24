@@ -81,8 +81,18 @@ internal static class InstallerProbe
                     Console.WriteLine(line);
             var names = string.Join(", ", Directory.EnumerateFiles(folder).Select(Path.GetFileName));
             Span<char> productCode = stackalloc char[39];
-            var result = Klocman.WindowsInstaller.NativeMethods.GetShortcutTarget(shortcut, productCode, 0, 0);
-            throw new InvalidDataException($"Advertised link lookup returned {result}. Fixture files: {names}.");
+            var result = Klocman.WindowsInstaller.NativeMethods.GetShortcutTarget(shortcut, productCode, stackalloc char[39], stackalloc char[39]);
+            var flags = File.Exists(shortcut) ? BitConverter.ToUInt32(File.ReadAllBytes(shortcut), 20) : 0;
+            var afterLoad = Guid.Empty;
+            var sta = new Thread(() =>
+            {
+                _ = System.Windows.Forms.Application.OleRequired();
+                afterLoad = MsiProduct.ShortcutProduct(shortcut);
+            });
+            sta.SetApartmentState(ApartmentState.STA);
+            sta.Start();
+            sta.Join();
+            throw new InvalidDataException($"Advertised link lookup returned {result}. Link flags {flags:X8}, STA {afterLoad:B}. Fixture files: {names}.");
         }
         File.Copy(shortcut, Path.Combine(desktop, name + ".lnk"));
 

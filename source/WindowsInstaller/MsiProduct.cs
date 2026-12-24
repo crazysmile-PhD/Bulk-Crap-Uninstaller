@@ -35,7 +35,7 @@ internal sealed class MsiProduct
         if (!Path.IsPathFullyQualified(path) || !char.IsAsciiLetter(path[0]) || path[1] != ':' ||
             !path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) return Guid.Empty;
         Span<char> product = stackalloc char[39];
-        return NativeMethods.GetShortcutTarget(path, product, 0, 0) == 0 &&
+        return NativeMethods.GetShortcutTarget(path, product, stackalloc char[39], stackalloc char[39]) == 0 &&
                Guid.TryParseExact(product[..38], "B", out var id) ? id : Guid.Empty;
     }
 

@@ -23,7 +23,7 @@ internal static partial class NativeMethods
     internal static partial int EnumProducts(int index, Span<char> product);
 
     [LibraryImport(Msi, EntryPoint = "MsiGetShortcutTargetW", StringMarshalling = StringMarshalling.Utf16)]
-    internal static partial int GetShortcutTarget(string shortcut, Span<char> product, nint feature, nint component);
+    internal static partial int GetShortcutTarget(string shortcut, Span<char> product, Span<char> feature, Span<char> component);
 
     [LibraryImport(Msi, EntryPoint = "MsiQueryProductStateW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial InstallState QueryProductState(string product);
