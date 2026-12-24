@@ -36,7 +36,7 @@ internal static class InstallerProbe
             CreatePackage(package, id);
             var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe"))
             {
-                ArgumentList = { "/i", package, "/qn", "/norestart" }
+                ArgumentList = { "/i", package, "/qn", "/norestart", "/lv", Path.Combine(directory.FullName, "fixture.log") }
             };
             using var process = Process.Start(start) ?? throw new IOException("Could not launch the MSI fixture.");
             process.WaitForExit();
@@ -72,9 +72,18 @@ internal static class InstallerProbe
         var folder = Path.GetDirectoryName(file)!;
         if (!InstallerFolders.Contains(folder) || FolderRemoval.IsCandidate(folder))
             throw new InvalidDataException("An active Installer directory was not protected.");
-        var shortcut = Path.ChangeExtension(file, ".lnk");
+        var shortcut = Path.Combine(folder, "BCU Proof.lnk");
         if (!File.Exists(shortcut) || MsiProduct.ShortcutProduct(shortcut) != id)
-            throw new InvalidDataException("The advertised link did not identify its product.");
+        {
+            foreach (var line in File.ReadLines(Path.Combine(desktop, "fixture.log")))
+                if (line.Contains("Shortcut", StringComparison.OrdinalIgnoreCase) ||
+                    line.Contains("ShellAdvtSupport", StringComparison.OrdinalIgnoreCase))
+                    Console.WriteLine(line);
+            var names = string.Join(", ", Directory.EnumerateFiles(folder).Select(Path.GetFileName));
+            Span<char> productCode = stackalloc char[39];
+            var result = Klocman.WindowsInstaller.NativeMethods.GetShortcutTarget(shortcut, productCode, 0, 0);
+            throw new InvalidDataException($"Advertised link lookup returned {result}. Fixture files: {names}.");
+        }
         File.Copy(shortcut, Path.Combine(desktop, name + ".lnk"));
 
         var entry = new ApplicationUninstallerEntry
@@ -133,7 +142,7 @@ internal static class InstallerProbe
             CREATE TABLE `Media` (`DiskId` SHORT NOT NULL, `LastSequence` SHORT NOT NULL, `DiskPrompt` CHAR(64), `Cabinet` CHAR(255), `VolumeLabel` CHAR(32), `Source` CHAR(72) PRIMARY KEY `DiskId`)
             INSERT INTO `Media` (`DiskId`,`LastSequence`) VALUES (1,2)
             CREATE TABLE `Shortcut` (`Shortcut` CHAR(72) NOT NULL, `Directory_` CHAR(72) NOT NULL, `Name` CHAR(128) NOT NULL, `Component_` CHAR(72) NOT NULL, `Target` CHAR(72) NOT NULL, `Arguments` CHAR(255), `Description` CHAR(255), `Hotkey` SHORT, `Icon_` CHAR(72), `IconIndex` SHORT, `ShowCmd` SHORT, `WkDir` CHAR(72) PRIMARY KEY `Shortcut`)
-            INSERT INTO `Shortcut` (`Shortcut`,`Directory_`,`Name`,`Component_`,`Target`) VALUES ('Marker','INSTALLDIR','Proof','TestExe','Main')
+            INSERT INTO `Shortcut` (`Shortcut`,`Directory_`,`Name`,`Component_`,`Target`) VALUES ('Marker','INSTALLDIR','BCUPROOF|BCU Proof','TestExe','Main')
             CREATE TABLE `InstallExecuteSequence` (`Action` CHAR(72) NOT NULL, `Condition` CHAR(255), `Sequence` SHORT PRIMARY KEY `Action`)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('CostInitialize',800)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('FileCost',900)
