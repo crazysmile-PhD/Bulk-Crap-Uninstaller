@@ -79,7 +79,9 @@ public class LoadingDialogCancellationTests
 
         dialog.StartWork(waitForWorkOnCancel: true);
         if (!disposeBeforeStart) dialog.Close(); // No UI messages have been pumped for the worker yet.
-        PumpUntil(() => !worker.IsAlive);
+        // A managed thread may report IsAlive == false just before its OS handle signals.
+        // Pump until the same completion condition we assert, with the usual 10s deadline.
+        PumpUntil(() => worker.Join(0));
 
         Assert.IsTrue(worker.Join(0), "The worker did not stop while waiting for the dialog.");
         Assert.IsFalse(ran);

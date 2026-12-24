@@ -455,8 +455,13 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        internal void CompleteAttempt(RunUninstallerOptions options, int? exitCode, Exception error = null)
+        internal void CompleteAttempt(RunUninstallerOptions options, int? exitCode, Exception error = null,
+            Func<bool> registrationMissing = null)
         {
+            // Some launchers return zero when the user closes their UI without uninstalling.
+            // Read outside the queue lock. Reboot-required results may defer removal of the key.
+            var unverifiedRegistration = !options.Simulate && error == null && exitCode == 0 &&
+                UninstallerEntry.IsRegistered && !(registrationMissing ?? UninstallerEntry.IsRegistryKeyDefinitelyMissing)();
             lock (_operationLock)
             {
                 var kind = UninstallerEntry.UninstallerKind;
@@ -476,7 +481,8 @@ namespace UninstallTools.Uninstaller
                 }
                 else if (error != null)
                     status = UninstallStatus.Failed;
-                else if ((!options.Simulate && exitCode == null) || IsVendorHandoff(kind, exitCode, options.Simulate))
+                else if (unverifiedRegistration || (!options.Simulate && exitCode == null) ||
+                         IsVendorHandoff(kind, exitCode, options.Simulate))
                     status = UninstallStatus.Unconfirmed;
                 else if (exitCode is null or 0 ||
                          ((kind is UninstallerType.Msiexec or UninstallerType.Chocolatey) && exitCode is 1641 or 3010))

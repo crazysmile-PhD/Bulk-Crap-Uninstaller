@@ -92,6 +92,35 @@ public sealed class BulkUninstallOutcomeTests
     }
 
     [TestMethod]
+    [DataRow(true, UninstallStatus.Completed)]
+    [DataRow(false, UninstallStatus.Unconfirmed)]
+    public void SuccessfulExitRequiresARegisteredProductToDisappear(bool missing, UninstallStatus expected)
+    {
+        var item = Entry(UninstallerType.Unknown, true);
+        item.UninstallerEntry.IsRegistered = true;
+        item.CompleteAttempt(Options(), 0, registrationMissing: () => missing);
+        Assert.AreEqual(expected, item.CurrentStatus);
+        Assert.IsTrue(item.Finished);
+        Assert.IsFalse(item.TryQueueInteractive());
+    }
+
+    [TestMethod]
+    public void UnreadableRegistrationCannotConfirmSuccessAndDeferredOrSimulatedRemovalsSkipTheRead()
+    {
+        var item = Entry(UninstallerType.Unknown);
+        item.UninstallerEntry.IsRegistered = true; // No readable key path.
+        item.CompleteAttempt(Options(), 0);
+        Assert.AreEqual(UninstallStatus.Unconfirmed, item.CurrentStatus);
+        foreach (var (code, simulate) in new[] { (0, true), (3010, false), (1641, false) })
+        {
+            var msi = Entry(UninstallerType.Msiexec);
+            msi.UninstallerEntry.IsRegistered = true;
+            msi.CompleteAttempt(Options(simulate), code, registrationMissing: () => throw new AssertFailedException());
+            Assert.AreEqual(UninstallStatus.Completed, msi.CurrentStatus);
+        }
+    }
+
+    [TestMethod]
     public void MissingProcessOnlyCountsAsSuccessInSimulation()
     {
         var item = Entry(UninstallerType.Unknown);
