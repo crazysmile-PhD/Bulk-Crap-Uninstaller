@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,8 +17,8 @@ namespace UninstallTools.Junk.Finders.Drive
     public class CommonDriveJunkScanner : JunkCreatorBase, IReportingJunkCreator
     {
         private readonly string[] _searchRoots;
-        private Lazy<DriveDirectorySnapshot[]> _roots;
-        private Action<string> _reportProgress;
+        private Lazy<DriveDirectorySnapshot[]>? _roots;
+        private Action<string> _reportProgress = _ => { };
 
         public CommonDriveJunkScanner(IEnumerable<string> searchRoots)
         {
@@ -38,6 +39,8 @@ namespace UninstallTools.Junk.Finders.Drive
 
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
+            ArgumentNullException.ThrowIfNull(target);
+            if (_roots == null) throw new InvalidOperationException("Set up the scanner before scanning for leftovers.");
             var matches = new List<FileSystemJunk>();
             var matcher = new ProductNameMatcher(target);
             foreach (var root in _roots.Value)
@@ -51,11 +54,11 @@ namespace UninstallTools.Junk.Finders.Drive
             ProductNameMatcher matcher, List<FileSystemJunk> matches, int depth = 0)
         {
             _reportProgress(parent.Directory.FullName);
-            List<KeyValuePair<JunkResultBase, string>> siblings = null;
+            List<KeyValuePair<JunkResultBase, string>>? siblings = null;
             var allMatched = parent.AllChildrenScanned;
             foreach (var child in parent.Children)
             {
-                FileSystemJunk node = null;
+                FileSystemJunk? node = null;
                 var score = child.KnownFolder ? -1 : matcher.Match(child.Name);
                 if (score >= 0)
                 {

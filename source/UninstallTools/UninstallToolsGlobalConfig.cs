@@ -165,7 +165,11 @@ namespace UninstallTools
 
         public static bool IsKnownFolder(string itemParentPath) => !string.IsNullOrEmpty(itemParentPath) &&
             KnownDirectorySnapshot.Normalized.Contains(PathTools.NormalizePath(itemParentPath));
-        public static bool IsKnownFolder(DirectoryInfo dir) => IsKnownFolder(dir.FullName);
+        public static bool IsKnownFolder(DirectoryInfo dir)
+        {
+            ArgumentNullException.ThrowIfNull(dir);
+            return IsKnownFolder(dir.FullName);
+        }
 
 
 

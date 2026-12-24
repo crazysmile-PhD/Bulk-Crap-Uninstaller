@@ -14,6 +14,8 @@ public static class CleanupSelection
     public static (IJunkResult Parent, IJunkResult Unchecked)? FindConflict(
         IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected)
     {
+        ArgumentNullException.ThrowIfNull(candidates);
+        ArgumentNullException.ThrowIfNull(selected);
         Group(candidates, selected, out var conflict);
         return conflict;
     }

@@ -67,7 +67,7 @@ namespace UninstallTools.Junk
         }
 
         private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input,
-            IEnumerable<ApplicationUninstallerEntry> inventory, IEnumerable<string> programRoots = null)
+            IEnumerable<ApplicationUninstallerEntry> inventory, IEnumerable<string> programRoots)
         {
             var prohibitedLocations = GetProhibitedLocations(programRoots);
             var ownership = new CleanupOwnership(inventory);
@@ -160,7 +160,7 @@ namespace UninstallTools.Junk
 
             AddRange(UninstallToolsGlobalConfig.KnownFolderList);
             AddRange(Enum.GetValues<Klocman.Native.CSIDL>().Attempt(WindowsTools.GetEnvironmentPath));
-            if (programRoots != null) AddRange(programRoots);
+            AddRange(programRoots);
 
             var knownFolderstype = Type.GetType("Windows.Storage.KnownFolders, Microsoft.Windows.SDK.NET", false);
 
@@ -223,7 +223,7 @@ namespace UninstallTools.Junk
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
             IEnumerable<IJunkCreator> junkScanners, Action<Exception> reportError)
-            => FindJunk(targets, allUninstallers, progressCallback, junkScanners, reportError, null);
+            => FindJunk(targets, allUninstallers, progressCallback, junkScanners, reportError, []);
 
         internal static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,

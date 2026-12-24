@@ -40,7 +40,7 @@ namespace UninstallTools.Uninstaller
                         return null;
                     }
                 }
-            }).Where(x => !string.IsNullOrEmpty(x)).Append("explorer").ToHashSet(StringComparer.InvariantCultureIgnoreCase);
+            }).OfType<string>().Where(x => x.Length > 0).Append("explorer").ToHashSet(StringComparer.InvariantCultureIgnoreCase);
 
         private readonly object _operationLock = new();
 

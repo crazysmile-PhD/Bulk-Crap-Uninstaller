@@ -52,7 +52,9 @@ namespace BulkCrapUninstaller.Forms
                 Text = $"{title} ({count}/{objectListViewMain.Items.Count})";
             }
 
-            void QueueSelectionUpdate(object sender, EventArgs args)
+#nullable enable annotations
+            void QueueSelectionUpdate(object? sender, EventArgs args)
+#nullable restore annotations
             {
                 if (updatePending || !IsHandleCreated || Disposing || IsDisposed) return;
                 updatePending = true;

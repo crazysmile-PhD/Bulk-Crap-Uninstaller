@@ -18,7 +18,7 @@ namespace UninstallTools.Junk
 
     internal interface IReportingJunkCreator : IJunkCreator
     {
-        void Setup(ICollection<ApplicationUninstallerEntry> inventory, Action<Exception> reportError,
+        void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers, Action<Exception> reportError,
             Action<string> reportProgress);
     }
 

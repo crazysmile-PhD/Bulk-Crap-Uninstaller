@@ -5,6 +5,7 @@
 
 using UninstallTools.Junk.Confidence;
 
+#nullable enable annotations
 namespace UninstallTools.Junk.Containers
 {
     public interface IJunkResult
@@ -27,12 +28,12 @@ namespace UninstallTools.Junk.Containers
 
 
 
-        IJunkSource Source { get; }
+        IJunkSource? Source { get; }
 
 
 
 
-        ApplicationUninstallerEntry Application { get; }
+        ApplicationUninstallerEntry? Application { get; }
 
         string GetDisplayName();
 

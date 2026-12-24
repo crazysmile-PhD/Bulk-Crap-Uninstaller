@@ -8,6 +8,7 @@ using System.IO;
 using Klocman.Tools;
 using Microsoft.Win32;
 
+#nullable enable annotations
 namespace UninstallTools.Junk.Containers
 {
     public class RegistryKeyJunk : JunkResultBase
@@ -19,13 +20,14 @@ namespace UninstallTools.Junk.Containers
             return RegistryTools.OpenRegistryKey(FullRegKeyPath, writable);
         }
 
-        public string RegKeyParentPath => ParentOf(FullRegKeyPath);
-        public string RegKeyName => FullRegKeyPath[(FullRegKeyPath.LastIndexOf('\\') + 1)..];
+        public string RegKeyParentPath => ParentOf(FullRegKeyPath) ??
+            throw new InvalidOperationException("A registry hive has no parent key.");
+        public string RegKeyName => FullRegKeyPath[(FullRegKeyPath.LastIndexOf('\\', StringComparison.Ordinal) + 1)..];
 
         // Forward slashes and trailing spaces are legal parts of a registry key name.
-        internal static string ParentOf(string path)
+        internal static string? ParentOf(string path)
         {
-            var index = path.LastIndexOf('\\');
+            var index = path.LastIndexOf('\\', StringComparison.Ordinal);
             return index > 0 ? path[..index] : null;
         }
 
@@ -42,7 +44,7 @@ namespace UninstallTools.Junk.Containers
                 return key != null;
         }
 
-        public RegistryKeyJunk(string fullRegKeyPath, ApplicationUninstallerEntry application, IJunkSource source) : base(application, source)
+        public RegistryKeyJunk(string fullRegKeyPath, ApplicationUninstallerEntry application, IJunkSource? source) : base(application, source)
         {
             if (string.IsNullOrEmpty(fullRegKeyPath))
                 throw new ArgumentException(@"Argument is null or empty", nameof(fullRegKeyPath));

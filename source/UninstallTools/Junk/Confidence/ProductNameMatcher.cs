@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using Klocman.Tools;
 
@@ -7,20 +8,20 @@ namespace UninstallTools.Junk.Confidence;
 internal readonly struct ProductNameMatcher
 {
     private readonly string _product;
-    private readonly string _withoutPublisher;
+    private readonly string? _withoutPublisher;
 
     internal ProductNameMatcher(ApplicationUninstallerEntry app)
     {
-        _product = app.DisplayNameTrimmed.ToLowerInvariant();
-        var publisher = app.PublisherTrimmed.ToLowerInvariant();
-        _withoutPublisher = publisher.Length > 4 && _product.Contains(publisher)
-            ? _product.Replace(publisher, "").Trim()
+        _product = app.DisplayNameTrimmed.ToUpperInvariant();
+        var publisher = app.PublisherTrimmed.ToUpperInvariant();
+        _withoutPublisher = publisher.Length > 4 && _product.Contains(publisher, StringComparison.Ordinal)
+            ? _product.Replace(publisher, "", StringComparison.Ordinal).Trim()
             : null;
     }
 
     internal int Match(string name)
     {
-        name = name.Replace('_', ' ').ToLowerInvariant().Trim();
+        name = name.Replace('_', ' ').ToUpperInvariant().Trim();
         var shortest = Math.Min(_product.Length, name.Length);
         if (shortest <= 4) return -1;
 
@@ -34,7 +35,7 @@ internal readonly struct ProductNameMatcher
             if (trimmedDistance <= 1) return trimmedDistance;
         }
 
-        if (name.Contains(_product) || _product.Contains(name)) return 2;
+        if (name.Contains(_product, StringComparison.Ordinal) || _product.Contains(name, StringComparison.Ordinal)) return 2;
         return distance < shortest / 3 ? distance : -1;
     }
 }

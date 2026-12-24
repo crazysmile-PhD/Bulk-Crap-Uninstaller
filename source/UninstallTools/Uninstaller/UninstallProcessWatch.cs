@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -25,7 +26,7 @@ internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> exist
         return ids;
     }
 
-    internal bool Refresh(bool vendor, string installLocation)
+    internal bool Refresh(bool vendor, string? installLocation)
     {
         if (!vendor)
         {
@@ -58,7 +59,7 @@ internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> exist
             try
             {
                 if (!existing.Contains(process.Id) && !process.HasExited && !ignoredNames.Contains(process.ProcessName) &&
-                    BulkUninstallEntry.IsInstalledExecutable(installLocation, process.MainModule?.FileName))
+                    process.MainModule?.FileName is { } file && BulkUninstallEntry.IsInstalledExecutable(installLocation, file))
                 {
                     _processes.Add(process);
                     continue;
