@@ -80,13 +80,22 @@ namespace UninstallTools.Uninstaller
         }
 
         // Do not let the current directory, PATH, or file associations pick a program.
-        private static ProcessStartInfo ExecutableCommand(string? command)
+        internal static ProcessStartInfo ConfiguredCommand(string? command)
+        {
+            var start = ExecutableCommand(command, allowSystemAliases: false);
+            if (!File.Exists(start.FileName) || FileSystemGuard.HasLink(start.FileName))
+                throw new NoWayToUninstallException();
+            return start;
+        }
+
+        private static ProcessStartInfo ExecutableCommand(string? command, bool allowSystemAliases = true)
         {
             if (!ProcessStartCommand.TryParse(command, out var parsed) || MsiCommand.IsHostName(parsed.FileName))
                 throw new NoWayToUninstallException();
             var file = parsed.FileName;
             if (!Path.IsPathFullyQualified(file))
             {
+                if (!allowSystemAliases) throw new NoWayToUninstallException();
                 file = file.ToUpperInvariant() switch
                 {
                     "CMD" or "CMD.EXE" => Path.Combine(Environment.SystemDirectory, "cmd.exe"),

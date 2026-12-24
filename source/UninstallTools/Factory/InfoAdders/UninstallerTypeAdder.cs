@@ -41,6 +41,13 @@ namespace UninstallTools.Factory.InfoAdders
             entry.UninstallerKind == UninstallerType.Unknown &&
             (entry.UninstallPossible || entry.QuietUninstallPossible || !string.IsNullOrEmpty(entry.InstallLocation));
 
+        internal static bool IsInnoUninstaller(string file)
+        {
+            var name = Path.GetFileNameWithoutExtension(file.AsSpan());
+            return name.Length == 8 && name.StartsWith("unins", StringComparison.OrdinalIgnoreCase) &&
+                !name[5..].ContainsAnyExceptInRange('0', '9') && File.Exists(Path.ChangeExtension(file, ".dat"));
+        }
+
         public static UninstallerType GetUninstallerType(string uninstallString)
         {
 
@@ -64,10 +71,7 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 try
                 {
-                    var name = Path.GetFileNameWithoutExtension(ps.FileName.AsSpan());
-                    if (name.Length == 8 && name.StartsWith("unins", StringComparison.OrdinalIgnoreCase) &&
-                        !name[5..].ContainsAnyExceptInRange('0', '9') && File.Exists(Path.ChangeExtension(ps.FileName, ".dat")))
-                        return UninstallerType.InnoSetup;
+                    if (IsInnoUninstaller(ps.FileName)) return UninstallerType.InnoSetup;
 
                     using var input = new FileStream(ps.FileName, FileMode.Open, FileAccess.Read,
                         FileShare.Read | FileShare.Delete, 1, FileOptions.SequentialScan);

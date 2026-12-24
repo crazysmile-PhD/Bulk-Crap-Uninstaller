@@ -9,11 +9,14 @@ using System.Diagnostics;
 using System.IO;
 using System.Security;
 using BulkCrapUninstaller.Properties;
+using Klocman;
 using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
 using Microsoft.Win32;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
+using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstaller
 {
@@ -44,12 +47,32 @@ namespace BulkCrapUninstaller
             Settings.Default.Reload();
         }
 
+        private const string RegistrationPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + InstallKey;
+
+        internal static ProcessStartInfo SelfUninstallCommand()
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(RegistrationPath);
+            return SelfUninstallCommand(AssemblyLocation.FullName,
+                key?.GetValue(RegistryFactory.RegistryNameInstallLocation, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string,
+                key?.GetValue(RegistryFactory.RegistryNameUninstallString, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string);
+        }
+
+        internal static ProcessStartInfo SelfUninstallCommand(string directory, string? registered, string? command)
+        {
+            if (!MatchesInstallLocation(registered, directory)) throw new NoWayToUninstallException();
+            var start = UninstallManager.ConfiguredCommand(command);
+            if (start.Arguments.Length != 0 || !MatchesInstallLocation(Path.GetDirectoryName(start.FileName), directory) ||
+                !UninstallerTypeAdder.IsInnoUninstaller(start.FileName) ||
+                FileSystemGuard.HasLink(Path.ChangeExtension(start.FileName, ".dat")))
+                throw new NoWayToUninstallException();
+            return start;
+        }
+
         private static string FindRegistration()
         {
             try
             {
-                using var key = Registry.LocalMachine.OpenSubKey(
-                    @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + InstallKey);
+                using var key = Registry.LocalMachine.OpenSubKey(RegistrationPath);
                 if (key?.GetValue(RegistryFactory.RegistryNameInstallLocation) is string path &&
                     MatchesInstallLocation(path, AssemblyLocation.FullName))
                     return InstallKey;
@@ -72,7 +95,7 @@ namespace BulkCrapUninstaller
             {
                 AppInfoCache.Clear();
             }
-            catch (SystemException systemException)
+            catch (Exception systemException) when (ExternalFailure.Path(systemException))
             {
                 if (showErrors)
                     PremadeDialogs.GenericError(systemException);

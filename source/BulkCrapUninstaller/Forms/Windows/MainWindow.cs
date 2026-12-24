@@ -77,7 +77,7 @@ namespace BulkCrapUninstaller.Forms
 
             _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible);
             _sizes = new DirectorySizeScanner(PostInventoryUpdate, ShowSizeProgress);
-            _certificates = new CertificateScanner(_appUninstaller.PublicUninstallLock, PostInventoryUpdate, ShowCertificateProgress);
+            _certificates = new CertificateScanner(_appUninstaller.FileAccess, PostInventoryUpdate, ShowCertificateProgress);
             _setMan.Selected.Subscribe(OnTestCertificatesChanged, x => x.AdvancedTestCertificates, this);
 
             _uninstallerListConfigurator = new UninstallerListConfigurator(this);
@@ -630,6 +630,8 @@ namespace BulkCrapUninstaller.Forms
 
         private void DeleteRegistryEntries(object sender, EventArgs eventArgs)
         {
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null) return;
             ActivityHistory.Current.Record(ReportActivity.ReviewRegistrations);
             var snapshot = _listView.Snapshot;
             if (!snapshot.CanClean || !_listView.HasCurrentSources)
@@ -665,7 +667,7 @@ namespace BulkCrapUninstaller.Forms
                 if (started)
                     foreach (var action in review.Actions) review.Process(action);
             }
-            catch (Exception ex) { PremadeDialogs.GenericError(ex); }
+            catch (Exception ex) when (AppUninstaller.IsOperationFailure(ex)) { PremadeDialogs.GenericError(ex); }
             finally
             {
                 if (started) _listView.InitiateListRefresh();
@@ -871,6 +873,8 @@ namespace BulkCrapUninstaller.Forms
 
         private void RenameEntries(object sender, EventArgs eventArgs)
         {
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null) return;
             var selectedUninstallers = _listView.SelectedUninstallers.ToList();
             if (selectedUninstallers.Count != 1)
             {
@@ -896,12 +900,13 @@ namespace BulkCrapUninstaller.Forms
                                          Localisable.MainWindow_Rename_Title, selected.DisplayName, Buttons.ButtonOk, Buttons.ButtonCancel,
                                          out var output))
             {
+                if (_setMan.Selected.Settings.AdvancedSimulate) return;
                 _listView.InvalidateInventory();
                 try
                 {
                     if (!selected.Rename(output)) MessageBoxes.InvalidNewEntryName();
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (AppUninstaller.IsOperationFailure(exception))
                 {
                     PremadeDialogs.GenericError(exception);
                 }
@@ -1131,6 +1136,8 @@ namespace BulkCrapUninstaller.Forms
 
         private void openStartupManagerToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null) return;
             var results = StartupManagerWindow.ShowManagerDialog(this);
             if (results == null) return;
             toolStripLabelStatus.Text = Localisable.MainWindow_Statusbar_RefreshingStartup;
@@ -1145,6 +1152,8 @@ namespace BulkCrapUninstaller.Forms
 
         private void disableAutostartToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null) return;
             foreach (var uninstaller in _listView.SelectedUninstallers)
             {
                 foreach (var entry in uninstaller.StartupEntries)

@@ -5,7 +5,6 @@
 
 using System;
 using System.Buffers;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
@@ -80,6 +79,4 @@ internal sealed class ProcessStartCommand(string fileName, string arguments)
     }
 
     public override string ToString() => Arguments.Length == 0 ? $"\"{FileName}\"" : $"\"{FileName}\" {Arguments}";
-
-    internal ProcessStartInfo ToProcessStartInfo() => new(FileName, Arguments) { UseShellExecute = true };
 }
