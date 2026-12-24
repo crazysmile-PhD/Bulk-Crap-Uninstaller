@@ -87,10 +87,31 @@ public sealed class WindowsInstallerTests
     }
 
     [TestMethod]
+    public void MsiDoesNotClaimSharedDirectoriesOrTreatAnInferredFolderAsAnInstallation()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-component-");
+        try
+        {
+            var first = Path.Combine(root.CreateSubdirectory("First").FullName, "Editor.exe");
+            var second = Path.Combine(root.CreateSubdirectory("Second").FullName, "Other.exe");
+            var app = new ApplicationUninstallerEntry { DisplayName = "Editor" };
+            MsiInfoAdder.ApplyExecutables(app, [first, second]);
+            Assert.IsNull(app.InstallLocation);
+            Assert.IsNull(app.ConfirmedInstallLocation);
+
+            app = new ApplicationUninstallerEntry { DisplayName = "Editor" };
+            MsiInfoAdder.ApplyExecutables(app, [first]);
+            Assert.AreEqual(Path.GetDirectoryName(first), app.InstallLocation);
+            Assert.IsNull(app.ConfirmedInstallLocation);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
     public void ResolvesOnlyValidLocalFilesForTheRequestedProduct()
     {
         var product = Guid.NewGuid().ToString("B");
-        var components = Enumerable.Range(0, 5).Select(_ => Guid.NewGuid().ToString("B")).ToArray();
+        var components = Enumerable.Range(0, 7).Select(_ => Guid.NewGuid().ToString("B")).ToArray();
         var calls = 0;
         string GetPath(string code, string component)
         {
@@ -102,12 +123,14 @@ public sealed class WindowsInstallerTests
                 2 => @"c:\test\TOOL.exe",
                 3 => @"02:\Software\Example",
                 4 => @"\\host\store\tool.exe",
+                5 => @"C:\Test\data.txt",
+                6 => @"C:\Test\data:stream.exe",
                 _ => "file.txt"
             };
         }
         var files = MsiPackage.ResolveFiles(product, components.Append("bad").Append(Guid.Empty.ToString("B")),
             GetPath, CancellationToken.None);
-        Assert.AreEqual(5, calls);
+        Assert.AreEqual(7, calls);
         Assert.AreEqual(@"C:\Test\tool.exe", files.Single());
         var stopped = new CancellationToken(true);
         Assert.Throws<OperationCanceledException>(() => MsiPackage.ResolveFiles(product, components, GetPath, stopped));

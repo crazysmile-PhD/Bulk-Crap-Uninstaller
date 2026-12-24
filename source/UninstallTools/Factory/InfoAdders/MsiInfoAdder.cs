@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Klocman.Extensions;
 using System.Threading;
 using Klocman.WindowsInstaller;
 
@@ -33,8 +32,9 @@ namespace UninstallTools.Factory.InfoAdders
             if (!product.IsInstalled) return;
 
             ApplyProperties(target, product);
-            if (string.IsNullOrWhiteSpace(target.InstallLocation) || target.SortedExecutables == null)
-                ApplyFiles(target, product.GetFiles(_cancellationToken));
+            // The normal directory scanner already covers a registered location.
+            if (string.IsNullOrWhiteSpace(target.InstallLocation))
+                ApplyExecutables(target, product.GetExecutables(_cancellationToken));
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
@@ -73,52 +73,26 @@ namespace UninstallTools.Factory.InfoAdders
                 entry.InstallDate = installed;
         }
 
-        private static void ApplyFiles(ApplicationUninstallerEntry entry, IReadOnlyCollection<string> files)
+        internal static void ApplyExecutables(ApplicationUninstallerEntry entry, IReadOnlyCollection<string> files)
         {
             if (files.Count == 0) return;
-            var executables = files.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).ToArray();
-            if (executables.Length > 0)
-            {
-                var addedInstallLocation = false;
-                if (string.IsNullOrWhiteSpace(entry.InstallLocation))
-                {
-                    var bestGuess = executables.GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
-                                               .Where(x => !string.IsNullOrEmpty(x.Key) && !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key))
-                                               .OrderByDescending(x => UninstallToolsGlobalConfig.InProgramFiles(x.Key))
-                                               .ThenBy(x => x.Key?.Length)
-                                               .FirstOrDefault();
+            var executables = files.Where(path => !UninstallToolsGlobalConfig.IsSystemDirectory(Path.GetDirectoryName(path)))
+                .Select(static path => new FileInfo(path)).ToArray();
+            if (executables.Length == 0) return;
 
-                    if (!string.IsNullOrEmpty(bestGuess?.Key))
-                    {
-                        entry.InferInstallLocation(bestGuess.Key);
-                        addedInstallLocation = true;
-                    }
-                }
+            // Components can also belong to shared runtimes. Do not infer a
+            // single application root from the shortest or busiest directory.
+            var location = executables[0].DirectoryName;
+            if (location != null && Path.GetDirectoryName(location) != null &&
+                executables.All(file => string.Equals(file.DirectoryName, location, StringComparison.OrdinalIgnoreCase)))
+                entry.InferInstallLocation(location);
 
-                var executablesToSort = executables.Select(x => new FileInfo(x));
-
-                if (entry.SortedExecutables != null) executablesToSort = executablesToSort.Concat(entry.SortedExecutables.Select(x => new FileInfo(x)));
-
-                if (addedInstallLocation) executablesToSort = executablesToSort.Concat(AppExecutablesSearcher.ScanDirectory(new DirectoryInfo(entry.InstallLocation!)).ExecutableFiles);
-
-                entry.SortedExecutables = AppExecutablesSearcher.SortListExecutables(executablesToSort.DistinctBy(x => x.FullName, StringComparer.OrdinalIgnoreCase), entry.DisplayName)
-                                                                .Select(x => x.FullName).ToArray();
-            }
-
-            if (string.IsNullOrWhiteSpace(entry.InstallLocation))
-            {
-                var bestGuess = files
-                                     .Where(Path.HasExtension)
-                                     .GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
-                                     .Where(x => !string.IsNullOrEmpty(x.Key) && !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key))
-                                     .OrderByDescending(x => UninstallToolsGlobalConfig.InProgramFiles(x.Key))
-                                     .ThenByDescending(x => x.Count())
-                                     .ThenBy(x => x.Key?.Length)
-                                     .FirstOrDefault();
-
-                if (!string.IsNullOrEmpty(bestGuess?.Key))
-                    entry.InferInstallLocation(bestGuess.Key);
-            }
+            var combined = entry.SortedExecutables is { Length: > 0 } existing
+                ? executables.Concat(existing.Select(static path => new FileInfo(path)))
+                    .DistinctBy(static file => file.FullName, StringComparer.OrdinalIgnoreCase)
+                : executables.AsEnumerable();
+            entry.SortedExecutables = AppExecutablesSearcher.SortListExecutables(combined, entry.DisplayName)
+                .Select(static file => file.FullName).ToArray();
         }
     }
 }

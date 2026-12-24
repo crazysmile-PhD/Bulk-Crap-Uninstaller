@@ -37,9 +37,9 @@ namespace UninstallTools.Factory.InfoAdders
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
             ArgumentNullException.ThrowIfNull(target);
-            if (string.IsNullOrEmpty(target.InstallLocation) || !_canMeasure(target.InstallLocation)) return;
+            if (string.IsNullOrEmpty(target.ConfirmedInstallLocation) || !_canMeasure(target.ConfirmedInstallLocation)) return;
 
-            var size = _sizeProvider.Value(target.InstallLocation);
+            var size = _sizeProvider.Value(target.ConfirmedInstallLocation);
             if (size.HasValue)
                 target.EstimatedSize = size.Value;
         }
@@ -47,6 +47,6 @@ namespace UninstallTools.Factory.InfoAdders
         public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
         public bool CanRun(ApplicationUninstallerEntry entry) =>
-            entry.EstimatedSize == default && !string.IsNullOrEmpty(entry.InstallLocation);
+            entry.EstimatedSize == default && !string.IsNullOrEmpty(entry.ConfirmedInstallLocation);
     }
 }

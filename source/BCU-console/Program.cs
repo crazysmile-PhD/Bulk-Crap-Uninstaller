@@ -35,12 +35,12 @@ BCU-console uninstall [drive:][path]filename [/Q] [/U] [/V] [/N] [/J=<Level>] - 
  filename       – Specifies filename of the .bcul uninstall list that contains information about
                   what applications to uninstall.
 
-BCU-console export [drive:][path]filename [/Q] [/U] [/V] [/F=<Format>] - Export installed application data to a file.
+BCU-console export [drive:][path]filename [/Q] [/U] [/V] [--measure-sizes] [/F=<Format>] - Export installed application data to a file.
  [drive:][path]	– Specifies drive and directory to where the export should be saved.
  filename       – Specifies filename of the file to save the exported application information to
                   (xml by default, json when /F=json is passed).
 
-BCU-console list [/Q] [/U] [/V] [/F=<Format>] - Display a list of installed applications.
+BCU-console list [/Q] [/U] [/V] [--measure-sizes] [/F=<Format>] - Display a list of installed applications.
 
 Switches:
  /Q             - Use quiet uninstallers wherever possible (by default only use loud).
@@ -56,6 +56,8 @@ Switches:
                   applications would be uninstalled and, when combined with /J, which junk items
                   would be removed, without uninstalling or deleting anything. ""--dry-run"" is
                   also accepted.
+ --measure-sizes - For list and export, walk program directories to fill missing size estimates.
+                  The default uses available estimates without traversing the installed files.
  /F=<Format>    - Output format, valid formats are ""json"" and ""xml"" (the default is a plaintext
                   table for list and an xml file for export). ""--format=<Format>"" is also accepted.
                   When this switch is used all progress messages are written to standard error, so
@@ -167,11 +169,12 @@ Return codes:
             var isQuiet = args.Any(x => x.Equals("/Q", StringComparison.OrdinalIgnoreCase));
             var isUnattended = args.Any(x => x.Equals("/U", StringComparison.OrdinalIgnoreCase));
 
+            var measure = args.Contains("--measure-sizes", StringComparer.OrdinalIgnoreCase);
             var format = GetFormatArgument(args);
             if (format != null && !IsSupportedFormat(format))
                 return ShowInvalidSyntaxError($"Unsupported format \"{format}\", valid formats are \"json\" and \"xml\"");
 
-            var apps = QueryApps(isQuiet, isUnattended, isVerbose).Entries.ToList();
+            var apps = QueryApps(isQuiet, isUnattended, isVerbose, measure).Entries.ToList();
 
             if (format != null)
             {
@@ -215,6 +218,7 @@ Return codes:
             var isQuiet = args.Any(x => x.Equals("/Q", StringComparison.OrdinalIgnoreCase));
             var isUnattended = args.Any(x => x.Equals("/U", StringComparison.OrdinalIgnoreCase));
 
+            var measure = args.Contains("--measure-sizes", StringComparer.OrdinalIgnoreCase);
             var format = GetFormatArgument(args);
             if (format != null && !IsSupportedFormat(format))
                 return ShowInvalidSyntaxError($"Unsupported format \"{format}\", valid formats are \"json\" and \"xml\"");
@@ -225,7 +229,7 @@ Return codes:
                 return ShowInvalidSyntaxError("Missing export filename or invalid arguments");
 
             Console.WriteLine($@"Starting export to {args[0]}");
-            var apps = QueryApps(isQuiet, isUnattended, isVerbose).Entries.ToList();
+            var apps = QueryApps(isQuiet, isUnattended, isVerbose, measure).Entries.ToList();
 
             Console.WriteLine(@"Exporting data...");
             if (format != null && format.Equals("json", StringComparison.OrdinalIgnoreCase))
@@ -460,12 +464,13 @@ Return codes:
             return 1223;
         }
 
-        private static InventorySnapshot QueryApps(bool isQuiet, bool isUnattended, bool isVerbose)
+        private static InventorySnapshot QueryApps(bool isQuiet, bool isUnattended, bool isVerbose, bool measureSizes = false)
         {
             var started = Stopwatch.GetTimestamp();
             var lastStage = 0;
             var discoveryOptions = new ApplicationDiscoveryOptions
             {
+                MeasureMissingSizes = measureSizes,
                 AutoDetectCustomProgramFiles = true,
                 CustomNotes = new CustomNotesManager(Path.Combine(
                     Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml")),

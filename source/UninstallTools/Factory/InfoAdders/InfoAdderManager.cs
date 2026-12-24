@@ -57,13 +57,13 @@ namespace UninstallTools.Factory.InfoAdders
             => CreateDefaultInfoAdders(generateQuietCommands, CancellationToken.None);
 
         internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands,
-            CancellationToken cancellationToken)
-            =>
+            CancellationToken cancellationToken, bool measureMissingSizes = false)
+        {
+            List<IMissingInfoAdder> rules =
             [
                 new AppExecutablesSearcher(),
                 new BasicIconGetter(),
                 new ExecutableAttributeExtractor(),
-                new FastSizeGenerator(cancellationToken),
                 new FileIconGetter(),
                 new GenerateSteamHelperStrings(),
                 new InstallerQuietCommand(generateQuietCommands),
@@ -79,6 +79,9 @@ namespace UninstallTools.Factory.InfoAdders
                 new VersionCleaner(),
                 new WebBrowserMarker()
             ];
+            if (measureMissingSizes) rules.Add(new FastSizeGenerator(cancellationToken));
+            return rules;
+        }
 
         public void AddMissingInformation(ApplicationUninstallerEntry target, bool skipRunLast = false)
         {

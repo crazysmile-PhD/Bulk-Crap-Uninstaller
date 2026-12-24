@@ -14,7 +14,7 @@ internal sealed class MsiProduct
 {
     private readonly Func<string, string, string?> _query;
     private readonly Dictionary<string, string?> _properties = new(StringComparer.Ordinal);
-    private IReadOnlyCollection<string>? _files;
+    private IReadOnlyCollection<string>? _executables;
 
     internal MsiProduct(Guid id, Func<string, string, string?>? query = null)
     {
@@ -53,12 +53,12 @@ internal sealed class MsiProduct
         }
     }
 
-    internal IReadOnlyCollection<string> GetFiles(CancellationToken cancellationToken)
+    internal IReadOnlyCollection<string> GetExecutables(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         lock (_properties)
         {
-            return _files ??= MsiPackage.FindFiles(Code, GetProperty("LocalPackage"), cancellationToken);
+            return _executables ??= MsiPackage.FindExecutables(Code, GetProperty("LocalPackage"), cancellationToken);
         }
     }
 

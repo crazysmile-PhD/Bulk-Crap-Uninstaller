@@ -28,6 +28,8 @@ internal static class InstallerProbe
         try
         {
             File.WriteAllText(Path.Combine(directory.FullName, "proof.txt"), id.ToString("D"));
+            // An inert marker with the extension used by the component lookup. Never execute it.
+            File.WriteAllText(Path.Combine(directory.FullName, "proof.exe"), id.ToString("D"));
             CreatePackage(package, id);
             var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe"))
             {
@@ -61,7 +63,8 @@ internal static class InstallerProbe
             product.GetProperty("InstalledProductName") != name || product.GetProperty("VersionString") != "1.2.3" ||
             !File.Exists(file) || File.ReadAllText(file) != id.ToString("D"))
             throw new InvalidDataException("The synthetic MSI identity or payload did not match.");
-        if (!product.GetFiles(CancellationToken.None).Contains(file, StringComparer.OrdinalIgnoreCase))
+        var exe = Path.ChangeExtension(file, ".exe");
+        if (!File.Exists(exe) || !string.Equals(product.GetExecutables(CancellationToken.None).Single(), exe, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Could not resolve the fixture component through its local MSI package.");
 
         var entry = new ApplicationUninstallerEntry
@@ -74,7 +77,7 @@ internal static class InstallerProbe
             ?? throw new IOException("The normal uninstall path did not start the MSI fixture.");
         removal.WaitForExit();
         var exit = removal.ExitCode;
-        if (exit != 0 || !MsiProduct.IsMissing(id) || File.Exists(file) ||
+        if (exit != 0 || !MsiProduct.IsMissing(id) || File.Exists(file) || File.Exists(exe) ||
             MsiProduct.EnumerateProducts(CancellationToken.None).Contains(id))
             throw new InvalidOperationException($"The MSI fixture was not completely removed (exit {exit}).");
     }
@@ -100,12 +103,15 @@ internal static class InstallerProbe
             INSERT INTO `Feature` (`Feature`,`Level`,`Attributes`) VALUES ('Main',1,0)
             CREATE TABLE `Component` (`Component` CHAR(72) NOT NULL, `ComponentId` CHAR(38), `Directory_` CHAR(72) NOT NULL, `Attributes` SHORT NOT NULL, `Condition` CHAR(255), `KeyPath` CHAR(72) PRIMARY KEY `Component`)
             INSERT INTO `Component` (`Component`,`ComponentId`,`Directory_`,`Attributes`,`KeyPath`) VALUES ('TestFile','{component}','INSTALLDIR',0,'Proof')
+            INSERT INTO `Component` (`Component`,`ComponentId`,`Directory_`,`Attributes`,`KeyPath`) VALUES ('TestExe','{Guid.NewGuid().ToString("B").ToUpperInvariant()}','INSTALLDIR',0,'Exe')
             CREATE TABLE `FeatureComponents` (`Feature_` CHAR(38) NOT NULL, `Component_` CHAR(72) NOT NULL PRIMARY KEY `Feature_`,`Component_`)
             INSERT INTO `FeatureComponents` (`Feature_`,`Component_`) VALUES ('Main','TestFile')
+            INSERT INTO `FeatureComponents` (`Feature_`,`Component_`) VALUES ('Main','TestExe')
             CREATE TABLE `File` (`File` CHAR(72) NOT NULL, `Component_` CHAR(72) NOT NULL, `FileName` CHAR(255) NOT NULL, `FileSize` LONG NOT NULL, `Version` CHAR(72), `Language` CHAR(20), `Attributes` SHORT, `Sequence` SHORT NOT NULL PRIMARY KEY `File`)
             INSERT INTO `File` (`File`,`Component_`,`FileName`,`FileSize`,`Attributes`,`Sequence`) VALUES ('Proof','TestFile','proof.txt',36,8192,1)
+            INSERT INTO `File` (`File`,`Component_`,`FileName`,`FileSize`,`Attributes`,`Sequence`) VALUES ('Exe','TestExe','proof.exe',36,8192,2)
             CREATE TABLE `Media` (`DiskId` SHORT NOT NULL, `LastSequence` SHORT NOT NULL, `DiskPrompt` CHAR(64), `Cabinet` CHAR(255), `VolumeLabel` CHAR(32), `Source` CHAR(72) PRIMARY KEY `DiskId`)
-            INSERT INTO `Media` (`DiskId`,`LastSequence`) VALUES (1,1)
+            INSERT INTO `Media` (`DiskId`,`LastSequence`) VALUES (1,2)
             CREATE TABLE `InstallExecuteSequence` (`Action` CHAR(72) NOT NULL, `Condition` CHAR(255), `Sequence` SHORT PRIMARY KEY `Action`)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('CostInitialize',800)
             INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('FileCost',900)

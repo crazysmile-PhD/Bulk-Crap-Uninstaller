@@ -53,7 +53,8 @@ namespace UninstallTools.Factory
                 ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));
             var startupSources = options.StartupSources?.ToArray() ?? throw new ArgumentException("Startup sources are required", nameof(options));
             var infoAdder = new InfoAdderManager(
-                InfoAdderManager.CreateDefaultInfoAdders(options.GenerateQuietCommands, cancellationToken), options.ReportRuleTiming);
+                InfoAdderManager.CreateDefaultInfoAdders(options.GenerateQuietCommands, cancellationToken, options.MeasureMissingSizes),
+                options.ReportRuleTiming);
             var drives = new PhysicalDriveMap();
             var appInfoCache = options.AppInfoCache;
             var notes = options.CustomNotes;
