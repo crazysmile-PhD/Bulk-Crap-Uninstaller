@@ -12,134 +12,11 @@ using Klocman.Extensions;
 
 namespace Klocman.Tools
 {
-    public static class StringTools
+    internal static class StringTools
     {
-
-
-
-
-        public static int TryExtractPercentage(string toParse)
-        {
-            var index = toParse.IndexOf('%');
-            if (index <= 0)
-                return -1;
-
-            var numIndex = -1;
-            for (var i = index - 1; i >= 0; i--)
-            {
-                if (toParse[i] >= '0' && toParse[i] <= '9')
-                    numIndex = i;
-                else
-                    break;
-            }
-
-            if (numIndex < index && numIndex >= 0)
-            {
-                var number = toParse.Substring(numIndex, index - numIndex);
-                int resultInt;
-                if (int.TryParse(number, out resultInt))
-                    return resultInt;
-            }
-
-            return -1;
-        }
-
-
-
-
-
-        public static int CompareSimilarity(string s, string t)
-        {
-            if (string.IsNullOrEmpty(s))
-            {
-                if (string.IsNullOrEmpty(t))
-                    return 0;
-                return t.Length;
-            }
-
-            if (string.IsNullOrEmpty(t))
-            {
-                return s.Length;
-            }
-
-            var n = s.Length;
-            var m = t.Length;
-            var d = new int[n + 1, m + 1];
-
-
-            for (var i = 0; i <= n; d[i, 0] = i++)
-            {
-            }
-            for (var j = 1; j <= m; d[0, j] = j++)
-            {
-            }
-
-            for (var i = 1; i <= n; i++)
-            {
-                for (var j = 1; j <= m; j++)
-                {
-                    var cost = t[j - 1] == s[i - 1] ? 0 : 1;
-                    var min1 = d[i - 1, j] + 1;
-                    var min2 = d[i, j - 1] + 1;
-                    var min3 = d[i - 1, j - 1] + cost;
-                    d[i, j] = Math.Min(Math.Min(min1, min2), min3);
-                }
-            }
-            return d[n, m];
-        }
-
-        public static IEnumerable<char> InvalidFileNameChars => Path.GetInvalidFileNameChars();
-
         public static IEnumerable<char> InvalidPathChars => Path.GetInvalidPathChars();
 
         public static IReadOnlyList<string> NewLineChars { get; } = Array.AsReadOnly(new[] { "\r\n", "\n", "\r" });
-
-
-
-
-
-
-
-
-
-
-
-        public static string GetUniqueName(string baseName, IEnumerable<string> otherItems)
-        {
-            if (baseName == null)
-                throw new ArgumentNullException(nameof(baseName));
-
-            baseName = baseName.Trim().SafeNormalize();
-
-            if (otherItems == null)
-                return baseName;
-
-            var baseNameCounted = baseName;
-            var otherItemList = otherItems.Select(x => x.ToLower()).ToList();
-
-            for (var i = 0; i < int.MaxValue; i++)
-            {
-                if (i != 0)
-                    baseNameCounted = $"{baseName} ({i})";
-
-                if (!otherItemList.Contains(baseNameCounted.ToLower()))
-                    return baseNameCounted;
-            }
-            throw new ArgumentOutOfRangeException(nameof(otherItems), @"Unique name reached int.MaxValue");
-        }
-
-        public static bool StringContainsFilter(string input, string filter)
-        {
-            input = input.StripAccents();
-            var filters = filter.StripAccents().Split(' ');
-            return filters.All(str => input.IndexOf(str, StringComparison.OrdinalIgnoreCase) != -1);
-        }
-
-
-
-
-
-
 
         public static string StripStringFromVersionNumber(string input)
         {
@@ -210,26 +87,6 @@ namespace Klocman.Tools
         private static bool IsValidCodePoint(int point)
         {
             return point < 0xfdd0 || point >= 0xfdf0 && (point & 0xffff) != 0xffff && (point & 0xfffe) != 0xfffe && point <= 0x10ffff;
-        }
-
-        public static string Replace(this string str, string oldValue, string newValue, StringComparison comparison)
-        {
-            var sb = new StringBuilder();
-
-            var previousIndex = 0;
-            var index = str.IndexOf(oldValue, comparison);
-            while (index != -1)
-            {
-                sb.Append(str.Substring(previousIndex, index - previousIndex));
-                sb.Append(newValue);
-                index += oldValue.Length;
-
-                previousIndex = index;
-                index = str.IndexOf(oldValue, index, comparison);
-            }
-            sb.Append(str.Substring(previousIndex));
-
-            return sb.ToString();
         }
     }
 }

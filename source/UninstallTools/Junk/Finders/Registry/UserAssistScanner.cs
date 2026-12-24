@@ -50,7 +50,7 @@ namespace UninstallTools.Junk.Finders.Registry
                         var convertedName = Rot13(valueName);
                         var guidEnd = convertedName.IndexOf('}') + 1;
                         Guid g;
-                        if (guidEnd > 0 && GuidTools.GuidTryParse(convertedName.Substring(0, guidEnd), out g))
+                        if (guidEnd > 0 && Guid.TryParse(convertedName.Substring(0, guidEnd), out g))
                             convertedName = Klocman.RemovalLocations.KnownFolder(g) + convertedName.Substring(guidEnd);
 
 

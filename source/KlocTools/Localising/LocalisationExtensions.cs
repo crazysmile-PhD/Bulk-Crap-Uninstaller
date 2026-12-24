@@ -11,47 +11,9 @@ using System.Reflection;
 
 namespace Klocman.Localising
 {
-    public static class LocalisationExtensions
+    internal static class LocalisationExtensions
     {
         private static readonly Dictionary<Enum, string> LocalisedEnumNameCache = new();
-
-
-
-
-        public static string GetLocalisedMemberName<TContainer, TMember>(this TContainer instance,
-            Expression<Func<TContainer, TMember>> selector) where TContainer : class
-        {
-            if (selector.Body is not MemberExpression expression)
-                throw new ArgumentException("Selector is invalid, it has to be in format x => x.Property");
-            
-            var member = expression.Member;
-            return GetLocalisedMemberName(member);
-        }
-
-
-
-
-        public static string GetLocalisedMemberName<TContainer, TMember>(Expression<Func<TContainer, TMember>> selector) 
-            where TContainer : class
-        {
-            if (selector.Body is not MemberExpression expression)
-                throw new ArgumentException("Selector is invalid, it has to be in format x => x.Property");
-
-            var member = expression.Member;
-            return GetLocalisedMemberName(member);
-        }
-
-
-
-
-        public static string GetLocalisedMemberName(MemberInfo member)
-        {
-            return member.GetCustomAttributes(typeof (LocalisedNameAttribute), false)
-                .FirstOrDefault() is not LocalisedNameAttribute attrib ? member.Name : attrib.GetName();
-        }
-
-
-
 
         public static string GetLocalisedName(this Enum enumValue)
         {
@@ -85,9 +47,6 @@ namespace Klocman.Localising
             LocalisedEnumNameCache.Add(enumValue, output);
             return output;
         }
-
-
-
 
         public static string GetLocalisedName(this PropertyInfo propertyInfo)
         {

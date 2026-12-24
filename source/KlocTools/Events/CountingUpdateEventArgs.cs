@@ -22,13 +22,7 @@ namespace Klocman.Events
             Finished = value == maximum;
         }
 
-
-
-
         public bool Finished { get; private set; }
-
-
-
 
         public bool IsValid { get; }
 
@@ -36,17 +30,5 @@ namespace Klocman.Events
         public int Minimum { get; private set; }
         public object Tag { get; set; }
         public int Value { get; }
-
-
-
-
-
-
-        public int GetPercentage()
-        {
-            if (IsValid)
-                return (100*Value)/Maximum;
-            return 0;
-        }
     }
 }

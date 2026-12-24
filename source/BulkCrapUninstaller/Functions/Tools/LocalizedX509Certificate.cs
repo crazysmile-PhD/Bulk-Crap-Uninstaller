@@ -57,7 +57,7 @@ namespace BulkCrapUninstaller.Functions.Tools
 #pragma warning restore SYSLIB0027
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_RawData))]
-        public string RawData => BaseCert.RawData.ToHexString();
+        public string RawData => System.Convert.ToHexString(BaseCert.RawDataMemory.Span);
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_SerialNumber))]
         public string SerialNumber => BaseCert.SerialNumber;

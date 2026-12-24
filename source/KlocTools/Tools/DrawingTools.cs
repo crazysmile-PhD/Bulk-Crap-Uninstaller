@@ -16,9 +16,8 @@ using System.Text;
 
 namespace Klocman.Tools
 {
-    public static class DrawingTools
+    internal static class DrawingTools
     {
-
 #nullable enable
         public static Icon? TryExtractAssociatedIcon(string? path)
         {
@@ -36,13 +35,6 @@ namespace Klocman.Tools
             return null;
         }
 #nullable restore
-
-
-
-
-
-
-
 
         public static Icon ExtractAssociatedIcon(string filePath)
         {
@@ -68,7 +60,7 @@ namespace Klocman.Tools
 
                 var iconPath = new StringBuilder(260);
                 iconPath.Append(filePath);
-                
+
                 var index = 0;
                 var handle = SafeNativeMethods.ExtractAssociatedIcon(new HandleRef(null, IntPtr.Zero), iconPath, ref index);
                 if (handle != IntPtr.Zero)
@@ -76,9 +68,6 @@ namespace Klocman.Tools
             }
             return null;
         }
-
-
-
 
         /// <summary>Clone an owned HICON and release it. Never pass shared handles such as SystemIcons.</summary>
         public static Icon CreateOwnedIconFromHandle(IntPtr handle)
@@ -99,14 +88,6 @@ namespace Klocman.Tools
             }
         }
 
-
-
-
-
-
-
-
-
         [SuppressUnmanagedCodeSecurity]
         internal static class SafeNativeMethods
         {
@@ -116,30 +97,6 @@ namespace Klocman.Tools
             [DllImport("user32.dll", SetLastError = true)]
             [return: MarshalAs(UnmanagedType.Bool)]
             internal static extern bool DestroyIcon(IntPtr hIcon);
-        }
-
-        public static Color ColorLerp(Color from, Color to, float ratio)
-        {
-            var aDiff = to.A - from.A;
-            var rDiff = to.R - from.R;
-            var gDiff = to.G - from.G;
-            var bDiff = to.B - from.B;
-
-            return Color.FromArgb((byte)(from.A + ratio * aDiff), (byte)(from.R + ratio * rDiff),
-                (byte)(from.G + ratio * gDiff), (byte)(from.B + ratio * bDiff));
-        }
-
-
-        public static Bitmap ResizeBitmap(Image sourceBmp, int newWidth, int newHeight)
-        {
-            var result = new Bitmap(newWidth, newHeight);
-            using (var g = Graphics.FromImage(result))
-            {
-                g.SmoothingMode = SmoothingMode.HighSpeed;
-                g.CompositingQuality = CompositingQuality.HighSpeed;
-                g.DrawImage(sourceBmp, 0, 0, newWidth, newHeight);
-            }
-            return result;
         }
 
         public static byte[] SerializeIcon(Icon icon)

@@ -15,6 +15,27 @@ namespace BulkCrapUninstallerTests;
 public sealed class RegistryDiscoveryTests
 {
     [TestMethod]
+    [DataRow("bad{f74ca810-bbaa-4e32-9695-718cd62772be)")]
+    [DataRow("msiexec /x {f74ca810-bbaa-4e32-9695-718cd62772be")]
+    [DataRow("msiexec /x {not-a-guid}")]
+    [DataRow("uninstall.exe")]
+    public void MalformedProductIdsDoNotBecomeUninstallTargets(string input)
+    {
+        Assert.IsFalse(GuidTools.TryExtractGuid(input, out var product));
+        Assert.AreEqual(Guid.Empty, product);
+    }
+
+    [TestMethod]
+    [DataRow("f74ca810bbaa4e329695718cd62772be")]
+    [DataRow("msiexec /x {f74ca810-bbaa-4e32-9695-718cd62772be} /qn")]
+    [DataRow("(f74ca810-bbaa-4e32-9695-718cd62772be)")]
+    public void ProductIdExtractionAcceptsCompleteTokens(string input)
+    {
+        Assert.IsTrue(GuidTools.TryExtractGuid(input, out var product));
+        Assert.AreEqual(new Guid("f74ca810-bbaa-4e32-9695-718cd62772be"), product);
+    }
+
+    [TestMethod]
     public void ScanOpensEachKeyAtReadTimeAndKeepsRootOrderAndBitness()
     {
         WithTemporaryRoot(root =>

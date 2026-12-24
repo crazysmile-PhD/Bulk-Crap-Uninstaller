@@ -13,7 +13,7 @@ using Microsoft.Win32;
 
 namespace Klocman.Tools
 {
-    public static class PathTools
+    internal static class PathTools
     {
         private static readonly char[] PathTrimChars = {
             '\\',
@@ -54,12 +54,9 @@ namespace Klocman.Tools
 
             '\u3000',
 
-
             '\u2028',
 
-
             '\u2029',
-
 
             '\u0009',
 
@@ -83,7 +80,6 @@ namespace Klocman.Tools
             return combinations.FirstOrDefault(File.Exists) ?? GetExecutablePathFromAppPaths(filename);
         }
 
-
         private static string GetExecutablePathFromAppPaths(string exename)
         {
             const string appPaths = @"Software\Microsoft\Windows\CurrentVersion\App Paths";
@@ -93,9 +89,6 @@ namespace Klocman.Tools
                 return key?.GetStringSafe(null);
             }
         }
-
-
-
 
         public static string GetDirectory(string fullPath)
         {
@@ -111,9 +104,6 @@ namespace Klocman.Tools
             return string.Empty;
         }
 
-
-
-
         public static string GetName(string fullPath)
         {
             var trimmed = fullPath.TrimEnd('"', ' ', '\\');
@@ -127,24 +117,6 @@ namespace Klocman.Tools
             }
             return string.Empty;
         }
-
-
-
-
-
-
-
-        public static string GetPathUpToLevel(string path, int maxLevel)
-        {
-            return GetPathUpToLevel(path, maxLevel, false);
-        }
-
-
-
-
-
-
-
 
         public static string GetPathUpToLevel(string path, int maxLevel, bool containsFilename)
         {
@@ -179,7 +151,6 @@ namespace Klocman.Tools
             return string.Empty;
         }
 
-
         public static string PathToNormalCase(string path)
         {
             var directoryParts = NormalizePath(path).Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
@@ -210,14 +181,9 @@ namespace Klocman.Tools
             }
             catch
             {
-
                 return path1.Trim(PathTrimChars).Equals(path2.Trim(PathTrimChars), StringComparison.OrdinalIgnoreCase);
             }
         }
-
-
-
-
 
         public static string NormalizePath(string path1)
         {
@@ -233,9 +199,6 @@ namespace Klocman.Tools
             return PathsEqual(path1.FullName, path2.FullName);
         }
 
-
-
-
         public static string SanitizeFileName(string name)
         {
             var invalidChars = Regex.Escape(new string(Path.GetInvalidFileNameChars()));
@@ -243,9 +206,6 @@ namespace Klocman.Tools
 
             return Regex.Replace(name, invalidRegStr, "_");
         }
-
-
-
 
         public static string GenerousCombine(string path1, string path2)
         {
@@ -260,21 +220,6 @@ namespace Klocman.Tools
 
             return path1 + Path.DirectorySeparatorChar + path2;
         }
-
-
-
-
-        public static IEnumerable<string> GetAllEnvironmentPaths()
-        {
-            var parts = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.User)?.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries) ?? Enumerable.Empty<string>();
-            parts = parts.Concat(Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Machine)?.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries) ?? Enumerable.Empty<string>());
-
-            return parts.Where(x => !string.IsNullOrEmpty(x)).Select(NormalizePath).Select(Path.GetFullPath).DistinctBy(s => s.ToLower());
-        }
-
-
-
-
 
 #nullable enable annotations
         public static string? NormalizeFilesystemPathForComparison(string? path)

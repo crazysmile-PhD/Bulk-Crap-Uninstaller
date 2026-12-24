@@ -11,42 +11,12 @@ using Microsoft.Win32;
 
 namespace Klocman.Extensions
 {
-    public static class RegistryKeyExtensions
+    internal static class RegistryKeyExtensions
     {
-
-
-
         public static string GetKeyName(this RegistryKey obj)
         {
             return obj.Name.Substring(obj.Name.LastIndexOf('\\') + 1);
         }
-
-
-
-
-        public static IEnumerable<RegistryKey> GetSubKeys(this RegistryKey obj, bool writable)
-        {
-            if (obj == null)
-                throw new NullReferenceException();
-
-            return obj.GetSubKeyNames().Select(x => obj.OpenSubKey(x, writable));
-        }
-        
-        public static IEnumerable<string> TryGetValueNames(this RegistryKey key)
-        {
-            try
-            {
-                return key.GetValueNames();
-            }
-            catch (IOException)
-            {
-                return Enumerable.Empty<string>();
-            }
-        }
-
-
-
-
 
         public static string GetStringSafe(this RegistryKey key, string valueName)
         {
@@ -54,12 +24,9 @@ namespace Klocman.Extensions
 
             if (string.IsNullOrEmpty(v)) return v;
 
-
-
             var ni = v.IndexOf('\0');
             if (ni >= 0)
                 v = v.Substring(0, ni);
-
 
             return v.SafeNormalize();
         }

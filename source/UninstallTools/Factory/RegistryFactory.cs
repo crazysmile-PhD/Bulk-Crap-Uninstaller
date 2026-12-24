@@ -167,7 +167,7 @@ namespace UninstallTools.Factory
 
             var tempGuidString = uninstallerKey.GetStringSafe(RegistryNameBundleProviderKey);
 
-            if (GuidTools.GuidTryParse(tempGuidString, out var resultGuid))
+            if (Guid.TryParse(tempGuidString, out var resultGuid))
                 return resultGuid;
 
             if (GuidTools.TryExtractGuid(uninstallerKey.GetKeyName(), out resultGuid))

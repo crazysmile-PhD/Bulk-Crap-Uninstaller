@@ -3,7 +3,6 @@
     Apache License Version 2.0
 */
 
-using Klocman.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -272,7 +271,7 @@ Return codes:
 
             string junkArg = args.Where(a => a.Equals("/J", StringComparison.OrdinalIgnoreCase) || a.StartsWith("/J=", StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? string.Empty;
             ConfidenceLevel? junkConfidenceLevel = null;
-            if(junkArg.IsNotEmpty()) {
+            if (!string.IsNullOrEmpty(junkArg)) {
                 string[] junkSplit = junkArg.Split('=', 2);
                 junkConfidenceLevel = ConfidenceLevel.VeryGood;
                 if (junkSplit.Length == 2) {

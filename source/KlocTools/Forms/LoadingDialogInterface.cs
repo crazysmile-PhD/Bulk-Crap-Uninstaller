@@ -88,11 +88,6 @@ namespace Klocman.Forms
             });
         }
 
-        public void SetMinimum(int value)
-        {
-            SetMinimumInt(value, Dialog.ProgressBar);
-        }
-
         private void SetMinimumInt(int value, ProgressBar targetBar)
         {
             Dialog.SafeInvoke(() =>
@@ -107,10 +102,6 @@ namespace Klocman.Forms
                 }
             });
         }
-
-
-
-
 
         public void SetProgress(int value, string description = null, bool forceNoAnimation = false)
         {
@@ -142,7 +133,6 @@ namespace Klocman.Forms
 
                     if (forceNoAnimation)
                     {
-
                         if (value == max)
                         {
                             targetBar.Maximum = value + 1;
@@ -169,11 +159,6 @@ namespace Klocman.Forms
             SetMaximumInt(value, Dialog.SubProgressBar);
         }
 
-        public void SetSubMinimum(int value)
-        {
-            SetMinimumInt(value, Dialog.SubProgressBar);
-        }
-
         public void SetSubProgress(int value, string description, bool forceNoAnimation = false)
         {
             _lastSubProgressUpdate = () => SetProgressInt(value, description, Dialog.SubProgressBar, Dialog.SubStatusLabel, forceNoAnimation);
@@ -183,14 +168,6 @@ namespace Klocman.Forms
         {
             Dialog.SafeInvoke(() => { Dialog.SubProgressVisible = visible; });
         }
-
-        public void SetTitle(string newTitle)
-        {
-            Dialog.SafeInvoke(() => { Dialog.Text = newTitle; });
-        }
-
-
-
 
         internal void WaitTillDialogIsReady()
         {
