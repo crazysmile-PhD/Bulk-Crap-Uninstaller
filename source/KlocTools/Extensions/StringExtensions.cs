@@ -33,11 +33,6 @@ namespace Klocman.Extensions
             return expression ? String.Concat(value, String.Concat(append)) : value;
         }
 
-        public static bool ContainsAll(this string s, IEnumerable<string> items, StringComparison comparisonType)
-        {
-            return items.All(item => s.Contains(item, comparisonType));
-        }
-
         public static bool ContainsAny(this IEnumerable<char> s, IEnumerable<char> items)
         {
             return items.Any(s.Contains);

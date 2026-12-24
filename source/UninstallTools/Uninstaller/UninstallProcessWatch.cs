@@ -13,7 +13,6 @@ internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> exist
     HashSet<string> ignoredNames) : IDisposable
 {
     private readonly List<Process> _processes = [launcher];
-    internal IReadOnlyList<Process> Processes => _processes;
     internal bool ObservationOnly { get; private set; }
 
     internal static HashSet<int> CaptureRunningIds() => [.. ProcessSnapshot.Capture().ProcessIds];

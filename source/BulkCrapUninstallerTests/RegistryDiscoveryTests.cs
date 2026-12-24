@@ -76,6 +76,32 @@ public sealed class RegistryDiscoveryTests
     }
 
     [TestMethod]
+    public void NeverGuessCommandsFromBackupValuesOrAnUnrelatedProductId()
+    {
+        WithTemporaryRoot(root =>
+        {
+            WriteEntry(root, @"Apps\Example", "Example");
+            using var key = root.OpenSubKey(@"Apps\Example", true) ?? throw new InvalidOperationException();
+            key.SetValue("UninstallString.backup", "old.exe");
+            key.SetValue("QuietUninstallString.old", "obsolete.exe");
+            key.SetValue("InstallDate", "20261302");
+            RegistryFactory.RegistryLocation[] roots = [new(root, "Apps", false)];
+            var factory = new RegistryFactory([]);
+            var entry = factory.GetUninstallerEntries(roots, _ => { }).Single();
+            Assert.IsFalse(entry.UninstallPossible);
+            Assert.IsFalse(entry.QuietUninstallPossible);
+            Assert.AreEqual(default, entry.InstallDate);
+
+            key.SetValue("WindowsInstaller", 1, RegistryValueKind.DWord);
+            key.SetValue("UninstallString", @"C:\Vendor\remove.exe /product {12345678-9abc-def0-1234-56789abcdef0}");
+            entry = factory.GetUninstallerEntries(roots, _ => { }).Single();
+            Assert.AreEqual(Guid.Empty, entry.BundleProviderKey);
+            Assert.AreNotEqual(UninstallerType.Msiexec, entry.UninstallerKind);
+            Assert.IsFalse(entry.QuietUninstallPossible);
+        });
+    }
+
+    [TestMethod]
     public void ScanReportsUnreadableEntryAndKeepsOtherResults()
     {
         WithTemporaryRoot(root =>

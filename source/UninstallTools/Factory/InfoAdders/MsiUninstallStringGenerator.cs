@@ -11,7 +11,7 @@ namespace UninstallTools.Factory.InfoAdders
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
-            if (target.UninstallerKind != UninstallerType.Msiexec)
+            if (!target.CanGenerateMsiCommand)
                 return;
 
             if (string.IsNullOrEmpty(target.UninstallString))
@@ -26,7 +26,7 @@ namespace UninstallTools.Factory.InfoAdders
         public InfoAdderPriority Priority => InfoAdderPriority.Normal;
 
         public bool CanRun(ApplicationUninstallerEntry entry) =>
-            entry.UninstallerKind == UninstallerType.Msiexec && entry.BundleProviderKey != default &&
+            entry.CanGenerateMsiCommand &&
             (!entry.UninstallPossible || string.IsNullOrEmpty(entry.QuietUninstallString));
     }
 }

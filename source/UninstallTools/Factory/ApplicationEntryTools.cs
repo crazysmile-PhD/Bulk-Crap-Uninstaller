@@ -9,15 +9,12 @@ using System.IO;
 using System.Linq;
 using Klocman.Extensions;
 using Klocman.Tools;
+using Klocman.WindowsInstaller;
 
 namespace UninstallTools.Factory
 {
     public static class ApplicationEntryTools
     {
-
-
-
-
 
         public static bool AreEntriesRelated(ApplicationUninstallerEntry baseEntry,
             ApplicationUninstallerEntry otherEntry, int minimumScore)
@@ -25,10 +22,6 @@ namespace UninstallTools.Factory
             var score = AreEntriesRelated(baseEntry, otherEntry);
             return score > minimumScore;
         }
-
-
-
-
 
         public static int AreEntriesRelated(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry)
         {
@@ -58,7 +51,6 @@ namespace UninstallTools.Factory
             AddScore(ref score, -2, 0, 5, CompareStrings(baseEntry.DisplayVersion, otherEntry.DisplayVersion, true));
             AddScore(ref score, -5, 0, 5, CompareStrings(baseEntry.Publisher, otherEntry.Publisher));
 
-
             if (string.IsNullOrEmpty(baseEntry.InstallLocation) && !string.IsNullOrEmpty(baseEntry.InstallSource) &&
                 !string.IsNullOrEmpty(otherEntry.InstallLocation) && otherEntry.InstallLocation.Length >= 5)
             {
@@ -71,7 +63,6 @@ namespace UninstallTools.Factory
             if (!nameSimilarity.HasValue || nameSimilarity == false)
             {
                 var trimmedSimilarity = CompareStrings(baseEntry.DisplayNameTrimmed, otherEntry.DisplayNameTrimmed);
-
 
                 AddScore(ref score, -5, -2, 8, trimmedSimilarity);
             }
@@ -90,10 +81,6 @@ namespace UninstallTools.Factory
             return score;
         }
 
-
-
-
-
         private static bool? CompareDates(DateTime a, DateTime b)
         {
             if (a.IsDefault() || b.IsDefault())
@@ -105,7 +92,6 @@ namespace UninstallTools.Factory
 
             if (totalHours <= 1)
                 return true;
-
 
             if (a.TimeOfDay.TotalSeconds < 1 || b.TimeOfDay.TotalSeconds < 1)
                 return null;
@@ -135,19 +121,7 @@ namespace UninstallTools.Factory
             else score = testResult.Value ? score + successScore : score + failScore;
         }
 
-
-
-
-
-
-        public static bool PathPointsToMsiExec(string path)
-        {
-            if (string.IsNullOrEmpty(path))
-                return false;
-
-            return path.ContainsAny(new[] { "msiexec ", "msiexec.exe" }, StringComparison.OrdinalIgnoreCase)
-                   || path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase);
-        }
+        public static bool PathPointsToMsiExec(string path) => MsiCommand.IsHost(path);
 
         public static string CleanupDisplayVersion(string version)
         {

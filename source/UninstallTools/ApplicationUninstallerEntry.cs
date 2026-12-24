@@ -16,6 +16,7 @@ using Klocman.Extensions;
 using Klocman.IO;
 using Klocman.Localising;
 using Klocman.Tools;
+using Klocman.WindowsInstaller;
 using Microsoft.Win32;
 using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
@@ -87,9 +88,11 @@ namespace UninstallTools
 
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.QuietUninstallPossible))]
-        public bool QuietUninstallPossible => !string.IsNullOrEmpty(QuietUninstallString) ||
-                                              (UninstallerKind == UninstallerType.Msiexec &&
-                                               BundleProviderKey != Guid.Empty);
+        public bool QuietUninstallPossible => !string.IsNullOrWhiteSpace(QuietUninstallString) ||
+            CanGenerateMsiCommand;
+
+        internal bool CanGenerateMsiCommand => UninstallerKind == UninstallerType.Msiexec &&
+            BundleProviderKey != Guid.Empty && (!UninstallPossible || MsiCommand.Targets(UninstallString, BundleProviderKey));
 
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.UninstallPossible))]

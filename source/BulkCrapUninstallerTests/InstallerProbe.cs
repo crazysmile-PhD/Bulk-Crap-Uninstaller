@@ -64,8 +64,16 @@ internal static class InstallerProbe
         if (!product.GetFiles(CancellationToken.None).Contains(file, StringComparer.OrdinalIgnoreCase))
             throw new InvalidDataException("Could not resolve the fixture component through its local MSI package.");
 
-        var entry = new ApplicationUninstallerEntry { BundleProviderKey = id, UninstallerKind = UninstallerType.Msiexec };
-        var exit = entry.UninstallUsingMsi(MsiUninstallModes.QuietUninstall, simulate: false);
+        var entry = new ApplicationUninstallerEntry
+        {
+            BundleProviderKey = id,
+            UninstallerKind = UninstallerType.Msiexec,
+            UninstallString = $"MsiExec.exe /I{id:B}"
+        };
+        using var removal = entry.RunUninstaller(silentIfAvailable: true, simulate: false)
+            ?? throw new IOException("The normal uninstall path did not start the MSI fixture.");
+        removal.WaitForExit();
+        var exit = removal.ExitCode;
         if (exit != 0 || !MsiProduct.IsMissing(id) || File.Exists(file) ||
             MsiProduct.EnumerateProducts(CancellationToken.None).Contains(id))
             throw new InvalidOperationException($"The MSI fixture was not completely removed (exit {exit}).");

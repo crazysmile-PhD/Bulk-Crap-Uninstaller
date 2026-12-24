@@ -93,21 +93,16 @@ namespace UninstallTools.Uninstaller
 
         public ApplicationUninstallerEntry UninstallerEntry { get; }
 
-        private static void KillProcesses(IEnumerable<Process> processes)
+        private static void StopLauncher(Process launcher)
         {
-            foreach (var process in processes)
+            // The other processes in the watch may be shared brokers or applications.
+            // The process handle returned by Start is the only one this operation owns.
+            try
             {
-                try
-                {
-                    process.Kill();
-                }
-                catch (InvalidOperationException)
-                {
-                }
-                catch (Win32Exception)
-                {
-                }
+                if (!launcher.HasExited) launcher.Kill();
             }
+            catch (InvalidOperationException) { }
+            catch (Win32Exception ex) { Trace.WriteLine(ex); }
         }
 
         private void Reset()
@@ -155,7 +150,9 @@ namespace UninstallTools.Uninstaller
                 var command = UseQuietCommand(options)
                     ? UninstallerEntry.QuietUninstallString
                     : UninstallerEntry.UninstallString;
-                if (!ApplicationEntryTools.PathPointsToMsiExec(command) || !msiMissing(UninstallerEntry.BundleProviderKey))
+                if (!UninstallerEntry.CanGenerateMsiCommand ||
+                    !string.IsNullOrEmpty(command) && !MsiCommand.Targets(command, UninstallerEntry.BundleProviderKey) ||
+                    !msiMissing(UninstallerEntry.BundleProviderKey))
                     return false;
             }
 
@@ -279,7 +276,7 @@ namespace UninstallTools.Uninstaller
                         if (_skipLevel == SkipCurrentLevel.Terminate)
                         {
                             // Never terminate system-wide MSI processes or unrelated applications.
-                            if (!watch.ObservationOnly) KillProcesses(watch.Processes);
+                            if (!watch.ObservationOnly && !isVendor) StopLauncher(uninstaller);
                             break;
                         }
                     }

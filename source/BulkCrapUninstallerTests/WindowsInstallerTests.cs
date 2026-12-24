@@ -8,6 +8,7 @@ using Klocman.WindowsInstaller;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory.InfoAdders;
+using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests;
 
@@ -111,6 +112,77 @@ internal sealed class WindowsInstallerTests
         var stopped = new CancellationToken(true);
         Assert.Throws<OperationCanceledException>(() => MsiPackage.ResolveFiles(product, components, GetPath, stopped));
         Assert.Throws<OperationCanceledException>(() => MsiProduct.EnumerateProducts(stopped).First());
+    }
+
+    [TestMethod]
+    [DataRow("MsiExec.exe /I{12345678-9abc-def0-1234-56789abcdef0}")]
+    [DataRow("msiexec /x {12345678-9abc-def0-1234-56789abcdef0}")]
+    [DataRow("\"%SystemRoot%\\System32\\msiexec.exe\" /uninstall \"{12345678-9abc-def0-1234-56789abcdef0}\"")]
+    public void NormalAndQuietMsiUninstallUseTheSelectedProduct(string command)
+    {
+        var id = new Guid("12345678-9abc-def0-1234-56789abcdef0");
+        var entry = new ApplicationUninstallerEntry
+        {
+            UninstallerKind = UninstallerType.Msiexec, BundleProviderKey = id, UninstallString = command
+        };
+        foreach (var quiet in new[] { false, true })
+        {
+            var start = UninstallManager.CreateStartInfo(entry, quiet, "unused");
+            Assert.IsFalse(start.UseShellExecute);
+            Assert.AreEqual(Path.Combine(Environment.SystemDirectory, "msiexec.exe"), start.FileName);
+            Assert.AreEqual(string.Empty, start.Arguments);
+            Assert.IsTrue(start.ArgumentList.Contains($"/X{id:B}"));
+            Assert.AreEqual(quiet, start.ArgumentList.Contains("/norestart"));
+        }
+        new MsiUninstallStringGenerator().AddMissingInformation(entry);
+        Assert.IsTrue(MsiCommand.Targets(entry.QuietUninstallString, id));
+        Assert.IsTrue(UninstallManager.CreateStartInfo(entry, true, "unused").ArgumentList.Contains("/norestart"));
+    }
+
+    [TestMethod]
+    [DataRow(@"C:\ProgramData\Package Cache\{12345678-9abc-def0-1234-56789abcdef0}\setup.exe /uninstall")]
+    [DataRow(@"C:\Apps\remove.exe --engine msiexec.exe")]
+    [DataRow(@"C:\Apps\mymsiexec.exe /x")]
+    [DataRow(@"C:\Other\msiexec.exe /x {12345678-9abc-def0-1234-56789abcdef0}")]
+    [DataRow(@"C:\Apps\installer.msi")]
+    public void VendorNamesArgumentsAndPackagesDoNotIdentifyMsiProducts(string value)
+    {
+        Assert.IsFalse(MsiCommand.IsHost(value));
+        Assert.AreNotEqual(UninstallerType.Msiexec, UninstallerTypeAdder.GetUninstallerType(value));
+    }
+
+    [TestMethod]
+    [DataRow("msiexec.exe /x {aaaaaaaa-1111-1111-1111-111111111111}")]
+    [DataRow("msiexec.exe /x {12345678-9abc-def0-1234-56789abcdef0} /x {aaaaaaaa-1111-1111-1111-111111111111}")]
+    [DataRow("msiexec.exe /i package.msi")]
+    [DataRow("msiexec.exe /x {12345678-9abc-def0-1234-56789abcdef0} CUSTOM_ACTION=1")]
+    [DataRow(@"C:\Other\msiexec.exe /x {12345678-9abc-def0-1234-56789abcdef0}")]
+    [DataRow(@"C:\Apps\setup.msi")]
+    [DataRow("\"C:\\broken.exe /x")]
+    public void AmbiguousTargetsNeverFallBackToTheShell(string command)
+    {
+        var entry = new ApplicationUninstallerEntry
+        {
+            UninstallerKind = UninstallerType.Msiexec,
+            BundleProviderKey = new Guid("12345678-9abc-def0-1234-56789abcdef0"),
+            UninstallString = command
+        };
+        Assert.IsFalse(entry.QuietUninstallPossible);
+        new MsiUninstallStringGenerator().AddMissingInformation(entry);
+        Assert.IsNull(entry.QuietUninstallString);
+        Assert.Throws<NoWayToUninstallException>(() => UninstallManager.CreateStartInfo(entry, true, "unused"));
+    }
+
+    [TestMethod]
+    public void AQuietCommandCannotRedirectToAnotherMsiProduct()
+    {
+        var id = Guid.NewGuid();
+        var entry = new ApplicationUninstallerEntry
+        {
+            UninstallerKind = UninstallerType.Msiexec, BundleProviderKey = id,
+            UninstallString = $"msiexec.exe /I{id:B}", QuietUninstallString = $"msiexec.exe /X{Guid.NewGuid():B} /qn"
+        };
+        Assert.Throws<NoWayToUninstallException>(() => UninstallManager.CreateStartInfo(entry, true, "unused"));
     }
 
     [TestMethod]

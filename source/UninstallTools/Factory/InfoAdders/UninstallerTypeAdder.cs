@@ -44,8 +44,7 @@ namespace UninstallTools.Factory.InfoAdders
         public static UninstallerType GetUninstallerType(string uninstallString)
         {
 
-            if (ApplicationEntryTools.PathPointsToMsiExec(uninstallString) || uninstallString.ContainsAll(
-                new[] { @"\Package Cache\{", @"}\", ".exe" }, StringComparison.OrdinalIgnoreCase))
+            if (ApplicationEntryTools.PathPointsToMsiExec(uninstallString))
                 return UninstallerType.Msiexec;
 
             if (uninstallString.Contains("sdbinst", StringComparison.OrdinalIgnoreCase)
