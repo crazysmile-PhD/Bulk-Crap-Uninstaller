@@ -125,7 +125,7 @@ namespace BulkCrapUninstaller.Functions
                     {
                         var error = LoadingDialog.ShowDialog(
                             MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitlePreUninstallCommands,
-                            controller => RunExternalCommands(_settings.ExternalPreCommands, controller), waitForWorkOnCancel: true);
+                            controller => RunExternalCommands(_settings.ExternalPreCommands, controller));
                         if (error != null)
                         {
                             if (error is not OperationCanceledException) PremadeDialogs.GenericError(error);
@@ -157,7 +157,7 @@ namespace BulkCrapUninstaller.Functions
                         _listView.InvalidateInventory();
                         LoadingDialog.ShowDialog(
                             MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitlePostUninstallCommands,
-                            controller => RunExternalCommands(_settings.ExternalPostCommands, controller), waitForWorkOnCancel: true);
+                            controller => RunExternalCommands(_settings.ExternalPostCommands, controller));
                     }
                 }
                 else
@@ -316,13 +316,12 @@ namespace BulkCrapUninstaller.Functions
             var error = LoadingDialog.ShowDialog(Form.ActiveForm ?? MessageBoxes.DefaultOwner,
                 Localisable.LoadingDialogTitleLookingForJunk, controller =>
                 {
-                    if (!scanOrphans) controller.SetSubProgressVisible(true);
                     review = new CleanupReview(snapshot, reportError => scanOrphans
                         ? JunkManager.FindProgramFilesJunk(inventory, customDirectories, reportError)
                         : JunkManager.FindJunk(targets, inventory, x => ReportJunkProgress(controller, x),
                             UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError), attempted);
-                    if (controller.Abort) throw new OperationCanceledException();
-                }, waitForWorkOnCancel: true);
+                    controller.CancellationToken.ThrowIfCancellationRequested();
+                });
 
             if (error != null || review == null)
             {
@@ -353,19 +352,12 @@ namespace BulkCrapUninstaller.Functions
                 {
                     var failures = new List<Exception>();
                     var top = review.Actions.Count;
-                    controller.SetMaximum(top);
                     var itemsRemoved = 0;
 
                     foreach (var junkNode in review.Actions)
                     {
-                        if (controller.Abort) throw new OperationCanceledException();
-                        controller.SetProgress(itemsRemoved++);
-
-                        if (_settings.AdvancedSimulate)
-                        {
-                            Thread.Sleep(100);
-                        }
-                        else
+                        controller.Report(itemsRemoved++, top, junkNode.GetDisplayName());
+                        if (!_settings.AdvancedSimulate)
                         {
                             try
                             {
@@ -380,22 +372,17 @@ namespace BulkCrapUninstaller.Functions
                     }
                     if (failures.Count > 0)
                         throw new AggregateException("Some selected items could not be removed.", failures);
-                    if (controller.Abort) throw new OperationCanceledException();
-                }, waitForWorkOnCancel: true);
+                    controller.CancellationToken.ThrowIfCancellationRequested();
+                });
                 if (cleanupError != null && cleanupError is not OperationCanceledException)
                     PremadeDialogs.GenericError(cleanupError);
                 return review.VerifiedManualRemovals(targets);
             }
         }
 
-        private static void ReportJunkProgress(LoadingDialogInterface controller, ListGenerationProgress progress)
-        {
-            if (controller.Abort) throw new OperationCanceledException();
-            controller.SetMaximum(progress.TotalCount <= 1 ? -1 : progress.TotalCount);
-            if (progress.TotalCount > 1) controller.SetProgress(progress.CurrentCount, progress.Message);
-            controller.SetSubMaximum(progress.Inner?.TotalCount ?? -1);
-            controller.SetSubProgress(progress.Inner?.CurrentCount ?? 0, progress.Inner?.Message ?? string.Empty);
-        }
+        private static void ReportJunkProgress(LoadingProgress controller, ListGenerationProgress progress) =>
+            controller.Report(progress.CurrentCount, progress.TotalCount, progress.Message,
+                progress.Inner?.CurrentCount ?? 0, progress.Inner?.TotalCount ?? 0, progress.Inner?.Message);
 
         public void UninstallUsingMsi(MsiUninstallModes mode, IEnumerable<ApplicationUninstallerEntry> selected) =>
             Maintain(selected, mode);
@@ -457,8 +444,8 @@ namespace BulkCrapUninstaller.Functions
                     controller =>
                     {
                         items.AddRange(DirectoryFactory.TryCreateFromDirectory(new DirectoryInfo(result), Array.Empty<string>()));
-                        if (controller.Abort) throw new OperationCanceledException();
-                    }, waitForWorkOnCancel: true);
+                        controller.CancellationToken.ThrowIfCancellationRequested();
+                    });
                 if (error != null)
                 {
                     if (error is not OperationCanceledException) PremadeDialogs.GenericError(error);
@@ -585,15 +572,14 @@ namespace BulkCrapUninstaller.Functions
             Monitor.Exit(_uninstallLock);
         }
 
-        private static void RunExternalCommands(string commands, LoadingDialogInterface controller)
+        private static void RunExternalCommands(string commands, LoadingProgress controller)
         {
             var lines = commands.SplitNewlines(StringSplitOptions.RemoveEmptyEntries);
-            controller.SetMaximum(lines.Length);
 
             for (var i = 0; i < lines.Length; i++)
             {
-                if (controller.Abort) throw new OperationCanceledException();
-                controller.SetProgress(i);
+                controller.CancellationToken.ThrowIfCancellationRequested();
+                controller.Report(i, lines.Length);
 
                 var line = lines[i];
                 try

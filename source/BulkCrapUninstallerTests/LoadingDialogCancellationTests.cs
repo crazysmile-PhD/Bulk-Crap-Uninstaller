@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using Klocman.Forms;
@@ -23,7 +22,7 @@ public sealed class LoadingDialogCancellationTests
         if (!Environment.UserInteractive) Assert.Inconclusive("An interactive Windows desktop is required.");
         using var ready = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
-        LoadingDialogInterface? controller = null;
+        LoadingProgress? controller = null;
         var remainedVisible = false;
         var cancelRequested = false;
         using var timer = new System.Windows.Forms.Timer { Interval = 50 };
@@ -35,7 +34,7 @@ public sealed class LoadingDialogCancellationTests
             timer.Stop();
             dialog.Close();
             remainedVisible = dialog.Visible;
-            cancelRequested = controller?.Abort == true && controller.CancellationToken.IsCancellationRequested;
+            cancelRequested = controller?.CancellationToken.IsCancellationRequested == true;
             release.Set();
         };
         timer.Start();
@@ -44,8 +43,8 @@ public sealed class LoadingDialogCancellationTests
             controller = value;
             ready.Set();
             if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
-            if (workerChecksAbort && value.Abort) throw new OperationCanceledException();
-        }, waitForWorkOnCancel: true);
+            if (workerChecksAbort && value.CancellationToken.IsCancellationRequested) throw new OperationCanceledException();
+        });
         Assert.IsTrue(remainedVisible, "The dialog closed before its worker finished.");
         Assert.IsTrue(cancelRequested);
         Assert.IsInstanceOfType<OperationCanceledException>(result);
@@ -59,22 +58,25 @@ public sealed class LoadingDialogCancellationTests
         if (!Environment.UserInteractive) Assert.Inconclusive("An interactive Windows desktop is required.");
         var ran = false;
         using var dialog = LoadingDialog.Show(null, "Test", _ => ran = true);
-        // A readiness regression must not strand a foreground thread in the test runner.
-        var worker = (Thread)typeof(LoadingDialog).GetField("_workThread", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .GetValue(dialog)!;
-        worker.IsBackground = true;
         if (disposeBeforeStart) dialog.Dispose();
+        else dialog.Close();
+        Application.DoEvents();
 
-        dialog.StartWork(waitForWorkOnCancel: true);
-        if (!disposeBeforeStart) dialog.Close(); // No UI messages have been pumped for the worker yet.
-        // A managed thread may report IsAlive == false just before its OS handle signals.
-        // Pump until the same completion condition we assert, with the usual 10s deadline.
-        PumpUntil(() => worker.Join(0));
-
-        Assert.IsTrue(worker.Join(0), "The worker did not stop while waiting for the dialog.");
         Assert.IsFalse(ran);
         Assert.IsTrue(dialog.IsDisposed);
         Assert.IsInstanceOfType<OperationCanceledException>(dialog.Error);
+    }
+
+    [TestMethod]
+    public void ProgressCoalescesBothLevelsAndStopsAcceptingWorkOnCancellation()
+    {
+        using var stop = new CancellationTokenSource();
+        var progress = new LoadingProgress(stop.Token);
+        for (var i = 0; i <= 10_000; i++) progress.Report(i, 10_000, "scan", 2, 5, "files");
+        Assert.AreEqual(new ProgressUpdate(10_000, 10_000, "scan", 2, 5, "files"), progress.TakeLatest());
+        Assert.IsNull(progress.TakeLatest());
+        stop.Cancel();
+        Assert.Throws<OperationCanceledException>(() => progress.Report(2, 5));
     }
 
     private static void PumpUntil(Func<bool> finished)
@@ -115,7 +117,6 @@ public sealed class LoadingDialogCancellationTests
                 result = dialog.Error;
                 closed = true;
             };
-            dialog.StartWork(waitForWorkOnCancel: true);
             PumpUntil(() => closed);
 
             Assert.IsTrue(closed, "The dialog did not finish.");

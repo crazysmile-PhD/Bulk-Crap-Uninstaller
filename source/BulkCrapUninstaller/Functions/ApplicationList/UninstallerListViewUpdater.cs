@@ -170,7 +170,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             var list = _listView;
             list.SuspendLayout();
             InventorySnapshot result = null;
-            void Discover(LoadingDialogInterface controller) => result = ListRefreshThread(controller);
+            void Discover(LoadingProgress controller) => result = ListRefreshThread(controller);
 
             void Finish(Exception error)
             {
@@ -215,20 +215,19 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             if (waitForCompletion)
             {
                 var error = LoadingDialog.ShowDialog(Form.ActiveForm ?? _reference,
-                    Localisable.LoadingDialogTitlePopulatingList, Discover, waitForWorkOnCancel: true);
+                    Localisable.LoadingDialogTitlePopulatingList, Discover);
                 Finish(error);
                 return error == null;
             }
 
             var dialog = LoadingDialog.Show(_reference, Localisable.LoadingDialogTitlePopulatingList,
-                Discover, new Point(-35, -35), ContentAlignment.BottomRight);
+                Discover);
             dialog.FormClosed += (_, args) =>
             {
                 if (args.CloseReason is CloseReason.WindowsShutDown or CloseReason.ApplicationExitCall
                     or CloseReason.FormOwnerClosing or CloseReason.TaskManagerClosing) return;
                 Finish(dialog.Error);
             };
-            dialog.StartWork(waitForWorkOnCancel: true);
             return true;
         }
 
@@ -239,32 +238,16 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             ChangeSelection(inverted);
         }
 
-        private InventorySnapshot ListRefreshThread(LoadingDialogInterface dialogInterface)
+        private InventorySnapshot ListRefreshThread(LoadingProgress dialogInterface)
         {
-            dialogInterface.SetSubProgressVisible(true);
             var progressMax = 0;
             var options = DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture(), _notes,
                 PremadeDialogs.GenericError);
             void ReportProgress(ListGenerationProgress x)
             {
                 progressMax = x.TotalCount + 1;
-                dialogInterface.SetMaximum(progressMax);
-                dialogInterface.SetProgress(x.CurrentCount, x.Message);
-
-                var inner = x.Inner;
-                if (inner != null)
-                {
-                    dialogInterface.SetSubMaximum(inner.TotalCount);
-                    dialogInterface.SetSubProgress(inner.CurrentCount, inner.Message);
-                }
-                else
-                {
-                    dialogInterface.SetSubMaximum(-1);
-                    dialogInterface.SetSubProgress(0, string.Empty);
-                }
-
-                if (dialogInterface.Abort)
-                    throw new OperationCanceledException();
+                dialogInterface.Report(x.CurrentCount, progressMax, x.Message,
+                    x.Inner?.CurrentCount ?? 0, x.Inner?.TotalCount ?? 0, x.Inner?.Message);
             }
 
             var snapshot = InventorySnapshot.Discover(options, Program.AssemblyLocation.FullName, reportError =>
@@ -274,12 +257,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     entries.RemoveAll(x => PathTools.PathsEqual(x.RegistryKeyName, Program.InstalledRegistryKeyName));
                 return entries;
             });
-            if (dialogInterface.Abort) throw new OperationCanceledException();
-            dialogInterface.SetProgress(progressMax, Localisable.Progress_Finishing, true);
-            dialogInterface.SetSubMaximum(2);
-            dialogInterface.SetSubProgress(0, string.Empty);
-
-            dialogInterface.SetSubProgress(1, Localisable.Progress_Finishing_Icons);
+            dialogInterface.Report(progressMax, progressMax, Localisable.Progress_Finishing,
+                detail: Localisable.Progress_Finishing_Icons);
             try
             {
                 _iconGetter.UpdateIconList(snapshot.Entries);
@@ -289,14 +268,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 PremadeDialogs.GenericError(ex);
             }
 
-            dialogInterface.SetSubProgressVisible(false);
-
             _reference.SafeInvoke(() =>
             {
                 if (_reference.WindowState == FormWindowState.Minimized)
                     _reference.WindowState = FormWindowState.Normal;
             });
-            if (dialogInterface.Abort) throw new OperationCanceledException();
+            dialogInterface.CancellationToken.ThrowIfCancellationRequested();
             return snapshot;
         }
 

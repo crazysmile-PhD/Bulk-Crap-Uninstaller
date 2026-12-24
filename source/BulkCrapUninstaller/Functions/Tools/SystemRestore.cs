@@ -18,7 +18,7 @@ internal sealed class SystemRestore : IDisposable
     {
         var description = MessageBoxes.GetSystemRestoreDescription(count);
         var error = LoadingDialog.ShowDialog(owner, Localisable.LoadingDialogTitleCreatingRestorePoint,
-            _ => _sequence = SysRestore.StartRestore(description), waitForWorkOnCancel: true);
+            _ => _sequence = SysRestore.StartRestore(description));
         if (error == null) return _sequence > 0;
         if (error is OperationCanceledException) return false;
         if (count > 0) return MessageBoxes.SysRestoreContinueAfterError(error.Message) == MessageBoxes.PressedButton.Yes;

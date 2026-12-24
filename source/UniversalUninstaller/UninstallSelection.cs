@@ -119,7 +119,7 @@ internal sealed class UninstallSelection : Form
     {
         base.OnShown(e);
         var error = LoadingDialog.ShowDialog(this, Text,
-            progress => _plan = FolderRemoval.Review(_target, progress.CancellationToken), waitForWorkOnCancel: true);
+            progress => _plan = FolderRemoval.Review(_target, progress.CancellationToken));
         if (error != null || _plan == null)
         {
             Finish(error);
@@ -137,7 +137,7 @@ internal sealed class UninstallSelection : Form
         _remove.Enabled = false;
         var result = 1;
         var error = LoadingDialog.ShowDialog(this, Localisation.UninstallSelection_DeleteProgress_Title,
-            progress => result = plan.DeleteSelected(progress.CancellationToken), waitForWorkOnCancel: true);
+            progress => result = plan.DeleteSelected(progress.CancellationToken));
         if (error == null) ExitCode = result;
         Finish(error);
     }
