@@ -751,9 +751,6 @@ Vous pouver tenter de désactiver la prévention de collision dans les réglages
   <data name="IntegrityColumn_Good" xml:space="preserve">
     <value>Bon</value>
   </data>
-  <data name="ReportTitle" xml:space="preserve"><value>Aperçu du rapport local</value></data>
-  <data name="ReportSave" xml:space="preserve"><value>Enregistrer sous…</value></data>
-  <data name="ReportGitHub" xml:space="preserve"><value>Ouvrir GitHub et le ZIP</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>BCU ouvre un brouillon GitHub avec les versions et le type d’erreur, puis sélectionne le ZIP dans l’Explorateur. Vérifiez le fichier avant de le joindre.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>Une erreur grave impose la fermeture de BCU.</value></data>
-  <data name="ReportPrivacy" xml:space="preserve"><value>Le ZIP contient uniquement le texte ci-dessous. Aucun envoi automatique.</value></data>
 </root>

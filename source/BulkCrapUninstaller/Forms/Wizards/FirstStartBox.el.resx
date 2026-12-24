@@ -115,7 +115,7 @@
 </value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Το ZIP περιέχει μόνο το παρακάτω κείμενο. Δεν γίνεται αυτόματη αποστολή.</value>
+    <value>Το BCU ανοίγει ένα προσχέδιο στο GitHub με τις εκδόσεις και τον τύπο σφάλματος και επιλέγει το ZIP στην Εξερεύνηση. Ελέγξτε το αρχείο πριν το επισυνάψετε.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Αυτόματος έλεγχος για ενημερώσεις κατά την έναρξη της εφαρμογής</value>

@@ -919,7 +919,7 @@
     <value>7</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>You can review, copy or save the report locally. Opening GitHub does not submit your report. Any details or files you choose to post on GitHub will be public.</value>
+    <value>BCU opens a draft with the versions and error type, then selects a ZIP in File Explorer. Check the file before attaching it. GitHub receives files when you add them to the issue.</value>
   </data>
   <data name="&gt;&gt;p4netErrors.Name" xml:space="preserve">
     <value>p4netErrors</value>

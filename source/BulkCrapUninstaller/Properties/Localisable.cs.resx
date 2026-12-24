@@ -702,9 +702,6 @@ Můžete zkusit zakázat detekci kolizí v nastavení, není doporučeno.</value
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Vyberte, kam chcete zálohu uložit. Bude vytvořen nový adresář.</value>
   </data>
-  <data name="ReportTitle" xml:space="preserve"><value>Náhled místní zprávy</value></data>
-  <data name="ReportSave" xml:space="preserve"><value>Uložit jako…</value></data>
-  <data name="ReportGitHub" xml:space="preserve"><value>Otevřít GitHub a ZIP</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>BCU otevře koncept na GitHubu s verzemi a typem chyby a vybere ZIP v Průzkumníku. Před přiložením soubor zkontrolujte.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>Kvůli závažné chybě bude BCU ukončen.</value></data>
-  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP obsahuje pouze text níže. Nic se neodesílá automaticky.</value></data>
 </root>

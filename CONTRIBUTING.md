@@ -1,8 +1,8 @@
 ## How to file a bug report
 
-Choose **Details** on the error dialog or **Preview local report** in the feedback window. Review the text. You can copy it or save it locally as a ZIP or text file.
+Choose **Report a problem on GitHub** in the Help menu or **GitHub** in the error dialog. BCU opens a [new issue](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues/new) with versions and the error type when available. File Explorer selects the diagnostic ZIP.
 
-**Open GitHub and ZIP** opens a [new issue](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues/new) and selects the ZIP in File Explorer. Describe the steps, what you expected and what happened. Drag the ZIP into the issue only if you are comfortable sharing its contents publicly. GitHub uploads attachments as soon as you add them. BCU sends no reports automatically.
+Describe what happened, what you expected and how to reproduce it. Check the ZIP before dragging it into the issue. GitHub receives files as soon as you attach them. Share only information that can be public. Submit the issue when ready.
 
 ## How to suggest a new feature
 The same as bug report. Well-explained suggestions are preferred.

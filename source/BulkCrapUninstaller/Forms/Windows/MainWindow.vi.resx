@@ -504,7 +504,7 @@
     <value>Kiểm tra cập nhật</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Gửi phản hồi...</value>
+    <value>Báo lỗi trên GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Thiết đặt lại cài đặt gốc</value>

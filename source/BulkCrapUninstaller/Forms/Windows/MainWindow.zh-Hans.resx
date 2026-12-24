@@ -510,7 +510,7 @@
     <value>检查更新</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>提交反馈...</value>
+    <value>在 GitHub 报告问题…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>重置设置</value>

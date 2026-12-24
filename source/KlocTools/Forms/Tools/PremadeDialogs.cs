@@ -21,7 +21,7 @@ namespace Klocman.Forms.Tools
     {
         public static Form DefaultOwner { get; set; }
 
-        public static Action<Exception> PreviewErrorAction { get; set; }
+        public static Action<Exception> ReportErrorAction { get; set; }
 
 
 
@@ -78,8 +78,8 @@ namespace Klocman.Forms.Tools
 
             Console.WriteLine(@"Showing error message: " + ex);
 
-            if (PreviewErrorAction != null && ex is not NotSendableException)
-                ShowErrorActions(ex);
+            if (ReportErrorAction != null && ex is not NotSendableException)
+                ReportErrorAction(ex);
             else
                 GenericError(ex.Message, GetExceptionDetailString(ex));
         }
@@ -161,37 +161,6 @@ namespace Klocman.Forms.Tools
                     Localisation.PremadeDialogs_KillRunningProcessesQuestion_Details
                     , SystemIcons.Question, Buttons.ButtonOk, Buttons.ButtonCancel))
                    == CustomMessageBox.PressedButton.Middle;
-        }
-
-
-
-
-        private static void ShowErrorActions(Exception ex)
-        {
-            switch (CustomMessageBox.ShowDialog(DefaultOwner,
-                new CmbBasicSettings(Localisation.PremadeDialogs_GenericError_Title,
-                    Localisation.PremadeDialogs_GenericError_Heading,
-                    string.Format(Localisation.PremadeDialogs_GenericError_Details, ex.Message), SystemIcons.Error,
-                    Buttons.ButtonDetails, Buttons.ButtonCopy, Buttons.ButtonClose)))
-            {
-                case CustomMessageBox.PressedButton.Left:
-                    PreviewErrorAction.Invoke(ex);
-                    break;
-
-                case CustomMessageBox.PressedButton.Middle:
-                    var fullInfo = GetExceptionDetailString(ex);
-                    try
-                    {
-                        if (DefaultOwner != null)
-                            DefaultOwner.SafeInvoke(() => Clipboard.SetText(fullInfo));
-                        else
-                            Clipboard.SetText(fullInfo);
-                    }
-                    catch (ExternalException)
-                    {
-                    }
-                    break;
-            }
         }
 
         private static void GenericErrorSafe(string errorType, string fullInfo)

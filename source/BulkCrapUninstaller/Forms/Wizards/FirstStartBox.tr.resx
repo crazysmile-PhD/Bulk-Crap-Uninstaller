@@ -114,7 +114,7 @@
     <value>● Uygulama puanlarını almak ve yükle.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>ZIP yalnızca aşağıdaki metni içerir. Otomatik olarak yüklenmez.</value>
+    <value>BCU sürümler ve hata türüyle GitHub taslağını açar ve Gezgin’de ZIP'i seçer. Eklemeden önce dosyayı inceleyin.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Uygulama başlangıcında güncellemeleri otomatik olarak arayın</value>

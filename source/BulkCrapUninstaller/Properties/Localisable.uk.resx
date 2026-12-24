@@ -740,9 +740,6 @@ The lists are separated by a single newline.</comment>
   <data name="IntegrityColumn_Good" xml:space="preserve">
     <value>Добре</value>
   </data>
-  <data name="ReportTitle" xml:space="preserve"><value>Перегляд локального звіту</value></data>
-  <data name="ReportSave" xml:space="preserve"><value>Зберегти як…</value></data>
-  <data name="ReportGitHub" xml:space="preserve"><value>Відкрити GitHub і ZIP</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>BCU відкриє чернетку на GitHub з версіями й типом помилки та вибере ZIP у Провіднику. Перевірте файл перед прикріпленням.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>BCU закриється через критичну помилку.</value></data>
-  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP містить лише текст нижче. Автоматичного надсилання немає.</value></data>
 </root>

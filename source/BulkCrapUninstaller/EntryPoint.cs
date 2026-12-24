@@ -27,7 +27,7 @@ internal static class EntryPoint
     [STAThread]
     public static void Main(string[] args)
     {
-        ReportPreview.Install();
+        GitHubIssue.Install();
         using var log = LogWriter.StartLogging();
         try
         {

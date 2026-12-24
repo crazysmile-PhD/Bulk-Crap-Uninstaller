@@ -111,7 +111,7 @@
     <value>● Для получения и загрузки рейтинга программ</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>В ZIP попадёт только текст ниже. Автоматической отправки нет.</value>
+    <value>BCU откроет черновик на GitHub с версиями и типом ошибки и выделит ZIP в Проводнике. Проверьте файл перед прикреплением.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Искать обновления при запуске приложения</value>

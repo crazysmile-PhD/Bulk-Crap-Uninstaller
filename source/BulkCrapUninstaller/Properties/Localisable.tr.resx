@@ -714,9 +714,6 @@ Ayarlarda çarpışma algılamayı devre dışı bırakmayı deneyebilirsiniz, a
     <value>Yüklemeleri kaldırır</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
-  <data name="ReportTitle" xml:space="preserve"><value>Yerel raporu önizle</value></data>
-  <data name="ReportSave" xml:space="preserve"><value>Farklı kaydet…</value></data>
-  <data name="ReportGitHub" xml:space="preserve"><value>GitHub ve ZIP'i aç</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>BCU sürümler ve hata türüyle GitHub taslağını açar ve Gezgin’de ZIP'i seçer. Eklemeden önce dosyayı inceleyin.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>Önemli bir hata nedeniyle BCU kapanacak.</value></data>
-  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP yalnızca aşağıdaki metni içerir. Otomatik olarak yüklenmez.</value></data>
 </root>

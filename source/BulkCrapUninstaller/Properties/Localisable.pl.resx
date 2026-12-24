@@ -725,9 +725,6 @@ Można spróbować wyłączyć wykrywanie kolizji w ustawieniach, ale nie jest t
     <value>Odinstalowuje.</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
-  <data name="ReportTitle" xml:space="preserve"><value>Podgląd raportu lokalnego</value></data>
-  <data name="ReportSave" xml:space="preserve"><value>Zapisz jako…</value></data>
-  <data name="ReportGitHub" xml:space="preserve"><value>Otwórz GitHub i ZIP</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>BCU otworzy szkic zgłoszenia w serwisie GitHub z wersjami i typem błędu oraz zaznaczy ZIP w Eksploratorze. Sprawdź plik przed dołączeniem.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>Program BCU zostanie zamknięty z powodu błędu krytycznego.</value></data>
-  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP zawiera tylko poniższy tekst. Nie jest wysyłany automatycznie.</value></data>
 </root>

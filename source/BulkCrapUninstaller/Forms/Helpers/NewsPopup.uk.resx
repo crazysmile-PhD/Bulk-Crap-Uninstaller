@@ -81,7 +81,7 @@
     <value>Прочитати файл довідки</value>
   </data>
   <data name="linkLabel6.Text" xml:space="preserve">
-    <value>Надіслати відгук / Зв'язатися з розробником</value>
+    <value>Повідомити про проблему на GitHub…</value>
   </data>
   <data name="linkLabel7.Text" xml:space="preserve">
     <value>Пожертвувати (PayPal, Bitcoin, подарунки Steam)</value>

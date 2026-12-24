@@ -139,7 +139,7 @@ Si no está el desinstalador original tendrá que utilizar la opción "Desinstal
     <value>BCUninstaller puede intentar conectarse a Internet por las siguientes razones:</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>El ZIP solo contiene el texto mostrado. No se sube nada automáticamente.</value>
+    <value>BCU abre un borrador de GitHub con las versiones y el tipo de error y selecciona el ZIP en el Explorador. Revise el archivo antes de adjuntarlo.</value>
   </data>
   <data name="p4netUsageAdd.Text" xml:space="preserve">
     <value>El envío de estas estadísticas ayudará a mejorar BCUninstaller.</value>

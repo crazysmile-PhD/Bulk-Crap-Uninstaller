@@ -387,7 +387,7 @@
     <value>Перевірити оновлення</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Залишити відгук...</value>
+    <value>Повідомити про проблему на GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Скинути налаштування за замовчуванням</value>

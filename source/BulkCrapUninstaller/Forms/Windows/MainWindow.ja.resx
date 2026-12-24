@@ -501,7 +501,7 @@
     <value>アップデートを確認</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>フィードバックを送信...</value>
+    <value>GitHub で問題を報告…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>設定をリセット</value>

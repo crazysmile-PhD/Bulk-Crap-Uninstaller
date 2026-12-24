@@ -730,9 +730,6 @@
 {2} - List of strings of negative parts of the rating
 The lists are separated by a single newline.</comment>
   </data>
-  <data name="ReportTitle" xml:space="preserve"><value>ローカルレポートのプレビュー</value></data>
-  <data name="ReportSave" xml:space="preserve"><value>名前を付けて保存…</value></data>
-  <data name="ReportGitHub" xml:space="preserve"><value>GitHub を開き ZIP を選択</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>バージョンとエラーの種類を記入した GitHub の下書きを開き、エクスプローラーで ZIP を選択します。添付する前に内容を確認してください。</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>重大なエラーが発生したため BCU を終了します。</value></data>
-  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP に含まれるのは以下の情報のみです。自動送信は行いません。</value></data>
 </root>

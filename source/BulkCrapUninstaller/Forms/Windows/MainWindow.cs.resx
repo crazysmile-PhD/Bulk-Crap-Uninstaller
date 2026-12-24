@@ -348,7 +348,7 @@
     <value>Kontrola aktualizací</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Odeslat zpětnou vazbu ...</value>
+    <value>Nahlásit problém na GitHubu…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Původní nastavení</value>

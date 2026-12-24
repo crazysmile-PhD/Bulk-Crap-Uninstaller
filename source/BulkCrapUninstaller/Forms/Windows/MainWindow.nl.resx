@@ -393,7 +393,7 @@
     <value>Naar updates zoeken</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Feedback sturen</value>
+    <value>Probleem melden op GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Instellingen terugzetten</value>

@@ -399,7 +399,7 @@
     <value>Frissítések ellenőrzése</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Visszajelzés küldése...</value>
+    <value>Hiba bejelentése a GitHubon…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Beállítások visszaállítása</value>

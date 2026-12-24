@@ -114,7 +114,7 @@
     <value>● 獲取和上傳應用程式評分</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>可在本機預覽、複製或另存報告。開啟 GitHub 不會自動送出報告。你自行在 GitHub 張貼的內容和附件都會公開。</value>
+    <value>BCU 會開啟已填好版本和錯誤類型的 GitHub 草稿，並在檔案總管選取 ZIP。請先檢查檔案，拖入頁面時 GitHub 就會收到附件。</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>在應用程式啟動時自動檢查更新</value>

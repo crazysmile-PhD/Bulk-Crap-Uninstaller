@@ -1523,7 +1523,7 @@ namespace BulkCrapUninstaller.Forms
 
             resources.ApplyResources(submitFeedbackToolStripMenuItem, "submitFeedbackToolStripMenuItem");
             submitFeedbackToolStripMenuItem.Name = "submitFeedbackToolStripMenuItem";
-            submitFeedbackToolStripMenuItem.Click += OpenSubmitFeedbackWindow;
+            submitFeedbackToolStripMenuItem.Click += ReportIssue;
 
 
 
@@ -1591,7 +1591,6 @@ namespace BulkCrapUninstaller.Forms
             Controls.Add(menuStrip);
             KeyPreview = true;
             Name = "MainWindow";
-            FormClosing += MainWindow_FormClosing;
             FormClosed += MainWindow_FormClosed;
             Shown += MainWindow_Shown;
             splitContainer1.Panel1.ResumeLayout(false);

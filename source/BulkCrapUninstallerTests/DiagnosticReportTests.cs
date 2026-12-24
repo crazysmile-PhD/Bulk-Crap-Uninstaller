@@ -6,8 +6,6 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Windows.Forms;
-using BulkCrapUninstaller.Forms;
 using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -23,7 +21,7 @@ internal sealed class DiagnosticReportTests
     public void Cleanup() => _root.Delete(true);
 
     [TestMethod]
-    public void FilteredPreviewExactlyMatchesTheSingleArchiveEntry()
+    public void DraftAndArchiveExcludeMessagesPathsCommandLinesAndUnrelatedFiles()
     {
         const string secret = @"C:\Users\Alice\access_token=secret";
         var error = new IOException(secret, new UnauthorizedAccessException(secret)) { Source = secret, HelpLink = secret };
@@ -36,23 +34,32 @@ internal sealed class DiagnosticReportTests
         ]);
         File.WriteAllText(Path.Combine(_root.FullName, "unrelated.log"), "[Performance] Factory DirectoryFactory took 40ms to finish");
         var report = new DiagnosticReport(error, Version, _root.FullName);
-        StringAssert.Contains(report.Preview, nameof(IOException), StringComparison.Ordinal);
-        StringAssert.Contains(report.Preview, nameof(UnauthorizedAccessException), StringComparison.Ordinal);
-        StringAssert.Contains(report.Preview, "Application startup", StringComparison.Ordinal);
-        StringAssert.Contains(report.Preview, "RegistryFactory 740 ms", StringComparison.Ordinal);
-        Assert.DoesNotContain("secret", report.Preview);
-        Assert.DoesNotContain("Alice", report.Preview);
-        Assert.DoesNotContain("DirectoryFactory", report.Preview);
+        var draft = Uri.UnescapeDataString(report.Draft.AbsoluteUri);
+        StringAssert.Contains(draft, nameof(IOException), StringComparison.Ordinal);
+        StringAssert.Contains(draft, "Steps to reproduce", StringComparison.Ordinal);
+        Assert.DoesNotContain("Alice", draft);
+        Assert.DoesNotContain("secret", draft);
+        Assert.DoesNotContain("RegistryFactory", draft);
+        Assert.IsLessThan(1800, report.Draft.AbsoluteUri.Length);
         Assert.IsFalse(Directory.Exists(Path.Combine(_root.FullName, "BCUninstaller")));
 
-        using var buffer = new MemoryStream();
-        report.WriteZip(buffer);
-        buffer.Position = 0;
-        using var zip = new ZipArchive(buffer, ZipArchiveMode.Read);
+        var text = ReadArchive(report.Save(_root.FullName));
+        StringAssert.Contains(text, nameof(IOException), StringComparison.Ordinal);
+        StringAssert.Contains(text, nameof(UnauthorizedAccessException), StringComparison.Ordinal);
+        StringAssert.Contains(text, "Application startup", StringComparison.Ordinal);
+        StringAssert.Contains(text, "RegistryFactory 740 ms", StringComparison.Ordinal);
+        Assert.DoesNotContain("secret", text);
+        Assert.DoesNotContain("Alice", text);
+        Assert.DoesNotContain("DirectoryFactory", text);
+    }
+
+    private static string ReadArchive(string path)
+    {
+        using var zip = ZipFile.OpenRead(path);
         var entry = zip.Entries.Single();
         Assert.AreEqual("BCU-report.txt", entry.Name);
         using var reader = new StreamReader(entry.Open());
-        Assert.AreEqual(report.Preview, reader.ReadToEnd());
+        return reader.ReadToEnd();
     }
 
     [TestMethod]
@@ -70,11 +77,12 @@ internal sealed class DiagnosticReportTests
         foreach (var name in new[] { "OculusHelper", "ScriptHelper", "UniversalUninstaller", "StoreAppHelper" })
             File.WriteAllText(Path.Combine(_root.FullName, name + ".log"), "Application startup");
         var report = new DiagnosticReport(null, Version, _root.FullName);
-        Assert.DoesNotContain("SteamFactory", report.Preview);
-        Assert.DoesNotContain("SteamHelper", report.Preview);
-        StringAssert.Contains(report.Preview, "DirectoryFactory 99999 ms", StringComparison.Ordinal);
-        Assert.IsLessThan(512 * 1024, report.Preview.Length);
         var path = report.Save(_root.FullName);
+        var content = ReadArchive(path);
+        Assert.DoesNotContain("SteamFactory", content);
+        Assert.DoesNotContain("SteamHelper", content);
+        StringAssert.Contains(content, "DirectoryFactory 99999 ms", StringComparison.Ordinal);
+        Assert.IsLessThan(512 * 1024, content.Length);
         Assert.IsLessThanOrEqualTo(5L * 1024 * 1024, new FileInfo(path).Length);
     }
 
@@ -97,54 +105,61 @@ internal sealed class DiagnosticReportTests
     }
 
     [TestMethod]
-    public void UnavailableProfileDoesNotAffectPreviewOrManualSave()
+    public void UnavailableProfileStillOpensTheDraft()
     {
         var report = new DiagnosticReport(null, Version, string.Empty);
-        Assert.Throws<IOException>(() => report.Save(string.Empty));
-        StringAssert.Contains(report.Preview, "BCU 6.3", StringComparison.Ordinal);
-        using var buffer = new MemoryStream();
-        report.WriteZip(buffer);
-        Assert.IsGreaterThan(0L, buffer.Length);
-    }
-
-    [STATestMethod]
-    public void OpeningAndClosingPreviewWritesNothing()
-    {
-        var report = new DiagnosticReport(null, Version, _root.FullName);
-        using var preview = new ReportPreview(report, true);
-        var content = preview.Controls.Find("reportContent", true).OfType<TextBox>().Single();
-        Assert.IsTrue(content.ReadOnly);
-        Assert.AreEqual(report.Preview, content.Text);
-        Assert.IsNotNull(preview.CancelButton);
-        Assert.IsNull(preview.AcceptButton);
-        Assert.IsEmpty(_root.GetFileSystemInfos());
+        var requests = new List<ProcessStartInfo>();
+        Assert.IsNotNull(report.Open(string.Empty, requests.Add));
+        Assert.AreEqual(report.Draft.AbsoluteUri, requests.Single().FileName);
     }
 
     [TestMethod]
     public void OnlyTheFileManagerReceivesTheLocalFileName()
     {
-        const string file = @"C:\Users\Alice Smith\Documents\local report.zip";
+        var report = new DiagnosticReport(null, Version, _root.FullName);
         var requests = new List<ProcessStartInfo>();
-        ReportPreview.OpenIssue(file, requests.Add);
+        var profile = _root.CreateSubdirectory("Alice Smith");
+        Assert.IsNull(report.Open(profile.FullName, requests.Add));
         Assert.HasCount(2, requests);
-        Assert.AreEqual("https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues/new", requests[0].FileName);
-        Assert.IsTrue(requests[0].UseShellExecute);
-        Assert.IsEmpty(requests[0].Arguments);
-        Assert.AreEqual("explorer.exe", Path.GetFileName(requests[1].FileName));
-        Assert.IsTrue(Path.IsPathFullyQualified(requests[1].FileName));
-        Assert.IsFalse(requests[1].UseShellExecute);
-        Assert.AreEqual($"/select,\"{file}\"", requests[1].Arguments);
+        var browser = requests.Single(x => x.UseShellExecute);
+        var explorer = requests.Single(x => !x.UseShellExecute);
+        var url = new Uri(browser.FileName);
+        Assert.AreEqual("https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues/new", url.GetLeftPart(UriPartial.Path));
+        Assert.DoesNotContain("Alice", url.AbsoluteUri);
+        StringAssert.Contains(url.Query, "title=", StringComparison.Ordinal);
+        StringAssert.Contains(url.Query, "body=", StringComparison.Ordinal);
+        Assert.IsEmpty(browser.Arguments);
+        Assert.AreEqual("explorer.exe", Path.GetFileName(explorer.FileName));
+        Assert.IsTrue(Path.IsPathFullyQualified(explorer.FileName));
+        var file = profile.GetFiles("*.zip", SearchOption.AllDirectories).Single();
+        Assert.AreEqual($"/select,\"{file.FullName}\"", explorer.Arguments);
     }
 
     [TestMethod]
     public void BrowserFailureStillSelectsTheLocalReport()
     {
+        var report = new DiagnosticReport(null, Version, _root.FullName);
         var selected = false;
-        Assert.Throws<InvalidOperationException>(() => ReportPreview.OpenIssue(@"C:\Reports\file.zip", info =>
+        var failure = report.Open(_root.FullName, info =>
         {
             if (info.UseShellExecute) throw new InvalidOperationException();
             selected = true;
-        }));
+        });
+        Assert.IsNotNull(failure);
         Assert.IsTrue(selected);
+    }
+
+    [TestMethod]
+    public void ExplorerFailureStillOpensTheDraftAndShowsThePath()
+    {
+        var report = new DiagnosticReport(null, Version, _root.FullName);
+        var opened = false;
+        var failure = report.Open(_root.FullName, info =>
+        {
+            if (!info.UseShellExecute) throw new InvalidOperationException();
+            opened = true;
+        });
+        Assert.IsTrue(opened);
+        StringAssert.Contains(failure, _root.GetFiles("*.zip", SearchOption.AllDirectories).Single().FullName, StringComparison.Ordinal);
     }
 }

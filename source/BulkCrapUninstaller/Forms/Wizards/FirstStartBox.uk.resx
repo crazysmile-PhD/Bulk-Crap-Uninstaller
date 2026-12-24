@@ -111,7 +111,7 @@
     <value>● Для отримання та надсилання оцінок програм</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>ZIP містить лише текст нижче. Автоматичного надсилання немає.</value>
+    <value>BCU відкриє чернетку на GitHub з версіями й типом помилки та вибере ZIP у Провіднику. Перевірте файл перед прикріпленням.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Автоматично шукати оновлення під час запуску програми</value>

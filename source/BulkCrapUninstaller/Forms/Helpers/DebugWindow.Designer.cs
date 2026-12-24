@@ -468,7 +468,7 @@ namespace BulkCrapUninstaller.Forms
             button14.Name = "button14";
             button14.Size = new System.Drawing.Size(90, 25);
             button14.TabIndex = 12;
-            button14.Text = "Feedback box";
+            button14.Text = "GitHub";
             button14.UseVisualStyleBackColor = true;
             button14.Click += button14_Click;
 

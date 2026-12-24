@@ -755,10 +755,6 @@ The lists are separated by a single newline.</comment>
   <data name="CleanupInventoryIncomplete" xml:space="preserve"><value>应用程序列表不完整或为空，已停用清理。请确认已启用注册表扫描，刷新列表后重试。</value></data>
   <data name="CleanupScanIncomplete" xml:space="preserve"><value>扫描未完成。您仍可查看或导出结果，但无法删除项目。请重新扫描后重试。</value></data>
   <data name="CleanupSelectionConflict" xml:space="preserve"><value>删除当前所选项目也会删除未勾选的项目。请取消勾选上级文件夹或注册表项，或重新检查重叠项目，包括隐藏的行。</value></data>
-  <data name="ReportTitle" xml:space="preserve"><value>预览本地报告</value></data>
-  <data name="ReportSave" xml:space="preserve"><value>另存为…</value></data>
-  <data name="ReportGitHub" xml:space="preserve"><value>打开 GitHub 并选中 ZIP</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>BCU 会打开已填写版本和错误类型的 GitHub 草稿，并在文件资源管理器选中 ZIP。请先检查文件，拖入页面时 GitHub 就会收到附件。</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>BCU 遇到严重错误，即将关闭。</value></data>
-  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP 只包含下方显示的内容，不会自动上传。</value></data>
-  <data name="ReportFormats" xml:space="preserve"><value>ZIP (*.zip)|*.zip|文本文件 (*.txt)|*.txt</value></data>
 </root>

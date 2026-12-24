@@ -114,7 +114,7 @@
     <value>● För att hämta och ladda upp appbetyg</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>ZIP-filen innehåller bara texten nedan. Inget laddas upp automatiskt.</value>
+    <value>BCU öppnar ett utkast på GitHub med versioner och feltyp och markerar ZIP-filen i Utforskaren. Kontrollera filen innan du bifogar den.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Sök efter uppdateringar automatiskt vid varje uppstart</value>

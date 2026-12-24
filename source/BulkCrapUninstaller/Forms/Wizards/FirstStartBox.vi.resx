@@ -114,7 +114,7 @@
     <value>● Để tải về và tải lên các đánh giá ứng dụng.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>ZIP chỉ chứa nội dung bên dưới. Không có dữ liệu nào được tự động tải lên.</value>
+    <value>BCU mở bản nháp GitHub với phiên bản và loại lỗi, rồi chọn ZIP trong Explorer. Hãy kiểm tra tệp trước khi đính kèm.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Tự động kiểm tra các bản cập nhật khi khởi động ứng dụng</value>

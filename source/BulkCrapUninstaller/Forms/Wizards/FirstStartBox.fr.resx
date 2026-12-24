@@ -102,7 +102,7 @@
     <value>● Pour envoyer des statistiques anonymes d'utilisation.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Le ZIP contient uniquement le texte ci-dessous. Aucun envoi automatique.</value>
+    <value>BCU ouvre un brouillon GitHub avec les versions et le type d’erreur, puis sélectionne le ZIP dans l’Explorateur. Vérifiez le fichier avant de le joindre.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Chercher automatiquement les mises à jour au démarrage 

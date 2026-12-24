@@ -635,11 +635,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string SubmitFeedbackLink {
-            get {
-                return ResourceManager.GetString("SubmitFeedbackLink", resourceCulture);
-            }
-        }
         
 
 

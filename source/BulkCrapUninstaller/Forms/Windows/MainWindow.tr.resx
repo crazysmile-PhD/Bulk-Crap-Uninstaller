@@ -492,7 +492,7 @@
     <value>Güncellemeleri kontrol et</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Geri bildirim gönder ...</value>
+    <value>GitHub’da sorun bildir…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Ayarları Sıfırla</value>

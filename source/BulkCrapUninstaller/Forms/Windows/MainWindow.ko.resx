@@ -500,7 +500,7 @@
     <value>판올림을 검사</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>... 의견을 보냄</value>
+    <value>GitHub에 문제 보고…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>맞춤 설정 되돌리기</value>

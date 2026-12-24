@@ -781,25 +781,6 @@ namespace BulkCrapUninstaller.Forms
             SystemRestore.CancelSysRestore();
         }
 
-        private void MainWindow_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if (e.CloseReason != CloseReason.UserClosing || _setMan.Selected.Settings.MiscFirstRun ||
-                !WindowsTools.IsNetworkAvailable())
-                return;
-
-            if (!_setMan.Selected.Settings.MiscFeedbackNagNeverShow)
-            {
-                if (!_setMan.Selected.Settings.MiscFeedbackNagShown &&
-                    DateTime.Now - Process.GetCurrentProcess().StartTime > TimeSpan.FromMinutes(3))
-                {
-                    FeedbackBox.ShowFeedbackBox(this, true);
-                }
-
-
-                _setMan.Selected.Settings.MiscFeedbackNagShown = !_setMan.Selected.Settings.MiscFeedbackNagShown;
-            }
-        }
-
         private void MainWindow_Shown(object sender, EventArgs e)
         {
             _setMan.Selected.SendUpdates();
@@ -954,9 +935,9 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void OpenSubmitFeedbackWindow(object sender, EventArgs e)
+        private void ReportIssue(object sender, EventArgs e)
         {
-            FeedbackBox.ShowFeedbackBox(this, false);
+            GitHubIssue.Report();
         }
 
         private void OpenUninstallLists(object sender, EventArgs e)

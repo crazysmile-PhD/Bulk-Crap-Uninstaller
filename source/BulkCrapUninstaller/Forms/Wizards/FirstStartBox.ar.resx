@@ -203,7 +203,7 @@ uninstaller</value>
     <value>اللغة المحددة</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>لا يحتوي ملف ZIP إلا على النص أدناه. لا يتم رفع أي شيء تلقائيًا.</value>
+    <value>يفتح BCU مسودة GitHub بالإصدارات ونوع الخطأ ويحدد ملف ZIP في المستكشف. راجع الملف قبل إرفاقه.</value>
   </data>
   <data name="pCorDesc.Text" xml:space="preserve">
     <value>مع مرور الوقت قد تجد ان بعض التطبيقات سوف ترفض الغاء التثبيت ، او سوف تختفي فقط من معظم مديري الغاء التثبيت.</value>

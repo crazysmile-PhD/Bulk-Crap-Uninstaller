@@ -105,7 +105,7 @@
     <value>● Chcete-li poslat anonymní statistiku používání.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>ZIP obsahuje pouze text níže. Nic se neodesílá automaticky.</value>
+    <value>BCU otevře koncept na GitHubu s verzemi a typem chyby a vybere ZIP v Průzkumníku. Před přiložením soubor zkontrolujte.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Automaticky hledat aktualizace při startu aplikace</value>

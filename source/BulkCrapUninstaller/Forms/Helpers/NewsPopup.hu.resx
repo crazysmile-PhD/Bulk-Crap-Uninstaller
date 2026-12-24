@@ -81,7 +81,7 @@
     <value>Sugófájl elolvasása</value>
   </data>
   <data name="linkLabel6.Text" xml:space="preserve">
-    <value>Visszajelzés küldése / Kapcsolatfelvétel a fejlesztővel</value>
+    <value>Hiba bejelentése a GitHubon…</value>
   </data>
   <data name="linkLabel7.Text" xml:space="preserve">
     <value>Adományozás (PayPal, Bitcoin, Steam Ajándékkártyák)</value>

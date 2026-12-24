@@ -438,7 +438,7 @@
     <value>التحقق من وجود تحديثات</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>ارسال الملاحظات...</value>
+    <value>الإبلاغ عن مشكلة على GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>اعاده تعيين الاعدادات</value>

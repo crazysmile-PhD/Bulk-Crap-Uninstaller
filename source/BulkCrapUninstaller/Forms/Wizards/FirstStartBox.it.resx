@@ -111,7 +111,7 @@
     <value>● Recuperare e inviare valutazioni sull'applicazione</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Lo ZIP contiene solo il testo qui sotto. Nessun invio automatico.</value>
+    <value>BCU apre una bozza su GitHub con versioni e tipo di errore e seleziona lo ZIP in Esplora file. Controlla il file prima di allegarlo.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>All'avvio controlla automaticamente la disponibilità di aggiornamenti</value>

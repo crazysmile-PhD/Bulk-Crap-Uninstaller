@@ -2033,7 +2033,7 @@
     <value>194, 22</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Submit feedback...</value>
+    <value>Report a problem on GitHub…</value>
   </data>
   <data name="toolStripSeparator18.Size" type="System.Drawing.Size, System.Drawing">
     <value>191, 6</value>

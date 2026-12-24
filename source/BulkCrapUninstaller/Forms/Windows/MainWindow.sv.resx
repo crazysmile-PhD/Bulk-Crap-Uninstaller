@@ -504,7 +504,7 @@
     <value>Sök efter uppdateringar</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Skicka feedback...</value>
+    <value>Rapportera problem på GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Återställ inställningar</value>

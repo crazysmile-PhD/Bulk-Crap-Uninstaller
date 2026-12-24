@@ -321,7 +321,7 @@
     <value>Vérifier les mises à jour</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Soumettre un retour...</value>
+    <value>Signaler un problème sur GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Réinitialiser les réglages</value>

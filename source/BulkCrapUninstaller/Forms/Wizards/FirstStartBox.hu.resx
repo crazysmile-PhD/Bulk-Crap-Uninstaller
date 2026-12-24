@@ -111,7 +111,7 @@
     <value>● Alkalmazás minősítések fel- és letöltése.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Csak az alábbi szöveg kerül a ZIP-be. Nincs automatikus feltöltés.</value>
+    <value>A BCU megnyitja a GitHub-vázlatot a verziókkal és a hibatípussal, majd kijelöli a ZIP-et az Intézőben. Csatolás előtt ellenőrizze a fájlt.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Frissítések automatikus keresése a program indításakor</value>

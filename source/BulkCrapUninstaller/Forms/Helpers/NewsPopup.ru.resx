@@ -81,7 +81,7 @@
     <value>Справка</value>
   </data>
   <data name="linkLabel6.Text" xml:space="preserve">
-    <value>Отправить отзыв / Связаться с разработчиком</value>
+    <value>Сообщить о проблеме на GitHub…</value>
   </data>
   <data name="linkLabel7.Text" xml:space="preserve">
     <value>Пожертвовать (PayPal, Bitcoin, Steam gifts)</value>

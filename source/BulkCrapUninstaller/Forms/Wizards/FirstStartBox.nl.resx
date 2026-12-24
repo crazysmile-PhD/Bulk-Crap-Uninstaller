@@ -112,7 +112,7 @@ Als u vragen hebt of een nieuwe functie wilt voorstellen, gelieve onderstaande l
     <value>● Voor het ophalen en uploaden van toepassings waarderingen</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>De ZIP bevat alleen de onderstaande tekst. Er wordt niets automatisch geüpload.</value>
+    <value>BCU opent een concept op GitHub met versies en het fouttype en selecteert de ZIP in Verkenner. Controleer het bestand voordat u het bijvoegt.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Tijdens het starten automatisch naar updates zoeken.</value>

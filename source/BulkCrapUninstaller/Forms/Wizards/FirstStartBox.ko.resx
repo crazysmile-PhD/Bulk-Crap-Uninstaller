@@ -114,7 +114,7 @@
     <value>● 응용 프로그램 평가를 가져오고 업로드합니다</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>ZIP에는 아래 내용만 포함됩니다. 자동으로 업로드하지 않습니다.</value>
+    <value>버전과 오류 유형이 포함된 GitHub 초안을 열고 탐색기에서 ZIP을 선택합니다. 첨부하기 전에 파일을 확인하세요.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>응용 프로그램 시작 시 자동으로 업데이트를 확인</value>

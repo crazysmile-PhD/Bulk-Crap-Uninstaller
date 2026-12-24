@@ -114,7 +114,7 @@
     <value>● アプリケーションの評価を取得しアップロードするため。</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>ZIP に含まれるのは以下の情報のみです。自動送信は行いません。</value>
+    <value>バージョンとエラーの種類を記入した GitHub の下書きを開き、エクスプローラーで ZIP を選択します。添付する前に内容を確認してください。</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>アプリケーション起動時に自動的に更新を探す</value>

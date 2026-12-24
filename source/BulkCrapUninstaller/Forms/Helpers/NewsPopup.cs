@@ -54,7 +54,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void linkLabel6_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            FeedbackBox.ShowFeedbackBox(this, false);
+            GitHubIssue.Report();
         }
 
         private void linkLabel2_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

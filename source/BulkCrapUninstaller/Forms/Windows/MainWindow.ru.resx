@@ -378,7 +378,7 @@
     <value>Проверить обновления</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Обратная связь...</value>
+    <value>Сообщить о проблеме на GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Сбросить настройки по умолчанию</value>

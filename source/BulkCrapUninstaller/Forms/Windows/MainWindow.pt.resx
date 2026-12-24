@@ -372,7 +372,7 @@
     <value>Verificar actualizações</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Enviar comentário...</value>
+    <value>Comunicar problema no GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Redefinir configurações</value>

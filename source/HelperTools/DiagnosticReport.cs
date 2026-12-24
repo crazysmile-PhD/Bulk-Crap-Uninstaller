@@ -9,7 +9,8 @@ using System.Text;
 
 namespace Klocman;
 
-// The preview, clipboard and ZIP share a single filtered snapshot.
+// Build a GitHub issue draft from non-identifying fields. The browser URL is
+// independent of the machine name, user ID, logs, file paths and exception messages.
 internal sealed class DiagnosticReport
 {
     internal const string Issues = "https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues";
@@ -19,7 +20,8 @@ internal sealed class DiagnosticReport
     private const string DateFormat = "yyyyMMdd-HHmmss-fffffff";
     private static readonly object Gate = new();
 
-    internal string Preview { get; }
+    internal Uri Draft { get; }
+    private string Contents { get; }
     private string FileName { get; }
 
     internal DiagnosticReport(Exception? error, Version version, string logs)
@@ -30,21 +32,61 @@ internal sealed class DiagnosticReport
         output.WriteLine($"BCU {version}");
         output.WriteLine($"Windows {Environment.OSVersion.Version} ({System.Runtime.InteropServices.RuntimeInformation.OSArchitecture})");
         output.WriteLine($".NET {Environment.Version} ({System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture})");
+        var title = $"[BCU {version}] " + (error == null ? "Bug report" : ErrorKind(error));
+        if (error != null) output.WriteLine(FormattableString.Invariant($"{ErrorKind(error)} 0x{error.HResult:X8}"));
+        var body = "### What happened?\n\n\n### Steps to reproduce\n\n1. \n2. \n\n### Expected result\n\n\n" +
+                   "### Environment\n\n" + output.ToString().Replace(Environment.NewLine, "  \n", StringComparison.Ordinal) +
+                   "\n<!-- Review the ZIP before dragging it here. GitHub receives files when you attach them. This issue is public. -->";
+        Draft = new Uri(Issues + "/new?title=" + Uri.EscapeDataString(title) + "&body=" + Uri.EscapeDataString(body));
+
         if (error != null) WriteException(output, error);
         output.WriteLine();
         DiagnosticLog.WriteRecent(output, logs);
-        Preview = output.ToString();
+        Contents = output.ToString();
     }
 
-    internal void WriteZip(Stream destination)
+    private void WriteZip(Stream destination)
     {
         using var file = new MemoryStream();
         using (var zip = new ZipArchive(file, ZipArchiveMode.Create, true))
         using (var output = new StreamWriter(zip.CreateEntry("BCU-report.txt", CompressionLevel.Fastest).Open(), Encoding.UTF8))
-            output.Write(Preview);
+            output.Write(Contents);
         if (file.Length > MaxBytes) throw new IOException();
         file.WriteTo(destination);
     }
+
+    // Try both destinations. A missing browser must not hide the ZIP, and a
+    // read-only profile must not prevent the user from opening the draft.
+    internal string? Open(string localAppData, Action<ProcessStartInfo> start)
+    {
+        string? archive = null;
+        string? failure = null;
+        try
+        {
+            archive = Save(localAppData);
+            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            if (!Path.IsPathFullyQualified(windows)) throw new DirectoryNotFoundException();
+            start(new ProcessStartInfo(Path.Combine(windows, "explorer.exe"), $"/select,\"{archive}\"")
+                { UseShellExecute = false });
+        }
+        catch (Exception ex) when (Recoverable(ex))
+        {
+            failure = ex.Message + Environment.NewLine + archive;
+        }
+
+        try
+        {
+            start(new ProcessStartInfo(Draft.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (Recoverable(ex))
+        {
+            failure = string.Join(Environment.NewLine, failure, ex.Message, Issues + "/new");
+        }
+        return failure;
+    }
+
+    private static bool Recoverable(Exception ex) => ex is IOException or UnauthorizedAccessException or
+        Win32Exception or InvalidOperationException or NotSupportedException;
 
     internal string Save(string localAppData)
     {
@@ -94,7 +136,7 @@ internal sealed class DiagnosticReport
         Exception? current = error;
         for (var depth = 0; depth < 8 && current != null; depth++, current = current.InnerException)
         {
-            output.WriteLine(FormattableString.Invariant($"{ErrorKind(current)} 0x{current.HResult:X8}"));
+            if (depth > 0) output.WriteLine(FormattableString.Invariant($"{ErrorKind(current)} 0x{current.HResult:X8}"));
             var stack = new StackTrace(current, false);
             for (var i = 0; i < Math.Min(64, stack.FrameCount); i++)
             {
