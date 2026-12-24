@@ -53,28 +53,28 @@ namespace UninstallTools.Factory.InfoAdders
             if (!MsiTools.IsInstalled(guid))
                 return;
 
-            FillInMissingInfoMsiHelper(() => entry.RawDisplayName, x => entry.RawDisplayName = x, guid,
+            FillMissingValue(entry.RawDisplayName, x => entry.RawDisplayName = x, guid,
                 MsiWrapper.INSTALLPROPERTY.INSTALLEDPRODUCTNAME, MsiWrapper.INSTALLPROPERTY.PRODUCTNAME);
 
-            FillInMissingInfoMsiHelper(() => entry.DisplayVersion, x => entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(x), guid,
+            FillMissingValue(entry.DisplayVersion, x => entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(x), guid,
                 MsiWrapper.INSTALLPROPERTY.VERSIONSTRING, MsiWrapper.INSTALLPROPERTY.VERSION);
 
-            FillInMissingInfoMsiHelper(() => entry.Publisher, x => entry.Publisher = x, guid,
+            FillMissingValue(entry.Publisher, x => entry.Publisher = x, guid,
                 MsiWrapper.INSTALLPROPERTY.PUBLISHER);
 
-            FillInMissingInfoMsiHelper(() => entry.InstallLocation, x => entry.InstallLocation = x, guid,
+            FillMissingValue(entry.InstallLocation, x => entry.InstallLocation = x, guid,
                 MsiWrapper.INSTALLPROPERTY.INSTALLLOCATION);
 
-            FillInMissingInfoMsiHelper(() => entry.InstallSource, x => entry.InstallSource = x, guid,
+            FillMissingValue(entry.InstallSource, x => entry.InstallSource = x, guid,
                 MsiWrapper.INSTALLPROPERTY.INSTALLSOURCE);
 
-            FillInMissingInfoMsiHelper(() => entry.UninstallerFullFilename, x => entry.UninstallerFullFilename = x, guid,
+            FillMissingValue(entry.UninstallerFullFilename, x => entry.UninstallerFullFilename = x, guid,
                 MsiWrapper.INSTALLPROPERTY.LOCALPACKAGE);
 
-            FillInMissingInfoMsiHelper(() => entry.DisplayIcon, x => entry.DisplayIcon = x, guid,
+            FillMissingValue(entry.DisplayIcon, x => entry.DisplayIcon = x, guid,
                 MsiWrapper.INSTALLPROPERTY.PRODUCTICON);
 
-            FillInMissingInfoMsiHelper(() => entry.AboutUrl, x => entry.AboutUrl = x, guid,
+            FillMissingValue(entry.AboutUrl, x => entry.AboutUrl = x, guid,
                 MsiWrapper.INSTALLPROPERTY.HELPLINK, MsiWrapper.INSTALLPROPERTY.URLUPDATEINFO,
                 MsiWrapper.INSTALLPROPERTY.URLINFOABOUT);
 
@@ -151,19 +151,16 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-        private static void FillInMissingInfoMsiHelper(Func<string> get, Action<string> set, Guid guid,
+#nullable enable annotations
+        private static void FillMissingValue(string? current, Action<string> set, Guid guid,
             params MsiWrapper.INSTALLPROPERTY[] properties)
+#nullable restore annotations
         {
-            if (string.IsNullOrEmpty(get()))
+            if (!string.IsNullOrEmpty(current)) return;
+            foreach (var property in properties)
             {
-                foreach (var item in properties)
-                {
-                    var temp = MsiTools.MsiGetProductInfo(guid, item);
-
-
-                    if (temp.IsNotEmpty())
-                        set(temp);
-                }
+                var value = MsiTools.MsiGetProductInfo(guid, property);
+                if (!string.IsNullOrEmpty(value)) set(value);
             }
         }
     }

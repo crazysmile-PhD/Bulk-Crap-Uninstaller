@@ -3,7 +3,6 @@
     Apache License Version 2.0
 */
 
-using System;
 using System.Diagnostics;
 using System.Linq;
 using Klocman.Tools;
@@ -53,17 +52,15 @@ namespace UninstallTools.Factory.InfoAdders
                 return;
             }
 
-            Func<string, bool> unpopulatedCheck;
-            if (onlyUnpopulated)
-                unpopulatedCheck = target => string.IsNullOrEmpty(target?.Trim());
-            else
-                unpopulatedCheck = target => true;
+#nullable enable annotations
+            bool CanFill(string? value) => !onlyUnpopulated || string.IsNullOrWhiteSpace(value);
+#nullable restore annotations
 
             var companyName = verInfo.CompanyName?.Trim();
-            if (unpopulatedCheck(targetEntry.Publisher) && !string.IsNullOrEmpty(companyName))
+            if (CanFill(targetEntry.Publisher) && !string.IsNullOrEmpty(companyName))
                 targetEntry.Publisher = companyName;
 
-            if (unpopulatedCheck(targetEntry.RawDisplayName))
+            if (CanFill(targetEntry.RawDisplayName))
             {
                 var fileDescription = StringTools.StripStringFromVersionNumber(verInfo.FileDescription?.Trim());
                 var productName = verInfo.ProductName?.Trim();
@@ -79,10 +76,10 @@ namespace UninstallTools.Factory.InfoAdders
             }
 
             var comment = verInfo.Comments?.Trim();
-            if (unpopulatedCheck(targetEntry.Comment) && !string.IsNullOrEmpty(comment))
+            if (CanFill(targetEntry.Comment) && !string.IsNullOrEmpty(comment))
                 targetEntry.Comment = comment;
 
-            if (unpopulatedCheck(targetEntry.DisplayVersion))
+            if (CanFill(targetEntry.DisplayVersion))
             {
                 var productVersion = verInfo.ProductVersion?.Trim();
                 if (string.IsNullOrEmpty(productVersion))
