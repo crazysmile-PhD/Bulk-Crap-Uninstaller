@@ -245,7 +245,7 @@ public sealed class RegistryJunkReadTests
     {
         using var key = Create("Settings");
         key.SetValue("Data", new byte[] { 1, 2, 3 });
-        key.SetValue("Names", new[] { "example", "other" });
+        key.SetValue("Names", (string[])["example", "other"]);
         key.SetValue("Keep", "safe");
         var data = new RegistryValueJunk(key.Name, "Data", _app, null);
         var names = new RegistryValueJunk(key.Name, "Names", _app, null);
@@ -253,6 +253,6 @@ public sealed class RegistryJunkReadTests
         var review = new CleanupReview(snapshot, _ => [data, names]);
         Assert.IsTrue(review.TryBeginRemoval(snapshot, review.Candidates, () => { }));
         foreach (var item in review.Actions) review.Process(item);
-        CollectionAssert.AreEqual(new[] { "Keep" }, key.GetValueNames());
+        CollectionAssert.AreEqual((string[])["Keep"], key.GetValueNames());
     }
 }

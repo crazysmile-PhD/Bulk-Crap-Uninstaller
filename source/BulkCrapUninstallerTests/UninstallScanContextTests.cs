@@ -12,7 +12,7 @@ using UninstallTools.Uninstaller;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public class UninstallScanContextTests
+public sealed class UninstallScanContextTests
 {
     private static ApplicationUninstallerEntry Registered(string name, string location) => new()
     {

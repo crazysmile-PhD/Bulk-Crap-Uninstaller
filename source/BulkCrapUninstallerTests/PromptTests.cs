@@ -10,7 +10,7 @@ using UninstallTools.Factory.InfoAdders;
 namespace BulkCrapUninstallerTests;
 
 [STATestClass]
-internal sealed class PromptTests
+public sealed class PromptTests
 {
     [TestMethod]
     public void EnterDismissesAndEscapeDoesNotRecordAChoice()

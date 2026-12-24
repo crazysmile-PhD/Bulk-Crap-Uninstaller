@@ -1,26 +1,33 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <PropertyGroup>
-	<OutputType>Exe</OutputType>
-	<!-- VSTest loads the assembly. Launch it directly only as the discovery probe. -->
-	<GenerateProgramFile>false</GenerateProgramFile>
-	<IsPublishable>false</IsPublishable>
-	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-	<OutputPath>bin</OutputPath>
-	  <NoWarn>CA1707;CA1861</NoWarn>
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <IsPublishable>false</IsPublishable>
+    <OutputPath>bin</OutputPath>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-	<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
-	<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
-	<ProjectReference Include="..\WindowsInstaller\WindowsInstaller.csproj" />
-	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
-	<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" />
-	<ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" />
-	<ProjectReference Include="..\BulkCrapUninstaller\BulkCrapUninstaller.csproj" />
-	<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+    <ProjectReference Include="..\TestProbe\TestProbe.csproj" />
+    <ProjectReference Include="..\BCU-console\BCU-console.csproj" />
+    <ProjectReference Include="..\HelperTools\HelperTools.csproj" />
+    <ProjectReference Include="..\WindowsInstaller\WindowsInstaller.csproj" />
+    <ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
+    <ProjectReference Include="..\SteamHelper\SteamHelper.csproj" />
+    <ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" />
+    <ProjectReference Include="..\BulkCrapUninstaller\BulkCrapUninstaller.csproj" />
+    <ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
   </ItemGroup>
   <ItemGroup>
-	<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
-	<PackageReference Include="MSTest.TestAdapter" Version="4.4.0" />
-	<PackageReference Include="MSTest.TestFramework" Version="4.4.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.4.0" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.4.0" />
   </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <!-- The test SDK defaults to an executable. VSTest loads this library.
+       Only TestProbe runs as a separate process. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+  </PropertyGroup>
 </Project>

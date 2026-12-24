@@ -12,5 +12,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="UninstallTools" />
     <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+    <InternalsVisibleTo Include="TestProbe" />
   </ItemGroup>
 </Project>

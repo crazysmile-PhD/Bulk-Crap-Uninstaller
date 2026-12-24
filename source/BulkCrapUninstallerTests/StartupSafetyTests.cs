@@ -12,7 +12,7 @@ using UninstallTools.Startup.Task;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class StartupSafetyTests
+public sealed class StartupSafetyTests
 {
     private readonly string _root = @"Software\BCUStartupTests\" + Guid.NewGuid().ToString("N");
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("bcu-shortcut-");

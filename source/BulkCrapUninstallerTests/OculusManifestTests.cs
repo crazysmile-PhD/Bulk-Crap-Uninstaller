@@ -7,7 +7,7 @@ using OculusHelper;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class OculusManifestTests
+    public sealed class OculusManifestTests
     {
         [TestMethod]
         public void ReadsValidManifestFieldsAndKeepsLaunchPathInsideInstallDirectory()

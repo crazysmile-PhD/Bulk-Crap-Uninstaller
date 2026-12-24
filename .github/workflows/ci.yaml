@@ -165,15 +165,15 @@ jobs:
 
     - name: Verify Windows Installer discovery and removal on a disposable package
       timeout-minutes: 4
-      run: dotnet source\BulkCrapUninstallerTests\bin\BulkCrapUninstallerTests.dll msi-fixture
+      run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll msi-fixture
 
     - name: Check that directory links cannot expand a removal
       timeout-minutes: 2
-      run: dotnet source\BulkCrapUninstallerTests\bin\BulkCrapUninstallerTests.dll folder-fixture
+      run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll folder-fixture
 
     - name: Restore a disposable HKCU backup using Windows and verify every value
       timeout-minutes: 2
-      run: dotnet source\BulkCrapUninstallerTests\bin\BulkCrapUninstallerTests.dll registry-fixture
+      run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll registry-fixture
 
     - name: Upload test results
       if: always()

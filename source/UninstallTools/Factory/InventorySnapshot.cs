@@ -14,7 +14,7 @@ namespace UninstallTools.Factory;
 public sealed class InventorySnapshot
 {
     public static readonly InventorySnapshot Empty = new([], false);
-    private ApplicationDiscoveryOptions Sources { get; init; }
+    private ApplicationDiscoveryOptions? Sources { get; init; }
 
     internal InventorySnapshot(IEnumerable<ApplicationUninstallerEntry> entries, bool complete)
     {
@@ -29,7 +29,7 @@ public sealed class InventorySnapshot
     public IReadOnlyList<Exception> Warnings { get; private init; } = [];
     public IReadOnlyCollection<string> CustomProgramFiles => Sources?.CustomProgramFiles ?? [];
 
-    public static InventorySnapshot ForPublication(InventorySnapshot result, Exception error, bool invalidated) =>
+    public static InventorySnapshot ForPublication(InventorySnapshot? result, Exception? error, bool invalidated) =>
         error == null && !invalidated && result != null ? result : Empty;
 
     // Scanners exclude the current entry by reference. Only rebind an explicit manual

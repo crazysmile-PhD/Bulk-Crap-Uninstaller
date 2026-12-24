@@ -9,7 +9,7 @@ using UninstallTools;
 namespace BulkCrapUninstallerTests.Functions;
 
 [TestClass]
-public class ApplicationListActionsTests
+public sealed class ApplicationListActionsTests
 {
     [TestMethod]
     public void EachPresetOverwritesAllSwitchesInBindingOrder()
@@ -103,7 +103,7 @@ public class ApplicationListActionsTests
         var single = new SelectionActions([msi]);
         Assert.IsTrue(single.UseMsiExec && single.CopyProductCode && single.QuietUninstall);
         Assert.IsFalse(single.Uninstall);
-        CollectionAssert.AreEqual(new[] { @"C:\Example\editor.exe", @"C:\Example\remove.exe" },
+        CollectionAssert.AreEqual((string[])[@"C:\Example\editor.exe", @"C:\Example\remove.exe"],
             single.Executables.ToArray());
         var many = new SelectionActions([msi, new ApplicationUninstallerEntry()]);
         Assert.IsTrue(many.CopyProductCode);

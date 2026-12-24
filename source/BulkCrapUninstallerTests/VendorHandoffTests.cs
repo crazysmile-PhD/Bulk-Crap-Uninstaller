@@ -9,7 +9,7 @@ using UninstallTools.Uninstaller;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public class VendorHandoffTests
+public sealed class VendorHandoffTests
 {
     [TestMethod]
     public void VendorHandoffNeverProvesRemoval()
@@ -50,7 +50,7 @@ public class VendorHandoffTests
                 UninstallString = "cmd.exe /c dangerous", QuietUninstallString = "cmd.exe /c dangerous" };
             var request = UninstallManager.CreateStoreStartInfo(steam, root.FullName);
             Assert.AreEqual(Path.Combine(root.FullName, "SteamHelper.exe"), request.FileName);
-            CollectionAssert.AreEqual(new[] { "uninstall", "123" }, request.ArgumentList.ToArray());
+            CollectionAssert.AreEqual((string[])["uninstall", "123"], request.ArgumentList.ToArray());
             steam.RatingId = "Steam App 123;dangerous";
             Assert.Throws<IOException>(() => UninstallManager.CreateStoreStartInfo(steam, root.FullName));
 

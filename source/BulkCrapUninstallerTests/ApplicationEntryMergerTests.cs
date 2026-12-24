@@ -8,7 +8,7 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class ApplicationEntryMergerTests
+    public sealed class ApplicationEntryMergerTests
     {
         [TestMethod]
         public void DerivedNameTracksTheEffectiveNameIncludingTheRegistryFallback()
@@ -60,7 +60,7 @@ namespace BulkCrapUninstallerTests
         public void DirectoryKeysStopBelowTheShareRootAndRejectOtherHostsAndShares()
         {
             var registered = new ApplicationUninstallerEntry { UninstallerLocation = @"\\server\share\Product\bin" };
-            CollectionAssert.AreEqual(new[] { @"\\server\share\Product\bin", @"\\server\share\Product" },
+            CollectionAssert.AreEqual((string[])[@"\\server\share\Product\bin", @"\\server\share\Product"],
                 EntryMatchIndex.UninstallerParents(registered).ToArray());
             Assert.IsNull(EntryMatchIndex.DirectoryKey(@"\\server\share\"));
             Assert.IsNull(EntryMatchIndex.DirectoryKey(@"C:\"));
@@ -96,16 +96,23 @@ namespace BulkCrapUninstallerTests
             {
                 (List<ApplicationUninstallerEntry> Existing, List<ApplicationUninstallerEntry> Incoming) Fixture()
                 {
-                    var random = new Random(seed);
-                    ApplicationUninstallerEntry Entry(int index) => new()
+                    // Cycle through explicit missing-field and collision patterns so failures
+                    // reproduce across runtime updates, independent of the Random algorithm.
+                    ApplicationUninstallerEntry Entry(int index)
                     {
-                        DisplayName = random.Next(5) == 0 ? null : $"Product {random.Next(6)} {random.Next(4)}.0",
-                        InstallLocation = random.Next(4) == 0 ? null : $@"C:\Apps\Product{random.Next(6)}",
-                        Publisher = random.Next(3) == 0 ? null : $"Publisher {random.Next(3)}",
-                        RatingId = random.Next(4) == 0 ? $"id-{random.Next(6)}" : null,
-                        DisplayVersion = random.Next(2) == 0 ? null : $"{random.Next(4)}.0",
-                        Comment = $"input-{index}"
-                    };
+                        var pattern = (seed * 21 + index) % 32;
+                        var product = (index + seed) % 6;
+                        var version = (index + seed / 2) % 4;
+                        return new ApplicationUninstallerEntry
+                        {
+                            DisplayName = (pattern & 1) == 0 ? null : $"Product {product} {version}.0",
+                            InstallLocation = (pattern & 2) == 0 ? null : $@"C:\Apps\Product{(index + seed / 3) % 6}",
+                            Publisher = (pattern & 4) == 0 ? null : $"Publisher {(index + seed / 5) % 3}",
+                            RatingId = (pattern & 8) == 0 ? null : $"id-{(index + seed / 7) % 6}",
+                            DisplayVersion = (pattern & 16) == 0 ? null : $"{version}.0",
+                            Comment = $"input-{index}"
+                        };
+                    }
                     return (Enumerable.Range(0, 12).Select(Entry).ToList(),
                         Enumerable.Range(12, 9).Select(Entry).ToList());
                 }

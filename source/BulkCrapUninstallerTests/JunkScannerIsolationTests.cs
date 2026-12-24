@@ -11,7 +11,7 @@ using UninstallTools.Junk.Finders.Drive;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class JunkScannerIsolationTests
+    public sealed class JunkScannerIsolationTests
     {
         [TestMethod]
         public void AllDirectorySourcesRespectRootsAndOtherApplications()

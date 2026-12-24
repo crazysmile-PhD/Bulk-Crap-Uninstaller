@@ -9,7 +9,7 @@ namespace BulkCrapUninstallerTests;
 
 // Inject completed attempts. No registry reads, native processes or live uninstallers.
 [TestClass]
-internal sealed class BulkUninstallOutcomeTests
+public sealed class BulkUninstallOutcomeTests
 {
     private static BulkUninstallEntry Entry(UninstallerType kind, bool quiet = false,
         UninstallStatus status = UninstallStatus.Waiting) =>

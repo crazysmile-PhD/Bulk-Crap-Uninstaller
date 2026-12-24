@@ -19,7 +19,7 @@ using UninstallTools.Uninstaller;
 namespace BulkCrapUninstallerTests;
 
 [STATestClass]
-internal sealed class UninstallReviewTests
+public sealed class UninstallReviewTests
 {
     [DllImport("user32.dll", ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -49,7 +49,7 @@ internal sealed class UninstallReviewTests
         Assert.HasCount(2, page.Buttons);
         Assert.IsFalse(process.HasExited);
         Assert.ThrowsExactly<OperationCanceledException>(() =>
-            RunningApplications.Find(new[] { "Example" }, false, new CancellationToken(true)));
+            RunningApplications.Find(["Example"], false, new CancellationToken(true)));
     }
 
     [TestMethod]

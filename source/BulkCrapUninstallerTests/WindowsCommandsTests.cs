@@ -11,7 +11,7 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class WindowsCommandsTests
+public sealed class WindowsCommandsTests
 {
     [TestMethod]
     public void SettingsAndSystemProtectionOpenWindowsToolsOutsideTheInventory()
@@ -25,7 +25,7 @@ internal sealed class WindowsCommandsTests
         Assert.IsFalse(protection.UseShellExecute);
         Assert.AreEqual(string.Empty, protection.Arguments);
         var helpers = ApplicationUninstallerFactory.GetRequiredHelperFileNames(new ApplicationDiscoveryOptions());
-        CollectionAssert.AreEquivalent(new[] { "OculusHelper.exe", "SteamHelper.exe", "StoreAppHelper.exe" }, helpers.ToArray());
+        CollectionAssert.AreEquivalent((string[])["OculusHelper.exe", "SteamHelper.exe", "StoreAppHelper.exe"], helpers.ToArray());
     }
 
     [TestMethod]

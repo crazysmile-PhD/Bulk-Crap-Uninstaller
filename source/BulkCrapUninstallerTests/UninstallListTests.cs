@@ -6,10 +6,10 @@ using UninstallTools.Lists;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class UninstallListTests
+    public sealed class UninstallListTests
     {
         [TestMethod]
-        public void ReadFromFile_EmptyFile_ThrowsInvalidDataException()
+        public void ReadFromFileEmptyFileThrowsInvalidDataException()
         {
             var path = Path.GetTempFileName();
             try
@@ -27,7 +27,7 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void ReadFromFile_LeadingBomAndWhitespace_LoadsList()
+        public void ReadFromFileLeadingBomAndWhitespaceLoadsList()
         {
             var path = Path.GetTempFileName();
             try

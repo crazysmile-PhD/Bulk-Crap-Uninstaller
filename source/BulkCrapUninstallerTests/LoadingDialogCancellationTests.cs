@@ -10,12 +10,12 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public class LoadingDialogCancellationTests
+public sealed class LoadingDialogCancellationTests
 {
-    [TestMethod]
+    [STATestMethod]
     public void CancellationKeepsDialogOpenUntilWorkerReturns() => VerifyCancellation(true);
 
-    [TestMethod]
+    [STATestMethod]
     public void LateCancellationIsNotLostWhenWorkerReturnsNormally() => VerifyCancellation(false);
 
     private static void VerifyCancellation(bool workerChecksAbort)
@@ -23,41 +23,29 @@ public class LoadingDialogCancellationTests
         if (!Environment.UserInteractive) Assert.Inconclusive("An interactive Windows desktop is required.");
         using var ready = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
-        Exception failure = null, result = null;
-        LoadingDialogInterface controller = null;
+        LoadingDialogInterface? controller = null;
         var remainedVisible = false;
         var cancelRequested = false;
-        var thread = new Thread(() =>
+        using var timer = new System.Windows.Forms.Timer { Interval = 50 };
+        timer.Tick += (_, _) =>
         {
-            try
-            {
-                using var timer = new System.Windows.Forms.Timer { Interval = 50 };
-                timer.Tick += (_, _) =>
-                {
-                    if (!ready.IsSet) return;
-                    var dialog = Application.OpenForms.OfType<LoadingDialog>().FirstOrDefault();
-                    if (dialog == null) return;
-                    timer.Stop();
-                    dialog.Close();
-                    remainedVisible = dialog.Visible;
-                    cancelRequested = controller.Abort && controller.CancellationToken.IsCancellationRequested;
-                    release.Set();
-                };
-                timer.Start();
-                result = LoadingDialog.ShowDialog(null, "Test", value =>
-                {
-                    controller = value;
-                    ready.Set();
-                    if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
-                    if (workerChecksAbort && value.Abort) throw new OperationCanceledException();
-                }, waitForWorkOnCancel: true);
-            }
-            catch (Exception ex) { failure = ex; }
-        }) { IsBackground = true };
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        Assert.IsTrue(thread.Join(TimeSpan.FromSeconds(20)), "The dialog did not finish.");
-        Assert.IsNull(failure);
+            if (!ready.IsSet) return;
+            var dialog = Application.OpenForms.OfType<LoadingDialog>().FirstOrDefault();
+            if (dialog == null) return;
+            timer.Stop();
+            dialog.Close();
+            remainedVisible = dialog.Visible;
+            cancelRequested = controller?.Abort == true && controller.CancellationToken.IsCancellationRequested;
+            release.Set();
+        };
+        timer.Start();
+        var result = LoadingDialog.ShowDialog(null, "Test", value =>
+        {
+            controller = value;
+            ready.Set();
+            if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
+            if (workerChecksAbort && value.Abort) throw new OperationCanceledException();
+        }, waitForWorkOnCancel: true);
         Assert.IsTrue(remainedVisible, "The dialog closed before its worker finished.");
         Assert.IsTrue(cancelRequested);
         Assert.IsInstanceOfType<OperationCanceledException>(result);
@@ -107,16 +95,20 @@ public class LoadingDialogCancellationTests
     {
         if (!Environment.UserInteractive) Assert.Inconclusive("An interactive Windows desktop is required.");
         var failure = new InvalidOperationException("Synthetic failure");
-        LoadingDialog dialog = null;
+        LoadingDialog? dialog = null;
         dialog = LoadingDialog.Show(null, "Test", _ =>
         {
             // Queue user cancellation just ahead of the worker's own close.
-            if (requestClose) dialog.BeginInvoke(new Action(dialog.Close));
+            if (requestClose)
+            {
+                Assert.IsNotNull(dialog);
+                dialog.BeginInvoke(new Action(dialog.Close));
+            }
             if (fail) throw failure;
         });
         using (dialog)
         {
-            Exception result = null;
+            Exception? result = null;
             var closed = false;
             dialog.FormClosed += (_, _) =>
             {

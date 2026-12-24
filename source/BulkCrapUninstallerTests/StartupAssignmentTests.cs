@@ -10,7 +10,7 @@ using UninstallTools.Startup.Service;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class StartupAssignmentTests
+    public sealed class StartupAssignmentTests
     {
         [TestMethod]
         public void ServiceDiscoveryKeepsApplicationProcessesAndExcludesSystemCommands()
@@ -97,7 +97,7 @@ namespace BulkCrapUninstallerTests
             var protectedRoot = new ApplicationUninstallerEntry { DisplayName = "Protected", InstallLocation = @"C:\Apps\Other\..\Shared\" };
             var startup = new FakeStartup("Unrelated", @"C:\Apps\Shared\launch.exe");
 
-            StartupManager.AssignStartupEntries(new[] { protectedRoot }, new[] { startup }, new[] { @"C:\Apps\Shared" });
+            StartupManager.AssignStartupEntries(new[] { protectedRoot }, new[] { startup }, [@"C:\Apps\Shared"]);
 
             Assert.IsNull(protectedRoot.StartupEntries);
         }
@@ -155,7 +155,7 @@ namespace BulkCrapUninstallerTests
 
         private sealed class FakeStartup : StartupEntryBase
         {
-            public FakeStartup(string name, string path) { ProgramNameTrimmed = name; CommandFilePath = path; }
+            public FakeStartup(string? name, string? path) { ProgramNameTrimmed = name; CommandFilePath = path; }
             public override bool Disabled { get; set; }
             internal override void DeleteCore() => throw new NotSupportedException();
             public override bool StillExists() => true;

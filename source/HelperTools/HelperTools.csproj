@@ -12,6 +12,7 @@
     <InternalsVisibleTo Include="KlocTools" />
     <InternalsVisibleTo Include="NetSettingBinder" />
     <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+    <InternalsVisibleTo Include="TestProbe" />
     <InternalsVisibleTo Include="OculusHelper" />
     <InternalsVisibleTo Include="SteamHelper" />
     <InternalsVisibleTo Include="StoreAppHelper" />

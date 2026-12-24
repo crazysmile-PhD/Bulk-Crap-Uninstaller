@@ -1,6 +1,6 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -11,7 +11,6 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
 public sealed class RegistryDiscoveryTests
 {
     [TestMethod]
@@ -64,7 +63,7 @@ public sealed class RegistryDiscoveryTests
             }, errors.Add);
 
             Assert.HasCount(0, errors, "Missing optional roots and deleted subkeys do not indicate a read error.");
-            CollectionAssert.AreEqual(new[] { "Replacement", "Third" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            CollectionAssert.AreEqual((string[])["Replacement", "Third"], entries.Select(entry => entry.RawDisplayName).ToArray());
             Assert.AreEqual(MachineType.X64, entries[0].Is64Bit);
             Assert.AreEqual(MachineType.X86, entries[1].Is64Bit);
             Assert.AreEqual($@"{root.Name}\Native\First", entries[0].RegistryPath);
@@ -108,14 +107,14 @@ public sealed class RegistryDiscoveryTests
         {
             WriteEntry(root, @"Apps\Good", "Good");
             WriteEntry(root, @"Apps\Broken", "Broken");
-            using (var broken = root.OpenSubKey(@"Apps\Broken", true))
+            using (var broken = root.OpenSubKey(@"Apps\Broken", true) ?? throw new IOException("Missing fixture key"))
                 broken.SetValue(RegistryFactory.RegistryNameSystemComponent, "not a number");
             RegistryFactory.RegistryLocation[] roots = [new(root, "Apps", false)];
             var errors = new List<Exception>();
 
             var entries = new RegistryFactory([]).GetUninstallerEntries(roots, _ => { }, errors.Add);
 
-            CollectionAssert.AreEqual(new[] { "Good" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            CollectionAssert.AreEqual((string[])["Good"], entries.Select(entry => entry.RawDisplayName).ToArray());
             Assert.HasCount(1, errors);
             StringAssert.Contains(errors[0].Message, @"Apps\Broken", StringComparison.Ordinal);
             Assert.IsInstanceOfType<FormatException>(errors[0].InnerException);
@@ -143,7 +142,7 @@ public sealed class RegistryDiscoveryTests
             root.DeleteSubKey(@"Apps\Two");
             WriteEntry(root, @"Apps\Two", "New two");
             var entries = factory.GetUninstallerEntries(roots, _ => { });
-            CollectionAssert.AreEquivalent(new[] { "New one", "New two" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            CollectionAssert.AreEquivalent((string[])["New one", "New two"], entries.Select(entry => entry.RawDisplayName).ToArray());
         });
     }
 

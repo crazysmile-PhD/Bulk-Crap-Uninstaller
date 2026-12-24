@@ -397,8 +397,8 @@ public sealed class WinFormsCleanupSafetyTests
     {
         private readonly bool _fail;
         public Candidate() : this(null, true) { }
-        public Candidate(ApplicationUninstallerEntry app, bool fail = false) : base(app, null) => _fail = fail;
-        public override bool Equals(object obj) => obj is Candidate;
+        public Candidate(ApplicationUninstallerEntry? app, bool fail = false) : base(app, null) => _fail = fail;
+        public override bool Equals(object? obj) => obj is Candidate;
         public override int GetHashCode() => 0;
         public override string GetDisplayName() => "Example";
         public override void Backup(string backupDirectory) => Assert.Fail();

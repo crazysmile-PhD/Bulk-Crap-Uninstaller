@@ -9,7 +9,7 @@ using UninstallTools.Factory.InfoAdders;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class FastSizeGeneratorTests
+    public sealed class FastSizeGeneratorTests
     {
         [TestMethod]
         public void SizeProviderStartsOnlyWhenAnEligibleMissingSizeIsNeeded()

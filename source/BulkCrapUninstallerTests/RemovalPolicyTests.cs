@@ -13,7 +13,7 @@ using UninstallTools.Junk.Containers;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class RemovalPolicyTests
+public sealed class RemovalPolicyTests
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-policy-");
     private readonly string _name = "BCU-isolated-test-" + Guid.NewGuid().ToString("N");

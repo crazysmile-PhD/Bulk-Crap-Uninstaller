@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -9,8 +8,7 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class StoreAppProtocolTests
+    public sealed class StoreAppProtocolTests
     {
         private static readonly string[] QueryArguments = { "/query" };
 

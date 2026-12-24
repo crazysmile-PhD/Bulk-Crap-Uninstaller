@@ -39,7 +39,7 @@ public sealed class HelperCommandTests
         StringAssert.Contains(output.ToString(), "CanonicalName:", StringComparison.Ordinal);
         Assert.AreEqual(0x40002001, Run("/Uninstall", "game", "lib"));
         Assert.AreEqual(0x40002001, Run("/uninstall", "game", "lib", "Display name"));
-        CollectionAssert.AreEqual(new[] { "game/lib/", "game/lib/Display name" }, calls);
+        CollectionAssert.AreEqual((string[])["game/lib/", "game/lib/Display name"], calls);
     }
 
     [TestMethod]

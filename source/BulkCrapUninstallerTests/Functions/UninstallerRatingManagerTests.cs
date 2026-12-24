@@ -8,7 +8,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BulkCrapUninstallerTests.Functions;
 
 [TestClass]
-internal sealed class UninstallerRatingManagerTests
+public sealed class UninstallerRatingManagerTests
 {
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("bcu-rating-");
     private string Filename => Path.Combine(_directory.FullName, "Ratings.json");

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -12,7 +11,6 @@ using UninstallTools;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
 public sealed class DiscoveryWorkerTests
 {
     [TestMethod]
@@ -37,7 +35,7 @@ public sealed class DiscoveryWorkerTests
                 Interlocked.Decrement(ref activeReports);
             });
 
-        CollectionAssert.AreEqual(new[] { 11, 9, 6, 4, 1 }, states.Select(x => x.Length).ToArray());
+        CollectionAssert.AreEqual((int[])[11, 9, 6, 4, 1], states.Select(x => x.Length).ToArray());
         CollectionAssert.AreEqual(states.Select(x => x.Length).ToArray(), states.Select(x => x.Items.Count).ToArray());
         CollectionAssert.AreEqual(items, states.SelectMany(x => x.Items).ToArray());
         CollectionAssert.AreEqual(Enumerable.Range(0, items.Length).ToArray(), reports.Select(x => x.CurrentCount).ToArray());

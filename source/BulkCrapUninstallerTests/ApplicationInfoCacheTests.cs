@@ -14,7 +14,7 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class ApplicationInfoCacheTests
+    public sealed class ApplicationInfoCacheTests
     {
         [TestMethod]
         public void CacheCanOnlySupplyDisplayMetadataAndNeverCommandsOrDeletionTargets()
@@ -91,7 +91,9 @@ namespace BulkCrapUninstallerTests
             var first = new ApplicationInfoCacheSession(firstFolder.FilePath) { Enabled = true };
             var second = new ApplicationInfoCacheSession(secondFolder.FilePath) { Enabled = true };
             var firstSnapshot = first.Capture();
+            Assert.IsNotNull(firstSnapshot);
             var secondSnapshot = second.Capture();
+            Assert.IsNotNull(secondSnapshot);
             var entry = CreateEntry("independent");
             firstSnapshot.Save([entry]);
             secondSnapshot.Save([entry]);
@@ -112,11 +114,13 @@ namespace BulkCrapUninstallerTests
             using var folder = new CacheFolder();
             var session = new ApplicationInfoCacheSession(folder.FilePath) { Enabled = true };
             var old = session.Capture();
+            Assert.IsNotNull(old);
             var entry = CreateEntry("before-clear");
             old.Save([entry]);
 
             session.Clear();
             var current = session.Capture();
+            Assert.IsNotNull(current);
             old.Save([entry]);
 
             Assert.IsTrue(session.Enabled);

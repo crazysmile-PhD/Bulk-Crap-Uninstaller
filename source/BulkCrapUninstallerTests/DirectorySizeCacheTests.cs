@@ -8,7 +8,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class DirectorySizeCacheTests
+public sealed class DirectorySizeCacheTests
 {
     [TestMethod]
     public void CountsNestedAndHiddenFilesOncePerScanIncludingConcurrentRequests()

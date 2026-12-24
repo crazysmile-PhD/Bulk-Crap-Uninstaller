@@ -13,7 +13,7 @@ using UninstallTools.Uninstaller;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class WindowsInstallerTests
+public sealed class WindowsInstallerTests
 {
     [TestMethod]
     public void RegistryPackingIsReversibleAndMatchesInstallerFormat()

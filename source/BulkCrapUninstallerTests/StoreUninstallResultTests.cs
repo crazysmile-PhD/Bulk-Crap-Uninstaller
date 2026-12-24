@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using StoreAppHelper;
@@ -9,8 +8,7 @@ using Windows.Foundation;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class StoreUninstallResultTests
+    public sealed class StoreUninstallResultTests
     {
         private static readonly string[] Uninstall = { "/uninstall", "package" };
 

@@ -12,7 +12,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class FolderRemovalTests
+public sealed class FolderRemovalTests
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-folder-");
 
@@ -132,35 +132,5 @@ internal sealed class FolderRemovalTests
         Assert.AreEqual(string.Empty, start.Arguments);
         entry.IsProtected = true;
         Assert.Throws<IOException>(() => UninstallManager.CreateFolderStartInfo(entry, _root.FullName, true));
-    }
-
-    // Run separately on a disposable runner with permission to create directory links.
-    internal static int VerifyLinkBoundary()
-    {
-        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
-            Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted") return 2;
-
-        var root = Directory.CreateTempSubdirectory("bcu-link-");
-        var target = root.CreateSubdirectory("target");
-        var outside = root.CreateSubdirectory("outside");
-        var link = Path.Combine(target.FullName, "link");
-        var marker = Path.Combine(outside.FullName, "keep.txt");
-        try
-        {
-            File.WriteAllText(marker, "keep");
-            File.WriteAllText(Path.Combine(target.FullName, "test.txt"), "test");
-            Directory.CreateSymbolicLink(link, outside.FullName);
-            Assert.AreEqual(4L, new DirectorySizeCache(default).GetBytes(target.FullName));
-            Assert.IsNull(new DirectorySizeCache(default).GetBytes(link));
-            Assert.Throws<IOException>(() => FolderRemoval.Review(target.FullName));
-            Assert.Throws<IOException>(() => FolderRemoval.Review(link));
-            Assert.AreEqual("keep", File.ReadAllText(marker));
-            return 0;
-        }
-        finally
-        {
-            if (Directory.Exists(link)) Directory.Delete(link);
-            root.Delete(true);
-        }
     }
 }

@@ -10,7 +10,7 @@ using UninstallTools.Uninstaller;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class StartupManagerBoundaryTests
+    public sealed class StartupManagerBoundaryTests
     {
         [TestMethod]
         public void CoreDoesNotReferenceTheListViewUiAssembly()

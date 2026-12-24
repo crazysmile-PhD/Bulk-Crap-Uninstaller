@@ -10,7 +10,7 @@ using UninstallTools.Factory.InfoAdders;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class InstallerQuietCommandTests
+public sealed class InstallerQuietCommandTests
 {
     [TestMethod]
     [DataRow(UninstallerType.Nsis, "/S")]
@@ -89,7 +89,7 @@ internal sealed class InstallerQuietCommandTests
             var rules = InfoAdderManager.CreateDefaultInfoAdders(enabled).ToArray();
             rules.OfType<GenerateSteamHelperStrings>().Single().AddMissingInformation(app);
             rules.OfType<InstallerQuietCommand>().Single().AddMissingInformation(app);
-            StringAssert.Contains(app.UninstallString, " uninstall 42");
+            StringAssert.Contains(app.UninstallString, " uninstall 42", StringComparison.Ordinal);
             Assert.IsFalse(app.QuietUninstallPossible);
         }
     }

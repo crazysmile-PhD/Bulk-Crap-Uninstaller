@@ -6,7 +6,7 @@ using ModelList;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class TreeMapLayoutTests
+public sealed class TreeMapLayoutTests
 {
     private sealed record App(long Size);
 

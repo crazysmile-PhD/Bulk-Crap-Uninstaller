@@ -13,6 +13,7 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+		<InternalsVisibleTo Include="TestProbe" />
 		<InternalsVisibleTo Include="BCUninstaller" />
 	</ItemGroup>
 

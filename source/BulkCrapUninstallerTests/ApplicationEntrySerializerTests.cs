@@ -8,10 +8,10 @@ using UninstallTools;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class ApplicationEntrySerializerTests
+    public sealed class ApplicationEntrySerializerTests
     {
         [TestMethod]
-        public void SerializeApplicationEntries_InvalidXmlCharactersAreRemoved_ValidUnicodeIsPreserved()
+        public void SerializeApplicationEntriesInvalidXmlCharactersAreRemovedValidUnicodeIsPreserved()
         {
             var path = Path.GetTempFileName();
             try
@@ -44,7 +44,7 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void XmlStringExport_RemovesUnpairedSurrogatesAndPreservesValidUnicode()
+        public void XmlStringExportRemovesUnpairedSurrogatesAndPreservesValidUnicode()
         {
             const string original = "\uDC00Start\uD800 \U0001F600\uFFFD\uDFFF";
             var entry = new ApplicationUninstallerEntry { Comment = original };
@@ -57,7 +57,7 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void XmlSanitizer_HandlesEntirelyValidAndEntirelyInvalidStrings()
+        public void XmlSanitizerHandlesEntirelyValidAndEntirelyInvalidStrings()
         {
             const string valid = "\t\n\r資料\uFFFD\U00010000\U0010FFFF";
             Assert.AreSame(valid, SerializationTools.SanitizeInvalidXmlCharacters(valid));

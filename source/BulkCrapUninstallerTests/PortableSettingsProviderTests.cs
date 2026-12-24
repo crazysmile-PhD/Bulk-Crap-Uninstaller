@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Configuration;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 using System.Xml;
@@ -12,9 +11,8 @@ using Provider = Klocman.Binding.Settings.PortableSettingsProvider;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
     [DoNotParallelize]
-    public class PortableSettingsProviderTests
+    public sealed class PortableSettingsProviderTests
     {
         private const string Filename = "test.settings";
         private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("bcu-settings-");

@@ -12,7 +12,7 @@ using UninstallTools.Uninstaller;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class UninstallTaskIsolationTests
+    public sealed class UninstallTaskIsolationTests
     {
         [TestMethod]
         public void SimulationFinishesWithoutStartingAnotherTaskOrItsUninstaller()

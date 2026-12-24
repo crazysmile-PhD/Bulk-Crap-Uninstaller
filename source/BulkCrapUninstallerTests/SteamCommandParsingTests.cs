@@ -1,13 +1,11 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SteamHelper;
 
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class SteamCommandParsingTests
+    public sealed class SteamCommandParsingTests
     {
         private static readonly string[] UninstallArguments = { "UNINSTALL", "/SILENT", "42" };
         private static readonly string[] ListArguments = { "list", "/info" };

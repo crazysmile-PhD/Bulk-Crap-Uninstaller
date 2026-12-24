@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools.Junk.Finders;
@@ -7,8 +6,7 @@ using UninstallTools.Junk.Finders;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class PathContainmentTests
+    public sealed class PathContainmentTests
     {
         private static readonly string[] ChildLocation = { @"c:\apps\foo\child" };
         private static readonly string[] SameLocation = { @"C:\Apps\Foo\" };

@@ -17,7 +17,7 @@ using UninstallTools.Junk.Finders.Registry;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class ArchitectureCompositionTests
+    public sealed class ArchitectureCompositionTests
     {
         [TestMethod]
         public void IndependentDiscoveryUsesOnlySuppliedSources()
@@ -32,7 +32,7 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual("Enabled", results[0].DisplayName);
             Assert.AreEqual(1, enabled.Calls);
             Assert.AreEqual(0, notSupplied.Calls);
-            CollectionAssert.AreEqual(new[] { false, true }, nestedReports);
+            CollectionAssert.AreEqual((bool[])[false, true], nestedReports);
         }
 
         [TestMethod]
@@ -139,7 +139,7 @@ namespace BulkCrapUninstallerTests
             var settings = new Settings { FoldersCustomProgramDirs = "  \"C:\\Synthetic\\Shared\"  \r\n D:\\Applications " };
             var snapshot = DesktopDiscoverySettings.Capture(settings, null);
             settings.FoldersCustomProgramDirs = @"C:\Synthetic\Changed";
-            CollectionAssert.AreEqual(new[] { @"C:\Synthetic\Shared", @"D:\Applications" }, snapshot.CustomProgramFiles.ToArray());
+            CollectionAssert.AreEqual((string[])[@"C:\Synthetic\Shared", @"D:\Applications"], snapshot.CustomProgramFiles.ToArray());
         }
 
         [TestMethod]
@@ -152,7 +152,7 @@ namespace BulkCrapUninstallerTests
                 ScanChocolatey = false, ScanScoop = true
             };
             var options = DesktopDiscoverySettings.Capture(settings, null);
-            CollectionAssert.AreEqual(new[] { false, true, true, false, true, false, false, true },
+            CollectionAssert.AreEqual((bool[])[false, true, true, false, true, false, false, true],
                 new[] { options.ScanRegistry, options.ScanDrives, options.ScanSteam,
                     options.ScanStoreApps, options.ScanOculus, options.ScanWinFeatures,
                     options.ScanChocolatey, options.ScanScoop });
@@ -180,7 +180,7 @@ namespace BulkCrapUninstallerTests
             var next = new FakeJunkScanner();
             var scanners = new IJunkCreator[] { new ThrowingJunkScanner(failure), next };
 
-            JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList();
+            _ = JunkManager.FindJunk([target], [target], _ => { }, scanners, reported.Add).ToList();
 
             Assert.AreEqual(1, reported.Count);
             Assert.AreSame(failure, reported[0]);
@@ -249,7 +249,7 @@ namespace BulkCrapUninstallerTests
 
             manager.AddMissingInformation(target);
 
-            CollectionAssert.AreEqual(new[] { "name", "publisher" }, calls);
+            CollectionAssert.AreEqual((string[])["name", "publisher"], calls);
             Assert.AreEqual("Application", target.DisplayName);
             Assert.AreEqual("Publisher", target.Publisher);
         }

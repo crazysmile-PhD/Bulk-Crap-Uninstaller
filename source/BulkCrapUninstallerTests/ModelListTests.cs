@@ -11,7 +11,7 @@ using ModelList;
 namespace BulkCrapUninstallerTests;
 
 [STATestClass]
-internal sealed class ModelListTests
+public sealed class ModelListTests
 {
     private sealed record App(string Name, int Size = 1);
 
@@ -108,8 +108,8 @@ internal sealed class ModelListTests
     public void LegacyLayoutRestoresOrderAndRejectsMalformedSettingsAtomically()
     {
         using var list = new ModelListView<App>();
-        using var first = new ModelColumn<App> { Text = "Name", Hideable = false };
-        using var second = new ModelColumn<App> { Text = "Size" };
+        using var first = new ModelColumn<App> { Text = Klocman.Properties.Localisation.FileInfo_ProductName, Hideable = false };
+        using var second = new ModelColumn<App> { Text = Klocman.Properties.Localisation.FileInfo_Size };
         list.AllColumns.AddRange([first, second]);
         const string xml = """
             <ObjectListViewState xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
@@ -141,7 +141,7 @@ internal sealed class ModelListTests
     {
         using var form = new Form { ShowInTaskbar = false, ClientSize = new Size(600, 360) };
         using var list = new ModelListView<App> { Dock = DockStyle.Fill, ShowGroups = false, Virtualize = true, RowChecks = true };
-        using var column = new ModelColumn<App> { Text = "Name", Value = app => app.Name, Width = 250 };
+        using var column = new ModelColumn<App> { Text = Klocman.Properties.Localisation.FileInfo_ProductName, Value = app => app.Name, Width = 250 };
         list.AllColumns.Add(column);
         list.Columns.Add(column);
         list.Rows.Primary = column;

@@ -8,7 +8,7 @@ using UninstallTools;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class ProjectLinkTests
+public sealed class ProjectLinkTests
 {
     [TestMethod]
     public void ReleaseChecksAcceptOnlyVersionTagsFromThisRepository()

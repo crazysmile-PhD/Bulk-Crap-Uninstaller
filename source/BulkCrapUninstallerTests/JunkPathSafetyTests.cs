@@ -243,6 +243,6 @@ public sealed class JunkPathSafetyTests
 
         var names = JunkManager.FindJunk([_first], [_first], _ => { }, Array.Empty<IJunkCreator>(),
             error => Assert.Fail(error.Message)).Cast<RegistryValueJunk>().Select(value => value.ValueName).ToArray();
-        CollectionAssert.AreEqual(new[] { "one", "two" }, names);
+        CollectionAssert.AreEqual((string[])["one", "two"], names);
     }
 }

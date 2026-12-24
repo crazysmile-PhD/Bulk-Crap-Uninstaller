@@ -29,14 +29,14 @@ public sealed class HelperQueryTests
             DiscoveryHelper.Store };
         CollectionAssert.AreEqual(expected.Select(x => x.FileName).ToArray(),
             ApplicationUninstallerFactory.GetRequiredHelperFileNames(options).ToArray());
-        CollectionAssert.AreEqual(new[] { "/query", "l /i", "/query" },
+        CollectionAssert.AreEqual((string[])["/query", "l /i", "/query"],
             expected.Select(x => x.Query).ToArray());
 
         var subset = new ApplicationDiscoveryOptions
         {
             ScanOculus = false, ScanStoreApps = false
         };
-        CollectionAssert.AreEqual(new[] { "SteamHelper.exe" },
+        CollectionAssert.AreEqual((string[])["SteamHelper.exe"],
             ApplicationUninstallerFactory.GetRequiredHelperFileNames(subset).ToArray());
     }
 

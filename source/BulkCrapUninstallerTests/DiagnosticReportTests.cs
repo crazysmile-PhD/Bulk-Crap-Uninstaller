@@ -12,7 +12,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class DiagnosticReportTests
+public sealed class DiagnosticReportTests
 {
     private static readonly Version Version = new(6, 3);
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-private-");

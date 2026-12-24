@@ -10,7 +10,6 @@ using Microsoft.Win32.SafeHandles;
 namespace BulkCrapUninstallerTests;
 
 // Run a real, finite child process without depending on an installed scripting host.
-// VSTest loads this assembly through its test adapter and never calls Main.
 internal static class DiscoveryQueryProbe
 {
     internal static ProcessStartInfo Start(string mode) =>
@@ -24,9 +23,9 @@ internal static class DiscoveryQueryProbe
         switch (args)
         {
             case ["registry-fixture"]:
-                return RegistryBackupTests.VerifyWindowsImport();
+                return RegistryBackupFixture.VerifyWindowsImport();
             case ["folder-fixture"]:
-                return FolderRemovalTests.VerifyLinkBoundary();
+                return FolderProbe.VerifyLinkBoundary();
             case ["msi-fixture"]:
                 return InstallerProbe.Run();
             case ["pipes"]:

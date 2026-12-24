@@ -14,7 +14,7 @@ using UninstallTools.Factory.InfoAdders;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-internal sealed class CertificateScannerTests
+public sealed class CertificateScannerTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
