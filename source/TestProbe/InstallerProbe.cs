@@ -10,6 +10,7 @@ using Klocman;
 using Klocman.WindowsInstaller;
 using UninstallTools;
 using UninstallTools.Uninstaller;
+using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Finders;
 
@@ -88,14 +89,10 @@ internal static class InstallerProbe
             throw new InvalidDataException($"Expected {id:B}, worker returned {workerProduct:B}, STA returned {uiProduct:B}.");
         File.Copy(shortcut, Path.Combine(desktop, name + ".lnk"));
 
-        var entry = new ApplicationUninstallerEntry
-        {
-            DisplayName = name,
-            IsRegistered = true,
-            BundleProviderKey = id,
-            UninstallerKind = UninstallerType.Msiexec,
-            UninstallString = $"MsiExec.exe /I{id:B}"
-        };
+        var entry = ReadRegistration(id);
+        if (!entry.IsRegistered || entry.DisplayName != name || entry.BundleProviderKey != id ||
+            !entry.CanGenerateMsiCommand || entry.ConfirmedInstallLocation != null)
+            throw new InvalidDataException("The synthetic MSI registration did not identify the expected product.");
         var links = new TargetedReferences([], [], [desktop]);
         links.Setup([entry]);
         var policy = new RemovalPolicy([entry], []);
@@ -105,12 +102,23 @@ internal static class InstallerProbe
             ?? throw new IOException("The normal uninstall path did not start the MSI fixture.");
         removal.WaitForExit();
         var exit = removal.ExitCode;
-        if (exit != 0 || !MsiProduct.IsMissing(id) || File.Exists(file) || File.Exists(exe) || File.Exists(shortcut) ||
+        if (exit != 0 || !entry.IsRegistryKeyDefinitelyMissing() || !MsiProduct.IsMissing(id) || File.Exists(file) || File.Exists(exe) || File.Exists(shortcut) ||
             MsiProduct.EnumerateProducts(CancellationToken.None).Contains(id))
             throw new InvalidOperationException($"The MSI fixture was not completely removed (exit {exit}).");
         if (!policy.Allows(links.FindJunk(entry).Single()))
             throw new InvalidDataException("The remaining link was not recognized without an installation path.");
         Console.WriteLine($"Verified protected folder and advertised shortcut for {id:B} before and after uninstall.");
+    }
+
+    private static ApplicationUninstallerEntry ReadRegistration(Guid id)
+    {
+        var factory = new RegistryFactory([id]);
+        foreach (var root in RegistryFactory.GetUninstallRoots())
+        {
+            using var key = root.Hive.OpenSubKey($@"{root.Path}\{id:B}");
+            if (key != null && factory.TryCreateFromRegistry(key, root.Is64Bit) is { } app) return app;
+        }
+        throw new InvalidDataException("Windows did not publish the test product's uninstall registration.");
     }
 
     // MSI write APIs belong only to this fixture. No custom action or elevated installation.
