@@ -16,6 +16,7 @@ namespace UninstallTools.Factory
         // Full folder walks are optional for exports. The desktop fills
         // missing sizes after showing the inventory.
         public bool MeasureMissingSizes { get; init; }
+        public bool LoadIcons { get; init; } = true;
         public bool ScanRegistry { get; init; } = true;
         public bool ScanDrives { get; init; } = true;
         public bool ScanSteam { get; init; } = true;

@@ -33,11 +33,15 @@ public sealed class ApplicationEntrySerializer
         Items = new Collection<ApplicationUninstallerEntry>(entries.ToList());
 
     public static void SerializeApplicationEntries(string filename, IEnumerable<ApplicationUninstallerEntry> items) =>
-        LocalFile.Replace(filename, stream =>
-        {
-            using var output = new StreamWriter(stream, Utf8NoBom, leaveOpen: true);
-            WriteXml(output, items);
-        });
+        LocalFile.Replace(filename, stream => WriteXml(stream, items));
+
+    public static void WriteXml(Stream output, IEnumerable<ApplicationUninstallerEntry> items)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(items);
+        using var writer = new StreamWriter(output, Utf8NoBom, leaveOpen: true);
+        WriteXml(writer, items);
+    }
 
     public static string SerializeApplicationEntriesToXml(IEnumerable<ApplicationUninstallerEntry> items)
     {

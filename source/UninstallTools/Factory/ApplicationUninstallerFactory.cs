@@ -53,7 +53,7 @@ namespace UninstallTools.Factory
                 ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));
             var startupSources = options.StartupSources?.ToArray() ?? throw new ArgumentException("Startup sources are required", nameof(options));
             var infoAdder = new InfoAdderManager(
-                InfoAdderManager.CreateDefaultInfoAdders(options.GenerateQuietCommands, cancellationToken, options.MeasureMissingSizes),
+                InfoAdderManager.CreateDefaultInfoAdders(options.GenerateQuietCommands, cancellationToken, options.MeasureMissingSizes, options.LoadIcons),
                 options.ReportRuleTiming);
             var drives = new PhysicalDriveMap();
             var appInfoCache = options.AppInfoCache;
@@ -277,7 +277,7 @@ namespace UninstallTools.Factory
             if (options.ScanOculus) yield return (static () => new OculusFactory(), DiscoveryHelper.Oculus);
             if (options.ScanScoop) yield return (static () => new ScoopFactory(), null);
             if (options.ScanSteam) yield return (static () => new SteamFactory(), DiscoveryHelper.Steam);
-            if (options.ScanStoreApps) yield return (static () => new StoreAppFactory(), DiscoveryHelper.Store);
+            if (options.ScanStoreApps) yield return (() => new StoreAppFactory { LoadIcons = options.LoadIcons }, DiscoveryHelper.Store);
             if (options.ScanWinFeatures) yield return (static () => new WindowsFeatureFactory(), null);
         }
 

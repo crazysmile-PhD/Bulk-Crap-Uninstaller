@@ -3,7 +3,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.IO;
 using System.Linq;
-using BulkCrapUninstaller.Functions;
 using UninstallTools;
 using UninstallTools.Uninstaller;
 
@@ -33,12 +32,12 @@ public sealed class VendorHandoffTests
             var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry { UninstallerKind = kind }, false, status);
             Assert.IsFalse(JunkManager.CanReviewCompleted(entry));
             Assert.AreEqual(status is UninstallStatus.Unconfirmed or UninstallStatus.Completed,
-                AppUninstaller.RequiresVendorConfirmation(entry));
+                JunkManager.RequiresVendorConfirmation(entry));
         }
         var normal = new BulkUninstallEntry(new ApplicationUninstallerEntry { UninstallerKind = UninstallerType.Msiexec }, false, UninstallStatus.Completed);
         normal.ForceFinished();
         Assert.IsTrue(JunkManager.CanReviewCompleted(normal));
-        Assert.IsFalse(AppUninstaller.RequiresVendorConfirmation(normal));
+        Assert.IsFalse(JunkManager.RequiresVendorConfirmation(normal));
     }
     [TestMethod]
     public void StoreCommandsAreRebuiltFromValidatedIdentity()

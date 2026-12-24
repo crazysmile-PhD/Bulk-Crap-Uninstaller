@@ -57,29 +57,25 @@ namespace UninstallTools.Factory.InfoAdders
             => CreateDefaultInfoAdders(generateQuietCommands, CancellationToken.None);
 
         internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands,
-            CancellationToken cancellationToken, bool measureMissingSizes = false)
+            CancellationToken cancellationToken, bool measureMissingSizes = false, bool loadIcons = true)
         {
-            List<IMissingInfoAdder> rules =
-            [
-                new AppExecutablesSearcher(),
-                new BasicIconGetter(),
-                new ExecutableAttributeExtractor(),
-                new FileIconGetter(),
-                new GenerateSteamHelperStrings(),
-                new InstallerQuietCommand(generateQuietCommands),
-                new InstallLocationGenerator(),
-                new Is64BitGetter(),
-                new KnownNameIconGetter(),
-                new MsiInfoAdder(cancellationToken),
-                new MsiUninstallStringGenerator(),
-                new QuietUninstallStringCopier(),
-                new SimpleDeleteUninstallStringGenerator(),
-                new UninstallerTypeAdder(),
-                new VersionCleaner(),
-                new WebBrowserMarker()
-            ];
-            if (measureMissingSizes) rules.Add(new FastSizeGenerator(cancellationToken));
-            return rules;
+            yield return new AppExecutablesSearcher();
+            if (loadIcons) yield return new BasicIconGetter();
+            yield return new ExecutableAttributeExtractor();
+            if (loadIcons) yield return new FileIconGetter();
+            yield return new GenerateSteamHelperStrings();
+            yield return new InstallerQuietCommand(generateQuietCommands);
+            yield return new InstallLocationGenerator();
+            yield return new Is64BitGetter();
+            if (loadIcons) yield return new KnownNameIconGetter();
+            yield return new MsiInfoAdder(cancellationToken);
+            yield return new MsiUninstallStringGenerator();
+            yield return new QuietUninstallStringCopier();
+            yield return new SimpleDeleteUninstallStringGenerator();
+            yield return new UninstallerTypeAdder();
+            yield return new VersionCleaner();
+            yield return new WebBrowserMarker();
+            if (measureMissingSizes) yield return new FastSizeGenerator(cancellationToken);
         }
 
         public void AddMissingInformation(ApplicationUninstallerEntry target, bool skipRunLast = false)

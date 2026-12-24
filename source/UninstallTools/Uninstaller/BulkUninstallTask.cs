@@ -128,7 +128,13 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        public void Start()
+        public void Start() => Start(wait: false);
+
+        // Console callers own the queue loop on their current thread. The UI
+        // runs the same loop in the background and observes status changes.
+        public void RunToCompletion() => Start(wait: true);
+
+        private void Start(bool wait)
         {
             bool restarting;
             lock (_operationLock)
@@ -139,10 +145,12 @@ namespace UninstallTools.Uninstaller
                 _aborted = false;
                 restarting = _finished;
                 _finished = false;
-                _workerThread = new Thread(UninstallWorkerThread) { Name = "RunBulkUninstall_Worker" };
-                _workerThread.Start();
+                _workerThread = wait ? Thread.CurrentThread :
+                    new Thread(UninstallWorkerThread) { Name = "RunBulkUninstall_Worker" };
+                if (!wait) _workerThread.Start();
             }
             if (restarting) OnStatusChanged?.Invoke(this, EventArgs.Empty);
+            if (wait) UninstallWorkerThread();
         }
 
         private void UninstallWorkerThread()

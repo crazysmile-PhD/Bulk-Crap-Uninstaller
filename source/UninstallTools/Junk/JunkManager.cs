@@ -24,13 +24,22 @@ namespace UninstallTools.Junk
     {
         // Use the fresh inventory for ownership. Never subtract items from a stale
         // inventory just because a process returned zero or a registration is unreadable.
-        internal static bool CanReviewCompleted(BulkUninstallEntry entry)
+        public static bool CanReviewCompleted(BulkUninstallEntry entry)
         {
+            ArgumentNullException.ThrowIfNull(entry);
             if (entry.IsRunning || !entry.Finished || entry.CurrentStatus != UninstallStatus.Completed) return false;
             var app = entry.UninstallerEntry;
             return !app.IsProtected && app.Package == null &&
                    app.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus) &&
                    (!app.IsRegistered || app.IsRegistryKeyDefinitelyMissing());
+        }
+
+        public static bool RequiresVendorConfirmation(BulkUninstallEntry entry)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            return !entry.IsRunning && !entry.UninstallerEntry.IsProtected &&
+                entry.UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus &&
+                entry.CurrentStatus is UninstallStatus.Unconfirmed or UninstallStatus.Completed;
         }
 
         private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input,

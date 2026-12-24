@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Help" xml:space="preserve"><value>BCU-console list [/Q] [/U] [/V] [/F=json|xml] [--measure-sizes]
+BCU-console export &lt;file&gt; [/Q] [/U] [/V] [/F=json|xml] [--measure-sizes]
+BCU-console uninstall &lt;list.bcul&gt; [/Q] [/U] [/V] [/N] [/J[=&lt;level&gt;]]
+BCU-console help
+
+  /N or --dry-run     Preview matches without running uninstallers or deleting leftovers.
+  /Q                  Prefer a quiet uninstaller when available.
+  /U                  Skip the initial uninstall confirmation. Test the exact list with /N first.
+  /J                  Review leftovers after uninstall. Default threshold is VeryGood.
+                      Real cleanup always requires an interactive confirmation and cannot use /U.
+                      Valid thresholds are VeryGood, Good, Questionable, Bad and Unknown.
+                      A lower threshold includes less certain matches. Review every path.
+  /V                  Show scan timings. Use /U to omit per-application progress.
+  /F or --format      Use /F=json or --format=xml. List defaults to a table and export to XML.
+                      Formatted output goes to stdout and progress goes to stderr.
+  --measure-sizes     Walk directories with missing size estimates. Off by default.
+
+Exit codes
+  0     Completed
+  1     Preview matched no applications or a filter failed
+  13    Failure or incomplete inventory
+  14    Removal could not be verified
+  87    Invalid arguments or list
+  1223  Canceled</value></data>
+  <data name="Invalid" xml:space="preserve"><value>Invalid arguments. Check the command, file and options. Cleanup requires an interactive console unless you use /N.</value></data>
+  <data name="Failed" xml:space="preserve"><value>BCU could not complete the operation.</value></data>
+  <data name="InvalidList" xml:space="preserve"><value>The uninstall list is unreadable or does not have a valid enabled include rule.</value></data>
+  <data name="Finding" xml:space="preserve"><value>Looking for applications…</value></data>
+  <data name="Found" xml:space="preserve"><value>Found {0} applications.</value></data>
+  <data name="Heading" xml:space="preserve"><value>{0,-40}  {1,-20}  {2,-40}</value></data>
+  <data name="Name" xml:space="preserve"><value>Display name</value></data>
+  <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Exported" xml:space="preserve"><value>Saved the inventory to {0}.</value></data>
+  <data name="Incomplete" xml:space="preserve"><value>The inventory is incomplete. No changes were made.</value></data>
+  <data name="Unattended" xml:space="preserve"><value>Unattended mode skips the uninstall confirmation.</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview only. No applications, files or registry entries will be removed.</value></data>
+  <data name="FilterFailed" xml:space="preserve"><value>A filter failed while matching applications. No changes were made.</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>No applications matched this uninstall list.</value></data>
+  <data name="Matched" xml:space="preserve"><value>Matched {0} applications</value></data>
+  <data name="Protected" xml:space="preserve"><value>Protected and skipped</value></data>
+  <data name="WillUninstall" xml:space="preserve"><value>Uninstall the listed applications? [Y]es / [N]o</value></data>
+  <data name="UnsafeFolder" xml:space="preserve"><value>Cannot verify exclusive ownership of the selected application folders.</value></data>
+  <data name="Starting" xml:space="preserve"><value>Starting the uninstall…</value></data>
+  <data name="Progress" xml:space="preserve"><value>Running {0}   Waiting {1}   Finished {2}   Failed {3}</value></data>
+  <data name="ErrorItem" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="Unconfirmed" xml:space="preserve"><value>Some uninstall requests could not be verified. Check the application or its official client.</value></data>
+  <data name="FailedUninstall" xml:space="preserve"><value>Some applications were not removed.</value></data>
+  <data name="Vendor" xml:space="preserve"><value>Only the official client can confirm removal of these games.</value></data>
+  <data name="ConfirmVendor" xml:space="preserve"><value>Have you removed these games in the client and want to review leftovers? [Y]es / [N]o</value></data>
+  <data name="PreviewCleanup" xml:space="preserve"><value>The applications are still installed. Leftovers may differ after uninstall.</value></data>
+  <data name="IncompleteCleanup" xml:space="preserve"><value>The scan is incomplete or a selected folder contains an excluded item. Cleanup stopped.</value></data>
+  <data name="NoLeftovers" xml:space="preserve"><value>No matching leftovers found.</value></data>
+  <data name="Leftovers" xml:space="preserve"><value>Review leftovers with confidence {0} or higher.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove the listed items? Registry changes cannot be undone here. [Y]es / [N]o</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Canceled.</value></data>
+  <data name="PreviewDone" xml:space="preserve"><value>Preview finished. No changes were made.</value></data>
+</root>

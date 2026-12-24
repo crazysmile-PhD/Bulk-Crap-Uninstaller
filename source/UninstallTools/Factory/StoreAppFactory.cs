@@ -17,6 +17,8 @@ namespace UninstallTools.Factory
 {
     public class StoreAppFactory : IIndependantUninstallerFactory
     {
+        internal bool LoadIcons { get; init; } = true;
+
         public static string GetPowerShellRemoveCommand(string fullName)
         {
             ArgumentNullException.ThrowIfNull(fullName);
@@ -81,8 +83,11 @@ namespace UninstallTools.Factory
                     try
                     {
                         result.DisplayIcon = data["Logo"];
-                        using var logo = new Bitmap(data["Logo"]);
-                        result.IconBitmap = DrawingTools.IconFromImage(logo);
+                        if (LoadIcons)
+                        {
+                            using var logo = new Bitmap(data["Logo"]);
+                            result.IconBitmap = DrawingTools.IconFromImage(logo);
+                        }
                     }
                     catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or System.Runtime.InteropServices.ExternalException)
                     {

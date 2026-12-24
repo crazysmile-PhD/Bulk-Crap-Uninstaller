@@ -161,7 +161,7 @@ public sealed class ReviewedSelectionTests
     public void ConsoleExitStatusNeverReportsFailureOrCancellationAsSuccess()
     {
         int Code(params UninstallStatus[] statuses) =>
-            BCU_console.Program.UninstallResult(statuses.Select(status => new BulkUninstallEntry(_app, false, status)));
+            Bcu.CommandLine.Program.UninstallResult(statuses.Select(status => new BulkUninstallEntry(_app, false, status)));
         Assert.AreEqual(0, Code(UninstallStatus.Completed));
         Assert.AreEqual(1223, Code(UninstallStatus.Completed, UninstallStatus.Skipped));
         Assert.AreEqual(14, Code(UninstallStatus.Unconfirmed));

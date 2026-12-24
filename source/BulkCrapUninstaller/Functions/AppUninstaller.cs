@@ -207,7 +207,7 @@ namespace BulkCrapUninstaller.Functions
             foreach (var entry in task)
             {
                 if (JunkManager.CanReviewCompleted(entry)) targets.Add(entry);
-                else if (RequiresVendorConfirmation(entry)) vendorEntries.Add(entry);
+                else if (JunkManager.RequiresVendorConfirmation(entry)) vendorEntries.Add(entry);
             }
             if (targets.Count == 0 && vendorEntries.Count == 0) return;
             if (!MessageBoxes.LookForJunkQuestion()) return;
@@ -240,10 +240,6 @@ namespace BulkCrapUninstaller.Functions
             }
             finally { _listView.InvalidateInventory(); }
         }
-
-        internal static bool RequiresVendorConfirmation(BulkUninstallEntry entry) =>
-            (entry.UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus) &&
-            (entry.CurrentStatus is UninstallStatus.Unconfirmed or UninstallStatus.Completed);
 
         public static IEnumerable<T> SortIntelligently<T>(IEnumerable<T> entries, Func<T, BulkUninstallEntry> entryGetter)
         {
