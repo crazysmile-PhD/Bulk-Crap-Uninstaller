@@ -23,6 +23,8 @@ internal static class DiscoveryQueryProbe
     {
         switch (args)
         {
+            case ["msi-fixture", var code] when Guid.TryParseExact(code, "D", out var id):
+                return InstallerProbe.Verify(id);
             case ["pipes"]:
                 // Fill stderr first to catch readers that drain the two pipes sequentially.
                 using (var error = Console.OpenStandardError()) error.Write(new byte[131072]);

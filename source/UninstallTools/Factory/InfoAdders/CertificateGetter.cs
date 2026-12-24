@@ -5,13 +5,15 @@
 
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
-using Klocman.IO;
+using Klocman.WindowsInstaller;
+
+#nullable enable
 
 namespace UninstallTools.Factory.InfoAdders
 {
     public static class CertificateGetter
     {
-        internal static X509Certificate2 TryGetCertificate(ApplicationUninstallerEntry entry)
+        internal static X509Certificate2? TryGetCertificate(ApplicationUninstallerEntry entry)
         {
 
             if (!entry.IsValid)
@@ -19,14 +21,12 @@ namespace UninstallTools.Factory.InfoAdders
 
             try
             {
-                X509Certificate2 result = null;
+                X509Certificate2? result = null;
                 if (entry.SortedExecutables != null)
                     result = TryExtractCertificateHelper(entry.SortedExecutables);
 
-
                 if (result == null && entry.UninstallerKind == UninstallerType.Msiexec)
-                    result = MsiTools.GetCertificate(entry.BundleProviderKey);
-
+                    result = new MsiProduct(entry.BundleProviderKey).GetCertificate();
 
                 if (result == null && !string.IsNullOrEmpty(entry.UninstallerFullFilename))
                     result = TryExtractCertificateHelper(entry.UninstallerFullFilename);
@@ -39,16 +39,13 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-
-
-
-        private static X509Certificate2 TryExtractCertificateHelper(params string[] fileNames)
+        private static X509Certificate2? TryExtractCertificateHelper(params string[] fileNames)
         {
             foreach (var candidate in fileNames.Take(2))
             {
                 try
                 {
-                    return new X509Certificate2(candidate);
+                    if (MsiProduct.ReadSignature(candidate) is { } certificate) return certificate;
                 }
                 catch
                 {

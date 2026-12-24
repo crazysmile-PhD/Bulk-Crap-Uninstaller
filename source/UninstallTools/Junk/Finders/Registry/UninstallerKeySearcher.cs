@@ -9,7 +9,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
-using Klocman.IO;
+using Klocman.WindowsInstaller;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
@@ -84,7 +84,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
             if (target.UninstallerKind == UninstallerType.Msiexec && !target.BundleProviderKey.IsEmpty())
             {
-                var upgradeKey = MsiTools.ConvertBetweenUpgradeAndProductCode(target.BundleProviderKey).ToString("N");
+                var upgradeKey = MsiProduct.PackGuid(target.BundleProviderKey).ToString("N");
 
                 var matchedKeyPaths = _targetKeys
                     .Where(x => x.Value.Equals(upgradeKey, StringComparison.OrdinalIgnoreCase));

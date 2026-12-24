@@ -10,7 +10,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="BCUninstaller" />
     <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
-    <InternalsVisibleTo Include="KlocTools" />
     <InternalsVisibleTo Include="NBug" />
     <InternalsVisibleTo Include="OculusHelper" />
     <InternalsVisibleTo Include="ScriptHelper" />

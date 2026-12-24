@@ -12,7 +12,7 @@ using System.Linq;
 using System.Threading;
 using Klocman;
 using Klocman.Extensions;
-using Klocman.Native;
+using Klocman.WindowsInstaller;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Properties;
@@ -178,7 +178,7 @@ namespace UninstallTools.Uninstaller
                     return;
 
                 if (FinishIfAlreadyMissing(options, UninstallerEntry.IsRegistryKeyDefinitelyMissing(),
-                        id => MsiWrapper.MsiQueryProductState(id.ToString("B")) == MsiWrapper.INSTALLSTATE.INSTALLSTATE_UNKNOWN))
+                        MsiProduct.IsMissing))
                     return;
 
                 CurrentError = null;
@@ -435,12 +435,28 @@ namespace UninstallTools.Uninstaller
         }
 
         internal void CompleteAttempt(RunUninstallerOptions options, int? exitCode, Exception error = null,
-            Func<bool> registrationMissing = null)
+            Func<bool> registrationMissing = null, Func<Guid, bool> productMissing = null)
         {
             // Some launchers return zero when the user closes their UI without uninstalling.
             // Read outside the queue lock. Reboot-required results may defer removal of the key.
-            var unverifiedRegistration = !options.Simulate && error == null && exitCode == 0 &&
-                UninstallerEntry.IsRegistered && !(registrationMissing ?? UninstallerEntry.IsRegistryKeyDefinitelyMissing)();
+            var unverifiedRegistration = false;
+            if (!options.Simulate && error == null && exitCode == 0)
+            {
+                try
+                {
+                    unverifiedRegistration = UninstallerEntry.IsRegistered &&
+                        !(registrationMissing ?? UninstallerEntry.IsRegistryKeyDefinitelyMissing)();
+                    if (!unverifiedRegistration && UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
+                        UninstallerEntry.BundleProviderKey != Guid.Empty)
+                        unverifiedRegistration = !(productMissing ?? MsiProduct.IsMissing)(UninstallerEntry.BundleProviderKey);
+                }
+                catch (Exception ex)
+                {
+                    // A failed probe is not evidence of removal. Never authorize cleanup on it.
+                    Trace.WriteLine(ex);
+                    unverifiedRegistration = true;
+                }
+            }
             lock (_operationLock)
             {
                 var kind = UninstallerEntry.UninstallerKind;

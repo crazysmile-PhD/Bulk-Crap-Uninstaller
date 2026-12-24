@@ -9,7 +9,7 @@ namespace BulkCrapUninstallerTests;
 
 // Inject completed attempts. No registry reads, native processes or live uninstallers.
 [TestClass]
-public sealed class BulkUninstallOutcomeTests
+internal sealed class BulkUninstallOutcomeTests
 {
     private static BulkUninstallEntry Entry(UninstallerType kind, bool quiet = false,
         UninstallStatus status = UninstallStatus.Waiting) =>
@@ -102,6 +102,35 @@ public sealed class BulkUninstallOutcomeTests
         Assert.AreEqual(expected, item.CurrentStatus);
         Assert.IsTrue(item.Finished);
         Assert.IsFalse(item.TryQueueInteractive());
+    }
+
+    [TestMethod]
+    [DataRow(true, UninstallStatus.Completed)]
+    [DataRow(false, UninstallStatus.Unconfirmed)]
+    public void SuccessfulMsiExitRequiresFreshProductState(bool gone, UninstallStatus expected)
+    {
+        var entry = Entry(UninstallerType.Msiexec);
+        var id = Guid.NewGuid();
+        entry.UninstallerEntry.BundleProviderKey = id;
+        entry.UninstallerEntry.IsRegistered = true;
+        Guid? queried = null;
+        entry.CompleteAttempt(Options(), 0, registrationMissing: () => true, productMissing: code =>
+        {
+            queried = code;
+            return gone;
+        });
+        Assert.AreEqual(id, queried);
+        Assert.AreEqual(expected, entry.CurrentStatus);
+    }
+
+    [TestMethod]
+    public void FailedMsiProbeCannotAuthorizeCleanup()
+    {
+        var entry = Entry(UninstallerType.Msiexec);
+        entry.UninstallerEntry.BundleProviderKey = Guid.NewGuid();
+        entry.CompleteAttempt(Options(), 0, productMissing: _ => throw new Win32Exception());
+        Assert.AreEqual(UninstallStatus.Unconfirmed, entry.CurrentStatus);
+        Assert.IsTrue(entry.Finished);
     }
 
     [TestMethod]

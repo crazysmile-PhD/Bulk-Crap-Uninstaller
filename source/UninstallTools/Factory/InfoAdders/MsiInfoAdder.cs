@@ -4,23 +4,37 @@
 */
 
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
-using Klocman.IO;
-using Klocman.Native;
+using System.Threading;
+using Klocman.WindowsInstaller;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class MsiInfoAdder : IMissingInfoAdder
+    public sealed class MsiInfoAdder : IMissingInfoAdder
     {
+        private readonly ConcurrentDictionary<Guid, MsiProduct> _products = new();
+        private readonly CancellationToken _cancellationToken;
+
+        public MsiInfoAdder() : this(CancellationToken.None) { }
+
+        internal MsiInfoAdder(CancellationToken cancellationToken) => _cancellationToken = cancellationToken;
+
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
+            ArgumentNullException.ThrowIfNull(target);
+            if (target.UninstallerKind != UninstallerType.Msiexec || target.BundleProviderKey == Guid.Empty) return;
+            _cancellationToken.ThrowIfCancellationRequested();
+            var product = _products.GetOrAdd(target.BundleProviderKey, static id => new MsiProduct(id));
+            if (!product.IsInstalled) return;
 
-            if (target.UninstallerKind != UninstallerType.Msiexec)
-                return;
-
-            ApplyMsiInfo(target, target.BundleProviderKey);
+            ApplyProperties(target, product);
+            if (string.IsNullOrWhiteSpace(target.InstallLocation) || target.SortedExecutables == null)
+                ApplyFiles(target, product.GetFiles(_cancellationToken));
         }
 
         public string[] RequiredValueNames { get; } = {
@@ -39,128 +53,82 @@ namespace UninstallTools.Factory.InfoAdders
             nameof(ApplicationUninstallerEntry.UninstallerFullFilename),
             nameof(ApplicationUninstallerEntry.DisplayIcon),
             nameof(ApplicationUninstallerEntry.AboutUrl),
-            nameof(ApplicationUninstallerEntry.InstallDate),
-
+            nameof(ApplicationUninstallerEntry.InstallDate)
         };
         public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunFirst;
 
-
-
-
-        private static void ApplyMsiInfo(ApplicationUninstallerEntry entry, Guid guid)
+        internal static void ApplyProperties(ApplicationUninstallerEntry entry, MsiProduct product)
         {
-
-            if (!MsiTools.IsInstalled(guid))
-                return;
-
-            FillMissingValue(entry.RawDisplayName, x => entry.RawDisplayName = x, guid,
-                MsiWrapper.INSTALLPROPERTY.INSTALLEDPRODUCTNAME, MsiWrapper.INSTALLPROPERTY.PRODUCTNAME);
-
-            FillMissingValue(entry.DisplayVersion, x => entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(x), guid,
-                MsiWrapper.INSTALLPROPERTY.VERSIONSTRING, MsiWrapper.INSTALLPROPERTY.VERSION);
-
-            FillMissingValue(entry.Publisher, x => entry.Publisher = x, guid,
-                MsiWrapper.INSTALLPROPERTY.PUBLISHER);
-
-            FillMissingValue(entry.InstallLocation, x => entry.InstallLocation = x, guid,
-                MsiWrapper.INSTALLPROPERTY.INSTALLLOCATION);
-
-            FillMissingValue(entry.InstallSource, x => entry.InstallSource = x, guid,
-                MsiWrapper.INSTALLPROPERTY.INSTALLSOURCE);
-
-            FillMissingValue(entry.UninstallerFullFilename, x => entry.UninstallerFullFilename = x, guid,
-                MsiWrapper.INSTALLPROPERTY.LOCALPACKAGE);
-
-            FillMissingValue(entry.DisplayIcon, x => entry.DisplayIcon = x, guid,
-                MsiWrapper.INSTALLPROPERTY.PRODUCTICON);
-
-            FillMissingValue(entry.AboutUrl, x => entry.AboutUrl = x, guid,
-                MsiWrapper.INSTALLPROPERTY.HELPLINK, MsiWrapper.INSTALLPROPERTY.URLUPDATEINFO,
-                MsiWrapper.INSTALLPROPERTY.URLINFOABOUT);
-
-            if (entry.InstallDate.IsDefault())
-            {
-                var temp = MsiTools.MsiGetProductInfo(guid, MsiWrapper.INSTALLPROPERTY.INSTALLDATE);
-                if (temp.IsNotEmpty())
-                {
-                    try
-                    {
-                        entry.InstallDate = new DateTime(int.Parse(temp.Substring(0, 4)),
-                                                         int.Parse(temp.Substring(4, 2)),
-                                                         int.Parse(temp.Substring(6, 2)));
-                    }
-                    catch
-                    {
-
-                    }
-                }
-            }
-
-
-            if (string.IsNullOrWhiteSpace(entry.InstallLocation) || entry.SortedExecutables == null)
-            {
-                var paths = MsiTools.GetInstalledComponentPaths(guid);
-                if (paths == null) return;
-
-
-                var executables = paths.Filenames.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).ToArray();
-                if (executables.Length > 0)
-                {
-                    var addedInstallLocation = false;
-                    if (string.IsNullOrWhiteSpace(entry.InstallLocation))
-                    {
-                        var bestGuess = executables.GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
-                                                   .Where(x => !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key))
-                                                   .OrderByDescending(x => UninstallToolsGlobalConfig.IsPathInsideProgramFiles(x.Key))
-                                                   .ThenBy(x => x.Key.Length)
-                                                   .FirstOrDefault();
-
-                        if (!string.IsNullOrEmpty(bestGuess?.Key))
-                        {
-                            entry.InstallLocation = bestGuess.Key;
-                            addedInstallLocation = true;
-                        }
-                    }
-
-
-                    var executablesToSort = executables.Select(x => new FileInfo(x));
-
-                    if (entry.SortedExecutables != null) executablesToSort = executablesToSort.Concat(entry.SortedExecutables.Select(x => new FileInfo(x)));
-
-                    if (addedInstallLocation) executablesToSort = executablesToSort.Concat(AppExecutablesSearcher.ScanDirectory(new DirectoryInfo(entry.InstallLocation)).ExecutableFiles);
-                    
-                    entry.SortedExecutables = AppExecutablesSearcher.SortListExecutables(executablesToSort.DistinctBy(x => x.FullName, StringComparer.OrdinalIgnoreCase), entry.DisplayName)
-                                                                    .Select(x => x.FullName).ToArray();
-                }
-
-
-                if (string.IsNullOrWhiteSpace(entry.InstallLocation))
-                {
-                    var bestGuess = paths.Filenames
-                                         .Where(Path.HasExtension)
-                                         .GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
-                                         .Where(x => !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key))
-                                         .OrderByDescending(x => UninstallToolsGlobalConfig.IsPathInsideProgramFiles(x.Key))
-                                         .ThenByDescending(x => x.Count())
-                                         .ThenBy(x => x.Key.Length)
-                                         .FirstOrDefault();
-
-                    if (!string.IsNullOrEmpty(bestGuess?.Key))
-                        entry.InstallLocation = bestGuess.Key;
-                }
-            }
+            // MSI fallbacks are ordered. Never replace a usable version string with the packed integer.
+            if (string.IsNullOrEmpty(entry.RawDisplayName) &&
+                (product.GetProperty("InstalledProductName") ?? product.GetProperty("ProductName")) is { } name)
+                entry.RawDisplayName = name;
+            if (string.IsNullOrEmpty(entry.DisplayVersion) &&
+                (product.GetProperty("VersionString") ?? product.GetProperty("Version")) is { } version)
+                entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(version);
+            if (string.IsNullOrEmpty(entry.Publisher) && product.GetProperty("Publisher") is { } publisher)
+                entry.Publisher = publisher;
+            if (string.IsNullOrEmpty(entry.InstallLocation) && product.GetProperty("InstallLocation") is { } location)
+                entry.InstallLocation = location;
+            if (string.IsNullOrEmpty(entry.InstallSource) && product.GetProperty("InstallSource") is { } source)
+                entry.InstallSource = source;
+            if (string.IsNullOrEmpty(entry.UninstallerFullFilename) && product.GetProperty("LocalPackage") is { } package)
+                entry.UninstallerFullFilename = package;
+            if (string.IsNullOrEmpty(entry.DisplayIcon) && product.GetProperty("ProductIcon") is { } icon)
+                entry.DisplayIcon = icon;
+            if (string.IsNullOrEmpty(entry.AboutUrl) &&
+                (product.GetProperty("HelpLink") ?? product.GetProperty("URLUpdateInfo") ?? product.GetProperty("URLInfoAbout")) is { } url)
+                entry.AboutUrl = url;
+            if (entry.InstallDate == default && DateTime.TryParseExact(product.GetProperty("InstallDate"), "yyyyMMdd",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var installed))
+                entry.InstallDate = installed;
         }
 
-#nullable enable annotations
-        private static void FillMissingValue(string? current, Action<string> set, Guid guid,
-            params MsiWrapper.INSTALLPROPERTY[] properties)
-#nullable restore annotations
+        private static void ApplyFiles(ApplicationUninstallerEntry entry, IReadOnlyCollection<string> files)
         {
-            if (!string.IsNullOrEmpty(current)) return;
-            foreach (var property in properties)
+            if (files.Count == 0) return;
+            var executables = files.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).ToArray();
+            if (executables.Length > 0)
             {
-                var value = MsiTools.MsiGetProductInfo(guid, property);
-                if (!string.IsNullOrEmpty(value)) set(value);
+                var addedInstallLocation = false;
+                if (string.IsNullOrWhiteSpace(entry.InstallLocation))
+                {
+                    var bestGuess = executables.GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
+                                               .Where(x => !string.IsNullOrEmpty(x.Key) && !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key))
+                                               .OrderByDescending(x => UninstallToolsGlobalConfig.IsPathInsideProgramFiles(x.Key))
+                                               .ThenBy(x => x.Key?.Length)
+                                               .FirstOrDefault();
+
+                    if (!string.IsNullOrEmpty(bestGuess?.Key))
+                    {
+                        entry.InstallLocation = bestGuess.Key;
+                        addedInstallLocation = true;
+                    }
+                }
+
+                var executablesToSort = executables.Select(x => new FileInfo(x));
+
+                if (entry.SortedExecutables != null) executablesToSort = executablesToSort.Concat(entry.SortedExecutables.Select(x => new FileInfo(x)));
+
+                if (addedInstallLocation) executablesToSort = executablesToSort.Concat(AppExecutablesSearcher.ScanDirectory(new DirectoryInfo(entry.InstallLocation!)).ExecutableFiles);
+
+                entry.SortedExecutables = AppExecutablesSearcher.SortListExecutables(executablesToSort.DistinctBy(x => x.FullName, StringComparer.OrdinalIgnoreCase), entry.DisplayName)
+                                                                .Select(x => x.FullName).ToArray();
+            }
+
+            if (string.IsNullOrWhiteSpace(entry.InstallLocation))
+            {
+                var bestGuess = files
+                                     .Where(Path.HasExtension)
+                                     .GroupBy(Path.GetDirectoryName, StringComparer.OrdinalIgnoreCase)
+                                     .Where(x => !string.IsNullOrEmpty(x.Key) && !UninstallToolsGlobalConfig.IsSystemDirectory(x.Key))
+                                     .OrderByDescending(x => UninstallToolsGlobalConfig.IsPathInsideProgramFiles(x.Key))
+                                     .ThenByDescending(x => x.Count())
+                                     .ThenBy(x => x.Key?.Length)
+                                     .FirstOrDefault();
+
+                if (!string.IsNullOrEmpty(bestGuess?.Key))
+                    entry.InstallLocation = bestGuess.Key;
             }
         }
     }

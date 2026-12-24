@@ -12,6 +12,7 @@ using System.Threading;
 using Klocman;
 using Klocman.Extensions;
 using Klocman.Tools;
+using Klocman.WindowsInstaller;
 using UninstallTools.Factory;
 
 namespace UninstallTools.Uninstaller
@@ -252,12 +253,9 @@ namespace UninstallTools.Uninstaller
         {
             try
             {
-                var uninstallPath = GetMsiString(entry.BundleProviderKey, mode);
-                if (string.IsNullOrEmpty(uninstallPath))
-                    return -1;
-
-                var startInfo = ProcessTools.SeparateArgsFromCommand(uninstallPath).ToProcessStartInfo();
-                startInfo.UseShellExecute = false;
+                ArgumentNullException.ThrowIfNull(entry);
+                if (entry.BundleProviderKey == Guid.Empty) return -1;
+                var startInfo = CreateMsiStartInfo(entry.BundleProviderKey, mode);
                 if (simulate)
                 {
                     Thread.Sleep(SimulationDelay);
@@ -279,24 +277,20 @@ namespace UninstallTools.Uninstaller
             }
         }
 
+        private static ProcessStartInfo CreateMsiStartInfo(Guid productCode, MsiUninstallModes mode) =>
+            mode switch
+            {
+                MsiUninstallModes.InstallModify => MsiProduct.CreateCommand(productCode, modify: true, quiet: false),
+                MsiUninstallModes.Uninstall => MsiProduct.CreateCommand(productCode, modify: false, quiet: false),
+                MsiUninstallModes.QuietUninstall => MsiProduct.CreateCommand(productCode, modify: false, quiet: true),
+                _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown mode")
+            };
+
         internal static string GetMsiString(Guid bundleProviderKey, MsiUninstallModes mode)
         {
             if (bundleProviderKey == Guid.Empty) return string.Empty;
-
-            switch (mode)
-            {
-                case MsiUninstallModes.InstallModify:
-                    return $@"MsiExec.exe /I{bundleProviderKey:B}";
-
-                case MsiUninstallModes.QuietUninstall:
-                    return $@"MsiExec.exe /qb /X{bundleProviderKey:B} REBOOT=ReallySuppress /norestart";
-
-                case MsiUninstallModes.Uninstall:
-                    return $@"MsiExec.exe /X{bundleProviderKey:B}";
-
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(mode), mode, @"Unknown mode");
-            }
+            var start = CreateMsiStartInfo(bundleProviderKey, mode);
+            return $"\"{start.FileName}\" {string.Join(' ', start.ArgumentList)}";
         }
 
         public static int Modify(this ApplicationUninstallerEntry entry, bool simulate)

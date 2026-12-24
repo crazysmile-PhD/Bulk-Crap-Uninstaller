@@ -13,7 +13,7 @@ using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Threading;
 using Klocman.Extensions;
-using Klocman.IO;
+using Klocman.WindowsInstaller;
 using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Properties;
@@ -68,12 +68,21 @@ namespace UninstallTools.Factory
             callback(msiProgress);
             var msiGuidCount = 0;
             var msiCountFormat = CompositeFormat.Parse(Localisation.Progress_MSI_sub);
-            var msiProducts = MsiTools.MsiEnumProducts().DoForEach(x =>
+            var msiProducts = new List<Guid>();
+            try
             {
-                msiProgress.Inner = new ListGenerationProgress(0, -1,
-                    string.Format(CultureInfo.CurrentCulture, msiCountFormat, ++msiGuidCount));
-                callback(msiProgress);
-            }).ToList();
+                foreach (var product in MsiProduct.EnumerateProducts(cancellationToken))
+                {
+                    msiProducts.Add(product);
+                    msiProgress.Inner = new ListGenerationProgress(0, -1,
+                        string.Format(CultureInfo.CurrentCulture, msiCountFormat, ++msiGuidCount));
+                    callback(msiProgress);
+                }
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                reportError(ex);
+            }
 
             using (var concurrentFactory = new ConcurrentApplicationFactory((progress, stop) =>
                 GetMiscUninstallerEntries(progress, independentFactories, reportError, recordNoteTransfer, stop), cancellationToken))

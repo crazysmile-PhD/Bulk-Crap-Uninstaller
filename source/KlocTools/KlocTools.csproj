@@ -37,7 +37,4 @@
 	    <LastGenOutput>Resources.Designer.cs</LastGenOutput>
 	  </EmbeddedResource>
 	</ItemGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
-	</ItemGroup>
 </Project>

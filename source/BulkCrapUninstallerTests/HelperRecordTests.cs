@@ -12,7 +12,7 @@ using StoreAppHelper;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public sealed class HelperRecordTests
+internal sealed class HelperRecordTests
 {
     [TestMethod]
     public void StoreOutputUsesTheExistingWireFormatAndRejectsFieldInjection()

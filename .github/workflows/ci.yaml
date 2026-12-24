@@ -130,7 +130,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [NetSettingBinder, PortableSettingsProvider, OculusHelper]
+        project: [NetSettingBinder, PortableSettingsProvider, OculusHelper, WindowsInstaller]
 
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -191,6 +191,11 @@ jobs:
            --no-restore
            --logger "trx;LogFileName=BulkCrapUninstallerTests.trx"
            --results-directory "${{ github.workspace }}\TestResults"
+
+    - name: Verify Windows Installer discovery and removal on a disposable package
+      shell: powershell
+      timeout-minutes: 4
+      run: .\.github\scripts\test-msi.ps1
 
     - name: Upload test results
       if: always()

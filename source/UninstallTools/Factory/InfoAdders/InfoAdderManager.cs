@@ -47,7 +47,7 @@ namespace UninstallTools.Factory.InfoAdders
                 () => new InstallLocationGenerator(),
                 () => new Is64BitGetter(),
                 () => new KnownNameIconGetter(),
-                () => new MsiInfoAdder(),
+                () => new MsiInfoAdder(cancellationToken),
                 () => new MsiUninstallStringGenerator(),
                 () => new NsisQuietUninstallStringGenerator(automation.Enabled, automation.KillStuck,
                     automation.HelperExists, automation.HelperPath),
