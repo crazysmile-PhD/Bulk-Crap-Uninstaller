@@ -77,10 +77,6 @@
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Version du programme</value>
   </data>
-  <data name="linkLabel5.Text" xml:space="preserve">
-    <value>NBug</value>
-    <comment>I have translated it directly in Japanese, but it may not convey the meaning very well.</comment>
-  </data>
   <data name="linkLabel3.Text" xml:space="preserve">
     <value>Icônes Modern UI</value>
     <comment>Si "Modern UI Icons" significa "Iconos de Interfaz de Usuario Moderno" la traducción será "Iconos Modernos de Interface de Usuario"</comment>

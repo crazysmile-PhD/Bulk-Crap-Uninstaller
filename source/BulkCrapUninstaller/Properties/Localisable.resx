@@ -757,4 +757,10 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="CleanupInventoryIncomplete" xml:space="preserve"><value>The application list is incomplete or empty. Cleanup is unavailable. Check that registry scanning is enabled and refresh the list before trying again.</value></data>
   <data name="CleanupScanIncomplete" xml:space="preserve"><value>The scan was incomplete. You can review or export the results, but removal is disabled. Scan again before removing any items.</value></data>
   <data name="CleanupSelectionConflict" xml:space="preserve"><value>Removing this selection would also remove an unchecked item. Deselect the parent folder or registry key, or review the overlapping items, including hidden rows.</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>Preview local report</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Save as…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>Open GitHub + ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU encountered a fatal error and will close.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>Only the information below goes into the ZIP. Nothing is uploaded automatically.</value></data>
+  <data name="ReportFormats" xml:space="preserve"><value>ZIP (*.zip)|*.zip|Text (*.txt)|*.txt</value></data>
 </root>

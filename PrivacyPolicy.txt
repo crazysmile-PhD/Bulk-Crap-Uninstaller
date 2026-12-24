@@ -1,6 +1,5 @@
 BCUninstaller by Marcin Szeniak collects the following information:
 - Anonymous usage statistics
-- Anonymous error reports
 - User-selected application ratings
 
 All collected information is not personally identifiable, and does not include any sensitive information.
@@ -16,5 +15,13 @@ Marcin Szeniak shares this information with the following parties:
 - No one
 
 User-selected application ratings are used to generate overall application ratings, which are visible to all users.
+
+Local diagnostic reports
+
+BCU displays the report before you decide what to do with it. It includes the BCU, Windows and .NET versions, architecture, exception types, error codes, BCU method names, and selected startup and scan timings from up to five recent BCU logs. It excludes raw log lines, exception messages, local paths, command lines and the generated user ID.
+
+Copy and Save As work offline. Selecting Open GitHub opens the public issue form in your browser and selects a local ZIP in File Explorer. No diagnostic data is included in the URL. BCU does not submit an issue or upload a file. GitHub receives a file when you attach it, even before you submit. Review the contents and remove personal details before sharing. Issues and attachments are public.
+
+Generated ZIPs are at most 5 MiB each. BCU keeps the latest five in %LOCALAPPDATA%\BCUninstaller\Reports. You can delete them at any time. Files you save elsewhere are yours to manage.
 
 This policy is subject to change without notice. Please check this page for the latest privacy policy. If you disagree with this policy, please discontinue use of the application.

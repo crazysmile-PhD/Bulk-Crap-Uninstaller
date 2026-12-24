@@ -177,8 +177,6 @@ Source: "{#InputDir}\win-x86\zh-Hans\*"; DestDir: "{app}\win-x86\zh-Hans"; Compo
 Source: "{#InputDir}\win-x86\zh-CN\*";   DestDir: "{app}\win-x86\zh-CN";   Components: not lang; Languages: zh_cn; Flags: ignoreversion recursesubdirs skipifsourcedoesntexist; Check: not Is64BitInstallMode or IsPortable
 
 
-Source: "{#InputDir}\win-x64\CleanLogs.bat";    DestDir: "{app}\win-x64"; Components: main; Flags: ignoreversion; Check: IsPortable
-Source: "{#InputDir}\win-x86\CleanLogs.bat";    DestDir: "{app}\win-x86"; Components: main; Flags: ignoreversion; Check: IsPortable
 
 #endif
 
@@ -191,6 +189,9 @@ Name: "{app}\WinUpdateHelper.deps.json"; Type: files
 Name: "{app}\WinUpdateHelper.runtimeconfig.json"; Type: files
 Name: "{app}\WinUpdateHelper.pdb"; Type: files
 Name: "{app}\Interop.WUApiLib.dll"; Type: files
+Name: "{app}\CleanLogs.bat"; Type: files
+Name: "{app}\NBug.dll"; Type: files
+Name: "{app}\es.exe"; Type: files
 
 Name: {app}\win-x64; Type: filesandordirs
 Name: {app}\win-x86; Type: filesandordirs

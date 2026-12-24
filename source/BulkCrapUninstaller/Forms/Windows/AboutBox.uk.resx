@@ -96,9 +96,6 @@
   <data name="linkLabel1.Text" xml:space="preserve">
     <value>ObjectListView</value>
   </data>
-  <data name="linkLabel5.Text" xml:space="preserve">
-    <value>NBug</value>
-  </data>
   <data name="linkLabel2.Text" xml:space="preserve">
     <value>PortableSettingsProvider</value>
   </data>

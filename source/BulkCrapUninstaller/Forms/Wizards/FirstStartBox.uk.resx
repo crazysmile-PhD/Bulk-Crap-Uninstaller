@@ -102,7 +102,7 @@
     <value>● Для пошуку оновлень програми.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Для надсилання звітів про помилки.</value>
+    <value>● Відкрити GitHub на ваш запит.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Для надсилання анонімної статистики використання.</value>
@@ -111,7 +111,7 @@
     <value>● Для отримання та надсилання оцінок програм</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Щоразу, коли виникає помилка, вас запитають, чи хочете ви надіслати звіт про неї. Ви можете перевірити, які дані надсилаються у звітах про помилки та використання, переглянувши відповідні XML-файли в каталозі BCUninstaller. Надіслані дані не передаються третім особам.</value>
+    <value>ZIP містить лише текст нижче. Автоматичного надсилання немає.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Автоматично шукати оновлення під час запуску програми</value>

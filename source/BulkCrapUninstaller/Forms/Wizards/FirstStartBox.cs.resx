@@ -99,13 +99,13 @@
     <value>● Chcete-li hledat aktualizací programu.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Chcete-li nahrát chybové hlášení.</value>
+    <value>● Otevřít GitHub na vyžádání.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Chcete-li poslat anonymní statistiku používání.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Pokaždé, když dojde k chybě, budete dotázáni, zda ji chcete odeslat. Můžete zkontrolovat, jaké údaje jsou odesílány ve zprávách o chybách a používání programu, kontrolou XML soubory v adresáři BCUninstaller .Odeslaná data nejsou poskytována třetími stranám.</value>
+    <value>ZIP obsahuje pouze text níže. Nic se neodesílá automaticky.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Automaticky hledat aktualizace při startu aplikace</value>

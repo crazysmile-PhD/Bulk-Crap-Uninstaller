@@ -729,4 +729,9 @@ Möglicherweise muss eine Deinstallation durchgeführt werden und eine Neuinstal
     <value>Deinstalliert</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Lokalen Bericht anzeigen</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Speichern unter…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>GitHub und ZIP öffnen</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU wird wegen eines schwerwiegenden Fehlers beendet.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>Das ZIP-Archiv enthält nur den hier angezeigten Text. Es wird nichts automatisch hochgeladen.</value></data>
 </root>

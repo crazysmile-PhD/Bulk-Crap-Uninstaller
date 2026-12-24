@@ -45,7 +45,6 @@ namespace BulkCrapUninstaller.Forms
             linkLabel6 = new LinkLabel();
             linkLabel3 = new LinkLabel();
             linkLabel1 = new LinkLabel();
-            linkLabel5 = new LinkLabel();
             linkLabel2 = new LinkLabel();
             linkLabel7 = new LinkLabel();
             linkLabel8 = new LinkLabel();
@@ -135,7 +134,6 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1.Controls.Add(linkLabel6);
             flowLayoutPanel1.Controls.Add(linkLabel3);
             flowLayoutPanel1.Controls.Add(linkLabel1);
-            flowLayoutPanel1.Controls.Add(linkLabel5);
             flowLayoutPanel1.Controls.Add(linkLabel2);
             flowLayoutPanel1.Controls.Add(linkLabel7);
             flowLayoutPanel1.Controls.Add(linkLabel8);
@@ -158,12 +156,6 @@ namespace BulkCrapUninstaller.Forms
             linkLabel1.Name = "linkLabel1";
             linkLabel1.TabStop = true;
             linkLabel1.LinkClicked += linkLabel1_LinkClicked;
-
-
-            resources.ApplyResources(linkLabel5, "linkLabel5");
-            linkLabel5.Name = "linkLabel5";
-            linkLabel5.TabStop = true;
-            linkLabel5.LinkClicked += linkLabel5_LinkClicked;
 
 
             resources.ApplyResources(linkLabel2, "linkLabel2");
@@ -288,7 +280,6 @@ namespace BulkCrapUninstaller.Forms
         private GroupBox groupBox3;
         private Label labelis64;
         private LinkLabel linkLabel6;
-        private LinkLabel linkLabel5;
         private Label labelPortable;
         private UsageTracker usageTracker1;
         private Label imageBox;

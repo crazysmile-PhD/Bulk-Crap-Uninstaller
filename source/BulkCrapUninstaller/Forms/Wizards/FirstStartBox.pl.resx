@@ -96,13 +96,13 @@
     <value>● Aby wyszukać aktualizacje.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Aby przesłać raporty o błędach.</value>
+    <value>● Otwieranie GitHub na żądanie.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Aby wysłać anonimowe dane statystyczne.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Za każdym razem po wystąpieniu błędu wystąpi zapytanie o przesłanie raportu. Możesz sprawdzić jakie dane przesyłane są w raportach o błędach i w danych statystycznych sprawdzając pliki XML w katalogu BCUninstaller. Przesyłane dane nie są udostępnianie osobom trzecim.</value>
+    <value>ZIP zawiera tylko poniższy tekst. Nie jest wysyłany automatycznie.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Automatycznie sprawdź aktualizacje przy starcie aplikacji</value>

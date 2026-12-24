@@ -81,7 +81,7 @@
     <value>Αν έχετε οποιοδήποτε πρόβλημα με το BCU, ή αν θέλετε να προτείνετε μία δυνατότητα, ελέγξτε αυτούς τους συνδέσμους:</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>ποβολή στο GitHub (Απαιτείται λογαριασμός)</value>
+    <value>Προεπισκόπηση τοπικής αναφοράς</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Αποστολή σχολίων</value>

@@ -134,7 +134,7 @@ Iz menijske vrstice lahko ročno poiščete posodobitve.</value>
     <value>Lahko preberete podrobne dnevnike sprememb in preverite več mojih programov na domači spletni strani.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Vsakič, ko pride do napake boste vprašani, če želite poslati sporočilo o napaki. Lahko preverite kateri podatki bodo poslani v poročilu o napaki in v poročilu o uporabi, z upogledom v njune XML datoteke (v imeniku BCUninstallerja). Poslani podatki ne bodo dostopni drugim osebam.</value>
+    <value>ZIP vsebuje le spodnje besedilo. Nič se ne naloži samodejno.</value>
   </data>
   <data name="p4netUsageAdd.Text" xml:space="preserve">
     <value>Pošiljanje teh statistik nam bo pomagalo izboljšati BCUninstaller.</value>
@@ -240,7 +240,7 @@ uninstaller</value>
     <value>Če ste pripravljeni pomagati prevesti BCUninstaller v vaš jezik, kliknite na spodnjo povezavo, da stopite v stik z mano. Vsa pomoč je zelo cenjena!</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Za pošiljanje poročil o napakah.</value>
+    <value>● Odpiranje GitHuba na zahtevo.</value>
   </data>
   <data name="p1languageHeading.Text" xml:space="preserve">
     <value>Izbran jezik</value>

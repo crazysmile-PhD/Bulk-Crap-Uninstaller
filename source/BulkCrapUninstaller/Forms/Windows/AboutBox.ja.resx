@@ -94,10 +94,6 @@
   <data name="linkLabel1.Text" xml:space="preserve">
     <value>オブジェクトリストビュー</value>
   </data>
-  <data name="linkLabel5.Text" xml:space="preserve">
-    <value>Nバグ</value>
-    <comment>I have translated it directly in Japanese, but it may not convey the meaning very well.</comment>
-  </data>
   <data name="linkLabel2.Text" xml:space="preserve">
     <value>ポータブル設定プロバイダー</value>
     <comment>1</comment>

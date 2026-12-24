@@ -734,4 +734,9 @@ Het kan noodzakelijk zijn om te de-installeren en het dan opnieuw te installeren
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>PC in slaapstand zetten in {0}s. Verwijder het vinkje uit het slaapvakje om te annuleren.</value>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Lokaal rapport bekijken</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Opslaan als…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>GitHub en ZIP openen</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU wordt afgesloten vanwege een ernstige fout.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>De ZIP bevat alleen de onderstaande tekst. Er wordt niets automatisch geüpload.</value></data>
 </root>

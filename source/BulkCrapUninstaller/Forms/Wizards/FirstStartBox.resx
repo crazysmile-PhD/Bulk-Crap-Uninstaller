@@ -817,7 +817,7 @@
     <value>4</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● To upload error reports.</value>
+    <value>● To open GitHub when you request it.</value>
   </data>
   <data name="&gt;&gt;p4netDesc2.Name" xml:space="preserve">
     <value>p4netDesc2</value>
@@ -919,7 +919,7 @@
     <value>7</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Every time an error occurs you will be asked if you want to send it. You can check what data is being sent in error and usage reports by inspecting their respective XML files in BCUninstaller's directory. The sent data is not shared with any third parties.</value>
+    <value>You can review, copy or save the report locally. Opening GitHub does not submit your report. Any details or files you choose to post on GitHub will be public.</value>
   </data>
   <data name="&gt;&gt;p4netErrors.Name" xml:space="preserve">
     <value>p4netErrors</value>

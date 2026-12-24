@@ -105,7 +105,7 @@
     <value>● Για αναζήτηση ενημερώσεων προγραμμάτων.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Για ανέβασμα αναφορών σφαλμάτων.</value>
+    <value>● Άνοιγμα του GitHub κατόπιν αιτήματος.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Για αποστολή ανώνυμων στατιστικών χρήσης.</value>
@@ -115,7 +115,7 @@
 </value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Κάθε φορά που συμβαίνει ένα σφάλμα θα ερωτάστε αν θέλετε να το αποστείλετε. Μπορείτε να ελέγξετε τι δεδομένα στέλνονται στις αναφορές σφαλμάτων και χρήσης εξετάζοντας τα αντίστοιχα αρχεία XML στον φάκελο του BCUninstaller. Τα δεδομένα που αποστέλλονται δεν κοινοποιούνται σε τρίτους.</value>
+    <value>Το ZIP περιέχει μόνο το παρακάτω κείμενο. Δεν γίνεται αυτόματη αποστολή.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Αυτόματος έλεγχος για ενημερώσεις κατά την έναρξη της εφαρμογής</value>

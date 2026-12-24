@@ -713,4 +713,9 @@ The lists are separated by a single newline.</comment>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Перевод компьютера в спящий режим через {0}s. Уберите флажок спящего режима для отмены. </value>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Просмотр локального отчёта</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Сохранить как…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>Открыть GitHub и ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>Из-за критической ошибки BCU будет закрыт.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>В ZIP попадёт только текст ниже. Автоматической отправки нет.</value></data>
 </root>

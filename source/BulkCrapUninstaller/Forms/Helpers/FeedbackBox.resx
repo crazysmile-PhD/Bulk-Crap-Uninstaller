@@ -339,7 +339,7 @@
     <value>0</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Submit on GitHub (Need an account)</value>
+    <value>Preview local report</value>
   </data>
   <data name="&gt;&gt;buttonSubmitGithub.Name" xml:space="preserve">
     <value>buttonSubmitGithub</value>

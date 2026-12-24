@@ -81,7 +81,7 @@
     <value>Nếu bạn gặp phải bất kỳ sự cố nào với BCU hoặc muốn đề xuất tính năng mới, vui lòng truy cập các liên kết này:</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Gửi lên GitHub (Cần có tài khoản)</value>
+    <value>Xem trước báo cáo cục bộ</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Gửi phản hồi</value>

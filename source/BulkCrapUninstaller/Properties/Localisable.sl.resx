@@ -709,4 +709,9 @@ Lahko poskusite onemogočiti zaznavanje sporov v Nastavitvah, toda to ni priporo
   <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
     <value>Dobrodošli pri delu z BCU različice {0}!</value>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Predogled lokalnega poročila</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Shrani kot…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>Odpri GitHub in ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU se bo zaradi resne napake zaprl.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP vsebuje le spodnje besedilo. Nič se ne naloži samodejno.</value></data>
 </root>

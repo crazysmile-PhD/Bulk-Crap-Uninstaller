@@ -128,7 +128,6 @@ namespace BulkCrapUninstaller.Forms
             advancedFilters1.SelectedEntryGetter = () => _listView.SelectedUninstallers;
 
 
-            UpdateGrabber.Setup();
             if (!_setMan.Selected.Settings.MiscFirstRun)
             {
                 BackgroundSearchForUpdates();
@@ -178,7 +177,6 @@ namespace BulkCrapUninstaller.Forms
             MessageBoxes.DefaultOwner = this;
             LoadingDialog.DefaultOwner = this;
             PremadeDialogs.DefaultOwner = this;
-            PremadeDialogs.SendErrorAction = NBug.Exceptions.Report;
 
             SetupHotkeys();
 

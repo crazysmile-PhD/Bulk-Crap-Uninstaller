@@ -81,7 +81,7 @@
     <value>Якщо у вас виникли проблеми з BCU або ви хочете запропонувати нову функцію, перейдіть за цими посиланнями:</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Повідомити на GitHub (потрібен обліковий запис)</value>
+    <value>Перегляд локального звіту</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Надіслати відгук</value>

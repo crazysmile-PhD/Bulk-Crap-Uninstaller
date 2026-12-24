@@ -102,7 +102,7 @@
     <value>● Programfrissítések keresése.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Hibajelentések elküldése.</value>
+    <value>● A GitHub megnyitása kérésre.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Névtelen használati statisztika elküldése.</value>
@@ -111,7 +111,7 @@
     <value>● Alkalmazás minősítések fel- és letöltése.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Amikor hiba történik a program megkérdi önt, hogy szeretne-e arról jelentést küldeni. Csak jelölje ki az elküldendő jelentéseket, amelyek a BCUninstaller könyvtárában levő XML fájlokban találhatók. Az elküldött adatokat nem osztjuk meg semmilyen harmadik féllel.</value>
+    <value>Csak az alábbi szöveg kerül a ZIP-be. Nincs automatikus feltöltés.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Frissítések automatikus keresése a program indításakor</value>

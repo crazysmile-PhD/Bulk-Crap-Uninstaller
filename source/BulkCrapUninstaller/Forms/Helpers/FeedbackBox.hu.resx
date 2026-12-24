@@ -87,7 +87,7 @@
     <value>Twitter megosztás</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>GitHub visszajelzés (fiók szükséges)</value>
+    <value>Helyi jelentés előnézete</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Visszajelzés</value>

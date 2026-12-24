@@ -294,11 +294,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string GithubIssuesLink {
-            get {
-                return ResourceManager.GetString("GithubIssuesLink", resourceCulture);
-            }
-        }
         
 
 
@@ -312,11 +307,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string GithubNewIssueLink {
-            get {
-                return ResourceManager.GetString("GithubNewIssueLink", resourceCulture);
-            }
-        }
         
 
 

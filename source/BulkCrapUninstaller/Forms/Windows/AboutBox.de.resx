@@ -86,9 +86,6 @@
   <data name="linkLabel6.Text" xml:space="preserve">
     <value>DotNetZip</value>
   </data>
-  <data name="linkLabel5.Text" xml:space="preserve">
-    <value>NBug von Teoman Soygul</value>
-  </data>
   <data name="linkLabel3.Text" xml:space="preserve">
     <value>Moderne UI Icons</value>
     <comment>Si "Modern UI Icons" significa "Iconos de Interfaz de Usuario Moderno" la traducción será "Iconos Modernos de Interface de Usuario"</comment>

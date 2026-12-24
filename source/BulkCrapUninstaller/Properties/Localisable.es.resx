@@ -729,4 +729,9 @@ Desmarque la casilla de reposo para cancelar.</value>
     <value>Desinstala</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Ver informe local</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Guardar como…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>Abrir GitHub y ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU se cerrará debido a un error grave.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>El ZIP solo contiene el texto mostrado. No se sube nada automáticamente.</value></data>
 </root>

@@ -102,7 +102,7 @@
     <value>● Для поиска обновлений программы.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Для отправки отчётов об ошибках.</value>
+    <value>● Открыть GitHub по вашему запросу.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Для отправки анонимной статистики.</value>
@@ -111,7 +111,7 @@
     <value>● Для получения и загрузки рейтинга программ</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Каждый раз, когда возникает ошибка, Вам будет предложено отправить отчёт. Вы можете проверить, какие данные передаются в отчёте, просмотрев XML-файлы в каталоге BCUninstaller. Передаваемые данные не передаются третьим сторонам.</value>
+    <value>В ZIP попадёт только текст ниже. Автоматической отправки нет.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Искать обновления при запуске приложения</value>

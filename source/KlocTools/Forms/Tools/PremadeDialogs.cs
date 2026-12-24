@@ -21,7 +21,7 @@ namespace Klocman.Forms.Tools
     {
         public static Form DefaultOwner { get; set; }
 
-        public static Action<Exception> SendErrorAction { get; set; }
+        public static Action<Exception> PreviewErrorAction { get; set; }
 
 
 
@@ -78,8 +78,8 @@ namespace Klocman.Forms.Tools
 
             Console.WriteLine(@"Showing error message: " + ex);
 
-            if (SendErrorAction != null && ex is not NotSendableException)
-                SendErrorQuestion(ex);
+            if (PreviewErrorAction != null && ex is not NotSendableException)
+                ShowErrorActions(ex);
             else
                 GenericError(ex.Message, GetExceptionDetailString(ex));
         }
@@ -166,16 +166,16 @@ namespace Klocman.Forms.Tools
 
 
 
-        private static void SendErrorQuestion(Exception ex)
+        private static void ShowErrorActions(Exception ex)
         {
             switch (CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisation.PremadeDialogs_GenericError_Title,
                     Localisation.PremadeDialogs_GenericError_Heading,
                     string.Format(Localisation.PremadeDialogs_GenericError_Details, ex.Message), SystemIcons.Error,
-                    Buttons.ButtonSubmit, Buttons.ButtonCopy, Buttons.ButtonClose)))
+                    Buttons.ButtonDetails, Buttons.ButtonCopy, Buttons.ButtonClose)))
             {
                 case CustomMessageBox.PressedButton.Left:
-                    SendErrorAction.Invoke(ex);
+                    PreviewErrorAction.Invoke(ex);
                     break;
 
                 case CustomMessageBox.PressedButton.Middle:

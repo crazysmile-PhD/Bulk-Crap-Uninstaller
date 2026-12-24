@@ -105,7 +105,7 @@
     <value>● プログラムの更新を検索するため。</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● エラーレポートをアップロードするため。</value>
+    <value>● 指示に応じて GitHub を開きます。</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● 匿名の使用統計を送信するため。</value>
@@ -114,10 +114,7 @@
     <value>● アプリケーションの評価を取得しアップロードするため。</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>エラーが発生するたびに送信するかどうか尋ねられます。
-BCUninstallerのディレクトリ内のそれぞれのXMLファイルを調べることで、エラーと使用報告に送信されるデータを確認できます。
-
-送信されたデータは第三者と共有されることはありません。</value>
+    <value>ZIP に含まれるのは以下の情報のみです。自動送信は行いません。</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>アプリケーション起動時に自動的に更新を探す</value>

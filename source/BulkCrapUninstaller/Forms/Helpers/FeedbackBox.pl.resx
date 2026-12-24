@@ -81,7 +81,7 @@
     <value>Sprawdź te linki aby zasugerować nową funkcję, lub zgłosić błąd w aplikacji:</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Pomóż na GitHub</value>
+    <value>Podgląd raportu lokalnego</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Prześlij opinię</value>

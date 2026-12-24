@@ -725,4 +725,9 @@ A beállításoknál megpróbálhatja letiltani az összeütközések észlelés
     <value>Eltávolít</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Helyi jelentés előnézete</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Mentés másként…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>GitHub és ZIP megnyitása</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>Súlyos hiba miatt a BCU bezárul.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>Csak az alábbi szöveg kerül a ZIP-be. Nincs automatikus feltöltés.</value></data>
 </root>

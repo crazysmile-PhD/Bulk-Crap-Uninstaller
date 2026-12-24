@@ -728,4 +728,9 @@ Bạn có thể thử tắt tính năng phát hiện xung đột trong phần c�
   <data name="MessageBoxes_CantRenameUninstallerKind_Details" xml:space="preserve">
     <value>Loại trình gỡ cài đặt này không hỗ trợ tính năng đổi tên ({0}).</value>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Xem trước báo cáo cục bộ</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Lưu thành…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>Mở GitHub và chọn ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU sẽ đóng do lỗi nghiêm trọng.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP chỉ chứa nội dung bên dưới. Không có dữ liệu nào được tự động tải lên.</value></data>
 </root>

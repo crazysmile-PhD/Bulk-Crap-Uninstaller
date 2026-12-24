@@ -81,7 +81,7 @@
     <value>BCU ile ilgili herhangi bir sorun yaşarsanız veya yeni bir özellik önermek istiyorsanız, lütfen şu bağlantıları kontrol edin:</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>GitHub'da Gönder (Bir hesaba ihtiyacınız var)</value>
+    <value>Yerel raporu önizle</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Geribildirim yolla</value>

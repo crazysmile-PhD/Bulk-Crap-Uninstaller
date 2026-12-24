@@ -735,4 +735,9 @@ Puoi provare a disabilitare la rilevazione delle collisioni nelle impostazioni, 
   <data name="MessageBoxes_CantRenameUninstallerKind_Details" xml:space="preserve">
     <value>Questo tipo di programma di disinstallazione non supporta la ridenominazione ({0}).</value>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Anteprima del rapporto locale</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Salva con nome…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>Apri GitHub e ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU verrà chiuso per un errore grave.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>Lo ZIP contiene solo il testo qui sotto. Nessun invio automatico.</value></data>
 </root>

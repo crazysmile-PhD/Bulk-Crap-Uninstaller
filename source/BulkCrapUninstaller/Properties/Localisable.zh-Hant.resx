@@ -727,4 +727,10 @@ The lists are separated by a single newline.</comment>
   <data name="CleanupInventoryIncomplete" xml:space="preserve"><value>應用程式清單不完整或為空，已停用清理。請確認已啟用登錄檔掃描，重新整理清單後再試。</value></data>
   <data name="CleanupScanIncomplete" xml:space="preserve"><value>掃描未完成。您仍可檢視或匯出結果，但無法刪除項目。請重新掃描後再試。</value></data>
   <data name="CleanupSelectionConflict" xml:space="preserve"><value>移除目前選取的項目也會刪除未勾選的項目。請取消勾選上層資料夾或登錄機碼，或重新檢查重疊的項目，包括隱藏的列。</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>預覽本機報告</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>另存新檔…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>開啟 GitHub 並選取 ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU 發生嚴重錯誤，將在關閉此視窗後結束。</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP 只包含下方所顯示的內容，不會自動上傳。</value></data>
+  <data name="ReportFormats" xml:space="preserve"><value>ZIP (*.zip)|*.zip|文字檔 (*.txt)|*.txt</value></data>
 </root>

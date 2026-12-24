@@ -81,7 +81,7 @@
     <value>Si vous avez des problèmes avec BCU ou si vous souhaitez suggérer une nouvelle fonction, merci de vérifier ces liens :</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Soumettre sur GitHub (Nécessite un compte)</value>
+    <value>Aperçu du rapport local</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Envoyer un retour</value>

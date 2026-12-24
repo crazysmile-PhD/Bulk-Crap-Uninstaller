@@ -1,6 +1,8 @@
 ## How to file a bug report
-Create a new issue with as much description of the problem as possible. Include steps needed for reproduction if the bug is not obvious.
-It's also possible to submit bug reports anonymously to my [feedback form](http://klocmansoftware.weebly.com/feedback--contact.html).
+
+Choose **Details** on the error dialog or **Preview local report** in the feedback window. Review the text. You can copy it or save it locally as a ZIP or text file.
+
+**Open GitHub and ZIP** opens a [new issue](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues/new) and selects the ZIP in File Explorer. Describe the steps, what you expected and what happened. Drag the ZIP into the issue only if you are comfortable sharing its contents publicly. GitHub uploads attachments as soon as you add them. BCU sends no reports automatically.
 
 ## How to suggest a new feature
 The same as bug report. Well-explained suggestions are preferred.

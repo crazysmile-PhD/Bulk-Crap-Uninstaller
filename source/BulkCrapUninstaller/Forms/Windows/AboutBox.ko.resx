@@ -94,9 +94,6 @@
   <data name="linkLabel1.Text" xml:space="preserve">
     <value>대상 목록 보기</value>
   </data>
-  <data name="linkLabel5.Text" xml:space="preserve">
-    <value>N버그</value>
-  </data>
   <data name="linkLabel2.Text" xml:space="preserve">
     <value>휴대용 설정 제공자</value>
   </data>

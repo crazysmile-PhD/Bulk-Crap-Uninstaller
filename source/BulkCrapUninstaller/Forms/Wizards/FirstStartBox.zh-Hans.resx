@@ -105,7 +105,7 @@
     <value>● 搜索应用程序更新。</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● 上传错误报告。</value>
+    <value>● 根据你的请求打开 GitHub。</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● 发送匿名使用情况统计信息。</value>
@@ -114,7 +114,7 @@
     <value>● 获取和上传应用程序评分</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>每次发生错误时，系统都会询问你是否要发送错误。通过检查BCUninstaller目录中相应的XML文件，可以检查错误和使用情况报告中发送的数据。发送的数据不与任何第三方共享。</value>
+    <value>你可以在本地预览、复制或另存报告。打开 GitHub 不会自动提交报告。你在 GitHub 发布的内容和附件都会公开。</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>在应用程序启动时自动查找更新</value>

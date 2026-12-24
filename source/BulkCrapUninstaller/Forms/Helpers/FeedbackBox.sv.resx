@@ -81,7 +81,7 @@
     <value>Om du hade några problem med BCU, eller om du vill föreslå en ny funktion, vänligen se dessa länkar:</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Skicka in på GitHub (konto krävs)</value>
+    <value>Förhandsgranska lokal rapport</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Skicka feedback</value>

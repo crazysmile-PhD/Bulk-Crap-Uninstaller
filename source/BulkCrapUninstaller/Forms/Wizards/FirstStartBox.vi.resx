@@ -105,7 +105,7 @@
     <value>● Để kiểm tra các bản cập nhật.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Để gửi các báo cáo lỗi.</value>
+    <value>● Mở GitHub khi bạn yêu cầu.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Để gửi số liệu thống kê sử dụng ẩn danh.</value>
@@ -114,7 +114,7 @@
     <value>● Để tải về và tải lên các đánh giá ứng dụng.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Mỗi khi có lỗi xảy ra, bạn sẽ được hỏi có muốn gửi báo cáo lỗi hay không. Bạn có thể kiểm tra dữ liệu nào đang được gửi bằng cách xem các tệp XML tương ứng trong thư mục của BCUninstaller. Dữ liệu được gửi sẽ không bị chia sẻ với bất kỳ bên thứ ba nào.</value>
+    <value>ZIP chỉ chứa nội dung bên dưới. Không có dữ liệu nào được tự động tải lên.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Tự động kiểm tra các bản cập nhật khi khởi động ứng dụng</value>

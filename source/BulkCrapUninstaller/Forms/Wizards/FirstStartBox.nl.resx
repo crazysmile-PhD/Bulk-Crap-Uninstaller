@@ -103,7 +103,7 @@ Als u vragen hebt of een nieuwe functie wilt voorstellen, gelieve onderstaande l
     <value>● Voor het zoeken naar programma updates</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Voor het uploaden van foutrapportages</value>
+    <value>● GitHub op uw verzoek openen.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Voor het versturen van anonieme gebruikers statistieken.</value>
@@ -112,9 +112,7 @@ Als u vragen hebt of een nieuwe functie wilt voorstellen, gelieve onderstaande l
     <value>● Voor het ophalen en uploaden van toepassings waarderingen</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Wanneer er een fout optreedt vraag ik u, om mij daarvan een foutbericht te sturen.
-U kunt telkens controleren, welke gegevens in fout- en gebruiksrapportages gestuurd moeten worden.
-Controleer daarvoor de betreffende XML-bestanden in de BCUinstaller map.</value>
+    <value>De ZIP bevat alleen de onderstaande tekst. Er wordt niets automatisch geüpload.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Tijdens het starten automatisch naar updates zoeken.</value>

@@ -102,7 +102,7 @@
     <value>● Cercare aggiornamenti del programma.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Inviare segnalazioni di errori</value>
+    <value>● Aprire GitHub su richiesta.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Inviare statistiche di uso anonime.</value>
@@ -111,7 +111,7 @@
     <value>● Recuperare e inviare valutazioni sull'applicazione</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Quando si verificherà un errore verrà chiesto se segnalarlo. Puoi controllare quali dati vengono inviati nelle segnalazioni di errori e di uso controllando i relativi file XML nella cartella di BCUninstaller. I dati inviati non saranno condivisi con nessuno.</value>
+    <value>Lo ZIP contiene solo il testo qui sotto. Nessun invio automatico.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>All'avvio controlla automaticamente la disponibilità di aggiornamenti</value>

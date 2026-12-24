@@ -81,7 +81,7 @@
     <value>Pokud byste měli nějaké problémy s BCU, nebo chcete-li navrhnout novou funkci, viz tento odkaz:</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Předložení návrhu na GitHub (Potřebujete účet)</value>
+    <value>Náhled místní zprávy</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Poslat zpětnou vazbu</value>

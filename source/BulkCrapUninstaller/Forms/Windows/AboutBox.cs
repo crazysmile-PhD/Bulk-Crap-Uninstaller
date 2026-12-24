@@ -179,11 +179,6 @@ namespace BulkCrapUninstaller.Forms
             PremadeDialogs.StartProcessSafely(Resources.HomepageUrl);
         }
 
-        private void linkLabel5_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(@"https://nbug.codeplex.com/");
-        }
-
         private void linkLabel6_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             PremadeDialogs.StartProcessSafely(@"http://dotnetzip.codeplex.com/");

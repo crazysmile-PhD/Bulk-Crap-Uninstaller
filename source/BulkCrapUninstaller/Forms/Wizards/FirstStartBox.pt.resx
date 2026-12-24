@@ -139,7 +139,7 @@ Se o desinstalador original não for encontrado terá de usar a opção "Desinst
     <value>O BCUninstaller pode tentar ligar-se à internet, pelas seguintes razões::</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Sempre que ocorrer um erro, ser-lhe-á perguntado se deseja enviar um relatório. Poderá verificar se os dados estão a ser enviados em relatórios de erros e utilização examinando os arquivos XML no directório do BCUninstaller. Os dados enviados não são participados a terceiros.</value>
+    <value>O ZIP contém apenas o texto abaixo. Não há envio automático.</value>
   </data>
   <data name="p4netUsageAdd.Text" xml:space="preserve">
     <value>Enviando estas estatísticas está a contribuir para melhorar o BCUninstaller.</value>
@@ -247,7 +247,7 @@ uninstaller</value>
     <value>Mostrar desinstaladores assinalados como "componentes do sistema"</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Enviar relatórios de erros.</value>
+    <value>● Abrir o GitHub a pedido.</value>
   </data>
   <data name="p1languageHeading.Text" xml:space="preserve">
     <value>Idioma seleccionado</value>

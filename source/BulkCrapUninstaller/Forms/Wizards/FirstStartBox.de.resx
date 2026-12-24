@@ -96,15 +96,13 @@
     <value>● zur Suche nach Updates</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● zur Fehlerberichterstattung.</value>
+    <value>● GitHub auf Wunsch öffnen.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● zum Senden anonymer Nutzerstatistiken</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Wenn ein Fehler auftritt, werden Sie gefragt, ob Sie einen Fehlerbericht senden möchten. 
-Sie können jederzeit überprüfen, welche Daten in Fehler- und Nutzungsreports gesendet werden. Überprüfen Sie dazu die jeweiligen XML-Dateien im BCUninstaller Verzeichnis. 
-Gesendeten Daten werden nicht an Dritte weitergegeben.</value>
+    <value>Das ZIP-Archiv enthält nur den hier angezeigten Text. Es wird nichts automatisch hochgeladen.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Beim Start automatisch nach Updates suchen</value>

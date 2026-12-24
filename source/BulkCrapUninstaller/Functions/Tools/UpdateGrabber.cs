@@ -63,29 +63,11 @@ namespace BulkCrapUninstaller.Functions.Tools
                 }
                 catch (Exception ex)
                 {
-                    EntryPoint.IsRestarting = false;
-
                     Console.WriteLine(ex);
                     MessageBoxes.UpdateFailed(ex.Message);
                 }
             }
         }
-
-
-
-
-
-        public static void Setup()
-        {
-
-
-        }
-
-
-
-
-
-
 
         public static void AutoUpdate(Func<bool> canDisplayMessage, Action<Version> updateFoundCallback)
         {

@@ -96,13 +96,13 @@
     <value>● Pour chercher des mises à jour du programme.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Pour télécharger des rapports d'erreurs.</value>
+    <value>● Ouvrir GitHub à votre demande.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Pour envoyer des statistiques anonymes d'utilisation.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Chaque fois qu'une erreur survient, il vous sera demandé si vous voulez l'envoyer. Vous pouvez vérifier quelle donnée est envoyée dans les rapports d'erreur et d'utilisation en inspectant leurs fichiers XML respectifs dans le dossier de BCUninstaller. Les données envoyées ne sont partagées avec aucune tierce partie. </value>
+    <value>Le ZIP contient uniquement le texte ci-dessous. Aucun envoi automatique.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Chercher automatiquement les mises à jour au démarrage 

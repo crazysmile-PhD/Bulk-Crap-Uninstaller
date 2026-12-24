@@ -81,7 +81,7 @@
     <value>BCUに関して問題があった場合や、新しい機能を提案したい場合は、これらのリンクをご確認ください：</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>GitHubで提出する（アカウントが必要です）</value>
+    <value>ローカルレポートのプレビュー</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>フィードバックを送信</value>

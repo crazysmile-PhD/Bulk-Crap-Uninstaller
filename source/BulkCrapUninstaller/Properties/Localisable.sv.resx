@@ -722,4 +722,9 @@ Du kan försöka inaktivera kollisionsdetektering i inställningarna, men det re
     <value>Avinstallationer</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Förhandsgranska lokal rapport</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Spara som…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>Öppna GitHub och ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU stängs på grund av ett allvarligt fel.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>ZIP-filen innehåller bara texten nedan. Inget laddas upp automatiskt.</value></data>
 </root>

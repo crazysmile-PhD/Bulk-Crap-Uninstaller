@@ -160,13 +160,11 @@ namespace BulkCrapUninstaller.Forms
 
         private void TestCrashBackgroundThread(object sender, EventArgs e)
         {
-            NBug.Settings.ReleaseMode = false;
             new Thread(() => throw new ArgumentException("TestCrashBackgroundThread", new IOException("Inner exception"))).Start();
         }
 
         private void TestCrashUiThread(object sender, EventArgs e)
         {
-            NBug.Settings.ReleaseMode = false;
             throw new ArgumentException("TestCrashUiThread", new IOException("Inner exception"));
         }
 

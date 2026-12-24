@@ -87,7 +87,7 @@
     <value>Condividi su Twitter</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Invia su GitHub (richiesto account GitHub)</value>
+    <value>Anteprima del rapporto locale</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Invia feedback</value>

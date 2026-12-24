@@ -673,4 +673,9 @@ Pode sentir-se tentado a desactivar o detector de conflitos nas configurações.
   <data name="Progress_Finishing_Icons" xml:space="preserve">
     <value>A carregar os ícones</value>
   </data>
+  <data name="ReportTitle" xml:space="preserve"><value>Pré-visualizar relatório local</value></data>
+  <data name="ReportSave" xml:space="preserve"><value>Guardar como…</value></data>
+  <data name="ReportGitHub" xml:space="preserve"><value>Abrir GitHub e ZIP</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>Um erro grave obriga o BCU a fechar.</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>O ZIP contém apenas o texto abaixo. Não há envio automático.</value></data>
 </root>

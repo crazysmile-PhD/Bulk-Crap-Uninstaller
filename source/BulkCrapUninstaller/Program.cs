@@ -196,59 +196,6 @@ namespace BulkCrapUninstaller
             }
         }
 
-        public static void StartLogCleaner()
-        {
-            try
-            {
-                const string cleanerName = "CleanLogs.bat";
-                var cleanerPath = Path.Combine(AssemblyLocation.FullName, cleanerName);
-
-                if (!File.Exists(cleanerPath))
-                {
-                    Console.WriteLine(@"WARNING: CleanLogs.bat doesn't exist, can't clean logs.");
-                    return;
-                }
-
-                var cleanerUri = PathToUri(cleanerPath);
-                if (cleanerUri.IsUnc)
-                {
-
-                    Process.Start(new ProcessStartInfo(cleanerPath) { UseShellExecute = true });
-                }
-                else
-                {
-
-                    var ps = new ProcessStartInfo
-                    {
-                        WorkingDirectory = AssemblyLocation.FullName,
-                        FileName = "cmd.exe",
-                        Arguments = "/c start /min " + cleanerName,
-                        UseShellExecute = true,
-                        WindowStyle = ProcessWindowStyle.Minimized
-                    };
-                    Process.Start(ps);
-                }
-            }
-            catch (Exception ex)
-            {
-
-                Console.WriteLine(ex);
-            }
-        }
-
-        private static Uri PathToUri(string filePath)
-        {
-            try
-            {
-                return new Uri(filePath);
-            }
-            catch (UriFormatException)
-            {
-                filePath = Path.GetFullPath(filePath);
-                return new Uri(filePath);
-            }
-        }
-
         public static void ClearCaches(bool showErrors)
         {
             try

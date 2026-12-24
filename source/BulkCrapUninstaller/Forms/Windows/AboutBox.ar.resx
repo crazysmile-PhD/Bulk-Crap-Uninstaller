@@ -93,9 +93,6 @@
   <data name="linkLabel1.Text" xml:space="preserve">
     <value>عرض قائمه الكائنات</value>
   </data>
-  <data name="linkLabel5.Text" xml:space="preserve">
-    <value>NBug</value>
-  </data>
   <data name="linkLabel2.Text" xml:space="preserve">
     <value>مزود الاعدادات المحمولة</value>
   </data>

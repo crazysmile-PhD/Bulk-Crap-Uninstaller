@@ -105,7 +105,7 @@
     <value>● Program güncellemelerini ara.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>● Hata raporlarını yükle.</value>
+    <value>● İstediğinizde GitHub'ı açmak.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>● Anonim kullanım istatistiklerini gönder.</value>
@@ -114,7 +114,7 @@
     <value>● Uygulama puanlarını almak ve yükle.</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>Bir hata oluştuğunda, göndermek istediğiniz zaman size sorulur. BCUninstaller dizinindeki ilgili XML dosyalarını inceleyerek hata ve kullanım raporlarında hangi verilerin gönderildiğini kontrol edebilirsiniz. Gönderilen veriler üçüncü taraflarla paylaşılmaz.</value>
+    <value>ZIP yalnızca aşağıdaki metni içerir. Otomatik olarak yüklenmez.</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Uygulama başlangıcında güncellemeleri otomatik olarak arayın</value>

@@ -83,7 +83,7 @@
 Se teve um problema com o BCU, ou se quiser sugerir um novo recurso, consulte estes links:</value>
   </data>
   <data name="buttonSubmitGithub.Text" xml:space="preserve">
-    <value>Envie para GitHub (Necessita de uma conta)</value>
+    <value>Pré-visualizar relatório local</value>
   </data>
   <data name="buttonSendFeedback.Text" xml:space="preserve">
     <value>Enviar comentário.</value>

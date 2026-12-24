@@ -9,7 +9,7 @@ using BulkCrapUninstaller.Properties;
 
 namespace BulkCrapUninstaller.Forms
 {
-    public partial class FeedbackBox : Form
+    internal sealed partial class FeedbackBox : Form
     {
         public static void ShowFeedbackBox(Form parent, bool showDisableCheckbox)
         {
@@ -56,12 +56,12 @@ namespace BulkCrapUninstaller.Forms
 
         private void buttonSubmitGithub_Click(object sender, EventArgs e)
         {
-            MainWindow.OpenUrls(new[] { new Uri(Resources.GithubNewIssueLink) });
+            ReportPreview.ShowReport(null);
         }
 
         private void buttonIssues_Click(object sender, EventArgs e)
         {
-            MainWindow.OpenUrls(new[] { new Uri(Resources.GithubIssuesLink) });
+            MainWindow.OpenUrls(new[] { new Uri(Klocman.DiagnosticReport.Issues) });
         }
 
         private void buttonTranslate_Click(object sender, EventArgs e)

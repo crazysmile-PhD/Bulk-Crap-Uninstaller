@@ -84,7 +84,7 @@
     <value>? للبحث عن تحديثات البرنامج.</value>
   </data>
   <data name="p4netDesc2.Text" xml:space="preserve">
-    <value>? لتحميل تقارير الخطا.</value>
+    <value>● فتح GitHub عند طلبك.</value>
   </data>
   <data name="p4netDesc3.Text" xml:space="preserve">
     <value>? لارسال احصاءات الاستخدام المجهول.</value>
@@ -203,7 +203,7 @@ uninstaller</value>
     <value>اللغة المحددة</value>
   </data>
   <data name="p4netErrors.Text" xml:space="preserve">
-    <value>الخاصة بهم في دليل المثبت. لا يتم مشاركه البيانات المرسلة مع اي اطراف ثالثه.XML في كل مره يحدث فيها خطا سيتم سؤالك عما اذا كنت تريد ارساله. يمكنك التحقق من البيانات التي يتم ارسالها في تقارير الخطا والاستخدام عن طريق فحص ملفات</value>
+    <value>لا يحتوي ملف ZIP إلا على النص أدناه. لا يتم رفع أي شيء تلقائيًا.</value>
   </data>
   <data name="pCorDesc.Text" xml:space="preserve">
     <value>مع مرور الوقت قد تجد ان بعض التطبيقات سوف ترفض الغاء التثبيت ، او سوف تختفي فقط من معظم مديري الغاء التثبيت.</value>

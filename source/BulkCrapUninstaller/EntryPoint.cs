@@ -3,167 +3,118 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Forms;
 using Klocman;
-using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
 using Klocman.Tools;
 
-namespace BulkCrapUninstaller
+namespace BulkCrapUninstaller;
+
+internal static class EntryPoint
 {
-    internal static class EntryPoint
+    private const string InstanceName = @"Global\BCU-singleinstance";
+    private static Mutex? _instance;
+
+    [STAThread]
+    public static void Main(string[] args)
     {
-        public static bool IsRestarting { get; internal set; }
-
-        private const string MUTEX_NAME = @"Global\BCU-singleinstance";
-        private static Mutex _mutex;
-
-        [STAThread]
-        public static void Main(string[] args)
+        ReportPreview.Install();
+        using var log = LogWriter.StartLogging();
+        try
         {
-            NBugConfigurator.SetupNBug();
-
-            using (LogWriter.StartLogging())
-            {
-                try
-                {
-                    Directory.SetCurrentDirectory(Program.AssemblyLocation.FullName);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-
-                try
-                {
-                    Application.SetCompatibleTextRenderingDefault(false);
-                    Application.EnableVisualStyles();
-
-                    _mutex = new Mutex(true, MUTEX_NAME, out var createdNew);
-                    if (!createdNew)
-                    {
-                        _mutex.Dispose();
-                        HandleBeingSecondInstance();
-                        return;
-                    }
-
-                    SetupDependancies();
-
-                    if(Properties.Settings.Default.WindowDpiAware)
-                        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
-
-                    var startupMgr = args.Contains("/startupmanager", StringComparison.OrdinalIgnoreCase) || 
-                                     args.Contains("/sm", StringComparison.OrdinalIgnoreCase);
-
-                    if (startupMgr)
-                        Application.Run(StartupManagerWindow.ShowManagerWindow());
-                    else
-                        Application.Run(new MainWindow());
-                }
-                finally
-                {
-                    ProcessShutdown();
-                }
-            }
+            Directory.SetCurrentDirectory(Program.AssemblyLocation.FullName);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
         }
 
-        private static void ProcessShutdown()
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.EnableVisualStyles();
+        // Existence of the handle denotes a running instance. No thread takes
+        // ownership, so a restart only needs to close it before starting the child.
+        _instance = new Mutex(false, InstanceName, out var created);
+        try
         {
-            if (!IsRestarting && !_mutex.SafeWaitHandle.IsClosed)
-                _mutex.ReleaseMutex();
-            _mutex.Dispose();
-
-            if (!IsRestarting && !Program.IsInstalled && !Program.EnableDebug)
-                Program.StartLogCleaner();
-        }
-
-        public static void Restart()
-        {
-            try
+            if (!created)
             {
-                IsRestarting = true;
-
-                _mutex.ReleaseMutex();
-                Application.Restart();
+                ShowFirstInstance();
+                return;
             }
-            catch (Exception ex)
-            {
-                PremadeDialogs.GenericError(ex);
-                IsRestarting = false;
-            }
-        }
-
-
-
-        private static void HandleBeingSecondInstance()
-        {
-            try
-            {
-                var location = Assembly.GetAssembly(typeof(EntryPoint))!.Location;
-                if (location.EndsWith(".dll")) location = location.Substring(0, location.Length - 3) + "exe";
-                var otherBcu = Process.GetProcesses().FirstOrDefault(x =>
-                {
-                    try
-                    {
-                        return string.Equals(x.MainModule!.FileName, location, StringComparison.OrdinalIgnoreCase);
-                    }
-                    catch
-                    {
-                        return false;
-                    }
-                });
-                var mainWind = otherBcu?.MainWindowHandle;
-                if (mainWind != null)
-                {
-                    try
-                    {
-                        NativeMethods.SetForegroundWindow(otherBcu.MainWindowHandle.ToInt32());
-                    }
-                    catch (Exception ex)
-                    {
-                        PremadeDialogs.GenericError(ex);
-                    }
-                }
-                else
-                {
-                    CustomMessageBox.ShowDialog(null, new CmbBasicSettings("BCUninstaller is already running", "BCUninstaller is already running", "You can start only one instance of BCUninstaller. Close previous instances and try again. If you don't see the BCUninstaller window or it's not responding, try closing it with Task Manager.", DrawingTools.ExtractAssociatedIcon(location), "OK"));
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-        }
-
-        private static class NativeMethods
-        {
-            [DllImport("user32.dll")]
-            public static extern int SetForegroundWindow(int hwnd);
-        }
-
-        private static void SetupDependancies()
-        {
 
             Program.PrepareSettings();
             CultureConfigurator.SetupCulture();
+            if (Properties.Settings.Default.WindowDpiAware)
+                Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 
-
-
-
-
-
-
-
+            var startup = args.Contains("/startupmanager", StringComparer.OrdinalIgnoreCase) ||
+                          args.Contains("/sm", StringComparer.OrdinalIgnoreCase);
+            using Form window = startup ? StartupManagerWindow.ShowManagerWindow() : new MainWindow();
+            Application.Run(window);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _instance, null)?.Dispose();
         }
     }
+
+    internal static void Restart()
+    {
+        Interlocked.Exchange(ref _instance, null)?.Dispose();
+        try
+        {
+            Application.Restart();
+        }
+        catch (Exception ex)
+        {
+            _instance = new Mutex(false, InstanceName);
+            PremadeDialogs.GenericError(ex);
+        }
+    }
+
+    private static void ShowFirstInstance()
+    {
+        using var current = Process.GetCurrentProcess();
+        var candidates = Process.GetProcessesByName(current.ProcessName);
+        try
+        {
+            foreach (var other in candidates)
+            {
+                try
+                {
+                    if (other.Id == current.Id || other.MainWindowHandle == IntPtr.Zero ||
+                        !string.Equals(other.MainModule?.FileName, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (SetForegroundWindow(other.MainWindowHandle)) return;
+                }
+                catch (Exception ex)
+                {
+                    Trace.WriteLine(ex);
+                }
+            }
+        }
+        finally
+        {
+            foreach (var candidate in candidates) candidate.Dispose();
+        }
+
+        const string title = "BCUninstaller is already running";
+        using var icon = DrawingTools.ExtractAssociatedIcon(Application.ExecutablePath);
+        CustomMessageBox.ShowDialog(null, new CmbBasicSettings(title, title,
+            "Close the previous instance before starting BCUninstaller again.", icon, Buttons.ButtonOk));
+    }
+
+    [DllImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr window);
 }
