@@ -10,7 +10,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Klocman;
-using Klocman.Tools;
 using Microsoft.Win32;
 
 namespace OculusHelper
@@ -75,7 +74,7 @@ namespace OculusHelper
                 }
 
             return libPaths.Select(x => x.Trim())
-                .Select(PathTools.ResolveVolumeIdToPath)
+                .Select(FileSystemGuard.ResolveVolumePath)
                 .Where(Directory.Exists)
                 .Distinct(StringComparer.OrdinalIgnoreCase);
         }

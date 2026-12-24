@@ -193,15 +193,6 @@ namespace BulkCrapUninstaller.Forms
                 throw new OperationCanceledException();
             }
 
-            try
-            {
-                FilesystemTools.CompressDirectory(dir, TimeSpan.FromMinutes(2));
-            }
-            catch
-            {
-
-            }
-
             RunBackup(dir);
         }
 

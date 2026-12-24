@@ -50,7 +50,7 @@ namespace UninstallTools.Junk.Finders
             });
         }
 
-        private static readonly string FullWindowsDirectoryName = PathTools.GetWindowsDirectory().FullName;
+        private static readonly string FullWindowsDirectoryName = UninstallToolsGlobalConfig.WindowsDirectory;
 
 
         protected FileSystemJunk GetJunkNodeFromLocation(IEnumerable<string> otherInstallLocations, string directory, ApplicationUninstallerEntry app)

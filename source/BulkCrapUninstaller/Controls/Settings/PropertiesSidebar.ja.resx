@@ -101,9 +101,6 @@
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>「NoRemove」タグが付けられた保護されたアイテムは、パブリッシャーが削除を推奨していないことを示しています。</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>tweaksを表示する</value>
-  </data>
   <data name="checkBoxShowUpdates.Text" xml:space="preserve">
     <value>アップデートを表示</value>
   </data>

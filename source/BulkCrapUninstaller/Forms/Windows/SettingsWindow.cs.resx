@@ -149,9 +149,6 @@ Použít celou cestu ke složce, jedna cesta na řádek. Neplatné cesty a neexi
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Jednotky (detekuje neregistrované aplikace)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Na základě předem definovaných pravidel</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Hledání aplikací v ...</value>
   </data>

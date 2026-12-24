@@ -179,9 +179,6 @@ BCU sẽ đợi cho đến khi lệnh hiện tại chạy xong rồi mới thự
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Ổ đĩa (Để phát hiện các ứng dụng không có thông tin đăng ký)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Dựa trên các quy tắc đã định nghĩa trước</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Tìm kiếm ứng dụng trong...</value>
   </data>

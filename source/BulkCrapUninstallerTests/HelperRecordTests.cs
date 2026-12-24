@@ -6,7 +6,6 @@ using System.Linq;
 using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32.Interop;
-using ScriptHelper;
 using StoreAppHelper;
 
 namespace BulkCrapUninstallerTests;
@@ -34,20 +33,6 @@ internal sealed class HelperRecordTests
         Assert.AreNotSame(apps[0], apps[1]);
     }
 
-    [TestMethod]
-    public void ScriptQueryWritesBothUninstallCommandsAndKeepsPunctuation()
-    {
-        const string command = "\"D:\\Apps and Tools\\ScriptHelper.exe\" uninstall Tweak-Id";
-        var tweak = new Tweaks.TweakRecord("測試設定", "A: B", "Tweak-Id", command);
-        using var output = new StringWriter(CultureInfo.InvariantCulture);
-        HelperRecordWriter.WriteAll(output, new[] { tweak });
-        var record = HelperRecordReader.Read(output.ToString()).Single();
-        Assert.HasCount(5, record);
-        Assert.AreEqual("A: B", record["Publisher"]);
-        Assert.AreEqual("測試設定", record["DisplayName"]);
-        Assert.AreEqual(command, record["UninstallString"]);
-        Assert.AreEqual(command, record["QuietUninstallString"]);
-    }
 
     [TestMethod]
     public void InvalidOrZeroErrorNumbersNeverReportSuccess()

@@ -72,8 +72,8 @@ namespace BulkCrapUninstallerTests
             var actual = ApplicationUninstallerFactory.CreateDefaultIndependentFactories(new ApplicationDiscoveryOptions()).Select(x => x.GetType()).ToArray();
             var expected = new[]
             {
-                typeof(ChocolateyFactory), typeof(OculusFactory), typeof(PredefinedFactory),
-                typeof(ScoopFactory), typeof(ScriptFactory), typeof(SteamFactory),
+                typeof(ChocolateyFactory), typeof(OculusFactory),
+                typeof(ScoopFactory), typeof(SteamFactory),
                 typeof(StoreAppFactory), typeof(WindowsFeatureFactory)
             };
             CollectionAssert.AreEqual(expected, actual);
@@ -84,7 +84,7 @@ namespace BulkCrapUninstallerTests
         {
             var options = new ApplicationDiscoveryOptions
             {
-                ScanChocolatey = false, ScanOculus = false, ScanPreDefined = false, ScanScoop = false,
+                ScanChocolatey = false, ScanOculus = false, ScanScoop = false,
                 ScanStoreApps = false, ScanWinFeatures = false, ScanSteam = true
             };
             var sources = ApplicationUninstallerFactory.CreateDefaultIndependentFactories(options).Select(x => x.GetType()).ToArray();
@@ -147,13 +147,13 @@ namespace BulkCrapUninstallerTests
         {
             var settings = new Settings
             {
-                ScanRegistry = false, ScanDrives = true, ScanPreDefined = false, ScanSteam = true,
+                ScanRegistry = false, ScanDrives = true, ScanSteam = true,
                 ScanStoreApps = false, ScanOculus = true, ScanWinFeatures = false,
                 ScanChocolatey = false, ScanScoop = true
             };
             var options = DesktopDiscoverySettings.Capture(settings, null);
-            CollectionAssert.AreEqual(new[] { false, true, false, true, false, true, false, false, true },
-                new[] { options.ScanRegistry, options.ScanDrives, options.ScanPreDefined, options.ScanSteam,
+            CollectionAssert.AreEqual(new[] { false, true, true, false, true, false, false, true },
+                new[] { options.ScanRegistry, options.ScanDrives, options.ScanSteam,
                     options.ScanStoreApps, options.ScanOculus, options.ScanWinFeatures,
                     options.ScanChocolatey, options.ScanScoop });
         }

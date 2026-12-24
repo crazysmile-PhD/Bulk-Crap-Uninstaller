@@ -506,9 +506,6 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Только веб-браузеры</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Показать твики</value>
-  </data>
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Быстрая фильтрация</value>
   </data>

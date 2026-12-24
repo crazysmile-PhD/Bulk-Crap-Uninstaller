@@ -152,9 +152,6 @@ BCU чекатиме завершення поточної команди, пе�
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Диски (виявлення незареєстрованих програм)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>На основі попередньо визначених правил</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Шукати програми в...</value>
   </data>

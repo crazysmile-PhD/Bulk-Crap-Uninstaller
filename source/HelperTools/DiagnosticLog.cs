@@ -11,7 +11,7 @@ internal static class DiagnosticLog
     private const int MaxLogBytes = 512 * 1024;
     private static readonly string[] Applications =
     [
-        "BCUninstaller", "OculusHelper", "ScriptHelper", "SteamHelper",
+        "BCUninstaller", "OculusHelper", "SteamHelper",
         "StoreAppHelper", "UniversalUninstaller"
     ];
 
@@ -61,7 +61,7 @@ internal static class DiagnosticLog
         if (split <= prefix.Length || split + separator.Length >= line.Length - suffix.Length) return;
         var factory = line[prefix.Length..split];
         if (factory is not ("RegistryFactory" or "DirectoryFactory" or "ChocolateyFactory" or "OculusFactory" or
-            "PredefinedFactory" or "ScoopFactory" or "ScriptFactory" or "SteamFactory" or "StoreAppFactory" or
+            "ScoopFactory" or "SteamFactory" or "StoreAppFactory" or
             "WindowsFeatureFactory")) return;
         if (uint.TryParse(line[(split + separator.Length)..^suffix.Length], NumberStyles.None, CultureInfo.InvariantCulture, out var ms))
             output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{factory} {ms} ms"));

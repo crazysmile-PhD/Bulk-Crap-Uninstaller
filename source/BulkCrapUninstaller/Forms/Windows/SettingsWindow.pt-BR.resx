@@ -145,9 +145,6 @@ O BCU aguardará até que o comando em execução seja finalizado antes de execu
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Drives (detecta aplicativos não registrados)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Com base em regras pré-definidas</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Procurar aplicativos em...</value>
   </data>

@@ -25,13 +25,13 @@ namespace UninstallTools
             StockProgramFiles = new[]
             {
                 Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                WindowsTools.GetProgramFilesX86Path()
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)
             }.Distinct().ToList();
 
             AppInfoCachePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "BCUninstaller", "InfoCache.json");
 
-            _pf32 = WindowsTools.GetProgramFilesX86Path();
+            _pf32 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
             _pf64 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
             if (string.IsNullOrWhiteSpace(_pf64) || PathTools.PathsEqual(_pf32, _pf64)) _pf64 = null;
         }

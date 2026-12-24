@@ -5,6 +5,7 @@
 
 #nullable enable
 using System;
+using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.IO;
 using System.Management;
@@ -62,7 +63,7 @@ public sealed class WindowsFeatureFactory : IIndependantUninstallerFactory
             UninstallerKind = UninstallerType.WindowsFeature,
             Publisher = "Microsoft Corporation",
             IsValid = true,
-            Is64Bit = Environment.Is64BitProcess ? MachineType.X64 : MachineType.X86,
+            Is64Bit = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? MachineType.ARM64 : MachineType.X64,
             RatingId = "WindowsFeature_" + name
         };
     }

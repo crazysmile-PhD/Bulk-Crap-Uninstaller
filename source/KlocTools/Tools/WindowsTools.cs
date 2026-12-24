@@ -12,14 +12,12 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 using Klocman.Extensions;
-using Klocman.Native;
 using Microsoft.Win32;
 
 namespace Klocman.Tools
 {
     public static class WindowsTools
     {
-        private static readonly string CplPath = Path.Combine(Environment.SystemDirectory, "control.exe");
 
         private static readonly IEnumerable<string> LibraryTypes = new[]
         {
@@ -186,48 +184,9 @@ namespace Klocman.Tools
             "ZL9"
         };
 
-        public static string DefaultValueName => string.Empty;
-
-        public static string GetProgramFilesX86Path()
-        {
-            var result = Environment.GetEnvironmentVariable("ProgramFiles(x86)");
-            if (result.IsNotEmpty())
-                return result;
-
-            return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        }
-
-
-
-
-        public static string GetSystemDrive()
-        {
-            return Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows));
-        }
-
-
-
-
-        public static string GetSystemDriveName()
-        {
-            return Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows))?.TrimEnd('\\', '/');
-        }
-
-
-
-
         public static string[] GetInstalledWebBrowsers()
         {
-
-            var results = new List<string>(new[]
-            {
-                Path.Combine(GetProgramFilesX86Path(), @"Internet Explorer\iexplore.exe"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Internet Explorer\iexplore.exe"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdgeCP.exe"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdge.exe")
-            }.Where(File.Exists));
-
-
+            var results = new List<string>();
             foreach (var internetKeyName in new[]
             {
                 @"SOFTWARE\Clients\StartMenuInternet",
@@ -259,23 +218,10 @@ namespace Klocman.Tools
             return results.Distinct((x, y) => x.Equals(y, StringComparison.InvariantCultureIgnoreCase)).ToArray();
         }
 
-
-
-
-
-
-
         public static bool IsExectuable(string filename, bool onlySystemTypes)
         {
             return IsExectuable(filename, onlySystemTypes, false);
         }
-
-
-
-
-
-
-
 
         public static bool IsExectuable(string filename, bool onlySystemTypes, bool includeLibraries)
         {
@@ -295,45 +241,9 @@ namespace Klocman.Tools
             return false;
         }
 
-
-
-
-
-
-
-
-        public static void OpenControlPanelApplet(ControlPanelCanonicalNames target)
-        {
-            try
-            {
-                new ProcessStartInfo(CplPath, "/name Microsoft." + target) { UseShellExecute = true }.Start();
-            }
-            catch (Exception ex)
-            {
-                throw new IOException("Failed to open control panel entry", ex);
-            }
-        }
-
-
-
         public static void OpenExplorerFocusedOnObject(string objectPath)
         {
-            if (objectPath == null)
-            {
-                throw new ArgumentNullException(nameof(objectPath));
-            }
-            try
-            {
-                new ProcessStartInfo("explorer.exe", string.Format("/select,\"{0}\"", objectPath)).Start();
-            }
-            catch (ArgumentNullException)
-            {
-                throw;
-            }
-            catch (Exception e)
-            {
-                throw new IOException(e.Message, e);
-            }
+            using var explorer = Process.Start(WindowsCommands.ShowInExplorer(objectPath));
         }
 
         public static string ResolveShortcut(string filename) => ReadShortcut(filename, false);
@@ -394,55 +304,26 @@ namespace Klocman.Tools
             internal struct FLASHWINFO
             {
 
-
-
                 public uint cbSize;
-
-
 
                 public IntPtr hwnd;
 
-
-
                 public uint dwFlags;
 
-
-
                 public uint uCount;
-
-
 
                 public uint dwTimeout;
             }
 
-
-
-
             internal const uint FLASHW_STOP = 0;
-
-
-
 
             internal const uint FLASHW_CAPTION = 1;
 
-
-
-
             internal const uint FLASHW_TRAY = 2;
-
-
-
-
 
             internal const uint FLASHW_ALL = 3;
 
-
-
-
             internal const uint FLASHW_TIMER = 4;
-
-
-
 
             internal const uint FLASHW_TIMERNOFG = 12;
 
@@ -455,12 +336,7 @@ namespace Klocman.Tools
 
                 SLGP_SHORTPATH = 0x1,
 
-
                 SLGP_UNCPRIORITY = 0x2,
-
-
-
-
 
                 SLGP_RAWPATH = 0x4
             }
@@ -486,47 +362,22 @@ namespace Klocman.Tools
             internal enum SLR_FLAGS
             {
 
-
-
-
-
-
-
-
-
                 SLR_NO_UI = 0x1,
-
 
                 SLR_ANY_MATCH = 0x2,
 
-
-
-
-
-
                 SLR_UPDATE = 0x4,
-
 
                 SLR_NOUPDATE = 0x8,
 
-
                 SLR_NOSEARCH = 0x10,
-
 
                 SLR_NOTRACK = 0x20,
 
-
-
-
-
-
-
                 SLR_NOLINKINFO = 0x40,
-
 
                 SLR_INVOKE_MSI = 0x80
             }
-
 
             [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown),
              Guid("000214F9-0000-0000-C000-000000000046")]
@@ -536,55 +387,38 @@ namespace Klocman.Tools
                 void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile, int cchMaxPath,
                     ref WIN32_FIND_DATAW pfd, SLGP_FLAGS fFlags);
 
-
                 void GetIDList(out IntPtr ppidl);
-
 
                 void SetIDList(IntPtr pidl);
 
-
                 void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName, int cchMaxName);
-
 
                 void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
 
-
                 void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszDir, int cchMaxPath);
-
 
                 void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
 
-
                 void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszArgs, int cchMaxPath);
-
 
                 void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
 
-
                 void GetHotkey(out short pwHotkey);
-
 
                 void SetHotkey(short wHotkey);
 
-
                 void GetShowCmd(out int piShowCmd);
 
-
                 void SetShowCmd(int iShowCmd);
-
 
                 void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszIconPath,
                     int cchIconPath, out int piIcon);
 
-
                 void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
-
 
                 void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszPathRel, int dwReserved);
 
-
                 void Resolve(IntPtr hwnd, SLR_FLAGS fFlags);
-
 
                 void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
             }
@@ -619,7 +453,6 @@ namespace Klocman.Tools
                 [PreserveSig]
                 void GetCurFile([In, MarshalAs(UnmanagedType.LPWStr)] string ppszFileName);
             }
-
 
             [
                 ComImport,

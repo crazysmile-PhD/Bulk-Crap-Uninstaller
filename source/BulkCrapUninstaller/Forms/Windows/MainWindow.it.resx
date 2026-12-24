@@ -503,9 +503,6 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Solo browser web</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Visualizza ottimizzazioni</value>
-  </data>
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>Filtro &amp;rapido</value>
   </data>

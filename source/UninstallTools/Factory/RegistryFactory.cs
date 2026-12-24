@@ -115,14 +115,10 @@ namespace UninstallTools.Factory
 
         internal static IEnumerable<RegistryLocation> GetUninstallRoots()
         {
-            var is64Bit = ProcessTools.Is64BitProcess;
-            yield return new(Registry.LocalMachine, RegUninstallersKeyDirect, is64Bit);
-            yield return new(Registry.CurrentUser, RegUninstallersKeyDirect, is64Bit);
-            if (is64Bit)
-            {
-                yield return new(Registry.LocalMachine, RegUninstallersKeyWow, false);
-                yield return new(Registry.CurrentUser, RegUninstallersKeyWow, false);
-            }
+            yield return new(Registry.LocalMachine, RegUninstallersKeyDirect, true);
+            yield return new(Registry.CurrentUser, RegUninstallersKeyDirect, true);
+            yield return new(Registry.LocalMachine, RegUninstallersKeyWow, false);
+            yield return new(Registry.CurrentUser, RegUninstallersKeyWow, false);
         }
 
         private static string GetAboutUrl(RegistryKey uninstallerKey)

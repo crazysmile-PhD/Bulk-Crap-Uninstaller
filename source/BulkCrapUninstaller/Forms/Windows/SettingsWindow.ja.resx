@@ -180,9 +180,6 @@
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>ドライブ（登録されていないアプリを検出）</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>定義済みのルールに基づく</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>...でアプリケーションを検索</value>
   </data>

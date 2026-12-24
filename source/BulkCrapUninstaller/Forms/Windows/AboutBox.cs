@@ -8,6 +8,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman.Extensions;
@@ -24,18 +25,8 @@ namespace BulkCrapUninstaller.Forms
             labelVersion.Text += AssemblyVersion;
             labelCopyright.Text = AssemblyCopyright;
             labelCompanyName.Text = AssemblyCompany;
-            labelis64.Text += ProcessTools.Is64BitProcess.ToYesNo();
-            Assembly.GetExecutingAssembly().Modules.First().GetPEKind(out var pekind, out var ifmachine);
-            string machine;
-            if (Enum.IsDefined<ImageFileMachine>(ifmachine))
-            {
-                machine = Enum.GetName<ImageFileMachine>(ifmachine);
-            } else
-
-            {
-                machine = "ARM64";
-            }
-                labelArchitecture.Text += machine;
+            labelis64.Text = RuntimeInformation.FrameworkDescription;
+            labelArchitecture.Text += RuntimeInformation.ProcessArchitecture.ToString();
             labelPortable.Text += Program.IsInstalled.ToYesNo();
 
             var translationCredits = new[]

@@ -28,15 +28,13 @@ public sealed class WinFormsCleanupSafetyTests
         ScanRegistry = registry,
         ScanSteam = helper == "SteamHelper.exe",
         ScanOculus = helper == "OculusHelper.exe",
-        ScanStoreApps = helper == "StoreAppHelper.exe",
-        ScanPreDefined = helper == "ScriptHelper.exe"
+        ScanStoreApps = helper == "StoreAppHelper.exe"
     };
 
     [TestMethod]
     [DataRow("SteamHelper.exe")]
     [DataRow("OculusHelper.exe")]
     [DataRow("StoreAppHelper.exe")]
-    [DataRow("ScriptHelper.exe")]
     public void OnlyEnabledHelpersAreRequired(string helper)
     {
         InventorySnapshot Discover(string enabled) =>
@@ -52,9 +50,9 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [TestMethod]
-    public void DefaultInventoryCanBeReviewedWithOnlyTheFourApplicationHelpers()
+    public void DefaultInventoryCanBeReviewedWithOnlyTheThreeApplicationHelpers()
     {
-        foreach (var helper in new[] { "SteamHelper.exe", "OculusHelper.exe", "StoreAppHelper.exe", "ScriptHelper.exe" })
+        foreach (var helper in new[] { "SteamHelper.exe", "OculusHelper.exe", "StoreAppHelper.exe" })
             File.WriteAllText(Path.Combine(_folder.FullName, helper), string.Empty);
 
         var snapshot = InventorySnapshot.Discover(new ApplicationDiscoveryOptions(), _folder.FullName, _ => [_app]);

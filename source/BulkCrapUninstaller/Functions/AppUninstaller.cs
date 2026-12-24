@@ -19,7 +19,6 @@ using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
-using Klocman.Native;
 using Klocman.Tools;
 using UninstallTools;
 using UninstallTools.Factory;

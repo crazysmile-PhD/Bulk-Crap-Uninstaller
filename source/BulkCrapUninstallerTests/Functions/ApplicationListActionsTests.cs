@@ -12,20 +12,20 @@ namespace BulkCrapUninstallerTests.Functions;
 public class ApplicationListActionsTests
 {
     [TestMethod]
-    public void EachPresetOverwritesAllEightSwitchesInBindingOrder()
+    public void EachPresetOverwritesAllSwitchesInBindingOrder()
     {
         var names = new[]
         {
             nameof(Settings.AdvancedDisplayOrphans), nameof(Settings.FilterHideMicrosoft),
             nameof(Settings.FilterShowSystemComponents), nameof(Settings.FilterShowProtected),
             nameof(Settings.FilterShowUpdates), nameof(Settings.FilterShowWinFeatures),
-            nameof(Settings.FilterShowStoreApps), nameof(Settings.FilterShowTweaks)
+            nameof(Settings.FilterShowStoreApps)
         };
 
         static bool[] Read(Settings s) =>
         [
             s.AdvancedDisplayOrphans, s.FilterHideMicrosoft, s.FilterShowSystemComponents,
-            s.FilterShowProtected, s.FilterShowUpdates, s.FilterShowWinFeatures, s.FilterShowStoreApps, s.FilterShowTweaks
+            s.FilterShowProtected, s.FilterShowUpdates, s.FilterShowWinFeatures, s.FilterShowStoreApps
         ];
 
         void Check(ListFilterPreset preset, params bool[] expected)
@@ -40,10 +40,10 @@ public class ApplicationListActionsTests
             CollectionAssert.AreEqual(names, changes);
         }
 
-        Check(ListFilterPreset.Basic, false, true, false, false, false, false, true, false);
-        Check(ListFilterPreset.Advanced, true, true, false, false, false, false, true, true);
-        Check(ListFilterPreset.SystemComponents, false, false, true, false, false, true, true, true);
-        Check(ListFilterPreset.Everything, true, false, true, true, true, true, true, true);
+        Check(ListFilterPreset.Basic, false, true, false, false, false, false, true);
+        Check(ListFilterPreset.Advanced, true, true, false, false, false, false, true);
+        Check(ListFilterPreset.SystemComponents, false, false, true, false, false, true, true);
+        Check(ListFilterPreset.Everything, true, false, true, true, true, true, true);
     }
 
     [TestMethod]
@@ -60,14 +60,14 @@ public class ApplicationListActionsTests
             yield return new ApplicationUninstallerEntry
             {
                 UninstallerKind = UninstallerType.WindowsFeature, IsOrphaned = true,
-                SystemComponent = true, RatingId = "Tweak-sample"
+                SystemComponent = true
             };
         }
 
         var all = new ApplicationCategories(Inventory());
         Assert.AreEqual(1, passes);
         Assert.IsTrue(all.StoreApps && all.WindowsFeatures && all.Protected && all.Updates);
-        Assert.IsTrue(all.Orphans && all.SystemComponents && all.Invalid && all.Tweaks);
+        Assert.IsTrue(all.Orphans && all.SystemComponents && all.Invalid);
         Assert.AreEqual(default(ApplicationCategories), new ApplicationCategories([]));
         Assert.AreEqual(default(ApplicationCategories),
             new ApplicationCategories([new ApplicationUninstallerEntry { IsValid = true }]));

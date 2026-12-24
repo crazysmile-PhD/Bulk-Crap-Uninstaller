@@ -101,9 +101,6 @@ Các trình điều khiển (Driver) thường được đánh dấu bằng th�
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>Các mục được bảo vệ sẽ có thẻ "NoRemove", nghĩa là nhà phát hành không muốn bạn gỡ bỏ chúng.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Hiển thị các bản tinh chỉnh (Tweaks)</value>
-  </data>
   <data name="checkBoxShowUpdates.Text" xml:space="preserve">
     <value>Hiển thị các ứng dụng cập nhật</value>
   </data>

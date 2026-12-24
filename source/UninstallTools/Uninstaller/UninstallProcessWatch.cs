@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using Klocman.Extensions;
+using Klocman.Tools;
 
 namespace UninstallTools.Uninstaller;
 
@@ -16,23 +16,18 @@ internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> exist
     internal IReadOnlyList<Process> Processes => _processes;
     internal bool ObservationOnly { get; private set; }
 
-    internal static HashSet<int> CaptureRunningIds()
-    {
-        var ids = new HashSet<int>();
-        foreach (var process in Process.GetProcesses())
-        {
-            using (process) ids.Add(process.Id);
-        }
-        return ids;
-    }
+    internal static HashSet<int> CaptureRunningIds() => [.. ProcessSnapshot.Capture().ProcessIds];
 
     internal bool Refresh(bool vendor, string? installLocation)
     {
         if (!vendor)
         {
+            var snapshot = ProcessSnapshot.Capture();
             var count = _processes.Count;
+            var known = new HashSet<int>();
+            foreach (var tracked in _processes) known.Add(tracked.Id);
             for (var i = 0; i < count; i++)
-                _processes.AddRange(_processes[i].GetChildProcesses());
+                _processes.AddRange(snapshot.ChildrenOf(_processes[i], known));
         }
 
         var seen = new HashSet<int>();

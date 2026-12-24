@@ -99,9 +99,6 @@
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>Τα προστατευόμενα στοιχεία είναι επισημασμένα με την ταμπέλα "Όχι Αφαίρεση" που σημαίνει ότι ότι ο εκδότης δεν θέλει να τα αφαιρέσετε.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Εμφάνιση βελτιώσεων</value>
-  </data>
   <data name="checkBoxShowUpdates.Text" xml:space="preserve">
     <value>Εμφάνιση ενημερώσεων</value>
   </data>

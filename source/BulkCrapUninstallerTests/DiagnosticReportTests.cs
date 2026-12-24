@@ -64,7 +64,7 @@ internal sealed class DiagnosticReportTests
     }
 
     [TestMethod]
-    public void LargeLogsReadOnlyTheBoundedTailOfFiveNewestKnownFiles()
+    public void LargeLogsReadOnlyTheBoundedTailOfKnownFiles()
     {
         using (var file = new StreamWriter(Path.Combine(_root.FullName, "BCUninstaller.log")))
         {
@@ -72,16 +72,16 @@ internal sealed class DiagnosticReportTests
             for (var i = 0; i < 100000; i++)
                 file.WriteLine(string.Create(CultureInfo.InvariantCulture, $"[Performance] Factory DirectoryFactory took {i}ms to finish"));
         }
-        var oldest = Path.Combine(_root.FullName, "SteamHelper.log");
+        var oldest = Path.Combine(_root.FullName, "other-user-data.log");
         File.WriteAllText(oldest, "Application startup");
         File.SetLastWriteTimeUtc(oldest, DateTime.UtcNow.AddDays(-1));
-        foreach (var name in new[] { "OculusHelper", "ScriptHelper", "UniversalUninstaller", "StoreAppHelper" })
+        foreach (var name in new[] { "OculusHelper", "UniversalUninstaller", "StoreAppHelper" })
             File.WriteAllText(Path.Combine(_root.FullName, name + ".log"), "Application startup");
         var report = new DiagnosticReport(null, Version, _root.FullName);
         var path = report.Save(_root.FullName);
         var content = ReadArchive(path);
         Assert.DoesNotContain("SteamFactory", content);
-        Assert.DoesNotContain("SteamHelper", content);
+        Assert.DoesNotContain("other-user-data", content);
         StringAssert.Contains(content, "DirectoryFactory 99999 ms", StringComparison.Ordinal);
         Assert.IsLessThan(512 * 1024, content.Length);
         Assert.IsLessThanOrEqualTo(5L * 1024 * 1024, new FileInfo(path).Length);

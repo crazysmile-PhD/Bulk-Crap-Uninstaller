@@ -134,9 +134,6 @@ Agrupar la mayoría de las columnas usa filtrado inteligente.</value>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Configuración de la vista de lista</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Mostrar retoques</value>
-  </data>
   <data name="checkBoxHighlightSpecial.Text" xml:space="preserve">
     <value>Destacar los desinstaladores especiales</value>
   </data>

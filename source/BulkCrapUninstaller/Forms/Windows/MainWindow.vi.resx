@@ -323,9 +323,6 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Chỉ những trình duyệt web</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Xem các tinh chỉnh (Tweaks)</value>
-  </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>Xem ứng dụng không có thông tin đăng ký</value>
   </data>

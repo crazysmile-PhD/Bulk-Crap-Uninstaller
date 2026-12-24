@@ -15,7 +15,6 @@ using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
 using Klocman.IO;
-using Klocman.Native;
 using Klocman.Subsystems;
 using Klocman.Tools;
 using SimpleTreeMap;
@@ -27,7 +26,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using UninstallTools;
@@ -127,21 +126,9 @@ namespace BulkCrapUninstaller.Forms
 
             Icon = Resources.Icon_Logo;
 
-            Assembly.GetExecutingAssembly().Modules.First().GetPEKind(out var pekind, out var ifmachine);
-            bool isProbablyARM64;
-            if (Enum.IsDefined<ImageFileMachine>(ifmachine))
-            {
-                isProbablyARM64 = false;
-            }
-            else
-
-            {
-                isProbablyARM64 = true;
-            }
             MainTitleBarText = Text.Append(" v", Program.AssemblyVersion.ToString(Program.AssemblyVersion.Build != 0 ? 3 : 2))
                 .AppendIf(!Program.IsInstalled, " ", Localisable.StrIsPortable)
-                .AppendIf(ProcessTools.Is64BitProcess, " ", Localisable.Str64Bit)
-                .AppendIf(isProbablyARM64, " ", "ARM")
+                .Append(" ", RuntimeInformation.ProcessArchitecture.ToString())
                 .AppendIf(Program.EnableDebug, " ", Localisable.StrDebug);
             Text = MainTitleBarText;
 
@@ -555,7 +542,6 @@ namespace BulkCrapUninstaller.Forms
             settings.Subscribe(RefreshList, x => x.FilterShowProtected, this);
             settings.Subscribe(RefreshList, x => x.FilterShowStoreApps, this);
             settings.Subscribe(RefreshList, x => x.FilterShowWinFeatures, this);
-            settings.Subscribe(RefreshList, x => x.FilterShowTweaks, this);
 
             settings.Subscribe((sender, args) =>
             {
@@ -900,7 +886,7 @@ namespace BulkCrapUninstaller.Forms
         {
             try
             {
-                WindowsTools.OpenControlPanelApplet(ControlPanelCanonicalNames.ProgramsAndFeatures);
+                using var settings = Process.Start(WindowsCommands.InstalledApps());
             }
             catch (Exception ex)
             {
@@ -1198,7 +1184,6 @@ namespace BulkCrapUninstaller.Forms
             _categories = new ApplicationCategories(_listView.AllUninstallers);
             propertiesSidebar.StoreAppsEnabled = _categories.StoreApps;
             propertiesSidebar.WinFeaturesEnabled = _categories.WindowsFeatures;
-            propertiesSidebar.ShowTweaksEnabled = _categories.Tweaks;
             propertiesSidebar.OrphansEnabled = _categories.Orphans;
             propertiesSidebar.ProtectedEnabled = _categories.Protected;
             propertiesSidebar.SysCompEnabled = _categories.SystemComponents;
@@ -1342,7 +1327,7 @@ namespace BulkCrapUninstaller.Forms
         {
             try
             {
-                WindowsTools.OpenControlPanelApplet(ControlPanelCanonicalNames.Recovery);
+                using var protection = Process.Start(WindowsCommands.SystemProtection());
             }
             catch (Exception ex)
             {
@@ -1530,11 +1515,6 @@ namespace BulkCrapUninstaller.Forms
         private void onlyWebBrowsersToolStripMenuItem_Click(object sender, EventArgs e) =>
             ApplyPreset(ListFilterPreset.Everything, nameof(ApplicationUninstallerEntry.IsWebBrowser));
 
-        private void viewTweaksToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ApplyPreset(ListFilterPreset.Everything);
-            filterEditor1.Search(true.ToString(), ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsScriptTweak));
-        }
 
         private void createRestorePointToolStripMenuItem_Click(object sender, EventArgs e)
         {

@@ -149,9 +149,6 @@ BCU будет ждать завершения одной команды для 
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Диски (обнаружение незарегистрированных приложений)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Основываясь на предопределённых правилах</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Поиск приложений в...</value>
   </data>

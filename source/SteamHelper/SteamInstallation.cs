@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Klocman.Extensions;
 using Microsoft.Win32;
 
 #nullable enable
@@ -111,14 +110,14 @@ namespace SteamHelper
                 {
                     if (key == null) continue;
 
-                    var path = key.GetStringSafe(@"InstallPath");
+                    var path = key.GetValue("InstallPath") as string;
                     if (!string.IsNullOrWhiteSpace(path) && Exists(path, directory: true))
                         return path;
                 }
             }
 
             using var commandKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Classes\steam\Shell\Open\Command");
-            var command = commandKey?.GetStringSafe(null);
+            var command = commandKey?.GetValue(null) as string;
             if (string.IsNullOrWhiteSpace(command)) return null;
             var location = Path.GetDirectoryName(GetExecutableFromCommand(command));
             return !string.IsNullOrWhiteSpace(location) && Exists(location, directory: true) ? location : null;

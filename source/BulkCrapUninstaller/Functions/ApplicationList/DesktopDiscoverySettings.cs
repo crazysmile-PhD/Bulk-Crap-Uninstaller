@@ -24,7 +24,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             {
                 ScanRegistry = settings.ScanRegistry,
                 ScanDrives = settings.ScanDrives,
-                ScanPreDefined = settings.ScanPreDefined,
                 ScanSteam = settings.ScanSteam,
                 ScanStoreApps = settings.ScanStoreApps,
                 ScanOculus = settings.ScanOculus,

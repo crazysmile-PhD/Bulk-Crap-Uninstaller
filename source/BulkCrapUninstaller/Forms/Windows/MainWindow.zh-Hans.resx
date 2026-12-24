@@ -335,9 +335,6 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>仅网页浏览器</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>查看调整</value>
-  </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>查看未注册应用</value>
   </data>

@@ -144,7 +144,4 @@ Achtung: Vor dem Entfernen dieser Anwendungen bitte genau überprüfen, ob sie n
   <data name="checkBoxHighlightSpecial.ToolTip" xml:space="preserve">
     <value>Benutze Farben für spezielle Programme wie z.B. Windows Store Programme oder Eigenschaften.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Änderungen anzeigen</value>
-  </data>
 </root>

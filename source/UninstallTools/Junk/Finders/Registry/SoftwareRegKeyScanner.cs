@@ -65,7 +65,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
     private static IEnumerable<string> DefaultRoots()
     {
         string[] roots = [KeyLm, KeyCu, KeyCu + VirtualStore, KeyLm + VirtualStore];
-        return ProcessTools.Is64BitProcess ? roots.Concat(roots.Select(path => path + Wow)) : roots;
+        return roots.Concat(roots.Select(path => path + Wow));
     }
 
     public override string CategoryName => Localisation.Junk_Registry_GroupName;

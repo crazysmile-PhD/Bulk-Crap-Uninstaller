@@ -15,7 +15,6 @@ namespace UninstallTools.Factory
     {
         public bool ScanRegistry { get; init; } = true;
         public bool ScanDrives { get; init; } = true;
-        public bool ScanPreDefined { get; init; } = true;
         public bool ScanSteam { get; init; } = true;
         public bool ScanStoreApps { get; init; } = true;
         public bool ScanOculus { get; init; } = true;

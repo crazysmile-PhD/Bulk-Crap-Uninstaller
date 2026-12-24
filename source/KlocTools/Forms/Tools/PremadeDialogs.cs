@@ -127,9 +127,7 @@ namespace Klocman.Forms.Tools
             var entryAsy = Assembly.GetEntryAssembly();
             if (entryAsy != null)
             {
-                entryAsy.ManifestModule.GetPEKind(out var peKind, out var machine);
-                var bits = ProcessTools.Is64BitProcess ? "64bit" : "32bit";
-                additionalInfo = $"{entryAsy.FullName} | {peKind} | {machine} | {Environment.OSVersion} | {bits}\n{additionalInfo}";
+                additionalInfo = $"{entryAsy.FullName} | {RuntimeInformation.ProcessArchitecture} | {Environment.OSVersion}\n{additionalInfo}";
             }
 
             if (DefaultOwner != null)

@@ -189,9 +189,6 @@ Verwenden Sie vollständige Verzeichnispfade, ein Pfad pro Zeile. Ungültige Pfa
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Laufwerke (Erkennung nicht registrieter Programme)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Basierend auf vordefinierten Regeln</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Suche nach Programmen in...</value>
   </data>

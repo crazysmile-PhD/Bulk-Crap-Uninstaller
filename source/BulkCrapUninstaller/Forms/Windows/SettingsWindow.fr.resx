@@ -150,9 +150,6 @@ Utilisez des chemins complets de dossiers, un chemin par ligne. Les chemins inva
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Lecteurs (détecte les applis non enregistrées)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Basé sur des règles pré-définies</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Chercher des applications dans...</value>
   </data>

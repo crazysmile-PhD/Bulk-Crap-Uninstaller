@@ -134,9 +134,6 @@ Združevanje v skupine uporablja pametno filtriranje.</value>
   <data name="checkBoxWinFeature.Text" xml:space="preserve">
     <value>Prikaži Windows funkcije</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Prikaži izboljšave</value>
-  </data>
   <data name="checkBoxHighlightSpecial.Text" xml:space="preserve">
     <value>Označi posebne odstranjevalce</value>
   </data>

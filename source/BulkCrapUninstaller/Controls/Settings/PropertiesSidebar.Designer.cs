@@ -42,7 +42,6 @@ namespace BulkCrapUninstaller.Controls
             checkBoxListHideMicrosoft = new CheckBox();
             checkBoxListSysComp = new CheckBox();
             checkBoxListProtected = new CheckBox();
-            checkBoxTweaks = new CheckBox();
             checkBoxShowUpdates = new CheckBox();
             checkBoxWinFeature = new CheckBox();
             checkBoxShowStoreApps = new CheckBox();
@@ -93,7 +92,6 @@ namespace BulkCrapUninstaller.Controls
             flowLayoutPanel2.Controls.Add(checkBoxOrphans);
             flowLayoutPanel2.Controls.Add(checkBoxListSysComp);
             flowLayoutPanel2.Controls.Add(checkBoxListProtected);
-            flowLayoutPanel2.Controls.Add(checkBoxTweaks);
             flowLayoutPanel2.Controls.Add(checkBoxShowUpdates);
             flowLayoutPanel2.Controls.Add(checkBoxWinFeature);
             flowLayoutPanel2.Controls.Add(checkBoxShowStoreApps);
@@ -122,9 +120,6 @@ namespace BulkCrapUninstaller.Controls
 
 
 
-            resources.ApplyResources(checkBoxTweaks, "checkBoxTweaks");
-            checkBoxTweaks.Name = "checkBoxTweaks";
-            checkBoxTweaks.UseVisualStyleBackColor = true;
 
 
 
@@ -224,6 +219,5 @@ namespace BulkCrapUninstaller.Controls
         private CheckBox checkBoxShowStoreApps;
         private CheckBox checkBoxWinFeature;
         private CheckBox checkBoxHighlightSpecial;
-        private CheckBox checkBoxTweaks;
     }
 }

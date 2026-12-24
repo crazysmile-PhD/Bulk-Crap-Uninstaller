@@ -2099,39 +2099,6 @@ BCU will wait until the currently running command completes before executing the
   <data name="&gt;&gt;checkBoxScanDrives.ZOrder" xml:space="preserve">
     <value>1</value>
   </data>
-  <data name="checkBoxPreDefined.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="checkBoxPreDefined.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
-    <value>NoControl</value>
-  </data>
-  <data name="checkBoxPreDefined.Location" type="System.Drawing.Point, System.Drawing">
-    <value>4, 53</value>
-  </data>
-  <data name="checkBoxPreDefined.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 3, 4, 3</value>
-  </data>
-  <data name="checkBoxPreDefined.Size" type="System.Drawing.Size, System.Drawing">
-    <value>167, 19</value>
-  </data>
-  <data name="checkBoxPreDefined.TabIndex" type="System.Int32, mscorlib">
-    <value>2</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Based on pre-defined rules</value>
-  </data>
-  <data name="&gt;&gt;checkBoxPreDefined.Name" xml:space="preserve">
-    <value>checkBoxPreDefined</value>
-  </data>
-  <data name="&gt;&gt;checkBoxPreDefined.Type" xml:space="preserve">
-    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;checkBoxPreDefined.Parent" xml:space="preserve">
-    <value>flowLayoutPanel7</value>
-  </data>
-  <data name="&gt;&gt;checkBoxPreDefined.ZOrder" xml:space="preserve">
-    <value>2</value>
-  </data>
   <data name="flowLayoutPanel7.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Top</value>
   </data>

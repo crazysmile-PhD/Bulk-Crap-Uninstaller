@@ -74,6 +74,20 @@ internal static class FileSystemGuard
             info.Created, info.Modified, ((ulong)info.SizeHigh << 32) | info.SizeLow);
     }
 
+    // Some game libraries use a volume GUID. Resolve that one directory
+    // through its open handle without enumerating every volume on the PC.
+    internal static string ResolveVolumePath(string path)
+    {
+        if (!path.StartsWith(@"\\?\Volume{", StringComparison.OrdinalIgnoreCase)) return path;
+        using var handle = Open(path, 0);
+        if (handle.IsInvalid) return path;
+        var buffer = new char[Math.Max(512, path.Length + 1)];
+        var length = GetFinalPathNameByHandleW(handle, buffer, (uint)buffer.Length, 0);
+        if (length < 7 || length >= buffer.Length || !buffer.AsSpan().StartsWith(@"\\?\", StringComparison.Ordinal) ||
+            !char.IsAsciiLetter(buffer[4]) || buffer[5] != ':' || buffer[6] != '\\') return path;
+        return new string(buffer, 4, (int)length - 4);
+    }
+
     internal static bool IsCanonicalPath(string path)
     {
         using var handle = Open(path, 0);

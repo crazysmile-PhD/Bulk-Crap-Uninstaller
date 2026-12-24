@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Klocman.Native;
 using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Factory.Json;

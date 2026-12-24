@@ -10,7 +10,6 @@ using System.IO;
 using System.Linq;
 using Klocman;
 using Klocman.Extensions;
-using Klocman.Native;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Confidence;

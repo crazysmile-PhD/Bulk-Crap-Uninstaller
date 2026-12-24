@@ -205,10 +205,6 @@ namespace UninstallTools
         [LocalisedName(typeof(Localisation), nameof(Localisation.IsUpdate))]
         public bool IsUpdate { get; set; }
 
-        [XmlIgnore]
-        [ComparisonTarget]
-        public bool IsScriptTweak => !string.IsNullOrEmpty(RatingId) &&
-                                     RatingId.StartsWith("Tweak-", StringComparison.OrdinalIgnoreCase);
 
 
 

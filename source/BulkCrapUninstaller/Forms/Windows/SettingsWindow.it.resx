@@ -171,9 +171,6 @@ I percorsi non validi e non esistenti saranno ignorati.</value>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Dischi (rilevamento applicazioni non registrate)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Basato su regole predefinite</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Cerca applicazioni in...</value>
   </data>

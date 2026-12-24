@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Management;
 using System.Text.RegularExpressions;
 using Klocman.Extensions;
 using Microsoft.Win32;
@@ -16,8 +15,6 @@ namespace Klocman.Tools
 {
     public static class PathTools
     {
-        private static Dictionary<string, string> _volumeIdLookup;
-
         private static readonly char[] PathTrimChars = {
             '\\',
             '/',
@@ -76,51 +73,6 @@ namespace Klocman.Tools
 
             '\u0085'
         };
-
-        private static void PopulateVolumeIdLookup()
-        {
-            try
-            {
-                _volumeIdLookup = new Dictionary<string, string>();
-
-                var searcher = new ManagementObjectSearcher("root\\CIMV2", "SELECT * FROM Win32_Volume");
-
-                foreach (var queryObj in searcher.Get().OfType<ManagementObject>())
-                {
-                    var id = (queryObj["DeviceID"] as string)?.TrimEnd('\\', '/');
-                    var dl = queryObj["DriveLetter"] as string;
-
-                    if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(dl))
-                        continue;
-
-                    _volumeIdLookup.Add(id, dl);
-                }
-            }
-            catch (ManagementException e)
-            {
-                Console.WriteLine($@"An error occurred while querying for WMI data: {e.Message}");
-            }
-        }
-
-
-
-
-
-
-        public static string ResolveVolumeIdToPath(string volumePath)
-        {
-            if (_volumeIdLookup == null)
-                PopulateVolumeIdLookup();
-
-            _volumeIdLookup.ForEach(x => volumePath = volumePath.Replace(x.Key, x.Value, StringComparison.OrdinalIgnoreCase));
-
-            return volumePath;
-        }
-
-
-
-
-
 
         public static string GetFullPathOfExecutable(string filename)
         {
@@ -226,32 +178,6 @@ namespace Klocman.Tools
             }
             return string.Empty;
         }
-
-
-        public static DirectoryInfo GetWindowsDirectory()
-        {
-            try
-            {
-                var windowsDirectory = Environment.GetEnvironmentVariable("SystemRoot");
-                if (windowsDirectory != null) return new DirectoryInfo(windowsDirectory);
-            }
-            catch
-            {
-
-            }
-            try
-            {
-                var windowsDirectory = Environment.GetEnvironmentVariable("windir");
-                if (windowsDirectory != null) return new DirectoryInfo(windowsDirectory);
-            }
-            catch
-            {
-
-            }
-            return null;
-        }
-
-
 
 
         public static string PathToNormalCase(string path)

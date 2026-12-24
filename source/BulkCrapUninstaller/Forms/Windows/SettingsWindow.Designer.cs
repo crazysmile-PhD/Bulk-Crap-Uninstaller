@@ -86,7 +86,6 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel7 = new FlowLayoutPanel();
             checkBoxScanRegistry = new CheckBox();
             checkBoxScanDrives = new CheckBox();
-            checkBoxPreDefined = new CheckBox();
             tabPageExternal = new TabPage();
             tabPageFolders = new TabPage();
             groupBoxProgramFolders = new GroupBox();
@@ -432,7 +431,6 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(flowLayoutPanel7, "flowLayoutPanel7");
             flowLayoutPanel7.Controls.Add(checkBoxScanRegistry);
             flowLayoutPanel7.Controls.Add(checkBoxScanDrives);
-            flowLayoutPanel7.Controls.Add(checkBoxPreDefined);
             flowLayoutPanel7.Name = "flowLayoutPanel7";
 
             resources.ApplyResources(checkBoxScanRegistry, "checkBoxScanRegistry");
@@ -445,10 +443,6 @@ namespace BulkCrapUninstaller.Forms
             checkBoxScanDrives.Name = "checkBoxScanDrives";
             checkBoxScanDrives.UseVisualStyleBackColor = true;
 
-            resources.ApplyResources(checkBoxPreDefined, "checkBoxPreDefined");
-            flowLayoutPanel7.SetFlowBreak(checkBoxPreDefined, true);
-            checkBoxPreDefined.Name = "checkBoxPreDefined";
-            checkBoxPreDefined.UseVisualStyleBackColor = true;
 
             tabPageExternal.Controls.Add(groupBoxExternal);
             resources.ApplyResources(tabPageExternal, "tabPageExternal");
@@ -646,7 +640,6 @@ namespace BulkCrapUninstaller.Forms
         private FlowLayoutPanel flowLayoutPanel7;
         private CheckBox checkBoxScanRegistry;
         private CheckBox checkBoxScanDrives;
-        private CheckBox checkBoxPreDefined;
         private TabPage tabPageInterface;
         private GroupBox groupBoxLanguage;
         private GroupBox groupBoxBackup;

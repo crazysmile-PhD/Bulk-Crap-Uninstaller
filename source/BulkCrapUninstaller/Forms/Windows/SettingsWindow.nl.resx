@@ -169,9 +169,6 @@ Gebruik volledige map paden, één pad per regel. Ongeldige paden en niet bestaa
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Schijven (detecteert niet geregistreerde apps)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Gebasseerd op vooraf gedefinieerde regels</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Zoeken naar programma's in...</value>
   </data>

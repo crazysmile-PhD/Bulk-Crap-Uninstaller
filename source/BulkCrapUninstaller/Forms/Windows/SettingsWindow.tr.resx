@@ -188,9 +188,6 @@ BCU, o sırada çalışan komutun bir sonraki çalıştırılmadan önce tamamla
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Sürücüler (kayıtsız uygulamaları algılar)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Önceden belirlenmiş kurallara göre</value>
-  </data>
   <data name="groupBoxProgramFolders.Text" xml:space="preserve">
     <value>Program yükleme klasörleri</value>
   </data>

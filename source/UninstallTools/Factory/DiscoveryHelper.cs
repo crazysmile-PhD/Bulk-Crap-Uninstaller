@@ -17,7 +17,6 @@ namespace UninstallTools.Factory
     internal sealed class DiscoveryHelper
     {
         internal static readonly DiscoveryHelper Oculus = new("OculusHelper.exe", "/query");
-        internal static readonly DiscoveryHelper Script = new("ScriptHelper.exe", "list");
         internal static readonly DiscoveryHelper Steam = new("SteamHelper.exe", "l /i");
         internal static readonly DiscoveryHelper Store = new("StoreAppHelper.exe", "/query");
 

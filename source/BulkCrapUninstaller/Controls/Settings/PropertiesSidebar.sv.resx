@@ -100,9 +100,6 @@ Varning: Verifiering kan ta lång tid att slutföra.</value>
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>Skyddade objekt är märkta med taggen "NoRemove", vilket innebär att utgivaren inte vill att du tar bort dem.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Visa justeringar</value>
-  </data>
   <data name="checkBoxShowUpdates.Text" xml:space="preserve">
     <value>Visa uppdateringar</value>
   </data>

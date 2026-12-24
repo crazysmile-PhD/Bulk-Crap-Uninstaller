@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Oculus = OculusHelper.Program;
-using Script = ScriptHelper.Program;
 using Store = StoreAppHelper.Program;
 
 namespace BulkCrapUninstallerTests;
@@ -12,34 +11,6 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class HelperCommandTests
 {
-    [TestMethod]
-    public void ScriptListAndUninstallAreIndependentAcrossInvocations()
-    {
-        var calls = new List<string>();
-        void List() => calls.Add("list");
-        int Run(params string[] args) => Script.Run(args, List, calls.Add);
-
-        Assert.AreEqual(0, Run("L"));
-        Assert.AreEqual(0, Run("UnInstall", "First"));
-        foreach (string[] invalid in new string[][] { [], ["u"], ["list", "U"], ["u", "id", "extra"] })
-            Assert.Throws<FormatException>(() => Run(invalid));
-        Assert.AreEqual(0, Run("u", "Second"));
-        Assert.AreEqual(0, Run("LIST"));
-        CollectionAssert.AreEqual(new[] { "list", "First", "Second", "list" }, calls);
-    }
-
-    [TestMethod]
-    public void ScriptsAcceptAnIdBeforeTheVerbOrWithList()
-    {
-        var calls = new List<string>();
-        void List() => calls.Add("list");
-        foreach (string[] args in new string[][] { ["ID", "u"], ["l", "ignored"] })
-        {
-            Assert.AreEqual(0, Script.Run(args, List, calls.Add));
-        }
-        CollectionAssert.AreEqual(new[] { "ID", "list" }, calls);
-    }
-
     [TestMethod]
     public void InvalidStoreCommandsNeverReachEitherBackend()
     {

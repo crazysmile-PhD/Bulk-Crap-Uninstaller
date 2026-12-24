@@ -135,9 +135,6 @@
   <data name="checkBoxWinFeature.Text" xml:space="preserve">
     <value>Показувати компоненти Windows</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Показувати твіки</value>
-  </data>
   <data name="checkBoxHighlightSpecial.Text" xml:space="preserve">
     <value>Виділяти особливі деінсталятори</value>
   </data>

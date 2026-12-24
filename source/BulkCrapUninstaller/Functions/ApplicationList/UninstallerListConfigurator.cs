@@ -105,10 +105,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 results.Add(new Filter("Updates", true, new FilterCondition(true.ToString(),
                     ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsUpdate))));
 
-            if (!_settings.Settings.FilterShowTweaks)
-                results.Add(new Filter("Tweaks", true, new FilterCondition(true.ToString(),
-                    ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsScriptTweak))));
-
             return results;
         }
 
@@ -136,9 +132,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             if (!_settings.Settings.FilterShowSystemComponents && entry.SystemComponent) return false;
 
             if (!_settings.Settings.FilterShowUpdates && entry.IsUpdate) return false;
-
-            if (!_settings.Settings.FilterShowTweaks && entry.IsScriptTweak)
-                return false;
 
             if (string.IsNullOrEmpty(_filteringFilterCondition.FilterText)) return true;
 

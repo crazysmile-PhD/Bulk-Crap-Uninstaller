@@ -176,9 +176,6 @@ BCU将等待当前运行的命令完成后再执行下一个命令。</value>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>驱动器（检测未注册的应用程序）</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>基于预定义规则</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>在...中搜索应用程序</value>
   </data>

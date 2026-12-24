@@ -149,9 +149,6 @@ Uporabite polne poti imenikov, eno pot na vrstico. Neveljavne poti in neobstoje�
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Pogoni (zaznava neregistrirane aplikacije)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Temelji na pred določnih pravilih</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Poišči aplikacije v...</value>
   </data>

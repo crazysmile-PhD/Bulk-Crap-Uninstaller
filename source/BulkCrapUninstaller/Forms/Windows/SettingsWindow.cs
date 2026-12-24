@@ -31,7 +31,7 @@ namespace BulkCrapUninstaller.Forms
         }
 
         internal static ProcessStartInfo CreateWindowsUpdateSettingsCommand() =>
-            new("ms-settings:windowsupdate") { UseShellExecute = true };
+            WindowsCommands.WindowsUpdate();
 
         private static void OpenWindowsUpdateSettings(object sender, LinkLabelLinkClickedEventArgs e)
         {
@@ -79,7 +79,6 @@ namespace BulkCrapUninstaller.Forms
 
             _settings.BindControl(checkBoxScanDrives, x => x.ScanDrives, this);
             _settings.BindControl(checkBoxScanRegistry, x => x.ScanRegistry, this);
-            _settings.BindControl(checkBoxPreDefined, x => x.ScanPreDefined, this);
 
             SettingsChoices.AddEnumValues<YesNoAsk>(comboBoxJunk, comboBoxRestore);
             _settings.Subscribe((_, args) => SettingsChoices.SelectEnumValue(comboBoxJunk, args.NewValue),

@@ -165,9 +165,6 @@ Utilize caminhos de diretório completos, um caminho por linha. Caminhos inváli
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Drives (detecta aplicativos não registados)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Com base em regras pré-definidas</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Procurar aplicativos em...</value>
   </data>

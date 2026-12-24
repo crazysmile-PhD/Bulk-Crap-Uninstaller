@@ -11,7 +11,6 @@ using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Security;
-using Klocman.Native;
 using Klocman.Tools;
 
 namespace UninstallTools.Startup.Service

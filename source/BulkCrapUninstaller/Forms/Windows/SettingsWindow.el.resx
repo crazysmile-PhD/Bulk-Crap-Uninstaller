@@ -179,9 +179,6 @@
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Δίσκοι (ανιχνεύει μη καταχωρημένες εφαρμογές)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Βασίζεται σε προκαθορισμένους κανόνες</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Αναζήτηση για εφαρμογές σε...</value>
   </data>

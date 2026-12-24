@@ -179,9 +179,6 @@ BCU將等待目前執行的指令完成後再執行下一個指令</value>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>磁碟機（尋找未登錄的應用程式）</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>使用內建偵測規則</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>尋找應用程式</value>
   </data>

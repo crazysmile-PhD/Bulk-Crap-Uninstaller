@@ -270,9 +270,7 @@ namespace UninstallTools.Factory
             // The merge order matters. Construct only enabled factories, and only during discovery.
             if (options.ScanChocolatey) yield return (static () => new ChocolateyFactory(), null);
             if (options.ScanOculus) yield return (static () => new OculusFactory(), DiscoveryHelper.Oculus);
-            if (options.ScanPreDefined) yield return (static () => new PredefinedFactory(), null);
             if (options.ScanScoop) yield return (static () => new ScoopFactory(), null);
-            if (options.ScanPreDefined) yield return (static () => new ScriptFactory(), DiscoveryHelper.Script);
             if (options.ScanSteam) yield return (static () => new SteamFactory(), DiscoveryHelper.Steam);
             if (options.ScanStoreApps) yield return (static () => new StoreAppFactory(), DiscoveryHelper.Store);
             if (options.ScanWinFeatures) yield return (static () => new WindowsFeatureFactory(), null);

@@ -201,9 +201,6 @@ Soronként egy teljes elérési útvonalat adjon meg. Az érvénytelen útvonala
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Meghajtókban (nem regisztrált alkalmazásokat észlel)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Előre meghatározott szabályok alapján</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Alkalmazások keresése...</value>
   </data>

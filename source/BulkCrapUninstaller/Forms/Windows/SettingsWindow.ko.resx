@@ -179,9 +179,6 @@ BCU는 현재 실행 중인 명령어가 완료될 때까지 다음 명령어를
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>드라이브(등록되지 않은 앱들을 감지)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>미리 정의된 규칙 기반</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>...에서 응용 프로그램을 검색</value>
   </data>

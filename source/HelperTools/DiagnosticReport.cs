@@ -103,10 +103,7 @@ internal sealed class DiagnosticReport
         try
         {
             archive = Save(localAppData);
-            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-            if (!Path.IsPathFullyQualified(windows)) throw new DirectoryNotFoundException();
-            start(new ProcessStartInfo(Path.Combine(windows, "explorer.exe"), $"/select,\"{archive}\"")
-                { UseShellExecute = false });
+            start(WindowsCommands.ShowInExplorer(archive));
         }
         catch (Exception ex) when (Recoverable(ex))
         {

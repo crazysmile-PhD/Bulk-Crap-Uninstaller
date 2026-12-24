@@ -40,7 +40,6 @@ namespace BulkCrapUninstaller.Controls
             _settings.BindControl(checkBoxListProtected, x => x.FilterShowProtected, this);
             _settings.BindControl(checkBoxShowStoreApps, x => x.FilterShowStoreApps, this);
             _settings.BindControl(checkBoxWinFeature, x => x.FilterShowWinFeatures, this);
-            _settings.BindControl(checkBoxTweaks, x => x.FilterShowTweaks, this);
 
             _settings.BindControl(checkBoxInvalidTest, x => x.AdvancedTestInvalid, this);
             _settings.BindControl(checkBoxCertTest, x => x.AdvancedTestCertificates, this);
@@ -114,12 +113,5 @@ namespace BulkCrapUninstaller.Controls
             set { checkBoxWinFeature.Enabled = value; checkBoxWinFeature.Visible = value; }
         }
 
-        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public bool ShowTweaksEnabled
-        {
-            get { return checkBoxTweaks.Enabled; }
-            set { checkBoxTweaks.Enabled = value; checkBoxTweaks.Visible = value; }
-        }
     }
 }

@@ -95,9 +95,6 @@
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>Korunan öğeler "NoRemove" etiketi ile işaretlenir, yani yayıncı bunları kaldırmanızı istemez.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>İnce ayarları göster</value>
-  </data>
   <data name="checkBoxShowUpdates.Text" xml:space="preserve">
     <value>Güncellemeleri göster</value>
   </data>

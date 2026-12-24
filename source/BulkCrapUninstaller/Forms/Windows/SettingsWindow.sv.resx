@@ -179,9 +179,6 @@ BCU kommer att vänta tills det aktuella kommandot är klart innan det kör näs
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Enheter (upptäcker oregistrerade appar)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Baserat på fördefinierade regler</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Sök efter appar i...</value>
   </data>

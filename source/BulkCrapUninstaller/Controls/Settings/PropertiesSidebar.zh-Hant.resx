@@ -99,9 +99,6 @@
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>保護項目已被標記為"不要刪除"，表示發布人員不希望你移除它們。</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>顯示調整軟體</value>
-  </data>
   <data name="checkBoxShowUpdates.Text" xml:space="preserve">
     <value>顯示更新</value>
   </data>

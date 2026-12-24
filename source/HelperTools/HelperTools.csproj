@@ -9,9 +9,9 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="BCUninstaller" />
+    <InternalsVisibleTo Include="KlocTools" />
     <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
     <InternalsVisibleTo Include="OculusHelper" />
-    <InternalsVisibleTo Include="ScriptHelper" />
     <InternalsVisibleTo Include="SteamHelper" />
     <InternalsVisibleTo Include="StoreAppHelper" />
     <InternalsVisibleTo Include="UninstallTools" />

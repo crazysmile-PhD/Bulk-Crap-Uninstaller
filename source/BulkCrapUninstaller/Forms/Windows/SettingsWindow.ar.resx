@@ -124,9 +124,6 @@
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>(المحركات  (يكتشف تطبيقات غير مسجله</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>استنادا الى قواعد محدده مسبقا</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>بحث عن التطبيقات في...</value>
   </data>

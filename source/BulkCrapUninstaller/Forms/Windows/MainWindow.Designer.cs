@@ -146,7 +146,6 @@ namespace BulkCrapUninstaller.Forms
             automaticallyStartedToolStripMenuItem = new ToolStripMenuItem();
             onlyWebBrowsersToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator31 = new ToolStripSeparator();
-            viewTweaksToolStripMenuItem = new ToolStripMenuItem();
             viewUnregisteredToolStripMenuItem = new ToolStripMenuItem();
             viewUpdatesToolStripMenuItem = new ToolStripMenuItem();
             viewInvalidToolStripMenuItem = new ToolStripMenuItem();
@@ -750,7 +749,7 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(autosizeAllColumnsToolStripMenuItem, "autosizeAllColumnsToolStripMenuItem");
             autosizeAllColumnsToolStripMenuItem.Click += autosizeAllColumnsToolStripMenuItem_Click;
 
-            filteringToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { advancedApplicationsToolStripMenuItem, basicApplicationsToolStripMenuItem, systemComponentsToolStripMenuItem, everythingToolStripMenuItem, toolStripSeparator20, automaticallyStartedToolStripMenuItem, onlyWebBrowsersToolStripMenuItem, toolStripSeparator31, viewTweaksToolStripMenuItem, viewUnregisteredToolStripMenuItem, viewUpdatesToolStripMenuItem, viewInvalidToolStripMenuItem, viewWindowsFeaturesToolStripMenuItem, viewWindowsStoreAppsToolStripMenuItem, toolStripSeparator28, searchToolStripMenuItem });
+            filteringToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { advancedApplicationsToolStripMenuItem, basicApplicationsToolStripMenuItem, systemComponentsToolStripMenuItem, everythingToolStripMenuItem, toolStripSeparator20, automaticallyStartedToolStripMenuItem, onlyWebBrowsersToolStripMenuItem, toolStripSeparator31, viewUnregisteredToolStripMenuItem, viewUpdatesToolStripMenuItem, viewInvalidToolStripMenuItem, viewWindowsFeaturesToolStripMenuItem, viewWindowsStoreAppsToolStripMenuItem, toolStripSeparator28, searchToolStripMenuItem });
             filteringToolStripMenuItem.Name = "filteringToolStripMenuItem";
             resources.ApplyResources(filteringToolStripMenuItem, "filteringToolStripMenuItem");
             filteringToolStripMenuItem.DropDownOpening += filteringToolStripMenuItem_DropDownOpening;
@@ -787,9 +786,6 @@ namespace BulkCrapUninstaller.Forms
             toolStripSeparator31.Name = "toolStripSeparator31";
             resources.ApplyResources(toolStripSeparator31, "toolStripSeparator31");
 
-            viewTweaksToolStripMenuItem.Name = "viewTweaksToolStripMenuItem";
-            resources.ApplyResources(viewTweaksToolStripMenuItem, "viewTweaksToolStripMenuItem");
-            viewTweaksToolStripMenuItem.Click += viewTweaksToolStripMenuItem_Click;
 
             viewUnregisteredToolStripMenuItem.Name = "viewUnregisteredToolStripMenuItem";
             resources.ApplyResources(viewUnregisteredToolStripMenuItem, "viewUnregisteredToolStripMenuItem");
@@ -1343,7 +1339,6 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripSeparator toolStripSeparator31;
         private ToolStripMenuItem everythingToolStripMenuItem;
         private ToolStripMenuItem onlyWebBrowsersToolStripMenuItem;
-        private ToolStripMenuItem viewTweaksToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator32;
         private ToolStripMenuItem takeOwnershipToolStripMenuItem;
         private ToolStripMenuItem slantcoToolStripMenuItem;
