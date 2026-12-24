@@ -63,9 +63,6 @@
     <value>A cache pode reduzir em muito os tempos de pesquisa, mas se um aplicativo for modificado, a BCU pode não notar as alterações (como, por exemplo, o tamanho).
 NOTA: Para que surta efeito, essas configurações podem exigir a reiniciação do BCU.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Resultados da verificação do certificado de aplicativo da cache</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Informação em falta na cache recolhida </value>
   </data>

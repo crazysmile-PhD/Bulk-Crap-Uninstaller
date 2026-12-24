@@ -321,11 +321,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string LocalizedX509Certificate2_HasPrivateKey {
-            get {
-                return ResourceManager.GetString("LocalizedX509Certificate2_HasPrivateKey", resourceCulture);
-            }
-        }
         
 
 
@@ -366,11 +361,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string LocalizedX509Certificate2_PrivateKey {
-            get {
-                return ResourceManager.GetString("LocalizedX509Certificate2_PrivateKey", resourceCulture);
-            }
-        }
         
 
 

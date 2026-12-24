@@ -633,12 +633,6 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Not Before</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Private Key</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Has Private Key</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Public Key</value>
   </data>

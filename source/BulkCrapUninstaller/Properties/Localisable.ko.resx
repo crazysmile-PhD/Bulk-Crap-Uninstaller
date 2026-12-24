@@ -636,12 +636,6 @@ The lists are separated by a single newline.</comment>
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>시작일</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>개인 키</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>개인 키 있음</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>공개 키</value>
   </data>

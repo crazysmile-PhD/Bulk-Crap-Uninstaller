@@ -650,12 +650,6 @@ Sie können versuchen, die Kollisionserkennung in den Einstellungen zu deaktivie
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>nicht vor</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Privater Schlüssel</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Hat einen privaten Schlüssel</value>
-  </data>
   <data name="LocalizedX509Certificate2_RawData" xml:space="preserve">
     <value>Rohdaten</value>
   </data>

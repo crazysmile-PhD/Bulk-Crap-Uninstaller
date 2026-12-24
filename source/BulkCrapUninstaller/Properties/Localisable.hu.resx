@@ -629,12 +629,6 @@ A beállításoknál megpróbálhatja letiltani az összeütközések észlelés
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Ez előtt nem</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Titkos kulcs</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Van titkos kulcs</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Nyilvános kulcs</value>
   </data>

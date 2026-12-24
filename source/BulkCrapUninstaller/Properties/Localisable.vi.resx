@@ -692,12 +692,6 @@ Bạn có thể thử tắt tính năng phát hiện xung đột trong phần c�
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Có hiệu lực từ ngày (Not Before)</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Khóa bí mật (Private Key)</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Có chứa khóa bí mật</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Khóa công khai (Public Key)</value>
   </data>

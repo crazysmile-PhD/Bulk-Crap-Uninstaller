@@ -285,12 +285,6 @@
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>発行日</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>秘密鍵</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>秘密鍵があります</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>公開鍵</value>
   </data>

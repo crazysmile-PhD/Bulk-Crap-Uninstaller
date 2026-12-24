@@ -631,12 +631,6 @@ Vous pouver tenter de désactiver la prévention de collision dans les réglages
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Pas Avant</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Clé Privée</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>A une Clé Privée</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Clé Publique</value>
   </data>

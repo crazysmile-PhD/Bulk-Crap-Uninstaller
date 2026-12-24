@@ -627,12 +627,6 @@ Můžete zkusit zakázat detekci kolizí v nastavení, není doporučeno.</value
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Ne před</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Soukromý klíč</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Has Soukromý klíč</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Veřejný klíč</value>
   </data>

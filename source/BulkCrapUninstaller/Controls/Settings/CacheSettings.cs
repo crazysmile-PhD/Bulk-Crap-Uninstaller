@@ -23,7 +23,6 @@ namespace BulkCrapUninstaller.Controls.Settings
 
             if (DesignMode) return;
 
-            _settings.BindControl(checkBoxCerts, x => x.CacheCertificates, this);
             _settings.BindControl(checkBoxInfo, x => x.CacheAppInfo, this);
 
             _settings.SendUpdates(this);

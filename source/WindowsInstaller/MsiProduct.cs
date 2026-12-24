@@ -88,7 +88,9 @@ internal sealed class MsiProduct
     {
         if (!Path.IsPathFullyQualified(path) || !File.Exists(path)) return null;
         var length = 0;
-        var result = NativeMethods.GetSignature(path, 0, out var context, 0, ref length);
+        // With flags=0 Windows can return a signer even if the file digest is invalid.
+        const int invalidHashIsFatal = 1;
+        var result = NativeMethods.GetSignature(path, invalidHashIsFatal, out var context, 0, ref length);
         if (context == 0) return null;
         try
         {

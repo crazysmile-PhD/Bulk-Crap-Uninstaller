@@ -618,12 +618,6 @@ Ayarlarda çarpışma algılamayı devre dışı bırakmayı deneyebilirsiniz, a
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Önce değil</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Özel anahtar</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Özel Anahtarı Var</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Genel anahtar</value>
   </data>

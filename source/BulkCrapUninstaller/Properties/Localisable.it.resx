@@ -633,12 +633,6 @@ Puoi provare a disabilitare la rilevazione delle collisioni nelle impostazioni, 
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Non prima</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Chiave privata</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Ha una chiave privata</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Chiave pubblica</value>
   </data>

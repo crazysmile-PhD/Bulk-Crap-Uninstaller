@@ -18,15 +18,18 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         {
             if (entry == null) return Localisable.Empty;
 
-            if (!Settings.Default.AdvancedTestCertificates)
+            if (!Settings.Default.AdvancedTestCertificates || !entry.CertificateChecked)
                 return CommonStrings.Unknown;
 
-            var result = entry.IsCertificateValid(true);
-            if (!result.HasValue)
-                return Localisable.CertificateColumn_NotFound;
-            
-            return result.Value ? Localisable.CertificateColumn_Verified : Localisable.CertificateColumn_Unverified;
+            return CertificateText(entry.CertificateValid);
         }
+
+        internal static string CertificateText(bool? valid) => valid switch
+        {
+            true => Localisable.CertificateColumn_Verified,
+            false => Localisable.CertificateColumn_Unverified,
+            null => Localisable.CertificateColumn_NotFound
+        };
 
         public static object GetApplicationIntegrityText(ApplicationUninstallerEntry entry)
         {
@@ -66,7 +69,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             if (Settings.Default.AdvancedTestCertificates)
             {
-                var result = entry.IsCertificateValid(true);
+                var result = entry.CertificateValid;
                 if (result.HasValue)
                     return result.Value
                         ? Colors.VerifiedColor
@@ -92,7 +95,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             if (Settings.Default.AdvancedTestCertificates)
             {
-                var result = entry.IsCertificateValid(true);
+                var result = entry.CertificateValid;
                 if (result.HasValue)
                     return result.Value
                         ? Colors.VerifiedColor

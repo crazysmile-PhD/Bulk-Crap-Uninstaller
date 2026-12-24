@@ -7,7 +7,6 @@ using System;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using BulkCrapUninstaller.Properties;
-using Klocman.Extensions;
 using Klocman.Localising;
 
 namespace BulkCrapUninstaller.Functions.Tools
@@ -26,13 +25,10 @@ namespace BulkCrapUninstaller.Functions.Tools
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_Extensions))]
         public string Extensions
-            => string.Join(", ", BaseCert.Extensions.Cast<X509Extension>().Where(x => x.Oid != null).Select(x => x.Oid.FriendlyName).ToArray());
+            => string.Join(", ", BaseCert.Extensions.Cast<X509Extension>().Select(x => x.Oid?.FriendlyName ?? x.Oid?.Value));
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_FriendlyName))]
         public string FriendlyName => BaseCert.FriendlyName;
-
-        [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_HasPrivateKey))]
-        public bool HasPrivateKey => BaseCert.HasPrivateKey;
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_Issuer))]
         public string Issuer => BaseCert.Issuer;
@@ -46,24 +42,17 @@ namespace BulkCrapUninstaller.Functions.Tools
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_NotBefore))]
         public DateTime NotBefore => BaseCert.NotBefore;
 
-#pragma warning disable SYSLIB0027
-#pragma warning disable SYSLIB0028
-        [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_PrivateKey))]
-        public string PrivateKey => BaseCert.PrivateKey?.ToString();
-
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_PublicKey))]
-        public string PublicKey => BaseCert.PublicKey.Key.SignatureAlgorithm;
-#pragma warning restore SYSLIB0028
-#pragma warning restore SYSLIB0027
+        public string PublicKey => BaseCert.PublicKey.Oid.FriendlyName ?? BaseCert.PublicKey.Oid.Value ?? string.Empty;
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_RawData))]
-        public string RawData => System.Convert.ToHexString(BaseCert.RawDataMemory.Span);
+        public string RawData => Convert.ToHexString(BaseCert.RawDataMemory.Span);
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_SerialNumber))]
         public string SerialNumber => BaseCert.SerialNumber;
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_SignatureAlgorithm))]
-        public string SignatureAlgorithm => BaseCert.SignatureAlgorithm.FriendlyName;
+        public string SignatureAlgorithm => BaseCert.SignatureAlgorithm.FriendlyName ?? BaseCert.SignatureAlgorithm.Value ?? string.Empty;
 
         [LocalisedName(typeof(Localisable), nameof(Localisable.LocalizedX509Certificate2_Subject))]
         public string Subject => BaseCert.Subject;

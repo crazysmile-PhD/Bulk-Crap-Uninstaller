@@ -32,6 +32,9 @@ namespace BulkCrapUninstallerTests.Functions
                 IsValid = true
             };
 
+            Assert.AreEqual(CommonStrings.Unknown, ApplicationListConstants.GetApplicationCertificateText(entry));
+            Assert.IsNull(entry.GetCertificate());
+            Assert.IsTrue(entry.CertificateChecked);
             var result = ApplicationListConstants.GetApplicationCertificateText(entry);
 
             Assert.AreEqual(Localisable.CertificateColumn_NotFound, result);
@@ -40,13 +43,7 @@ namespace BulkCrapUninstallerTests.Functions
         [TestMethod]
         public void GetApplicationCertificateText_ReturnsVerifiedCertificateStatus()
         {
-            var entry = new ApplicationUninstallerEntry
-            {
-                IsValid = true
-            };
-            entry.SetCertificate(null, true);
-
-            var result = ApplicationListConstants.GetApplicationCertificateText(entry);
+            var result = ApplicationListConstants.CertificateText(true);
 
             Assert.AreEqual(Localisable.CertificateColumn_Verified, result);
         }
@@ -54,13 +51,7 @@ namespace BulkCrapUninstallerTests.Functions
         [TestMethod]
         public void GetApplicationCertificateText_ReturnsUnverifiedCertificateStatus()
         {
-            var entry = new ApplicationUninstallerEntry
-            {
-                IsValid = true
-            };
-            entry.SetCertificate(null, false);
-
-            var result = ApplicationListConstants.GetApplicationCertificateText(entry);
+            var result = ApplicationListConstants.CertificateText(false);
 
             Assert.AreEqual(Localisable.CertificateColumn_Unverified, result);
         }

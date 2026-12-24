@@ -626,12 +626,6 @@ Du kan försöka inaktivera kollisionsdetektering i inställningarna, men det re
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Inte före</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Privat nyckel</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Har privat nyckel</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Offentlig nyckel</value>
   </data>

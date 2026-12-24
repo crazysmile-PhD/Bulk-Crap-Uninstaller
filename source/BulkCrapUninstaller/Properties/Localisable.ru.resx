@@ -629,12 +629,6 @@ The lists are separated by a single newline.</comment>
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Не ранее</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Приватный ключ</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Имеет Приватный ключ</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Публичный ключ</value>
   </data>

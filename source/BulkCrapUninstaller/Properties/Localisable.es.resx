@@ -625,12 +625,6 @@ Para modificar esta entrada tiene que desactivar la protección de desinstalaci�
   <data name="LocalizedX509Certificate2_IssuerName" xml:space="preserve">
     <value>Nombre del Editor</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Clave Privada</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Tiene Clave Privada</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Clave Pública</value>
   </data>

@@ -9,7 +9,6 @@ using BulkCrapUninstaller.Functions.ApplicationList;
 using BulkCrapUninstaller.Functions.Tools;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
-using Klocman.Events;
 using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
@@ -40,9 +39,6 @@ namespace BulkCrapUninstaller.Forms
     {
         private string MainTitleBarText { get; }
 
-        public static string CertificateCacheFilename { get; } = Path.Combine(Program.AssemblyLocation.FullName, "CertCache.xml");
-        public static CertificateCache CertificateCache { get; } = new(CertificateCacheFilename);
-
         private readonly UninstallerListViewUpdater _listView;
         private readonly CustomNotesManager _notes = new(Path.Combine(
             Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml"));
@@ -57,7 +53,7 @@ namespace BulkCrapUninstaller.Forms
         private bool _previousListLegendState = true;
         private ApplicationCategories _categories;
 
-        private readonly UninstallerListPostProcesser _uninstallerListPostProcesser;
+        private readonly CertificateScanner _certificates;
 
         public MainWindow()
         {
@@ -80,31 +76,21 @@ namespace BulkCrapUninstaller.Forms
 
             _listView = new UninstallerListViewUpdater(this, _notes);
 
-            if (_setMan.Selected.Settings.CacheCertificates)
-                CertificateCache.LoadCertificateCache();
-            _uninstallerListPostProcesser = new UninstallerListPostProcesser(items =>
-            {
-                if (!IsDisposed && IsHandleCreated)
-                    BeginInvoke(() => { if (!_listView.CheckIsAppDisposed()) uninstallerObjectListView.RefreshObjects(items); });
-            }, CertificateCache);
-
+            _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible);
+            _certificates = new CertificateScanner(_appUninstaller.PublicUninstallLock, PostCertificateUpdate, ShowCertificateProgress);
             _setMan.Selected.Subscribe(OnTestCertificatesChanged, x => x.AdvancedTestCertificates, this);
 
             _uninstallerListConfigurator = new UninstallerListConfigurator(this);
             _uninstallerListConfigurator.ViewChanged += (_, _) =>
             {
                 if (Settings.Default.AdvancedTestCertificates)
-                    _uninstallerListPostProcesser.StartProcessingThread(_listView.FilteredUninstallers);
+                    _certificates.Scan(_listView.FilteredUninstallers);
             };
             _uninstallerListConfigurator.ViewChanged += RefreshStatusbarTotalLabel;
-
-            _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible);
 
             toolStripButtonSelAll.Click += _listView.SelectAllItems;
             toolStripButtonSelNone.Click += _listView.DeselectAllItems;
             toolStripButtonSelInv.Click += _listView.InvertSelectedItems;
-            _uninstallerListPostProcesser.UninstallerPostprocessingProgressUpdate += UpdateStatusbarOnPostprocessingUpdate;
-            _uninstallerListPostProcesser.UninstallerFileLock = _appUninstaller.PublicUninstallLock;
             _listView.ListRefreshIsRunningChanged += listView_ListRefreshIsRunningChanged;
 
             advancedFilters1.CurrentListChanged += RefreshSidebarVisibility;
@@ -163,7 +149,6 @@ namespace BulkCrapUninstaller.Forms
                 toolStripLabelSize.Text = app.EstimatedSize.ToString();
             };
             treeMap1.VisibleChanged += UpdateTreeMap;
-            _uninstallerListPostProcesser.UninstallerPostprocessingProgressUpdate += UpdateTreemapOnPostprocessingUpdate;
             _uninstallerListConfigurator.ViewChanged += UpdateTreeMap;
             uninstallerObjectListView.SelectionChanged += (_, _) => UpdateMapSelection();
             uninstallerObjectListView.ChecksChanged += (_, _) => UpdateMapSelection();
@@ -198,11 +183,11 @@ namespace BulkCrapUninstaller.Forms
             try
             {
 
-                DisposeListPostProcessor(this, e);
+                _certificates.Dispose();
+                ClearDisabledCache();
                 _listLegendWindow?.Dispose();
                 _uninstallerListConfigurator?.Dispose();
                 _debugWindow?.Dispose();
-                _uninstallerListPostProcesser?.Dispose();
             }
             catch (Exception exception)
             {
@@ -229,40 +214,29 @@ namespace BulkCrapUninstaller.Forms
             _setMan.Selected.Subscribe((o, args) => _listView.RefreshList(), x => x.MiscColorblind, this);
         }
 
-        private void UpdateTreemapOnPostprocessingUpdate(object x, CountingUpdateEventArgs y)
+        private void PostCertificateUpdate(Action update)
         {
-            var update = y.Value == y.Maximum || (y.Value - 1) % 100 == 0;
-
-            if (update)
-                this.SafeInvoke(() => { if (treeMap1.Visible) treeMap1.Invalidate(); });
+            if (!IsHandleCreated || IsDisposed || Disposing) return;
+            try { BeginInvoke(update); }
+            catch (InvalidOperationException) when (!IsHandleCreated || IsDisposed || Disposing) { }
         }
 
-        private void UpdateStatusbarOnPostprocessingUpdate(object x, CountingUpdateEventArgs y)
+        private void ShowCertificateProgress(IReadOnlyList<ApplicationUninstallerEntry> items, int remaining)
         {
-            string result = null;
-
-            if (y.Value == y.Maximum)
-                result = string.Empty;
-            else if (y.Maximum % 15 == 0)
+            if (_listView.CheckIsAppDisposed()) return;
+            if (items.Count != 0)
             {
-
-                try { result = string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_ProcessingUninstallers, y.Maximum); }
-                catch (FormatException ex) { Console.WriteLine(ex); }
+                uninstallerObjectListView.RefreshObjects(items);
+                if (treeMap1.Visible) treeMap1.Invalidate();
             }
-
-            if (result != null)
-                this.SafeInvoke(() => toolStripLabelStatus.Text = result);
+            toolStripLabelStatus.Text = remaining == 0 ? string.Empty
+                : string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_ProcessingUninstallers, remaining);
         }
 
-        private void DisposeListPostProcessor(object x, FormClosedEventArgs y)
+        private void ClearDisabledCache()
         {
             try
             {
-                if (_setMan.Selected.Settings.CacheCertificates)
-                    CertificateCache.SaveCertificateCache();
-                else
-                    CertificateCache.ClearChache();
-
                 if (!_setMan.Selected.Settings.CacheAppInfo)
                 {
                     Program.AppInfoCache.Enabled = false;
@@ -274,7 +248,6 @@ namespace BulkCrapUninstaller.Forms
                 Console.WriteLine(@"Failed to delete cache: " + e);
             }
 
-            _uninstallerListPostProcesser.Dispose();
         }
 
         private bool _certificateColumnWasEnabled = true;
@@ -294,12 +267,12 @@ namespace BulkCrapUninstaller.Forms
 
             if (!_listView.FirstRefreshCompleted)
                 return;
-            if (y.NewValue) _uninstallerListPostProcesser.StartProcessingThread(_listView.FilteredUninstallers);
+            if (y.NewValue) _certificates.Scan(_listView.FilteredUninstallers);
             else
             {
-                _uninstallerListPostProcesser.StopProcessingThread();
+                _certificates.Stop();
 
-                SafeRefreshObjects(_listView.AllUninstallers.Where(u => u.IsCertificateValid(true).HasValue));
+                SafeRefreshObjects(_listView.AllUninstallers.Where(u => u.CertificateValid.HasValue));
             }
         }
 
@@ -1175,7 +1148,7 @@ namespace BulkCrapUninstaller.Forms
         {
             if (e.RefreshIsRunning)
             {
-                _uninstallerListPostProcesser.StopProcessingThread();
+                _certificates.Stop();
                 return;
             }
 

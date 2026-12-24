@@ -9,7 +9,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Threading;
 using System.Text;
 using System.Xml.Serialization;
 using Klocman.Extensions;
@@ -38,9 +40,13 @@ namespace UninstallTools
         private volatile CachedName? _cachedName;
 #nullable restore annotations
 
-        private X509Certificate2 _certificate;
-        private bool _certificateGotten;
-        private bool? _certificateValid;
+#nullable enable
+        private sealed record Signature(X509Certificate2? Certificate, bool? Valid);
+        private Signature? _signature;
+        private object? _signatureLock;
+        internal bool CertificateChecked => Volatile.Read(ref _signature) != null;
+        internal bool? CertificateValid => Volatile.Read(ref _signature)?.Valid;
+#nullable restore
         private string _ratingId;
         private string _installLocation;
         private string _installSource;
@@ -341,34 +347,23 @@ namespace UninstallTools
 
 
 
-        public X509Certificate2 GetCertificate()
+#nullable enable
+        // The result belongs to this scan only. An application ID cannot identify a file's current contents.
+        internal X509Certificate2? GetCertificate()
         {
-            if (!_certificateGotten)
-            {
-                _certificateGotten = true;
-                _certificate = CertificateGetter.TryGetCertificate(this);
-
-                if (_certificate != null)
-                    _certificateValid = _certificate.Verify();
-            }
-            return _certificate;
+            var signature = Volatile.Read(ref _signature) ??
+                LazyInitializer.EnsureInitialized(ref _signature, ref _signatureLock, ReadSignature);
+            return signature.Certificate;
         }
 
-        public void SetCertificate(X509Certificate2 c)
+        private Signature ReadSignature()
         {
-            _certificateGotten = true;
-            _certificate = c;
-
-            if (_certificate != null)
-                _certificateValid = _certificate.Verify();
+            var certificate = CertificateGetter.TryGetCertificate(this);
+            if (certificate == null) return new(null, null);
+            try { return new(certificate, certificate.Verify()); }
+            catch (CryptographicException) { return new(certificate, false); }
         }
-
-        public void SetCertificate(X509Certificate2 c, bool v)
-        {
-            _certificateGotten = true;
-            _certificate = c;
-            _certificateValid = v;
-        }
+#nullable restore
 
         public Icon GetIcon()
         {
@@ -400,17 +395,6 @@ namespace UninstallTools
             return Uri.TryCreate(value, UriKind.Absolute, out var link)
                 && link is { Scheme: "https" or "http", UserInfo.Length: 0, Host.Length: > 0 } ? link : null;
         }
-
-        public bool? IsCertificateValid(bool onlyStored)
-        {
-            if (!onlyStored && !_certificateGotten)
-                GetCertificate();
-
-            return _certificateValid;
-        }
-
-
-
 
         public RegistryKey OpenRegKey()
         {

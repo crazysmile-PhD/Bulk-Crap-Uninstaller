@@ -63,9 +63,6 @@
     <value>Việc lưu bộ nhớ đệm có thể giảm đáng kể thời gian tìm kiếm nhưng nếu một ứng dụng có sự thay đổi thì BCU có thể sẽ không nhận biết được.
 LƯU Ý: Bạn có thể cần phải khởi động lại BCU để các cài đặt này có hiệu lực.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Lưu bộ nhớ đệm kết quả quét chứng chỉ ứng dụng</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Lưu bộ nhớ đệm các thông tin còn thiếu đã thu thập được</value>
   </data>

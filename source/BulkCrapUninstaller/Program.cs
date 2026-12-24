@@ -180,7 +180,6 @@ namespace BulkCrapUninstaller
         {
             try
             {
-                MainWindow.CertificateCache.ClearChache();
                 AppInfoCache.Clear();
             }
             catch (SystemException systemException)

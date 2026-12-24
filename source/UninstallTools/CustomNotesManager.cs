@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using System.Xml.Serialization;
 using Klocman.Tools;
 
 namespace UninstallTools
@@ -136,9 +135,7 @@ namespace UninstallTools
             try
             {
 
-                using var stream = new FileStream(_filename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                var loaded = (List<NoteEntry>)new XmlSerializer(typeof(List<NoteEntry>)).Deserialize(stream);
-                return (loaded ?? new List<NoteEntry>())
+                return SerializationTools.DeserializeFromXml<List<NoteEntry>>(_filename)
                     .Where(x => !string.IsNullOrEmpty(x.CacheId) && !string.IsNullOrEmpty(x.Note))
                     .ToDictionary(x => x.CacheId, x => x.Note, StringComparer.Ordinal);
             }
@@ -175,20 +172,8 @@ namespace UninstallTools
             WriteToFile(_filename, entries);
         }
 
-        internal static void WriteToFile(string filename, List<NoteEntry> entries)
-        {
-            var temporaryFile = filename + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                SerializationTools.SerializeToXml(temporaryFile, entries);
-                File.Move(temporaryFile, filename, true);
-            }
-            finally
-            {
-                try { File.Delete(temporaryFile); }
-                catch (Exception ex) { Console.WriteLine("Failed to remove temporary notes file: " + ex.Message); }
-            }
-        }
+        internal static void WriteToFile(string filename, List<NoteEntry> entries) =>
+            SerializationTools.SerializeToXml(filename, entries);
 
         public class NoteEntry
         {

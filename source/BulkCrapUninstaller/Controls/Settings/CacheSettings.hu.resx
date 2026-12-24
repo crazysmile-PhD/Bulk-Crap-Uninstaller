@@ -63,9 +63,6 @@
     <value>A gyorsítótárazással nagymértékben csökkenthető a keresési idő, de ha egy alkalmazás módosul, a BCU nem feltétlenül veszi észre a változásokat. (pl. méret)
 MEGJEGYZÉS: Ahhoz, hogy ezek a beállítások érvénybe lépjenek, a BCU újraindítása szükséges lehet.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Az alkalmazástanúsítvány vizsgálat eredményeinek gyorsítótárazása</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Az összegyűjtött hiányzó információk gyorsítótárazása</value>
   </data>

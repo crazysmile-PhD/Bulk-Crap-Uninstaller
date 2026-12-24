@@ -404,12 +404,6 @@
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>不早於</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>私有金鑰</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>有私有金鑰</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>公開金鑰</value>
   </data>

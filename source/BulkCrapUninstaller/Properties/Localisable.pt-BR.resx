@@ -627,12 +627,6 @@ Você pode tentar desabilitar a detecção de conflitos nas configurações, mas
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Não antes de</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Chave privada</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Tem chave privada</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Chave pública</value>
   </data>

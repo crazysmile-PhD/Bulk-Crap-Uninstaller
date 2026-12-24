@@ -617,12 +617,6 @@ The lists are separated by a single newline.</comment>
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Όχι Πριν</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Πρωτεύον Κλειδί</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Έχει προτεύον κλειδί</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Δημόσιο Κλειδί</value>
   </data>
