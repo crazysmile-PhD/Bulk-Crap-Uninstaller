@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Perguntar</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>O nome do ficheiro não pode estar vazio</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Faltam as aspas do final</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>O nome do ficheiro deve conter uma extensão separada por um ponto</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabytes</value>
   </data>

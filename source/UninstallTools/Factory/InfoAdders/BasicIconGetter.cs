@@ -12,40 +12,12 @@ namespace UninstallTools.Factory.InfoAdders
     {
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
-            if (entry.IconBitmap != null)
-                return;
-
-            if (!string.IsNullOrEmpty(entry.DisplayIcon) &&
-                !ApplicationEntryTools.PathPointsToMsiExec(entry.DisplayIcon))
-            {
-                string resultFilename = null;
-
-                if (File.Exists(entry.DisplayIcon))
-                    resultFilename = entry.DisplayIcon;
-
-                if (resultFilename == null)
-                {
-                    try
-                    {
-                        var fName = ProcessTools.SeparateArgsFromCommand(entry.DisplayIcon).FileName;
-                        if (fName != null && File.Exists(fName))
-                        {
-                            resultFilename = fName;
-                        }
-                    }
-                    catch
-                    {
-
-                    }
-                }
-
-                var icon = DrawingTools.TryExtractAssociatedIcon(resultFilename);
-                if (icon != null)
-                {
-                    entry.DisplayIcon = resultFilename;
-                    entry.IconBitmap = icon;
-                }
-            }
+            if (entry.IconBitmap != null || string.IsNullOrEmpty(entry.DisplayIcon) ||
+                ApplicationEntryTools.PathPointsToMsiExec(entry.DisplayIcon)) return;
+            var path = File.Exists(entry.DisplayIcon) ? entry.DisplayIcon : ApplicationEntryTools.ExtractFullFilename(entry.DisplayIcon);
+            if (DrawingTools.TryExtractAssociatedIcon(path) is not { } icon) return;
+            entry.DisplayIcon = path;
+            entry.IconBitmap = icon;
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;

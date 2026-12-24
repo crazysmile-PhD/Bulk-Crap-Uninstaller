@@ -55,8 +55,8 @@ internal sealed class CleanupOwnership
         if (!_files.HasOtherOwnerAbove(candidate, app, out var host)) return true;
         // A nested installation owns its own tree. Steam also identifies per-ID caches.
         var target = PathTools.NormalizeFilesystemPathForComparison(app?.InstallLocation);
-        return PathTools.SubPathIsInsideBasePath(host, target, false, false) &&
-               (item.Source is SteamFactory || PathTools.SubPathIsInsideBasePath(target, candidate, false, true));
+        return PathTools.ContainsNormalizedPath(host, target, false) &&
+               (item.Source is SteamFactory || PathTools.ContainsNormalizedPath(target, candidate, true));
     }
 
     private static string RegistryPath(string path)

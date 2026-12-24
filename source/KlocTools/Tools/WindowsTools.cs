@@ -263,7 +263,7 @@ namespace Klocman.Tools
                 if (!includeArguments || target.Length == 0) return target.ToString();
                 var arguments = new StringBuilder(32768);
                 shell.GetArguments(arguments, arguments.Capacity);
-                return new ProcessStartCommand(target.ToString(), arguments.ToString()).ToCommandLine();
+                return new ProcessStartCommand(target.ToString(), arguments.ToString()).ToString();
             }
             finally
             {

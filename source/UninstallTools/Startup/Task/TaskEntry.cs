@@ -25,7 +25,7 @@ public sealed class TaskEntry : StartupEntryBase
         _xml = xml;
         _disabled = !enabled;
         ProgramName = name;
-        Command = command.ToCommandLine();
+        Command = command.ToString();
         CommandFilePath = Environment.ExpandEnvironmentVariables(command.FileName);
         ParentShortName = Localisation.Startup_ShortName_Task;
         ParentLongName = ParentShortName + path;

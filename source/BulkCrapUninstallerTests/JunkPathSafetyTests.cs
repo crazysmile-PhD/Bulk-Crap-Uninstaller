@@ -135,6 +135,19 @@ public sealed class JunkPathSafetyTests
     }
 
     [TestMethod]
+    [DataRow("")]
+    [DataRow(@"C:\")]
+    [DataRow("___")]
+    public void MissingParentCannotIncreasePublisherConfidence(string parent)
+    {
+        _first.Publisher = "Example Vendor";
+        Assert.IsFalse(ConfidenceGenerators.GenerateConfidence("ExampleEditor", 0, parent, 1, _first)
+            .Contains(ConfidenceRecords.CompanyNameMatch));
+        Assert.IsTrue(ConfidenceGenerators.GenerateConfidence("ExampleEditor", 0, @"C:\Example_Vendor\", 1, _first)
+            .Contains(ConfidenceRecords.CompanyNameMatch));
+    }
+
+    [TestMethod]
     public void EmptyFolderBonusCannotPreselectAnApproximateNameOrAnotherAppsName()
     {
         _root.CreateSubdirectory("ExampleEditox");

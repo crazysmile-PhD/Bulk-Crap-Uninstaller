@@ -510,7 +510,7 @@ namespace UninstallTools
 
             try
             {
-                path = ProcessTools.SeparateArgsFromCommand(path).FileName;
+                path = ProcessStartCommand.Parse(path).FileName;
                 if (!isFilename && path.Contains('.') && !Directory.Exists(path))
                     return Path.GetDirectoryName(path);
             }

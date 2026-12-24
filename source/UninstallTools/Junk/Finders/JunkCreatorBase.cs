@@ -46,7 +46,7 @@ namespace UninstallTools.Junk.Finders
             return otherInstallLocations.Any(x =>
             {
                 var other = PathTools.NormalizeFilesystemPathForComparison(x);
-                return other == null || PathTools.SubPathIsInsideBasePath(normalizedLocation, other, false, true);
+                return other == null || PathTools.ContainsNormalizedPath(normalizedLocation, other, true);
             });
         }
 

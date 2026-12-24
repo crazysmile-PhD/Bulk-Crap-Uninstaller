@@ -68,15 +68,6 @@
   <data name="Yes" xml:space="preserve">
     <value>Tak</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Nazwa pliku nie może być pusta.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Brak kończącego cudzysłowu.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Nazwa pliku musi zawierać rozszerzenie po kropce.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabajtów</value>
   </data>

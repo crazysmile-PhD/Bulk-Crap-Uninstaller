@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable annotations
 using System;
 using System.IO;
 using System.Linq;
@@ -117,42 +118,17 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
 
 
-        private static string GetFuzzyDirectory(string fullCommand)
+        private static string GetFuzzyDirectory(string? fullCommand)
         {
-            if (string.IsNullOrEmpty(fullCommand)) return Localisable.Empty;
-
-            if (fullCommand.StartsWith("msiexec", StringComparison.OrdinalIgnoreCase)
-                || fullCommand.Contains("msiexec.exe", StringComparison.OrdinalIgnoreCase))
-                return "MsiExec";
-
-            try
-            {
-                if (fullCommand.Contains('\\'))
-                {
-                    string strOut;
-                    try
-                    {
-                        strOut = ProcessTools.SeparateArgsFromCommand(fullCommand).FileName;
-                    }
-                    catch
-                    {
-                        strOut = fullCommand;
-                    }
-
-                    strOut = Path.GetDirectoryName(strOut);
-
-                    strOut = PathTools.GetPathUpToLevel(strOut, 1, false);
-                    if (strOut.IsNotEmpty())
-                    {
-                        return PathTools.PathToNormalCase(strOut);
-                    }
-                }
-            }
-            catch
-            {
-
-            }
-            return Localisable.Empty;
+            if (string.IsNullOrWhiteSpace(fullCommand)) return Localisable.Empty;
+            var file = ProcessStartCommand.TryParse(fullCommand, out var command) ? command.FileName : fullCommand;
+            if (Path.GetFileNameWithoutExtension(file).Equals("msiexec", StringComparison.OrdinalIgnoreCase)) return "MsiExec";
+            if (!Path.IsPathFullyQualified(file) || Path.GetDirectoryName(file) is not { } parent) return Localisable.Empty;
+            var root = Path.GetPathRoot(parent);
+            if (root == null) return Localisable.Empty;
+            var end = parent.AsSpan(root.Length).IndexOfAny('\\', '/');
+            return end < 0 ? Path.EndsInDirectorySeparator(parent) ? parent : parent + Path.DirectorySeparatorChar
+                : parent[..(root.Length + end + 1)];
         }
 
         private static readonly string UninstallStringTrimString = '"' + Program.AssemblyLocation.FullName + '\\';

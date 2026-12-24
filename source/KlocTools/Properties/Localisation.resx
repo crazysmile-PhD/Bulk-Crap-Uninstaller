@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Ask</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>File name can't be empty.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Ending quotation mark is missing.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>File name must contain an extension separated by a dot.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabytes</value>
   </data>

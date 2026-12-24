@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Fragen</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Dateinname kann nicht leer sein</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Endung-Anführungszeichen fehlt.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Der Dateiname muss eine Erweiterung durch einen Punkt getrennt enthalten.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabytes</value>
   </data>

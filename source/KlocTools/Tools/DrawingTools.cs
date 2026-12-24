@@ -11,7 +11,6 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Security;
 using System.Text;
 
 namespace Klocman.Tools
@@ -19,54 +18,17 @@ namespace Klocman.Tools
     internal static class DrawingTools
     {
 #nullable enable
+        public static Icon? GetIconFromEntryExe() => TryExtractAssociatedIcon(Environment.ProcessPath);
+
         public static Icon? TryExtractAssociatedIcon(string? path)
         {
-            if (path != null && File.Exists(path))
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
+            try { return Icon.ExtractAssociatedIcon(path); }
+            catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is ExternalException)
             {
-                try
-                {
-                    return ExtractAssociatedIcon(path);
-                }
-                catch (Exception ex)
-                {
-                    Debug.Fail(ex.Message);
-                }
+                Trace.WriteLine(ex);
+                return null;
             }
-            return null;
-        }
-#nullable restore
-
-        public static Icon ExtractAssociatedIcon(string filePath)
-        {
-            if (filePath == null)
-                throw new ArgumentNullException(nameof(filePath));
-
-            Uri uri;
-
-            try
-            {
-                uri = new Uri(filePath);
-            }
-            catch (UriFormatException)
-            {
-                filePath = Path.GetFullPath(filePath);
-                uri = new Uri(filePath);
-            }
-
-            if (uri.IsFile)
-            {
-                if (!File.Exists(filePath))
-                    throw new FileNotFoundException(filePath);
-
-                var iconPath = new StringBuilder(260);
-                iconPath.Append(filePath);
-
-                var index = 0;
-                var handle = SafeNativeMethods.ExtractAssociatedIcon(new HandleRef(null, IntPtr.Zero), iconPath, ref index);
-                if (handle != IntPtr.Zero)
-                    return CreateOwnedIconFromHandle(handle);
-            }
-            return null;
         }
 
         /// <summary>Clone an owned HICON and release it. Never pass shared handles such as SystemIcons.</summary>
@@ -84,20 +46,14 @@ namespace Klocman.Tools
             }
             finally
             {
-                SafeNativeMethods.DestroyIcon(handle);
+                _ = DestroyIcon(handle);
             }
         }
 
-        [SuppressUnmanagedCodeSecurity]
-        internal static class SafeNativeMethods
-        {
-            [DllImport("shell32.dll", EntryPoint = "ExtractAssociatedIcon", CharSet = CharSet.Auto)]
-            internal static extern IntPtr ExtractAssociatedIcon(HandleRef hInst, StringBuilder iconPath, ref int index);
-
-            [DllImport("user32.dll", SetLastError = true)]
-            [return: MarshalAs(UnmanagedType.Bool)]
-            internal static extern bool DestroyIcon(IntPtr hIcon);
-        }
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [DllImport("user32.dll", ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DestroyIcon(IntPtr hIcon);
 
         public static byte[] SerializeIcon(Icon icon)
         {

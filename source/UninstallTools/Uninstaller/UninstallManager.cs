@@ -217,7 +217,7 @@ namespace UninstallTools.Uninstaller
             {
                 if (string.IsNullOrEmpty(entry.ModifyPath)) return -1;
 
-                var startInfo = ProcessTools.SeparateArgsFromCommand(entry.ModifyPath).ToProcessStartInfo();
+                var startInfo = ProcessStartCommand.Parse(entry.ModifyPath).ToProcessStartInfo();
                 startInfo.UseShellExecute = false;
                 if (simulate) return 0;
                 return startInfo.StartAndWait();

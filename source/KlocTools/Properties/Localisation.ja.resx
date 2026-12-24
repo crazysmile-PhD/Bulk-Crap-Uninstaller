@@ -59,17 +59,8 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>ファイル名にはドットで区切られた拡張子が必要です。</value>
-  </data>
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>聞く</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>ファイル名は空にできません。</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>終了引用符が欠けています。</value>
   </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>ギガバイト</value>

@@ -34,7 +34,7 @@ namespace UninstallTools.Startup
         public virtual string EntryLongName { get; protected set; } = string.Empty;
 
         public virtual string? FullLongName => ParentLongName != null && EntryLongName != null
-            ? PathTools.GenerousCombine(ParentLongName, EntryLongName)
+            ? Path.Combine(ParentLongName, EntryLongName)
             : null;
 
         // Both the startup manager and leftover cleanup enter here. Each provider

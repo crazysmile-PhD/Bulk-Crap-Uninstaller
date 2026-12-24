@@ -28,15 +28,17 @@ internal sealed class EntryMatchIndex
 
     internal int Find(ApplicationUninstallerEntry entry)
     {
+        // Package actions are intentionally never imported into another entry.
+        if (entry.Package != null) return -1;
         var first = int.MaxValue;
         if (!string.IsNullOrEmpty(entry.InstallLocation))
         {
-            Probe(_locations, MatchKey(entry.InstallLocation));
+            Probe(_locations, PathTools.NormalizePath(entry.InstallLocation));
             if (entry.IsOrphaned && DirectoryKey(entry.InstallLocation) is { } path)
                 Probe(_uninstallerParents, path);
         }
         if (!string.IsNullOrEmpty(entry.UninstallString))
-            Probe(_commands, MatchKey(entry.UninstallString));
+            Probe(_commands, PathTools.NormalizePath(entry.UninstallString));
         if (first != int.MaxValue) return first;
 
         var best = -1;
@@ -90,10 +92,11 @@ internal sealed class EntryMatchIndex
     internal void Update(int index, bool add)
     {
         var entry = _entries[index];
+        if (entry.Package != null) return;
         if (!string.IsNullOrEmpty(entry.InstallLocation))
-            Change(_locations, MatchKey(entry.InstallLocation));
+            Change(_locations, PathTools.NormalizePath(entry.InstallLocation));
         if (!string.IsNullOrEmpty(entry.UninstallString))
-            Change(_commands, MatchKey(entry.UninstallString));
+            Change(_commands, PathTools.NormalizePath(entry.UninstallString));
         if (!_includeParents) return;
         foreach (var parent in UninstallerParents(entry)) Change(_uninstallerParents, parent);
 
@@ -104,12 +107,6 @@ internal sealed class EntryMatchIndex
             if (add) indices.Add(index);
             else if (indices.Remove(index) && indices.Count == 0) keys.Remove(key);
         }
-    }
-
-    private static string MatchKey(string value)
-    {
-        try { return PathTools.NormalizePath(value); }
-        catch (InvalidDataException) { return value; }
     }
 
     // A command-line argument or a sibling with a common prefix is not an installation.

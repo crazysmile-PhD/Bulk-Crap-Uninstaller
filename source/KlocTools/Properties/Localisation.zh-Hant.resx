@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>詢問</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>檔案名稱不能為空。</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>缺少結束引號。</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>檔案名必須包含由點分隔的副檔名</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>十億位元組</value>
   </data>

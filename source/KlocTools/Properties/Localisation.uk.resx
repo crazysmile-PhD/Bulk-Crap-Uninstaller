@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Запитувати</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Ім'я файлу не може бути порожнім.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Відсутня кінцева лапка.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Ім'я файлу повинно містити розширення, відокремлене крапкою.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Гігабайт</value>
   </data>

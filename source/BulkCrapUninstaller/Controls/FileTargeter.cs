@@ -50,7 +50,7 @@ namespace BulkCrapUninstaller.Controls
                 {
                     try
                     {
-                        fname = ProcessTools.SeparateArgsFromCommand(file).FileName;
+                        fname = ProcessStartCommand.Parse(file).FileName;
 
                         if (Directory.Exists(fname))
                         {

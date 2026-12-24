@@ -598,11 +598,11 @@ namespace BulkCrapUninstaller.Functions
                 var line = lines[i];
                 try
                 {
-                    var filename = ProcessTools.SeparateArgsFromCommand(line);
-                    filename.FileName = Path.GetFullPath(filename.FileName);
-                    if (!File.Exists(filename.FileName))
+                    var start = ProcessStartCommand.Parse(line).ToProcessStartInfo();
+                    start.FileName = Path.GetFullPath(start.FileName);
+                    if (!File.Exists(start.FileName))
                         throw new IOException(Localisable.Error_FileNotFound);
-                    filename.ToProcessStartInfo().StartAndWait();
+                    start.StartAndWait();
                 }
                 catch (Exception ex)
                 {

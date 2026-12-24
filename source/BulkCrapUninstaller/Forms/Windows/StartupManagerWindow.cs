@@ -82,7 +82,7 @@ namespace BulkCrapUninstaller.Forms
             var window = new StartupManagerWindow();
             try
             {
-                window.Icon = ProcessTools.GetIconFromEntryExe();
+                window.Icon = DrawingTools.GetIconFromEntryExe();
             }
             catch (Exception e)
             {

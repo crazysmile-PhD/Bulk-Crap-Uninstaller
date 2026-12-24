@@ -57,8 +57,8 @@ namespace UninstallTools.Junk.Finders.Misc
                     var target = WindowsTools.ResolveShortcut(linkFilename);
 
                     if (string.IsNullOrEmpty(target) ||
-                        PathTools.SubPathIsInsideBasePath(syspath, target, true, true) ||
-                        PathTools.SubPathIsInsideBasePath(UninstallToolsGlobalConfig.AssemblyLocation, target, true, true))
+                        PathTools.IsFilesystemPathInsideBasePath(syspath, target, true) ||
+                        PathTools.IsFilesystemPathInsideBasePath(UninstallToolsGlobalConfig.AssemblyLocation, target, true))
                         continue;
 
                     results.Add(new Shortcut(linkFilename, target));
@@ -143,7 +143,7 @@ namespace UninstallTools.Junk.Finders.Misc
             if (path == null || Path.GetDirectoryName(Path.GetFullPath(target)) == null) return false;
             var destination = PathTools.NormalizeFilesystemPathForComparison(link);
             return exactFile ? string.Equals(path, destination, StringComparison.OrdinalIgnoreCase) :
-                PathTools.SubPathIsInsideBasePath(path, destination, false, true);
+                PathTools.ContainsNormalizedPath(path, destination, true);
         }
 
         public override string CategoryName => Localisation.Junk_Shortcut_GroupName;

@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>اسال</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>لا يمكن ان يكون اسم الملف فارغا.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>انهاء علامة اقتباس مفقود.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>يجب ان يحتوي اسم الملف على ملحق مفصول بنقطه.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>غيغابايت</value>
   </data>

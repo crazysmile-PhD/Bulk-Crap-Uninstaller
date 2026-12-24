@@ -78,7 +78,7 @@ internal sealed class UninstallSelection : Form
         layout.Controls.Add(_items, 0, 2);
         layout.Controls.Add(actions, 0, 3);
         Controls.Add(layout);
-        try { Icon = ProcessTools.GetIconFromEntryExe(); }
+        try { Icon = DrawingTools.GetIconFromEntryExe(); }
         catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException)
         {
             LogWriter.WriteExceptionToLog(ex);

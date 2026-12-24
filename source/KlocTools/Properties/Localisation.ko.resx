@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>묻기</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>파일 이름은 비워둘 수 없습니다.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>닫는 따옴표가 누락되었습니다.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>파일 이름에는 점으로 구분된 확장자가 포함되어야 합니다.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>기가바이트</value>
   </data>

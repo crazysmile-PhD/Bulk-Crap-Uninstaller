@@ -72,7 +72,7 @@ namespace BulkCrapUninstaller.Forms
                     throw new InvalidOperationException("Failed to get MainModule Directory");
 
 
-                if (PathTools.SubPathIsInsideBasePath(Program.AssemblyLocation.FullName, fileName, true, true))
+                if (PathTools.IsFilesystemPathInsideBasePath(Program.AssemblyLocation.FullName, fileName, true))
                     return;
 
                 OnDirectoriesSelected(new DirectoriesSelectedEventArgs(parentDirectory.ToEnumerable().ToList()));

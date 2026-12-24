@@ -29,6 +29,26 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void NetworkSharesAndDistinctUnicodeFileNamesRemainDistinct()
+        {
+            Assert.IsFalse(PathTools.PathsEqual(@"\\server\share\product", @"server\share\product"));
+            Assert.IsFalse(PathTools.PathsEqual(@"C:\", @"C:"));
+            Assert.IsFalse(PathTools.PathsEqual("C:\\Caf\u00e9", "C:\\Cafe\u0301"));
+            Assert.IsTrue(PathTools.PathsEqual(@"\\server\share\product\", @"\\SERVER\share\Product"));
+            Assert.IsTrue(PathTools.IsFilesystemPathInsideBasePath(@"\\server\share", @"\\server\share\product", false));
+            Assert.IsFalse(PathTools.IsFilesystemPathInsideBasePath(@"\\server\share", @"\\server\share-two\product", false));
+            Assert.IsFalse(PathTools.IsFilesystemPathInsideBasePath(@"C:\Apps", @"..\Apps\Product", false));
+        }
+
+        [TestMethod]
+        [DataRow("..", "_")]
+        [DataRow(".. ", "_")]
+        [DataRow(@"Beta:\Program\Name", "Beta_Program_Name")]
+        [DataRow("Test product", "Test product")]
+        public void BackupNamesCannotEscapeTheChosenDirectory(string name, string expected) =>
+            Assert.AreEqual(expected, PathTools.SanitizeFileName(name));
+
+        [TestMethod]
         public void SharedDirectoryProtectionIgnoresSiblingPrefixes()
         {
             Assert.IsTrue(JunkCreatorBase.CheckIfDirIsStillUsed(@"C:\Apps\Foo\", ChildLocation));

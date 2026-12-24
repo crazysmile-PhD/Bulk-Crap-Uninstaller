@@ -204,7 +204,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
                     var matches = MatchesTarget(path);
                     if (!matches) conflictingLocation = true;
                     if (_installations.HasOtherOwnerAbove(path, target, out var host) &&
-                        !(matches && PathTools.SubPathIsInsideBasePath(host, location, false, false)))
+                        !(matches && PathTools.ContainsNormalizedPath(host, location, false)))
                         foreignOwner = true;
                 }
                 if (foreignOwner) break;

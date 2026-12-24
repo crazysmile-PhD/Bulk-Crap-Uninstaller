@@ -168,18 +168,9 @@ namespace UninstallTools.Factory
                 dirs.Add(x.UninstallerLocation);
 
                 if (string.IsNullOrEmpty(x.DisplayIcon)) continue;
-                try
-                {
-                    var iconFilename = x.DisplayIcon.Contains('.')
-                        ? ProcessTools.SeparateArgsFromCommand(x.DisplayIcon).FileName
-                        : x.DisplayIcon;
-
-                    dirs.Add(PathTools.GetDirectory(iconFilename));
-                }
-                catch
-                {
-
-                }
+                var icon = ProcessStartCommand.TryParse(x.DisplayIcon, out var command)
+                    ? command.FileName : x.DisplayIcon;
+                if (Path.GetDirectoryName(icon) is { Length: > 0 } directory) dirs.Add(directory);
             }
 
             var skipped = NormalizeExclusions(dirs);
@@ -187,7 +178,7 @@ namespace UninstallTools.Factory
             {
                 var path = PathTools.NormalizeFilesystemPathForComparison(root.FullName);
                 // A registered location must not exclude an entire configured scan root.
-                skipped.RemoveWhere(skip => PathTools.SubPathIsInsideBasePath(skip, path, false, true));
+                skipped.RemoveWhere(skip => PathTools.ContainsNormalizedPath(skip, path, true));
             }
             return skipped;
         }

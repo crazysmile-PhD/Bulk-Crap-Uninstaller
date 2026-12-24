@@ -68,15 +68,6 @@
   <data name="Yes" xml:space="preserve">
     <value>Oui</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Le nom de fichier ne peut être vide.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Il manque le guillemet de fin.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Le nom de fichier doit contenir une extension séparée par un point.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Giga-octets</value>
   </data>

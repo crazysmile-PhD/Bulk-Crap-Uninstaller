@@ -143,24 +143,8 @@ namespace UninstallTools.Factory
             return null;
         }
 
-        public static string ExtractFullFilename(string uninstallString)
-        {
-            if (!string.IsNullOrEmpty(uninstallString))
-            {
-                try
-                {
-                    var fileName = ProcessTools.SeparateArgsFromCommand(uninstallString).FileName;
-
-                    Debug.Assert(!string.IsNullOrEmpty(fileName?.Trim()),
-                        $@"SeparateArgsFromCommand failed for {fileName}");
-
-                    return fileName;
-                }
-                catch (ArgumentException) { }
-                catch (FormatException) { }
-            }
-
-            return null;
-        }
+#nullable enable
+        public static string? ExtractFullFilename(string? uninstallString) =>
+            ProcessStartCommand.TryParse(uninstallString, out var command) ? command.FileName : null;
     }
 }

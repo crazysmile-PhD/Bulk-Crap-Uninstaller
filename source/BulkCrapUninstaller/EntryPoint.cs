@@ -105,7 +105,7 @@ internal static class EntryPoint
         }
 
         const string title = "BCUninstaller is already running";
-        using var icon = DrawingTools.ExtractAssociatedIcon(Application.ExecutablePath);
+        using var icon = DrawingTools.TryExtractAssociatedIcon(Application.ExecutablePath);
         CustomMessageBox.ShowDialog(null, new CmbBasicSettings(title, title,
             "Close the previous instance before starting BCUninstaller again.", icon, Buttons.ButtonOk));
     }

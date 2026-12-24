@@ -119,7 +119,7 @@ namespace Klocman.Forms
             {
                 try
                 {
-                    Icon = ProcessTools.GetIconFromEntryExe();
+                    Icon = DrawingTools.GetIconFromEntryExe();
                 }
                 catch
                 {

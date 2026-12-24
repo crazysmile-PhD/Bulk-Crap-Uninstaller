@@ -4,6 +4,7 @@
 */
 
 using System;
+using Klocman.Tools;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -77,7 +78,7 @@ namespace SteamHelper
 
             // Unquoted paths can contain the punctuation used to delimit arguments.
             // For this Steam-specific registry value, prefer an existing steam.exe
-            // candidate and fall back to the original parser for other commands.
+            // candidate and use the shared parser for other commands.
             if (command.Length == 0 || command[0] != '"')
             {
                 const string executableName = "steam.exe";
@@ -99,7 +100,7 @@ namespace SteamHelper
                 if (existingExecutable != null) return existingExecutable;
             }
 
-            return Misc.SeparateArgsFromCommand(command).Key;
+            return ProcessStartCommand.Parse(command).FileName;
         }
 
         internal static string? FindSteamInstallationLocation()

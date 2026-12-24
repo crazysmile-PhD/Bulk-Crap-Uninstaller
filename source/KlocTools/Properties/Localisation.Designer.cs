@@ -72,29 +72,14 @@ namespace Klocman.Properties {
 
 
 
-        public static string Error_SeparateArgsFromCommand_Empty {
-            get {
-                return ResourceManager.GetString("Error_SeparateArgsFromCommand_Empty", resourceCulture);
-            }
-        }
         
 
 
 
-        public static string Error_SeparateArgsFromCommand_MissingQuotationMark {
-            get {
-                return ResourceManager.GetString("Error_SeparateArgsFromCommand_MissingQuotationMark", resourceCulture);
-            }
-        }
         
 
 
 
-        public static string Error_SeparateArgsFromCommand_NoDot {
-            get {
-                return ResourceManager.GetString("Error_SeparateArgsFromCommand_NoDot", resourceCulture);
-            }
-        }
         
 
 

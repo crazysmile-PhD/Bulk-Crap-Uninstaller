@@ -82,12 +82,12 @@ namespace UninstallTools.Junk
 
                     var path = PathTools.NormalizeFilesystemPathForComparison(subDirectory.FullName);
                     if (path == null || _otherInstallLocations.Any(other =>
-                            PathTools.SubPathIsInsideBasePath(other, path, false, true)))
+                            PathTools.ContainsNormalizedPath(other, path, true)))
                         continue;
 
                     // A publisher directory can contain both a live product and an abandoned sibling.
                     // Never offer the parent or enumerate the live product's files.
-                    if (_otherInstallLocations.Any(other => PathTools.SubPathIsInsideBasePath(path, other, false, false)))
+                    if (_otherInstallLocations.Any(other => PathTools.ContainsNormalizedPath(path, other, false)))
                     {
                         if (level < 1)
                             FindJunkRecursively(returnList, subDirectory, level + 1, getDirectories, getFiles);

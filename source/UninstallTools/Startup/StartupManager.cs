@@ -62,9 +62,9 @@ namespace UninstallTools.Startup
                 {
                     foreach (var candidate in candidates)
                     {
-                        if (candidate.Install != null && PathTools.SubPathIsInsideBasePath(candidate.Install, path, false, true))
+                        if (candidate.Install != null && PathTools.ContainsNormalizedPath(candidate.Install, path, true))
                             deepestInstall = Math.Max(deepestInstall, candidate.Install.Length);
-                        if (!string.IsNullOrEmpty(candidate.Uninstall) && PathTools.SubPathIsInsideBasePath(candidate.Uninstall, path, false, true))
+                        if (!string.IsNullOrEmpty(candidate.Uninstall) && PathTools.ContainsNormalizedPath(candidate.Uninstall, path, true))
                             deepestUninstall = Math.Max(deepestUninstall, candidate.Uninstall.Length);
                     }
                 }
@@ -85,9 +85,9 @@ namespace UninstallTools.Startup
 
 
                     if (candidate.Install != null && candidate.Install.Length == startup.DeepestInstall &&
-                        PathTools.SubPathIsInsideBasePath(candidate.Install, startup.Path, false, true) ||
+                        PathTools.ContainsNormalizedPath(candidate.Install, startup.Path, true) ||
                         !string.IsNullOrEmpty(candidate.Uninstall) && candidate.Uninstall.Length == startup.DeepestUninstall &&
-                        PathTools.SubPathIsInsideBasePath(candidate.Uninstall, startup.Path, false, true))
+                        PathTools.ContainsNormalizedPath(candidate.Uninstall, startup.Path, true))
                         positives.Add(startup.Entry);
                 }
 

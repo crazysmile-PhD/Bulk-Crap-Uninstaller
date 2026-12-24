@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Klocman.Tools;
 using UninstallTools.Junk.Containers;
@@ -41,10 +42,10 @@ namespace UninstallTools.Junk.Confidence
             if (ItemNameEqualsCompanyName(applicationUninstallerEntry, itemName))
                 yield return ConfidenceRecords.ItemNameEqualsCompanyName;
 
-            if (level > 0)
+            if (level > 0 && !string.IsNullOrWhiteSpace(itemParentPath))
             {
-                if (applicationUninstallerEntry.PublisherTrimmed.ToLowerInvariant()
-                    .Contains(PathTools.GetName(itemParentPath).Replace('_', ' ').ToLowerInvariant()))
+                var company = Path.GetFileName(Path.TrimEndingDirectorySeparator(itemParentPath)).Replace('_', ' ').Trim();
+                if (company.Length != 0 && applicationUninstallerEntry.PublisherTrimmed.Contains(company, StringComparison.OrdinalIgnoreCase))
                     yield return ConfidenceRecords.CompanyNameMatch;
             }
 
