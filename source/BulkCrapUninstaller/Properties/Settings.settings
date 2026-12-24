@@ -144,7 +144,7 @@
       <Value Profile="(Default)">True</Value>
     </Setting>
     <Setting Name="ScanDrives" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
+      <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="ScanRegistry" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>

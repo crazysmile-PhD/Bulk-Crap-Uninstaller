@@ -106,7 +106,6 @@ internal static class Program
         {
             MeasureMissingSizes = options.MeasureSizes,
             LoadIcons = false,
-            AutoDetectCustomProgramFiles = true,
             ReportRuleTiming = options.Verbose ? static (name, count, time) =>
                 Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
                     $"BCU rule {name} {count} calls {time.TotalMilliseconds:F1} worker-ms")) : null,

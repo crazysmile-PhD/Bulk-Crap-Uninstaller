@@ -59,7 +59,6 @@ namespace UninstallTools.Factory.InfoAdders
         internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands,
             CancellationToken cancellationToken, bool measureMissingSizes = false, bool loadIcons = true)
         {
-            yield return new AppExecutablesSearcher();
             if (loadIcons) yield return new BasicIconGetter();
             yield return new ExecutableAttributeExtractor();
             if (loadIcons) yield return new FileIconGetter();

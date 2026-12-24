@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -11,6 +12,59 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class DiscoveryBoundaryTests
 {
+    [TestMethod]
+    public void DefaultDiscoveryDoesNotIndexExecutablesForARegisteredApplication()
+    {
+        Assert.IsFalse(new ApplicationDiscoveryOptions().ScanDrives);
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            for (var i = 0; i < 100; i++) File.WriteAllText(Path.Combine(root.FullName, $"{i}.exe"), "fixture");
+            var registered = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Editor", IsRegistered = true, InstallLocation = root.FullName,
+                UninstallString = "vendor.exe /remove"
+            };
+            new InfoAdderManager(false).AddMissingInformation(registered);
+            Assert.IsNull(registered.SortedExecutables);
+            Assert.AreEqual(root.FullName, registered.ConfirmedInstallLocation);
+            Assert.AreEqual("vendor.exe /remove", registered.UninstallString);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void OrphanDiscoveryStopsAsSoonAsTheExecutableLimitIsExceeded()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            const int cutoff = DirectoryFactory.MaxOrphanExecutables + 1;
+            for (var i = 0; i < cutoff + 10; i++) File.WriteAllText(Path.Combine(root.FullName, $"{i}.exe"), "fixture");
+            var budget = new ScanBudget(cutoff);
+            var result = DirectoryFactory.ReadProgramDirectory(root, budget);
+            Assert.HasCount(cutoff, result.ExecutableFiles);
+            Assert.IsFalse(budget.Exhausted);
+            Assert.IsEmpty(DirectoryFactory.ScanDirectory(root, []));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void ASharedDirectoryLimitCountsUnrelatedFilesAndProtectsLaterRoots()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            File.WriteAllText(Path.Combine(root.FullName, "other.txt"), "fixture");
+            var budget = new ScanBudget(1);
+            Assert.IsEmpty(FileSystemGuard.Directories(root.FullName, budget));
+            Assert.Throws<IOException>(() => DirectoryFactory.ReadProgramDirectory(root, budget));
+            Assert.IsTrue(budget.Exhausted);
+        }
+        finally { root.Delete(true); }
+    }
+
     [TestMethod]
     [DataRow("App")]
     [DataRow("bin")]
@@ -31,8 +85,8 @@ public sealed class DiscoveryBoundaryTests
             Assert.AreEqual(exe, found.SortedExecutables!.Single());
 
             var registered = new ApplicationUninstallerEntry { InstallLocation = root.FullName, IsRegistered = true };
-            new AppExecutablesSearcher().AddMissingInformation(registered);
-            Assert.AreEqual(exe, registered.SortedExecutables!.Single());
+            new InfoAdderManager(false).AddMissingInformation(registered);
+            Assert.IsNull(registered.SortedExecutables);
             Assert.AreEqual(root.FullName, registered.ConfirmedInstallLocation);
         }
         finally { root.Delete(true); }
@@ -82,9 +136,9 @@ public sealed class DiscoveryBoundaryTests
     {
         foreach (var name in new[] { "Apple", "Applications", "AppData", "WinMerge", "Windows Terminal",
             "Binary Studio", "WindowsApps", "Client Tools", "Program Files", "X86 Editor" })
-            Assert.IsFalse(AppExecutablesSearcher.IsBinaryDirectory(name), name);
+            Assert.IsFalse(DirectoryFactory.IsBinaryDirectory(name), name);
         foreach (var name in new[] { "Application", "bin", "Binaries", "Bin-x64", "Win11-ARM64", "client64" })
-            Assert.IsTrue(AppExecutablesSearcher.IsBinaryDirectory(name), name);
+            Assert.IsTrue(DirectoryFactory.IsBinaryDirectory(name), name);
     }
 
     [TestMethod]

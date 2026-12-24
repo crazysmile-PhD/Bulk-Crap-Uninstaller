@@ -41,6 +41,23 @@ internal static class FileSystemGuard
         IgnoreInaccessible = false
     };
 
+    // Count nonmatching names before materializing metadata for the few we need.
+    internal static FileSystemEnumerable<DirectoryInfo> Directories(string directory, ScanBudget budget, bool includeLinks = false)
+    {
+        var options = ScanOptions(SearchOption.TopDirectoryOnly);
+        if (includeLinks) options.AttributesToSkip = 0;
+        budget.EnterDirectory(0);
+        return new FileSystemEnumerable<DirectoryInfo>(directory,
+            static (ref FileSystemEntry entry) => (DirectoryInfo)entry.ToFileSystemInfo(), options)
+        {
+            ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+            {
+                budget.Count(entry.IsDirectory ? 2L * (entry.Directory.Length + 1 + entry.FileName.Length) : 0);
+                return entry.IsDirectory;
+            }
+        };
+    }
+
     // Count directories and nonmatching files too. Silently truncating recursion would
     // turn a partial measurement into an apparently complete size.
     internal static FileSystemEnumerable<T> Files<T>(string directory, bool recursive, ScanBudget budget,

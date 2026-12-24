@@ -18,7 +18,8 @@ namespace UninstallTools.Factory
         public bool MeasureMissingSizes { get; init; }
         public bool LoadIcons { get; init; } = true;
         public bool ScanRegistry { get; init; } = true;
-        public bool ScanDrives { get; init; } = true;
+        // Drive discovery is an explicit search for unregistered programs.
+        public bool ScanDrives { get; init; }
         public bool ScanSteam { get; init; } = true;
         public bool ScanStoreApps { get; init; } = true;
         public bool ScanOculus { get; init; } = true;

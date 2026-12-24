@@ -10,13 +10,15 @@ using System.IO;
 using System.IO.Enumeration;
 using Klocman;
 using System.Linq;
-using Klocman.Extensions;
 using Klocman.Tools;
 
-namespace UninstallTools.Factory.InfoAdders
+namespace UninstallTools.Factory
 {
-    internal sealed class AppExecutablesSearcher : IMissingInfoAdder
+    // Only for a requested search for unregistered applications. Registered
+    // applications have an identity already, regardless of their executable count.
+    public sealed partial class DirectoryFactory
     {
+        internal const int MaxOrphanExecutables = 40;
         private static readonly string[] BinaryRoots = ["bin", "binaries", "program", "client", "app", "application", "win", "windows"];
         private static readonly string[] Architectures =
             ["arm64", "aarch64", "32", "64", "x32", "x64", "x86", "ia32", "ia64", "ia-32", "ia-64"];
@@ -48,69 +50,39 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-        public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
-
-        public bool CanRun(ApplicationUninstallerEntry entry) =>
-            entry.SortedExecutables == null && !string.IsNullOrEmpty(entry.InstallLocation);
-
-        public void AddMissingInformation(ApplicationUninstallerEntry target)
-        {
-
-            if (!WindowsCommands.IsDrivePath(target.InstallLocation) || !Directory.Exists(target.InstallLocation))
-                return;
-
-            var trimmedDispName = target.DisplayNameTrimmed;
-
-            try
-            {
-                var results = ScanDirectory(new DirectoryInfo(target.InstallLocation), knownInstallation: true);
-
-                target.SortedExecutables = SortListExecutables(results.ExecutableFiles, trimmedDispName)
-                    .Select(x => x.FullName).ToArray();
-            }
-            catch (Exception ex) when (ExternalFailure.Access(ex)) { System.Diagnostics.Trace.WriteLine(ex); }
-        }
-
         private static readonly EnumerationOptions TopLevel = FileSystemGuard.ScanOptions(SearchOption.TopDirectoryOnly);
 
-        internal static ScanDirectoryResult ScanDirectory(DirectoryInfo directory, Action<Exception>? reportError = null,
-            HashSet<string>? exclusions = null, bool knownInstallation = false)
+        internal static ScanDirectoryResult ReadProgramDirectory(DirectoryInfo directory, ScanBudget budget,
+            HashSet<string>? exclusions = null)
         {
             var result = new ScanDirectoryResult();
             if (!WindowsCommands.IsDrivePath(directory.FullName) || FileSystemGuard.HasLink(directory.FullName))
                 return result;
 
+            budget.EnterDirectory(0);
             var children = new FileSystemEnumerable<FileSystemInfo>(directory.FullName,
                 static (ref FileSystemEntry entry) => entry.ToFileSystemInfo(), TopLevel)
             {
-                ShouldIncludePredicate = static (ref FileSystemEntry entry) => entry.IsDirectory ||
-                    entry.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+                {
+                    var include = entry.IsDirectory || entry.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+                    budget.Count(include ? 2L * (entry.Directory.Length + 1 + entry.FileName.Length) : 0);
+                    return include;
+                }
             };
             foreach (var item in children)
             {
                 if (item is FileInfo file)
                 {
                     Add(file);
+                    if (result.ExecutableFiles.Count > MaxOrphanExecutables) break;
                     continue;
                 }
                 var subdir = (DirectoryInfo)item;
                 if (exclusions != null && PathTools.MatchesAnyAncestor(exclusions, subdir.FullName)) continue;
                 var name = subdir.Name;
-                if (!knownInstallation)
-                {
-                    // Merely finding App or bin does not prove that this parent
-                    // and its other children belong to the same application.
-                    if (name.Length != 5 || name[2] != '-') result.OtherSubdirs.Add(subdir);
-                    continue;
-                }
-
-                if (!IsBinaryDirectory(name)) continue;
-                try
-                {
-                    foreach (var binary in subdir.EnumerateFiles("*.exe", TopLevel))
-                        Add(binary);
-                }
-                catch (Exception ex) when (ExternalFailure.Access(ex)) { reportError?.Invoke(ex); }
+                // Never claim a parent just because it contains a bin or app folder.
+                if (name.Length != 5 || name[2] != '-') result.OtherSubdirs.Add(subdir);
             }
 
             return result;
