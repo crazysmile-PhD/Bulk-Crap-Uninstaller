@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Generowanie brakujących informacji...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Regula zapory</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>User assist</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Konfigurowanie skanerów śmieci ...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Kończenie...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Zgodność aplikacji</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Klasy CLSID</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Skrót</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Konfiguracja zasad dźwięku</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Dzienniki zdarzeń</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Informacje śledzenia</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Lista folderów instalacyjnych</value>

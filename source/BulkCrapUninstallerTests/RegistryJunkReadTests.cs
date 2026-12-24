@@ -86,7 +86,14 @@ public sealed class RegistryJunkReadTests
     [DataRow(@"HKLM\SOFTWARE\Microsoft\RADAR\HeapLeakDetection\DiagnosedApplications\Editor.exe")]
     [DataRow(@"HKLM\SOFTWARE\Wow6432Node\Microsoft\RADAR")]
     [DataRow(@"HKCU\Software\Microsoft\Windows\Windows Error Reporting\LocalDumps\Editor.exe")]
-    public void IndirectCandidatesCannotDeleteWindowsDiagnosticState(string path)
+    [DataRow(@"HKLM\SOFTWARE\Microsoft\Tracing\Editor_RASAPI32")]
+    [DataRow(@"HKCU\Software\Microsoft\Internet Explorer\LowRegistry\Audio\PolicyConfig\PropertyStore\Editor")]
+    [DataRow(@"HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers")]
+    [DataRow(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\Count")]
+    [DataRow(@"HKLM\System\CurrentControlSet\Services\EventLog\Application\Editor")]
+    [DataRow(@"HKLM\System\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules")]
+    [DataRow(@"HKCU\Software\Policies\Editor")]
+    public void IndirectCandidatesCannotDeleteWindowsOwnedState(string path)
     {
         Assert.IsFalse(RegistryRemoval.Allows(new RegistryKeyJunk(path, _app, null)));
         Assert.IsFalse(RegistryRemoval.Allows(new RegistryValueJunk(path, "Editor", _app, null)));

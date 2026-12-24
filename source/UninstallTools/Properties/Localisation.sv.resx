@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Generar saknad information...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Brandväggsregel</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Användar-assistans</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Konfigurerar skräp-skannrar…</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Avslutar…</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>App kompatibilitet</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID klasser</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Genväg</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Ljudpolicy konfiguration</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Händelseloggar</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Spårnings-information</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Installationsmapp-lista</value>
@@ -487,9 +469,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell script</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Debug Spårning/Loggning Konfiguration</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Söker efter Scoop paket</value>

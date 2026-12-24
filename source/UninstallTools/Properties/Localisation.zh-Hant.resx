@@ -420,20 +420,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>正在產生遺失的資訊</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>防火牆規則</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>使用者幫手</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>正在設定垃圾掃描...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>正在完成...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>應用程式相容性</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID類別</value>
@@ -446,15 +437,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>捷徑</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>音頻政策配置</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>事件日誌</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>跟蹤資訊</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>安裝資料夾清單</value>
@@ -485,9 +467,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell腳本</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>測試跟蹤/日誌設置</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>正在尋找Scoop包</value>

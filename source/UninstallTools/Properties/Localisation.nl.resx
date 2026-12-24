@@ -422,20 +422,11 @@
   <data name="Progress_Merging_Drives" xml:space="preserve">
     <value>Programma's samenvoegen van schijven</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Firewall regel</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Gebruikers assistentie</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Instellen rommel scanners...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Afronden...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Programma compatibiliteit</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID klassen</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Snelkoppeling</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Configuratie audiobeleid</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Gebeurtenis logbestanden</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Traceer informatie</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Geïnstalleerde maplijst</value>
@@ -487,10 +469,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell script</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Debug tracing/Loggging
-Configuratie</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Zoeken naar Scoop pakketten</value>

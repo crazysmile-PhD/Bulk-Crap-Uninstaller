@@ -10,14 +10,6 @@
 
 namespace UninstallTools.Properties {
     using System;
-    
-    
-
-
-
-
-
-
 
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
@@ -31,9 +23,6 @@ namespace UninstallTools.Properties {
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         internal Localisation() {
         }
-        
-
-
 
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
         internal static global::System.Resources.ResourceManager ResourceManager {
@@ -45,10 +34,6 @@ namespace UninstallTools.Properties {
                 return resourceMan;
             }
         }
-        
-
-
-
 
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
         internal static global::System.Globalization.CultureInfo Culture {
@@ -59,1273 +44,798 @@ namespace UninstallTools.Properties {
                 resourceCulture = value;
             }
         }
-        
-
-
 
         internal static string AboutUrl {
             get {
                 return ResourceManager.GetString("AboutUrl", resourceCulture);
             }
         }
-        
-
-
 
         internal static string BundleProviderKey {
             get {
                 return ResourceManager.GetString("BundleProviderKey", resourceCulture);
             }
         }
-        
-
-
-
-        
-
-
 
         internal static string Comment {
             get {
                 return ResourceManager.GetString("Comment", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ComparisonTargetInfo_AllProperties {
             get {
                 return ResourceManager.GetString("ComparisonTargetInfo_AllProperties", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_Bad {
             get {
                 return ResourceManager.GetString("Confidence_Bad", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_DirectlyInsideKnownFolder {
             get {
                 return ResourceManager.GetString("Confidence_DirectlyInsideKnownFolder", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_Good {
             get {
                 return ResourceManager.GetString("Confidence_Good", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_PF_EmptyFolder {
             get {
                 return ResourceManager.GetString("Confidence_PF_EmptyFolder", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_PF_ExecsPresent {
             get {
                 return ResourceManager.GetString("Confidence_PF_ExecsPresent", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_PF_FilesPresent {
             get {
                 return ResourceManager.GetString("Confidence_PF_FilesPresent", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_PF_ManyFilesPresent {
             get {
                 return ResourceManager.GetString("Confidence_PF_ManyFilesPresent", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_PF_NameIsUsed {
             get {
                 return ResourceManager.GetString("Confidence_PF_NameIsUsed", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_PF_NoSubdirs {
             get {
                 return ResourceManager.GetString("Confidence_PF_NoSubdirs", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_PF_PublisherIsUsed {
             get {
                 return ResourceManager.GetString("Confidence_PF_PublisherIsUsed", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_Questionable {
             get {
                 return ResourceManager.GetString("Confidence_Questionable", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_Startup_IsRunOnce {
             get {
                 return ResourceManager.GetString("Confidence_Startup_IsRunOnce", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_Startup_StartupMatched {
             get {
                 return ResourceManager.GetString("Confidence_Startup_StartupMatched", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_Unknown {
             get {
                 return ResourceManager.GetString("Confidence_Unknown", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_UsedBySimilarNamedApp {
             get {
                 return ResourceManager.GetString("Confidence_UsedBySimilarNamedApp", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Confidence_VeryGood {
             get {
                 return ResourceManager.GetString("Confidence_VeryGood", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_AllSubdirsMatched {
             get {
                 return ResourceManager.GetString("ConfidencePart_AllSubdirsMatched", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_CompanyNameDidNotMatch {
             get {
                 return ResourceManager.GetString("ConfidencePart_CompanyNameDidNotMatch", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_CompanyNameMatch {
             get {
                 return ResourceManager.GetString("ConfidencePart_CompanyNameMatch", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_DirectoryStillUsed {
             get {
                 return ResourceManager.GetString("ConfidencePart_DirectoryStillUsed", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_ExplicitConnection {
             get {
                 return ResourceManager.GetString("ConfidencePart_ExplicitConnection", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_IsStoreApp {
             get {
                 return ResourceManager.GetString("ConfidencePart_IsStoreApp", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_IsUninstallerRegistryKey {
             get {
                 return ResourceManager.GetString("ConfidencePart_IsUninstallerRegistryKey", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_ItemNameEqualsCompanyName {
             get {
                 return ResourceManager.GetString("ConfidencePart_ItemNameEqualsCompanyName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_ProductNameDodgyMatch {
             get {
                 return ResourceManager.GetString("ConfidencePart_ProductNameDodgyMatch", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_ProductNamePerfectMatch {
             get {
                 return ResourceManager.GetString("ConfidencePart_ProductNamePerfectMatch", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ConfidencePart_QuestionableDirectoryName {
             get {
                 return ResourceManager.GetString("ConfidencePart_QuestionableDirectoryName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string DisplayIcon {
             get {
                 return ResourceManager.GetString("DisplayIcon", resourceCulture);
             }
         }
-        
-
-
 
         internal static string DisplayName {
             get {
                 return ResourceManager.GetString("DisplayName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string DisplayNameTrimmed {
             get {
                 return ResourceManager.GetString("DisplayNameTrimmed", resourceCulture);
             }
         }
-        
-
-
 
         internal static string DisplayVersion {
             get {
                 return ResourceManager.GetString("DisplayVersion", resourceCulture);
             }
         }
-        
-        
-
-
 
         internal static string Error_InvalidRegKeys {
             get {
                 return ResourceManager.GetString("Error_InvalidRegKeys", resourceCulture);
             }
         }
-        
-
-
 
         internal static string EstimatedSize {
             get {
                 return ResourceManager.GetString("EstimatedSize", resourceCulture);
             }
         }
-        
-
-
 
         internal static string FilterComparisonMethod_Any {
             get {
                 return ResourceManager.GetString("FilterComparisonMethod_Any", resourceCulture);
             }
         }
-        
-
-
 
         internal static string FilterComparisonMethod_Contains {
             get {
                 return ResourceManager.GetString("FilterComparisonMethod_Contains", resourceCulture);
             }
         }
-        
-
-
 
         internal static string FilterComparisonMethod_EndsWith {
             get {
                 return ResourceManager.GetString("FilterComparisonMethod_EndsWith", resourceCulture);
             }
         }
-        
-
-
 
         internal static string FilterComparisonMethod_Equals {
             get {
                 return ResourceManager.GetString("FilterComparisonMethod_Equals", resourceCulture);
             }
         }
-        
-
-
 
         internal static string FilterComparisonMethod_Regex {
             get {
                 return ResourceManager.GetString("FilterComparisonMethod_Regex", resourceCulture);
             }
         }
-        
-
-
 
         internal static string FilterComparisonMethod_StartsWith {
             get {
                 return ResourceManager.GetString("FilterComparisonMethod_StartsWith", resourceCulture);
             }
         }
-        
-
-
 
         internal static string HasStartupEntries {
             get {
                 return ResourceManager.GetString("HasStartupEntries", resourceCulture);
             }
         }
-        
-
-
 
         internal static string InstallDate {
             get {
                 return ResourceManager.GetString("InstallDate", resourceCulture);
             }
         }
-        
-
-
 
         internal static string InstallLocation {
             get {
                 return ResourceManager.GetString("InstallLocation", resourceCulture);
             }
         }
-        
-
-
 
         internal static string InstallSource {
             get {
                 return ResourceManager.GetString("InstallSource", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Is64Bit {
             get {
                 return ResourceManager.GetString("Is64Bit", resourceCulture);
             }
         }
-        
-
-
 
         internal static string IsOrphaned {
             get {
                 return ResourceManager.GetString("IsOrphaned", resourceCulture);
             }
         }
-        
-
-
 
         internal static string IsProtected {
             get {
                 return ResourceManager.GetString("IsProtected", resourceCulture);
             }
         }
-        
-
-
 
         internal static string IsRegistered {
             get {
                 return ResourceManager.GetString("IsRegistered", resourceCulture);
             }
         }
-        
-
-
 
         internal static string IsUpdate {
             get {
                 return ResourceManager.GetString("IsUpdate", resourceCulture);
             }
         }
-        
-
-
 
         internal static string IsValid {
             get {
                 return ResourceManager.GetString("IsValid", resourceCulture);
             }
         }
-        
-
-
 
         internal static string IsWebBrowser {
             get {
                 return ResourceManager.GetString("IsWebBrowser", resourceCulture);
             }
         }
-        
-
-
-
-        internal static string Junk_AppCompat_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_AppCompat_GroupName", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string Junk_AudioPolicy_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_AudioPolicy_GroupName", resourceCulture);
-            }
-        }
-        
-
-
 
         internal static string Junk_Clsid_GroupName {
             get {
                 return ResourceManager.GetString("Junk_Clsid_GroupName", resourceCulture);
             }
         }
-        
-
-
-
-        internal static string Junk_DebugTracing_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_DebugTracing_GroupName", resourceCulture);
-            }
-        }
-        
-
-
 
         internal static string Junk_Drive_GroupName {
             get {
                 return ResourceManager.GetString("Junk_Drive_GroupName", resourceCulture);
             }
         }
-        
-
-
-
-        internal static string Junk_EventLog_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_EventLog_GroupName", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string Junk_FirewallRule_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_FirewallRule_GroupName", resourceCulture);
-            }
-        }
-        
-
-
 
         internal static string Junk_InstalledFolders_GroupName {
             get {
                 return ResourceManager.GetString("Junk_InstalledFolders_GroupName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Junk_ProgramFilesOrphans_GroupName {
             get {
                 return ResourceManager.GetString("Junk_ProgramFilesOrphans_GroupName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Junk_Progress_Finishing {
             get {
                 return ResourceManager.GetString("Junk_Progress_Finishing", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Junk_Progress_Startup {
             get {
                 return ResourceManager.GetString("Junk_Progress_Startup", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Junk_Registry_GroupName {
             get {
                 return ResourceManager.GetString("Junk_Registry_GroupName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Junk_Shortcut_GroupName {
             get {
                 return ResourceManager.GetString("Junk_Shortcut_GroupName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Junk_Startup_GroupName {
             get {
                 return ResourceManager.GetString("Junk_Startup_GroupName", resourceCulture);
             }
         }
-        
-
-
-
-        internal static string Junk_Tracing_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_Tracing_GroupName", resourceCulture);
-            }
-        }
-        
-
-
 
         internal static string Junk_UninstallerKey_GroupName {
             get {
                 return ResourceManager.GetString("Junk_UninstallerKey_GroupName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Junk_UninstallerLocation_GroupName {
             get {
                 return ResourceManager.GetString("Junk_UninstallerLocation_GroupName", resourceCulture);
             }
         }
-        
-
-
-
-        internal static string Junk_UserAssist_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_UserAssist_GroupName", resourceCulture);
-            }
-        }
-        
-
-
-
-        
-
-
 
         internal static string JunkRemover_Confidence {
             get {
                 return ResourceManager.GetString("JunkRemover_Confidence", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ManagerError_PrematureWorkerStop {
             get {
                 return ResourceManager.GetString("ManagerError_PrematureWorkerStop", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ManagerError_Skipped {
             get {
                 return ResourceManager.GetString("ManagerError_Skipped", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ModifyPath {
             get {
                 return ResourceManager.GetString("ModifyPath", resourceCulture);
             }
         }
-        
-
-
 
         internal static string ParentKeyName {
             get {
                 return ResourceManager.GetString("ParentKeyName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_AppStores {
             get {
                 return ResourceManager.GetString("Progress_AppStores", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_AppStores_Chocolatey {
             get {
                 return ResourceManager.GetString("Progress_AppStores_Chocolatey", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_AppStores_Oculus {
             get {
                 return ResourceManager.GetString("Progress_AppStores_Oculus", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_AppStores_Scoop {
             get {
                 return ResourceManager.GetString("Progress_AppStores_Scoop", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_AppStores_Steam {
             get {
                 return ResourceManager.GetString("Progress_AppStores_Steam", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_AppStores_Templates {
             get {
                 return ResourceManager.GetString("Progress_AppStores_Templates", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_AppStores_WinFeatures {
             get {
                 return ResourceManager.GetString("Progress_AppStores_WinFeatures", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_AppStores_WinStore {
             get {
                 return ResourceManager.GetString("Progress_AppStores_WinStore", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_DriveScan {
             get {
                 return ResourceManager.GetString("Progress_DriveScan", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_DriveScan_Gathering {
             get {
                 return ResourceManager.GetString("Progress_DriveScan_Gathering", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_GatherUninstallerInfo {
             get {
                 return ResourceManager.GetString("Progress_GatherUninstallerInfo", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_GeneratingInfo {
             get {
                 return ResourceManager.GetString("Progress_GeneratingInfo", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_Merging {
             get {
                 return ResourceManager.GetString("Progress_Merging", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_Merging_Drives {
             get {
                 return ResourceManager.GetString("Progress_Merging_Drives", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_Merging_Stores {
             get {
                 return ResourceManager.GetString("Progress_Merging_Stores", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_MSI {
             get {
                 return ResourceManager.GetString("Progress_MSI", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_MSI_sub {
             get {
                 return ResourceManager.GetString("Progress_MSI_sub", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_Registry {
             get {
                 return ResourceManager.GetString("Progress_Registry", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_Registry_Gathering {
             get {
                 return ResourceManager.GetString("Progress_Registry_Gathering", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_Registry_Processing {
             get {
                 return ResourceManager.GetString("Progress_Registry_Processing", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Progress_Startup {
             get {
                 return ResourceManager.GetString("Progress_Startup", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Publisher {
             get {
                 return ResourceManager.GetString("Publisher", resourceCulture);
             }
         }
-        
-
-
 
         internal static string PublisherTrimmed {
             get {
                 return ResourceManager.GetString("PublisherTrimmed", resourceCulture);
             }
         }
-        
-
-
 
         internal static string QuietUninstallPossible {
             get {
                 return ResourceManager.GetString("QuietUninstallPossible", resourceCulture);
             }
         }
-        
-
-
 
         internal static string QuietUninstallString {
             get {
                 return ResourceManager.GetString("QuietUninstallString", resourceCulture);
             }
         }
-        
-
-
 
         internal static string RegistryKeyName {
             get {
                 return ResourceManager.GetString("RegistryKeyName", resourceCulture);
             }
         }
-        
-
-
 
         internal static string RegistryPath {
             get {
                 return ResourceManager.GetString("RegistryPath", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Startup_Shortname_BrowserHelper {
             get {
                 return ResourceManager.GetString("Startup_Shortname_BrowserHelper", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Startup_ShortName_Service {
             get {
                 return ResourceManager.GetString("Startup_ShortName_Service", resourceCulture);
             }
         }
-        
-
-
 
         internal static string Startup_ShortName_Task {
             get {
                 return ResourceManager.GetString("Startup_ShortName_Task", resourceCulture);
             }
         }
-        
-
-
 
         internal static string StartupEntries {
             get {
                 return ResourceManager.GetString("StartupEntries", resourceCulture);
             }
         }
-        
-
-
 
         internal static string StartupManager_FailedEnable_FileNotFound {
             get {
                 return ResourceManager.GetString("StartupManager_FailedEnable_FileNotFound", resourceCulture);
             }
         }
-        
-        
-        
-        
-        
-
-
 
         internal static string SystemComponent {
             get {
                 return ResourceManager.GetString("SystemComponent", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerFullFilename {
             get {
                 return ResourceManager.GetString("UninstallerFullFilename", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerKind {
             get {
                 return ResourceManager.GetString("UninstallerKind", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerLocation {
             get {
                 return ResourceManager.GetString("UninstallerLocation", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallError_Nowaytouninstall {
             get {
                 return ResourceManager.GetString("UninstallError_Nowaytouninstall", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallError_UninstallerReturnedCode {
             get {
                 return ResourceManager.GetString("UninstallError_UninstallerReturnedCode", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallError_UninstallerTimedOut {
             get {
                 return ResourceManager.GetString("UninstallError_UninstallerTimedOut", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_Chocolatey {
             get {
                 return ResourceManager.GetString("UninstallerType_Chocolatey", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_InnoSetup {
             get {
                 return ResourceManager.GetString("UninstallerType_InnoSetup", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_InstallShield {
             get {
                 return ResourceManager.GetString("UninstallerType_InstallShield", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_Msiexec {
             get {
                 return ResourceManager.GetString("UninstallerType_Msiexec", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_NSIS {
             get {
                 return ResourceManager.GetString("UninstallerType_NSIS", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_Oculus {
             get {
                 return ResourceManager.GetString("UninstallerType_Oculus", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_PowerShell {
             get {
                 return ResourceManager.GetString("UninstallerType_PowerShell", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_SdbInst {
             get {
                 return ResourceManager.GetString("UninstallerType_SdbInst", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_SimpleDelete {
             get {
                 return ResourceManager.GetString("UninstallerType_SimpleDelete", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_Steam {
             get {
                 return ResourceManager.GetString("UninstallerType_Steam", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_StoreApp {
             get {
                 return ResourceManager.GetString("UninstallerType_StoreApp", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_Unknown {
             get {
                 return ResourceManager.GetString("UninstallerType_Unknown", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallerType_WindowsFeature {
             get {
                 return ResourceManager.GetString("UninstallerType_WindowsFeature", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallListEditor_InvalidFilter {
             get {
                 return ResourceManager.GetString("UninstallListEditor_InvalidFilter", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallListEditor_NewCondition {
             get {
                 return ResourceManager.GetString("UninstallListEditor_NewCondition", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallListEditor_NewFilter {
             get {
                 return ResourceManager.GetString("UninstallListEditor_NewFilter", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallListEditor_NothingMatched {
             get {
                 return ResourceManager.GetString("UninstallListEditor_NothingMatched", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallListItem_NewLineInValue {
             get {
                 return ResourceManager.GetString("UninstallListItem_NewLineInValue", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallListItem_ValueEmpty {
             get {
                 return ResourceManager.GetString("UninstallListItem_ValueEmpty", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallPossible {
             get {
                 return ResourceManager.GetString("UninstallPossible", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallStatus_Completed {
             get {
                 return ResourceManager.GetString("UninstallStatus_Completed", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallStatus_Failed {
             get {
                 return ResourceManager.GetString("UninstallStatus_Failed", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallStatus_Invalid {
             get {
                 return ResourceManager.GetString("UninstallStatus_Invalid", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallStatus_Unconfirmed {
             get { return ResourceManager.GetString("UninstallStatus_Unconfirmed", resourceCulture); }
@@ -1336,54 +846,36 @@ namespace UninstallTools.Properties {
                 return ResourceManager.GetString("UninstallStatus_Paused", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallStatus_Protected {
             get {
                 return ResourceManager.GetString("UninstallStatus_Protected", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallStatus_Skipped {
             get {
                 return ResourceManager.GetString("UninstallStatus_Skipped", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallStatus_Uninstalling {
             get {
                 return ResourceManager.GetString("UninstallStatus_Uninstalling", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallStatus_Waiting {
             get {
                 return ResourceManager.GetString("UninstallStatus_Waiting", resourceCulture);
             }
         }
-        
-
-
 
         internal static string UninstallString {
             get {
                 return ResourceManager.GetString("UninstallString", resourceCulture);
             }
         }
-        
-
-
 
         internal static string CustomNote {
             get {

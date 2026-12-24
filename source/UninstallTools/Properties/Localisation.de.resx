@@ -377,9 +377,6 @@
   <data name="Startup_ShortName_Service" xml:space="preserve">
     <value>Service</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Firewall Regel</value>
-  </data>
   <data name="UninstallStatus_Paused" xml:space="preserve">
     <value>Angehalten</value>
   </data>
@@ -431,17 +428,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Fehlende Informationen erzeugen ...</value>
   </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Benutzer Unterstützung</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Junk-Scanner einrichten ...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Beenden</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Anwendungs Kompatibilität</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID Klassen</value>
@@ -454,15 +445,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Kurzbefehl</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Audio policy Einstellungen</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Ereignisprotokoll erzeugen</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Spur Information</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Liste der Installierten Ordner</value>
@@ -487,9 +469,6 @@
   </data>
   <data name="Progress_AppStores" xml:space="preserve">
     <value>Überprüfe Anwendungs Store</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Debug-Tracing/Protokollierung Konfiguration</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Auf der Suche nach Scoop-Paketen</value>

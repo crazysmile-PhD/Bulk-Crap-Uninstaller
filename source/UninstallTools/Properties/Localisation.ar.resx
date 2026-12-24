@@ -310,20 +310,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>يتم الان انشاء معلومات مفقوده...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>قاعده جدار الحماية</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>مساعده المستخدم</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>يتم الان اعداد الماسحات الضوئية الغير هامه...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>الانتهاء...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>توافق التطبيق</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID  فئات  </value>
@@ -336,15 +327,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>اختصار</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>تكوين نهج الصوت</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>سجلات تسجيل الاحداث</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>معلومات التتبع</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>قائمه المجلدات المثبتة</value>

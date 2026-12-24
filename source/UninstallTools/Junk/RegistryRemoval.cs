@@ -21,11 +21,15 @@ internal static class RegistryRemoval
 
     private static readonly string[] WindowsOwned =
     [
-        @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer",
+        "SYSTEM",
         @"SOFTWARE\Classes\Installer",
         @"SOFTWARE\Microsoft\Installer",
         @"SOFTWARE\Microsoft\RADAR",
-        @"SOFTWARE\Microsoft\Windows\Windows Error Reporting",
+        @"SOFTWARE\Microsoft\Tracing",
+        @"SOFTWARE\Microsoft\Internet Explorer",
+        @"SOFTWARE\Microsoft\Windows",
+        @"SOFTWARE\Microsoft\Windows NT",
+        @"SOFTWARE\Policies",
         "Installer"
     ];
 
@@ -58,7 +62,6 @@ internal static class RegistryRemoval
             if (Within(root, normalized) || (!value && Within(normalized, root))) return false;
         if (value) return true;
         return !Within(normalized, @"SOFTWARE\RegisteredApplications") &&
-               !Within(normalized, @"SYSTEM\CurrentControlSet\Services") &&
                !normalized.Equals(@"SOFTWARE\Wow6432Node", IgnoreCase);
     }
 

@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Создание недостающей информации...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Правило файрвола</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Помощник пользователя</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Настройка сканеров мусора...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Заканчиваю...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Совместимость приложений</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Классы CLSID</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Ярлык</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Конфигурация звуковой политики</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Журналы событий</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Информация о трассировке</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Список папок установки</value>

@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>누락된 정보 ....를 생성하고 있음</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>방화벽 규칙</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>사용자 지원</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>불필요한 파일 검사기를 설정하는 중...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>...을 마무리하고 있음</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>응용 프로그램 호환성</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID 클래스들</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>바로 가기</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>오디오 정책 구성</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>이벤트 로그들</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>추적 정보</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>설치된 폴더들의 목록</value>
@@ -487,9 +469,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>파워쉘 스크립트</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>디버그 추적 및 로깅 구성</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Scoop 꾸러미들을 검색하고 있음</value>

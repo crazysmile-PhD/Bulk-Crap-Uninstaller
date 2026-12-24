@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Génération de l'information manquante...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Règle de pare-feu</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Assistant utilisateur</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Réglage des scanners de résidus... </value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>En train de finir...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Compatibilité d'application</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Classes CLSID</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Raccourci</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Config de stratégie audio</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Journaux d'Event Log</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Traçage d'information</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Liste de dossiers d'installation</value>
@@ -487,9 +469,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>Script PowerShell</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Configuration du débogage de Traçage/Journalisation </value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Recherche de paquets Scoop</value>

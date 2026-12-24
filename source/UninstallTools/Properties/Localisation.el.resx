@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Δημιουργία χαμένων πληροφοριών...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Κανόνας τείχους προστασίας</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Βοήθεια χρήστη</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Ρύθμιση της αναζήτησης σκουπιδιών...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Τελείωμα...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Συμβατότητα εφαρμογής</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Κλάσεις CLSID</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Συντόμευση</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Ρύθμισης πολιτικής ήχου</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Αναφορές των Συμβάντων</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Πληροφορίες ανίχνευσης</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Λίστα καταλόγου εγκατάστασης</value>
@@ -487,9 +469,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>Κώδικας Powershell</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Ρύθμιση ανίχνευσης/αναφοράς της αφαίρεσης σφαλμάτων</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Αναζήτηση για πακέτα Scoop</value>

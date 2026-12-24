@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Kayıp bilgileri üretiliyor</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Güvenlik duvarı kuralı</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Kullanıcı yardımı</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Önemsiz tarayıcıların ayarlanması ...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Bitiriliyor...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Uygulama uyumluluğu</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID sınıfları</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Kısayol</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Ses politikası yapılandırması</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Olay Günlüğü günlükleri</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>İzleme bilgileri</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Yüklü klasör listesi</value>
@@ -487,9 +469,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell betiği</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Hata Ayıklama İzleme/Günlüğe Kaydetme Yapılandırması</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Scoop paketleri aranıyor</value>

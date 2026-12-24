@@ -111,32 +111,26 @@ namespace UninstallTools.Junk
 
         public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners(IReadOnlyCollection<string> programFileRoots)
         {
-            if (programFileRoots == null) throw new ArgumentNullException(nameof(programFileRoots));
+            ArgumentNullException.ThrowIfNull(programFileRoots);
             var roots = programFileRoots.ToArray();
             var searchRoots = UninstallToolsGlobalConfig.JunkSearchDirs.Concat(roots).ToArray();
-            Func<IJunkCreator>[] creators =
-            {
-                () => new AppCompatFlagScanner(),
-                () => new AudioPolicyConfigScanner(),
-                () => new ComScanner(),
-                () => new DebugTracingScanner(),
-                () => new EventLogScanner(),
-                () => new FirewallRuleScanner(),
-                () => new RegisteredApplicationsFinder(),
-                () => SoftwareRegKeyScanner.ForProgramRoots(roots),
-                () => new TracingScanner(),
-                () => new UninstallerKeySearcher(),
-                () => new UserAssistScanner(),
-                () => new ShortcutJunk(),
-                () => new StartupJunk(),
-                () => new CommonDriveJunkScanner(searchRoots),
-                () => new InstallLocationScanner(roots),
-                () => new SpecificUninstallerKindScanner(),
-                () => new UninstallerLocationScanner(roots),
-                () => new SteamFactory()
-            };
-            // A scanner that failed to start must not silently disappear from a cleanup scan.
-            return creators.Select(create => create());
+
+            // Only look for app-owned data. Windows policy, diagnostics, usage history
+            // and per-user compatibility preferences do not belong to an installation.
+            return
+            [
+                new ComScanner(),
+                new RegisteredApplicationsFinder(),
+                SoftwareRegKeyScanner.ForProgramRoots(roots),
+                new UninstallerKeySearcher(),
+                new ShortcutJunk(),
+                new StartupJunk(),
+                new CommonDriveJunkScanner(searchRoots),
+                new InstallLocationScanner(roots),
+                new SpecificUninstallerKindScanner(),
+                new UninstallerLocationScanner(roots),
+                new SteamFactory()
+            ];
         }
 
 

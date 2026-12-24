@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>不足している情報を生成中...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>ファイアウォールルール</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>ユーザー支援</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>ジャンクスキャナーを設定中...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>終了中...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>アプリケーションの互換性</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID クラス</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>ショートカット</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>オーディオポリシー設定</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>イベントログ</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>トレース情報</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>インストールされたフォルダーのリスト</value>
@@ -487,9 +469,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell スクリプト</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>デバッグトレース/ロギング設定</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Scoop パッケージを検索中</value>

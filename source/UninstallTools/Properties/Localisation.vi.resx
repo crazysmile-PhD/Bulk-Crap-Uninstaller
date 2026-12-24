@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Đang tạo các thông tin còn thiếu...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Quy tắc tường lửa (Firewall rule)</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Nhật ký mở ứng dụng (User assist)</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Đang thiết lập các công cụ quét tàn dư dọn dẹp...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Đang hoàn tất các công đoạn cuối...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Chế độ tương thích ứng dụng (AppCompat)</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Lớp CLSID (Registry)</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Lối tắt (Shortcut)</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Cấu hình chính sách âm thanh (Audio policy)</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Nhật ký hệ thống (Event Log)</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Thông tin vết ứng dụng (Tracing)</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Danh sách thư mục cài đặt đã ghi nhận</value>
@@ -490,9 +472,6 @@
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Đang tìm kiếm các gói phần mềm Scoop</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Cấu hình Gỡ lỗi &amp; Ghi nhật ký (Debug Tracing)</value>
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>Có thể thuộc về một ứng dụng khác có tên gần giống</value>

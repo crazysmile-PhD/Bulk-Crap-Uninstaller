@@ -210,10 +210,8 @@ namespace BulkCrapUninstallerTests
             var scanners = JunkManager.CreateDefaultJunkScanners(Array.Empty<string>()).ToArray();
             Type[] expected =
             [
-                typeof(AppCompatFlagScanner), typeof(AudioPolicyConfigScanner), typeof(ComScanner),
-                typeof(DebugTracingScanner), typeof(EventLogScanner), typeof(FirewallRuleScanner),
-                typeof(RegisteredApplicationsFinder), typeof(SoftwareRegKeyScanner),
-                typeof(TracingScanner), typeof(UninstallerKeySearcher), typeof(UserAssistScanner), typeof(ShortcutJunk),
+                typeof(ComScanner), typeof(RegisteredApplicationsFinder), typeof(SoftwareRegKeyScanner),
+                typeof(UninstallerKeySearcher), typeof(ShortcutJunk),
                 typeof(StartupJunk), typeof(CommonDriveJunkScanner), typeof(InstallLocationScanner),
                 typeof(SpecificUninstallerKindScanner), typeof(UninstallerLocationScanner),
                 typeof(SteamFactory)

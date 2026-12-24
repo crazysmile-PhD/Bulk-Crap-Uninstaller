@@ -422,20 +422,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Ustvarjanje manjkajočih podatkov...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Pravilo požarnega zidu</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Pomoč uporabnikom</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Nastavitev iskalnikov smetja...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Dokončanje...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Združljivost aplikacije</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID razredi</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Bližnjica</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Konfiguracija zvočnih politik</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Dnevniki dnevnika dogodkov</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Podatki o sledenju</value>
   </data>
   <data name="UninstallStatus_Paused" xml:space="preserve">
     <value>Pavzirano</value>

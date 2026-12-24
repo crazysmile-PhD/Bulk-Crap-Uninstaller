@@ -422,20 +422,11 @@
   <data name="Startup_ShortName_Service" xml:space="preserve">
     <value>Servicio</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Regla de Firewall</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Asistente de usuario</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Configurando escáneres basura...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Finalizando...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Compatibilidad de aplicaciones</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Clases de CLSID</value>
@@ -448,15 +439,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Acceso directo</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Configuración de política de audio</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Registros del registro de eventos</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Información de rastreo</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Lista de carpetas instaladas</value>
@@ -487,9 +469,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>Script de PowerShell</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Rastreo de Depuración/Configuración del Registro</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Buscando paquetes de Scoop</value>
