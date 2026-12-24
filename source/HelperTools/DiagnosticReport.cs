@@ -157,7 +157,7 @@ internal sealed class DiagnosticReport
 
     private static bool IsBcu(Type type) => type.Assembly.GetName().Name is
         "BCUninstaller" or "KlocTools" or "Klocman" or "UninstallTools" or "HelperTools" or "BCU.WindowsInstaller"
-        or "SimpleTreeMap" or "NetSettingBinder" or "PortableSettingsProvider" or "ModelList";
+        or "NetSettingBinder" or "PortableSettingsProvider" or "ModelList";
 
     private static string? WriteException(TextWriter output, Exception error)
     {

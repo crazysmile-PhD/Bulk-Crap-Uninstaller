@@ -328,7 +328,7 @@
     <value>treeMap1</value>
   </data>
   <data name="&gt;&gt;treeMap1.Type" xml:space="preserve">
-    <value>SimpleTreeMap.TreeMap, SimpleTreeMap, Culture=neutral, PublicKeyToken=null</value>
+    <value>ModelList.ModelTreeMap`1[[UninstallTools.ApplicationUninstallerEntry, UninstallTools]], ModelList</value>
   </data>
   <data name="&gt;&gt;treeMap1.Parent" xml:space="preserve">
     <value>splitContainerListAndMap.Panel2</value>

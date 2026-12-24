@@ -45,7 +45,7 @@ namespace BulkCrapUninstaller.Forms
             olvColumnGuid = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
             olvColumnQuietUninstallString = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
             olvColumnCustomNote = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
-            treeMap1 = new SimpleTreeMap.TreeMap();
+            treeMap1 = new ModelList.ModelTreeMap<UninstallTools.ApplicationUninstallerEntry>();
             toolStrip = new ToolStrip();
             toolStripButton1 = new ToolStripButton();
             toolStripSeparator22 = new ToolStripSeparator();
@@ -361,8 +361,6 @@ namespace BulkCrapUninstaller.Forms
 
             resources.ApplyResources(treeMap1, "treeMap1");
             treeMap1.Name = "treeMap1";
-            treeMap1.ShowToolTip = false;
-            treeMap1.UseLogValueScaling = false;
 
             toolStrip.GripStyle = ToolStripGripStyle.Hidden;
             toolStrip.ImageScalingSize = new System.Drawing.Size(22, 22);
@@ -1322,7 +1320,7 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripMenuItem includeToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorFiltering;
         private SplitContainer splitContainerListAndMap;
-        private SimpleTreeMap.TreeMap treeMap1;
+        private ModelList.ModelTreeMap<UninstallTools.ApplicationUninstallerEntry> treeMap1;
         private ToolStripMenuItem showTreemapToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator28;
         private ToolStripMenuItem viewUnregisteredToolStripMenuItem;

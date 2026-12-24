@@ -17,7 +17,6 @@ using Klocman.Forms.Tools;
 using Klocman.IO;
 using Klocman.Subsystems;
 using Klocman.Tools;
-using SimpleTreeMap;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -153,20 +152,21 @@ namespace BulkCrapUninstaller.Forms
 
             SetupHotkeys();
 
-            treeMap1.ObjectNameGetter = o => ((ApplicationUninstallerEntry)o).DisplayName;
-            treeMap1.ObjectValueGetter = o => ((ApplicationUninstallerEntry)o).EstimatedSize.GetKbSize();
-            treeMap1.ObjectColorGetter = o => ApplicationListConstants.GetApplicationTreemapColor((ApplicationUninstallerEntry)o);
-
+            treeMap1.NameFor = static app => app.DisplayName;
+            treeMap1.SizeFor = static app => app.EstimatedSize.GetKbSize();
+            treeMap1.ColorFor = ApplicationListConstants.GetApplicationTreemapColor;
+            treeMap1.AccessibleName = showTreemapToolStripMenuItem.Text?.Replace("&", string.Empty, StringComparison.Ordinal);
+            treeMap1.Activated += OnTreeMapActivated;
+            treeMap1.Highlighted += app =>
+            {
+                toolStripLabelStatus.Text = app.DisplayName;
+                toolStripLabelSize.Text = app.EstimatedSize.ToString();
+            };
+            treeMap1.VisibleChanged += UpdateTreeMap;
             _uninstallerListPostProcesser.UninstallerPostprocessingProgressUpdate += UpdateTreemapOnPostprocessingUpdate;
-
             _uninstallerListConfigurator.ViewChanged += UpdateTreeMap;
-
-            uninstallerObjectListView.SelectionChanged += (_, _) => treeMap1.SetSelectedObjects(_listView.SelectedUninstallers);
-            uninstallerObjectListView.ChecksChanged += (_, _) => treeMap1.SetSelectedObjects(_listView.SelectedUninstallers);
-
-            treeMap1.SliceClicked += OnTreeMapSliceClicked;
-            treeMap1.SliceRightClicked += OnTreeMapSliceRightClicked;
-            treeMap1.SliceHovered += OnTreeMapSliceHovered;
+            uninstallerObjectListView.SelectionChanged += (_, _) => UpdateMapSelection();
+            uninstallerObjectListView.ChecksChanged += (_, _) => UpdateMapSelection();
 
             _setMan.Selected.BindControl(showTreemapToolStripMenuItem, settings => settings.ShowTreeMap, this);
             _setMan.Selected.Subscribe((x, y) => splitContainerListAndMap.Panel2Collapsed = !y.NewValue, settings => settings.ShowTreeMap, this);
@@ -213,19 +213,6 @@ namespace BulkCrapUninstaller.Forms
             base.OnFormClosed(e);
         }
 
-        private void OnTreeMapSliceHovered(object sender, TreeMap.SliceEventArgs args)
-        {
-            toolStripLabelStatus.Text = args.Rectangle.Slice.ToElementNames();
-            toolStripLabelSize.Text = FileSize.SumFileSizes(args.Objects.Cast<ApplicationUninstallerEntry>().Select(x => x.EstimatedSize)).ToString();
-        }
-
-        private void OnTreeMapSliceRightClicked(object sender, TreeMap.SliceClickedEventArgs args)
-        {
-            if (args.AddToSelection || !_listView.SelectedUninstallers.Any(item => ReferenceEquals(item, args.Objects.FirstOrDefault())))
-                OnTreeMapSliceClicked(sender, args);
-            uninstallListContextMenuStrip.Show(MousePosition);
-        }
-
         private void SetupBasicSettingBindings()
         {
             _setMan.Selected.Subscribe((x, y) => _listView.RefreshList(), x => x.AdvancedHighlightSpecial, this);
@@ -247,7 +234,7 @@ namespace BulkCrapUninstaller.Forms
             var update = y.Value == y.Maximum || (y.Value - 1) % 100 == 0;
 
             if (update)
-                this.SafeInvoke(() => UpdateTreeMap(x, y));
+                this.SafeInvoke(() => { if (treeMap1.Visible) treeMap1.Invalidate(); });
         }
 
         private void UpdateStatusbarOnPostprocessingUpdate(object x, CountingUpdateEventArgs y)
@@ -326,23 +313,34 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void OnTreeMapSliceClicked(object sender, TreeMap.SliceClickedEventArgs args)
+        private void OnTreeMapActivated(ApplicationUninstallerEntry app, bool extend, Point? menuPosition)
         {
-            var list = args.Objects.OfType<ApplicationUninstallerEntry>().ToList();
+            if (menuPosition == null || extend || !_listView.SelectedUninstallers.Any(item => ReferenceEquals(item, app)))
+            {
+                var list = new List<ApplicationUninstallerEntry> { app };
+                if (extend) list.AddRange(_listView.SelectedUninstallers.Where(item => !ReferenceEquals(item, app)));
+                if (uninstallerObjectListView.RowChecks) uninstallerObjectListView.SetChecks(list);
+                uninstallerObjectListView.SelectObjects(list);
+                uninstallerObjectListView.EnsureModelVisible(app);
+            }
+            if (menuPosition.HasValue) uninstallListContextMenuStrip.Show(menuPosition.Value);
+        }
 
-            if (args.AddToSelection)
-                list.AddRange(_listView.SelectedUninstallers);
-
-            if (uninstallerObjectListView.RowChecks) uninstallerObjectListView.SetChecks(list);
-            uninstallerObjectListView.SelectObjects(list);
-
-            uninstallerObjectListView.EnsureModelVisible(list.FirstOrDefault());
-            uninstallerObjectListView.Focus();
+        private void UpdateMapSelection()
+        {
+            if (treeMap1.Visible) treeMap1.SetSelectedObjects(_listView.SelectedUninstallers);
         }
 
         private void UpdateTreeMap(object sender, EventArgs args)
         {
+            if (IsDisposed || Disposing) return;
+            if (!treeMap1.Visible)
+            {
+                treeMap1.Clear();
+                return;
+            }
             treeMap1.Populate(_listView.FilteredUninstallers);
+            UpdateMapSelection();
         }
 
         private void OnApplicationListVisibleItemsChanged(object sender, EventArgs e)
