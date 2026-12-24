@@ -93,18 +93,5 @@ namespace Microsoft.Win32.Interop
 
             return formatCount != 0 ? new string(buf, 0, checked((int)formatCount)).Trim() : null;
         }
-
-
-
-
-
-
-        public static bool IsError(this ResultCom comCode) => (int)comCode < 0;
-
-
-
-
-
-        public static bool IsSuccess(this ResultCom comCode) => (int)comCode >= 0;
     }
 }

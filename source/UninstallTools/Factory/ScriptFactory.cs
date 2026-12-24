@@ -5,53 +5,35 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Diagnostics;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Reflection;
-using Klocman.Tools;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Factory
 {
     public class ScriptFactory : IIndependantUninstallerFactory
     {
-        private static readonly PropertyInfo[] EntryProps;
-
-        
-        private static string HelperPath { get; } = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, @"ScriptHelper.exe");
-        private static bool IsHelperAvailable() => File.Exists(HelperPath);
-
-        static ScriptFactory()
-        {
-            EntryProps = typeof(ApplicationUninstallerEntry)
-                .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                .Where(p => p.CanWrite && p.PropertyType == typeof(string))
-                .ToArray();
-
-
-
-
-
-        }
+        private static readonly PropertyInfo[] EntryProps = typeof(ApplicationUninstallerEntry)
+            .GetProperties(BindingFlags.Instance | BindingFlags.Public)
+            .Where(p => p.CanWrite && p.PropertyType == typeof(string))
+            .ToArray();
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
+            if (!DiscoveryHelper.Script.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
-            if (!IsHelperAvailable()) return results;
 
-            var result = FactoryTools.StartHelperAndReadOutput(HelperPath, "list");
-
-            if (string.IsNullOrEmpty(result)) return results;
-
-            var dataSets = FactoryTools.ExtractAppDataSetsFromHelperOutput(result);
-
-            foreach (var dataSet in dataSets)
+            foreach (var dataSet in records)
             {
                 var entry = new ApplicationUninstallerEntry();
-
 
                 foreach (var entryProp in EntryProps)
                 {
@@ -72,13 +54,6 @@ namespace UninstallTools.Factory
 
                 if (string.IsNullOrEmpty(entry.Publisher))
                     entry.Publisher = "Script";
-
-
-
-
-
-
-
 
                 entry.IconBitmap = SystemIcons.Shield;
 

@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Globalization;
 using System.Threading;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Factory;
@@ -163,15 +164,12 @@ namespace UninstallTools.Uninstaller
             var steam = entry.UninstallerKind == UninstallerType.Steam;
             if (!steam && entry.UninstallerKind != UninstallerType.Oculus)
                 throw new ArgumentException("The entry is not a supported store application.", nameof(entry));
-            var helper = Path.Combine(helperDirectory, steam ? "SteamHelper.exe" : "OculusHelper.exe");
+            var helper = Path.Combine(helperDirectory, (steam ? DiscoveryHelper.Steam : DiscoveryHelper.Oculus).FileName);
             if (!File.Exists(helper)) throw new IOException("The store helper is unavailable.");
             var start = new ProcessStartInfo(helper);
             if (steam)
             {
-                const string prefix = "Steam App ";
-                var id = entry.RatingId ?? string.Empty;
-                if (!id.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
-                    !uint.TryParse(id.Substring(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var appId) || appId == 0)
+                if (!SteamFactory.TryGetAppId(entry.RatingId, out var appId))
                     throw new IOException("A valid Steam app ID is required.");
                 start.ArgumentList.Add("uninstall");
                 start.ArgumentList.Add(appId.ToString(CultureInfo.InvariantCulture));
@@ -179,8 +177,7 @@ namespace UninstallTools.Uninstaller
             else
             {
                 var name = entry.RatingId;
-                if (entry.IsProtected || string.IsNullOrWhiteSpace(name) || name != name.Trim() || name is "." or ".." ||
-                    name.EndsWith('.') || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                if (entry.IsProtected || !GameClient.IsSingleDirectoryName(name) ||
                     string.IsNullOrWhiteSpace(entry.InstallLocation) || !Path.IsPathFullyQualified(entry.InstallLocation))
                     throw new IOException("A valid non-core Oculus application and installation directory are required.");
                 var location = Path.TrimEndingDirectorySeparator(Path.GetFullPath(entry.InstallLocation));

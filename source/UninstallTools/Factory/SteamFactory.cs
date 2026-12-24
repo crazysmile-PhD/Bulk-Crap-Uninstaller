@@ -5,9 +5,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using Klocman.IO;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
@@ -18,51 +18,66 @@ namespace UninstallTools.Factory
 {
     public class SteamFactory : IIndependantUninstallerFactory, IJunkCreator
     {
-        private static bool GetSteamInfo(out string steamLocation)
+        internal const string RatingPrefix = "Steam App ";
+
+        internal static bool TryGetAppId(string ratingId, out uint appId)
         {
-            steamLocation = null;
-
-            if (File.Exists(SteamHelperPath))
-            {
-                var output = FactoryTools.StartHelperAndReadOutput(SteamHelperPath, "steam");
-                if (!string.IsNullOrEmpty(output)
-                    && !output.Contains("error", StringComparison.InvariantCultureIgnoreCase)
-                    && Directory.Exists(output = output.Trim().TrimEnd('\\', '/')))
-                {
-                    steamLocation = output;
-                    return true;
-                }
-            }
-
-            return false;
+            appId = 0;
+            return ratingId != null && ratingId.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase) &&
+                   uint.TryParse(ratingId.AsSpan(RatingPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out appId) &&
+                   appId != 0;
         }
 
-        internal static string SteamHelperPath { get; } = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, @"SteamHelper.exe");
+        internal static string ResolveSteamLocation(string output)
+        {
+            // The probe reports failures via its exit code. "error" can be part of a valid directory name.
+            var path = output?.Trim();
+            if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) ||
+                path.AsSpan().ContainsAny('\r', '\n', '\0') || !Directory.Exists(path))
+                return null;
+
+            return Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        }
 
         #region IIndependantUninstallerFactory
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
+            return ReadEntries(DiscoveryHelper.ProbeSteamLocation(cancellationToken), () =>
+                DiscoveryHelper.Steam.TryQuery(out var records, cancellationToken)
+                    ? records : throw new FileNotFoundException(DiscoveryHelper.Steam.FileName));
+        }
+
+        internal static IList<ApplicationUninstallerEntry> ReadEntries(string probe, Func<IEnumerable<Dictionary<string, string>>> query)
+        {
+            if (probe == null) return [];
+            var steamLocation = ResolveSteamLocation(probe) ??
+                throw new InvalidDataException("SteamHelper returned an invalid Steam installation directory.");
             var results = new List<ApplicationUninstallerEntry>();
-            if (!GetSteamInfo(out var steamLocation)) return results;
 
-            var output = FactoryTools.StartHelperAndReadOutput(SteamHelperPath, "l /i");
-            if (string.IsNullOrEmpty(output)) return results;
-
-            foreach (var data in FactoryTools.ExtractAppDataSetsFromHelperOutput(output))
+            foreach (var data in query())
             {
-                if (!int.TryParse(data["AppId"], out var appId)) continue;
+                if (!data.TryGetValue("AppId", out var id) ||
+                    !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var appId) || appId <= 0)
+                    throw new InvalidDataException("SteamHelper returned an invalid AppId.");
+                if (!data.TryGetValue("InstallDirectory", out var directory) ||
+                    (!string.IsNullOrEmpty(directory) && !Path.IsPathFullyQualified(directory)))
+                    throw new InvalidDataException("SteamHelper returned an invalid game directory.");
 
                 var entry = new ApplicationUninstallerEntry
                 {
                     DisplayName = data["Name"],
                     UninstallString = data["UninstallString"],
-                    InstallLocation = data["InstallDirectory"],
+                    InstallLocation = directory,
                     UninstallerKind = UninstallerType.Steam,
                     IsValid = true,
                     IsOrphaned = true,
-                    RatingId = "Steam App " + appId.ToString("G")
+                    RatingId = RatingPrefix + appId.ToString("G")
                 };
 
                 if (long.TryParse(data["SizeOnDisk"], out var bytes))
@@ -101,40 +116,32 @@ namespace UninstallTools.Factory
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) { }
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            const string ratingPrefix = "Steam App ";
             if (target.UninstallerKind != UninstallerType.Steam ||
                 string.IsNullOrWhiteSpace(target.InstallLocation) || !Path.IsPathFullyQualified(target.InstallLocation) ||
-                target.RatingId == null || !target.RatingId.StartsWith(ratingPrefix, StringComparison.OrdinalIgnoreCase) ||
-                !uint.TryParse(target.RatingId.Substring(ratingPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var appId) || appId == 0)
-                return Enumerable.Empty<IJunkResult>();
+                !TryGetAppId(target.RatingId, out var appId))
+                yield break;
 
-            var results = new List<IJunkResult>();
-            try
+            var directory = new DirectoryInfo(target.InstallLocation);
+            if (!string.Equals(directory.Parent?.Name, "common", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(directory.Parent?.Parent?.Name, "steamapps", StringComparison.OrdinalIgnoreCase))
+                yield break;
+
+            var appIdStr = appId.ToString(CultureInfo.InvariantCulture);
+            foreach (var cacheFolderName in TempFolderNames)
             {
-                var d = new DirectoryInfo(target.InstallLocation);
-                if (string.Equals(d.Parent?.Name, "common", StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(d.Parent?.Parent?.Name, "steamapps", StringComparison.OrdinalIgnoreCase))
+                var subpath = Path.Combine(directory.Parent.Parent.FullName, cacheFolderName, appIdStr);
+                try
                 {
-                    var libraryDir = d.Parent.Parent.FullName;
-                    var appIdStr = appId.ToString(CultureInfo.InvariantCulture);
-                    foreach (var cacheFolderName in TempFolderNames)
-                    {
-                        var subpath = Path.Combine(libraryDir, cacheFolderName, appIdStr);
-                        if (Directory.Exists(subpath))
-                        {
-                            var junk = new FileSystemJunk(new DirectoryInfo(subpath), target, this);
-                            junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-                            junk.Confidence.Add(4);
-                            results.Add(junk);
-                        }
-                    }
+                    if ((File.GetAttributes(subpath) & FileAttributes.Directory) == 0) continue;
                 }
+                catch (FileNotFoundException) { continue; }
+                catch (DirectoryNotFoundException) { continue; }
+
+                var junk = new FileSystemJunk(new DirectoryInfo(subpath), target, this);
+                junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                junk.Confidence.Add(4);
+                yield return junk;
             }
-            catch (SystemException e)
-            {
-                Console.WriteLine(e);
-            }
-            return results;
         }
 
         public string CategoryName { get; } = Localisation.UninstallerType_Steam;

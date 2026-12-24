@@ -6,11 +6,12 @@
 		<Product>Command Line Interface for Bulk Crap Uninstaller</Product>
 		<AssemblyTitle>Command line utility that offers some of BCU's functionality for scripting</AssemblyTitle>
 		
-		<ApplicationIcon>..\Resources\logo.ico</ApplicationIcon>
+		<ApplicationIcon>..\BulkCrapUninstaller\Resources\logo.ico</ApplicationIcon>
 		<StartupObject>BCU_console.Program</StartupObject>
 	</PropertyGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
 	</ItemGroup>
 </Project>

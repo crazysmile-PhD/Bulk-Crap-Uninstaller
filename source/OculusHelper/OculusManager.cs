@@ -158,8 +158,7 @@ namespace OculusHelper
         }
 
         internal static bool IsSingleDirectoryName([NotNullWhen(true)] string? name) =>
-            !string.IsNullOrWhiteSpace(name) && name != "." && name != ".." &&
-            name == name.Trim() && !name.EndsWith('.', StringComparison.Ordinal) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+            GameClient.IsSingleDirectoryName(name);
 
         // This is lexical validation for metadata discovery, not proof of physical
         // identity and not authority to delete or move the returned object.

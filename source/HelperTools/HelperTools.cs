@@ -26,11 +26,31 @@ namespace Klocman
             }
         }
 
+        // Steam and Script use the same exit codes. Other helpers expose different contracts.
+        internal static int RunCommand(Func<int> execute)
+        {
+            try
+            {
+                SetupEncoding();
+                return execute();
+            }
+            catch (OperationCanceledException)
+            {
+                return (int)ResultWin32.ERROR_CANCELLED;
+            }
+            catch (FormatException ex)
+            {
+                LogWriter.WriteExceptionToLog(ex);
+                return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
+            }
+            catch (Exception ex)
+            {
+                LogWriter.WriteExceptionToLog(ex);
+                return (int)ResultWin32.ERROR_UNEXP_NET_ERR;
+            }
+        }
+
         [GeneratedRegex(@"0x[\d\w]{8}")] private static partial Regex HrefRegex();
-
-
-
-
 
         public static ResultWin32 ExtractHrefCode(Exception error)
         {
@@ -39,9 +59,6 @@ namespace Klocman
             if (code == ResultWin32.INVALID_ERROR_CODE) return (ResultWin32)error.HResult;
             return code;
         }
-
-
-
 
         public static ResultWin32 ExtractHrefCode(string errorMessage)
         {
@@ -55,16 +72,9 @@ namespace Klocman
                 out var errorNumber);
 
             var code = (ResultWin32)errorNumber;
-            
+
             return Enum.IsDefined(code) ? code : ResultWin32.INVALID_ERROR_CODE;
         }
-
-
-
-
-
-
-
 
         public static string ObjectToConsoleOutput(object obj, IFormatProvider? provider = null)
         {

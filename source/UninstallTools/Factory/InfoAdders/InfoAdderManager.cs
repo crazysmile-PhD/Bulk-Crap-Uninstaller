@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Klocman.Extensions;
 
 namespace UninstallTools.Factory.InfoAdders
@@ -26,25 +27,33 @@ namespace UninstallTools.Factory.InfoAdders
 
 
         public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(UninstallAutomationOptions automation)
+            => CreateDefaultInfoAdders(automation, CancellationToken.None);
+
+        internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(UninstallAutomationOptions automation,
+            CancellationToken cancellationToken)
         {
             if (automation == null) throw new ArgumentNullException(nameof(automation));
 
             Func<IMissingInfoAdder>[] creators =
             {
                 () => new AppExecutablesSearcher(),
+                () => new BasicIconGetter(),
                 () => new ExecutableAttributeExtractor(),
-                () => new FastSizeGenerator(),
+                () => new FastSizeGenerator(cancellationToken),
+                () => new FileIconGetter(),
                 () => new GenerateSteamHelperStrings(automation.Enabled),
                 () => new InnoSetupQuietUninstallStringGenerator(automation.Enabled),
                 () => new InstallDateAdder(),
                 () => new InstallLocationGenerator(),
                 () => new Is64BitGetter(),
+                () => new KnownNameIconGetter(),
                 () => new MsiInfoAdder(),
                 () => new MsiUninstallStringGenerator(),
                 () => new NsisQuietUninstallStringGenerator(automation.Enabled, automation.KillStuck,
                     automation.HelperExists, automation.HelperPath),
                 () => new PredefinedAppQuietUninstallStringGenerator(),
                 () => new QuietUninstallStringCopier(),
+                () => new SimpleDeleteUninstallStringGenerator(),
                 () => new UninstallerSearcher(),
                 () => new UninstallerTypeAdder(),
                 () => new VersionCleaner(),
@@ -134,7 +143,7 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 AddMissingInformation(entry, skipRunLast);
                 if (msiProducts != null)
-                    entry.IsValid = FactoryTools.CheckIsValid(entry, msiProducts);
+                    entry.IsValid = HasValidUninstaller(entry, msiProducts);
             }
 
             string GetRoot(ApplicationUninstallerEntry entry)
@@ -149,6 +158,30 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 #nullable restore annotations
+
+        private static bool HasValidUninstaller(ApplicationUninstallerEntry target, IEnumerable<Guid> msiProducts)
+        {
+            if (string.IsNullOrEmpty(target.UninstallerFullFilename))
+                return false;
+
+            bool isPathRooted;
+            try
+            {
+                isPathRooted = Path.IsPathRooted(target.UninstallerFullFilename);
+            }
+            catch (ArgumentException)
+            {
+                isPathRooted = false;
+            }
+
+            if (isPathRooted && File.Exists(target.UninstallerFullFilename))
+                return true;
+
+            if (target.UninstallerKind == UninstallerType.Msiexec)
+                return msiProducts.Contains(target.BundleProviderKey);
+
+            return !isPathRooted;
+        }
 
         public void TryAddFieldInformation(ApplicationUninstallerEntry target, string targetValueName)
         {

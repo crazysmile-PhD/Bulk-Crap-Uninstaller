@@ -9,6 +9,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Klocman;
 
 namespace SteamHelper
 {
@@ -94,8 +95,7 @@ namespace SteamHelper
         private static string? ExistingDirectory(string path) => Directory.Exists(path) ? path : null;
 
         internal static bool IsSingleDirectoryName([NotNullWhen(true)] string? name) =>
-            !string.IsNullOrWhiteSpace(name) && name != "." && name != ".." &&
-            name == name.Trim() && !name.EndsWith('.', StringComparison.Ordinal) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+            GameClient.IsSingleDirectoryName(name);
 
         public static string? GetManifestValue(string[] manifestStrings, string keyName)
         {

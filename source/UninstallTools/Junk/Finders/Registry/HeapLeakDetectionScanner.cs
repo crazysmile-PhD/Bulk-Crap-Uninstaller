@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
@@ -14,25 +13,24 @@ namespace UninstallTools.Junk.Finders.Registry
     {
         private const string RegKey = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\RADAR\HeapLeakDetection\DiagnosedApplications";
 
+        private readonly Func<string[]> _readNames;
         private Dictionary<string, string> _lookup;
+
+        public HeapLeakDetectionScanner() : this(() =>
+        {
+            using var key = RegistryTools.OpenRegistryKey(RegKey);
+            return key?.GetSubKeyNames();
+        }) { }
+
+        internal HeapLeakDetectionScanner(Func<string[]> readNames)
+        {
+            _readNames = readNames;
+        }
 
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
-            try
-            {
-                using (var key = RegistryTools.OpenRegistryKey(RegKey))
-                {
-                    if (key != null)
-                    {
-
-                        _lookup = key.GetSubKeyNames().ToDictionary(x => x.ToLower(), x => x);
-                    }
-                }
-            }
-            catch (SystemException ex)
-            {
-                Trace.WriteLine($"Failed to setup {CategoryName} junk scanner: {ex}");
-            }
+            _lookup = _readNames()?.Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(name => name, StringComparer.OrdinalIgnoreCase);
         }
 
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
@@ -42,7 +40,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
             return target.SortedExecutables.Attempt(x =>
                 {
-                    _lookup.TryGetValue(Path.GetFileName(x).ToLower(), out var hit);
+                    _lookup.TryGetValue(Path.GetFileName(x), out var hit);
                     return hit;
                 })
                 .Where(x => x != null)

@@ -5,9 +5,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Diagnostics;
 using System.Globalization;
-using System.IO;
 using Klocman.IO;
 using Klocman.Tools;
 using UninstallTools.Properties;
@@ -16,18 +16,16 @@ namespace UninstallTools.Factory
 {
     public class WindowsUpdateFactory : IIndependantUninstallerFactory
     {
-        private static string HelperPath { get; } = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, @"WinUpdateHelper.exe");
-        private static bool IsHelperAvailable() => File.Exists(HelperPath);
-
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
+            if (!DiscoveryHelper.WindowsUpdate.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
-            if (!IsHelperAvailable()) return results;
 
-            var output = FactoryTools.StartHelperAndReadOutput(HelperPath, "list");
-            if (string.IsNullOrEmpty(output) || output.Trim().StartsWith("Error", StringComparison.OrdinalIgnoreCase)) return results;
-
-            foreach (var group in FactoryTools.ExtractAppDataSetsFromHelperOutput(output))
+            foreach (var group in records)
             {
                 var entry = new ApplicationUninstallerEntry
                 {
@@ -74,7 +72,7 @@ namespace UninstallTools.Factory
                     }
                 }
 
-                entry.UninstallString = $"\"{HelperPath}\" uninstall {entry.RatingId}";
+                entry.UninstallString = $"\"{DiscoveryHelper.WindowsUpdate.ExecutablePath}\" uninstall {entry.RatingId}";
                 entry.QuietUninstallString = entry.UninstallString;
 
                 results.Add(entry);

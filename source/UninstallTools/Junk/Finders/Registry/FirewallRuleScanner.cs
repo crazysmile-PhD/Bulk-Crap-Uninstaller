@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using Klocman.Extensions;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
@@ -24,11 +23,11 @@ namespace UninstallTools.Junk.Finders.Registry
             if (string.IsNullOrEmpty(target.InstallLocation))
                 return results;
 
-            using var key = GetFirewallRulesKey();
+            using var key = RegistryTools.OpenRegistryKey(FirewallRulesKey);
 
             if (key != null)
             {
-                foreach (var valueName in key.TryGetValueNames())
+                foreach (var valueName in key.GetValueNames())
                 {
                     var value = key.GetStringSafe(valueName);
                     if (string.IsNullOrEmpty(value)) continue;
@@ -51,19 +50,6 @@ namespace UninstallTools.Junk.Finders.Registry
             }
 
             return results;
-        }
-
-        private static Microsoft.Win32.RegistryKey GetFirewallRulesKey()
-        {
-            try
-            {
-                return RegistryTools.OpenRegistryKey(FirewallRulesKey);
-            }
-            catch (SystemException ex)
-            {
-                Trace.WriteLine("Failed to get firewall rule registry key: " + ex);
-                return null;
-            }
         }
 
         public override string CategoryName => Localisation.Junk_FirewallRule_GroupName;

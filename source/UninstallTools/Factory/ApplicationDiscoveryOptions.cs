@@ -20,7 +20,7 @@ namespace UninstallTools.Factory
         public bool ScanStoreApps { get; init; } = true;
         public bool ScanOculus { get; init; } = true;
         public bool ScanWinFeatures { get; init; } = true;
-        public bool ScanWinUpdates { get; init; }
+        public bool ScanWinUpdates { get; init; } = true;
         public bool ScanChocolatey { get; init; } = true;
         public bool ScanScoop { get; init; } = true;
         public bool AutoDetectCustomProgramFiles { get; init; }
@@ -36,6 +36,9 @@ namespace UninstallTools.Factory
         public IApplicationInfoCache? AppInfoCache { get; init; }
 
         public CustomNotesManager? CustomNotes { get; init; }
+
+        // Notes can fail to load or save without losing any discovered application.
+        public Action<Exception>? ReportNoteError { get; init; }
 #nullable restore
     }
 }

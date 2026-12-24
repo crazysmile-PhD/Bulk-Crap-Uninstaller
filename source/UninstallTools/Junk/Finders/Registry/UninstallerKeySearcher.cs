@@ -71,11 +71,15 @@ namespace UninstallTools.Junk.Finders.Registry
 
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            if (target.RegKeyStillExists())
+            if (!string.IsNullOrWhiteSpace(target.RegistryPath))
             {
-                var regKeyNode = new RegistryKeyJunk(target.RegistryPath, target, this);
-                regKeyNode.Confidence.Add(ConfidenceRecords.IsUninstallerRegistryKey);
-                yield return regKeyNode;
+                using var key = target.OpenRegKey();
+                if (key != null)
+                {
+                    var regKeyNode = new RegistryKeyJunk(target.RegistryPath, target, this);
+                    regKeyNode.Confidence.Add(ConfidenceRecords.IsUninstallerRegistryKey);
+                    yield return regKeyNode;
+                }
             }
 
             if (target.UninstallerKind == UninstallerType.Msiexec && !target.BundleProviderKey.IsEmpty())

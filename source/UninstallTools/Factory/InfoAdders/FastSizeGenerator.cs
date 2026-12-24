@@ -7,7 +7,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using System.Threading.Tasks;
+using System.Threading;
 using Klocman.Extensions;
 using Klocman.IO;
 using Scripting;
@@ -17,15 +17,14 @@ namespace UninstallTools.Factory.InfoAdders
 {
     public class FastSizeGenerator : IMissingInfoAdder
     {
-        private static readonly Lazy<Func<string, FileSize?>> DefaultSizeProvider = new(() =>
-            new SizeProviders().GetSize);
-
         private readonly Func<string, bool> _canMeasure;
         private readonly Lazy<Func<string, FileSize?>> _sizeProvider;
 
-        public FastSizeGenerator() : this(
+        public FastSizeGenerator() : this(CancellationToken.None) { }
+
+        internal FastSizeGenerator(CancellationToken cancellationToken) : this(
             path => Directory.Exists(path) && !UninstallToolsGlobalConfig.IsSystemDirectory(path),
-            DefaultSizeProvider)
+            new Lazy<Func<string, FileSize?>>(() => new SizeProviders(cancellationToken).GetSize))
         {
         }
 
@@ -49,25 +48,28 @@ namespace UninstallTools.Factory.InfoAdders
             private readonly FileSystemObjectClass _fileSystemObject;
             private volatile bool _everythingAvailable;
 
-            public SizeProviders()
+            private readonly CancellationToken _cancellationToken;
+
+            public SizeProviders(CancellationToken cancellationToken)
             {
+                _cancellationToken = cancellationToken;
                 try
                 {
                     _fileSystemObject = new FileSystemObjectClass();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     Trace.WriteLine(@"FastSizeGenerator: Scripting.FileSystemObjectClass is not available - " + ex.Message);
                 }
 
                 try
                 {
-                    if (EvGetSize(UninstallToolsGlobalConfig.AssemblyLocation).GetKbSize() == 0)
+                    if (EvGetSize(UninstallToolsGlobalConfig.AssemblyLocation, cancellationToken).GetKbSize() == 0)
                         throw new SystemException("Test failed to get valid BCU directory size");
 
                     _everythingAvailable = true;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     _everythingAvailable = false;
                     Trace.WriteLine(@"FastSizeGenerator: Everything search engine is not available - " + ex.Message);
@@ -80,9 +82,9 @@ namespace UninstallTools.Factory.InfoAdders
                 {
                     try
                     {
-                        return EvGetSize(path);
+                        return EvGetSize(path, _cancellationToken);
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         Trace.WriteLine(ex);
                         _everythingAvailable = false;
@@ -96,7 +98,7 @@ namespace UninstallTools.Factory.InfoAdders
                         var folder = _fileSystemObject.GetFolder(path);
                         return new FileSize(Convert.ToInt64(folder.Size) / 1024);
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         Trace.WriteLine(ex);
                     }
@@ -106,10 +108,13 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-        private static FileSize EvGetSize(string path)
+        private static FileSize EvGetSize(string path, CancellationToken cancellationToken)
         {
             path = Path.GetFullPath(path);
-            var output = StartHelperAndReadOutput($"-size -a-d -size-leading-zero -no-digit-grouping -size-format 1 path:\"{path}\"").Result;
+            var esPath = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, "es.exe");
+            if (!File.Exists(esPath)) throw new FileNotFoundException();
+            var args = $"-size -a-d -size-leading-zero -no-digit-grouping -size-format 1 path:\"{path}\"";
+            var output = DiscoveryQuery.Read(new ProcessStartInfo(esPath, args), Encoding.UTF8, cancellationToken, timeoutSeconds: 40);
             var allResults = output.SplitNewlines(StringSplitOptions.RemoveEmptyEntries);
 
             long sum = 0;
@@ -119,54 +124,6 @@ namespace UninstallTools.Factory.InfoAdders
                 sum += long.Parse(split[0]);
             }
             return FileSize.FromBytes(sum);
-        }
-
-        private static async Task<string> StartHelperAndReadOutput(string args)
-        {
-            var esPath = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, "es.exe");
-            if (!File.Exists(esPath)) throw new FileNotFoundException();
-
-            using (var process = Process.Start(new ProcessStartInfo(esPath, args)
-            {
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-                StandardOutputEncoding = Encoding.UTF8
-            }))
-            {
-                if (process == null) throw new InvalidOperationException("Could not start a new process");
-
-                var timeoutTask = Task.Delay(TimeSpan.FromSeconds(40));
-                var readOutputTask = process.StandardOutput.ReadToEndAsync();
-                var readErrorTask = process.StandardError.ReadToEndAsync();
-
-                await Task.WhenAny(readOutputTask, timeoutTask);
-
-                if (!readOutputTask.IsCompleted)
-                {
-                    try
-                    {
-                        process.Kill();
-                    }
-                    catch
-                    {
-
-                    }
-                    throw new TimeoutException("es.exe appears to have hung");
-                }
-
-                var output = await readOutputTask;
-                var errorOutput = await readErrorTask;
-                process.WaitForExit();
-
-                if (process.ExitCode == 0) return output;
-
-                var message = string.IsNullOrWhiteSpace(errorOutput)
-                    ? "es.exe failed to connect to Everything"
-                    : "es.exe failed to connect to Everything: " + errorOutput.Trim();
-                throw new IOException(message, process.ExitCode);
-            }
         }
 
         public string[] RequiredValueNames { get; } = { nameof(ApplicationUninstallerEntry.InstallLocation) };

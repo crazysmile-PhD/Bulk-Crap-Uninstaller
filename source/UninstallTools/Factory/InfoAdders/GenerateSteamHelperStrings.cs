@@ -19,7 +19,7 @@ namespace UninstallTools.Factory.InfoAdders
             var appId = (target.RatingId ?? string.Empty).Split(new[] { " " }, StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
             if (!int.TryParse(appId, out var parsed) || parsed <= 0) return;
 
-            target.UninstallString = $"\"{SteamFactory.SteamHelperPath}\" uninstall {appId}";
+            target.UninstallString = $"\"{DiscoveryHelper.Steam.ExecutablePath}\" uninstall {appId}";
             target.QuietUninstallString = null;
         }
 

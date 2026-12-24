@@ -5,6 +5,7 @@
 
 #nullable enable annotations
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -39,19 +40,22 @@ namespace UninstallTools.Factory
             => GetUninstallerEntries(progressCallback, new PhysicalDriveMap());
 
         internal IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
-            PhysicalDriveMap drives)
+            PhysicalDriveMap drives, Action<Exception>? reportError = null)
         {
             progressCallback(new ListGenerationProgress(0, -1, Localisation.Progress_DriveScan_Gathering));
 
             var existingUninstallers = _existingUninstallerEntries.ToList();
 
-            var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(_customProgramFiles);
-            var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
+            var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(_customProgramFiles, reportError);
+            var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs);
 
-            var itemsToScan = GetDirectoriesToScan(existingUninstallers, pfDirs, dirsToSkip).ToList();
+            var itemsToScan = GetDirectoriesToScan(existingUninstallers, pfDirs, reportError)
+                .Where(directory => !IsExcluded(directory, dirsToSkip)).ToList();
+            var failures = new ConcurrentQueue<Exception>();
             var buckets = drives.Group(itemsToScan, directory => directory.Root.Name);
             var partitions = ThreadedWorkSpreader.Run(buckets, count => new List<ApplicationUninstallerEntry>(count),
                 directory => directory.FullName, ScanAndMerge, progressCallback);
+            foreach (var failure in failures) reportError?.Invoke(failure);
 
             var results = new List<ApplicationUninstallerEntry>();
             foreach (var partition in partitions)
@@ -63,7 +67,7 @@ namespace UninstallTools.Factory
                 if (ShouldSkipDirectory(directory))
                     return;
 
-                ApplicationEntryMerger.MergeResults(entries, ScanDirectory(directory, dirsToSkip), null, _recordNoteTransfer);
+                ApplicationEntryMerger.MergeResults(entries, ScanIncludedDirectory(directory, dirsToSkip, failures.Enqueue), null, _recordNoteTransfer);
             }
         }
 
@@ -71,14 +75,15 @@ namespace UninstallTools.Factory
 
 
         private IEnumerable<DirectoryInfo> GetDirectoriesToScan(IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
-            IEnumerable<DirectoryInfo> pfDirs, IEnumerable<string> dirsToSkip)
+            IEnumerable<DirectoryInfo> pfDirs, Action<Exception>? reportError)
         {
             var pfDirectories = pfDirs.ToList();
 
             if (_autoDetectCustomProgramFiles)
             {
                 var extraPfDirectories = FindExtraPfDirectories(existingUninstallers)
-                  .Where(extraDir => !extraDir.FullName.Contains(@"\Common Files", StringComparison.InvariantCultureIgnoreCase))
+                  .Where(extraDir => !extraDir.FullName.Split(Path.DirectorySeparatorChar)
+                      .Contains("Common Files", StringComparer.OrdinalIgnoreCase))
                   .Where(extraDir => pfDirectories.All(pfDir => !PathTools.PathsEqual(pfDir.FullName, extraDir.FullName)));
 
                 pfDirectories.AddRange(extraPfDirectories);
@@ -106,9 +111,10 @@ namespace UninstallTools.Factory
                             {
                                 pfDirectories.AddRange(FindDirsOnDrive(driveInfo));
                             }
-                            catch (SystemException ex)
+                            catch (SystemException ex) when (ex is not OperationCanceledException)
                             {
                                 Trace.WriteLine(ex);
+                                reportError?.Invoke(ex);
                             }
                             break;
 
@@ -131,32 +137,28 @@ namespace UninstallTools.Factory
                 }
             }
 
-            var directoriesToSkip = dirsToSkip.ToList();
-
-
             var directoriesToCheck = pfDirectories.SelectMany(x =>
             {
                 try
                 {
                     return x.GetDirectories();
                 }
-                catch (SystemException ex)
+                catch (SystemException ex) when (ex is not OperationCanceledException)
                 {
-                    Trace.WriteLine($"Could not access a program files directory: {x?.Name} | Reason:{ex.Message}");
+                    Trace.WriteLine(ex);
+                    reportError?.Invoke(ex);
                 }
                 return Enumerable.Empty<DirectoryInfo>();
             });
 
 
-            return directoriesToCheck.Where(check => !directoriesToSkip.Any(skip =>
-                check.FullName.StartsWith(skip, StringComparison.InvariantCultureIgnoreCase)))
-                .Distinct((pair, otherPair) => PathTools.PathsEqual(pair.FullName, otherPair.FullName));
+            return directoriesToCheck.DistinctBy(directory => directory.FullName, StringComparer.OrdinalIgnoreCase);
         }
 
 
 
 
-        private static IEnumerable<string> GetDirectoriesToSkip(IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
+        private static HashSet<string> GetDirectoriesToSkip(IEnumerable<ApplicationUninstallerEntry> existingUninstallers,
             IEnumerable<DirectoryInfo> pfDirectories)
         {
             var dirs = new List<string>();
@@ -180,8 +182,33 @@ namespace UninstallTools.Factory
                 }
             }
 
-            return dirs.Where(x => !string.IsNullOrEmpty(x)).Distinct()
-                .Where(x => !pfDirectories.Any(pfd => pfd.FullName.Contains(x, StringComparison.InvariantCultureIgnoreCase)));
+            var skipped = NormalizeExclusions(dirs);
+            foreach (var root in pfDirectories)
+            {
+                var path = PathTools.NormalizeFilesystemPathForComparison(root.FullName);
+                // A registered location must not exclude an entire configured scan root.
+                skipped.RemoveWhere(skip => PathTools.SubPathIsInsideBasePath(skip, path, false, true));
+            }
+            return skipped;
+        }
+
+        private static HashSet<string> NormalizeExclusions(IEnumerable<string> paths) =>
+            paths.Select(PathTools.NormalizeFilesystemPathForComparison).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        private static bool IsExcluded(DirectoryInfo directory, HashSet<string> exclusions)
+        {
+            if (exclusions.Count == 0) return false;
+            // Probe only the directory and its ancestors, never a sibling sharing a name prefix.
+            var lookup = exclusions.GetAlternateLookup<ReadOnlySpan<char>>();
+            var path = PathTools.NormalizeFilesystemPathForComparison(directory.FullName).AsSpan();
+            while (!path.IsEmpty)
+            {
+                if (lookup.Contains(path)) return true;
+                var separator = path.LastIndexOf('/');
+                if (separator < 0) break;
+                path = path[..separator];
+            }
+            return false;
         }
 
         private static IEnumerable<DirectoryInfo> FindExtraPfDirectories(IEnumerable<ApplicationUninstallerEntry> existingUninstallers)
@@ -209,7 +236,10 @@ namespace UninstallTools.Factory
             {
                 try
                 {
-                    var directoryInfo = new DirectoryInfo(PathTools.PathToNormalCase(x).TrimEnd('\\'));
+                    // Do not infer whole drives or network shares from a pair of install paths.
+                    if (!Path.IsPathFullyQualified(x) || x.StartsWith(@"\\", StringComparison.Ordinal)) return null;
+                    var directoryInfo = new DirectoryInfo(x);
+                    if (directoryInfo.Parent == null) return null;
                     return directoryInfo.Exists ? directoryInfo : null;
                 }
                 catch
@@ -221,10 +251,9 @@ namespace UninstallTools.Factory
 
 
         private static void CreateFromDirectoryHelper(ICollection<ApplicationUninstallerEntry> results,
-            DirectoryInfo directory, int level, ICollection<string> dirsToSkip)
+            DirectoryInfo directory, int level, HashSet<string> dirsToSkip, Action<Exception>? reportError)
         {
-
-            if (level > 2 || dirsToSkip.Any(x => directory.FullName.Contains(x, StringComparison.InvariantCultureIgnoreCase)))
+            if (level > 2 || (level > 0 && IsExcluded(directory, dirsToSkip)))
                 return;
 
 
@@ -232,17 +261,13 @@ namespace UninstallTools.Factory
 
             try
             {
-                result = AppExecutablesSearcher.ScanDirectory(directory);
+                result = AppExecutablesSearcher.ScanDirectory(directory, reportError);
             }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
+                reportError?.Invoke(ex);
                 return;
             }
-            catch (UnauthorizedAccessException)
-            {
-                return;
-            }
-
 
             if (result.ExecutableFiles.Count > 40)
                 return;
@@ -251,7 +276,7 @@ namespace UninstallTools.Factory
             if (UninstallToolsGlobalConfig.IsKnownFolder(directory) || !anyFiles && !result.BinSubdirs.Any())
             {
                 foreach (var dir in result.OtherSubdirs)
-                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip);
+                    CreateFromDirectoryHelper(results, dir, level + 1, dirsToSkip, reportError);
             }
             else if (anyFiles)
             {
@@ -293,14 +318,21 @@ namespace UninstallTools.Factory
             DirectoryInfo directory, ICollection<string> dirsToSkip)
             => ScanDirectory(directory, dirsToSkip);
 
-        private static List<ApplicationUninstallerEntry> ScanDirectory(DirectoryInfo directory, ICollection<string> dirsToSkip)
+        internal static List<ApplicationUninstallerEntry> ScanDirectory(DirectoryInfo directory, ICollection<string> dirsToSkip,
+            Action<Exception>? reportError = null)
         {
             if (directory == null)
                 throw new ArgumentNullException(nameof(directory));
 
-            var results = new List<ApplicationUninstallerEntry>();
+            var exclusions = NormalizeExclusions(dirsToSkip);
+            return IsExcluded(directory, exclusions) ? [] : ScanIncludedDirectory(directory, exclusions, reportError);
+        }
 
-            CreateFromDirectoryHelper(results, directory, 0, dirsToSkip);
+        private static List<ApplicationUninstallerEntry> ScanIncludedDirectory(DirectoryInfo directory,
+            HashSet<string> dirsToSkip, Action<Exception>? reportError)
+        {
+            var results = new List<ApplicationUninstallerEntry>();
+            CreateFromDirectoryHelper(results, directory, 0, dirsToSkip, reportError);
 
             foreach (var tempEntry in results)
             {
@@ -326,8 +358,8 @@ namespace UninstallTools.Factory
                 return Enumerable.Empty<ApplicationUninstallerEntry>();
 
             var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(customProgramFiles);
-            var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs).ToList();
-            return ScanDirectory(directoryToScan, dirsToSkip);
+            var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs);
+            return IsExcluded(directoryToScan, dirsToSkip) ? [] : ScanIncludedDirectory(directoryToScan, dirsToSkip, null);
         }
     }
 }

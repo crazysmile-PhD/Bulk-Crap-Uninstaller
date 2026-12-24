@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Klocman.Tools;
+using UninstallTools.Junk.Containers;
 
 namespace UninstallTools.Factory
 {
@@ -114,7 +115,8 @@ namespace UninstallTools.Factory
                     CopyPropertyIfBetter(property, true);
             }
 
-            baseEntry.AdditionalJunk.AddRange(entryToMerge.AdditionalJunk);
+            foreach (var item in entryToMerge.AdditionalJunk)
+                baseEntry.AdditionalJunk.Add(item is JunkResultBase junk ? junk.ForApplication(baseEntry) : item);
         }
     }
 }

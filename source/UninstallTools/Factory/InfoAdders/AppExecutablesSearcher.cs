@@ -75,7 +75,7 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-        internal static ScanDirectoryResult ScanDirectory(DirectoryInfo directory)
+        internal static ScanDirectoryResult ScanDirectory(DirectoryInfo directory, Action<Exception> reportError = null)
         {
             var results = new List<FileInfo>(directory.GetFiles("*.exe", SearchOption.TopDirectoryOnly));
             var binSubdirs = new List<DirectoryInfo>();
@@ -103,11 +103,9 @@ namespace UninstallTools.Factory.InfoAdders
                             maybeSubdirs.Add(subdir);
                     }
                 }
-                catch (IOException)
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
                 {
-                }
-                catch (UnauthorizedAccessException)
-                {
+                    reportError?.Invoke(ex);
                 }
             }
 

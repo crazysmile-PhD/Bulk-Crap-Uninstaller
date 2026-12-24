@@ -29,6 +29,7 @@ public sealed class RegistryDiscoveryTests
                 new(root, "Removed", false),
                 new(root, "Wow", false)
             ];
+            var errors = new List<Exception>();
             var reports = new List<ListGenerationProgress>();
             var entries = new RegistryFactory([]).GetUninstallerEntries(roots, progress =>
             {
@@ -39,8 +40,9 @@ public sealed class RegistryDiscoveryTests
                     WriteEntry(root, @"Native\First", "Replacement");
                     root.DeleteSubKey(@"Removed\Second");
                 }
-            });
+            }, errors.Add);
 
+            Assert.HasCount(0, errors, "Missing optional roots and deleted subkeys do not indicate a read error.");
             CollectionAssert.AreEqual(new[] { "Replacement", "Third" }, entries.Select(entry => entry.RawDisplayName).ToArray());
             Assert.AreEqual(MachineType.X64, entries[0].Is64Bit);
             Assert.AreEqual(MachineType.X86, entries[1].Is64Bit);

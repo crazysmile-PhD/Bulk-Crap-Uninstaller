@@ -41,7 +41,7 @@ namespace UninstallTools.Junk
         {
             var output = new List<FileSystemJunk>();
             getDirectories ??= directory => directory.GetDirectories();
-            getFiles ??= (directory, option) => directory.GetFiles("*", option);
+            getFiles ??= (directory, option) => directory.GetFiles("*", JunkPath.ScanOptions(option));
 
             foreach (var root in roots)
                 FindJunkRecursively(output, root, 0, getDirectories, getFiles);
@@ -58,7 +58,8 @@ namespace UninstallTools.Junk
                 // Do not use DirectoryInfo.Attributes here: a directory removed
                 // between root collection and scanning can appear as -1 and be
                 // silently mistaken for a system directory.
-                if ((File.GetAttributes(parentDirectory.FullName) & FileAttributes.System) == FileAttributes.System)
+                if (JunkPath.HasLink(parentDirectory.FullName) ||
+                    (File.GetAttributes(parentDirectory.FullName) & FileAttributes.System) == FileAttributes.System)
                     return;
                 subDirectories = getDirectories(parentDirectory);
             }
@@ -73,11 +74,24 @@ namespace UninstallTools.Junk
                 try
                 {
                     var attributes = File.GetAttributes(subDirectory.FullName);
-                    if (UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory, attributes) || UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
+                    if ((attributes & FileAttributes.ReparsePoint) != 0 ||
+                        UninstallToolsGlobalConfig.IsSystemDirectory(subDirectory, attributes) ||
+                        UninstallToolsGlobalConfig.IsKnownFolder(subDirectory))
                         continue;
 
-                    if (subDirectory.FullName.ContainsAny(_otherInstallLocations, StringComparison.CurrentCultureIgnoreCase))
+                    var path = PathTools.NormalizeFilesystemPathForComparison(subDirectory.FullName);
+                    if (path == null || _otherInstallLocations.Any(other =>
+                            PathTools.SubPathIsInsideBasePath(other, path, false, true)))
                         continue;
+
+                    // A publisher directory can contain both a live product and an abandoned sibling.
+                    // Never offer the parent or enumerate the live product's files.
+                    if (_otherInstallLocations.Any(other => PathTools.SubPathIsInsideBasePath(path, other, false, false)))
+                    {
+                        if (level < 1)
+                            FindJunkRecursively(returnList, subDirectory, level + 1, getDirectories, getFiles);
+                        continue;
+                    }
 
                     var questionableDirName = subDirectory.Name.ContainsAny(UninstallToolsGlobalConfig.QuestionableDirectoryNames, StringComparison.CurrentCultureIgnoreCase);
 
@@ -107,11 +121,13 @@ namespace UninstallTools.Junk
 
                         if (level < 1 && !questionableDirName && !nameIsUsed)
                         {
+                            var before = returnList.Count;
                             FindJunkRecursively(returnList, subDirectory, level + 1, getDirectories, getFiles);
+                            if (returnList.Count > before) continue;
                         }
                     }
 
-                    if (resultRecord == null) continue;
+                    if (resultRecord == null || JunkPath.ContainsLink(subDirectory)) continue;
 
                     var newNode = new FileSystemJunk(subDirectory, null, this);
                     newNode.Confidence.Add(resultRecord);
@@ -158,7 +174,8 @@ namespace UninstallTools.Junk
 
             _otherInstallLocations =
                 applicationUninstallerEntries.SelectMany(x => new[] { x.InstallLocation, x.UninstallerLocation })
-                    .Where(x => x.IsNotEmpty()).Distinct().ToArray();
+                    .Select(PathTools.NormalizeFilesystemPathForComparison)
+                    .Where(x => x != null).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
             _otherPublishers =
                 applicationUninstallerEntries.Select(x => x.PublisherTrimmed).Where(x => x != null && x.Length > 3)

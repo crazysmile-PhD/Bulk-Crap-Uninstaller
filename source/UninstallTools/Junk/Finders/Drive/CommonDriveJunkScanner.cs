@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
@@ -30,12 +29,20 @@ namespace UninstallTools.Junk.Finders.Drive
         {
             base.Setup(allUninstallers);
 
-            var validDirs = _searchRoots.Attempt(dir =>
-                            {
-                                var dirinfo = new DirectoryInfo(dir);
-                                return dirinfo.Exists ? dirinfo : null;
-                            }).Where(x => x != null);
-            _foldersToCheck = validDirs.DistinctBy(x => x.FullName.ToLowerInvariant()).ToList();
+            var folders = new List<DirectoryInfo>();
+            foreach (var root in _searchRoots)
+            {
+                if (string.IsNullOrWhiteSpace(root) || JunkPath.HasLink(root)) continue;
+                try
+                {
+                    if ((File.GetAttributes(root) & FileAttributes.Directory) == 0)
+                        throw new IOException($"Junk scan root is not a directory: {root}");
+                    folders.Add(new DirectoryInfo(root));
+                }
+                catch (DirectoryNotFoundException) { }
+                catch (FileNotFoundException) { }
+            }
+            _foldersToCheck = folders.DistinctBy(dir => dir.FullName, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
@@ -56,7 +63,7 @@ namespace UninstallTools.Junk.Finders.Drive
 
                 foreach (var dir in dirs)
                 {
-                    if (UninstallToolsGlobalConfig.IsSystemDirectory(dir))
+                    if ((dir.Attributes & FileAttributes.ReparsePoint) != 0 || UninstallToolsGlobalConfig.IsSystemDirectory(dir))
                         continue;
 
                     FileSystemJunk newNode = null;
@@ -96,10 +103,9 @@ namespace UninstallTools.Junk.Finders.Drive
 
                 ConfidenceGenerators.TestForSimilarNames(uninstaller, AllUninstallers, added.Select(x => new KeyValuePair<JunkResultBase, string>(x, x.Path.GetNameWithoutExtension())).ToList());
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                if (Debugger.IsAttached) throw;
-                Trace.WriteLine(ex);
+                throw new IOException($"Failed to scan directory {directory.FullName}: {ex.Message}", ex);
             }
 
             // ReSharper disable once PossibleMultipleEnumeration

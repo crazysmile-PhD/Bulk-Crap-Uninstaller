@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security;
 using Klocman.Extensions;
 using Klocman.Tools;
 using Microsoft.Win32;
@@ -138,7 +137,7 @@ namespace UninstallTools.Junk.Finders.Registry
                     var confidence = ConfidenceGenerators.GenerateConfidence(keyName, keyDir, level, _uninstaller).ToList();
 
 
-                    if (softwareKey.TryGetValueNames().Any(valueName => TestValueForMatches(softwareKey, valueName)))
+                    if (softwareKey.GetValueNames().Any(valueName => TestValueForMatches(softwareKey, valueName)))
                         confidence.Add(ConfidenceRecords.ExplicitConnection);
 
                     if (confidence.Any())
@@ -171,9 +170,6 @@ namespace UninstallTools.Junk.Finders.Registry
             }
 
             catch (ArgumentException)
-            {
-            }
-            catch (SecurityException)
             {
             }
             catch (ObjectDisposedException)
@@ -252,9 +248,9 @@ namespace UninstallTools.Junk.Finders.Registry
                                 }
                             }
                         }
-                        catch
+                        catch (ArgumentException)
                         {
-
+                            // A malformed value can produce an invalid related key name.
                         }
                     }
                 }

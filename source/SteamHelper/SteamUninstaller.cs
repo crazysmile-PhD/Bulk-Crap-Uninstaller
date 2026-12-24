@@ -2,21 +2,17 @@
 using System;
 using System.Diagnostics;
 using System.Globalization;
+using Klocman;
 
 namespace SteamHelper
 {
     internal static class SteamUninstaller
     {
-        internal const int UnconfirmedExitCode = 0x40002001;
-
         public static int UninstallSteamApp(int appId, bool silent)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(appId);
             if (silent) throw new NotSupportedException("Steam requires an interactive uninstall.");
-            return Handoff(appId, SteamInstallation.Instance.MainExecutableFilename, start =>
-            {
-                using var process = Process.Start(start);
-            });
+            return Handoff(appId, SteamInstallation.Instance.MainExecutableFilename, GameClient.Launch);
         }
 
         internal static int Handoff(int appId, string steamExecutable, Action<ProcessStartInfo> launch)
@@ -27,7 +23,7 @@ namespace SteamHelper
             var start = new ProcessStartInfo(steamExecutable) { UseShellExecute = false };
             start.ArgumentList.Add("steam://uninstall/" + appId.ToString(CultureInfo.InvariantCulture));
             launch(start);
-            return UnconfirmedExitCode;
+            return GameClient.UnconfirmedExitCode;
         }
     }
 }

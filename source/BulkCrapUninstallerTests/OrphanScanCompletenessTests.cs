@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using BCU.Wpf.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Junk;
@@ -12,7 +10,7 @@ using UninstallTools.Junk.Containers;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public class OrphanScanCompletenessTests
+public sealed class OrphanScanCompletenessTests
 {
     [TestMethod]
     public void RootDiscoveryReportsAFileButIgnoresMissingDirectories()
@@ -32,6 +30,81 @@ public class OrphanScanCompletenessTests
             Assert.IsFalse(errors.Any(error => error.Message.Contains(missing, StringComparison.OrdinalIgnoreCase)),
                 "A missing optional directory is not an access failure.");
             Assert.IsFalse(roots.Any(directory => string.Equals(directory.FullName, file, StringComparison.OrdinalIgnoreCase)));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void OccupiedParentsAreExcludedWithoutHidingUnrelatedSiblings()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-occupied-");
+        try
+        {
+            var vendor = root.CreateSubdirectory("Vendor");
+            var product = vendor.CreateSubdirectory("Product");
+            var sibling = vendor.CreateSubdirectory("ProductPlus");
+            var shared = root.CreateSubdirectory("Shared");
+            var tools = shared.CreateSubdirectory("Tools");
+            File.WriteAllText(Path.Combine(vendor.FullName, "shared.txt"), "fixture");
+            var app = new ApplicationUninstallerEntry
+            {
+                InstallLocation = product.FullName.ToUpperInvariant(),
+                UninstallerLocation = Path.Combine(shared.FullName, ".", tools.Name) + Path.DirectorySeparatorChar
+            };
+            var errors = new List<Exception>();
+            var scanner = new ProgramFilesOrphans(Array.Empty<string>(), errors.Add);
+            scanner.Setup(new[] { app });
+            errors.Clear();
+
+            var matches = scanner.FindAllJunk(new[] { root }).OfType<FileSystemJunk>().ToArray();
+
+            Assert.HasCount(0, errors);
+            Assert.HasCount(1, matches);
+            Assert.AreEqual(sibling.FullName, matches[0].Path.FullName);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void PreviouslyDiscoveredRootDisappearingDuringScanIsReported()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-orphan-test-");
+        try
+        {
+            var discovered = root.CreateSubdirectory("discovered");
+            var errors = new List<Exception>();
+            var scanner = new ProgramFilesOrphans(Array.Empty<string>(), errors.Add);
+            scanner.Setup(Array.Empty<ApplicationUninstallerEntry>());
+            errors.Clear();
+            discovered.Delete();
+
+            var results = scanner.FindAllJunk(new[] { discovered }).ToArray();
+
+            Assert.HasCount(0, results);
+            Assert.HasCount(1, errors);
+            StringAssert.Contains(errors[0].Message, discovered.FullName, StringComparison.OrdinalIgnoreCase);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void CancellationDuringChildScanIsNotReportedAsAReadError()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-orphan-test-");
+        try
+        {
+            root.CreateSubdirectory("product");
+            var cancellation = new OperationCanceledException();
+            var errors = new List<Exception>();
+            var scanner = new ProgramFilesOrphans(Array.Empty<string>(), errors.Add);
+            scanner.Setup(Array.Empty<ApplicationUninstallerEntry>());
+            errors.Clear();
+
+            var error = Assert.Throws<OperationCanceledException>(() =>
+                scanner.FindAllJunk(new[] { root }, null, (_, _) => throw cancellation).ToArray());
+
+            Assert.AreSame(cancellation, error);
+            Assert.HasCount(0, errors);
         }
         finally { root.Delete(true); }
     }
@@ -91,42 +164,5 @@ public class OrphanScanCompletenessTests
                 "One unreadable child must not suppress other candidates in the same root.");
         }
         finally { root.Delete(true); }
-    }
-
-    [STATestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void OrphanResultsAreDeletableOnlyWhenScanHasNoWarnings(bool hasWarning)
-    {
-        var app = new ApplicationUninstallerEntry { DisplayName = "Synthetic" };
-        var type = typeof(AppPreferences).Assembly.GetType("BCU.Wpf.CleanupWindow", throwOnError: true);
-        var window = Activator.CreateInstance(type, new[] { app }, Array.Empty<ApplicationUninstallerEntry>(), true, true);
-        try
-        {
-            var candidate = new FakeJunk(app);
-            var warnings = hasWarning ? new[] { "Unable to read a directory" } : Array.Empty<string>();
-            Method(window, "ApplyScanResult").Invoke(window, new object[] { new IJunkResult[] { candidate }, warnings });
-            Method(window, "SetBusy").Invoke(window, new object[] { false, null });
-
-            Assert.AreEqual(!hasWarning, (bool)Field(window, "_scanComplete"));
-            Assert.AreEqual(!hasWarning, (bool)Property(Field(window, "DeleteButton"), "IsEnabled"));
-            if (hasWarning)
-                StringAssert.Contains((string)Property(Field(window, "StatusText"), "Text"), warnings[0], StringComparison.Ordinal);
-        }
-        finally { Method(window, "Close").Invoke(window, null); }
-    }
-
-    private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-    private static MethodInfo Method(object target, string name) => target.GetType().GetMethod(name, Members);
-    private static object Field(object target, string name) => target.GetType().GetField(name, Members).GetValue(target);
-    private static object Property(object target, string name) => target.GetType().GetProperty(name, Members).GetValue(target);
-
-    private sealed class FakeJunk : JunkResultBase
-    {
-        public FakeJunk(ApplicationUninstallerEntry app) : base(app, null) { }
-        public override void Backup(string backupDirectory) { }
-        public override void Delete() => throw new InvalidOperationException("Test must not touch the system.");
-        public override void Open() { }
-        public override string GetDisplayName() => "Synthetic candidate";
     }
 }

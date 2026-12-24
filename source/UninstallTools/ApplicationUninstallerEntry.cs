@@ -452,18 +452,22 @@ namespace UninstallTools
 
 
 
-        public bool RegKeyStillExists()
+        public bool RegKeyStillExists() => ReadRegistration(OpenRegKey) == true;
+
+        // An absent registration, an unreadable registration and a missing path are distinct.
+        public bool IsRegistryKeyDefinitelyMissing() => IsRegistered && ReadRegistration(OpenRegKey) == false;
+
+        internal bool? ReadRegistration(Func<RegistryKey> openKey)
         {
-            if (string.IsNullOrEmpty(RegistryPath))
-                return false;
+            if (string.IsNullOrWhiteSpace(RegistryPath)) return null;
             try
             {
-                using (var key = OpenRegKey())
-                    return key != null;
+                using var key = openKey();
+                return key != null;
             }
-            catch
+            catch (SystemException)
             {
-                return false;
+                return null;
             }
         }
 
@@ -516,7 +520,16 @@ namespace UninstallTools
             if (!isFilename)
             {
 
-                var trimmed = path.Trim('"', ' ', '\'', '\\', '/');
+                // Preserve UNC prefixes and drive roots when normalizing directory values.
+                var trimmed = path.Trim('"', ' ', '\'');
+                if (Path.IsPathFullyQualified(trimmed))
+                {
+                    var root = Path.GetPathRoot(trimmed);
+                    trimmed = trimmed.TrimEnd('\\', '/');
+                    if (trimmed.Length < root.Length) trimmed = root;
+                }
+                else
+                    trimmed = trimmed.Trim('\\', '/');
 
                 if (!trimmed.ContainsAny(InvalidPathChars))
                     return trimmed;

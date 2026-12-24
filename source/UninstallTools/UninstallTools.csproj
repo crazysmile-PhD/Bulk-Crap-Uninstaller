@@ -3,8 +3,6 @@
 		<OutputType>Library</OutputType>
 
 		<AssemblyTitle>Core application discovery and uninstallation code</AssemblyTitle>
-		<UseWindowsForms>false</UseWindowsForms>
-		<ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -17,7 +15,6 @@
 
 	<ItemGroup>
 		<PackageReference Include="System.Management" Version="11.0.0" />
-		<PackageReference Include="System.Diagnostics.PerformanceCounter" Version="11.0.0" />
 		<PackageReference Include="TaskScheduler" Version="2.12.2" />
 	</ItemGroup>
 	

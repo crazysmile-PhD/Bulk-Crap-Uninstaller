@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BulkCrapUninstaller.Functions.ApplicationList;
+using BulkCrapUninstaller.Properties;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -60,7 +62,7 @@ namespace BulkCrapUninstallerTests
             {
                 typeof(ChocolateyFactory), typeof(OculusFactory), typeof(PredefinedFactory),
                 typeof(ScoopFactory), typeof(ScriptFactory), typeof(SteamFactory),
-                typeof(StoreAppFactory), typeof(WindowsFeatureFactory)
+                typeof(StoreAppFactory), typeof(WindowsFeatureFactory), typeof(WindowsUpdateFactory)
             };
             CollectionAssert.AreEqual(expected, actual);
         }
@@ -95,6 +97,59 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
+        public void DirectorySettingsAreCapturedForEachScan()
+        {
+            var settings = new Settings { FoldersAutoDetect = true, FoldersScanRemovable = false,
+                ScanRegistry = false, ScanDrives = true, QuietAutomatization = true, QuietAutomatizationKillStuck = false };
+            var first = DesktopDiscoverySettings.Capture(settings, null);
+            settings.FoldersAutoDetect = false;
+            settings.FoldersScanRemovable = true;
+            settings.ScanRegistry = true;
+            settings.ScanDrives = false;
+            settings.QuietAutomatization = false;
+            settings.QuietAutomatizationKillStuck = true;
+            var second = DesktopDiscoverySettings.Capture(settings, null);
+
+            Assert.IsTrue(first.AutoDetectCustomProgramFiles);
+            Assert.IsFalse(first.AutoDetectScanRemovable);
+            Assert.IsFalse(first.ScanRegistry);
+            Assert.IsTrue(first.ScanDrives);
+            Assert.IsTrue(first.Automation.Enabled);
+            Assert.IsFalse(first.Automation.KillStuck);
+            Assert.IsFalse(second.AutoDetectCustomProgramFiles);
+            Assert.IsTrue(second.AutoDetectScanRemovable);
+            Assert.IsTrue(second.ScanRegistry);
+            Assert.IsFalse(second.ScanDrives);
+            Assert.IsFalse(second.Automation.Enabled);
+            Assert.IsTrue(second.Automation.KillStuck);
+        }
+
+        [TestMethod]
+        public void CustomDirectoriesAreCopiedWhenScanOptionsAreCaptured()
+        {
+            var settings = new Settings { FoldersCustomProgramDirs = "  \"C:\\Synthetic\\Shared\"  \r\n D:\\Applications " };
+            var snapshot = DesktopDiscoverySettings.Capture(settings, null);
+            settings.FoldersCustomProgramDirs = @"C:\Synthetic\Changed";
+            CollectionAssert.AreEqual(new[] { @"C:\Synthetic\Shared", @"D:\Applications" }, snapshot.CustomProgramFiles.ToArray());
+        }
+
+        [TestMethod]
+        public void DesktopSettingsSelectTheCorrespondingDiscoverySources()
+        {
+            var settings = new Settings
+            {
+                ScanRegistry = false, ScanDrives = true, ScanPreDefined = false, ScanSteam = true,
+                ScanStoreApps = false, ScanOculus = true, ScanWinFeatures = false, ScanWinUpdates = true,
+                ScanChocolatey = false, ScanScoop = true
+            };
+            var options = DesktopDiscoverySettings.Capture(settings, null);
+            CollectionAssert.AreEqual(new[] { false, true, false, true, false, true, false, true, false, true },
+                new[] { options.ScanRegistry, options.ScanDrives, options.ScanPreDefined, options.ScanSteam,
+                    options.ScanStoreApps, options.ScanOculus, options.ScanWinFeatures, options.ScanWinUpdates,
+                    options.ScanChocolatey, options.ScanScoop });
+        }
+
+        [TestMethod]
         public void JunkScanUsesSuppliedScanners()
         {
             var target = new ApplicationUninstallerEntry { DisplayName = "Test application" };
@@ -121,6 +176,23 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(1, reported.Count);
             Assert.AreSame(failure, reported[0]);
             Assert.AreEqual(1, next.ScanCalls);
+        }
+
+        [TestMethod]
+        public void JunkScanCancellationStopsBeforeTheNextScanner()
+        {
+            var target = new ApplicationUninstallerEntry { DisplayName = "Test application" };
+            var cancellation = new OperationCanceledException();
+            var reported = new List<Exception>();
+            var next = new FakeJunkScanner();
+            var scanners = new IJunkCreator[] { new ThrowingJunkScanner(cancellation), next };
+
+            var error = Assert.Throws<OperationCanceledException>(() =>
+                JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList());
+
+            Assert.AreSame(cancellation, error);
+            Assert.HasCount(0, reported);
+            Assert.AreEqual(0, next.ScanCalls);
         }
 
         [TestMethod]

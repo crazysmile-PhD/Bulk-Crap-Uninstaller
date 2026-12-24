@@ -31,15 +31,24 @@ namespace UninstallTools.Junk.Finders.Drive
             {
                 Path.Combine(x, @"Microsoft\Windows\WER\ReportArchive"),
                 Path.Combine(x, @"Microsoft\Windows\WER\ReportQueue")
-            }).Where(Directory.Exists)
-            .ToArray();
+            }).ToArray();
         }
 
         public override void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
             base.Setup(allUninstallers);
 
-            _werReportPaths = Archives.Attempt(Directory.GetDirectories).SelectMany(x => x).ToArray();
+            _werReportPaths = new List<string>();
+            foreach (var archive in Archives)
+            {
+                try
+                {
+                    if (JunkPath.HasLink(archive)) continue;
+                    foreach (var report in Directory.GetDirectories(archive))
+                        _werReportPaths.Add(report);
+                }
+                catch (DirectoryNotFoundException) { }
+            }
         }
 
         public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)

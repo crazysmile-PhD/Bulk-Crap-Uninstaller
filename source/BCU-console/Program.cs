@@ -64,6 +64,8 @@ Switches:
 Return codes:
  0	- The operation completed successfully.
  1	- Invalid arguments, or a dry run matched no applications.
+ 13	- An uninstall failed or an incomplete scan prevented cleanup.
+ 14	- At least one uninstall could not be confirmed.
  1223	- The operation was canceled by the user.");
         }
 
@@ -169,7 +171,7 @@ Return codes:
             if (format != null && !IsSupportedFormat(format))
                 return ShowInvalidSyntaxError($"Unsupported format \"{format}\", valid formats are \"json\" and \"xml\"");
 
-            var apps = QueryApps(isQuiet, isUnattended, isVerbose);
+            var apps = QueryApps(isQuiet, isUnattended, isVerbose).Entries.ToList();
 
             if (format != null)
             {
@@ -230,7 +232,7 @@ Return codes:
                 return ShowInvalidSyntaxError("Missing export filename or invalid arguments");
 
             Console.WriteLine($@"Starting export to {args[0]}");
-            var apps = QueryApps(isQuiet, isUnattended, isVerbose);
+            var apps = QueryApps(isQuiet, isUnattended, isVerbose).Entries.ToList();
 
             Console.WriteLine(@"Exporting data...");
             if (format != null && format.Equals("json", StringComparison.OrdinalIgnoreCase))
@@ -268,14 +270,13 @@ Return codes:
             var isDryRun = args.Any(x => x.Equals("/N", StringComparison.OrdinalIgnoreCase) ||
                                          x.Equals("--dry-run", StringComparison.OrdinalIgnoreCase));
 
-            int junkArgumentIndex = Array.FindIndex(args, a => a.Equals("/J", StringComparison.OrdinalIgnoreCase));
             string junkArg = args.Where(a => a.Equals("/J", StringComparison.OrdinalIgnoreCase) || a.StartsWith("/J=", StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? string.Empty;
             ConfidenceLevel? junkConfidenceLevel = null;
             if(junkArg.IsNotEmpty()) {
                 string[] junkSplit = junkArg.Split('=', 2);
                 junkConfidenceLevel = ConfidenceLevel.VeryGood;
                 if (junkSplit.Length == 2) {
-                    if (!Enum.TryParse(junkSplit[1], out ConfidenceLevel parsedJunkConfidenceLevel)) {
+                    if (!Enum.TryParse(junkSplit[1], out ConfidenceLevel parsedJunkConfidenceLevel) || !Enum.IsDefined(parsedJunkConfidenceLevel)) {
                         Console.WriteLine($"An invalid junk confidence level was passed: {junkSplit[1]}");
                         ShowHelp();
                         return 1;
@@ -295,13 +296,18 @@ Return codes:
                 Console.WriteLine(@"DRY RUN: Nothing will be uninstalled and no files or registry entries will be deleted.");
 
             Console.WriteLine(@"Starting bulk uninstall...");
-            var allApps = QueryApps(isQuiet, isUnattended, isVerbose).ToList();
-            var apps = allApps.Where(a => list.TestEntry(a) == true).OrderBy(x => x.DisplayName).ToList();
+            var inventory = QueryApps(isQuiet, isUnattended, isVerbose);
+            if (junkConfidenceLevel != null && !inventory.Complete)
+            {
+                Console.Error.WriteLine("Inventory incomplete. Uninstall with cleanup was not started.");
+                return 13;
+            }
+            var apps = inventory.Entries.Where(a => list.TestEntry(a) == true).OrderBy(x => x.DisplayName).ToList();
 
             if (apps.Count == 0)
             {
                 Console.WriteLine(@"No applications matched the supplied uninstall list.");
-                return isDryRun ? 1 : 0;
+                return !inventory.Complete ? 13 : isDryRun ? 1 : 0;
             }
 
             Console.WriteLine(@"{0} application(s) were matched by the list: {1}", apps.Count,
@@ -318,14 +324,16 @@ Return codes:
             }
 
             Console.WriteLine(@"Setting-up for the uninstall task...");
-            var targets = apps.Select(a => new BulkUninstallEntry(a, a.QuietUninstallPossible, UninstallStatus.Waiting))
-                .ToList();
-            var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(false, isQuiet, isDryRun, false, false, new AutomationDaemonOptions
+            var targets = apps.Select(a => new BulkUninstallEntry(a, isQuiet && a.QuietUninstallPossible,
+                a.IsProtected ? UninstallStatus.Protected : UninstallStatus.Waiting)).ToList();
+            using var task = UninstallManager.CreateBulkUninstallTask(targets,
+                new BulkUninstallConfiguration(false, isQuiet, isDryRun, true, true, new AutomationDaemonOptions
                 {
-                    Enabled = false
+                    Enabled = true,
+                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
+                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
                 }));
-            var isDone = false;
+            using var done = new ManualResetEventSlim();
             task.OnStatusChanged += (sender, args) =>
             {
                 ClearCurrentConsoleLine();
@@ -340,31 +348,31 @@ Return codes:
 
                 if (task.Finished)
                 {
-                    isDone = true;
                     Console.WriteLine();
                     Console.WriteLine(@"Uninstall task Finished.");
 
                     foreach (var error in task.AllUninstallersList.Where(x =>
                         x.CurrentStatus != UninstallStatus.Completed && x.CurrentError != null))
                         Console.WriteLine($@"Error: {error.UninstallerEntry.DisplayName} - {error.CurrentError.Message}");
+                    done.Set();
                 }
             };
             task.Start();
 
-            while (!isDone)
-                Thread.Sleep(250);
-
-            var hasUnconfirmed = task.AllUninstallersList.Any(x => x.CurrentStatus == UninstallStatus.Unconfirmed);
-            if (hasUnconfirmed)
-                Console.Error.WriteLine("Some Steam or Oculus uninstall requests are unconfirmed. Finish them in the official client.");
+            done.Wait();
+            var result = UninstallResult(task.AllUninstallersList);
+            if (result == 14)
+                Console.Error.WriteLine("Some uninstall requests could not be confirmed. Check the application or its official client.");
+            if (result == 13)
+                Console.Error.WriteLine("Some applications were not removed.");
 
             if (junkConfidenceLevel is not null) {
                 if (!isDryRun && (isUnattended || Console.IsInputRedirected))
                 {
                     Console.Error.WriteLine("Junk cleanup requires interactive confirmation and was not performed.");
-                    return hasUnconfirmed ? 14 : 1;
+                    return result == 0 ? 1 : result;
                 }
-                var cleanupApps = task.AllUninstallersList.Where(x => isDryRun ||
+                var cleanupApps = task.AllUninstallersList.Where(x => (isDryRun && !x.UninstallerEntry.IsProtected) ||
                     (x.CurrentStatus == UninstallStatus.Completed &&
                      x.UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus)))
                     .Select(x => x.UninstallerEntry).ToList();
@@ -379,44 +387,58 @@ Return codes:
                     if (Console.ReadKey(true).Key == ConsoleKey.Y)
                         cleanupApps.AddRange(vendorApps.Select(x => x.UninstallerEntry));
                 }
+                if (cleanupApps.Count == 0) return result;
                 Console.WriteLine($"Starting junk cleanup with a minimum confidence level of {junkConfidenceLevel}");
                 if (isDryRun)
-                    Console.WriteLine(@"Note: The applications are still installed, so results may differ from the actual cleanup performed after they are uninstalled.");
-                var scanContext = JunkManager.GetUninstallScanContext(allApps, task.AllUninstallersList, isDryRun);
-                List<IJunkResult> remainingJunk = JunkManager.FindJunk(cleanupApps, scanContext, _ => { },
-                    UninstallToolsGlobalConfig.CaptureProgramFileRoots(Array.Empty<string>()), Console.Error.WriteLine)
-                    .Where(j => j.Confidence.GetConfidence() >= junkConfidenceLevel)
-                    .ToList();
+                    Console.WriteLine(@"Note: Applications are still installed. Results may differ after uninstall.");
+                else
+                    inventory = QueryApps(isQuiet, isUnattended, isVerbose);
 
-                if (!remainingJunk.Any()) {
-                    Console.WriteLine($"No remaining junk found for any target applications.");
-                    if (isDryRun)
-                        Console.WriteLine(@"Dry run finished. No changes were made.");
-                    return hasUnconfirmed ? 14 : 0;
+                if (!inventory.CanClean)
+                {
+                    Console.Error.WriteLine("No complete inventory is available. Cleanup was not performed.");
+                    return 13;
                 }
 
-                Console.WriteLine(isDryRun
-                    ? "The following junk items match the preview:"
-                    : "The following junk items will be removed; file items are sent to the Windows Recycle Bin:");
-                remainingJunk.ForEach(Console.WriteLine);
-                if (!isUnattended && !isDryRun) {
-                    Console.WriteLine(@"Do you want to continue? [Y]es/[N]o");
-                    if (Console.ReadKey(true).Key != ConsoleKey.Y)
-                        return CancelledByUser();
+                var review = new CleanupReview(inventory, warn => JunkManager.FindJunk(cleanupApps,
+                    inventory.Entries.ToList(), _ => { }, UninstallToolsGlobalConfig.CaptureProgramFileRoots(inventory.CustomProgramFiles), warn));
+                var selected = review.Candidates.Where(j => j.Confidence.GetConfidence() >= junkConfidenceLevel).ToList();
+                foreach (var warning in review.Warnings) Console.Error.WriteLine(warning);
+                if (!review.CanDelete(inventory) || CleanupSelection.HasConflict(review.Candidates, selected))
+                {
+                    Console.Error.WriteLine("Incomplete scan or a selected parent contains an excluded item. No cleanup was performed.");
+                    return 13;
                 }
 
-                foreach (ApplicationUninstallerEntry entry in cleanupApps) {
-
-                    List<IJunkResult> appJunk = remainingJunk.Where(j => j.Application.ToLongString().Equals(entry.ToLongString())).ToList();
-                    Console.WriteLine($"{entry.DisplayName} Junk - {appJunk.Count} Entries Found");
+                if (selected.Count == 0)
+                    Console.WriteLine("No matching leftovers found.");
+                else
+                {
+                    Console.WriteLine(isDryRun ? "The following junk items match the preview:" :
+                        "The following junk items will be removed. File items are sent to the Windows Recycle Bin:");
+                    selected.ForEach(Console.WriteLine);
                     if (!isDryRun)
-                        appJunk.ForEach(j => j.Delete());
+                    {
+                        Console.WriteLine(@"Do you want to continue? [Y]es/[N]o");
+                        if (Console.ReadKey(true).Key != ConsoleKey.Y) return CancelledByUser();
+                        if (!review.TryBeginRemoval(inventory, selected, () => { })) return 13;
+                        foreach (var action in review.Actions) review.Process(action);
+                    }
                 }
             }
 
             if (isDryRun)
                 Console.WriteLine(@"Dry run finished. No changes were made.");
-            return hasUnconfirmed ? 14 : 0;
+            return result;
+        }
+
+        internal static int UninstallResult(IEnumerable<BulkUninstallEntry> entries)
+        {
+            var status = entries.Select(x => x.CurrentStatus).ToArray();
+            if (status.Any(x => x is not (UninstallStatus.Completed or UninstallStatus.Unconfirmed or UninstallStatus.Skipped)))
+                return 13;
+            if (status.Contains(UninstallStatus.Unconfirmed)) return 14;
+            return status.Contains(UninstallStatus.Skipped) ? 1223 : 0;
         }
 
         public static void ClearCurrentConsoleLine()
@@ -439,7 +461,7 @@ Return codes:
             return 1223;
         }
 
-        private static IList<ApplicationUninstallerEntry> QueryApps(bool isQuiet, bool isUnattended, bool isVerbose)
+        private static InventorySnapshot QueryApps(bool isQuiet, bool isUnattended, bool isVerbose)
         {
             var discoveryOptions = new ApplicationDiscoveryOptions
             {
@@ -449,39 +471,33 @@ Return codes:
                     Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml")),
                 Automation = new UninstallAutomationOptions
                 {
-                    Enabled = false
+                    Enabled = true,
+                    KillStuck = true,
+                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
+                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
                 }
             };
 
             Console.WriteLine(@"Looking for applications...");
             string previousMain = null;
 
-            IList<ApplicationUninstallerEntry> result;
-            if (isQuiet || isUnattended)
+            void Progress(ListGenerationProgress report)
             {
-                result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, discoveryOptions, Console.Error.WriteLine);
-            }
-            else
-            {
-                result = ApplicationUninstallerFactory.GetUninstallerEntries(report =>
-                            {
-                                if (previousMain != report.Message)
-                                {
-                                    previousMain = report.Message;
-                                    Console.WriteLine(report.Message);
-                                }
-                                if (isVerbose)
-                                {
-                                    if (!string.IsNullOrEmpty(report.Inner?.Message))
-                                    {
-                                        Console.Write("-> ");
-                                        Console.WriteLine(report.Inner.Message);
-                                    }
-                                }
-                            }, discoveryOptions, Console.Error.WriteLine);
+                if (isQuiet || isUnattended) return;
+                if (previousMain != report.Message)
+                {
+                    previousMain = report.Message;
+                    Console.WriteLine(report.Message);
+                }
+                if (isVerbose && !string.IsNullOrEmpty(report.Inner?.Message))
+                    Console.WriteLine("-> " + report.Inner.Message);
             }
 
-            Console.WriteLine("Found {0} applications.", result.Count);
+            var result = InventorySnapshot.Discover(discoveryOptions,
+                Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location),
+                warn => ApplicationUninstallerFactory.GetUninstallerEntries(Progress, discoveryOptions, warn));
+            foreach (var warning in result.Warnings) Console.Error.WriteLine(warning);
+            Console.WriteLine("Found {0} applications.", result.Entries.Count);
             return result;
         }
 

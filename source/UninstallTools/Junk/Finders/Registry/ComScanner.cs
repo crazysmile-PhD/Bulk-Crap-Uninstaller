@@ -43,7 +43,7 @@ namespace UninstallTools.Junk.Finders.Registry
             {
                 foreach (var interfacePath in comEntry.InterfaceNames)
                 {
-                    using (var interfaceKey = RegistryTools.OpenRegistryKey(interfacePath, false, true))
+                    using (var interfaceKey = RegistryTools.OpenRegistryKey(interfacePath))
                     {
                         if (interfaceKey != null)
                             yield return JunkFromKey(target, interfaceKey);
@@ -52,7 +52,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
                 foreach (var classesKeyPath in _classesKeys)
                 {
-                    using (var classesKey = RegistryTools.OpenRegistryKey(classesKeyPath, false, true))
+                    using (var classesKey = RegistryTools.OpenRegistryKey(classesKeyPath))
                     {
                         if (classesKey == null) continue;
 
@@ -133,7 +133,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
             foreach (var classesKeyPath in _classesKeys)
             {
-                using (var classesKey = RegistryTools.OpenRegistryKey(classesKeyPath, false, true))
+                using (var classesKey = RegistryTools.OpenRegistryKey(classesKeyPath))
                 {
                     if (classesKey == null) continue;
 
@@ -144,7 +144,7 @@ namespace UninstallTools.Junk.Finders.Registry
                         GetClsidEntries(_comEntries, classesKey);
                         GetTypeLibEntries(_comEntries, classesKey);
                     }
-                    catch (SystemException ex)
+                    catch (SystemException ex) when (ex is ArgumentException or FormatException or InvalidCastException)
                     {
                         Trace.WriteLine(@"Unexpected error while scanning COM entries, the registry might be corrupted. COM junk detection will not work. Error: " + ex);
                     }
@@ -155,7 +155,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
             foreach (var classesKeyPath in _classesKeys)
             {
-                using (var interfacesKey = RegistryTools.OpenRegistryKey(Path.Combine(classesKeyPath, "Interface"), false, true))
+                using (var interfacesKey = RegistryTools.OpenRegistryKey(Path.Combine(classesKeyPath, "Interface")))
                 {
                     if (interfacesKey == null) continue;
 
@@ -177,7 +177,7 @@ namespace UninstallTools.Junk.Finders.Registry
         private static void GetClsidEntries(ICollection<ComEntry> results, RegistryKey classes)
         {
 
-            using (var clsid = RegistryTools.OpenRegistryKey(Path.Combine(classes.Name, "CLSID"), false, true))
+            using (var clsid = RegistryTools.OpenRegistryKey(Path.Combine(classes.Name, "CLSID")))
             {
                 if (clsid == null) return;
 
@@ -219,7 +219,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
                         results.Add(result);
                     }
-                    catch (SystemException ex)
+                    catch (SystemException ex) when (ex is ArgumentException or FormatException or InvalidCastException)
                     {
                         Trace.WriteLine($@"Crash while processing COM GUID: {clsidGuid} - {ex}");
                     }
@@ -233,7 +233,7 @@ namespace UninstallTools.Junk.Finders.Registry
 
         private static void GetTypeLibEntries(ICollection<ComEntry> results, RegistryKey classes)
         {
-            using (var typeLibKey = RegistryTools.OpenRegistryKey(Path.Combine(classes.Name, "TypeLib"), false, true))
+            using (var typeLibKey = RegistryTools.OpenRegistryKey(Path.Combine(classes.Name, "TypeLib")))
             {
                 if (typeLibKey == null) return;
 

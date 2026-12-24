@@ -8,8 +8,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Security;
-using Klocman.Extensions;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
@@ -48,38 +46,31 @@ namespace UninstallTools.Junk.Finders.Registry
             if (string.IsNullOrEmpty(unrootedLocation.Trim()))
                 return returnList;
 
-            try
-            {
-                using (var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Tracing", true))
-                {
-                    if (key != null && target.SortedExecutables != null)
-                    {
-                        var exeNames = target.SortedExecutables.Select(Path.GetFileNameWithoutExtension).ToList();
+            if (target.SortedExecutables == null || target.SortedExecutables.Length == 0)
+                return returnList;
 
-                        foreach (var keyGroup in key.GetSubKeyNames()
-                            .Where(x => x.EndsWith("_RASAPI32") || x.EndsWith("_RASMANCS"))
-                            .Select(name => new {name, trimmed = name.Substring(0, name.LastIndexOf('_'))})
-                            .GroupBy(x => x.trimmed))
+            using (var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Tracing"))
+            {
+                if (key != null)
+                {
+                    var exeNames = target.SortedExecutables.Select(Path.GetFileNameWithoutExtension).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var keyGroup in key.GetSubKeyNames()
+                        .Where(x => x.EndsWith("_RASAPI32") || x.EndsWith("_RASMANCS"))
+                        .Select(name => new {name, trimmed = name.Substring(0, name.LastIndexOf('_'))})
+                        .GroupBy(x => x.trimmed))
+                    {
+                        if (exeNames.Contains(keyGroup.Key))
                         {
-                            if (exeNames.Contains(keyGroup.Key, StringComparison.InvariantCultureIgnoreCase))
+                            foreach (var keyName in keyGroup)
                             {
-                                foreach (var keyName in keyGroup)
-                                {
-                                    var junk = new RegistryKeyJunk(Path.Combine(key.Name, keyName.name), target, this);
-                                    junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-                                    returnList.Add(junk);
-                                }
+                                var junk = new RegistryKeyJunk(Path.Combine(key.Name, keyName.name), target, this);
+                                junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                                returnList.Add(junk);
                             }
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                if (ex is UnauthorizedAccessException || ex is SecurityException || ex is IOException)
-                    Trace.WriteLine(ex);
-                else
-                    throw;
             }
 
             return returnList;
