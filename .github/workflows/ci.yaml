@@ -18,15 +18,14 @@ jobs:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
     - name: Enforce strict dependency audit
       id: strict-restore
       continue-on-error: true
       shell: pwsh
       run: |
-        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /verbosity:minimal
+        dotnet msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /verbosity:minimal
         $solutionResult = $LASTEXITCODE
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
+        dotnet msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
         $testResult = $LASTEXITCODE
         if ($solutionResult -ne 0 -or $testResult -ne 0) { exit 1 }
     - name: Restore assets after a failed audit
@@ -35,9 +34,9 @@ jobs:
       continue-on-error: true
       shell: pwsh
       run: |
-        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:RestoreForceEvaluate=true /verbosity:minimal
+        dotnet msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:RestoreForceEvaluate=true /verbosity:minimal
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:RestoreForceEvaluate=true /verbosity:minimal
+        dotnet msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:RestoreForceEvaluate=true /verbosity:minimal
         exit $LASTEXITCODE
     - name: Collect full managed diagnostics
       id: collect
@@ -45,18 +44,18 @@ jobs:
       shell: pwsh
       run: |
         New-Item -ItemType Directory -Force -Path diagnostics | Out-Null
-        msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /p:TreatWarningsAsErrors=false /m /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/managed.log;verbosity=minimal'
+        dotnet msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /p:TreatWarningsAsErrors=false /m /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/managed.log;verbosity=minimal'
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:TreatWarningsAsErrors=false /p:BuildProjectReferences=false /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/tests.log;verbosity=minimal'
+        dotnet msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:TreatWarningsAsErrors=false /p:BuildProjectReferences=false /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/tests.log;verbosity=minimal'
         exit $LASTEXITCODE
     - name: Enforce strict test analysis
       id: strict-tests
       continue-on-error: true
-      run: msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
+      run: dotnet msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
     - name: Enforce strict managed analysis
       id: strict-managed
       continue-on-error: true
-      run: msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /m /verbosity:minimal
+      run: dotnet msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /m /verbosity:minimal
     - name: Upload managed diagnostics
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -87,13 +86,12 @@ jobs:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
     - name: Restore SteamHelper and its references
-      run: msbuild source\SteamHelper\SteamHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+      run: dotnet msbuild source\SteamHelper\SteamHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
     - name: Build dependencies
-      run: msbuild source\SteamHelper\SteamHelper.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+      run: dotnet msbuild source\SteamHelper\SteamHelper.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
     - name: Enforce strict SteamHelper analysis
-      run: msbuild source\SteamHelper\SteamHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
+      run: dotnet msbuild source\SteamHelper\SteamHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
 
   strict-store-helper:
     runs-on: windows-2025
@@ -103,11 +101,10 @@ jobs:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
     - name: Restore StoreAppHelper
-      run: msbuild source\StoreAppHelper\StoreAppHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+      run: dotnet msbuild source\StoreAppHelper\StoreAppHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
     - name: Enforce strict StoreAppHelper and HelperTools analysis
-      run: msbuild source\StoreAppHelper\StoreAppHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
+      run: dotnet msbuild source\StoreAppHelper\StoreAppHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
 
   strict-script-helper:
     runs-on: windows-2025
@@ -117,13 +114,12 @@ jobs:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
     - name: Restore ScriptHelper and its references
-      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+      run: dotnet msbuild source\ScriptHelper\ScriptHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
     - name: Build dependencies
-      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+      run: dotnet msbuild source\ScriptHelper\ScriptHelper.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
     - name: Enforce strict ScriptHelper analysis
-      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
+      run: dotnet msbuild source\ScriptHelper\ScriptHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
 
   strict-managed-projects:
     runs-on: windows-2025
@@ -137,13 +133,12 @@ jobs:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
     - name: Restore project and references
-      run: msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+      run: dotnet msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
     - name: Build project and references
-      run: msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+      run: dotnet msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
     - name: Enforce strict project analysis
-      run: msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
+      run: dotnet msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
 
   build:
     name: Windows tests and package (${{ matrix.arch }})
