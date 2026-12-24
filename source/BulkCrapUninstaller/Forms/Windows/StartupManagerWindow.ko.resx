@@ -113,9 +113,6 @@
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>모든 사용자에 대해 실행</value>
   </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>사용 설정(&amp;E)</value>
-  </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>삭제(&amp;D)</value>
   </data>
@@ -148,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>시작 프로그램 관리자</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>사용</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>사용 안 함</value>
   </data>
 </root>

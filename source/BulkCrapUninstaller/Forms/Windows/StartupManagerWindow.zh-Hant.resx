@@ -113,9 +113,6 @@
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>為所有使用者執行</value>
   </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>啟用</value>
-  </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>刪除</value>
   </data>
@@ -148,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>開機啟動項目管理員</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>啟用</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>停用</value>
   </data>
 </root>

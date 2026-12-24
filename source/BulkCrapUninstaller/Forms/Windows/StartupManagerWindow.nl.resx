@@ -113,9 +113,6 @@
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Voor alle gebruikers uitvoeren</value>
   </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Ingeschakeld</value>
-  </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Verwijderen</value>
   </data>
@@ -148,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Opstartmanager</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Inschakelen</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Uitschakelen</value>
   </data>
 </root>

@@ -23,7 +23,6 @@ public sealed class ServiceEntry : StartupEntryBase
         ParentShortName = ParentLongName = Localisation.Startup_ShortName_Service;
         Command = registration.Command;
         CommandFilePath = ProcessCommandString(Command);
-        FillInformationFromFile(CommandFilePath);
     }
 
     // A shared host can implement several services. Leave it to the Services console.

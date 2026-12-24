@@ -24,7 +24,6 @@ public sealed class TaskEntry : StartupEntryBase
         Command = command.ToString();
         CommandFilePath = Environment.ExpandEnvironmentVariables(command.FileName);
         ParentLongName = ParentShortName = Localisation.Startup_ShortName_Task;
-        FillInformationFromFile(CommandFilePath);
     }
 
     public override bool Disabled

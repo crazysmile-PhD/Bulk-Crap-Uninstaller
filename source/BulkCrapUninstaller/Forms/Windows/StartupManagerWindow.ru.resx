@@ -110,9 +110,6 @@
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Запуск для всех пользователей</value>
   </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Включено</value>
-  </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Удалить</value>
   </data>
@@ -148,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Менеджер автозагрузки</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Отключить</value>
   </data>
 </root>

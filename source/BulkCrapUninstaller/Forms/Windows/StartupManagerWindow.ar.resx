@@ -113,9 +113,6 @@
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>تشغيل لكافة المستخدمين</value>
   </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;ممكن</value>
-  </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;حذف</value>
   </data>
@@ -148,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>مدير بدء التشغيل</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>تمكين</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>تعطيل</value>
   </data>
 </root>

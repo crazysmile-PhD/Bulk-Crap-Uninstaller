@@ -110,9 +110,6 @@
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>すべてのユーザーのために実行</value>
   </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;有効</value>
-  </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;削除</value>
   </data>
@@ -149,5 +146,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>スタートアップマネージャー</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>有効にする</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>無効にする</value>
   </data>
 </root>

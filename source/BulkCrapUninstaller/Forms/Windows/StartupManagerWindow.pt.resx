@@ -110,9 +110,6 @@
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Executar para todos os utilizadores</value>
   </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Activado</value>
-  </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Suprimido</value>
   </data>
@@ -148,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Gestor da inicialização</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Ativar</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Desativar</value>
   </data>
 </root>

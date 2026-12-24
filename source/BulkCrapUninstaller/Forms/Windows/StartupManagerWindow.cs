@@ -48,7 +48,7 @@ internal sealed partial class StartupManagerWindow : Form
         var program = Column("columnHeader1.Text", 195, entry => entry.ProgramName);
         program.ImageIndexFor = entry => _data?.ImageIndex(entry) ?? -1;
         Column("columnHeader5.Text", 95, entry => entry.Disabled).Format = value => (value is false).ToYesNo();
-        Column("columnHeader2.Text", 165, entry => entry.Company);
+        Column("columnHeader2.Text", 165, entry => _data?.Publisher(entry));
         Column("columnHeader3.Text", 144, entry => entry.ParentShortName);
         Column("columnHeader4.Text", 332, entry => entry.Command);
         listView1.Rows.Primary = program;
@@ -132,8 +132,9 @@ internal sealed partial class StartupManagerWindow : Form
         var items = Selection;
         buttonExport.Enabled = !_loading && items.Count > 0;
         _open.Enabled = buttonExport.Enabled && items.Any(item => WindowsCommands.IsDrivePath(item.CommandFilePath));
-        _enabled.Enabled = !_loading && CanEdit(items, Properties.Settings.Default.AdvancedSimulate);
-        _enabled.CheckState = CombinedState(items.Select(item => !item.Disabled));
+        var mutable = !_loading && CanEdit(items, Properties.Settings.Default.AdvancedSimulate);
+        _enable.Enabled = _enableMenu.Enabled = mutable && items.Any(item => item.Disabled);
+        _disable.Enabled = _disableMenu.Enabled = mutable && items.Any(item => !item.Disabled);
     }
 
     private void contextMenuStrip1_Opening(object? sender, CancelEventArgs e)
@@ -143,8 +144,8 @@ internal sealed partial class StartupManagerWindow : Form
         if (e.Cancel) return;
         var normal = items.OfType<StartupEntry>().ToArray();
         var mutable = CanEdit(items, Properties.Settings.Default.AdvancedSimulate);
-        deleteToolStripMenuItem.Enabled = enableToolStripMenuItem.Enabled = mutable;
-        enableToolStripMenuItem.CheckState = CombinedState(items.Select(item => !item.Disabled));
+        RefreshSelection();
+        deleteToolStripMenuItem.Enabled = mutable;
         runForAllUsersToolStripMenuItem.Enabled = mutable && normal.Length == items.Count;
         runForAllUsersToolStripMenuItem.CheckState = CombinedState(normal.Select(item => item.AllUsers));
         moveToRegistryToolStripMenuItem.Enabled = mutable && normal.Length == items.Count && normal.All(item => !item.IsRegKey);
@@ -187,11 +188,11 @@ internal sealed partial class StartupManagerWindow : Form
         UpdateList();
     }
 
-    private void enableToolStripMenuItem_Click(object? sender, EventArgs e)
-    {
-        var disable = Selection.All(item => !item.Disabled);
-        ChangeSelection(item => item.Disabled = disable);
-    }
+    private void EnableSelection(object? sender, EventArgs e) =>
+        ChangeSelection(static item => { if (item.Disabled) item.Disabled = false; });
+
+    private void DisableSelection(object? sender, EventArgs e) =>
+        ChangeSelection(static item => { if (!item.Disabled) item.Disabled = true; });
 
     private void runForAllUsersToolStripMenuItem_Click(object? sender, EventArgs e)
     {
@@ -226,8 +227,8 @@ internal sealed partial class StartupManagerWindow : Form
     private void copyToClipboardToolStripMenuItem_Click(object? sender, EventArgs e)
     {
         var items = Selection;
-        if (items.Count > 0)
-            TryAction(() => Clipboard.SetText(string.Join(Environment.NewLine, items.Select(item => item.ToLongString()))));
+        if (items.Count > 0 && _data is { } data)
+            TryAction(() => Clipboard.SetText(string.Join(Environment.NewLine, items.Select(data.Export))));
     }
 
     private void buttonExport_Click(object? sender, EventArgs e) => exportDialog.ShowDialog(this);
@@ -235,10 +236,10 @@ internal sealed partial class StartupManagerWindow : Form
     private void saveFileDialog1_FileOk(object? sender, CancelEventArgs e)
     {
         var items = Selection;
-        e.Cancel = items.Count == 0 || !TryAction(() => LocalFile.Replace(exportDialog.FileName, stream =>
+        e.Cancel = items.Count == 0 || _data is not { } data || !TryAction(() => LocalFile.Replace(exportDialog.FileName, stream =>
         {
             using var output = new StreamWriter(stream, leaveOpen: true);
-            foreach (var item in items) output.WriteLine(item.ToLongString());
+            foreach (var item in items) output.WriteLine(data.Export(item));
         }));
     }
 

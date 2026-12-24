@@ -212,7 +212,7 @@ namespace BulkCrapUninstallerTests
 
         private sealed class FakeStartup : StartupEntryBase
         {
-            public FakeStartup(string? name, string? path) { ProgramNameTrimmed = name; CommandFilePath = path; }
+            public FakeStartup(string? name, string? path) { ProgramName = name ?? string.Empty; CommandFilePath = path; }
             public override bool Disabled { get; set; }
             internal override void DeleteCore() => throw new NotSupportedException();
             public override bool StillExists() => true;

@@ -5,7 +5,6 @@
 
 #nullable enable
 using System;
-using System.Diagnostics;
 using Klocman;
 using System.IO;
 using Klocman.Tools;
@@ -28,13 +27,9 @@ namespace UninstallTools.Startup
              string.Equals(directory, PathTools.NormalizeFilesystemPathForComparison(app.UninstallerLocation), StringComparison.OrdinalIgnoreCase)) &&
             PathTools.ContainsNormalizedPath(directory, PathTools.NormalizeFilesystemPathForComparison(CommandFilePath), false);
 
-        public virtual string? Company { get; protected set; }
-
         public abstract bool Disabled { get; set; }
 
         public virtual string ProgramName { get; protected set; } = string.Empty;
-
-        public virtual string? ProgramNameTrimmed { get; protected set; }
 
         public virtual string ParentShortName { get; protected set; } = string.Empty;
 
@@ -64,11 +59,6 @@ namespace UninstallTools.Startup
 
         public abstract bool StillExists();
 
-        public virtual string ToLongString()
-        {
-            return $"{ProgramName} | {Company} | {Command}";
-        }
-
         public abstract void CreateBackup(string backupPath);
 
         public override string ToString()
@@ -82,30 +72,6 @@ namespace UninstallTools.Startup
                 return null;
 
             return ProcessStartCommand.TryParse(command, out var temp) ? temp.FileName : null;
-        }
-
-        protected void FillInformationFromFile(string? commandFilename)
-        {
-            if (!WindowsCommands.IsDrivePath(commandFilename) || !File.Exists(commandFilename))
-                return;
-
-            try
-            {
-                var info = FileVersionInfo.GetVersionInfo(commandFilename);
-                Company = info.CompanyName;
-
-                var fileDesc = StringTools.StripStringFromVersionNumber(info.FileDescription);
-                if (!string.IsNullOrEmpty(fileDesc))
-                    ProgramNameTrimmed = fileDesc;
-                else
-                    ProgramNameTrimmed = !string.IsNullOrEmpty(info.ProductName)
-                        ? info.ProductName
-                        : StringTools.StripStringFromVersionNumber(ProgramName);
-            }
-            catch (Exception ex) when (ExternalFailure.Deployment(ex))
-            {
-                Trace.WriteLine(ex);
-            }
         }
     }
 }

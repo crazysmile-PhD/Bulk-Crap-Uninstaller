@@ -23,13 +23,12 @@ internal sealed partial class StartupManagerWindow
     private readonly Button buttonRefresh = DialogLayout.ActionButton(GetText("buttonRefresh.Text"));
     private readonly Button buttonExport = DialogLayout.ActionButton(GetText("buttonExport.Text"));
     private readonly Button _open = DialogLayout.ActionButton(GetText("openFileLocationToolStripMenuItem.Text"));
-    private readonly CheckBox _enabled = new()
-    {
-        AutoCheck = false, AutoSize = true, Appearance = Appearance.Button, TextAlign = ContentAlignment.MiddleCenter,
-        MinimumSize = new Size(104, 42), Padding = new Padding(8, 2, 8, 2), Text = GetText("enableToolStripMenuItem.Text")
-    };
+    private readonly Button _enable = DialogLayout.ActionButton(GetText("enable.Text"));
+    private readonly Button _disable = DialogLayout.ActionButton(GetText("disable.Text"));
+    private readonly Font _bodyFont = new(SystemFonts.MessageBoxFont!.FontFamily, 10.5f);
     private readonly ContextMenuStrip _menu = new();
-    private readonly ToolStripMenuItem enableToolStripMenuItem = new(GetText("enableToolStripMenuItem.Text"));
+    private readonly ToolStripMenuItem _enableMenu = new(GetText("enable.Text"));
+    private readonly ToolStripMenuItem _disableMenu = new(GetText("disable.Text"));
     private readonly ToolStripMenuItem runForAllUsersToolStripMenuItem = new(GetText("runForAllUsersToolStripMenuItem.Text"));
     private readonly ToolStripMenuItem moveToRegistryToolStripMenuItem = new(GetText("moveToRegistryToolStripMenuItem.Text"), Resources.arrow_right);
     private readonly ToolStripMenuItem deleteToolStripMenuItem = new(GetText("deleteToolStripMenuItem.Text"), Resources.delete);
@@ -43,6 +42,7 @@ internal sealed partial class StartupManagerWindow
     {
         SuspendLayout();
         Text = GetText("$this.Text");
+        Font = _bodyFont;
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
@@ -50,9 +50,10 @@ internal sealed partial class StartupManagerWindow
         MinimumSize = new Size(650, 380);
         Padding = new Padding(12);
 
-        var top = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 3, RowCount = 1,
+        var top = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 4, RowCount = 1,
             AutoSize = true, Padding = new Padding(0, 0, 0, 8), TabIndex = 0 };
         top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         comboBoxFilter.Items.AddRange([GetText("comboBoxFilter.Items"), GetText("comboBoxFilter.Items1"),
@@ -67,11 +68,13 @@ internal sealed partial class StartupManagerWindow
             args.DrawFocusRectangle();
         };
         comboBoxFilter.SelectedIndexChanged += comboBoxFilter_SelectedIndexChanged;
-        _enabled.Click += enableToolStripMenuItem_Click;
+        _enable.Click += EnableSelection;
+        _disable.Click += DisableSelection;
         _open.Click += openFileLocationToolStripMenuItem_Click;
         top.Controls.Add(comboBoxFilter, 0, 0);
-        top.Controls.Add(_enabled, 1, 0);
-        top.Controls.Add(_open, 2, 0);
+        top.Controls.Add(_enable, 1, 0);
+        top.Controls.Add(_disable, 2, 0);
+        top.Controls.Add(_open, 3, 0);
 
         var close = DialogLayout.ActionButton(GetText("buttonCancel.Text"));
         close.DialogResult = DialogResult.Cancel;
@@ -102,10 +105,12 @@ internal sealed partial class StartupManagerWindow
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(moveToRegistryToolStripMenuItem);
         _menu.Items.Add(runForAllUsersToolStripMenuItem);
-        _menu.Items.Add(enableToolStripMenuItem);
+        _menu.Items.Add(_enableMenu);
+        _menu.Items.Add(_disableMenu);
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(deleteToolStripMenuItem);
-        enableToolStripMenuItem.Click += enableToolStripMenuItem_Click;
+        _enableMenu.Click += EnableSelection;
+        _disableMenu.Click += DisableSelection;
         runForAllUsersToolStripMenuItem.Click += runForAllUsersToolStripMenuItem_Click;
         moveToRegistryToolStripMenuItem.Click += moveToRegistryToolStripMenuItem_Click;
         deleteToolStripMenuItem.Click += deleteToolStripMenuItem_Click;
@@ -133,7 +138,20 @@ internal sealed partial class StartupManagerWindow
             _lifetime.Dispose();
             _data?.Dispose();
             _data = null;
+            listView1.Dispose();
+            comboBoxFilter.Dispose();
+            _enable.Dispose();
+            _disable.Dispose();
+            _open.Dispose();
+            buttonRefresh.Dispose();
+            buttonExport.Dispose();
+            _enableMenu.Dispose();
+            _disableMenu.Dispose();
+            deleteToolStripMenuItem.Dispose();
+            moveToRegistryToolStripMenuItem.Dispose();
+            runForAllUsersToolStripMenuItem.Dispose();
             _menu.Dispose();
+            _bodyFont.Dispose();
             exportDialog.Dispose();
             folderBrowserDialog.Dispose();
         }

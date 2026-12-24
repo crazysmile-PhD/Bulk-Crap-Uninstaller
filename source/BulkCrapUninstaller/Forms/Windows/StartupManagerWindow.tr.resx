@@ -113,9 +113,6 @@
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Tüm kullanıcılar için çalıştır</value>
   </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Etkin</value>
-  </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Sil</value>
   </data>
@@ -148,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Başlangıç Yöneticisi</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Etkinleştir</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Devre dışı bırak</value>
   </data>
 </root>

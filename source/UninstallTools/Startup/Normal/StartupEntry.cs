@@ -30,10 +30,8 @@ public sealed class StartupEntry : StartupEntryBase
         Command = kind == RegistryValueKind.ExpandString ? Environment.ExpandEnvironmentVariables(value) : value;
         ProgramName = point.IsRegKey ? name : Path.GetFileNameWithoutExtension(name);
         CommandFilePath = ProcessCommandString(Command);
-        if (!string.IsNullOrEmpty(CommandFilePath)) FillInformationFromFile(CommandFilePath);
-        if (string.IsNullOrEmpty(ProgramName)) ProgramName = ProgramNameTrimmed ?? name;
-        if (string.IsNullOrEmpty(ProgramNameTrimmed))
-            ProgramNameTrimmed = StringTools.StripStringFromVersionNumber(ProgramName);
+        if (string.IsNullOrWhiteSpace(ProgramName))
+            ProgramName = Path.GetFileNameWithoutExtension(CommandFilePath) ?? name;
     }
 
     internal StartupPointData Point { get; private set; }
@@ -73,6 +71,5 @@ public sealed class StartupEntry : StartupEntryBase
 
     internal override void DeleteCore() => StartupEntryManager.Delete(this);
     public override bool StillExists() => StartupEntryManager.Matches(this);
-    public override string ToLongString() => $"{ProgramName} | {Company} | {ParentLongName} | {Command}";
     public override void CreateBackup(string backupPath) => StartupEntryManager.CreateBackup(this, backupPath);
 }
