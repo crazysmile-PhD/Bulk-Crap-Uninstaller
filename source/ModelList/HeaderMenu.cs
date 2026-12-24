@@ -64,16 +64,31 @@ internal sealed partial class ModelListView<T>
 
     private void ShowHeaderMenu(ModelColumn<T>? active, Point point)
     {
+        var menu = CreateHeaderMenu(active);
+        if (menu.Items.Count == 0) menu.Dispose();
+        else menu.Show(this, point);
+    }
+
+    internal ContextMenuStrip CreateHeaderMenu(ModelColumn<T>? active)
+    {
         _menu?.Dispose();
         var menu = _menu = new ContextMenuStrip { Font = Font };
         if (active is { CanFilter: true } && Rows.Source.Count != 0)
         {
             var filter = new ToolStripMenuItem("▼  " + _captions.GetValueOrDefault(active, active.Text));
+            // A WinForms menu item needs a child before it can open. Delay
+            // collecting and sorting column values until the first expansion.
+            var placeholder = new ToolStripMenuItem { Enabled = false };
+            filter.DropDownItems.Add(placeholder);
+            filter.DropDownOpening += LoadFilters;
             menu.Items.Add(filter);
-            filter.DropDownOpening += (_, _) =>
+
+            void LoadFilters(object? sender, EventArgs args)
             {
-                if (filter.DropDownItems.Count == 0) PopulateFilters(filter, active);
-            };
+                filter.DropDownOpening -= LoadFilters;
+                placeholder.Dispose();
+                PopulateFilters(filter, active);
+            }
             menu.Items.Add(new ToolStripSeparator());
         }
         foreach (var column in AllColumns)
@@ -92,8 +107,7 @@ internal sealed partial class ModelListView<T>
             };
             menu.Items.Add(item);
         }
-        if (menu.Items.Count == 0) menu.Dispose();
-        else menu.Show(this, point);
+        return menu;
     }
 
     private void PopulateFilters(ToolStripMenuItem menu, ModelColumn<T> column)

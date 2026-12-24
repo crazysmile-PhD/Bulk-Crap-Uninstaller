@@ -15,6 +15,38 @@ public sealed class ModelListTests
     private sealed record App(string Name, int Size = 1);
 
     [TestMethod]
+    public void ColumnMenuOpensAValueFilterAndAppliesOnlyCheckedValues()
+    {
+        using var form = new Form { ShowInTaskbar = false };
+        using var list = new ModelListView<App> { Dock = DockStyle.Fill, ShowGroups = false };
+        using var column = new ModelColumn<App>
+        {
+            Text = Klocman.Properties.Localisation.FileInfo_ProductName, Value = app => app.Name, CanFilter = true
+        };
+        list.AllColumns.Add(column);
+        list.RebuildColumns();
+        form.Controls.Add(list);
+        form.Show();
+        var keep = new App("A");
+        list.SetObjects([keep, new App("B"), new App("B", 3)]);
+        using var menu = list.CreateHeaderMenu(column);
+        var filter = (ToolStripMenuItem)menu.Items[0];
+        Assert.IsTrue(filter.HasDropDownItems);
+        Assert.IsEmpty(filter.DropDownItems.OfType<ToolStripControlHost>());
+        menu.Show(list, new Point(10, 10));
+        filter.ShowDropDown();
+        var host = filter.DropDownItems.OfType<ToolStripControlHost>().Single();
+        var values = (CheckedListBox)host.Control;
+        Assert.AreEqual(2, values.Items.Count);
+        values.SetItemChecked(1, false);
+        Assert.HasCount(3, list.Rows.Visible);
+        filter.DropDownItems[2].PerformClick();
+        Assert.AreSame(keep, list.Rows.Visible.Single());
+        filter.DropDownItems[3].PerformClick();
+        Assert.HasCount(3, list.Rows.Visible);
+    }
+
+    [TestMethod]
     public void ClearingSearchNeverRechecksHiddenApplications()
     {
         var first = new App("Audacity");
