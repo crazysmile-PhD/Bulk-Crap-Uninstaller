@@ -352,9 +352,6 @@
     <value>Nem regisztrált</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Az Áruházbeli alkalmazás adatainak eltávolítása problémás</value>
-  </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Egyszerű törlés</value>
   </data>
@@ -436,9 +433,6 @@
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Parancsikon</value>
-  </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>Eltávolító helye</value>
   </data>
   <data name="UninstallStatus_Paused" xml:space="preserve">
     <value>Szüneteltetve</value>

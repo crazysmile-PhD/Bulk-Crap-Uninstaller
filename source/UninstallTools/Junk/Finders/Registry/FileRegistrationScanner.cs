@@ -22,7 +22,7 @@ internal sealed record FileRegistration(string Key, string File, string? Value, 
     internal bool Describes(RegistryKeyJunk item) =>
         string.Equals(item.FullRegKeyPath, Key, StringComparison.OrdinalIgnoreCase) &&
         (Value == null ? item is not RegistryValueJunk : item is RegistryValueJunk value && value.ValueName == Value) &&
-        PathTools.IsFilesystemPathInsideBasePath(item.Application?.InstallLocation, File, false);
+        PathTools.IsFilesystemPathInsideBasePath(item.Application?.ConfirmedInstallLocation, File, false);
 
     internal void Verify(RegistryKeyJunk item)
     {
@@ -80,7 +80,7 @@ internal sealed record FileRegistration(string Key, string File, string? Value, 
 
 internal sealed class FileRegistrationScanner(params string[] roots) : IReportingJunkCreator
 {
-    private readonly List<(string File, FileRegistration Registration)> _records = [];
+    private readonly TargetFileIndex<FileRegistration> _records = new();
 
     public string CategoryName => Localisation.Junk_Registry_GroupName;
 
@@ -98,14 +98,9 @@ internal sealed class FileRegistrationScanner(params string[] roots) : IReportin
             Scan(root + @"\RegisteredApplications", true);
         }
 
-        // Normalize once per scan and group descendants together. Matching another
-        // application then costs a binary search plus a walk over its own records.
-        _records.Sort(static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.File, b.File));
-
         void Add(FileRegistration? registration)
         {
-            if (registration != null && PathTools.NormalizeFilesystemPathForComparison(registration.File) is { } file)
-                _records.Add((file, registration));
+            if (registration != null) _records.Add(registration.File, registration);
         }
 
         void Scan(string path, bool clients)
@@ -144,20 +139,10 @@ internal sealed class FileRegistrationScanner(params string[] roots) : IReportin
 
     public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
     {
-        var directory = PathTools.NormalizeFilesystemPathForComparison(target.InstallLocation);
-        if (directory == null || target.IsProtected || target.Package != null) yield break;
-        var prefix = directory + "/";
-        int low = 0, high = _records.Count;
-        while (low < high)
+        ArgumentNullException.ThrowIfNull(target);
+        if (target.IsProtected || target.Package != null) yield break;
+        foreach (var record in _records.Below(target.ConfirmedInstallLocation))
         {
-            var middle = low + (high - low) / 2;
-            if (StringComparer.OrdinalIgnoreCase.Compare(_records[middle].File, prefix) < 0) low = middle + 1;
-            else high = middle;
-        }
-        for (var index = low; index < _records.Count; index++)
-        {
-            var (file, record) = _records[index];
-            if (!file.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) yield break;
             RegistryKeyJunk item = record.Value == null
                 ? new RegistryKeyJunk(record.Key, target, record)
                 : new RegistryValueJunk(record.Key, record.Value, target, record);

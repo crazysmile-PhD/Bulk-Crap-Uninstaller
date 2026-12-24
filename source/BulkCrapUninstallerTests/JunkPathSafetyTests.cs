@@ -6,6 +6,7 @@ using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
@@ -35,6 +36,19 @@ public sealed class JunkPathSafetyTests
             _ => throw new AssertFailedException("Followed a junction")
         }));
         Assert.AreEqual(FileAttributes.ReparsePoint, FileSystemGuard.ScanOptions(SearchOption.AllDirectories).AttributesToSkip);
+    }
+
+    [TestMethod]
+    public void DeepPathsVisitOnlyThePrefixUpToTheFirstLink()
+    {
+        var paths = new List<string>();
+        var input = @"C:\Apps\Link\" + string.Concat(Enumerable.Repeat(@"a\", 14000));
+        Assert.IsTrue(FileSystemGuard.HasLink(input, path =>
+        {
+            paths.Add(path);
+            return path == @"C:\Apps\Link" ? FileAttributes.ReparsePoint : FileAttributes.Directory;
+        }));
+        CollectionAssert.AreEqual(new[] { @"C:\", @"C:\Apps", @"C:\Apps\Link" }, paths);
     }
 
     [TestMethod]
@@ -103,6 +117,106 @@ public sealed class JunkPathSafetyTests
     }
 
     [TestMethod]
+    public void ShortcutMustPointInsideTheExclusiveInstallation()
+    {
+        var folder = _root.CreateSubdirectory("ExampleEditor");
+        _first.InstallLocation = folder.FullName;
+        var exe = Path.Combine(folder.FullName, "bin", "editor.exe");
+        var name = Path.Combine(_root.FullName, "Editor.lnk");
+        var shortcut = ShortcutTarget.FromCommand(name, $"\"{exe}\"");
+        Assert.IsNotNull(shortcut);
+        var scanner = new ShortcutJunk();
+        scanner.Add(shortcut);
+        scanner.Add(new ShortcutTarget(name + ".lnk", folder.FullName + @"Plus\editor.exe"));
+        var item = scanner.FindJunk(_first).Single();
+        Assert.AreEqual(name, item.GetDisplayName());
+        Assert.IsTrue(new RemovalPolicy([_first], []).Allows(item));
+
+        _second.InstallLocation = _first.InstallLocation;
+        Assert.IsFalse(new RemovalPolicy([_first, _second], []).Allows(item));
+        _second.InstallLocation = Path.GetDirectoryName(exe);
+        Assert.IsFalse(new RemovalPolicy([_second], []).Allows(item));
+        _second.InstallLocation = null;
+        _second.UninstallerFullFilename = exe;
+        Assert.IsFalse(new RemovalPolicy([_second], []).Allows(item));
+        _first.InstallLocation = null;
+        _first.UninstallerFullFilename = exe;
+        Assert.IsEmpty(scanner.FindJunk(_first));
+        Assert.IsFalse(new RemovalPolicy([_first], []).Allows(item));
+    }
+
+    [TestMethod]
+    [DataRow(@"""C:\Apps\Editor\editor.exe"" --app-id=OtherApp")]
+    [DataRow(@"""C:\Apps\Editor\user.txt""")]
+    [DataRow(@"""C:\Apps\Editor\editor.exe"" ""C:\Work\important.txt""")]
+    [DataRow(@"""\\server\share\Editor.exe""")]
+    [DataRow(@"""..\editor.exe""")]
+    public void SharedLaunchersAndDocumentsAreNotProductShortcuts(string command) =>
+        Assert.IsNull(ShortcutTarget.FromCommand(@"C:\Links\Editor.lnk", command));
+
+    [TestMethod]
+    public void UninstallerHostAndMatchingCacheNamesAreNotProofOfDirectoryOwnership()
+    {
+        var host = _root.CreateSubdirectory("CommonTools");
+        var installer = Path.Combine(host.FullName, "setup.exe");
+        File.WriteAllText(installer, "Fixture");
+        _first.UninstallerFullFilename = installer;
+        _first.UninstallerKind = UninstallerType.InstallShield;
+        _first.BundleProviderKey = Guid.NewGuid();
+        var unrelated = Path.Combine(host.FullName, $"data-{_first.BundleProviderKey}.txt");
+        File.WriteAllText(unrelated, "User file");
+
+        var scanner = new InstallLocationScanner([_root.FullName]);
+        scanner.Setup([_first]);
+        Assert.IsEmpty(scanner.FindJunk(_first));
+        _first.UninstallerKind = UninstallerType.Msiexec;
+        Assert.IsEmpty(scanner.FindJunk(_first));
+
+        _first.InstallLocation = _root.CreateSubdirectory("Editor").FullName;
+        Assert.AreEqual(_first.InstallLocation, scanner.FindJunk(_first).Single().GetDisplayName());
+    }
+
+    [TestMethod]
+    [DataRow(UninstallerType.Nsis)]
+    [DataRow(UninstallerType.InnoSetup)]
+    public void UninstallerDirectoryMayBeDisplayedButNeverProvesOwnership(UninstallerType type)
+    {
+        var host = _root.CreateSubdirectory(_first.DisplayName);
+        _first.UninstallerKind = type;
+        _first.UninstallerFullFilename = Path.Combine(host.FullName, "unins000.exe");
+        new InstallLocationGenerator().AddMissingInformation(_first);
+        Assert.AreEqual(host.FullName, _first.InstallLocation);
+        Assert.IsNull(_first.ConfirmedInstallLocation);
+
+        var scanner = new InstallLocationScanner([]);
+        scanner.Setup([_first]);
+        Assert.IsEmpty(scanner.FindJunk(_first));
+        var policy = new RemovalPolicy([_first], []);
+        var samePath = new FileSystemJunk(host, _first, new CommonDriveJunkScanner([_root.FullName]));
+        Assert.IsFalse(policy.Allows(samePath));
+        _first.InstallLocation = host.FullName;
+        Assert.IsTrue(policy.Allows(samePath));
+        Assert.ContainsSingle(scanner.FindJunk(_first));
+    }
+
+    [TestMethod]
+    public void PointsAndLocalizedReasonsCannotSubstituteForOwnership()
+    {
+        var score = new ConfidenceCollection();
+        score.Add(ConfidenceRecords.ProductNamePerfectMatch);
+        score.Add(ConfidenceRecords.CompanyNameMatch);
+        score.Add(ConfidenceRecords.AllSubdirsMatched);
+        score.Add(new ConfidenceRecord(4, ConfidenceRecords.ExplicitConnection.Reason));
+        Assert.IsTrue(score.RawConfidence > 5);
+        Assert.AreEqual(ConfidenceLevel.Questionable, score.Level);
+        score.Add(ConfidenceRecords.ExplicitConnection);
+        Assert.AreEqual(ConfidenceLevel.VeryGood, score.Level);
+        score.Add(ConfidenceRecords.UsedBySimilarNamedApp);
+        Assert.AreEqual(ConfidenceLevel.Questionable, score.Level);
+        Assert.AreEqual(new ConfidenceRecord(2).GetHashCode(), new ConfidenceRecord(2).GetHashCode());
+    }
+
+    [TestMethod]
     public void InvalidUninstallKeyIsNotReportedAsAbsent()
     {
         var target = new ApplicationUninstallerEntry { RegistryPath = @"INVALID_HIVE\Fixture" };
@@ -119,6 +233,7 @@ public sealed class JunkPathSafetyTests
         var item = scanner.FindJunk(_first).Single();
         Assert.AreEqual(product.FullName, item.GetDisplayName());
         Assert.IsTrue(item.Confidence.ConfidenceParts.Contains(ConfidenceRecords.ProductNamePerfectMatch));
+        Assert.AreEqual(ConfidenceLevel.Questionable, item.Confidence.Level);
     }
 
     [TestMethod]
@@ -155,13 +270,13 @@ public sealed class JunkPathSafetyTests
         scanner.Setup([_first]);
         var fuzzy = scanner.FindJunk(_first).Single();
         Assert.IsTrue(fuzzy.Confidence.ConfidenceParts.Contains(ConfidenceRecords.ProductNameDodgyMatch));
-        Assert.IsTrue(fuzzy.Confidence.GetConfidence() < ConfidenceLevel.Good);
+        Assert.IsTrue(fuzzy.Confidence.Level < ConfidenceLevel.Good);
 
         _root.CreateSubdirectory(_first.DisplayName);
         _second.DisplayName = "exampleeditor Professional";
         scanner.Setup([_first, _second]);
         var shared = scanner.FindJunk(_first).Single(item => item.GetDisplayName().EndsWith(_first.DisplayName, StringComparison.Ordinal));
-        Assert.IsTrue(shared.Confidence.GetConfidence() < ConfidenceLevel.Good);
+        Assert.IsTrue(shared.Confidence.Level < ConfidenceLevel.Good);
     }
 
     [TestMethod]

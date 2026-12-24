@@ -62,7 +62,11 @@ namespace UninstallTools.Factory
 
             if (source.InstallLocation != null && (string.IsNullOrEmpty(target.InstallLocation) ||
                 !target.IsRegistered && Longer(source.InstallLocation, target.InstallLocation)))
-                target.InstallLocation = source.InstallLocation;
+            {
+                if (source.ConfirmedInstallLocation == null || (source.IsOrphaned && target.IsRegistered))
+                    target.InferInstallLocation(source.InstallLocation);
+                else target.InstallLocation = source.InstallLocation;
+            }
             if (target.InstallSource == null && source.InstallSource != null) target.InstallSource = source.InstallSource;
             target.RatingId ??= source.RatingId;
             if (target.RegistryPath == null && source.RegistryPath != null)

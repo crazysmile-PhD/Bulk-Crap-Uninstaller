@@ -71,6 +71,7 @@ internal static class FolderProbe
             }
             finally { Directory.Delete(binary); }
             CheckScoopVersionLink(root, outside);
+            ShortcutProbe.Verify(root);
             if (File.ReadAllText(marker) != "keep")
                 throw new InvalidDataException("The linked file was modified.");
             return 0;

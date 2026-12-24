@@ -401,7 +401,7 @@ Return codes:
 
                 var review = new CleanupReview(inventory, warn => JunkManager.FindJunk(cleanupApps,
                     inventory.Entries.ToList(), _ => { }, UninstallToolsGlobalConfig.CaptureProgramFileRoots(inventory.CustomProgramFiles), warn));
-                var selected = review.Candidates.Where(j => j.Confidence.GetConfidence() >= junkConfidenceLevel).ToList();
+                var selected = review.Candidates.Where(j => j.Confidence.Level >= junkConfidenceLevel).ToList();
                 foreach (var warning in review.Warnings) Console.Error.WriteLine(warning);
                 if (!review.CanDelete(inventory) || CleanupSelection.HasConflict(review.Candidates, selected))
                 {

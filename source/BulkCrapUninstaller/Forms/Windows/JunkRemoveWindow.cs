@@ -65,13 +65,13 @@ namespace BulkCrapUninstaller.Forms
 
             SetupListView(_candidates);
 
-            if (_candidates.All(x => x.Confidence.GetRawConfidence() < 0))
+            if (_candidates.All(x => x.Confidence.RawConfidence < 0))
             {
                 _confirmLowConfidenceMessageShown = true;
                 checkBoxHideLowConfidence.Checked = false;
                 checkBoxHideLowConfidence.Enabled = false;
             }
-            else if (_candidates.All(x => x.Confidence.GetRawConfidence() >= 0))
+            else if (_candidates.All(x => x.Confidence.RawConfidence >= 0))
                 checkBoxHideLowConfidence.Enabled = false;
 
             new[] { ConfidenceLevel.VeryGood, ConfidenceLevel.Good, ConfidenceLevel.Questionable, ConfidenceLevel.Bad }
@@ -295,7 +295,7 @@ namespace BulkCrapUninstaller.Forms
             }
 
             MessageBox.Show(string.Format(CultureInfo.CurrentCulture, Localisable.JunkRemove_Details_Message,
-                item.Confidence.GetRawConfidence(), positives, negatives), Localisable.JunkRemove_Details_Title,
+                item.Confidence.RawConfidence, positives, negatives), Localisable.JunkRemove_Details_Title,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -318,7 +318,7 @@ namespace BulkCrapUninstaller.Forms
         }
 
         private bool JunkListFilter(IJunkResult item) =>
-            !checkBoxHideLowConfidence.Checked || item.Confidence.GetRawConfidence() >= 0;
+            !checkBoxHideLowConfidence.Checked || item.Confidence.RawConfidence >= 0;
 
         private void objectListViewMain_CellDoubleClick(object sender, CellEventArgs<IJunkResult> e)
         {
@@ -385,13 +385,13 @@ namespace BulkCrapUninstaller.Forms
         {
             objectListViewMain.SelectObjects([]);
             objectListViewMain.SetChecks(objectListViewMain.FilteredObjects
-                .Where(x => x.Confidence.GetConfidence() >= selectedConfidenceLevel));
+                .Where(x => x.Confidence.Level >= selectedConfidenceLevel));
         }
 
         private void SetupListView(IEnumerable<IJunkResult> junk)
         {
 
-            olvColumnSafety.Value = x => ((x as IJunkResult)?.Confidence?.GetConfidence() ?? ConfidenceLevel.Unknown).GetLocalisedName();
+            olvColumnSafety.Value = x => ((x as IJunkResult)?.Confidence?.Level ?? ConfidenceLevel.Unknown).GetLocalisedName();
             olvColumnPath.GroupBy = x => (x as IJunkResult)?.Source?.CategoryName ?? CommonStrings.Unknown;
             olvColumnPath.Value = rowObject => (rowObject as IJunkResult)?.GetDisplayName();
             olvColumnUninstallerName.Value = rowObject =>

@@ -13,9 +13,21 @@ internal static class FileSystemGuard
 
     internal static bool HasLink(string path, Func<string, FileAttributes> getAttributes)
     {
-        var parent = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(parent) && HasLink(parent, getAttributes)) return true;
-        try { return (getAttributes(path) & FileAttributes.ReparsePoint) != 0; }
+        path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        // A deeply nested user path can reach the Windows path limit. Never
+        // recurse the stack or construct the whole ancestor chain up front.
+        var end = Path.GetPathRoot(path.AsSpan()).Length;
+        try
+        {
+            while (true)
+            {
+                if ((getAttributes(path[..end]) & FileAttributes.ReparsePoint) != 0) return true;
+                if (end == path.Length) return false;
+                while (end < path.Length && path[end] is '\\' or '/') end++;
+                var next = path.AsSpan(end).IndexOfAny('\\', '/');
+                end = next < 0 ? path.Length : end + next;
+            }
+        }
         catch (FileNotFoundException) { return false; }
         catch (DirectoryNotFoundException) { return false; }
     }

@@ -3,8 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Klocman;
+using Klocman.Tools;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Registry;
+using UninstallTools.Junk.Finders.Misc;
 
 namespace UninstallTools.Junk;
 
@@ -17,14 +19,20 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
 
     internal bool CanRemoveFolder(ApplicationUninstallerEntry entry) =>
         entry.UninstallerKind == UninstallerType.SimpleDelete && !entry.IsProtected &&
-        _locations.Allows(entry.InstallLocation, directory: true) && _owners.HasExclusiveFolder(entry) &&
-        !UninstallToolsGlobalConfig.IsSystemDirectory(entry.InstallLocation);
+        _locations.Allows(entry.ConfirmedInstallLocation, directory: true) && _owners.HasExclusiveFolder(entry) &&
+        !UninstallToolsGlobalConfig.IsSystemDirectory(entry.ConfirmedInstallLocation);
 
     internal bool Allows(IJunkResult item)
     {
         if (item.Application?.IsProtected == true || item.Application?.Package != null || !_owners.CanRemove(item)) return false;
-        if (item.Source is FileRegistration &&
-            (item.Application is not { } owner || !_locations.Allows(owner.InstallLocation, directory: true) ||
+        // A guessed location never becomes a removal target via a second
+        // scanner that happened to find the same directory by product name.
+        if (item is FileSystemJunk folder && item.Application is { ConfirmedInstallLocation: null, InstallLocation: { } guess } &&
+            (PathTools.IsFilesystemPathInsideBasePath(guess, folder.ReviewedPath, true) ||
+             PathTools.IsFilesystemPathInsideBasePath(folder.ReviewedPath, guess, true))) return false;
+        if (item.Source is ShortcutTarget shortcut && (item is not FileSystemJunk link || !shortcut.Describes(link))) return false;
+        if (item.Source is FileRegistration or ShortcutTarget &&
+            (item.Application is not { } owner || !_locations.Allows(owner.ConfirmedInstallLocation, directory: true) ||
              !_owners.HasExclusiveFolder(owner))) return false;
         return item switch
         {

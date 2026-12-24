@@ -23,8 +23,7 @@ namespace UninstallTools.Startup
 
         internal bool BelongsTo(ApplicationUninstallerEntry app) =>
             ExclusiveDirectory is { } directory &&
-            (string.Equals(directory, PathTools.NormalizeFilesystemPathForComparison(app.InstallLocation), StringComparison.OrdinalIgnoreCase) ||
-             string.Equals(directory, PathTools.NormalizeFilesystemPathForComparison(app.UninstallerLocation), StringComparison.OrdinalIgnoreCase)) &&
+            string.Equals(directory, PathTools.NormalizeFilesystemPathForComparison(app.ConfirmedInstallLocation), StringComparison.OrdinalIgnoreCase) &&
             PathTools.ContainsNormalizedPath(directory, PathTools.NormalizeFilesystemPathForComparison(CommandFilePath), false);
 
         public abstract bool Disabled { get; set; }

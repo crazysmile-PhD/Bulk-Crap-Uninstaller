@@ -349,9 +349,6 @@
     <value>Encontra-se não registada</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Remoção dos dados App Store é problemática</value>
-  </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Excluir simplesmente</value>
   </data>

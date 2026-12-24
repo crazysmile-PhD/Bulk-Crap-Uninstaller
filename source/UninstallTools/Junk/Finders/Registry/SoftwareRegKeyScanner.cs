@@ -158,7 +158,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 
     private string? GetProductDirectory(ApplicationUninstallerEntry target)
     {
-        var path = target.InstallLocation;
+        var path = target.ConfirmedInstallLocation;
         var location = PathTools.NormalizeFilesystemPathForComparison(path);
         // A drive, a shared programs directory or its parent could match every product below it.
         if (location == null || path == null) return null;

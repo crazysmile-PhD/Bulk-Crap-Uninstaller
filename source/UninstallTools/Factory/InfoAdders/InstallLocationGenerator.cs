@@ -12,7 +12,7 @@ namespace UninstallTools.Factory.InfoAdders
             if (target.UninstallerKind == UninstallerType.Nsis || target.UninstallerKind == UninstallerType.InnoSetup)
             {
                 if(!string.IsNullOrEmpty(target.UninstallerLocation))
-                    target.InstallLocation = target.UninstallerLocation;
+                    target.InferInstallLocation(target.UninstallerLocation);
             }
         }
 

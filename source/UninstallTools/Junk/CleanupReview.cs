@@ -7,6 +7,7 @@ using Klocman;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Misc;
 
 namespace UninstallTools.Junk;
 
@@ -64,7 +65,7 @@ public sealed class CleanupReview
     public IReadOnlyList<Exception> Warnings { get; }
 
     public bool ShouldPreview(bool showLowConfidence) =>
-        Candidates.Any(x => Warnings.Count > 0 || showLowConfidence || x.Confidence.GetRawConfidence() >= 0);
+        Candidates.Any(x => Warnings.Count > 0 || showLowConfidence || x.Confidence.RawConfidence >= 0);
 
     public bool CanDelete(InventorySnapshot current) =>
         _selection == null && Warnings.Count == 0 && ReferenceEquals(_source, current);
@@ -72,6 +73,7 @@ public sealed class CleanupReview
     // Called on the UI thread after confirmation and before starting the deletion worker.
     public bool TryBeginRemoval(InventorySnapshot current, IReadOnlyList<IJunkResult> selected, Action invalidate)
     {
+        ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(selected);
         ArgumentNullException.ThrowIfNull(invalidate);
         if (!CanDelete(current) || selected.Count == 0) return false;
@@ -91,6 +93,7 @@ public sealed class CleanupReview
 
     public void Process(IJunkResult item)
     {
+        ArgumentNullException.ThrowIfNull(item);
         if (_execution == null || _pending == null || !_pending.Remove(item, out var group))
             throw new InvalidOperationException("This item was not selected or was already attempted.");
 
@@ -102,6 +105,7 @@ public sealed class CleanupReview
             if (member is FileSystemJunk path)
             {
                 path.ValidateForRemoval();
+                if (member.Source is ShortcutTarget shortcut) shortcut.Verify(path);
                 if (_directories.TryGetValue(path, out var plan)) plan.ValidateContents();
             }
             else if (member is RegistryKeyJunk registry)
@@ -151,7 +155,7 @@ public sealed class CleanupReview
                 string.Equals(location, PathTools.NormalizeFilesystemPathForComparison(folder.ReviewedPath),
                     StringComparison.OrdinalIgnoreCase));
         }
-        catch (SystemException) { return false; }
+        catch (Exception ex) when (ExternalFailure.Path(ex)) { return false; }
     }
 }
 
@@ -165,8 +169,11 @@ public sealed class BatchCleanupHistory
     private static bool IsManualFile(IJunkResult item) =>
         item.Source == null && item is FileSystemJunk;
 
-    public bool Contains(IJunkResult item) => _items.Contains(item) ||
-        IsManualFile(item) && _manualFiles.Contains((item.GetType(), item.GetDisplayName()));
+    public bool Contains(IJunkResult item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return _items.Contains(item) || IsManualFile(item) && _manualFiles.Contains((item.GetType(), item.GetDisplayName()));
+    }
 
     internal void Record(IJunkResult item)
     {

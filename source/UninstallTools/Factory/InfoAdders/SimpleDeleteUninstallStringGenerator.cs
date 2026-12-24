@@ -15,11 +15,11 @@ namespace UninstallTools.Factory.InfoAdders
         {
             ArgumentNullException.ThrowIfNull(target);
             if (target.UninstallerKind != UninstallerType.SimpleDelete || target.IsProtected ||
-                !FolderRemoval.IsCandidate(target.InstallLocation)) return;
+                !FolderRemoval.IsCandidate(target.ConfirmedInstallLocation)) return;
 
             var helper = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, FolderRemoval.Executable);
             if (!File.Exists(helper)) return;
-            var folder = Path.TrimEndingDirectorySeparator(target.InstallLocation);
+            var folder = Path.TrimEndingDirectorySeparator(target.ConfirmedInstallLocation);
             target.UninstallString = $"\"{helper}\" \"{folder}\"";
             target.QuietUninstallString = $"\"{helper}\" /Q \"{folder}\"";
         }
@@ -28,6 +28,6 @@ namespace UninstallTools.Factory.InfoAdders
 
         public bool CanRun(ApplicationUninstallerEntry entry) =>
             entry.UninstallerKind == UninstallerType.SimpleDelete && !entry.IsProtected &&
-            !string.IsNullOrEmpty(entry.InstallLocation) && !entry.UninstallPossible && !entry.QuietUninstallPossible;
+            !string.IsNullOrEmpty(entry.ConfirmedInstallLocation) && !entry.UninstallPossible && !entry.QuietUninstallPossible;
     }
 }

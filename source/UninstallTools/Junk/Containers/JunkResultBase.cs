@@ -37,7 +37,7 @@ namespace UninstallTools.Junk.Containers
         public virtual string ToLongString()
         {
             return
-                $@"{Application} - {Localisation.JunkRemover_Confidence}: {Confidence.GetConfidence()} - {
+                $@"{Application} - {Localisation.JunkRemover_Confidence}: {Confidence.Level} - {
                     GetDisplayName()}";
         }
 

@@ -41,7 +41,7 @@ public sealed class UninstallScanContextTests
             var scanner = new InstallLocationScanner(Array.Empty<string>());
             scanner.Setup(context);
             var candidate = scanner.FindJunk(first).Single();
-            Assert.IsTrue(candidate.Confidence.GetRawConfidence() >= 0,
+            Assert.IsTrue(candidate.Confidence.RawConfidence >= 0,
                 "The second removed app must not make the shared leftover appear still used.");
 
             var stillInstalledPortable = new ApplicationUninstallerEntry
@@ -49,7 +49,7 @@ public sealed class UninstallScanContextTests
             context = [other, stillInstalledPortable];
             scanner.Setup(context);
             candidate = scanner.FindJunk(first).Single();
-            Assert.IsTrue(candidate.Confidence.GetRawConfidence() < 0,
+            Assert.IsTrue(candidate.Confidence.RawConfidence < 0,
                 "An unselected, unregistered app must still protect the directory it uses.");
         }
         finally { directory.Delete(true); }

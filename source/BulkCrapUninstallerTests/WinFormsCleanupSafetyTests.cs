@@ -9,6 +9,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
+using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Uninstaller;
 
@@ -349,7 +350,7 @@ public sealed class WinFormsCleanupSafetyTests
     public void PreviewCountsOnlyVisibleCheckedItemsAndDisablesEmptySelection()
     {
         var recommended = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Example", _app, null);
-        recommended.Confidence.Add(4);
+        recommended.Confidence.Add(ConfidenceRecords.ExplicitConnection);
         var uncertain = new RegistryValueJunk(@"HKEY_CURRENT_USER\Software\Other", "Name", _app, null);
         uncertain.Confidence.Add(1);
         using var window = new JunkRemoveWindow([recommended, uncertain], true);

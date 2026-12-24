@@ -352,9 +352,6 @@
     <value>Är oregistrerad</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Borttagning av Store App data är problematiskt</value>
-  </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Enkel Radering</value>
   </data>
@@ -430,9 +427,6 @@
   </data>
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>Referens för avinstallationsprogrammet</value>
-  </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>Plats för avinstallationsprogrammet</value>
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Genväg</value>

@@ -352,9 +352,6 @@
     <value>未注册</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>删除应用商店数据时有问题</value>
-  </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>简单删除</value>
   </data>
@@ -430,9 +427,6 @@
   </data>
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>卸载程序引用</value>
-  </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>卸载程序未知</value>
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>快捷方式</value>

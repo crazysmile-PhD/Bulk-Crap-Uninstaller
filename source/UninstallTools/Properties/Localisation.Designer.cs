@@ -195,12 +195,6 @@ namespace UninstallTools.Properties {
             }
         }
 
-        internal static string ConfidencePart_IsStoreApp {
-            get {
-                return ResourceManager.GetString("ConfidencePart_IsStoreApp", resourceCulture);
-            }
-        }
-
         internal static string ConfidencePart_IsUninstallerRegistryKey {
             get {
                 return ResourceManager.GetString("ConfidencePart_IsUninstallerRegistryKey", resourceCulture);
@@ -426,12 +420,6 @@ namespace UninstallTools.Properties {
         internal static string Junk_UninstallerKey_GroupName {
             get {
                 return ResourceManager.GetString("Junk_UninstallerKey_GroupName", resourceCulture);
-            }
-        }
-
-        internal static string Junk_UninstallerLocation_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_UninstallerLocation_GroupName", resourceCulture);
             }
         }
 

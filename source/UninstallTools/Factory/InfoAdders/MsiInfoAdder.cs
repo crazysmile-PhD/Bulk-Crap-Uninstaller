@@ -90,7 +90,7 @@ namespace UninstallTools.Factory.InfoAdders
 
                     if (!string.IsNullOrEmpty(bestGuess?.Key))
                     {
-                        entry.InstallLocation = bestGuess.Key;
+                        entry.InferInstallLocation(bestGuess.Key);
                         addedInstallLocation = true;
                     }
                 }
@@ -117,7 +117,7 @@ namespace UninstallTools.Factory.InfoAdders
                                      .FirstOrDefault();
 
                 if (!string.IsNullOrEmpty(bestGuess?.Key))
-                    entry.InstallLocation = bestGuess.Key;
+                    entry.InferInstallLocation(bestGuess.Key);
             }
         }
     }

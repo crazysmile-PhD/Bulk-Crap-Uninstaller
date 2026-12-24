@@ -213,7 +213,6 @@ namespace BulkCrapUninstallerTests
                 typeof(FileRegistrationScanner), typeof(SoftwareRegKeyScanner),
                 typeof(UninstallerKeySearcher), typeof(ShortcutJunk),
                 typeof(StartupJunk), typeof(CommonDriveJunkScanner), typeof(InstallLocationScanner),
-                typeof(SpecificUninstallerKindScanner), typeof(UninstallerLocationScanner),
                 typeof(SteamFactory)
             ];
             CollectionAssert.AreEquivalent(expected, scanners.Select(x => x.GetType()).ToArray());

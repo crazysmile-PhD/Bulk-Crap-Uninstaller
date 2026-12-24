@@ -104,7 +104,22 @@ namespace UninstallTools
         public string? InstallLocation
         {
             get;
-            set => field = DirectoryPath(value);
+            set
+            {
+                field = DirectoryPath(value);
+                _locationInferred = false;
+            }
+        }
+
+        // Display and matching may use an inferred directory. Deletion and
+        // assignment of exclusive ownership require independent evidence.
+        private bool _locationInferred;
+        internal string? ConfirmedInstallLocation => _locationInferred ? null : InstallLocation;
+
+        internal void InferInstallLocation(string? directory)
+        {
+            InstallLocation = directory;
+            _locationInferred = true;
         }
 
         public string? InstallSource

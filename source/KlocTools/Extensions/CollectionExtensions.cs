@@ -29,15 +29,6 @@ namespace Klocman.Extensions
             }
         }
 
-        public static IEnumerable<T> DoForEach<T>(this IEnumerable<T> collection, Action<T> action)
-        {
-            foreach (var item in collection)
-            {
-                action(item);
-                yield return item;
-            }
-        }
-
         public static void ForEach<T>(this IEnumerable<T> collection, Action<T> action)
         {
             foreach (var item in collection)

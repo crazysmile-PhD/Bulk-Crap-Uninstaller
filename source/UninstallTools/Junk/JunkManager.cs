@@ -88,8 +88,6 @@ namespace UninstallTools.Junk
                 new StartupJunk(),
                 new CommonDriveJunkScanner(searchRoots),
                 new InstallLocationScanner(roots),
-                new SpecificUninstallerKindScanner(),
-                new UninstallerLocationScanner(roots),
                 new SteamFactory()
             ];
         }
@@ -163,6 +161,8 @@ namespace UninstallTools.Junk
             ICollection<ApplicationUninstallerEntry> allUninstallers, IEnumerable<string> customProgramFiles,
             Action<Exception> reportError, Action<DirectoryInfo> beforeRead)
         {
+            ArgumentNullException.ThrowIfNull(allUninstallers);
+            ArgumentNullException.ThrowIfNull(customProgramFiles);
             var roots = customProgramFiles.ToArray();
             var pfScanner = new ProgramFilesOrphans(roots, reportError);
             pfScanner.Setup(allUninstallers);

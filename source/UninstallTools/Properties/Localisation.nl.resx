@@ -352,9 +352,6 @@
     <value>Is niet geregistreerd</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Verwijderen van Store App gegevens is een probleem</value>
-  </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Eenvoudig verwijderen</value>
   </data>
@@ -430,9 +427,6 @@
   </data>
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>De-installer verwijzing</value>
-  </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>De-installer lokatie</value>
   </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Snelkoppeling</value>

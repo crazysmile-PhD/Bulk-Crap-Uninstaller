@@ -15,9 +15,9 @@ namespace UninstallTools.Junk.Containers
     {
         public string FullRegKeyPath { get; }
 
-        public RegistryKey OpenRegKey(bool writable = false)
+        internal RegistryKey? OpenRegKey()
         {
-            return RegistryTools.OpenRegistryKey(FullRegKeyPath, writable);
+            return RegistryTools.OpenRegistryKey(FullRegKeyPath, false);
         }
 
         public string RegKeyParentPath => ParentOf(FullRegKeyPath) ??
