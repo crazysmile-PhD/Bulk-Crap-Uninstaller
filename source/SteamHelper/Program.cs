@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -21,7 +20,6 @@ namespace SteamHelper
         private static int Main(string[] args) =>
             HelperTools.RunCommand(() => Execute(ParseCommandlineArguments(args)));
 
-        [SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "The helper output is a fixed command-line protocol.")]
         private static int Execute(CommandOptions options)
         {
             switch (options.Query)
@@ -78,7 +76,7 @@ namespace SteamHelper
                 output.WriteLine(location);
                 return (int)ResultWin32.ERROR_SUCCESS;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or InvalidDataException or FormatException)
             {
                 // RunCommand maps general exceptions to 59, reserved here for a missing client.
                 error.WriteLine(ex.Message);

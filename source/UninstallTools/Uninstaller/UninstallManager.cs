@@ -51,7 +51,7 @@ namespace UninstallTools.Uninstaller
         {
             ArgumentNullException.ThrowIfNull(entry);
             var quiet = preferQuiet && entry.QuietUninstallPossible;
-            if (entry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus)
+            if (entry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.StoreApp)
                 return CreateStoreStartInfo(entry, helpers);
             if (entry.UninstallerKind == UninstallerType.SimpleDelete)
                 return CreateFolderStartInfo(entry, helpers, quiet);
@@ -100,13 +100,25 @@ namespace UninstallTools.Uninstaller
             ArgumentNullException.ThrowIfNull(entry);
             if (string.IsNullOrWhiteSpace(helperDirectory) || !Path.IsPathFullyQualified(helperDirectory))
                 throw new IOException("The store helper directory is unavailable.");
-            var steam = entry.UninstallerKind == UninstallerType.Steam;
-            if (!steam && entry.UninstallerKind != UninstallerType.Oculus)
-                throw new ArgumentException("The entry is not a supported store application.", nameof(entry));
-            var helper = Path.Combine(helperDirectory, (steam ? DiscoveryHelper.Steam : DiscoveryHelper.Oculus).FileName);
+            var source = entry.UninstallerKind switch
+            {
+                UninstallerType.StoreApp => DiscoveryHelper.Store,
+                UninstallerType.Steam => DiscoveryHelper.Steam,
+                UninstallerType.Oculus => DiscoveryHelper.Oculus,
+                _ => throw new ArgumentException("The entry is not a supported store application.", nameof(entry))
+            };
+            var helper = Path.Combine(helperDirectory, source.FileName);
             if (!File.Exists(helper) || FileSystemGuard.HasLink(helper)) throw new IOException("The store helper is unavailable.");
             var start = new ProcessStartInfo(helper);
-            if (steam)
+            if (entry.UninstallerKind == UninstallerType.StoreApp)
+            {
+                var fullName = entry.CacheIdOverride;
+                if (entry.IsProtected || entry.SystemComponent || !StorePackage.IsFullName(fullName))
+                    throw new IOException("An installed, unprotected package identity is required.");
+                start.ArgumentList.Add("/uninstall");
+                start.ArgumentList.Add(fullName);
+            }
+            else if (entry.UninstallerKind == UninstallerType.Steam)
             {
                 if (!SteamFactory.TryGetAppId(entry.RatingId, out var appId))
                     throw new IOException("A valid Steam app ID is required.");

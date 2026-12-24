@@ -25,7 +25,7 @@ namespace StoreAppHelper
                         var detail = getErrorText();
                         if (!string.IsNullOrWhiteSpace(detail)) Console.Error.WriteLine(detail);
                     }
-                    catch (Exception exception)
+                    catch (Exception exception) when (Klocman.ExternalFailure.Deployment(exception))
                     {
                         error ??= exception;
                     }

@@ -188,6 +188,28 @@ jobs:
     - name: Publish native self-contained apps
       run: dotnet msbuild publish.proj -p:Architecture=${{ matrix.arch }} -verbosity:minimal
 
+    - name: Read installed Store packages with the published helper
+      timeout-minutes: 2
+      shell: pwsh
+      run: |
+        $helper = Resolve-Path 'bin\publish\win-${{ matrix.arch }}\StoreAppHelper.exe'
+        $start = [Diagnostics.ProcessStartInfo]::new($helper.Path)
+        $start.UseShellExecute = $false
+        $start.RedirectStandardOutput = $true
+        $start.StandardOutputEncoding = [Text.Encoding]::Unicode
+        $start.ArgumentList.Add('/query')
+        $query = [Diagnostics.Process]::Start($start)
+        try {
+          $data = $query.StandardOutput.ReadToEnd()
+          $query.WaitForExit()
+          if ($query.ExitCode -ne 0) { throw "Package inventory failed with $($query.ExitCode)" }
+          $packages = [regex]::Matches($data, '(?m)^FullName: +[^\r\n]+')
+          $protection = [regex]::Matches($data, '(?m)^IsProtected: +(True|False)\r?$')
+          if ($packages.Count -ne $protection.Count) { throw 'Incomplete package identity or protection flags' }
+          if ('${{ matrix.arch }}' -eq 'arm64' -and !$packages.Count) { throw 'Empty Windows 11 package inventory' }
+          Write-Host "Read $($packages.Count) current-user package identities with protection flags."
+        } finally { $query.Dispose() }
+
     - name: Build and verify installer
       timeout-minutes: 8
       shell: pwsh

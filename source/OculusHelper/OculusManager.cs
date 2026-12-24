@@ -44,9 +44,9 @@ namespace OculusHelper
                                 libPaths.Add(path);
                     }
                 }
-                catch (SystemException ex)
+                catch (Exception ex) when (ExternalFailure.Windows(ex))
                 {
-                    Console.WriteLine(ex);
+                    LogWriter.WriteExceptionToLog(ex);
                 }
 
             const string oculusLibPath = @"Software\Oculus VR, LLC\Oculus\Libraries";
@@ -68,9 +68,9 @@ namespace OculusHelper
                             }
                     }
                 }
-                catch (SystemException ex)
+                catch (Exception ex) when (ExternalFailure.Windows(ex))
                 {
-                    Console.WriteLine(ex);
+                    LogWriter.WriteExceptionToLog(ex);
                 }
 
             return libPaths.Select(x => x.Trim())
@@ -83,7 +83,7 @@ namespace OculusHelper
 
         internal static IEnumerable<OculusApp> QueryOculusApps(IEnumerable<string> libraryLocations)
         {
-            if (libraryLocations == null) throw new ArgumentNullException(nameof(libraryLocations));
+            ArgumentNullException.ThrowIfNull(libraryLocations);
             var apps = new List<OculusApp>();
 
             foreach (var lib in libraryLocations)
@@ -93,8 +93,13 @@ namespace OculusHelper
                 var manifests = Path.Combine(lib, "Manifests");
                 if (!Directory.Exists(manifests)) continue;
 
-                var jsonFiles = Directory.GetFiles(manifests)
-                    .Where(x => x.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
+                string[] jsonFiles;
+                try { jsonFiles = Directory.GetFiles(manifests, "*.json"); }
+                catch (Exception ex) when (ExternalFailure.Path(ex))
+                {
+                    LogWriter.WriteExceptionToLog(ex);
+                    continue;
+                }
                 foreach (var jsonFile in jsonFiles)
                 {
                     if (!File.Exists(jsonFile)) continue;
@@ -125,11 +130,7 @@ namespace OculusHelper
                             lib,
                             jsonFile));
                     }
-                    catch (JsonException ex)
-                    {
-                        LogWriter.WriteExceptionToLog(ex);
-                    }
-                    catch (SystemException ex)
+                    catch (Exception ex) when (ExternalFailure.Path(ex) || ex is JsonException)
                     {
                         LogWriter.WriteExceptionToLog(ex);
                     }

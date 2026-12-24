@@ -7,9 +7,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Klocman.Tools;
 using UninstallTools.Properties;
 
@@ -31,13 +31,11 @@ namespace UninstallTools.Factory
             return $"Remove-AppxPackage -package '{quotedName}' -confirm:$false";
         }
 
-
-
-
         public static string[] ToPowerShellRemoveCommands(IEnumerable<ApplicationUninstallerEntry> appEntries)
         {
-            return appEntries.Where(x => x.UninstallerKind == UninstallerType.StoreApp)
-                .Select(x => GetPowerShellRemoveCommand(x.Comment))
+            return appEntries.Where(x => x.UninstallerKind == UninstallerType.StoreApp && !x.IsProtected && !x.SystemComponent &&
+                    StorePackage.IsFullName(x.CacheIdOverride))
+                .Select(x => GetPowerShellRemoveCommand(x.CacheIdOverride))
                 .ToArray();
         }
 
@@ -57,14 +55,15 @@ namespace UninstallTools.Factory
                 if (!data.ContainsKey("InstalledLocation") || !Directory.Exists(data["InstalledLocation"])) continue;
 
                 var fullName = data["FullName"];
-                var separatorIndex = fullName.IndexOf("_", StringComparison.Ordinal);
+                if (!StorePackage.IsFullName(fullName)) throw new InvalidDataException("Invalid package identity.");
+                var separatorIndex = fullName.IndexOf('_', StringComparison.Ordinal);
                 var uninstallStr = $"\"{DiscoveryHelper.Store.ExecutablePath}\" /uninstall \"{fullName}\"";
-                var isProtected = data.ContainsKey("IsProtected") && Convert.ToBoolean(data["IsProtected"], CultureInfo.InvariantCulture);
+                var isProtected = !data.TryGetValue("IsProtected", out var flag) || !bool.TryParse(flag, out var protect) || protect;
                 var result = new ApplicationUninstallerEntry
                 {
                     Comment = fullName,
                     CacheIdOverride = fullName,
-                    RatingId = separatorIndex >= 0 ? fullName.Substring(0, separatorIndex) : fullName,
+                    RatingId = fullName[..separatorIndex],
                     UninstallString = uninstallStr,
                     QuietUninstallString = uninstallStr,
                     RawDisplayName = string.IsNullOrEmpty(data["DisplayName"]) ? fullName : data["DisplayName"],
@@ -82,16 +81,17 @@ namespace UninstallTools.Factory
                     try
                     {
                         result.DisplayIcon = data["Logo"];
-                        result.IconBitmap = DrawingTools.IconFromImage(new Bitmap(data["Logo"]));
+                        using var logo = new Bitmap(data["Logo"]);
+                        result.IconBitmap = DrawingTools.IconFromImage(logo);
                     }
-                    catch
+                    catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or System.Runtime.InteropServices.ExternalException)
                     {
                         result.DisplayIcon = null;
                         result.IconBitmap = null;
                     }
                 }
 
-                if (result.InstallLocation.StartsWith(windowsPath, StringComparison.InvariantCultureIgnoreCase))
+                if (result.InstallLocation.StartsWith(windowsPath, StringComparison.OrdinalIgnoreCase))
                 {
                     result.SystemComponent = true;
 

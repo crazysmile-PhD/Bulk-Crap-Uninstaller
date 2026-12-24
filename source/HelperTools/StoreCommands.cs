@@ -29,7 +29,11 @@ internal static class StoreCommands
             if (query) logException(ex);
             return (int)HelperTools.ExtractHrefCode(ex);
         }
-        catch (Exception ex)
+        catch (OperationCanceledException)
+        {
+            return (int)ResultWin32.ERROR_CANCELLED;
+        }
+        catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is InvalidDataException)
         {
             logException(ex);
             if (!query) showError?.Invoke(ex.Message);

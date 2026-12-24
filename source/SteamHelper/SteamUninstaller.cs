@@ -19,7 +19,7 @@ namespace SteamHelper
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(appId);
             if (string.IsNullOrWhiteSpace(steamExecutable)) throw new ArgumentException("A Steam executable is required.", nameof(steamExecutable));
-            if (launch == null) throw new ArgumentNullException(nameof(launch));
+            ArgumentNullException.ThrowIfNull(launch);
             var start = new ProcessStartInfo(steamExecutable) { UseShellExecute = false };
             start.ArgumentList.Add("steam://uninstall/" + appId.ToString(CultureInfo.InvariantCulture));
             launch(start);

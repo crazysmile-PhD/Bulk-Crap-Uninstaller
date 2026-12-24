@@ -22,7 +22,6 @@ namespace Klocman
             }
         }
 
-        // Steam and Script use the same exit codes. Other helpers expose different contracts.
         internal static int RunCommand(Func<int> execute)
         {
             try
@@ -39,7 +38,7 @@ namespace Klocman
                 LogWriter.WriteExceptionToLog(ex);
                 return (int)ResultWin32.ERROR_BAD_ARGUMENTS;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or InvalidDataException or NotSupportedException)
             {
                 LogWriter.WriteExceptionToLog(ex);
                 return (int)ResultWin32.ERROR_UNEXP_NET_ERR;

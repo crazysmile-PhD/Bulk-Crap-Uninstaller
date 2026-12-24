@@ -3,8 +3,7 @@
 namespace StoreAppHelper
 {
 #nullable enable annotations
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Preserve the existing public API.")]
-    public sealed class App : IHelperRecord
+    internal sealed class App : IHelperRecord
     {
         public App(string fullName, string displayName, string publisherDisplayName, string? logo,
             string installedLocation, bool isProtected)

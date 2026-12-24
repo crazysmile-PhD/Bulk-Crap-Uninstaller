@@ -6,20 +6,17 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 
 namespace SteamHelper
 {
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Keep the existing public command parsing API for external consumers.")]
-    public static class Misc
+    internal static class Misc
     {
         private static readonly SearchValues<char> ArgumentDelimiters = SearchValues.Create(" \t\r\n,:;?-=");
         private static readonly SearchValues<char> DirectoryContinuationDelimiters = SearchValues.Create(" \t\r\n\",:;?-=");
 
         public static KeyValuePair<string, string> SeparateArgsFromCommand(string fullCommand)
         {
-            if (fullCommand == null)
-                throw new ArgumentNullException(nameof(fullCommand));
+            ArgumentNullException.ThrowIfNull(fullCommand);
 
             fullCommand = fullCommand.Trim();
 
