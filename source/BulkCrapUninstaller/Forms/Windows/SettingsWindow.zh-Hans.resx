@@ -105,9 +105,6 @@
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>从静默任务中删除交互卸载程序时询问</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>从不询问反馈或帮助</value>
-  </data>
   <data name="label1.Text" xml:space="preserve">
     <value>卸载后搜索垃圾</value>
   </data>

@@ -87,9 +87,6 @@
     <value>Vragen of normale de-installers uit de lijst
  met stille de-installers moet worden verwijderd</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Vraag nooit om feedback of hulp</value>
-  </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Na de-installatie zoeken naar programma restanten</value>
   </data>

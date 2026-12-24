@@ -71,21 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Removendo vestígios resíduais...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Procurando actualizações...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Não há entradas correspondentes aos seus critérios de busca.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>Exportação do editor do BCUninstaller | Versão | Data | Tamanho | Registo | Tipo de desinstalador | Correnten de desinstalação | Corrente de desinstalação em segundo plano | Comentários</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> Portátil</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Falha na chamada do API</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>A cópia do registo falhou, quer continuar mesmo assim?</value>
@@ -122,40 +113,8 @@ Os arquivos e os diretórios serão movidos para o cesto do lixo. Poderá restau
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Procurar actualizações</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Abrir o conteúdo on line</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Não é possível ligar-se à internet, não há redes disponíveis.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Certifique-se de que o cabo de rede está conectado. Se estiver a usar a Wi-Fi assegure-se de que tem um sinal de boa intensidade.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Enviar comentário</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Deseja enviar um comentário acerca do BCU?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>
-
-
-Isto tomar-lhe-á apenas um minuto do seu tempo, mas ajudar-nos-á imenso a aperfeiçoar o programa! Todo o comentário é bem-vindo, seja ele um relatório de erro, um pedido de resolução ou um simples agradecimento!
-
-Poderá enviá-lo mais tarde usando a barra superior do menu (Ajuda -&gt; Enviar comentário).
-</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>A versão presente está actualizada</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>
-
-Não foram encontradas novas actualizações, a instalada é a mais recente.
-
-Quer ter funcionalidades adicionais ou corrigir um erro? Por favor envie-me os seus comentários usando o menu "Ajuda -&gt; Envie comentário".
-</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Encontrado um erro na verificação de existência de atualizações.</value>
@@ -166,15 +125,6 @@ Quer ter funcionalidades adicionais ou corrigir um erro? Por favor envie-me os s
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Está disponível uma nova versão {0}, quer actualizar agora?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>O BCUninstaller irá automaticamente baixar a actualização e aplicá-la após fazer um reinício. Por favor note que pode perder as suas configurações no processo.
-
-changelog:
-- {0}
-
-Aviso: Durante a actualização, a pasta "Actualizar" e o arquivo "Update.zip" incluídos no directório BCU serão removidos.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Desinstalar usando o Msi</value>
@@ -200,22 +150,9 @@ Aviso: Durante a actualização, a pasta "Actualizar" e o arquivo "Update.zip" i
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Failed to create a new restore point</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value> [x64]</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEPURAÇÃO</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Progresso da desinstalação</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Agora pode deixar o computador fazer a tarefa por si</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Os restantes desinstaladores devem estar aptos a completar a tarefa sem qualquer intervenção do utilizador. Deverá ainda fazer uma verificação de vez em quando para o caso de um dos desinstaladores falhar.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Remoção de Lixo/Vestígios residuais</value>
@@ -298,16 +235,6 @@ Aviso: Durante a actualização, a pasta "Actualizar" e o arquivo "Update.zip" i
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Tem a certeza de que quer desinstalar o BCUninstaller?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Lamento vê-lo partir! Se tiver um ou dois minutos que me dispense, por favor envie-me uma palavra no meu site (http://klocmansoftware.weebly.com/) sobre a razão pela qual desinstalou o BCU. Farei o meu melhor para corrigir quaisquer problemas legítimos.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Quer criar um ponto de restauro antes de continuar?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Se não tem certeza se os aplicativos que está a desinstalar são importantes ou necessários para a estabilidade do sistema, recomenda-se que crie um ponto de restauro.
-Se alguma coisa correr mal após o procedimento poderá recorrer ao restauro do sistema para anular as alterações.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Foi detectado um erro enquanto se abria a página de pesquisa</value>
@@ -472,9 +399,6 @@ Quer usar desinstaladores "de primeiro plano" para esses itens ou quer que sejam
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Falha de execução externa</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Padrão</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -494,17 +418,6 @@ Quer usar desinstaladores "de primeiro plano" para esses itens ou quer que sejam
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Desinstaladores em curso ({0})</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Seleccionar "Terminar" irá imediatamente fechar o desinstalador em curso e poderá resultar numa incompleta desinstalação. Normalmente, é possível retomar a desinstalação para a terminar.
-
-Em alternativa, poderá pular esta espera pelo correr do processo. Pulá-la permitirá ao desinstalador continuar a trabalhar enquanto a tarefa segue para o próximo item. Tenha presente que alguns desinstaladores podem deixar de correr até que a tarefa termine.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Deseja pular a espera pelo processo em curso do desinstalador?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Pular a tarefa em curso</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Já está a decorrer outra tarefa de desinstalação. Por favor, espere pela sua conclusão e depois tente de novo.</value>
@@ -530,9 +443,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Esta aplicação não tem um desinstalador válido</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Carregando funcionalidades do Windows...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>
@@ -570,15 +480,6 @@ Pode sentir-se tentado a desactivar o detector de conflitos nas configurações.
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Falha ao correr alguns dos desinstaladores </value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>O Framework .NET v4.0 não foi encontrado</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>O Framework .NET v4.0 não foi encontrado, algumas das funções serão desactivadas.</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>O Framework v4.0 é opcional, masrecomendado. Os recursos que dependem do framework serão desativados até que sejam instalados por si.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Alguns dos desinstaladores falharam</value>

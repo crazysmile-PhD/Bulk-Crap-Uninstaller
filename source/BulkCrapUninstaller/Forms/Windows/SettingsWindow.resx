@@ -993,39 +993,6 @@
   <data name="&gt;&gt;checkBoxLoud.ZOrder" xml:space="preserve">
     <value>1</value>
   </data>
-  <data name="checkBoxNeverFeedback.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="checkBoxNeverFeedback.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
-    <value>NoControl</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Location" type="System.Drawing.Point, System.Drawing">
-    <value>6, 53</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 3, 4, 3</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Size" type="System.Drawing.Size, System.Drawing">
-    <value>186, 19</value>
-  </data>
-  <data name="checkBoxNeverFeedback.TabIndex" type="System.Int32, mscorlib">
-    <value>3</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Never ask for feedback or help</value>
-  </data>
-  <data name="&gt;&gt;checkBoxNeverFeedback.Name" xml:space="preserve">
-    <value>checkBoxNeverFeedback</value>
-  </data>
-  <data name="&gt;&gt;checkBoxNeverFeedback.Type" xml:space="preserve">
-    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;checkBoxNeverFeedback.Parent" xml:space="preserve">
-    <value>flowLayoutPanel1</value>
-  </data>
-  <data name="&gt;&gt;checkBoxNeverFeedback.ZOrder" xml:space="preserve">
-    <value>2</value>
-  </data>
   <data name="flowLayoutPanel1.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Top</value>
   </data>

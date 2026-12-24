@@ -71,18 +71,8 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Διαγραφή υπολειμμάτων...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Αναζήτηση για ενημερώσεις...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Δεν υπάρχουν καταχωρήσεις που να ταιριάζουν με το κριτήριο αναζήτησής σας.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>Εξαγωγή BCUninstaller
-Εκδότης | Έκδοση | Ημερομηνία | Μέγεθος | Μητρώο | Τύπος απεγκαταστάτη | Κείμενο απεγκατάστασης | Κείμενο σιωπηρής απεγκατάστασης | Σχόλια</value>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Αποτυχία στην κλήση API</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>To αντίγραφο ασφαλείας απέτυχε, θέλετε να συνεχίσουμε έτσι κι αλλιώς ?</value>
@@ -111,34 +101,8 @@
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Αναζήτηση για ενημερώσεις</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Άνοιγμα του on-line περιεχομένου</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Δε μπορεί να γίνει σύνδεση στο internet, δεν υπάρχουν διαθέσιμα δίκτυα.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Σιγουρευτείτε ότι το καλώδιο σύνδεσης είναι συνδεδεμένο. Αν χρησιμοποιείτε Wi-Fi σιγουρευτείτε ότι έχετε καλό σήμα.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Υποβολή σχολίων</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Θέλετε να στείλετε σχόλια σχετικά με το BCU ?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Αυτό θα διαρκέσει ένα λεπτό αλλά θα βοηθήσει πολύ την ανάπτυξη ! Όλα τα σχόλια εκτιμούνται, είτε αναφορά σφάλματος, είτε αίτημα νέας δυνατότητας ή απλά ευχαριστήρια !
-
-Μπορείτε να το στείλετε αργότερα από την πάνω μπάρα μενού
-(Βοήθεια-&gt;Υποβολή σχολίων).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>Η τρέχουσα έκδοση είναι ενημερωμένη</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Δε βρέθηκαν ενημερώσεις αυτή τη φορά, έχετε την τελευταία έκδοση.
-
-Θέλετε να προστεθεί κάποια λειτουργία ή να διορθωθεί ένα σφάλμα ? Παρακαλώ στείλτε μου σχόλια χρησιμοποιώντας το μενού "Βοήθεια-&gt;Υποβολή σχολίων".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Προέκυψε ένα σφάλμα κατά τον έλεγχο για ενημερώσεις</value>
@@ -169,15 +133,6 @@
   </data>
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Αποτυχία δημιουργίας ενός νέου σημείου επαναφοράς</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Πρόοδος απεγκατάστασης</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Μπορείτε τώρα να φύγετε από τον υπολογιστή</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Οι εναπομείναντες απεγκαταστάτες πρέπει να ολοκληρωθούν χωρίς καμία παρεμβολή του χρήστη. Πρέπει ακόμη να ελέγχετε που και που για την περίπτωση που κάποιος απεγκαταστάτης κρασάρει.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Διαγραφή Σκουπιδιών/Υπολειμμάτων</value>
@@ -237,19 +192,6 @@
     <value>Νέα έκδοση {0} είναι διαθέσιμη, θέλετε να γίνει αναβ΄θμιση τώρα ?</value>
     <comment>0 is version number</comment>
   </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>Το BCUninstaller θα κατεβάζει αυτόματα την ενημέρωση και θα την εφαρμόζει μετά από μία επανεκκίνηση. Παρακαλώ σημειώστε ότι μπορεί να χάσετε τις ρυθμίσεις σας κατά την διαδικασία.
-
-Αναφοράαλλαγών:
-- {0}
-
-Προειδοποίηση: Κατά τη διάρξεια της ενημέρωσης ο φάκελος "Update" και το αρχείο "Update.zip" μέσα στον κατάλογο του BCU θα διαγραφεί.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
-  </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value> x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEBUG</value>
     <comment>keep space in front</comment>
@@ -288,16 +230,6 @@
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Θέλετε σίγουρα να απεγκαταστήσετε το BCUninstaller ?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Λυπάμαι που φεύγετε ! Αν έχετε 1-2 λεπτά παρακαλώ γράψτε δύο λέξεις γιατί απεγκαθιστάται το BCU στο site μου (http://klocmansoftware.weebly.com/). Θα κάνω ό,τι περνάει από το χέρι μου για να διορθώσω τυχόν υπαρκτά προβλήματα.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Θέλετε να δημιουργήσετε ένα σημείο επαναφοράς πριν συνεχίσετε ?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Αν δεν είστε σίγουρος αν οι εφαρμογές που απεγκαθιστάται είναι σημαντικές ή απαιτούνται για την σταθερότητα του συστήματος προτείνεται να δημιουργήσετε ένα σημείο επαναφοράς.
-Αν οτιδήποτε κρασάρει μετά την διαδικασία μπορείτε να χρησιμοποιήσετε το Σημείο Επαναφοράς για να αναιρέσετε τις αλλαγές.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Ένα σφάλμα προέκυψε κατά το άνοιγμα της σελίδας αναζήτησης</value>
@@ -459,9 +391,6 @@
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Η εξωτερική εκτέλεση απέτυχε</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Προκαθορισμένη</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -481,17 +410,6 @@
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Επεξεργασία των εντοπισμένων εφαρμογών, {0} απομένουν...</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Επιλέγοντας "Τερματισμό" θα κλείσει αμέσως ο εκτελούμενος απεγκαταστάτης και μπορεί το αποτέλεσμα στην απεγκατάσταση να μην ολοκληρωθεί. Συνήθως είναι δυνατό να εκτελεστεί ο απεγκαταστάτης ξάνα για να τελειώσει η απεγκατάσταση.
-
-Εναλλακτικά μπορείτε να αγνοήσετε την αναμονή για αυτή την διαδικασία. Η αγνόηση θα αφήσει τον απεγκαταστάτη να συνεχίζει να δουλεύει ενόσω η εργασία πηγαίνει στο επόμενο στοιχείο. Θυμηθείτε ότι κάποιοι απεγκαταστάτες μπορεί να αποτύχουν να εκτελεστούν μέχρι η αγνοημένη διεργασία να τελειώσει.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Θέλετε να αγνοήσετε την αναμονή για τον εκτελούμενο απεγκαταστάτη ?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Αγνόηση της τρέχουσας εκτελούμενης εργασίας</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Κάποια άλλη εργασία απεγκατάστασης εκτελείται ήδη.Παρακαλώ περιμένετε να τελειώσει αυτή και μετά προσπαθήστε ξανά.</value>
@@ -517,9 +435,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Αυτή η εφαρμογή δεν έχει έναν έγκυρο απεγκαταστάτη</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Φόρτωση Δυνατοτήτων των Windows...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Ανανέωση των πληροφοριών εκκίνησης...</value>
@@ -553,15 +468,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Αποτυχία να εκτελεστούν κάποιοι από τους απεγκαταστάτες</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>Το .NET Framework v4.0 δε βρέθηκε</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>Το NET Framework v4.0 δε βρέθηκε, κάποιες δυνατότητες θα είναι απενεργοιποιημένες</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>Το v4.0 framework είναι προαιρετικό, αλλά προτείνεται. Οι δυνατότητες που βασίζονται σε αυτό θα είναι απενεργοποιημένες μέχρι να το εγκαταστήσετε.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Κάποιοι απεγκαταστάτες απέτυχαν</value>
@@ -670,12 +576,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Επιλέξτε που θα αποθηκευτεί το αντίγραφο ασφαλείας. Ένας νέος κατάλογος θα δημιουργηθεί.</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>To BCU ενημερώθηκε στην v{0} !</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Καλωσήρθατε στο BCU έκδοση {0} !</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Το PC θα τεθεί σε αναστολή σε {0} δευτ. Αποεπιλέξτε το πλαίσιο επιλογής για ακύρωση.</value>

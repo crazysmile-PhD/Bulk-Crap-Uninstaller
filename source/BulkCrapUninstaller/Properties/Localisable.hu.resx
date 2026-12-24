@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Maradványok eltávolítása...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Frissítések keresése...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Nincs a keresési feltételnek megfelelő bejegyzés.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller exportálás
-Kiadó | Verzió | Dátum | Méret | Beállításjegyzék | Eltávolító típusa | Eltávolítási karaktersorozat | Csendes eltávolító karaktersorozat | Megjegyzések</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Hordozható</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Az API meghívása nem sikerült</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>A beállításjegyzék mentése nem sikerült, mégis folytatni szeretné?</value>
@@ -124,33 +114,8 @@ A fájlok és mappák a Lomtárba kerülnek, ahonnan visszaállíthatja azokat.<
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Frissítések keresése</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Online tartalom megnyitása</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Nem lehet csatlakozni az Internethez, nincsenek elérhető hálózatok.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Kérem ellenőrizze, hogy a hálózati kábel be van-e dugva. Ha Wi-Fi-t használ vizsgálja meg a jelerősséget.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Visszajelzés küldése</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Szeretne visszajelzést küldeni a BCU-val kapcsolatban?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Ez kevesebb mint egy percet vesz csak igénybe, de nagyban segítheti a fejlesztéseinket! Minden visszajelzést nagyra értékelünk, legyen az hibajelzés, új igény, vagy egyszerűen csak köszönetnyilvánítás!
-
-Ezeket később is elküldheti a menüsávból (Súgó-&gt;Visszajelzés küldése).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>A jelenlegi verzió naprakész</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Jelenleg nem érhetők el frissítések, ön a legújabb verziót használja.
-
-Szeretné a funkciók bővítését, vagy hibával találkozott? Kérjük, hogy küldje el a visszajelzését a "Súgó-&gt;Visszajelzés küldése" menü használatával.</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Hiba történt a frissítések ellenőrzése közben</value>
@@ -163,15 +128,6 @@ Szeretné a funkciók bővítését, vagy hibával találkozott? Kérjük, hogy 
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Új verzió {0} érhető el. Szeretne erre frissíteni most?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>A BCUininstaller automatikusan letölti a frissítéseket, és telepíti azokat a program újraindítását követően. A folyamat során a saját beállításai elveszhetnek. 
-
-Módosítások:
-- {0}
-
-Figyelem: A frissítés közben a BCU könyvtárában levő "Update" mappa, és az "Update.zip" fájl törlésre kerül.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Eltávolítás az Msi használatával</value>
@@ -197,22 +153,9 @@ Figyelem: A frissítés közben a BCU könyvtárában levő "Update" mappa, és 
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Az új visszaállítási pont létrehozása nem sikerült</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value>x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Eltávolítási folyamat</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Most itt hagyhatja a számítógépet</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>A hátrahagyott eltávolítóknak képesnek kell lenniük, a felhasználói beavatkozás nélküli eltávolításra. Ennek ellenére időről-időre ellenőrizze azokat, ha az egyik eltávolító összeomlana.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Feleslegesek/visszamaradtak törlése</value>
@@ -295,16 +238,6 @@ Figyelem: A frissítés közben a BCU könyvtárában levő "Update" mappa, és 
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Biztos benne, hogy szeretné eltávolítani a BCUninstaller-t?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Sajnáljuk, hogy nem tetszett önnek a program! Ha van egy-két perce írjon pár szót a webhelyünkön (http://klocmansoftware.weebly.com/), hogy miért távolította el a BCU-t. Mindent megteszünk, hogy kijavítsuk a valós problémákat.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Szeretne létrehozni egy visszaállítási pontot a folytatás előtt?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Ha nem biztos abban, hogy az eltávolítandó alkalmazás fontos, vagy szükséges-e a rendszere működéséhez, javasolt egy visszaállítási pont létrehozása. 
- Amennyiben a műveletet követően hibákat észlelne, a módosításokat visszavonhatja a Rendszer-visszaállítás segítségével.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Hiba történt a keresőlap megnyitása közben</value>
@@ -468,9 +401,6 @@ Szeretne normál eltávolítást ezekhez az elemekhez, vagy inkább eltávolítj
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>A külső futtatás nem sikerült</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Alapérték</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -490,17 +420,6 @@ Szeretne normál eltávolítást ezekhez az elemekhez, vagy inkább eltávolítj
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Eltávolítók feldolgozása ({0})</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>A "Leállítás" választásával azonnal bezárásra kerül az épp futó eltávolító, és ez azt eredményezheti, hogy az eltávolítás nem lesz teljes. Általában az eltávolító újra futtatható, az eltávolítás befejezése érdekében.
-
-Másik lehetőség, hogy kihagyja ezt a várakozó folyamatot. A kihagyással az eltávolító folytatja a működését, a következő elemre történő lépéssel. Vegye figyelembe, hogy néhány eltávolító nem fog futni, amíg a kihagyott folyamat nem fejeződik be.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Szeretné kihagyni a jelenleg várakozó eltávolítót?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Jelenlegi feladat kihagyása</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Egy másik feladat már folyamatban van. Kérem, hogy várja meg amíg az befejeződik, majd próbálja meg újra.</value>
@@ -526,9 +445,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Ez az alkalmazás nem rendelkezik szabályos eltávolítóval</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Windows-szolgáltatások betöltése...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Indítópult információk frissítése...</value>
@@ -565,15 +481,6 @@ A beállításoknál megpróbálhatja letiltani az összeütközések észlelés
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Néhány eltávolító futtatása nem sikerült</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>A .NET Framework v4.0 nem található</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>A .NET Framework v4.0 nem található, ezért néhány lehetőség letiltásra kerül</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>A v4.0 keretrendszer megléte nem kötelező, de ajánlott. A keretrendszerhez kapcsolódó funkciók letiltásra kerülnek, amíg nem telepíti azt.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Néhány eltávolító nem működött</value>
@@ -652,12 +559,6 @@ A beállításoknál megpróbálhatja letiltani az összeütközések észlelés
   </data>
   <data name="Progress_Finishing_Icons" xml:space="preserve">
     <value>Ikonok betöltése</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>A BCU a(z) {0} verzióra frissült!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Üdvözli a BCU {0} verziója!</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Alvó módba lépés {0} mp múlva. Kattintson az alvó mód beállítás jelölőnégyzetébe a visszavonáshoz.</value>

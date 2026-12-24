@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Programma restanten verwijderen...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Zoeken naar updates...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Er zijn geen registraties, die met uw zoekbegrip overeenkomen.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller Export
-Uitgever | Versie | Datum | Grootte | Registry | De-installatie type | De-installatie string | De-installatie string (stil) | Commentaar</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> Portabel</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Oproep van API mislukt</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Back-up van register is mislukt. Wilt u toch doorgaan?</value>
@@ -125,12 +115,6 @@ Bestanden en mappen worden verplaatst naar de prullenbak, van waaruit u deze kun
   </data>
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Zoeken naar updates</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Online inhoud openen</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Geen verbinding met het Internet. Er is geen netwerk beschibaar.</value>
   </data>
   <data name="MessageBoxes_TaskStopConfirmation_Message" xml:space="preserve">
     <value>Weet u zeker dat u lopende taken wilt beëindigen?</value>
@@ -171,9 +155,6 @@ Bestanden en mappen worden verplaatst naar de prullenbak, van waaruit u deze kun
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Wilt u BCUninstaller daadwerkelijk de-installeren?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Wilt u een herstelpunt maken voordat u verder gaat?</value>
   </data>
   <data name="PropertiesWindow_Table_Name" xml:space="preserve">
     <value>Naam</value>
@@ -219,9 +200,6 @@ Bestanden en mappen worden verplaatst naar de prullenbak, van waaruit u deze kun
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Externe uitvoering is mislukt</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Voorinstelling</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -241,12 +219,6 @@ Bestanden en mappen worden verplaatst naar de prullenbak, van waaruit u deze kun
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Verwerking van de de-installers ({0})</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Wilt u het wachten op de nu lopende de-installatie overslaan?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Actueel uitgevoerde taken overslaan</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Er wordt al een andere de-installatie taak uitgevoerd. Even geduld tot deze is voltooid en probeer het daarna opnieuw.</value>
@@ -299,15 +271,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Het uitvoeren van enkele de-installers is mislukt</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>.NET Framework v4.0 niet gevonden</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>.NET Framework v4.0 werd niet gevonden, enkele functies zullen worden uitgeschakeld</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>Het v4.0 Framework is optioneel, maar wordt aanbevolen. De functies die zijn gebaseerd op dit framework, zullen worden uitgeschakeld totdat u dit installeert.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Enkele de-installers mislukten</value>
@@ -387,27 +350,8 @@ The lists are separated by a single newline.</comment>
   <data name="Progress_Finishing_Icons" xml:space="preserve">
     <value>Pictogrammen laden...</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Controleer dat de netwerkkabel is aangesloten. Indien u gebruik maakt van Wi-Fi, controleer dan de signaalsterkte.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Feedback sturen</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Wilt u mij feedback over BCU sturen?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Dit kost u minder dan een minuut en helpt de ontwikkelinmg van het programma enorm! Elke vorm van feedback is welkom, zoals een foutbericht, verzoeken voor nieuwe functionaliteit(en) of een bedankje!
-
-U kunt dit ook later sturen via de hoofd menubalk (Help -&gt; Feedback sturen).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>De huidige versie is actueel!</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Er werden geen updates gevonden, u heeft de laatste versie.
-
-Mist u functionaliteiten of wilt u een oplossing voor een fout? Stuur mij dan uw feedback via het menu (Help -&gt; Feedback sturen).</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Er werd een fout ontdekt bij het zoeken naar updates!</value>
@@ -428,17 +372,8 @@ Mist u functionaliteiten of wilt u een oplossing voor een fout? Stuur mij dan uw
   <data name="MessageBoxes_TaskStopConfirmation_Title" xml:space="preserve">
     <value>De actuele de-installatie taak beëindigen?</value>
   </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>De keuze 'Beëindigen" sluit onmiddellijk de lopende de-installer en kan er in resulteren dat de de-installatie niet wordt afgesloten. In de regel kunt u de de-installer opnieuw uitvoeren om de de-installatie af te sluiten.
-
-Als alternatief kunt u de wachttijd voor dit proces overslaan. Hierdoor werkt de de-installer door, terwijl de taak naar het volgende onderdeel springt.
-Denk er aan, dat enkele de-installers niet kunnen worden uitgevoerd, voor dat het overgeslagen proces is afgesloten.</value>
-  </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Waardering details</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Windows onderdelen laden...</value>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>De volgende de-installers werden uitgevoerd, mogelijk vanwege een conflict. Wacht tot de andere de-installers zijn voltooid en probeer het opnieuw.
@@ -446,35 +381,12 @@ Denk er aan, dat enkele de-installers niet kunnen worden uitgevoerd, voor dat he
 
 U kunt proberen de detectie van conflicten in de instellingen uit te schakelen, maar dit wordt niet aanbevolen.</value>
   </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller zal automatisch de update downloaden en zal dit na een herstart gebruiken. Houd er rekening mee dat uw instellingen tijdens dit proces verloren kunnen gaan.
-
-Wijzigingen log:
-- {0}
-
-Waarschuwing: tijdens de update worden de map "Update" en het bestand "Update.zip" in de BCU mappen verwijderd.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
-  </data>
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Kon geen nieuw herstelpunt maken</value>
-  </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value> x64</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEBUG</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>De-installatie voortgang</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>U kunt de computer nu uitzetten.</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Resterende de-installers zouden zonder gebruikersinterventie moeten voltooien.
-Van tijd tot tijd zou u moeten controleren of een van de de-installers niet is gecrashed.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Afval/Programma restanten verwijderen</value>
@@ -569,9 +481,6 @@ Van tijd tot tijd zou u moeten controleren of een van de de-installers niet is g
   <data name="PropertiesWindow_Table_ErrorMsi" xml:space="preserve">
     <value>Niets om weer te geven. Dit programmma wordt m.b.v. de Windows Installer (MsiExec) gede-installeerd.</value>
   </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Jammer dat u ons gaat verlaten! Als u enkele minuten heeft, laat mij dan met een kort bericht op mijn website (http://klocmansoftware.weebly.com/) weten waarom u BCU de-installeerde. Ik zal mijn best doen om gemelde problemen op te lossen.</value>
-  </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Bij het openen van de pagina "Zoeken" trad een fout op</value>
   </data>
@@ -626,10 +535,6 @@ Van tijd tot tijd zou u moeten controleren of een van de de-installers niet is g
   <data name="MessageBoxes_TaskStopConfirmation_Details" xml:space="preserve">
     <value>Het voortijdig beëindigen van de taak, maakt dat terugzetten niet mogelijk is.
 De lopende de-installer wordt niet gestopt, deze taak wacht op zijn voltooiing.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Bent u onzeker of de programma's die u wilt de-installeren, belangrijk of voor de systeemstabiliteit vereist zijn? Dan wordt aanbevolen om een herstelpunt te maken.
-Mocht er onverhoopt iets misgaan, dan kunt u met systeemherstel de wijziging(en) ongedaan maken.</value>
   </data>
   <data name="MessageBoxes_NoUninstallersSelectedInfo_Details" xml:space="preserve">
     <value>Om programma's te de-installeren moet u deze eerst in de getoonde lijst selecteren. Als u gebruik maakt van checkboxen, controleer dan dat deze aangevinkt zijn.</value>
@@ -691,12 +596,6 @@ Het kan noodzakelijk zijn om te de-installeren en het dan opnieuw te installeren
   </data>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Selecteer waar de back-up opgeslagen moet worden. Er zal een nieuwe map gemaakt worden.</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU is bijgewerkt naar v{0}!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Welkom bij BCU versie {0}!</value>
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Niets</value>

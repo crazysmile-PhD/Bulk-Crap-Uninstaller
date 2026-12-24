@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Tar bort rester...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Söker efter uppdateringar...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Inga poster matchar dina sökkriterier.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller export
-Utgivare | Version | Datum | Storlek | Register | Avinstallations typ | Avinstallationssträng | Tyst avinstallationssträng | Kommentarer</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> Portable</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Misslyckades att anropa API:en</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Säkerhetskopiering av registret misslyckades, vill du fortsätta ändå?</value>
@@ -124,33 +114,8 @@ Filer och kataloger kommer att flyttas till papperskorgen, du kan återställa d
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Sök efter uppdateringar</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Öppna online-innehåll</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Kan inte ansluta till internet, det finns inga tillgängliga nätverk.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Se till att din nätverkskabel är ansluten. Om du använder Wi-Fi, se till att du har bra signalstyrka.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Skicka feedback</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Vill du skicka feedback angående BCU?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Detta tar mindre än en minut och hjälper utvecklingen enormt! All feedback uppskattas, vare sig det är en buggrapport, en funktionsförfrågan eller ett enkelt tack!
-
-Du kan skicka det senare från toppmenyn (Hjälp-&gt;Skicka feedback).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>Du har den senaste versionen</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Inga uppdateringar hittades för tillfället, du har den senaste versionen.
-
-Vill du ha någon funktionalitet tillagd eller en bugg fixad? Skicka gärna din feedback via menyn "Hjälp-&gt;Skicka feedback".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Ett fel uppstod vid kontroll av uppdateringar</value>
@@ -161,15 +126,6 @@ Vill du ha någon funktionalitet tillagd eller en bugg fixad? Skicka gärna din 
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Ny version {0} är tillgänglig, vill du uppgradera nu?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller kommer automatiskt att hämta uppdateringen och tillämpa den efter en omstart. Observera att du kanske förlorar dina inställningar i processen.
-
-Ändringslogg:
-- {0}
-
-Varning: Under uppdateringen kommer mappen "Update" och filen "Update.zip" inuti BCU-mappen att tas bort.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Avinstallera med Msi</value>
@@ -195,22 +151,9 @@ Varning: Under uppdateringen kommer mappen "Update" och filen "Update.zip" inuti
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Det gick inte att skapa en ny återställningspunkt</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value> x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEBUG</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Avinstallationsförlopp</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Nu kan du låta datorn jobba</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Återstående avinstallationer borde kunna slutföras av sig själv. Du bör ändå kontrollera med jämna mellanrum ifall någon avinstallation kraschar.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Borttagning av skräp/efterlämnade filer</value>
@@ -293,15 +236,6 @@ Varning: Under uppdateringen kommer mappen "Update" och filen "Update.zip" inuti
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Är du säker på att du vill avinstallera BCUninstaller?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Tråkigt att du lämnar! Om du har en minut eller två, vänligen lämna några ord om varför du avinstallerade BCU på min webbplats (http://klocmansoftware.weebly.com/). Jag kommer att göra mitt bästa för att åtgärda eventuella legitima problem.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Vill du skapa en återställningspunkt innan du fortsätter?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Om du är osäker på om de appar du avinstallerar är viktiga eller nödvändiga för systemets stabilitet, rekommenderas det att skapa en återställningspunkt. Om något går fel efter proceduren, kan du sedan använda Systemåterställning för att ångra ändringarna.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Ett fel uppstod när söksidan skulle öppnas.</value>
@@ -465,9 +399,6 @@ Vill du använda synliga avinstallationsprogram för dessa objekt, eller ska de 
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Extern åtgärd misslyckades</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Standard</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -487,17 +418,6 @@ Vill du använda synliga avinstallationsprogram för dessa objekt, eller ska de 
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Bearbetar upptäckta appar, {0} kvar...</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Att välja "Avsluta" kommer omedelbart att stänga den pågående avinstallationen och kan resultera i att avinstallationen inte slutförs. Vanligtvis är det möjligt att köra avinstallationsprogrammet igen för att slutföra avinstallationen.
-
-Alternativt kan du hoppa över att vänta på denna process. Att hoppa över kommer att låta avinstallationen fortsätta arbeta medan uppgiften går vidare till nästa objekt. Tänk på att vissa avinstallationer kan misslyckas med att köras tills den hoppade över processen är färdig.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Vill du hoppa över att vänta på det nuvarande körande avinstallationsprogrammet?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Hoppa över pågående uppgift</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>En annan avinstallation är redan igång. Vänligen vänta tills den är klar och försök sedan igen.</value>
@@ -523,9 +443,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Denna app har inte ett giltigt avinstallationsprogram.</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Laddar Windows Funktioner...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Uppdaterar startinformation…</value>
@@ -562,15 +479,6 @@ Du kan försöka inaktivera kollisionsdetektering i inställningarna, men det re
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Misslyckades med att köra några av avinstallationsprogrammen.</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>.NET Framework 4.0 hittades inte.</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>.NET Framework 4.0 hittades inte, vissa funktioner kommer att inaktiveras.</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>.NET Framework 4.0 är valfritt, men rekommenderas. De funktioner som är beroende av ramverket kommer att vara inaktiverade tills du installerar det.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Några av avinstallationsprogrammen misslyckades.</value>
@@ -679,12 +587,6 @@ Du kan försöka inaktivera kollisionsdetektering i inställningarna, men det re
   </data>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Välj var säkerhetskopian ska sparas. En ny mapp kommer att skapas.</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU har uppdaterats till v{0}!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Välkommen till BCU version {0}!</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Ställer datorn i viloläge om {0}s. Avmarkera kryssrutan för viloläge för att avbryta.</value>

@@ -231,15 +231,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string LoadingDialogTitleLoadingWindowsFeatures {
-            get {
-                return ResourceManager.GetString("LoadingDialogTitleLoadingWindowsFeatures", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string LoadingDialogTitleLookingForJunk {
             get {
                 return ResourceManager.GetString("LoadingDialogTitleLookingForJunk", resourceCulture);
@@ -279,15 +270,6 @@ namespace BulkCrapUninstaller.Properties {
         internal static string LoadingDialogTitleRemovingJunk {
             get {
                 return ResourceManager.GetString("LoadingDialogTitleRemovingJunk", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string LoadingDialogTitleSearchingForUpdates {
-            get {
-                return ResourceManager.GetString("LoadingDialogTitleSearchingForUpdates", resourceCulture);
             }
         }
         
@@ -556,24 +538,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string MessageBoxes_AskToSubmitFeedback_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_AskToSubmitFeedback_Details", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_AskToSubmitFeedback_Message {
-            get {
-                return ResourceManager.GetString("MessageBoxes_AskToSubmitFeedback_Message", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string MessageBoxes_BackupFailedQuestion_Details {
             get {
                 return ResourceManager.GetString("MessageBoxes_BackupFailedQuestion_Details", resourceCulture);
@@ -651,33 +615,6 @@ namespace BulkCrapUninstaller.Properties {
         internal static string MessageBoxes_CantRenameUninstallerKind_Title {
             get {
                 return ResourceManager.GetString("MessageBoxes_CantRenameUninstallerKind_Title", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_CanWalkAwayInfo_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_CanWalkAwayInfo_Details", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_CanWalkAwayInfo_Message {
-            get {
-                return ResourceManager.GetString("MessageBoxes_CanWalkAwayInfo_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_CanWalkAwayInfo_Title {
-            get {
-                return ResourceManager.GetString("MessageBoxes_CanWalkAwayInfo_Title", resourceCulture);
             }
         }
         
@@ -774,15 +711,6 @@ namespace BulkCrapUninstaller.Properties {
         internal static string MessageBoxes_ExternalCommandFailed_Message {
             get {
                 return ResourceManager.GetString("MessageBoxes_ExternalCommandFailed_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_ExternalCommandFailed_Title {
-            get {
-                return ResourceManager.GetString("MessageBoxes_ExternalCommandFailed_Title", resourceCulture);
             }
         }
         
@@ -892,33 +820,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string MessageBoxes_Net4Missing_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_Net4Missing_Details", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_Net4Missing_Message {
-            get {
-                return ResourceManager.GetString("MessageBoxes_Net4Missing_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_Net4Missing_Title {
-            get {
-                return ResourceManager.GetString("MessageBoxes_Net4Missing_Title", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string MessageBoxes_NoJunkFoundInfo_Details {
             get {
                 return ResourceManager.GetString("MessageBoxes_NoJunkFoundInfo_Details", resourceCulture);
@@ -931,33 +832,6 @@ namespace BulkCrapUninstaller.Properties {
         internal static string MessageBoxes_NoJunkFoundInfo_Message {
             get {
                 return ResourceManager.GetString("MessageBoxes_NoJunkFoundInfo_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_NoNetworkConnected_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_NoNetworkConnected_Details", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_NoNetworkConnected_Message {
-            get {
-                return ResourceManager.GetString("MessageBoxes_NoNetworkConnected_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_NoNetworkConnected_Open_online_content {
-            get {
-                return ResourceManager.GetString("MessageBoxes_NoNetworkConnected_Open_online_content", resourceCulture);
             }
         }
         
@@ -1251,15 +1125,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string MessageBoxes_SelfUninstallQuestion_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_SelfUninstallQuestion_Details", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string MessageBoxes_SelfUninstallQuestion_Message {
             get {
                 return ResourceManager.GetString("MessageBoxes_SelfUninstallQuestion_Message", resourceCulture);
@@ -1276,24 +1141,6 @@ namespace BulkCrapUninstaller.Properties {
         }
         
 
-
-
-
-        internal static string MessageBoxes_SysRestoreBeginQuestion_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_SysRestoreBeginQuestion_Details", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_SysRestoreBeginQuestion_Message {
-            get {
-                return ResourceManager.GetString("MessageBoxes_SysRestoreBeginQuestion_Message", resourceCulture);
-            }
-        }
-        
 
 
 
@@ -1314,33 +1161,6 @@ namespace BulkCrapUninstaller.Properties {
         
 
 
-
-
-
-        internal static string MessageBoxes_TaskSkip_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_TaskSkip_Details", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_TaskSkip_Message {
-            get {
-                return ResourceManager.GetString("MessageBoxes_TaskSkip_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string MessageBoxes_TaskSkip_Title {
-            get {
-                return ResourceManager.GetString("MessageBoxes_TaskSkip_Title", resourceCulture);
-            }
-        }
-        
 
 
 
@@ -1497,15 +1317,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string MessageBoxes_Title_Submit_feedback {
-            get {
-                return ResourceManager.GetString("MessageBoxes_Title_Submit_feedback", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string MessageBoxes_UninstallAlreadyRunning_Message {
             get {
                 return ResourceManager.GetString("MessageBoxes_UninstallAlreadyRunning_Message", resourceCulture);
@@ -1582,15 +1393,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string MessageBoxes_UpdateAskToDownload_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_UpdateAskToDownload_Details", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string MessageBoxes_UpdateAskToDownload_Message {
             get {
                 return ResourceManager.GetString("MessageBoxes_UpdateAskToDownload_Message", resourceCulture);
@@ -1622,36 +1424,9 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string MessageBoxes_UpdateUptodate_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_UpdateUptodate_Details", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string MessageBoxes_UpdateUptodate_Message {
             get {
                 return ResourceManager.GetString("MessageBoxes_UpdateUptodate_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string NewsPopup_FirstStartTitle {
-            get {
-                return ResourceManager.GetString("NewsPopup_FirstStartTitle", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string NewsPopup_UpdatedTitle {
-            get {
-                return ResourceManager.GetString("NewsPopup_UpdatedTitle", resourceCulture);
             }
         }
         
@@ -1779,15 +1554,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string Str64Bit {
-            get {
-                return ResourceManager.GetString("Str64Bit", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string StrDebug {
             get {
                 return ResourceManager.GetString("StrDebug", resourceCulture);
@@ -1798,27 +1564,9 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string StrExportHeader {
-            get {
-                return ResourceManager.GetString("StrExportHeader", resourceCulture);
-            }
-        }
-        
-
-
-
         internal static string StrIsPortable {
             get {
                 return ResourceManager.GetString("StrIsPortable", resourceCulture);
-            }
-        }
-        
-
-
-
-        internal static string SysRestoreGenericError {
-            get {
-                return ResourceManager.GetString("SysRestoreGenericError", resourceCulture);
             }
         }
         

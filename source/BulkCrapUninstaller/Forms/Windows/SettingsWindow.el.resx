@@ -108,9 +108,6 @@
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Ερώτηση για διαγραφή υπολειμμάτων από μία σιωπηρή εργασία</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Ποτέ ερώτηση για σχόλια ή βοήθεια</value>
-  </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Αναζήτηση για υπολείμματα μετά την απεγκατάσταση</value>
   </data>

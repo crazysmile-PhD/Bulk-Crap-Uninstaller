@@ -418,7 +418,7 @@ namespace BulkCrapUninstaller.Functions
             return CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisable.MessageBoxes_SelfUninstallQuestion_Title,
                     Localisable.MessageBoxes_SelfUninstallQuestion_Message,
-                    Localisable.MessageBoxes_SelfUninstallQuestion_Details,
+                    null,
                     SystemIcons.Question, Buttons.ButtonUninstall, Buttons.ButtonCancel)) ==
                    CustomMessageBox.PressedButton.Middle;
         }
@@ -506,7 +506,7 @@ namespace BulkCrapUninstaller.Functions
             CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisable.MessageBoxes_Title_Search_for_updates,
                     Localisable.MessageBoxes_UpdateUptodate_Message,
-                    Localisable.MessageBoxes_UpdateUptodate_Details,
+                    null,
                     SystemIcons.Information, Buttons.ButtonClose));
         }
 

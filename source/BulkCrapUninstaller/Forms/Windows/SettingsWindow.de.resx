@@ -159,9 +159,6 @@ Verwenden Sie vollständige Verzeichnispfade, ein Pfad pro Zeile. Ungültige Pfa
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Anzeige von Junk immer mit geringem Vertrauen</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Niemals nach Rückmeldungen und Hilfe fragen</value>
-  </data>
   <data name="groupBoxLanguage.Text" xml:space="preserve">
     <value>Sprache</value>
   </data>

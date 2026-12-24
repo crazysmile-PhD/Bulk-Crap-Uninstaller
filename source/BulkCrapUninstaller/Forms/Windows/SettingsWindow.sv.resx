@@ -108,9 +108,6 @@
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Fråga om att ta bort synliga avinstallationsprogram från en tyst uppgift</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Fråga aldrig efter feedback eller hjälp</value>
-  </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Sök upp skräp efter avinstallation</value>
   </data>

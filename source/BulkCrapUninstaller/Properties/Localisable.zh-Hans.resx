@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>删除残余...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>搜索更新...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>没有与你的搜索条件匹配的条目。</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller导出
-发布者 | 版本 | 日期 | 大小 | 注册表 | 卸载程序类型 | 卸载字符串 | 静默卸载字符串 | 注释</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>便携</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>调用API失败</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>注册表备份失败，还要继续吗?</value>
@@ -124,37 +114,12 @@
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>搜索更新</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>打开联机内容</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>无法连接到互联网，没有可用的网络。</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>确保网线已接入。如果你使用Wi-Fi，请确保信号良好。</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>提交反馈</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>你想发送有关BCU的反馈吗？</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>默认</value>
     <comment>Used in language select box when you want to use the system language</comment>
   </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>这只花费你不到一分钟，但大大有助于开发！感谢所有反馈，无论是错误报告、功能请求还是简单的感谢！
-
-你可以稍后从顶部菜单栏（帮助-&gt;提交反馈）发送。</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>当前版本为最新</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>当前未找到更新，你拥有最新版本。
-
-想要添加一些功能或者修复一个bug吗?请使用"帮助-&gt;提交反馈"菜单将你的反馈发送给我。</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>检查更新时遇到错误</value>
@@ -165,15 +130,6 @@
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>新版本{0}可用,现在更新吗?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller将自动下载更新并在重新启动后应用它。请注意，在此过程中你可能会丢失设置。
-
-更新日志：
-- {0}
-
-警告:在更新过程中，BCU目录中的文件夹"update"和文件"update.zip"将被删除。</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>使用Msi卸载</value>
@@ -199,22 +155,9 @@
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>无法创建新的还原点</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value>x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value>调试</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>卸载进度</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>你现在可以离开电脑</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>其余的卸载程序应该能够在没有任何用户干预的情况下完成。你仍然应该不时检查，以防其中一个卸载程序崩溃。</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>垃圾/残余删除</value>
@@ -297,16 +240,6 @@
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>你确定要卸载BCUninstaller吗?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>很遗憾看到你离开！如果你有一两分钟的时间，请在我的网站上留言说明你为什么卸载BCU(http://klocmansoftware.weebly.com/)。我会尽力解决任何合理的问题。</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>要在继续之前创建还原点吗?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>如果你不确定要卸载的应用程序对系统稳定性是否重要或必需，建议创建还原点。
-如果在此过程之后出现任何中断，则可以使用系统还原回滚更改。</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>打开搜索页面时遇到错误</value>
@@ -407,9 +340,6 @@
     <value>已选中{0}个卸载程序</value>
     <comment>{0} is a number of selected uninstallers</comment>
   </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>跳过当前运行任务</value>
-  </data>
   <data name="JunkRemove_Details_Message" xml:space="preserve">
     <value>评分: {0}
 
@@ -449,12 +379,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Title" xml:space="preserve">
     <value>强制卸载</value>
   </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>未找到.NET Framework v4.0</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>未找到.NET Framework v4.0，某些功能将禁用</value>
-  </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>部分卸载程序失败</value>
   </data>
@@ -472,12 +396,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="LocalizedX509Certificate2_Archived" xml:space="preserve">
     <value>存档</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU已更新到v{0}!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>欢迎使用BCU版本{0}!</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>PC{0}秒后进入睡眠状态。取消选择睡眠复选框以取消。</value>
@@ -545,9 +463,6 @@ The lists are separated by a single newline.</comment>
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>外部执行失败</value>
-  </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>在重新启动应用程序之前，某些设置不会生效。</value>
   </data>
@@ -564,14 +479,6 @@ The lists are separated by a single newline.</comment>
     <value>正在处理检测到的应用程序，剩余{0}个...</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>选择“终止”将立即关闭运行的卸载程序，并且可能导致卸载不完整。通常可以再次运行卸载程序以完成卸载。
-
-或者，你可以跳过等待此过程。跳过将让卸载程序继续工作，而任务移动到下一个项目。请记住，在跳过的过程完成之前，一些卸载程序无法运行。</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>你想跳过等待目前运行的卸载程序吗?</value>
-  </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>另一个卸载任务已在运行。请等待它完成，然后再试一次。</value>
   </data>
@@ -580,9 +487,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>此应用程序没有有效的卸载程序</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>加载Windows功能...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>刷新开机启动项信息...</value>
@@ -596,9 +500,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>部分卸载程序无法运行</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>V4.0框架是可选的，但推荐。依赖框架的功能将被禁用，直到你安装它。</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Header" xml:space="preserve">
     <value>交互卸载失败后你想尝试运行静默卸载吗?</value>

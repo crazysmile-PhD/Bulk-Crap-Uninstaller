@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Suppression des vestiges...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Recherche de mises à jour...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Il n'y a pas d'entrée correspondant à votre critère de recherche.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>Export BCUninstaller 
-Éditeur | Version | Date | Taille | Registre | Type de désinstalleur | Chaîne de désinstallation | Chaîne de désinstallation silencieuse | Commentaires</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> Portable</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Échec en appelant l'API</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Échec en sauvegarde du registre, voulez-vous continuer tout de même ?</value>
@@ -124,33 +114,8 @@ Fichiers et dossiers seront déplacés dans la corbeille, vous pouvez les restau
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Rechercher des mises à jour</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Ouvrir du contenu en ligne</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Connexion à internet impossible, il n'y a pas de réseau disponible.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Vérifiez que le câble réseau est branché. Si vous utilisez le Wi-Fi vérifiez que vous avez une bonne force de signal.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Soumettre un retour</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Voudriez-vous envoyer un retour concernant BCU ?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Cela prendra moins d'une minute mais aidera grandement le développement  ! Tout retour est apprécié, que ce soit un rapport de bogue, une demande de fonction ou un simple merci !
-
-Vous pouvez l'envoyer plus tard à partir de la barre de menu du haut (Aide-&gt;Soumettre un retour).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>La version courante est à jour</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Aucune mise à jour n'a été trouvée pour l'heure, vous avez la dernière version.
-
-Vous voulez ajouter une fonctionnalité ou corriger une bogue ? Merci de m'envoyer votre retour en utilisant le menu "Aide-&gt;Soumettre un retour".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Erreur rencontrée en vérifiant les mises à jour</value>
@@ -161,15 +126,6 @@ Vous voulez ajouter une fonctionnalité ou corriger une bogue ? Merci de m'envoy
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Nouvelle version {0} disponible, voulez-vous mettre à jour maintenant ?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller téléchargera automatiquement la mise à jour et l'appliquera après un redémarrage. Merci de noter que vous pouvez perdre vos réglages dans l'opération. 
-
-Journal de changement :
-- {0}
-
-Attention : pendant la mise à jour le dossier "Update" et le fichier "Update.zip" dans le dossier de BCU seront supprimés.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Désinstaller en utilisant Msi</value>
@@ -195,22 +151,9 @@ Attention : pendant la mise à jour le dossier "Update" et le fichier "Update.zi
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Échec en créant un nouveau point de restauration</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value> x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Progression de la désinstallation</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Vous pouvez maintenant laisser l'ordinateur</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Les désinstalleurs restants devraient pouvoir terminer sans aucune intervention de l'utilisateur. Vous devriez quand même vérifier de temps en temps au cas où un des désinstalleurs plante.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Suppression des déchets/vestiges</value>
@@ -293,16 +236,6 @@ Attention : pendant la mise à jour le dossier "Update" et le fichier "Update.zi
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Êtes-vous sur de vouloir désinstaller BCUninstaller ?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Je suis désolé de vous voir partir ! Si vous avez une minute ou deux merci de laisser un mot sur mon site web (http://klocmansoftware.weebly.com/)  pour dire pourquoi vous désinstallez BCU. Je ferai de mon mieux pour réparer tout problème légitime.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Voulez-vous créer un point de restauration avant de continuer ?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Si vous n'êtes pas sûr que les applications que vous désinstallez sont importantes ou nécessaires à la stabilité du système, il est recommandé de créer un point de restauration. 
-Si quelque chose est rompu après la procédure vous pouvez alors utiliser la Restauration du système pour revenir sur les changements.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Erreur rencontrée en ouvrant la page de recherche</value>
@@ -474,9 +407,6 @@ Voulez-vous utiliser les désinstalleurs "causants" pour ces éléments, ou doiv
   <data name="LoadingDialogTitlePreUninstallCommands" xml:space="preserve">
     <value>Lancement de commandes pré-désinstallation...</value>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Échec d'exécution externe</value>
-  </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Certains paramètres ne prendront pas effet jusqu'à ce que l'application soit relancée.</value>
   </data>
@@ -492,17 +422,6 @@ Voulez-vous utiliser les désinstalleurs "causants" pour ces éléments, ou doiv
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Traitement des applications détectées, ({0}) restantes...</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Sélectionner "Terminer" fermera immédiatement le désinstalleur en cours et pourrait aboutir à une désinstallation incomplète. D'ordinaire, il est possible de relancer le désinstalleur pour finir la désinstallation.
-
-Alternativement, vous pouvez passer l'attente de ce processus. Passer laissera le désinstalleur continuer à travailler pendant que la tâche passera à l'élément suivant. Gardez à l'esprit que quelques désinstalleurs peuvent échouer à se lancer jusqu'à ce que le processus passé se termine.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Voulez-vous passer l'attente pour le désinstalleur en cours ?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Passer la tâche en cours</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Une autre tâche de désinstallation est déjà en cours. Merci d'attendre qu'elle ait fini puis réessayer.</value>
@@ -528,9 +447,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Cette application n'a pas un désinstalleur valide</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Chargement des Fonctionnalités Windows...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Rafraîchissement des informations de démarrage...</value>
@@ -567,15 +483,6 @@ Vous pouver tenter de désactiver la prévention de collision dans les réglages
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Échec au lancement de certains des désinstalleurs</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>Framework .NET 4.0 introuvable</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>Framework .NET 4.0 introuvable, certaines fonctions seront désactivées</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>Le Framework .NET 4.0 est optionnel, mais recommandé. Les fonctions reposant sur le framework seront désactivées jusqu'à son installation.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Quelques désinstalleurs ont échoué</value>
@@ -684,12 +591,6 @@ Vous pouver tenter de désactiver la prévention de collision dans les réglages
   </data>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Sélectionner où enregistrer la sauvegarde. Un nouveau dossier sera créé.</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU a été mis à jour en v{0} !</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Bienvenue à BCU version {0} !</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Mise en veille du PC dans {0}s. Décocher la case veille pour annuler.</value>

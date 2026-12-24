@@ -137,9 +137,6 @@ BCU будет ждать завершения одной команды для 
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Всегда показывать мусорные с низким рейтингом</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Никогда не просить отзыв или помощь</value>
-  </data>
   <data name="checkBoxScanSteam.Text" xml:space="preserve">
     <value>Steam</value>
   </data>

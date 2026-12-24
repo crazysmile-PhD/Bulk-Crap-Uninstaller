@@ -137,9 +137,6 @@ Použít celou cestu ke složce, jedna cesta na řádek. Neplatné cesty a neexi
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Vždy zobrazovat nepotřebné s nízkou důvěrou</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Nepožadovat zpětnou vazbu, nebo pomoc</value>
-  </data>
   <data name="checkBoxScanSteam.Text" xml:space="preserve">
     <value>Steam</value>
   </data>

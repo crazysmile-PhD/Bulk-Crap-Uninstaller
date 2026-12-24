@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Видалення залишків...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Пошук оновлень...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Немає записів, що відповідають критеріям пошуку.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>Експорт BCUninstaller
-Видавець | Версія | Дата | Розмір | Реєстр | Тип деінсталятора | Команда видалення | Команда тихого видалення | Коментарі</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Портативна</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Не вдалося викликати API</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Не вдалося створити резервну копію реєстру, продовжити попри це?</value>
@@ -124,33 +114,8 @@
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Пошук оновлень</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Відкрити онлайн-вміст</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Не вдається підключитися до інтернету, немає доступних мереж.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Переконайтеся, що мережевий кабель підключено. Якщо Ви використовуєте Wi-Fi, переконайтеся у достатній силі сигналу.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Надіслати відгук</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Бажаєте надіслати відгук щодо BCU?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Це займе менше хвилини, але значно допоможе розробці! Будь-який відгук цінний — чи то повідомлення про помилку, запит нової функції, чи просто подяка!
-
-Ви можете надіслати його пізніше через верхнє меню (Довідка-&gt;Надіслати відгук).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>Поточна версія є актуальною</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Оновлень наразі не знайдено, у Вас остання версія.
-
-Бажаєте, щоб з'явилася нова функція або було виправлено помилку? Будь ласка, надішліть відгук через меню "Довідка-&gt;Надіслати відгук".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Під час перевірки оновлень сталася помилка</value>
@@ -163,15 +128,6 @@
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Доступна нова версія {0}, бажаєте оновитися зараз?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller автоматично завантажить оновлення та застосує його після перезапуску програми. Зверніть увагу, що під час цього процесу Ви можете втратити свої налаштування.
-
-Зміни:
-- {0}
-
-Увага: під час оновлення тека "Update" та файл "Update.zip" всередині каталогу BCU будуть видалені.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Видалити за допомогою Msi</value>
@@ -197,22 +153,9 @@
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Не вдалося створити нову точку відновлення</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value>x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value>Налагодження</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Перебіг видалення</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Тепер Ви можете відійти від комп'ютера</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Інші деінсталятори мають завершити роботу без втручання користувача. Втім, час від часу перевіряйте процес на випадок збою одного з них.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Видалення сміття/залишків</value>
@@ -295,16 +238,6 @@
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Ви впевнені, що хочете видалити BCUninstaller?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Шкода, що Ви йдете! Якщо у Вас є хвилина-дві, будь ласка, напишіть кілька слів про причину видалення BCU на моєму сайті (http://klocmansoftware.weebly.com/). Я зроблю все можливе, щоб виправити будь-які реальні проблеми.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Бажаєте створити точку відновлення перед продовженням?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Якщо Ви не впевнені, чи є програми, які видаляєте, важливими або необхідними для стабільності системи, рекомендується створити точку відновлення.
- Якщо після цієї процедури щось перестане працювати, Ви зможете скористатися відновленням системи, щоб відкотити зміни.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Під час відкриття сторінки пошуку сталася помилка</value>
@@ -468,9 +401,6 @@
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Помилка виконання зовнішньої команди</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>За замовчуванням</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -490,17 +420,6 @@
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Обробка виявлених програм, залишилося {0}...</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Вибір "Перервати" негайно закриє запущений деінсталятор і може призвести до незавершеного видалення. Зазвичай можна запустити деінсталятор знову, щоб завершити видалення.
-
-Також Ви можете пропустити очікування цього процесу. Пропуск дозволить деінсталятору продовжити роботу, тоді як завдання перейде до наступного елемента. Майте на увазі, що деякі деінсталятори можуть не запуститися, доки не завершиться пропущений процес.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Бажаєте пропустити очікування завершення поточного деінсталятора?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Пропустити поточне завдання</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Уже виконується інше завдання видалення. Зачекайте на його завершення і спробуйте знову.</value>
@@ -526,9 +445,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Ця програма не має дійсного деінсталятора</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Завантаження компонентів Windows...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Оновлення інформації про автозапуск...</value>
@@ -565,15 +481,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Не вдалося запустити деякі деінсталятори</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>.NET Framework v4.0 не знайдено</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>.NET Framework v4.0 не знайдено, деякі функції будуть вимкнені</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>Framework v4.0 є необов'язковим, але рекомендованим. Функції, що залежать від .NET, будуть вимкнені, доки Ви його не встановите.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Деякі деінсталятори завершилися невдало</value>
@@ -682,12 +589,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Виберіть, де зберегти резервну копію. Буде створено нову теку.</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU оновлено до v{0}!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Ласкаво просимо до BCU версії {0}!</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Перехід комп'ютера в режим сну через {0}с. Зніміть прапорець сну, щоб скасувати. </value>

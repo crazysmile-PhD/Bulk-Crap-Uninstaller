@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Removing leftovers...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Searching for updates...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>There are no entries matching your search criteria.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller export
-Publisher | Version | Date | Size | Registry | Uninstaller type | Uninstall string | Quiet uninstall string | Comments</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Portable</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Failed to call the API</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Registry backup failed, do you want to continue anyway?</value>
@@ -124,33 +114,8 @@ Files and directories will be moved to the recycle bin, you can restore them fro
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Search for updates</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Open on-line content</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Can't connect to the internet, there are no networks available.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Make sure that your network cable is plugged in. If you are using Wi-Fi ensure that you have good signal strength.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Submit feedback</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Would you like to send feedback concerning BCU?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>This will take you less than a minute but help the development greatly! All feedback is appreciated, be it a bug report, feature request or a simple thanks!
-
-You can send it later from the top menu bar (Help-&gt;Submit feedback).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>Current version is up to date</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>No updates were found at this time, you have the latest version.
-
-Want some functionality added or a bug fixed? Please send me your feedback using "Help-&gt;Submit feedback" menu.</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Encountered an error while checking for updates</value>
@@ -163,15 +128,6 @@ Want some functionality added or a bug fixed? Please send me your feedback using
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>New version {0} is available, do you want to upgrade now?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller will automatically download the update and apply it after a restart. Please note that you might lose your settings in the process. 
-
-Changelog:
-- {0}
-
-Warning: During update the folder "Update" and the file "Update.zip" inside of the BCU directory will be removed.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Uninstall using Msi</value>
@@ -197,22 +153,9 @@ Warning: During update the folder "Update" and the file "Update.zip" inside of t
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Failed to create a new restore point</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value>x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Uninstall progress</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>You can now leave the computer</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Remaining uninstallers should be able to complete without any user intervention. You should still check in from time to time in case one of the uninstallers crashes.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Junk/Leftover removal</value>
@@ -295,16 +238,6 @@ Warning: During update the folder "Update" and the file "Update.zip" inside of t
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Are you sure you want to uninstall BCUninstaller?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>I'm sorry to see you leave! If you have a minute or two please drop a word on why you uninstalled BCU on my website (http://klocmansoftware.weebly.com/). I'll do my best to fix any legitimate problems.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Do you want to create a restore point before continuing?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>If you are unsure if applications you are uninstalling are important or required to system stability it is recommended to create a restore point. 
- If anything breaks after the procedure you can then use System Restore to roll back the changes.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>An error has been encountered while opening the search page</value>
@@ -472,9 +405,6 @@ Do you want to use "loud" uninstallers for those items, or should they be remove
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>External execute failed</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Default</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -494,17 +424,6 @@ Do you want to use "loud" uninstallers for those items, or should they be remove
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Processing detected applications, {0} left...</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Selecting "Terminate" will immediately close the running uninstaller and might result in uninstallation not being completed. Usually it is possible to run the uninstaller again to finish the uninstallation.
-
-Alternatively you can skip waiting for this process. Skipping will let the uninstaller continue working while the task moves on to the next item. Keep in mind that some uninstallers can fail to run until the skipped process finishes.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Do you want to skip waiting for the currently running uninstaller?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Skip currently running task</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Another uninstall task is already running. Please wait for it to finish and then try again.</value>
@@ -530,9 +449,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>This application does not have a valid uninstaller</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Loading Windows Features...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Refreshing startup information...</value>
@@ -569,15 +485,6 @@ You can try disabling collision detection in the settings, but it is not recomme
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Failed to run some of the uninstallers</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>.NET Framework v4.0 not found</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>.NET Framework v4.0 was not found, some features will be disabled</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>The v4.0 framework is optional, but recommended. The features that rely on the framework will be disabled until you install it.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Some uninstallers failed</value>
@@ -686,12 +593,6 @@ You can try disabling collision detection in the settings, but it is not recomme
   </data>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Select where to save the backup. A new directory will be created.</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU has been updated to v{0}!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Welcome to BCU version {0}!</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Putting PC to sleep in {0}s. Uncheck the sleep checkbox to cancel.</value>

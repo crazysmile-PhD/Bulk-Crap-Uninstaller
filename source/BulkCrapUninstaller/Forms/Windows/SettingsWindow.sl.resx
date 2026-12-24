@@ -137,9 +137,6 @@ Uporabite polne poti imenikov, eno pot na vrstico. Neveljavne poti in neobstoje�
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Vedno pokaži smeti z nizko oceno</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Nikoli ne prosi za pomoč</value>
-  </data>
   <data name="checkBoxScanSteam.Text" xml:space="preserve">
     <value>Steam</value>
   </data>

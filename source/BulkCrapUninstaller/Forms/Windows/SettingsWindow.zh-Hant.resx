@@ -108,9 +108,6 @@
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>從靜默卸載工作中刪除交互移除程式時詢問</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>從不詢問回饋或幫助</value>
-  </data>
   <data name="label1.Text" xml:space="preserve">
     <value>解除安裝後搜尋垃圾</value>
   </data>

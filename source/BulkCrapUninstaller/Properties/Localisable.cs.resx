@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Odstranění pozůstatků ...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Hledání aktualizací ...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Nejsou k dispozici žádné záznamy odpovídající hledanému řetězeci.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller export
-Vydavatel | Verze | Datum | Velikost | Registr | Typ odinstalátoru | Odinstalovat řetězec | Tichá odinstalace řetězece | Komentáře</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Přenosná</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Nepodařilo se volání API</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Zálohování registru selhalo, chcete přesto pokračovat?</value>
@@ -124,33 +114,8 @@ Soubory a adresáře budou přesunuty do koše, můžete je obnovit tam.</value>
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Vyhledat aktualizace</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Otevřená on-line obsah</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Nelze se připojit k internetu, není k dispozici žádné připojení k síti.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Ujistěte se, že síťový kabel je zapojen. Pokud používáte Wi-Fi, ujistěte, že máte dobrou sílu signálu.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Odeslat zpětnou vazbu</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Chcete poslat zpětnou vazbu týkající se BCU?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Bude vám trvat méně než minutu, ale muže nám to pomoc při vývoji programu! Všechny názory a připomínky jsou vítány!
-
-Můžete ji poslat později přes pozici v horním menu (Nápověda-&gt; Odeslat zpětné vazby).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>Současná verze je aktuální</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Nebyly nalezeny žádné aktualizace, máte nejnovější verzi programu.
-
-Ty čekají na nové funkce nebo zlepšit chybu? Dejte mi vědět, přes menu "Nápověda-&gt; Odeslat zpětné vazby".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Došlo k chybě při kontrole aktualizací</value>
@@ -161,15 +126,6 @@ Ty čekají na nové funkce nebo zlepšit chybu? Dejte mi vědět, přes menu "N
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Nová verze {0} je k dispozici, chcete upgradovat teď?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller automaticky stáhne aktualizaci a aplikuje po restartu. Vezměte prosím na vědomí, že může dojít ke ztrátě nastavení v procesu.
-
-changelog:
-- {0}
-
-Upozornění: Během aktualizace bude odstraněna složka "Update" a soubor "Update.zip" uvnitř adresáře BCU.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Odinstalace pomocí Msi</value>
@@ -195,22 +151,9 @@ Upozornění: Během aktualizace bude odstraněna složka "Update" a soubor "Upd
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Nepodařilo se vytvořit nový bod obnovení</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value>x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Odinstalační proces</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Nyní můžete opustit počítač</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Ostatní odinstalace jsou schopen se dokončit bez vašeho zásahu. Přesto, tu a tam zkontrolujte, zda některá z odinstalací, nezaznamenala neočekávanou chybu.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Nevyžádané/Zbylé odstranění</value>
@@ -293,16 +236,6 @@ Upozornění: Během aktualizace bude odstraněna složka "Update" a soubor "Upd
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Jste si jisti, že chcete odinstalovat BCUninstaller?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Je mi líto, že odcházíte! Pokud máte minutu nebo dvě, prosím napište slovo o tom, proč jste odinstalovali BCU na mých webových stránkách (http://klocmansoftware.weebly.com/). Budu se snažit opravit legitimní problémy.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Chcete vytvořit bod obnovení před instalací?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Pokud si nejste jisti, zda aplikace, které chcete odinstalovat, jsou důležité nebo nutné pro stabilitou systému doporučuje se vytvořit bod obnovení.
-  Kdyby se něco poškodilo po zákroku pak můžete použít nástroje Obnovení systému a vrátit změny zpět.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Byla nalezena chyba při otevírání vyhledávací stránku</value>
@@ -466,9 +399,6 @@ Ponechat je v úloze a použijte "hlasité" odinstalace nebo zcela odstranit z �
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Chyba při vykonání příkazu</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Výchozí</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -488,17 +418,6 @@ Ponechat je v úloze a použijte "hlasité" odinstalace nebo zcela odstranit z �
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Zpracování odinstalace ({0})</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Volba "Ukončit" se okamžitě uzavře běžící odinstalace a může způsobit že odinstalace není dokončena. Obvykle je možné spustit odinstalátor znovu a dokončit odinstalování.
-
-Případně můžete přeskočit čekání na tento proces. Přeskakování umožní v odinstalaci pokračovat, zatímco úkol přesune na další položku. Mějte na paměti, že některé odinstalace mohou selhat, pokud proces přeskočí a nedokončí.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Chcete přeskočit čekání na spuštění odinstalování?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Přeskočit aktuálně běžící úlohy</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Další odinstalace probíhá. Prosím, vyčkejte na dokončení procesu a zkuste to znovu.</value>
@@ -524,9 +443,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Tato aplikace nemá platný odinstalalátor</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Windows Vlastnosti se Načítájí ...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Aktualizace startup informací ...</value>
@@ -563,15 +479,6 @@ Můžete zkusit zakázat detekci kolizí v nastavení, není doporučeno.</value
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Nepodařilo se spustit některé odinstalace programů</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>.NET framework v4.0 nebyla nalezena.</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>.NET framework v4.0 nebylo nalezeno, budou zakázány některé funkce</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>Framework v4.0 je nepovinný, ale doporučený. Funkce které spoléhají na framework budou zakázány, dokud nebude nainstalován.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Některé odinstalace selhaly</value>

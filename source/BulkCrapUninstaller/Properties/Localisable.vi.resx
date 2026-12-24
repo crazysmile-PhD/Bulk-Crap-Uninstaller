@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Đang xóa bỏ các tàn dư...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Đang tìm kiếm các bản cập nhật...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Không có mục nào trùng khớp với tiêu chí tìm kiếm của bạn.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller export
-Publisher | Version | Date | Size | Registry | Uninstaller type | Uninstall string | Quiet uninstall string | Comments</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Bản không cần cài đặt (Portable)</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Gọi hàm API thất bại</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Quá trình sao lưu Registry đã thất bại, bạn có muốn tiếp tục không?</value>
@@ -124,33 +114,8 @@ Các tệp tin và thư mục tàn dư sẽ được chuyển vào Thùng rác (
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Tìm kiếm bản cập nhật</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Mở nội dung trực tuyến</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Không thể kết nối Internet hoặc không có mạng.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Hãy chắc chắn rằng cáp mạng của bạn đã được cắm chặt. Nếu bạn sử dụng Wi-Fi, hãy đảm bảo rằng bạn đang có cường độ tín hiệu tốt.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Gửi phản hồi</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Bạn có muốn gửi phản hồi đóng góp ý kiến cho BCU không?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Sẽ mất chưa đầy một phút nhưng giúp ích rất lớn cho quá trình phát triển ứng dụng! Mọi phản hồi đều được trân trọng, cho dù đó là báo cáo lỗi, yêu cầu tính năng hay chỉ là một lời cảm ơn đơn giản!
-
-Bạn có thể gửi phản hồi sau từ thanh menu phía trên (Trợ giúp -&gt; Gửi phản hồi).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>Phiên bản hiện tại đã là mới nhất</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Không tìm thấy bản cập nhật nào vào lúc này, bạn đang dùng phiên bản mới nhất.
-
-Bạn có muốn đề xuất thêm tính năng hoặc báo cáo lỗi không? Hãy gửi phản hồi cho tôi bằng menu "Trợ giúp -&gt; Gửi phản hồi".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Đã xảy ra lỗi trong quá trình kiểm tra cập nhật</value>
@@ -161,14 +126,6 @@ Bạn có muốn đề xuất thêm tính năng hoặc báo cáo lỗi không? H
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Đã có phiên bản mới {0}, bạn có muốn nâng cấp ngay bây giờ không?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller sẽ tự động tải xuống bản cập nhật và áp dụng sau khi khởi động lại. Lưu ý rằng các thiết lập cài đặt của bạn có thể bị mất trong quá trình này.
-
-Nhật ký thay đổi (Changelog):\n- {0}
-
-Cảnh báo: Trong quá trình cập nhật, thư mục "Update" và tệp "Update.zip" bên trong thư mục gốc của BCU sẽ bị xóa bỏ.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Gỡ cài đặt bằng MSI</value>
@@ -194,22 +151,9 @@ Cảnh báo: Trong quá trình cập nhật, thư mục "Update" và tệp "Upda
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Tạo điểm khôi phục (restore point) thất bại</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value> x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value> GỠ LỖI (DEBUG)</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Tiến trình gỡ cài đặt</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Bạn có thể rời khỏi máy tính ngay bây giờ</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Các trình gỡ cài đặt còn lại trong danh sách hàng đợi đã có thể tự hoàn thành mà không cần bất kỳ sự can thiệp nào của người dùng. Tuy nhiên, bạn vẫn nên kiểm tra lại đề phòng trường hợp một trong các bộ gỡ cài đặt bị sập (crash).</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Xoá bỏ rác/tàn dư</value>
@@ -292,16 +236,6 @@ Cảnh báo: Trong quá trình cập nhật, thư mục "Update" và tệp "Upda
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Bạn có chắc là muốn gỡ cài đặt BCUninstaller không?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Rất tiếc khi thấy bạn không còn sử dụng phần mềm nữa! Nếu bạn có vài phút rảnh rỗi, vui lòng để lại vài lời góp ý về lý do tại sao bạn gỡ cài đặt BCU trên trang web của tôi (http://klocmansoftware.weebly.com/). Tôi sẽ cố gắng hết sức để khắc phục các sự cố này.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Bạn có muốn tạo một điểm khôi phục (Restore point) trước khi tiếp tục không?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Nếu bạn không chắc chắn liệu các ứng dụng mình sắp gỡ cài đặt có quan trọng hoặc cần thiết cho sự ổn định của hệ thống hay không, bạn nên tạo một điểm khôi phục.
-Nếu có bất kỳ sự cố nào xảy ra sau quá trình này, bạn có thể sử dụng tính năng System Restore của Windows để hoàn tác lại các thay đổi.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Đã xảy ra lỗi trong quá trình mở trang tìm kiếm trực tuyến</value>
@@ -465,9 +399,6 @@ Bạn có muốn sử dụng trình gỡ cài đặt gốc cho những mục nà
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Thực thi lệnh bên ngoài thất bại</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Mặc định</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -487,17 +418,6 @@ Bạn có muốn sử dụng trình gỡ cài đặt gốc cho những mục nà
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Đang xử lý các ứng dụng được phát hiện, còn lại {0}...</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Nếu chọn "Chấm dứt" thì cửa sổ gỡ cài đặt đang chạy sẽ bị đóng ngay lập tức và có thể dẫn đến việc gỡ cài đặt chưa được hoàn tất. Thông thường, bạn có thể chạy lại trình gỡ cài đặt đó sau này để hoàn thành lại.
-
-Hoặc bạn có thể chọn bỏ qua việc chờ đợi tiến trình này. Việc bỏ qua sẽ cho phép trình gỡ cài đặt tiếp tục chạy ngầm trong khi tác vụ của BCU chuyển ngay sang mục tiếp theo. Hãy lưu ý rằng một số trình gỡ cài đặt tiếp theo có thể không chạy được cho đến khi tiến trình bị bỏ qua hoàn tất hoàn toàn.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Bạn có muốn bỏ qua việc chờ đợi trình gỡ cài đặt hiện đang chạy không?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Bỏ qua tác vụ hiện đang chạy</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Một tác vụ gỡ cài đặt khác hiện đang được thực thi. Vui lòng chờ cho tác vụ đó hoàn tất và thử lại sau.</value>
@@ -523,9 +443,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Ứng dụng này không có trình gỡ cài đặt hợp lệ</value>
-  </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Đang tải Windows Features...</value>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Đang làm mới thông tin khởi động...</value>
@@ -562,15 +479,6 @@ Bạn có thể thử tắt tính năng phát hiện xung đột trong phần c�
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Không thể khởi chạy một số trình gỡ cài đặt</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>Không tìm thấy .NET Framework v4.0</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>Một số tính năng nâng cao sẽ bị vô hiệu hóa do không tìm thấy .NET Framework v4.0</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>.NET framework v4.0 là tùy chọn nhưng khuyến nghị nên được cài đặt. Các tính năng phụ thuộc vào framework sẽ bị vô hiệu hoá cho đến khi bạn cài đặt chúng.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Một số trình gỡ cài đặt gặp lỗi</value>
@@ -634,12 +542,6 @@ Bạn có thể thử tắt tính năng phát hiện xung đột trong phần c�
   </data>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Chọn nơi để lưu bản sao lưu. Một thư mục mới sẽ được tạo.</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU đã được cập nhật lên v{0}!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Chào mừng bạn đến với BCU phiên bản {0}!</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Máy tính sẽ chuyển sang chế độ ngủ (Sleep) sau {0} giây nữa. Bỏ tích để hủy bỏ.</value>

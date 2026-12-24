@@ -108,9 +108,6 @@
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Hỏi trước khi xóa các trình gỡ có giao diện (Loud) khỏi tác vụ yên lặng</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Không bao giờ hỏi xin phản hồi hoặc trợ giúp</value>
-  </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Tìm kiếm dữ liệu rác sau khi gỡ cài đặt</value>
   </data>
