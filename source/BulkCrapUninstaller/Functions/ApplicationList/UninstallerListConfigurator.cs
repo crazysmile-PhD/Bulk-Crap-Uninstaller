@@ -112,7 +112,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                        (string.IsNullOrEmpty(_filteringFilterCondition.FilterText) || _filteringFilterCondition.TestEntry(entry) == true);
 
             if (_settings.Settings.FilterHideMicrosoft && !string.IsNullOrEmpty(entry.Publisher) &&
-                entry.Publisher.Contains("Microsoft"))
+                entry.Publisher.Contains("Microsoft", StringComparison.OrdinalIgnoreCase))
                 return false;
 
             if (!_settings.Settings.FilterShowStoreApps && entry.UninstallerKind == UninstallerType.StoreApp)
@@ -170,7 +170,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 {
                     return time.IsDefault() ? Localisable.Empty : time.ToShortDateString();
                 }
-                catch (SystemException)
+                catch (ArgumentOutOfRangeException)
                 {
                     return Localisable.NotAvailable;
                 }

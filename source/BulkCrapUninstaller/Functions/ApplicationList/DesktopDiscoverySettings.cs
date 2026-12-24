@@ -19,7 +19,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         internal static ApplicationDiscoveryOptions Capture(Settings settings, IApplicationInfoCache? cache,
             CustomNotesManager? notes = null, Action<Exception>? reportNoteError = null)
         {
-            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            ArgumentNullException.ThrowIfNull(settings);
             return new ApplicationDiscoveryOptions
             {
                 ScanRegistry = settings.ScanRegistry,

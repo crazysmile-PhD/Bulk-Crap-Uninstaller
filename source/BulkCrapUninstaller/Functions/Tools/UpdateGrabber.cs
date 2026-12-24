@@ -10,7 +10,12 @@ namespace BulkCrapUninstaller.Functions.Tools;
 
 internal static class UpdateGrabber
 {
-    private static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+    private static readonly HttpClient Client = new(new HttpClientHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        CheckCertificateRevocationList = true
+    })
     {
         Timeout = TimeSpan.FromSeconds(10)
     };

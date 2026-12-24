@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -16,7 +17,7 @@ using Klocman.Forms.Tools;
 
 namespace BulkCrapUninstaller.Forms
 {
-    public partial class SettingsWindow : Form
+    internal partial class SettingsWindow : Form
     {
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
         private bool _restartNeeded;
@@ -175,7 +176,7 @@ namespace BulkCrapUninstaller.Forms
                 throw new InvalidOperationException();
         }
 
-        private void BackupSettingChanged(object sender, SettingChangedEventArgs<YesNoAsk> args)
+        private void BackupSettingChanged(object? sender, SettingChangedEventArgs<YesNoAsk> args)
         {
             switch (args.NewValue)
             {

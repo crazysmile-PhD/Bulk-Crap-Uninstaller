@@ -142,7 +142,7 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        public static Version AssemblyVersion => Assembly.GetExecutingAssembly().GetName().Version;
+        public static Version AssemblyVersion => Program.AssemblyVersion;
 
         private void button1_Click(object sender, EventArgs e)
         {

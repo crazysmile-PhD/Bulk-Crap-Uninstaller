@@ -17,7 +17,7 @@ internal static class SettingsChoices
 
     internal static void SelectLanguage(ComboBox box, string name)
     {
-        var options = box.Items.OfType<Choice<CultureInfo>>();
+        var options = box.Items.OfType<Choice<CultureInfo>>().ToArray();
         var match = options.FirstOrDefault(x => x.Value.Name == name);
         if (match == null && !string.IsNullOrEmpty(name))
         {

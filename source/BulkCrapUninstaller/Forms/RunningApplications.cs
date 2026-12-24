@@ -10,6 +10,7 @@ using System.Windows.Forms;
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Functions.ApplicationList;
 using BulkCrapUninstaller.Properties;
+using Klocman;
 using Klocman.Tools;
 using UninstallTools;
 
@@ -67,7 +68,7 @@ internal static class RunningApplications
                     if (paths.Matches(main) || process.Modules.Cast<ProcessModule>().Any(m => paths.Matches(m.FileName)))
                         matches.Add(Instance.Capture(process));
                 }
-                catch (SystemException)
+                catch (Exception ex) when (ExternalFailure.Deployment(ex))
                 {
                     // Processes can exit or deny access during enumeration.
                 }

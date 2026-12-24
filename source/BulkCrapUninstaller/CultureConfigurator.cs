@@ -15,7 +15,7 @@ internal static class CultureConfigurator
 
     // Only the language picker needs a directory listing. ResourceManager already understands
     // regional fallbacks (for example zh-TW -> zh-Hant and pt-PT -> pt).
-    private static IReadOnlyList<CultureInfo> FindTranslations()
+    private static List<CultureInfo> FindTranslations()
     {
         var languages = new List<CultureInfo> { CultureInfo.GetCultureInfo("en-US") };
         try

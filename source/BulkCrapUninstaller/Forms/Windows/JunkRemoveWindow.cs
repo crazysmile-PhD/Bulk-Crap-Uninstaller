@@ -12,6 +12,7 @@ using System.Linq;
 using System.Windows.Forms;
 using ModelList;
 using BulkCrapUninstaller.Functions;
+using BulkCrapUninstaller.Functions.Tools;
 using BulkCrapUninstaller.Properties;
 using Klocman;
 using Klocman.Extensions;
@@ -24,7 +25,7 @@ using UninstallTools.Junk.Containers;
 
 namespace BulkCrapUninstaller.Forms
 {
-    public partial class JunkRemoveWindow : Form
+    internal partial class JunkRemoveWindow : Form
     {
         private static readonly string SelectionBoxText = Localisable.JunkRemove_SelectionBoxText;
 
@@ -183,13 +184,10 @@ namespace BulkCrapUninstaller.Forms
             {
                 Directory.CreateDirectory(dir);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ExternalFailure.Path(ex))
             {
-
-                if (ex is FileNotFoundException or UnauthorizedAccessException)
-                    PremadeDialogs.GenericError("You do not have access to this path, choose a different path. If you use controlled folders, try turning them off or adding BCU to exclusions.");
-
-                throw new OperationCanceledException();
+                PremadeDialogs.GenericError(ex);
+                throw new OperationCanceledException(ex.Message, ex);
             }
 
             RunBackup(dir);
@@ -247,52 +245,22 @@ namespace BulkCrapUninstaller.Forms
 
         private void copyToClipboardToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            try
-            {
-                var items = objectListViewMain.SelectedObjects.Select(x => x.ToLongString()).ToArray();
-
-                if (items.Any())
-                {
-                    Clipboard.SetText(string.Join(Environment.NewLine, items));
-                }
-            }
-            catch (Exception ex)
-            {
-                PremadeDialogs.GenericError(ex);
-            }
+            ImportExport.CopyToClipboard(objectListViewMain.SelectedObjects.Select(x => x.ToLongString()));
         }
 
         private void detailsToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (objectListViewMain.SelectedObjects.FirstOrDefault() is not { } item) return;
+            if (objectListViewMain.SelectedObjects is not [var item, ..]) return;
             DisplayDetails(item);
         }
 
         private static void DisplayDetails(IJunkResult item)
         {
-            var groups = item.Confidence.ConfidenceParts.GroupBy(part => part.Change > 0).ToList();
-
-            var positives = Localisable.Empty;
-            if (groups.Any(x => x.Key))
-            {
-                var items = groups.First(x => x.Key)
-                    .Where(x => x.Reason.IsNotEmpty())
-                    .Select(x => x.Reason)
-                    .ToArray();
-                if (items.Any())
-                    positives = string.Join("\n", items);
-            }
-
-            var negatives = Localisable.Empty;
-            if (groups.Any(x => !x.Key))
-            {
-                var items = groups.First(x => !x.Key)
-                    .Where(x => x.Reason.IsNotEmpty())
-                    .Select(x => x.Reason)
-                    .ToArray();
-                if (items.Any())
-                    negatives = string.Join("\n", items);
-            }
+            var reasons = item.Confidence.ConfidenceParts
+                .Where(part => part.Reason.IsNotEmpty())
+                .ToLookup(part => part.Change > 0, part => part.Reason);
+            var positives = string.Join(Environment.NewLine, reasons[true].DefaultIfEmpty(Localisable.Empty));
+            var negatives = string.Join(Environment.NewLine, reasons[false].DefaultIfEmpty(Localisable.Empty));
 
             MessageBox.Show(UiText.Format(Localisable.JunkRemove_Details_Message,
                 item.Confidence.RawConfidence, positives, negatives), Localisable.JunkRemove_Details_Title,
@@ -303,11 +271,15 @@ namespace BulkCrapUninstaller.Forms
         {
             try
             {
-                File.WriteAllLines(exportDialog.FileName,
-                    objectListViewMain.FilteredObjects.Select(x => x.ToLongString()).ToArray());
+                LocalFile.Replace(exportDialog.FileName, stream =>
+                {
+                    using var writer = new StreamWriter(stream);
+                    foreach (var item in objectListViewMain.FilteredObjects) writer.WriteLine(item.ToLongString());
+                });
             }
-            catch (Exception ex)
+            catch (Exception ex) when (AppUninstaller.IsOperationFailure(ex))
             {
+                e.Cancel = true;
                 MessageBoxes.ExportFailed(ex.Message, this);
             }
         }
@@ -338,7 +310,7 @@ namespace BulkCrapUninstaller.Forms
             {
                 item.Open();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (AppUninstaller.IsOperationFailure(ex))
             {
                 PremadeDialogs.GenericError(ex);
             }
@@ -346,7 +318,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void openToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (objectListViewMain.SelectedObjects.FirstOrDefault() is not { } item) return;
+            if (objectListViewMain.SelectedObjects is not [var item, ..]) return;
             OpenJunkNodePreview(item);
         }
 
@@ -359,7 +331,7 @@ namespace BulkCrapUninstaller.Forms
                 {
                     junkNode.Backup(targetdir);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (AppUninstaller.IsOperationFailure(ex))
                 {
                     var displayName = junkNode.GetDisplayName();
                     failed.Add(ex.Message + " - " + displayName);
@@ -367,13 +339,17 @@ namespace BulkCrapUninstaller.Forms
                 }
             }
 
-            if (failed.Any())
+            if (failed.Count > 0)
             {
                 failed.Sort();
 
-                if (failed.Count > 6) failed = failed.Take(5).Concat(new[] { "... (check log for the full list)" }).ToList();
+                if (failed.Count > 6)
+                {
+                    failed.RemoveRange(5, failed.Count - 5);
+                    failed.Add("…");
+                }
 
-                if (MessageBoxes.BackupFailedQuestion(string.Join("\n", failed.ToArray()), this)
+                if (MessageBoxes.BackupFailedQuestion(string.Join("\n", failed), this)
                     != MessageBoxes.PressedButton.Yes)
                 {
                     throw new OperationCanceledException();

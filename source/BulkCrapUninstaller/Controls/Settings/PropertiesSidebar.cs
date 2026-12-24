@@ -11,7 +11,7 @@ using Klocman.Binding.Settings;
 
 namespace BulkCrapUninstaller.Controls
 {
-    public partial class PropertiesSidebar : UserControl
+    internal partial class PropertiesSidebar : UserControl
     {
         private readonly SettingBinder<Properties.Settings> _settings = Properties.Settings.Default.SettingBinder;
 

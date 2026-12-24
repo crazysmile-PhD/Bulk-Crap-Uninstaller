@@ -78,7 +78,7 @@ internal static class GitHubIssue
             if (failure != null)
                 MessageBox.Show(failure, Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OutOfMemoryException and not AccessViolationException)
         {
             // This is also the last-resort crash handler. Never recurse into the regular error dialog.
             MessageBox.Show(ex.Message, Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error);

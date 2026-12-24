@@ -33,7 +33,7 @@ internal static class EntryPoint
         {
             Directory.SetCurrentDirectory(Program.AssemblyLocation.FullName);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ExternalFailure.Path(ex))
         {
             Console.WriteLine(ex);
         }
@@ -71,7 +71,7 @@ internal static class EntryPoint
         {
             Application.Restart();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ExternalFailure.Deployment(ex))
         {
             _instance = new Mutex(false, InstanceName);
             PremadeDialogs.GenericError(ex);
@@ -93,7 +93,7 @@ internal static class EntryPoint
                         continue;
                     if (SetForegroundWindow(other.MainWindowHandle)) return;
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ExternalFailure.Deployment(ex))
                 {
                     Trace.WriteLine(ex);
                 }

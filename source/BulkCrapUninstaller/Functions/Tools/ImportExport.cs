@@ -3,9 +3,12 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 using Klocman.Extensions;
 using Klocman.Forms.Tools;
@@ -15,9 +18,9 @@ namespace BulkCrapUninstaller.Functions.Tools
 {
     internal static class ImportExport
     {
-        public static void CopyToClipboard(IEnumerable<string> inputLines)
+        internal static void CopyToClipboard(IEnumerable<string?> inputLines)
         {
-            var text = string.Join("\r\n", inputLines.OrderBy(t => t).ToArray());
+            var text = string.Join("\r\n", inputLines.OfType<string>().Order(StringComparer.CurrentCulture));
 
             if (text.IsNotEmpty())
             {
@@ -25,7 +28,7 @@ namespace BulkCrapUninstaller.Functions.Tools
                 {
                     Clipboard.SetText(text);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is ExternalException or ThreadStateException)
                 {
                     PremadeDialogs.GenericError(ex);
                 }

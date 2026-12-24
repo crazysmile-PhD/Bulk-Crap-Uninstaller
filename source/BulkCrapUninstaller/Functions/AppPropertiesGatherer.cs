@@ -100,7 +100,7 @@ internal static class AppPropertiesGatherer
             AddError(table, Localisable.PropertiesWindow_Table_ErrorMsi);
             return;
         }
-        if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || path.Contains('\0'))
+        if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || path.Contains('\0', StringComparison.Ordinal))
         {
             AddError(table, Localisable.PropertiesWindow_Table_ErrorMissingUninstaller);
             return;

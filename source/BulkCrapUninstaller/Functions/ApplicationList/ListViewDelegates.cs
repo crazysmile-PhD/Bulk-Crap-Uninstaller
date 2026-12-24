@@ -19,12 +19,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 {
     internal static class ListViewDelegates
     {
-        internal static string AspectToStringConverter(object x)
+        internal static string AspectToStringConverter(object? x)
         {
             return x is long l ? new FileSize(l).ToString() : string.Empty;
         }
 
-        internal static string BoolToYesNoAspectConverter(object rowObject)
+        internal static string BoolToYesNoAspectConverter(object? rowObject)
         {
             var result = rowObject as bool?;
             return result.ToYesNo();
@@ -113,8 +113,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             if (string.IsNullOrEmpty(entry?.DisplayVersion))
                 return CommonStrings.Unknown;
 
-            var dotIndex = entry.DisplayVersion.IndexOf('.');
-            return dotIndex > 0 ? entry.DisplayVersion.Substring(0, dotIndex) + ".x" : entry.DisplayVersion;
+            var dotIndex = entry.DisplayVersion.IndexOf('.', StringComparison.Ordinal);
+            return dotIndex > 0 ? string.Concat(entry.DisplayVersion.AsSpan(0, dotIndex), ".x") : entry.DisplayVersion;
         }
 
         internal static object ColumnSizeGroupKeyGetter(object rowObject)
@@ -140,7 +140,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         private static readonly string UninstallStringTrimString = '"' + Program.AssemblyLocation.FullName + '\\';
 
-        private static object CleanupUninstallString(string uninstallString)
+        private static string CleanupUninstallString(string? uninstallString)
         {
             if (uninstallString == null)
                 return string.Empty;
@@ -148,7 +148,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             if (uninstallString.StartsWith(UninstallStringTrimString, StringComparison.OrdinalIgnoreCase))
             {
                 var trimmed = uninstallString.Substring(UninstallStringTrimString.Length);
-                var closingQuote = trimmed.IndexOf('"');
+                var closingQuote = trimmed.IndexOf('"', StringComparison.Ordinal);
                 if (closingQuote >= 0)
                 {
                     trimmed = trimmed.Remove(closingQuote, 1);

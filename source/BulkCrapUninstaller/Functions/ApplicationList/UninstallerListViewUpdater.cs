@@ -109,7 +109,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _iconGetter?.Dispose();
         }
 
-        public event EventHandler<ListRefreshEventArgs> ListRefreshIsRunningChanged;
+        public event EventHandler<ListRefreshEventArgs>? ListRefreshIsRunningChanged;
 
         private void ChangeSelection(IEnumerable<ApplicationUninstallerEntry> newSelection)
         {
@@ -169,10 +169,10 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             var list = _listView;
             list.SuspendLayout();
-            InventorySnapshot result = null;
+            InventorySnapshot? result = null;
             void Discover(LoadingProgress controller) => result = ListRefreshThread(controller);
 
-            void Finish(Exception error)
+            void Finish(Exception? error)
             {
                 if (CheckIsAppDisposed()) return;
                 try
@@ -263,16 +263,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             {
                 _iconGetter.UpdateIconList(snapshot.Entries);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is System.Runtime.InteropServices.ExternalException)
             {
-                PremadeDialogs.GenericError(ex);
+                // An icon cache failure must not discard a completed inventory.
+                Console.WriteLine(ex);
             }
 
-            _reference.SafeInvoke(() =>
-            {
-                if (_reference.WindowState == FormWindowState.Minimized)
-                    _reference.WindowState = FormWindowState.Normal;
-            });
             dialogInterface.CancellationToken.ThrowIfCancellationRequested();
             return snapshot;
         }
@@ -323,7 +319,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             return false;
         }
 
-        public sealed class ListRefreshEventArgs : EventArgs
+        internal sealed class ListRefreshEventArgs : EventArgs
         {
             public ListRefreshEventArgs(bool refreshIsRunning, bool firstRefresh)
             {

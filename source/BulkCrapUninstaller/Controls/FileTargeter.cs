@@ -13,7 +13,7 @@ using BulkCrapUninstaller.Properties;
 
 namespace BulkCrapUninstaller.Controls
 {
-    public partial class FileTargeter : UserControl
+    internal partial class FileTargeter : UserControl
     {
         public FileTargeter()
         {
@@ -37,7 +37,7 @@ namespace BulkCrapUninstaller.Controls
         }
     }
 
-    public sealed class DirectoriesSelectedEventArgs : EventArgs
+    internal sealed class DirectoriesSelectedEventArgs : EventArgs
     {
         public DirectoriesSelectedEventArgs(ICollection<DirectoryInfo> selectedFiles)
         {

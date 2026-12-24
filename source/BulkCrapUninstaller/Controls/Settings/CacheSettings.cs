@@ -8,7 +8,7 @@ using Klocman.Binding.Settings;
 
 namespace BulkCrapUninstaller.Controls.Settings
 {
-    public partial class CacheSettings : UserControl
+    internal partial class CacheSettings : UserControl
     {
         private readonly SettingBinder<Properties.Settings> _settings = Properties.Settings.Default.SettingBinder;
 
