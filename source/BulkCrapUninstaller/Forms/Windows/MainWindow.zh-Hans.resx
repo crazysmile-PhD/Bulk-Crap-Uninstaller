@@ -533,4 +533,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>选择列</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>计算所选程序缺失的大小信息</value>
+  </data>
 </root>

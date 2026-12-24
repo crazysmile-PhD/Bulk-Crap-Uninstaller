@@ -532,4 +532,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>열 선택</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>선택한 앱의 누락된 크기 계산</value>
+  </data>
 </root>

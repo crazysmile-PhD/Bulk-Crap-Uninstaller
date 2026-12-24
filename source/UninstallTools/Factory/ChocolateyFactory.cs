@@ -5,7 +5,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Threading;
 using System.Xml;
-using System.Xml.Linq;
 using Klocman;
 using UninstallTools.Properties;
 using UninstallTools.Uninstaller;
@@ -41,7 +40,8 @@ internal sealed class ChocolateyFactory : LocalPackageFactory
         if (!File.Exists(executable)) return [];
         var manager = new FileSnapshot(executable);
         var results = new List<ApplicationUninstallerEntry>();
-        ReadDirectory(Path.Combine(root, "lib"), ReadPackage, results, report, token);
+        var budget = NewCatalog();
+        ReadDirectory(budget, Path.Combine(root, "lib"), ReadPackage, results, report, token);
         return results;
 
         ApplicationUninstallerEntry? ReadPackage(DirectoryInfo folder)
@@ -50,9 +50,8 @@ internal sealed class ChocolateyFactory : LocalPackageFactory
                 return null;
             var name = RequireId(folder.Name);
             var record = new FileSnapshot(path);
-            var metadata = LoadMetadata(path, name);
-            var ns = metadata.Name.Namespace;
-            string? Field(string key) => metadata.Element(ns + key)?.Value.Trim() is { Length: > 0 } text ? text : null;
+            var metadata = LoadMetadata(path, name, budget);
+            string? Field(string key) => metadata.GetValueOrDefault(key) is { Length: > 0 } text ? text : null;
             if (!string.Equals(Field("id"), name, StringComparison.OrdinalIgnoreCase) || Field("version") is not { } version)
                 throw new InvalidDataException("The package identifier or version is missing or inconsistent.");
 
@@ -73,26 +72,76 @@ internal sealed class ChocolateyFactory : LocalPackageFactory
         }
     }
 
-    // Only read the root nuspec. Do not extract packages or interpret Chocolatey scripts.
-    private static XElement LoadMetadata(string path, string name)
+    // Prefer the installed nuspec. Older packages may contain only a nupkg.
+    // Open a single top-level manifest and never descend into an archive entry.
+    private static Dictionary<string, string> LoadMetadata(string path, string name, ScanBudget budget)
     {
-        const int limit = 1024 * 1024;
         using var stream = File.OpenRead(path);
-        if (path.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase)) return Parse(stream);
-        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-        var entry = archive.GetEntry(name + ".nuspec");
-        if (entry == null || entry.Length > limit) throw new InvalidDataException("Missing or oversized package manifest.");
-        using var contents = entry.Open();
-        return Parse(contents);
-
-        static XElement Parse(Stream input)
+        if (path.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase))
         {
-            using var reader = XmlReader.Create(input, new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = limit
-            });
-            var root = XElement.Load(reader);
-            return root.Element(root.Name.Namespace + "metadata") ?? throw new InvalidDataException("Missing package metadata.");
+            if (stream.Length > ManifestBytes) throw new InvalidDataException("Oversized package manifest.");
+            budget.Count(stream.Length);
+            return Parse(stream);
         }
+
+        // Bound the container before the ZIP reader can materialize its central directory.
+        if (stream.Length > 8 * ManifestBytes) throw new InvalidDataException("Oversized package archive.");
+        budget.Count(stream.Length);
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        if (archive.Entries.Count > 1024) throw new InvalidDataException("Too many package members.");
+        ZipArchiveEntry? manifest = null;
+        var expected = name + ".nuspec";
+        foreach (var entry in archive.Entries)
+        {
+            if (!entry.FullName.Equals(expected, StringComparison.OrdinalIgnoreCase)) continue;
+            if (manifest != null) throw new InvalidDataException("Multiple package manifests.");
+            manifest = entry;
+        }
+        if (manifest == null || manifest.Length is <= 0 or > ManifestBytes ||
+            manifest.CompressedLength is <= 0 or > ManifestBytes || manifest.Length > 64 * manifest.CompressedLength)
+            throw new InvalidDataException("Missing, oversized or excessively compressed package manifest.");
+
+        budget.Count(manifest.Length);
+        using var contents = manifest.Open();
+        // Do not rely on lengths supplied by the ZIP header to limit the inflater.
+        var data = new byte[(int)manifest.Length + 1];
+        if (contents.ReadAtLeast(data, data.Length, throwOnEndOfStream: false) != data.Length - 1)
+            throw new InvalidDataException("The manifest length differs from the ZIP header.");
+        using var input = new MemoryStream(data, 0, data.Length - 1, writable: false);
+        return Parse(input);
+    }
+
+    private static Dictionary<string, string> Parse(Stream input)
+    {
+        using var reader = XmlReader.Create(input, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = ManifestBytes
+        });
+        if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "package")
+            throw new InvalidDataException("Missing package root.");
+        var ns = reader.NamespaceURI;
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+        var found = false;
+        var inside = false;
+        while (!reader.EOF)
+        {
+            if (reader.Depth > 16) throw new InvalidDataException("Package metadata is too deeply nested.");
+            if (reader.Depth == 1)
+            {
+                inside = reader.NodeType == XmlNodeType.Element && reader.LocalName == "metadata" && reader.NamespaceURI == ns;
+                if (inside && found) throw new InvalidDataException("Duplicate package metadata.");
+                found |= inside;
+            }
+            if (inside && reader.Depth == 2 && reader.NodeType == XmlNodeType.Element && reader.NamespaceURI == ns &&
+                reader.LocalName is "id" or "version" or "title" or "summary" or "description" or "tags"
+                    or "docsUrl" or "projectUrl" or "packageSourceUrl")
+            {
+                if (!fields.TryAdd(reader.LocalName, reader.ReadElementContentAsString().Trim()))
+                    throw new InvalidDataException("Duplicate package metadata field.");
+                continue;
+            }
+            reader.Read();
+        }
+        return fields;
     }
 }

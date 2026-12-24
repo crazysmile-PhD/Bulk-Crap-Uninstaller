@@ -557,4 +557,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>Стовпці</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Обчислити відсутні розміри вибраних програм</value>
+  </data>
 </root>

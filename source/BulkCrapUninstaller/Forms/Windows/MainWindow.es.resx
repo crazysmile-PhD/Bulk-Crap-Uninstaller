@@ -524,4 +524,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>Columnas</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Calcular tamaños pendientes de las aplicaciones seleccionadas</value>
+  </data>
 </root>

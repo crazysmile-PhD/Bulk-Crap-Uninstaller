@@ -23,17 +23,22 @@ internal abstract class LocalPackageFactory : IIndependantUninstallerFactory
 
     internal abstract List<ApplicationUninstallerEntry> Scan(Action<Exception>? report, CancellationToken token);
 
-    protected static void ReadDirectory(string root, Func<DirectoryInfo, ApplicationUninstallerEntry?> read,
+    protected const int ManifestBytes = 1024 * 1024;
+
+    protected static ScanBudget NewCatalog() => new(16_384, 32L * ManifestBytes);
+
+    protected static void ReadDirectory(ScanBudget budget, string root, Func<DirectoryInfo, ApplicationUninstallerEntry?> read,
         List<ApplicationUninstallerEntry> results, Action<Exception>? report, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (!Directory.Exists(root)) return;
+        if (budget.Exhausted || !Directory.Exists(root)) return;
         if (FileSystemGuard.HasLink(root)) throw new IOException("The package root is a link.");
         foreach (var folder in new DirectoryInfo(root).EnumerateDirectories())
         {
             token.ThrowIfCancellationRequested();
             try
             {
+                budget.Count();
                 if (folder.Attributes.HasFlag(FileAttributes.ReparsePoint))
                     throw new IOException("The package directory is a link.");
                 if (read(folder) is { } entry) results.Add(entry);
@@ -41,6 +46,7 @@ internal abstract class LocalPackageFactory : IIndependantUninstallerFactory
             catch (Exception ex) when (report != null && (ExternalFailure.Path(ex) || ex is InvalidDataException or JsonException or XmlException))
             {
                 report(new InvalidDataException($"Failed to inspect {folder.Name}.", ex));
+                if (budget.Exhausted) break;
             }
         }
     }

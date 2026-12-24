@@ -524,4 +524,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>Cột</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Tính kích thước còn thiếu của ứng dụng đã chọn</value>
+  </data>
 </root>

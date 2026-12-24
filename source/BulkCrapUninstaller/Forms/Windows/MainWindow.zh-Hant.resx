@@ -524,4 +524,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>選擇欄位</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>計算所選程式缺少的大小資訊</value>
+  </data>
 </root>

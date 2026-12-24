@@ -521,4 +521,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>列の選択</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>選択したアプリの未取得のサイズを計算</value>
+  </data>
 </root>

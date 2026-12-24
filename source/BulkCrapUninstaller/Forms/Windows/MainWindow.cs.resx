@@ -489,4 +489,7 @@
   <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Nastavení úložiště ve Windows</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Spočítat chybějící velikosti vybraných aplikací</value>
+  </data>
 </root>

@@ -537,4 +537,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>Stolpci</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Izračunaj manjkajoče velikosti izbranih aplikacij</value>
+  </data>
 </root>

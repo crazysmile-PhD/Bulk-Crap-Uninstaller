@@ -524,4 +524,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>Spalten</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Fehlende Größen der ausgewählten Apps berechnen</value>
+  </data>
 </root>

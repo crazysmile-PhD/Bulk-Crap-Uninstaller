@@ -521,4 +521,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>Kolommen</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Ontbrekende groottes van geselecteerde apps berekenen</value>
+  </data>
 </root>

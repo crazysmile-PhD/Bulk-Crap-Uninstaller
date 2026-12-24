@@ -36,6 +36,7 @@ public sealed class CleanupReview
         var warnings = new List<Exception>();
         Candidates = scan(warnings.Add).Where(x => attempted?.Contains(x) != true).ToList();
         var policy = new RemovalPolicy(source.Entries, source.CustomProgramFiles);
+        var budget = ScanBudget.FileTree();
         foreach (var item in Candidates)
         {
             try
@@ -48,7 +49,7 @@ public sealed class CleanupReview
                     _registry[registry] = RegistryReview.Capture(registry);
                 }
                 else if (item is FileSystemJunk { Path: DirectoryInfo } folder)
-                    _directories[folder] = FolderRemoval.Review(folder.ReviewedPath);
+                    _directories[folder] = FolderRemoval.Review(folder.ReviewedPath, budget: budget);
             }
             catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }
         }

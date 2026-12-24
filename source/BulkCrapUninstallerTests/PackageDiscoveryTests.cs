@@ -59,6 +59,70 @@ public sealed class PackageDiscoveryTests
     }
 
     [TestMethod]
+    public void ArchiveExpansionLimitAppliesBeforeParsingASmallButHighlyCompressedManifest()
+    {
+        var data = new string('x', 128 * 1024);
+        var path = Chocolatey("dense", $"<package><metadata><id>dense</id><version>1</version>" +
+            $"<summary>{data}</summary></metadata></package>", true);
+        Assert.IsLessThan(data.Length / 64, new FileInfo(path).Length);
+        Assert.Throws<InvalidDataException>(() => ReadChocolatey());
+    }
+
+    [TestMethod]
+    public void ASecondManifestCannotOverrideTheSelectedPackage()
+    {
+        var path = Chocolatey("one", archive: true);
+        using (var zip = ZipFile.Open(path, ZipArchiveMode.Update))
+        using (var writer = new StreamWriter(zip.CreateEntry("ONE.nuspec").Open()))
+            writer.Write("<package><metadata><id>one</id><version>2</version></metadata></package>");
+        Assert.Throws<InvalidDataException>(() => ReadChocolatey());
+    }
+
+    [TestMethod]
+    public void OnlyTheTopLevelManifestIsReadAndAnInstalledManifestTakesPriority()
+    {
+        var archive = Chocolatey("one", archive: true);
+        using (var zip = ZipFile.Open(archive, ZipArchiveMode.Update))
+        {
+            using var nested = zip.CreateEntry("nested/one.nuspec").Open();
+            nested.Write("invalid"u8);
+        }
+        Assert.AreEqual("Product", ReadChocolatey().Single().DisplayName);
+        File.WriteAllText(archive, "invalid");
+        Chocolatey("one", "<package><metadata><id>one</id><version>3</version><title>Installed</title></metadata></package>");
+        Assert.AreEqual("Installed", ReadChocolatey().Single().DisplayName);
+    }
+
+    [TestMethod]
+    public void OversizedAndDeeplyNestedMetadataCannotHideAHealthyNeighbourOrEnableCleanup()
+    {
+        Chocolatey("good");
+        Chocolatey("huge", new string('x', 1024 * 1024 + 1));
+        var open = string.Concat(Enumerable.Repeat("<n>", 32));
+        var close = string.Concat(Enumerable.Repeat("</n>", 32));
+        Chocolatey("deep", "<package><metadata><id>deep</id><version>1</version>" + open + close + "</metadata></package>");
+        var snapshot = InventorySnapshot.Discover(new ApplicationDiscoveryOptions(), _root.FullName, ReadChocolatey);
+        Assert.AreEqual("Product", snapshot.Entries.Single().DisplayName);
+        Assert.HasCount(2, snapshot.Warnings.OfType<InvalidDataException>().ToList());
+        Assert.IsFalse(snapshot.CanClean);
+    }
+
+    [TestMethod]
+    public void WorkLimitsAreCumulativeAndCannotResetWhenTheNextPackageIsSmall()
+    {
+        var bytes = new ScanBudget(8, 10);
+        bytes.Count(4);
+        bytes.Count(6);
+        Assert.Throws<IOException>(() => bytes.Count(1));
+        Assert.Throws<IOException>(() => bytes.Count());
+        var items = new ScanBudget(2);
+        items.Count();
+        items.Count();
+        Assert.Throws<IOException>(() => items.Count());
+        Assert.IsTrue(items.Exhausted);
+    }
+
+    [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
     public void ChocolateyReadsLocalManifestsWithoutExecutingAnything(bool archive)

@@ -129,6 +129,7 @@ public static class RegistryBackup
     {
         uint size = 0;
         Check(RegQueryValueExW(key.Handle, name, IntPtr.Zero, out type, null, ref size));
+        if (size > 16 * 1024 * 1024) throw new IOException("Registry value exceeds the backup limit.");
         var data = new byte[size];
         Check(RegQueryValueExW(key.Handle, name, IntPtr.Zero, out type, data, ref size));
         if (size != data.Length) throw new IOException($"Registry value changed: {key.Name}");

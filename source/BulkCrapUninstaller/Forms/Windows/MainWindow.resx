@@ -3223,4 +3223,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>Columns</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Calculate missing sizes for selected apps</value>
+  </data>
 </root>

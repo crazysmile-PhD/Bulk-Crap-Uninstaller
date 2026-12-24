@@ -32,6 +32,45 @@ public sealed class DirectorySizeCacheTests
     }
 
     [TestMethod]
+    public void ExcessiveDepthNeverProducesAPartialSizeOrDeletionPlan()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var child = root;
+            for (var i = 0; i < ScanBudget.MaxDepth; i++) child = child.CreateSubdirectory("d");
+            File.WriteAllBytes(Path.Combine(child.FullName, "file"), [1, 2]);
+            Assert.AreEqual(2L, new DirectorySizeCache(default).GetBytes(root.FullName));
+            child.CreateSubdirectory("extra");
+            Assert.IsNull(new DirectorySizeCache(default).GetBytes(root.FullName));
+            Assert.Throws<IOException>(() => FolderRemoval.Review(root.FullName));
+            Assert.IsTrue(File.Exists(Path.Combine(child.FullName, "file")));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void ASharedLimitProtectsAgainstMultipleWideFoldersInOnePass()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var first = root.CreateSubdirectory("first");
+            var second = root.CreateSubdirectory("second");
+            File.WriteAllBytes(Path.Combine(first.FullName, "data"), [1]);
+            File.WriteAllBytes(Path.Combine(second.FullName, "data"), [2]);
+            var sizes = new DirectorySizeCache(default, new ScanBudget(1));
+            Assert.AreEqual(1L, sizes.GetBytes(first.FullName));
+            Assert.IsNull(sizes.GetBytes(second.FullName));
+            var budget = new ScanBudget(2);
+            _ = FolderRemoval.Review(first.FullName, budget: budget);
+            Assert.Throws<IOException>(() => FolderRemoval.Review(second.FullName, budget: budget));
+            Assert.IsTrue(File.Exists(Path.Combine(second.FullName, "data")));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
     public void InvalidFoldersAndCancellationDoNotReportZeroBytes()
     {
         var sizes = new DirectorySizeCache(default);

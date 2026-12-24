@@ -17,14 +17,17 @@ internal static class FolderRemoval
 
     internal static bool IsCandidate([NotNullWhen(true)] string? path) => RemovalLocations.Default.Allows(path, directory: true);
 
-    internal static RemovalPlan Review(string path, CancellationToken cancellationToken = default)
+    internal static RemovalPlan Review(string path, CancellationToken cancellationToken = default) =>
+        Review(path, ScanBudget.FileTree(), cancellationToken);
+
+    internal static RemovalPlan Review(string path, ScanBudget budget, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!IsCandidate(path)) throw new IOException($"Not an application directory: {path}");
         var root = new DirectoryInfo(Path.TrimEndingDirectorySeparator(path));
         if (FileSystemGuard.HasLink(root.FullName) || !FileSystemGuard.IsCanonicalPath(root.FullName))
             throw new IOException($"Cannot verify the application directory: {path}");
-        return new RemovalPlan(root, cancellationToken);
+        return new RemovalPlan(root, budget, cancellationToken);
     }
 }
 
@@ -34,8 +37,10 @@ internal sealed class RemovalPlan
 {
     private readonly List<RemovalItem> _items = [];
 
-    internal RemovalPlan(DirectoryInfo root, CancellationToken cancellationToken)
+    internal RemovalPlan(DirectoryInfo root, ScanBudget budget, CancellationToken cancellationToken)
     {
+        budget.EnterDirectory(0);
+        budget.Count(2L * root.FullName.Length);
         Root = new RemovalItem(root, null);
         _items.Add(Root);
         for (var i = 0; i < _items.Count; i++)
@@ -48,6 +53,8 @@ internal sealed class RemovalPlan
             foreach (var entry in directory.EnumerateFileSystemInfos())
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                budget.Count(2L * entry.FullName.Length);
+                if (entry is DirectoryInfo) budget.EnterDirectory(parent.Depth + 1);
                 var item = new RemovalItem(entry, parent);
                 parent.Children.Add(item);
                 _items.Add(item);
@@ -130,11 +137,13 @@ internal sealed class RemovalItem
     {
         Info = info;
         Parent = parent;
+        Depth = parent == null ? 0 : parent.Depth + 1;
         Identity = FileSystemGuard.ReadIdentity(info.FullName, info is DirectoryInfo) ??
             throw new IOException($"A link or changed item cannot be reviewed: {info.FullName}");
         SelectedBytes = Bytes = info is FileInfo ? checked((long)Identity.Size) : 0;
     }
 
+    internal int Depth { get; }
     internal FileSystemInfo Info { get; }
     internal FileSystemGuard.Identity Identity { get; }
     internal RemovalItem? Parent { get; }

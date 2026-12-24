@@ -245,4 +245,7 @@
   <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Ρυθμίσεις χώρου αποθήκευσης των Windows</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Υπολογισμός μεγεθών που λείπουν για τις επιλεγμένες εφαρμογές</value>
+  </data>
 </root>

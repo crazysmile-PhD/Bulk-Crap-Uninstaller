@@ -1,6 +1,8 @@
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.IO.Enumeration;
+using System.Threading;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
@@ -38,6 +40,31 @@ internal static class FileSystemGuard
         AttributesToSkip = FileAttributes.ReparsePoint,
         IgnoreInaccessible = false
     };
+
+    // Count directories and nonmatching files too. Silently truncating recursion would
+    // turn a partial measurement into an apparently complete size.
+    internal static FileSystemEnumerable<T> Files<T>(string directory, bool recursive, ScanBudget budget,
+        FileSystemEnumerable<T>.FindTransform transform, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        budget.EnterDirectory(0);
+        return new FileSystemEnumerable<T>(directory, transform,
+            ScanOptions(recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly))
+        {
+            ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+            {
+                token.ThrowIfCancellationRequested();
+                budget.Count(2L * (entry.Directory.Length + 1 + entry.FileName.Length));
+                return !entry.IsDirectory;
+            },
+            ShouldRecursePredicate = (ref FileSystemEntry entry) =>
+            {
+                var relative = entry.Directory[entry.RootDirectory.Length..];
+                budget.EnterDirectory(relative.Count(Path.DirectorySeparatorChar) + 1);
+                return true;
+            }
+        };
+    }
 
     internal readonly record struct Identity(uint Volume, ulong FileId, long Created, long Modified, ulong Size);
 

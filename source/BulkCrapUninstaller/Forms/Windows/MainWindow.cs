@@ -1061,8 +1061,6 @@ namespace BulkCrapUninstaller.Forms
             OnApplicationListVisibleItemsChanged(sender, e);
 
             if (e.FirstRefresh) filterEditor1.FocusSearchbox();
-            if (_listView.Snapshot != InventorySnapshot.Empty)
-                _sizes.Scan(_listView.FilteredUninstallers.Concat(_listView.AllUninstallers), Program.AppInfoCache.Capture());
         }
 
         private void openStartupManagerToolStripMenuItem_Click(object? sender, EventArgs e)

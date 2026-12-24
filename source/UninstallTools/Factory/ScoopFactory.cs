@@ -35,22 +35,23 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
             throw new InvalidDataException("Scoop user and global directories must be distinct.");
 
         var manager = new FileSnapshot(Shim(user));
+        var budget = NewCatalog();
         var results = new List<ApplicationUninstallerEntry>();
-        ReadDirectory(Path.Combine(user, "apps"), f => ReadPackage(f, manager, false), results, report, token);
-        ReadDirectory(Path.Combine(global, "apps"), f => ReadPackage(f, manager, true), results, report, token);
+        ReadDirectory(budget, Path.Combine(user, "apps"), f => ReadPackage(f, budget, manager, false), results, report, token);
+        ReadDirectory(budget, Path.Combine(global, "apps"), f => ReadPackage(f, budget, manager, true), results, report, token);
         return results;
     }
 
-    private static ApplicationUninstallerEntry? ReadPackage(DirectoryInfo app, FileSnapshot manager, bool global)
+    private static ApplicationUninstallerEntry? ReadPackage(DirectoryInfo app, ScanBudget budget, FileSnapshot manager, bool global)
     {
         // "scoop uninstall scoop" removes *every* app in the selected scope.
-        if (app.Name.Equals("scoop", StringComparison.OrdinalIgnoreCase) || InstallRecord(app) is not { } record)
+        if (app.Name.Equals("scoop", StringComparison.OrdinalIgnoreCase) || InstallRecord(app, budget) is not { } record)
             return null;
 
         var manifestFile = new FileSnapshot(Manifest(record));
         var package = new PackageRemoval(app, manager, new FileSnapshot(record), manifestFile, global);
-        var install = Load(record, JsonContext.Default.Install);
-        var manifest = Load(manifestFile.Path, JsonContext.Default.ManifestData);
+        var install = Load(record, budget, JsonContext.Default.Install);
+        var manifest = Load(manifestFile.Path, budget, JsonContext.Default.ManifestData);
         var directory = Path.GetDirectoryName(record)!;
         if (string.IsNullOrWhiteSpace(manifest.Version) || manifest.Version is "." or ".." ||
             manifest.Version.AsSpan().ContainsAny(Path.GetInvalidFileNameChars()))
@@ -84,6 +85,7 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
             if (files == null) return;
             foreach (var file in files)
             {
+                budget.Count();
                 if (Path.IsPathRooted(file) || file.AsSpan().Contains(':')) continue;
                 var path = Path.GetFullPath(file, directory);
                 if (!path.StartsWith(directory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
@@ -95,7 +97,7 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
         }
     }
 
-    internal static string? InstallRecord(DirectoryInfo app)
+    internal static string? InstallRecord(DirectoryInfo app, ScanBudget? budget = null)
     {
         var current = new DirectoryInfo(Path.Combine(app.FullName, "current"));
         if (current.LinkTarget != null)
@@ -110,8 +112,10 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
 
         // With no_junction Scoop selects the most recently installed version.
         FileInfo? latest = null;
+        budget ??= NewCatalog();
         foreach (var version in app.EnumerateDirectories())
         {
+            budget.Count();
             if ((version.Attributes & FileAttributes.ReparsePoint) != 0 ||
                 (version.Name[0] == '_' && version.Name.Contains(".old", StringComparison.OrdinalIgnoreCase)))
                 continue;
@@ -137,10 +141,11 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
         return File.Exists(path) ? path : Path.Combine(directory, "manifest.json");
     }
 
-    private static T Load<T>(string path, JsonTypeInfo<T> type) where T : class
+    private static T Load<T>(string path, ScanBudget budget, JsonTypeInfo<T> type) where T : class
     {
         using var stream = File.OpenRead(path);
-        if (stream.Length > 1024 * 1024) throw new InvalidDataException("Scoop manifest is too large.");
+        if (stream.Length > ManifestBytes) throw new InvalidDataException("Scoop manifest is too large.");
+        budget.Count(stream.Length);
         return JsonSerializer.Deserialize(stream, type) ?? throw new InvalidDataException("Invalid Scoop manifest.");
     }
 
@@ -162,7 +167,7 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
         public Dictionary<string, Binaries>? Architecture { get; init; }
     }
 
-    [JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true)]
+    [JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true, MaxDepth = 16)]
     [JsonSerializable(typeof(Install))]
     [JsonSerializable(typeof(ManifestData))]
     private sealed partial class JsonContext : JsonSerializerContext;

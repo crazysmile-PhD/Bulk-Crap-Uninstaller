@@ -470,4 +470,7 @@
   <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Definições de armazenamento do Windows</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Calcular os tamanhos em falta das aplicações selecionadas</value>
+  </data>
 </root>

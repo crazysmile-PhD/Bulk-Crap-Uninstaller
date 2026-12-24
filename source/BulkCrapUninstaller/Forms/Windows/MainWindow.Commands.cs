@@ -129,10 +129,14 @@ internal sealed partial class MainWindow
         var more = new ToolStripDropDownButton(Caption("More"));
         var columns = new ToolStripMenuItem(Caption("Columns"));
         columns.Click += (_, _) => list.ShowColumns();
+        var measure = new ToolStripMenuItem(Caption("Measure"));
+        more.DropDownOpening += (_, _) => measure.Enabled = _listView.SelectedUninstallers.Any(
+            row => row.EstimatedSize == default && row.ConfirmedInstallLocation != null);
+        measure.Click += (_, _) => _sizes.Scan(_listView.SelectedUninstallers, Program.AppInfoCache.Capture());
         toolStrip.Items.Clear();
         more.DropDownItems.AddRange(new ToolStripItem[]
         {
-            columns, toolStripButtonSelInv, toolStripSeparator21, toolStripButton2,
+            columns, measure, toolStripButtonSelInv, toolStripSeparator21, toolStripButton2,
             toolStripButtonModify, toolStripButtonTarget, toolStripSeparator24, toolStripButton7, toolStripButton8
         });
         foreach (ToolStripItem item in more.DropDownItems)

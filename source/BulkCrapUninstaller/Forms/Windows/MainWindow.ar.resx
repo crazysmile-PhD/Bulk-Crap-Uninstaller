@@ -491,4 +491,7 @@
   <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>إعدادات التخزين في Windows</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>حساب الأحجام المفقودة للتطبيقات المحددة</value>
+  </data>
 </root>

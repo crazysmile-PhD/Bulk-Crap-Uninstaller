@@ -7,8 +7,9 @@ using System.Threading;
 namespace Klocman;
 
 // Shared by discovery and the folder picker. Never retain a size across scans.
-internal sealed class DirectorySizeCache(CancellationToken cancellationToken)
+internal sealed class DirectorySizeCache(CancellationToken cancellationToken, ScanBudget? limit = null)
 {
+    private readonly ScanBudget _budget = limit ?? ScanBudget.FileTree();
     private readonly ConcurrentDictionary<string, Lazy<long?>> _sizes = new(StringComparer.OrdinalIgnoreCase);
 
     internal long? GetBytes(string path)
@@ -20,8 +21,8 @@ internal sealed class DirectorySizeCache(CancellationToken cancellationToken)
         {
             var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
             if (Path.GetDirectoryName(full) == null) return null;
-            return _sizes.GetOrAdd(full, static (folder, token) =>
-                new Lazy<long?>(() => Measure(folder, token)), cancellationToken).Value;
+            return _sizes.GetOrAdd(full, static (folder, cache) =>
+                new Lazy<long?>(() => cache.Measure(folder)), this).Value;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or OverflowException)
         {
@@ -30,22 +31,17 @@ internal sealed class DirectorySizeCache(CancellationToken cancellationToken)
         }
     }
 
-    private static long? Measure(string folder, CancellationToken token)
+    private long? Measure(string folder)
     {
-        token.ThrowIfCancellationRequested();
-        if (FileSystemGuard.HasLink(folder)) return null;
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_budget.Exhausted || FileSystemGuard.HasLink(folder)) return null;
 
         // The directory enumeration already provides file lengths. Avoid allocating
         // a path, FileInfo and a separate metadata request for every file.
-        var sizes = new FileSystemEnumerable<long>(folder,
-            static (ref FileSystemEntry file) => file.IsDirectory ? 0 : file.Length,
-            FileSystemGuard.ScanOptions(SearchOption.AllDirectories));
+        var sizes = FileSystemGuard.Files(folder, true, _budget,
+            static (ref FileSystemEntry file) => file.Length, cancellationToken);
         var bytes = 0L;
-        foreach (var length in sizes)
-        {
-            token.ThrowIfCancellationRequested();
-            bytes = checked(bytes + length);
-        }
+        foreach (var length in sizes) bytes = checked(bytes + length);
         return bytes;
     }
 }

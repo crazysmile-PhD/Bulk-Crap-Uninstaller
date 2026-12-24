@@ -524,4 +524,7 @@
   <data name="InventoryColumns" xml:space="preserve">
     <value>Oszlopok</value>
   </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>A kijelölt alkalmazások hiányzó méreteinek kiszámítása</value>
+  </data>
 </root>
