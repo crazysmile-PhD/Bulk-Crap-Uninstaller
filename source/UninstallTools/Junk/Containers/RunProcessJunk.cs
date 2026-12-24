@@ -5,6 +5,7 @@
 
 using System;
 using System.Diagnostics;
+using System.IO;
 using Klocman.Tools;
 
 namespace UninstallTools.Junk.Containers
@@ -28,17 +29,19 @@ namespace UninstallTools.Junk.Containers
 
         public override void Delete()
         {
-            try
-            {
-                var info = ProcessToStart.ToProcessStartInfo();
-                info.WindowStyle = ProcessWindowStyle.Minimized;
-                info.UseShellExecute = true;
-                Process.Start(info)?.WaitForExit();
-            }
-            catch (SystemException ex)
-            {
-                Trace.WriteLine($"Failed to delete junk {GetDisplayName()} - {ex}");
-            }
+            var info = ProcessToStart.ToProcessStartInfo();
+            info.WindowStyle = ProcessWindowStyle.Minimized;
+            info.UseShellExecute = true;
+            using var process = Process.Start(info) ?? throw new IOException($"Could not start {info.FileName}.");
+            process.WaitForExit();
+            CheckExitCode(process.ExitCode);
+        }
+
+        internal static void CheckExitCode(int exitCode)
+        {
+            // Chocolatey can report a successful operation with a pending or initiated reboot.
+            if (exitCode is not (0 or 1641 or 3010))
+                throw new IOException($"Cleanup command exited with code 0x{exitCode:X8}.");
         }
 
         public override string GetDisplayName()

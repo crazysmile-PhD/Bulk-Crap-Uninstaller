@@ -303,7 +303,8 @@ namespace BulkCrapUninstaller.Functions
                 refresh = true;
                 _refreshAfterDirectoryExit = false;
             }
-            if (refresh ? _listView.RefreshForCleanup() : _listView.Snapshot.CanClean && _listView.HasCurrentSources)
+            if (refresh) return _listView.RefreshForCleanup();
+            if (_listView.Snapshot.CanClean && _listView.HasCurrentSources)
                 return true;
             MessageBoxes.IncompleteScan(true, _listView.Snapshot.Warnings);
             return false;
@@ -314,10 +315,10 @@ namespace BulkCrapUninstaller.Functions
             var targets = task.Where(CanReviewWithoutVendorConfirmation).ToList();
             var vendorEntries = task.Where(RequiresVendorConfirmation).ToList();
             if (targets.Count == 0 && vendorEntries.Count == 0) return;
-            if (!CanScan(true) || !MessageBoxes.LookForJunkQuestion()) return;
+            if (!MessageBoxes.LookForJunkQuestion()) return;
             if (vendorEntries.Count > 0 && MessageBoxes.ConfirmVendorCleanup(vendorEntries))
                 targets.AddRange(vendorEntries);
-            if (targets.Count > 0)
+            if (targets.Count > 0 && CanScan(true))
                 ReviewJunk(targets.Select(item => item.UninstallerEntry).ToArray(), attempted: attempted);
         }
 
@@ -326,7 +327,7 @@ namespace BulkCrapUninstaller.Functions
         {
             try
             {
-                if (task.Aborted || !CleanupReview.WithQueuePaused(task.AllUninstallersList, () =>
+                if (!task.WithQueuePaused(() =>
                 {
                     if (!CanScan(true)) return;
                     var targets = selected.ToDictionary(entry => entry,
@@ -431,7 +432,7 @@ namespace BulkCrapUninstaller.Functions
 
             var complete = review.CanDelete(_listView.Snapshot);
             if (!complete) MessageBoxes.IncompleteScan(false, review.Warnings);
-            if (!review.Candidates.Any(x => _settings.MessagesShowAllBadJunk || x.Confidence.GetRawConfidence() >= 0))
+            if (!review.ShouldPreview(_settings.MessagesShowAllBadJunk))
             {
                 if (complete) MessageBoxes.NoJunkFoundInfo();
                 return [];
@@ -444,7 +445,6 @@ namespace BulkCrapUninstaller.Functions
                 if (selectedJunk.Count == 0 || !CheckForRunningProcessesBeforeCleanup(selectedJunk)) return [];
                 if (!review.TryBeginRemoval(_listView.Snapshot, selectedJunk, _listView.InvalidateInventory)) return [];
 
-                var outcome = new CleanupOutcome(targets);
                 var cleanupError = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
                 {
                     var failures = new List<Exception>();
@@ -472,7 +472,7 @@ namespace BulkCrapUninstaller.Functions
                         {
                             try
                             {
-                                outcome.Process(junkNode);
+                                review.Process(junkNode);
                             }
                             catch (OperationCanceledException) { throw; }
                             catch (Exception ex)
@@ -487,7 +487,7 @@ namespace BulkCrapUninstaller.Functions
                 }, waitForWorkOnCancel: true);
                 if (cleanupError != null && cleanupError is not OperationCanceledException)
                     PremadeDialogs.GenericError(cleanupError);
-                return outcome.ProcessedApplications;
+                return review.CompletedApplications(targets);
             }
         }
 

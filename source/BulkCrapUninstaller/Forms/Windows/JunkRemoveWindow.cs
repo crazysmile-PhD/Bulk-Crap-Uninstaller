@@ -50,7 +50,7 @@ namespace BulkCrapUninstaller.Forms
             if (junkNodes.All(x => x.Confidence.GetRawConfidence() < 0))
             {
                 _confirmLowConfidenceMessageShown = true;
-                checkBoxHideLowConfidence.Checked = true;
+                checkBoxHideLowConfidence.Checked = false;
                 checkBoxHideLowConfidence.Enabled = false;
             }
             else if (junkNodes.All(x => x.Confidence.GetRawConfidence() >= 0))
@@ -61,11 +61,11 @@ namespace BulkCrapUninstaller.Forms
             comboBoxChecker_DropDownClosed(this, EventArgs.Empty);
         }
 
-        public IEnumerable<IJunkResult> SelectedJunk => _listViewWrapper.CheckedObjects;
+        public IEnumerable<IJunkResult> SelectedJunk => _listViewWrapper.CheckedObjects.Where(JunkListFilter);
 
         private void buttonAccept_Click(object sender, EventArgs e)
         {
-            if (!buttonAccept.Enabled) return;
+            if (!buttonAccept.Enabled || !SelectedJunk.Any()) return;
             Enabled = false;
             try
             {
