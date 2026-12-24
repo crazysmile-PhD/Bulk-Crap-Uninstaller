@@ -8,7 +8,7 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class WebBrowserMarker : IMissingInfoAdder
+    internal sealed class WebBrowserMarker : IMissingInfoAdder
     {
         private static readonly string[] BrowserExecutables = WindowsTools.GetInstalledWebBrowsers();
 
@@ -21,15 +21,9 @@ namespace UninstallTools.Factory.InfoAdders
                     y => PathTools.PathsEqual(x, y)));
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.SortedExecutables)
-        };
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.IsWebBrowser)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            !entry.IsWebBrowser && entry.SortedExecutables is { Length: > 0 };
     }
 }

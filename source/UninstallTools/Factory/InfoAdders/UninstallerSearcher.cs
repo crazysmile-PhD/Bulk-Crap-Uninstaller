@@ -10,7 +10,7 @@ using System.Linq;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class UninstallerSearcher : IMissingInfoAdder
+    internal sealed class UninstallerSearcher : IMissingInfoAdder
     {
         private static readonly string[] UninstallerFilters = { "unins0", "uninstall", "uninst", "uninstaller" };
 
@@ -18,7 +18,6 @@ namespace UninstallTools.Factory.InfoAdders
         {
             if (!string.IsNullOrEmpty(target.UninstallString) || target.SortedExecutables == null)
                 return;
-
 
             foreach (var file in target.SortedExecutables.Concat(FindExtraExecutables(target.InstallLocation)))
             {
@@ -61,15 +60,9 @@ namespace UninstallTools.Factory.InfoAdders
             return Enumerable.Empty<string>();
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.SortedExecutables)
-        };
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallString)
-        };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            !entry.UninstallPossible && entry.SortedExecutables != null;
     }
 }

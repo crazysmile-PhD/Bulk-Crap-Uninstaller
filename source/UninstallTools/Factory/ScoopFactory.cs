@@ -289,7 +289,7 @@ namespace UninstallTools.Factory
             public string[][] Shortcuts { get; set; }
         }
 
-        public static ApplicationUninstallerEntry CreateUninstallerEntry(
+        internal static ApplicationUninstallerEntry CreateUninstallerEntry(
             string name,
             string version,
             bool isGlobal,

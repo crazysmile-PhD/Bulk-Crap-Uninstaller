@@ -24,14 +24,14 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void MergeCapturesTheOldIntermediateIdAndDefersPersistence()
+        public void MergeTransfersToTheFinalIdentityAndDefersPersistence()
         {
             var folder = Directory.CreateTempSubdirectory("bcu-notes-");
             var filename = Path.Combine(folder.FullName, "notes.xml");
             try
             {
                 var store = new CustomNotesManager(filename);
-                var source = new ApplicationUninstallerEntry { DisplayName = "Longer product name", InstallLocation = @"C:\A much longer location" };
+                var source = new ApplicationUninstallerEntry { DisplayName = "Longer product name", InstallLocation = @"C:\A much longer location", CacheIdOverride = "source" };
                 var target = new ApplicationUninstallerEntry { DisplayName = "Short", InstallLocation = @"C:\Old" };
                 var sourceId = source.GetCacheId() ?? throw new InvalidOperationException("The fixture requires an ID");
                 var intermediateId = source.DisplayName + target.InstallLocation;
@@ -47,10 +47,12 @@ namespace BulkCrapUninstallerTests
                 });
 
                 CollectionAssert.AreEqual(before, File.ReadAllBytes(filename));
-                Assert.AreEqual((sourceId, intermediateId), transfers.Single());
-                Assert.AreNotEqual(intermediateId, target.GetCacheId());
+                var finalId = target.GetCacheId() ?? throw new InvalidOperationException("The merged entry requires an ID");
+                Assert.AreEqual((sourceId, finalId), transfers.Single());
+                Assert.AreNotEqual(intermediateId, finalId);
                 var notes = session.Commit();
-                Assert.AreEqual("source note", notes[intermediateId]);
+                Assert.IsFalse(notes.ContainsKey(intermediateId));
+                Assert.AreEqual("source note", notes[finalId]);
                 Assert.AreEqual("source note", notes[sourceId]);
             }
             finally

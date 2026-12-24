@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Klocman.Tools;
 using UninstallTools.Junk.Containers;
 
 namespace UninstallTools.Factory
@@ -31,9 +30,6 @@ namespace UninstallTools.Factory
                 if (match >= 0)
                 {
                     var matchedEntry = index[match];
-                    if (matchedEntry.UninstallPossible)
-                        entry.UninstallerKind = UninstallerType.Unknown;
-
                     index.Update(match, false);
                     CopyMissingInformation(matchedEntry, entry, recordNoteTransfer);
                     index.Update(match, true);
@@ -46,57 +42,68 @@ namespace UninstallTools.Factory
             foreach (var newEntry in newToAdd)
                 baseEntries.Add(newEntry);
         }
-#nullable restore
 
-#nullable enable annotations
-        internal static void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge,
+        internal static void CopyMissingInformation(ApplicationUninstallerEntry target, ApplicationUninstallerEntry source,
             Action<string?, string?>? recordNoteTransfer = null)
-#nullable restore annotations
         {
-            if (baseEntry.StartupEntries != null && entryToMerge.StartupEntries != null)
-                baseEntry.StartupEntries = baseEntry.StartupEntries.Concat(entryToMerge.StartupEntries);
+            // Prefer richer descriptions, never a longer command or registry key.
+            if (Longer(source.RawDisplayName, target.RawDisplayName)) target.RawDisplayName = source.RawDisplayName;
+            else if (target.DisplayName.Length == 0) target.DisplayName = source.DisplayName;
+            if (Longer(source.Comment, target.Comment)) target.Comment = source.Comment;
+            if (Longer(source.Publisher, target.Publisher)) target.Publisher = source.Publisher;
+            if (Longer(source.DisplayVersion, target.DisplayVersion)) target.DisplayVersion = source.DisplayVersion;
+            if (string.IsNullOrEmpty(target.CustomNote)) target.CustomNote = source.CustomNote;
+            target.AboutUrl ??= source.AboutUrl;
+            target.IconBitmap ??= source.IconBitmap;
+            target.SortedExecutables ??= source.SortedExecutables;
+            if (target.DisplayIcon == null && source.DisplayIcon != null) target.DisplayIcon = source.DisplayIcon;
+            if (target.EstimatedSize == default) target.EstimatedSize = source.EstimatedSize;
+            if (target.InstallDate == default) target.InstallDate = source.InstallDate;
+            if (target.Is64Bit == default) target.Is64Bit = source.Is64Bit;
+            if (source.StartupEntries != null)
+                target.StartupEntries = target.StartupEntries?.Concat(source.StartupEntries) ?? source.StartupEntries;
 
-            void CopyPropertyIfBetter(CompiledPropertyInfo<ApplicationUninstallerEntry> property, bool alwaysCopy)
+            if (source.InstallLocation != null && (string.IsNullOrEmpty(target.InstallLocation) ||
+                !target.IsRegistered && Longer(source.InstallLocation, target.InstallLocation)))
+                target.InstallLocation = source.InstallLocation;
+            if (target.InstallSource == null && source.InstallSource != null) target.InstallSource = source.InstallSource;
+            target.RatingId ??= source.RatingId;
+            if (target.RegistryPath == null && source.RegistryPath != null)
             {
-                var newValue = property.CompiledGet(entryToMerge);
-                if (Equals(newValue, property.Tag)) return;
+                target.RegistryPath = source.RegistryPath;
+                target.RegistryKeyName = source.RegistryKeyName;
+                target.ParentKeyName = source.ParentKeyName;
+                target.IsRegistered = source.IsRegistered;
+            }
+            target.IsProtected |= source.IsProtected;
+            target.SystemComponent |= source.SystemComponent;
 
-                if (alwaysCopy)
-                {
-                    property.CompiledSet(baseEntry, newValue);
-                }
-                else
-                {
-                    var oldValue = property.CompiledGet(baseEntry);
-                    if (Equals(oldValue, property.Tag) ||
-                        newValue is string sNew && oldValue is string sOld && sNew.Length > sOld.Length)
-                        property.CompiledSet(baseEntry, newValue);
-                }
+            // Adopt all command fields together. Never leave an unrelated quiet command behind.
+            if ((!target.UninstallPossible || target.UninstallerKind == UninstallerType.SimpleDelete) &&
+                source.UninstallPossible && source.UninstallerKind != UninstallerType.SimpleDelete)
+            {
+                target.UninstallerKind = source.UninstallerKind;
+                target.UninstallString = source.UninstallString;
+                target.QuietUninstallString = source.QuietUninstallString;
+                target.UninstallerFullFilename = source.UninstallerFullFilename;
+                target.UninstallerLocation = source.UninstallerLocation;
+                target.ModifyPath = source.ModifyPath;
+                target.BundleProviderKey = source.BundleProviderKey;
+            }
+            else if (!target.UninstallPossible && !source.UninstallPossible)
+            {
+                if (target.UninstallerKind == UninstallerType.Unknown) target.UninstallerKind = source.UninstallerKind;
+                if (target.BundleProviderKey == Guid.Empty) target.BundleProviderKey = source.BundleProviderKey;
             }
 
-            foreach (var property in ApplicationEntryPropertyMetadata.OtherProperties)
-            {
+            foreach (var item in source.AdditionalJunk)
+                target.AdditionalJunk.Add(item is JunkResultBase junk ? junk.ForApplication(target) : item);
 
-                if (property.PropertyInfo.Name == nameof(ApplicationUninstallerEntry.CustomNote))
-                {
-                    recordNoteTransfer?.Invoke(entryToMerge.GetCacheId(), baseEntry.GetCacheId());
-                }
-                CopyPropertyIfBetter(property, false);
-            }
-
-
-            if (baseEntry.UninstallerKind == UninstallerType.Unknown && entryToMerge.UninstallerKind != UninstallerType.Unknown ||
-                baseEntry.UninstallerKind == UninstallerType.SimpleDelete && entryToMerge.UninstallPossible ||
-                !baseEntry.UninstallPossible ||
-                entryToMerge.UninstallerKind == UninstallerType.PowerShell)
-            {
-                baseEntry.UninstallerKind = entryToMerge.UninstallerKind;
-                foreach (var property in ApplicationEntryPropertyMetadata.UninstallerProperties)
-                    CopyPropertyIfBetter(property, true);
-            }
-
-            foreach (var item in entryToMerge.AdditionalJunk)
-                baseEntry.AdditionalJunk.Add(item is JunkResultBase junk ? junk.ForApplication(baseEntry) : item);
+            // Cache IDs can depend on both name and path. Transfer only to the finished entry.
+            recordNoteTransfer?.Invoke(source.GetCacheId(), target.GetCacheId());
         }
+
+        private static bool Longer(string? value, string? current) =>
+            value != null && (current == null || value.Length > current.Length);
     }
 }

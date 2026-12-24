@@ -12,7 +12,7 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class AppExecutablesSearcher : IMissingInfoAdder
+    internal sealed class AppExecutablesSearcher : IMissingInfoAdder
     {
         private static readonly string[] BinaryRoots = ["bin", "program", "client", "app", "win"];
         private static readonly string[] Architectures =
@@ -33,29 +33,13 @@ namespace UninstallTools.Factory.InfoAdders
             return false;
         }
 
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.SortedExecutables)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
 
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunFirst;
-
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.InstallLocation)
-        };
-
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.SortedExecutables == null && !string.IsNullOrEmpty(entry.InstallLocation);
 
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
-
-
-
-
-
-
-
-
 
             if (!Directory.Exists(target.InstallLocation))
                 return;
@@ -98,7 +82,6 @@ namespace UninstallTools.Factory.InfoAdders
 
                         if (subName.Length == 5 && subName[2].Equals('-')) continue;
 
-
                         if (subName.Length > 3)
                             otherSubdirs.Add(subdir);
                         else 
@@ -113,7 +96,6 @@ namespace UninstallTools.Factory.InfoAdders
 
             if (results.Count == 0 && binSubdirs.Count == 0)
                 otherSubdirs.AddRange(maybeSubdirs);
-
 
             results.RemoveAll(x => string.Equals(x.Name, "7z.exe", StringComparison.OrdinalIgnoreCase));
 

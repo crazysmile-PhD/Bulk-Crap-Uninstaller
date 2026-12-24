@@ -9,7 +9,7 @@ using Klocman;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public sealed class SimpleDeleteUninstallStringGenerator : IMissingInfoAdder
+    internal sealed class SimpleDeleteUninstallStringGenerator : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
@@ -24,19 +24,10 @@ namespace UninstallTools.Factory.InfoAdders
             target.QuietUninstallString = $"\"{helper}\" /Q \"{folder}\"";
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallerKind),
-            nameof(ApplicationUninstallerEntry.InstallLocation)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.RunDeadLast;
 
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
-
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallString),
-            nameof(ApplicationUninstallerEntry.QuietUninstallString)
-        };
-
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunDeadLast;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.UninstallerKind == UninstallerType.SimpleDelete && !entry.IsProtected &&
+            !string.IsNullOrEmpty(entry.InstallLocation) && !entry.UninstallPossible && !entry.QuietUninstallPossible;
     }
 }

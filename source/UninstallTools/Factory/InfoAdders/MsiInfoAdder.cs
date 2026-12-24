@@ -15,7 +15,7 @@ using Klocman.WindowsInstaller;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public sealed class MsiInfoAdder : IMissingInfoAdder
+    internal sealed class MsiInfoAdder : IMissingInfoAdder
     {
         private readonly ConcurrentDictionary<Guid, MsiProduct> _products = new();
         private readonly CancellationToken _cancellationToken;
@@ -37,25 +37,14 @@ namespace UninstallTools.Factory.InfoAdders
                 ApplyFiles(target, product.GetFiles(_cancellationToken));
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallerKind),
-            nameof(ApplicationUninstallerEntry.BundleProviderKey)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
 
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
-        public string[] CanProduceValueNames { get; } =  {
-            nameof(ApplicationUninstallerEntry.RawDisplayName),
-            nameof(ApplicationUninstallerEntry.DisplayVersion),
-            nameof(ApplicationUninstallerEntry.Publisher),
-            nameof(ApplicationUninstallerEntry.InstallLocation),
-            nameof(ApplicationUninstallerEntry.InstallSource),
-            nameof(ApplicationUninstallerEntry.UninstallerFullFilename),
-            nameof(ApplicationUninstallerEntry.DisplayIcon),
-            nameof(ApplicationUninstallerEntry.AboutUrl),
-            nameof(ApplicationUninstallerEntry.InstallDate)
-        };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunFirst;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.UninstallerKind == UninstallerType.Msiexec && entry.BundleProviderKey != Guid.Empty &&
+            (string.IsNullOrEmpty(entry.RawDisplayName) || string.IsNullOrEmpty(entry.DisplayVersion) ||
+             string.IsNullOrEmpty(entry.Publisher) || string.IsNullOrEmpty(entry.InstallLocation) ||
+             string.IsNullOrEmpty(entry.InstallSource) || string.IsNullOrEmpty(entry.UninstallerFullFilename) ||
+             string.IsNullOrEmpty(entry.DisplayIcon) || string.IsNullOrEmpty(entry.AboutUrl) || entry.InstallDate == default);
 
         internal static void ApplyProperties(ApplicationUninstallerEntry entry, MsiProduct product)
         {

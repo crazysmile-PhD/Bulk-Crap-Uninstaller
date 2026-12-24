@@ -119,7 +119,6 @@ namespace BulkCrapUninstallerTests
                     if (match == null) added.Add(entry);
                     else
                     {
-                        if (match.UninstallPossible) entry.UninstallerKind = UninstallerType.Unknown;
                         ApplicationEntryMerger.CopyMissingInformation(match, entry);
                     }
                 }
@@ -190,6 +189,79 @@ namespace BulkCrapUninstallerTests
 
             Assert.AreEqual(1, entries.Count);
             Assert.AreEqual("matched after name change", actual.Comment);
+        }
+
+        [TestMethod]
+        public void ExplicitNameBeatsALongerRegistryKeyAndCannotBeReplacedByOne()
+        {
+            var registered = new ApplicationUninstallerEntry { RegistryKeyName = "Example.Product.123456" };
+            var source = new ApplicationUninstallerEntry { DisplayName = "Editor" };
+            ApplicationEntryMerger.CopyMissingInformation(registered, source);
+            Assert.AreEqual("Editor", registered.DisplayName);
+            ApplicationEntryMerger.CopyMissingInformation(registered,
+                new ApplicationUninstallerEntry { RegistryKeyName = "Even.Longer.Registry.Name" });
+            Assert.AreEqual("Editor", registered.DisplayName);
+        }
+
+        [TestMethod]
+        public void ConflictingUninstallersStayVisibleEvenInTheSameFolder()
+        {
+            var first = new ApplicationUninstallerEntry { InstallLocation = @"C:\Shared", UninstallString = "remove.exe One" };
+            var second = new ApplicationUninstallerEntry { InstallLocation = @"C:\Shared", UninstallString = "remove.exe Two" };
+            var entries = new List<ApplicationUninstallerEntry> { first };
+            ApplicationEntryMerger.MergeResults(entries, [second], null);
+            CollectionAssert.AreEqual(new[] { first, second }, entries);
+            Assert.AreEqual("remove.exe One", first.UninstallString);
+        }
+
+        [TestMethod]
+        public void AConflictingFirstMatchDoesNotHideTheRightProduct()
+        {
+            var first = new ApplicationUninstallerEntry { InstallLocation = @"C:\Shared", BundleProviderKey = Guid.NewGuid() };
+            var other = new ApplicationUninstallerEntry { InstallLocation = @"C:\Shared", BundleProviderKey = Guid.NewGuid() };
+            var incoming = new ApplicationUninstallerEntry
+            {
+                InstallLocation = first.InstallLocation, BundleProviderKey = other.BundleProviderKey, Publisher = "Found"
+            };
+            var entries = new List<ApplicationUninstallerEntry> { first, other };
+            ApplicationEntryMerger.MergeResults(entries, [incoming], null);
+            Assert.HasCount(2, entries);
+            Assert.IsNull(first.Publisher);
+            Assert.AreEqual("Found", other.Publisher);
+        }
+
+        [TestMethod]
+        public void SimilarNamesCannotSupplyCommandsToARegisteredEntry()
+        {
+            var registered = new ApplicationUninstallerEntry
+            {
+                DisplayName = "App", Publisher = "Example", DisplayVersion = "1.2", IsRegistered = true
+            };
+            var incoming = new ApplicationUninstallerEntry
+            {
+                DisplayName = "App", Publisher = "Example", DisplayVersion = "1.2",
+                UninstallerKind = UninstallerType.Nsis, UninstallString = @"C:\Other\remove.exe"
+            };
+            var entries = new List<ApplicationUninstallerEntry> { registered };
+            ApplicationEntryMerger.MergeResults(entries, [incoming], null);
+            Assert.HasCount(2, entries);
+            Assert.IsFalse(registered.UninstallPossible);
+            Assert.AreEqual(UninstallerType.Nsis, incoming.UninstallerKind);
+        }
+
+        [TestMethod]
+        public void ReplacingAFolderFallbackCannotLeaveItsQuietCommandBehind()
+        {
+            var target = new ApplicationUninstallerEntry
+            {
+                UninstallerKind = UninstallerType.SimpleDelete,
+                UninstallString = "fallback", QuietUninstallString = "fallback /Q"
+            };
+            var source = new ApplicationUninstallerEntry { UninstallString = @"C:\App\remove.exe", UninstallerKind = UninstallerType.Nsis };
+            ApplicationEntryMerger.CopyMissingInformation(target, source);
+            Assert.AreEqual(source.UninstallString, target.UninstallString);
+            Assert.IsNull(target.QuietUninstallString);
+            Assert.AreEqual(UninstallerType.Nsis, target.UninstallerKind);
         }
 
         [TestMethod]

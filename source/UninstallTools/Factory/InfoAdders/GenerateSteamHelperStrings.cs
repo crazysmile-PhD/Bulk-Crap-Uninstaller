@@ -8,7 +8,7 @@ using System.Linq;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class GenerateSteamHelperStrings : IMissingInfoAdder
+    internal sealed class GenerateSteamHelperStrings : IMissingInfoAdder
     {
 
         public void AddMissingInformation(ApplicationUninstallerEntry target)
@@ -22,17 +22,9 @@ namespace UninstallTools.Factory.InfoAdders
             target.QuietUninstallString = null;
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallerKind),
-            nameof(ApplicationUninstallerEntry.RatingId)
-        };
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = true;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallString),
-            nameof(ApplicationUninstallerEntry.QuietUninstallString)
-        };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.UninstallerKind == UninstallerType.Steam && !string.IsNullOrEmpty(entry.RatingId);
     }
 }

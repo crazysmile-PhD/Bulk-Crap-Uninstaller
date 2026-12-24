@@ -7,7 +7,7 @@ using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class MsiUninstallStringGenerator : IMissingInfoAdder
+    internal sealed class MsiUninstallStringGenerator : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
@@ -23,17 +23,10 @@ namespace UninstallTools.Factory.InfoAdders
                     MsiUninstallModes.QuietUninstall);
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallerKind),
-            nameof(ApplicationUninstallerEntry.BundleProviderKey)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.Normal;
 
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.QuietUninstallString),
-            nameof(ApplicationUninstallerEntry.UninstallString)
-        };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.Normal;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.UninstallerKind == UninstallerType.Msiexec && entry.BundleProviderKey != default &&
+            (!entry.UninstallPossible || string.IsNullOrEmpty(entry.QuietUninstallString));
     }
 }

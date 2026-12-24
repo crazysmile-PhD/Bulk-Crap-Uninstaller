@@ -11,8 +11,8 @@ namespace UninstallTools.Factory;
 // inventory order for ties, including ties between different kinds of exact match.
 internal sealed class EntryMatchIndex
 {
-    private readonly Dictionary<string, SortedSet<int>> _locations = new(StringComparer.InvariantCultureIgnoreCase);
-    private readonly Dictionary<string, SortedSet<int>> _commands = new(StringComparer.InvariantCultureIgnoreCase);
+    private readonly Dictionary<string, SortedSet<int>> _locations = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, SortedSet<int>> _commands = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, SortedSet<int>> _uninstallerParents = new(StringComparer.OrdinalIgnoreCase);
     private readonly bool _includeParents;
     private readonly ApplicationUninstallerEntry[] _entries;
@@ -43,6 +43,7 @@ internal sealed class EntryMatchIndex
         var bestScore = 0;
         for (var i = 0; i < _entries.Length; i++)
         {
+            if (!CanCombine(_entries[i], entry, exactMatch: false)) continue;
             var score = ApplicationEntryTools.ScoreMetadata(_entries[i], entry);
             if (score <= bestScore) continue;
             best = i;
@@ -52,8 +53,33 @@ internal sealed class EntryMatchIndex
 
         void Probe(Dictionary<string, SortedSet<int>> keys, string key)
         {
-            if (keys.TryGetValue(key, out var indices)) first = Math.Min(first, indices.Min);
+            if (!keys.TryGetValue(key, out var indices)) return;
+            foreach (var index in indices)
+            {
+                if (index >= first) break;
+                if (!CanCombine(_entries[index], entry, exactMatch: true)) continue;
+                first = index;
+                break;
+            }
         }
+    }
+
+    // A common folder is not evidence that two uninstallers own each other's files.
+    // Keep conflicting targets visible to the ownership check, even on an exact path hit.
+    private static bool CanCombine(ApplicationUninstallerEntry left, ApplicationUninstallerEntry right, bool exactMatch)
+    {
+        var haveProducts = left.BundleProviderKey != Guid.Empty && right.BundleProviderKey != Guid.Empty;
+        var haveKeys = !string.IsNullOrEmpty(left.RegistryPath) && !string.IsNullOrEmpty(right.RegistryPath);
+        if (haveProducts && left.BundleProviderKey != right.BundleProviderKey) return false;
+        if (haveKeys && !string.Equals(left.RegistryPath, right.RegistryPath, StringComparison.OrdinalIgnoreCase)) return false;
+        if (haveKeys || haveProducts) return true;
+
+        if (left.UninstallPossible && right.UninstallPossible)
+            return string.Equals(left.UninstallString, right.UninstallString, StringComparison.Ordinal);
+
+        // Metadata similarity alone must not import executable actions or cleanup targets.
+        return exactMatch || (!left.UninstallPossible && !right.UninstallPossible &&
+            !left.IsRegistered && !right.IsRegistered && left.AdditionalJunk.Count == 0 && right.AdditionalJunk.Count == 0);
     }
 
     // A merge can replace the location or command. Remove old keys before the copy.

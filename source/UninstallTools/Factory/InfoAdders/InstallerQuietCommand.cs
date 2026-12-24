@@ -28,10 +28,9 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
         target.QuietUninstallString = $"\"{path}\" {switches}";
     }
 
-    public string[] RequiredValueNames { get; } =
-        [nameof(ApplicationUninstallerEntry.UninstallString), nameof(ApplicationUninstallerEntry.UninstallerKind)];
-    public bool RequiresAllValues => true;
-    public bool AlwaysRun => false;
-    public string[] CanProduceValueNames { get; } = [nameof(ApplicationUninstallerEntry.QuietUninstallString)];
     public InfoAdderPriority Priority => InfoAdderPriority.Normal;
+
+    public bool CanRun(ApplicationUninstallerEntry entry) =>
+        enabled && entry.UninstallerKind is UninstallerType.Nsis or UninstallerType.InnoSetup &&
+        !entry.QuietUninstallPossible && entry.UninstallPossible;
 }

@@ -8,13 +8,12 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class BasicIconGetter :IMissingInfoAdder
+    internal sealed class BasicIconGetter : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
             if (entry.IconBitmap != null)
                 return;
-
 
             if (!string.IsNullOrEmpty(entry.DisplayIcon) &&
                 !ApplicationEntryTools.PathPointsToMsiExec(entry.DisplayIcon))
@@ -49,17 +48,9 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.DisplayIcon)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
 
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
-
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.DisplayIcon),
-            nameof(ApplicationUninstallerEntry.IconBitmap)
-        };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunFirst;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.IconBitmap == null && !string.IsNullOrEmpty(entry.DisplayIcon);
     }
 }

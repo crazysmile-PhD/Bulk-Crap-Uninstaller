@@ -11,7 +11,7 @@ using Klocman.IO;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public sealed class FastSizeGenerator : IMissingInfoAdder
+    internal sealed class FastSizeGenerator : IMissingInfoAdder
     {
         private readonly Func<string, bool> _canMeasure;
         private readonly Lazy<Func<string, FileSize?>> _sizeProvider;
@@ -44,10 +44,9 @@ namespace UninstallTools.Factory.InfoAdders
                 target.EstimatedSize = size.Value;
         }
 
-        public string[] RequiredValueNames { get; } = { nameof(ApplicationUninstallerEntry.InstallLocation) };
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
-        public string[] CanProduceValueNames { get; } = { nameof(ApplicationUninstallerEntry.EstimatedSize) };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
+
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.EstimatedSize == default && !string.IsNullOrEmpty(entry.InstallLocation);
     }
 }

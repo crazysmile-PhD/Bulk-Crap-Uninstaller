@@ -9,11 +9,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Klocman.Extensions;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class InfoAdderManager
+    internal sealed class InfoAdderManager
     {
         private readonly IMissingInfoAdder[] _infoAdders;
 
@@ -21,7 +20,7 @@ namespace UninstallTools.Factory.InfoAdders
 
         public InfoAdderManager(IEnumerable<IMissingInfoAdder> infoAdders)
         {
-            if (infoAdders == null) throw new ArgumentNullException(nameof(infoAdders));
+            ArgumentNullException.ThrowIfNull(infoAdders);
             _infoAdders = infoAdders.OrderByDescending(x => x.Priority).ToArray();
         }
 
@@ -30,89 +29,46 @@ namespace UninstallTools.Factory.InfoAdders
 
         internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands,
             CancellationToken cancellationToken)
-        {
-
-            Func<IMissingInfoAdder>[] creators =
-            {
-                () => new AppExecutablesSearcher(),
-                () => new BasicIconGetter(),
-                () => new ExecutableAttributeExtractor(),
-                () => new FastSizeGenerator(cancellationToken),
-                () => new FileIconGetter(),
-                () => new GenerateSteamHelperStrings(),
-                () => new InstallerQuietCommand(generateQuietCommands),
-                () => new InstallDateAdder(),
-                () => new InstallLocationGenerator(),
-                () => new Is64BitGetter(),
-                () => new KnownNameIconGetter(),
-                () => new MsiInfoAdder(cancellationToken),
-                () => new MsiUninstallStringGenerator(),
-                () => new QuietUninstallStringCopier(),
-                () => new SimpleDeleteUninstallStringGenerator(),
-                () => new UninstallerSearcher(),
-                () => new UninstallerTypeAdder(),
-                () => new VersionCleaner(),
-                () => new WebBrowserMarker()
-            };
-            return creators.Attempt(create => create());
-        }
+            =>
+            [
+                new AppExecutablesSearcher(),
+                new BasicIconGetter(),
+                new ExecutableAttributeExtractor(),
+                new FastSizeGenerator(cancellationToken),
+                new FileIconGetter(),
+                new GenerateSteamHelperStrings(),
+                new InstallerQuietCommand(generateQuietCommands),
+                new InstallDateAdder(),
+                new InstallLocationGenerator(),
+                new Is64BitGetter(),
+                new KnownNameIconGetter(),
+                new MsiInfoAdder(cancellationToken),
+                new MsiUninstallStringGenerator(),
+                new QuietUninstallStringCopier(),
+                new SimpleDeleteUninstallStringGenerator(),
+                new UninstallerSearcher(),
+                new UninstallerTypeAdder(),
+                new VersionCleaner(),
+                new WebBrowserMarker()
+            ];
 
         public void AddMissingInformation(ApplicationUninstallerEntry target, bool skipRunLast = false)
         {
-            var adders = _infoAdders.Where(x => !skipRunLast || x.Priority > InfoAdderPriority.RunLast).ToList();
-            var valueIsDefaultCache = new Dictionary<string, bool>();
+            ArgumentNullException.ThrowIfNull(target);
+            Span<bool> completed = _infoAdders.Length <= 64 ? stackalloc bool[_infoAdders.Length] : new bool[_infoAdders.Length];
+            completed.Clear();
 
-            bool IsValueDefault(string key)
+            // Each rule runs at most once. A change can enable a higher-priority rule
+            // (for example resolving a path can reveal an executable and its publisher).
+            for (var i = 0; i < _infoAdders.Length; i++)
             {
-                if (valueIsDefaultCache.TryGetValue(key, out var valIsDefault))
-                    return valIsDefault;
+                var rule = _infoAdders[i];
+                if (skipRunLast && rule.Priority <= InfoAdderPriority.RunLast) break;
+                if (completed[i] || !rule.CanRun(target)) continue;
 
-                if (ApplicationEntryPropertyMetadata.Properties.TryGetValue(key, out var property))
-                {
-                    valIsDefault = Equals(property.CompiledGet(target), property.Tag);
-                    valueIsDefaultCache.Add(key, valIsDefault);
-
-                    return valIsDefault;
-                }
-
-                return true;
-            }
-
-            for (var index = 0; index < adders.Count; index++)
-            {
-                var infoAdder = adders[index];
-                var requirements = infoAdder.RequiredValueNames;
-
-                if (requirements.Any())
-                {
-                    if (infoAdder.RequiresAllValues)
-                    {
-                        if (infoAdder.RequiredValueNames.Any(IsValueDefault))
-                            continue;
-                    }
-                    else
-                    {
-                        if (infoAdder.RequiredValueNames.All(IsValueDefault))
-                            continue;
-                    }
-                }
-
-                if (!infoAdder.AlwaysRun && !infoAdder.CanProduceValueNames.Any(IsValueDefault))
-                    continue;
-
-                infoAdder.AddMissingInformation(target);
-
-                adders.Remove(infoAdder);
-
-                foreach (var valueName in infoAdder.CanProduceValueNames)
-                {
-                    valueIsDefaultCache.Remove(valueName);
-
-                    foreach (var relatedValueName in ApplicationUninstallerEntry.PropertyRelationships[valueName])
-                        valueIsDefaultCache.Remove(relatedValueName);
-                }
-
-                index = -1;
+                rule.AddMissingInformation(target);
+                completed[i] = true;
+                i = -1;
             }
         }
 
@@ -167,17 +123,6 @@ namespace UninstallTools.Factory.InfoAdders
                 return msiProducts.Contains(target.BundleProviderKey);
 
             return !isPathRooted;
-        }
-
-        public void TryAddFieldInformation(ApplicationUninstallerEntry target, string targetValueName)
-        {
-
-            throw new NotImplementedException();
-        }
-
-        public void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge)
-        {
-            ApplicationEntryMerger.CopyMissingInformation(baseEntry, entryToMerge);
         }
     }
 }

@@ -27,34 +27,6 @@ namespace UninstallTools
 {
     public class ApplicationUninstallerEntry
     {
-
-
-
-
-        internal static readonly ILookup<string, string> PropertyRelationships = new Dictionary<string, List<string>>
-        {
-            {
-                nameof(UninstallString),
-                new List<string>
-                {
-                    nameof(UninstallerLocation),
-                    nameof(UninstallerFullFilename)
-                }
-            },
-            {
-                nameof(UninstallerFullFilename),
-                new List<string> {nameof(UninstallerLocation)}
-            },
-            {
-                nameof(RawDisplayName),
-                new List<string> {nameof(DisplayName)}
-            },
-            {
-                nameof(RegistryKeyName),
-                new List<string> {nameof(RatingId)}
-            },
-        }.SelectMany(x => x.Value.Select(y => new { x.Key, Value = y })).ToLookup(x => x.Key, x => x.Value);
-
         internal static readonly IEnumerable<string> CompanyNameEndTrimmers =
             new[] { "corp", "corporation", "limited", "inc", "incorporated" };
 

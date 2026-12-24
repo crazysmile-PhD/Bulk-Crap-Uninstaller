@@ -8,7 +8,7 @@ using System.IO;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class InstallDateAdder : IMissingInfoAdder
+    internal sealed class InstallDateAdder : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
@@ -25,17 +25,10 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.InstallLocation),
-            nameof(ApplicationUninstallerEntry.UninstallerFullFilename)
-        };
-        public bool RequiresAllValues { get; } = false;
-        public bool AlwaysRun { get; } = false;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.InstallDate)
-        };
-
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.InstallDate == default &&
+            (!string.IsNullOrEmpty(entry.InstallLocation) || !string.IsNullOrEmpty(entry.UninstallerFullFilename));
     }
 }

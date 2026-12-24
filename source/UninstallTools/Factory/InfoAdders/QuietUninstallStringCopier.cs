@@ -5,23 +5,16 @@
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class QuietUninstallStringCopier : IMissingInfoAdder
+    internal sealed class QuietUninstallStringCopier : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
             target.UninstallString = target.QuietUninstallString;
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.QuietUninstallString)
-        };
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
 
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallString)
-        };
-
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunFirst;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            !entry.UninstallPossible && !string.IsNullOrEmpty(entry.QuietUninstallString);
     }
 }

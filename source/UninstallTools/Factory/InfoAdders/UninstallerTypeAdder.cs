@@ -12,7 +12,7 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class UninstallerTypeAdder : IMissingInfoAdder
+    internal sealed class UninstallerTypeAdder : IMissingInfoAdder
     {
 
         public void AddMissingInformation(ApplicationUninstallerEntry target)
@@ -35,19 +35,11 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallString),
-            nameof(ApplicationUninstallerEntry.QuietUninstallString),
-            nameof(ApplicationUninstallerEntry.InstallLocation)
-        };
-        public bool RequiresAllValues { get; } = false;
-        public bool AlwaysRun { get; } = false;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallerKind)
-        };
-
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.UninstallerKind == UninstallerType.Unknown &&
+            (entry.UninstallPossible || entry.QuietUninstallPossible || !string.IsNullOrEmpty(entry.InstallLocation));
 
         public static UninstallerType GetUninstallerType(string uninstallString)
         {

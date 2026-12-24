@@ -239,11 +239,10 @@ namespace BulkCrapUninstallerTests
         {
             var calls = new List<string>();
             var publisher = new FakeInfoAdder(InfoAdderPriority.RunFirst,
-                new[] { nameof(ApplicationUninstallerEntry.DisplayName) },
-                new[] { nameof(ApplicationUninstallerEntry.Publisher) },
+                entry => entry.DisplayName.Length > 0 && string.IsNullOrEmpty(entry.Publisher),
                 entry => { calls.Add("publisher"); entry.Publisher = "Publisher"; });
-            var name = new FakeInfoAdder(InfoAdderPriority.Normal, Array.Empty<string>(),
-                new[] { nameof(ApplicationUninstallerEntry.DisplayName) },
+            var name = new FakeInfoAdder(InfoAdderPriority.Normal,
+                entry => entry.DisplayName.Length == 0,
                 entry => { calls.Add("name"); entry.DisplayName = "Application"; });
             var manager = new InfoAdderManager(new[] { publisher, name });
             var target = new ApplicationUninstallerEntry();
@@ -305,23 +304,12 @@ namespace BulkCrapUninstallerTests
             public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target) => throw _failure;
         }
 
-        private sealed class FakeInfoAdder : IMissingInfoAdder
+        private sealed class FakeInfoAdder(InfoAdderPriority priority, Func<ApplicationUninstallerEntry, bool> canRun,
+            Action<ApplicationUninstallerEntry> action) : IMissingInfoAdder
         {
-            private readonly Action<ApplicationUninstallerEntry> _action;
-            public FakeInfoAdder(InfoAdderPriority priority, string[] required, string[] produced,
-                Action<ApplicationUninstallerEntry> action)
-            {
-                Priority = priority;
-                RequiredValueNames = required;
-                CanProduceValueNames = produced;
-                _action = action;
-            }
-            public string[] RequiredValueNames { get; }
-            public bool RequiresAllValues => true;
-            public bool AlwaysRun => false;
-            public string[] CanProduceValueNames { get; }
-            public InfoAdderPriority Priority { get; }
-            public void AddMissingInformation(ApplicationUninstallerEntry target) => _action(target);
+            public InfoAdderPriority Priority => priority;
+            public bool CanRun(ApplicationUninstallerEntry entry) => canRun(entry);
+            public void AddMissingInformation(ApplicationUninstallerEntry target) => action(target);
         }
     }
 }
