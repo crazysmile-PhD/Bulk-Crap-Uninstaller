@@ -34,7 +34,7 @@ namespace UninstallTools.Factory.InfoAdders
             ApplyProperties(target, product);
             // The normal directory scanner already covers a registered location.
             if (string.IsNullOrWhiteSpace(target.InstallLocation))
-                ApplyExecutables(target, product.GetExecutables(_cancellationToken));
+                ApplyComponents(target, product.GetComponents(_cancellationToken));
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
@@ -73,10 +73,12 @@ namespace UninstallTools.Factory.InfoAdders
                 entry.InstallDate = installed;
         }
 
-        internal static void ApplyExecutables(ApplicationUninstallerEntry entry, IReadOnlyCollection<string> files)
+        internal static void ApplyComponents(ApplicationUninstallerEntry entry, IReadOnlyCollection<string> files)
         {
             if (files.Count == 0) return;
-            var executables = files.Where(path => !UninstallToolsGlobalConfig.IsSystemDirectory(Path.GetDirectoryName(path)))
+            entry.InstallerFiles = files;
+            var executables = files.Where(static path => path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+                                                         !UninstallToolsGlobalConfig.IsSystemDirectory(Path.GetDirectoryName(path)))
                 .Select(static path => new FileInfo(path)).ToArray();
             if (executables.Length == 0) return;
 

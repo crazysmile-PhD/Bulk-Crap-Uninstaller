@@ -64,7 +64,7 @@ internal static class InstallerProbe
             !File.Exists(file) || File.ReadAllText(file) != id.ToString("D"))
             throw new InvalidDataException("The synthetic MSI identity or payload did not match.");
         var exe = Path.ChangeExtension(file, ".exe");
-        if (!File.Exists(exe) || !string.Equals(product.GetExecutables(CancellationToken.None).Single(), exe, StringComparison.OrdinalIgnoreCase))
+        if (!File.Exists(exe) || !product.GetComponents(CancellationToken.None).Contains(exe, StringComparer.OrdinalIgnoreCase))
             throw new InvalidDataException("Could not resolve the fixture component through its local MSI package.");
 
         var entry = new ApplicationUninstallerEntry

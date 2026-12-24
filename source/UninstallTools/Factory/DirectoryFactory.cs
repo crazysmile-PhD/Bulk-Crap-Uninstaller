@@ -13,6 +13,7 @@ using System.Linq;
 using Klocman;
 using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
+using UninstallTools.Junk;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Factory
@@ -253,6 +254,14 @@ namespace UninstallTools.Factory
             return results;
         }
 
+        internal static List<ApplicationUninstallerEntry> IndependentFolders(
+            IList<ApplicationUninstallerEntry> candidates, IEnumerable<ApplicationUninstallerEntry> installed)
+        {
+            if (candidates.Count == 0) return [];
+            var owners = new CleanupOwnership(installed);
+            return candidates.Where(owners.HasExclusiveFolder).ToList();
+        }
+
         private static bool ShouldSkipDirectory(DirectoryInfo directory) =>
             UninstallToolsGlobalConfig.IsSystemDirectory(directory) ||
             directory.Name.StartsWith("Windows", StringComparison.OrdinalIgnoreCase);
@@ -268,8 +277,10 @@ namespace UninstallTools.Factory
                 return Enumerable.Empty<ApplicationUninstallerEntry>();
 
             var pfDirs = UninstallToolsGlobalConfig.GetProgramFilesDirectories(customProgramFiles);
-            var dirsToSkip = GetDirectoriesToSkip(existingUninstallers, pfDirs);
-            return IsExcluded(directoryToScan, dirsToSkip) ? [] : ScanIncludedDirectory(directoryToScan, dirsToSkip, null);
+            var known = existingUninstallers as IReadOnlyList<ApplicationUninstallerEntry> ?? existingUninstallers.ToList();
+            var dirsToSkip = GetDirectoriesToSkip(known, pfDirs);
+            return IsExcluded(directoryToScan, dirsToSkip) ? [] :
+                IndependentFolders(ScanIncludedDirectory(directoryToScan, dirsToSkip, null), known);
         }
     }
 }

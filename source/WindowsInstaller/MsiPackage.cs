@@ -12,7 +12,7 @@ internal static class MsiPackage
     private const string ProductQuery = "SELECT `Value` FROM `Property` WHERE `Property` = 'ProductCode'";
     private const string FileQuery = "SELECT `FileName`, `File`, `Component_` FROM `File`";
     private const string ComponentQuery =
-        "SELECT `KeyPath`, `Component`, `ComponentId` FROM `Component` WHERE `ComponentId` IS NOT NULL AND `KeyPath` IS NOT NULL";
+        "SELECT `KeyPath`, `Component`, `ComponentId`, `Directory_`, `Attributes` FROM `Component` WHERE `ComponentId` IS NOT NULL AND `KeyPath` IS NOT NULL";
 
     internal static bool IsCacheFile(string? path, string windows)
     {
@@ -23,7 +23,7 @@ internal static class MsiPackage
             && !Path.GetFileName(path).Contains(':', StringComparison.Ordinal);
     }
 
-    internal static IReadOnlyCollection<string> FindExecutables(string product, string? path, CancellationToken cancellationToken)
+    internal static IReadOnlyCollection<string> FindComponents(string product, string? path, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (path == null || !IsCacheFile(path, Environment.GetFolderPath(Environment.SpecialFolder.Windows))
@@ -38,7 +38,7 @@ internal static class MsiPackage
                     return [];
             }
 
-            return ResolveFiles(product, ExecutableComponents(database, cancellationToken), ReadKeyPath, cancellationToken);
+            return ResolveFiles(product, Components(database, cancellationToken), ReadKeyPath, cancellationToken);
         }
         finally
         {
@@ -49,18 +49,21 @@ internal static class MsiPackage
     // MsiGetComponentPath opens product state for every call. Large toolchains
     // have hundreds of thousands of components, most of them not executables.
     // Match the File key AND owning component in memory before querying Windows.
-    private static IEnumerable<string> ExecutableComponents(uint database, CancellationToken cancellationToken)
+    internal readonly record struct Component(string Id, string Directory, bool Executable);
+
+    private static IEnumerable<Component> Components(uint database, CancellationToken cancellationToken)
     {
         var executables = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var row in Query(database, FileQuery, cancellationToken))
             if (HasExecutableName(row) && Read(row, 2) is { } file && Read(row, 3) is { } owner)
                 executables.TryAdd(file, owner);
 
-        if (executables.Count == 0) yield break;
         foreach (var row in Query(database, ComponentQuery, cancellationToken))
         {
-            if (MatchesKeyPath(row, executables) && Read(row, 3) is { Length: 38 } id)
-                yield return id;
+            const int registryKey = 4, odbc = 32;
+            if ((NativeMethods.GetInteger(row, 5) & (registryKey | odbc)) != 0) continue;
+            if (Read(row, 4) is { } directory && Read(row, 3) is { Length: 38 } id)
+                yield return new Component(id, directory, MatchesKeyPath(row, executables));
         }
     }
 
@@ -89,21 +92,29 @@ internal static class MsiPackage
             ? buffer[..length].ToString() : null;
     }
 
-    internal static IReadOnlyCollection<string> ResolveFiles(string product, IEnumerable<string> components,
+    internal static IReadOnlyCollection<string> ResolveFiles(string product, IEnumerable<Component> components,
         Func<string, string, string?> getPath, CancellationToken cancellationToken)
     {
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var component in components)
+        var located = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (component, directory, executable) in components)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            // One installed file is enough to veto deletion of the containing
+            // directory. Still resolve all executable keys for identification.
+            if (!executable && located.Contains(directory)) continue;
             if (!Guid.TryParseExact(component, "B", out var id) || id == Guid.Empty) continue;
             // The same component can be used by many products. Ask Windows about this pair.
             var path = getPath(product, component);
             // MSI also returns registry key paths (e.g. 02:\Software). They aren't files.
             if (path is { Length: > 3 } && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
                 Path.IsPathFullyQualified(path) && !path.AsSpan(2).Contains(':') &&
-                path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                !Path.EndsInDirectorySeparator(path) &&
+                (!executable || path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)))
+            {
                 paths.Add(path);
+                located.Add(directory);
+            }
         }
         return paths;
     }

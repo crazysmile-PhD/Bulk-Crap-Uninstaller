@@ -162,7 +162,10 @@ namespace UninstallTools.Factory
                     callback(mergeProgress);
                 }, recordNoteTransfer);
 
-                ApplicationEntryMerger.MergeResults(results, driveResults, report =>
+                // A portable folder must be independent of every discovered source,
+                // including MSI components and stores loaded in parallel.
+                var independentFolders = DirectoryFactory.IndependentFolders(driveResults, results);
+                ApplicationEntryMerger.MergeResults(results, independentFolders, report =>
                 {
                     mergeProgress.Inner = report;
                     report.CurrentCount += report.TotalCount;

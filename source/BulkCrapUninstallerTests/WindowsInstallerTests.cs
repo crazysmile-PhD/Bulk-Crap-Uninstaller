@@ -7,6 +7,7 @@ using System.Threading;
 using Klocman.WindowsInstaller;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
+using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Uninstaller;
 
@@ -95,16 +96,42 @@ public sealed class WindowsInstallerTests
             var first = Path.Combine(root.CreateSubdirectory("First").FullName, "Editor.exe");
             var second = Path.Combine(root.CreateSubdirectory("Second").FullName, "Other.exe");
             var app = new ApplicationUninstallerEntry { DisplayName = "Editor" };
-            MsiInfoAdder.ApplyExecutables(app, [first, second]);
+            MsiInfoAdder.ApplyComponents(app, [first, second]);
             Assert.IsNull(app.InstallLocation);
             Assert.IsNull(app.ConfirmedInstallLocation);
 
             app = new ApplicationUninstallerEntry { DisplayName = "Editor" };
-            MsiInfoAdder.ApplyExecutables(app, [first]);
+            MsiInfoAdder.ApplyComponents(app, [first]);
             Assert.AreEqual(Path.GetDirectoryName(first), app.InstallLocation);
             Assert.IsNull(app.ConfirmedInstallLocation);
         }
         finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void DirectoryEvidenceSkipsRedundantLookupsButIncludesExecutablesAndRetriesMissingFiles()
+    {
+        var id = Guid.NewGuid().ToString("B");
+        var first = new MsiPackage.Component(Guid.NewGuid().ToString("B"), "Bin", false);
+        var second = new MsiPackage.Component(Guid.NewGuid().ToString("B"), "Bin", false);
+        var executable = new MsiPackage.Component(Guid.NewGuid().ToString("B"), "Bin", true);
+        var data = new MsiPackage.Component(Guid.NewGuid().ToString("B"), "Data", false);
+        var calls = 0;
+        var files = MsiPackage.ResolveFiles(id, [first, second, first, executable, data], (_, component) =>
+        {
+            calls++;
+            if (component == second.Id) return @"C:\Other\lib.dll";
+            if (component == executable.Id) return @"C:\Other\editor.exe";
+            if (component == data.Id) return @"C:\External\data.dat";
+            return null;
+        }, CancellationToken.None);
+        Assert.AreEqual(4, calls);
+        Assert.HasCount(3, files);
+        var owner = new ApplicationUninstallerEntry { IsRegistered = true, UninstallerKind = UninstallerType.Msiexec };
+        MsiInfoAdder.ApplyComponents(owner, files);
+        var app = new ApplicationUninstallerEntry { InstallLocation = @"C:\External" };
+        var sibling = new ApplicationUninstallerEntry { InstallLocation = @"C:\ExternalPlus" };
+        Assert.AreSame(sibling, DirectoryFactory.IndependentFolders([app, sibling], [owner]).Single());
     }
 
     [TestMethod]
@@ -128,12 +155,14 @@ public sealed class WindowsInstallerTests
                 _ => "file.txt"
             };
         }
-        var files = MsiPackage.ResolveFiles(product, components.Append("bad").Append(Guid.Empty.ToString("B")),
+        var keys = components.Append("bad").Append(Guid.Empty.ToString("B"))
+            .Select(id => new MsiPackage.Component(id, "App", true));
+        var files = MsiPackage.ResolveFiles(product, keys,
             GetPath, CancellationToken.None);
         Assert.AreEqual(7, calls);
         Assert.AreEqual(@"C:\Test\tool.exe", files.Single());
         var stopped = new CancellationToken(true);
-        Assert.Throws<OperationCanceledException>(() => MsiPackage.ResolveFiles(product, components, GetPath, stopped));
+        Assert.Throws<OperationCanceledException>(() => MsiPackage.ResolveFiles(product, keys, GetPath, stopped));
         Assert.Throws<OperationCanceledException>(() => MsiProduct.EnumerateProducts(stopped).First());
     }
 

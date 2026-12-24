@@ -54,6 +54,9 @@ internal static partial class NativeMethods
     [LibraryImport(Msi, EntryPoint = "MsiViewFetch")]
     internal static partial int Fetch(uint view, out uint record);
 
+    [LibraryImport(Msi, EntryPoint = "MsiRecordGetInteger")]
+    internal static partial int GetInteger(uint record, uint field);
+
     [LibraryImport(Msi, EntryPoint = "MsiRecordGetStringW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial int GetString(uint record, uint field, Span<char> buffer, ref int length);
 
