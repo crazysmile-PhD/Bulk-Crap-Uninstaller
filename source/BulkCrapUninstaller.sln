@@ -68,7 +68,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BCU-console", "BCU-console\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "OculusHelper", "OculusHelper\OculusHelper.csproj", "{319C4596-0EE6-4392-9D7B-F937794133C7}"
 EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "HelperTools", "HelperTools\HelperTools.shproj", "{73A9796D-334C-400C-87AC-1DFDD613266E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HelperTools", "HelperTools\HelperTools.csproj", "{73A9796D-334C-400C-87AC-1DFDD613266E}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ScriptHelper", "ScriptHelper\ScriptHelper.csproj", "{FA4F2993-A7F5-4738-9FE1-81F34DB032A7}"
 EndProject
@@ -310,6 +310,22 @@ Global
 		{319C4596-0EE6-4392-9D7B-F937794133C7}.Release|x64.Build.0 = Release|x64
 		{319C4596-0EE6-4392-9D7B-F937794133C7}.Release|x86.ActiveCfg = Release|x86
 		{319C4596-0EE6-4392-9D7B-F937794133C7}.Release|x86.Build.0 = Release|x86
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Debug|ARM64.Build.0 = Debug|ARM64
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Debug|x64.ActiveCfg = Debug|x64
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Debug|x64.Build.0 = Debug|x64
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Debug|x86.ActiveCfg = Debug|x86
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Debug|x86.Build.0 = Debug|x86
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Release|ARM64.ActiveCfg = Release|ARM64
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Release|ARM64.Build.0 = Release|ARM64
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Release|x64.ActiveCfg = Release|x64
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Release|x64.Build.0 = Release|x64
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Release|x86.ActiveCfg = Release|x86
+		{73A9796D-334C-400C-87AC-1DFDD613266E}.Release|x86.Build.0 = Release|x86
 		{FA4F2993-A7F5-4738-9FE1-81F34DB032A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{FA4F2993-A7F5-4738-9FE1-81F34DB032A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FA4F2993-A7F5-4738-9FE1-81F34DB032A7}.Debug|ARM64.ActiveCfg = Debug|ARM64
@@ -378,26 +394,5 @@ Global
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {6E45D37F-C2A8-4E8E-B8FE-19F1D8A5B010}
-	EndGlobalSection
-	GlobalSection(SharedMSBuildProjectFiles) = preSolution
-		HelperTools\HelperTools.projitems*{129cbf33-9e19-4d26-a601-5e8394907ae1}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{18feda0c-d147-4286-b39a-01204808106a}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{2e8ceca3-4872-439e-9a47-5304fb4bf705}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{319c4596-0ee6-4392-9d7b-f937794133c7}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{3f3d249f-885b-4af5-b760-3900d077d66b}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{43022440-594d-437c-96c8-6aa24f6cee63}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{495a9ea6-b13c-48f9-a2e2-6667cecebfde}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{4f843421-01d4-48e8-b88b-cdf30dd671a4}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{5086cdde-5b1d-485b-aabc-a63c633579b6}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{5247bd39-5deb-4f14-af4b-9598a8544d06}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{52fcbdb1-48d8-448d-b8ca-07f10ab3ca25}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{73a9796d-334c-400c-87ac-1dfdd613266e}*SharedItemsImports = 13
-		HelperTools\HelperTools.projitems*{87091c84-b671-4269-abe4-d0f818ab201c}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{9c818d14-22ae-46db-b179-119069ae6116}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{b5f0e648-a6e8-4d63-842c-90562148a930}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{c28a3493-8fca-4571-8f9e-27b8420c0720}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{c631efbe-0463-417d-aebe-a4be3e660c43}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{dca3f6ad-0a1a-4e14-894a-114cc9b3b3e5}*SharedItemsImports = 5
-		HelperTools\HelperTools.projitems*{fa4f2993-a7f5-4738-9fe1-81f34db032a7}*SharedItemsImports = 5
 	EndGlobalSection
 EndGlobal

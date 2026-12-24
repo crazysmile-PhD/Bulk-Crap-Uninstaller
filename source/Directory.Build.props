@@ -30,9 +30,6 @@
 		<UseAppHost>true</UseAppHost>
 		<SelfContained>false</SelfContained>
 	</PropertyGroup>
-	
-
-	<Import Project="HelperTools\HelperTools.projitems" Label="Shared" Condition="'$(MSBuildProjectName)' != 'BulkCrapUninstallerTests'" />
 
 	<PropertyGroup Condition=" '$(Platform)' == 'AnyCPU' ">
 		<RuntimeIdentifier></RuntimeIdentifier>

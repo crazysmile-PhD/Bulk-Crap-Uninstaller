@@ -9,7 +9,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
-using Klocman.Extensions;
+using Klocman;
 
 namespace UninstallTools.Factory
 {
@@ -57,26 +57,7 @@ namespace UninstallTools.Factory
             throw new IOException($"{Path.GetFileName(filename)} exited with code 0x{exitCode:X8}.");
         }
 
-        internal static IEnumerable<Dictionary<string, string>> ParseRecords(string output)
-        {
-            // Blank lines separate records. Only the first colon separates the key from its value.
-            // Walk each line once, including the final record without a trailing blank line.
-            Dictionary<string, string> fields = null;
-            foreach (var line in output.SplitNewlines(StringSplitOptions.None))
-            {
-                if (line.Length == 0)
-                {
-                    if (fields != null) yield return fields;
-                    fields = null;
-                    continue;
-                }
-
-                fields ??= new Dictionary<string, string>();
-                var separator = line.IndexOf(':');
-                if (separator >= 0)
-                    fields.Add(line[..separator].Trim(), line[(separator + 1)..].Trim());
-            }
-            if (fields != null) yield return fields;
-        }
+        internal static IEnumerable<Dictionary<string, string>> ParseRecords(string output) =>
+            HelperRecordReader.Read(output);
     }
 }

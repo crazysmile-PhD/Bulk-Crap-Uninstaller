@@ -43,4 +43,7 @@
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</None>
 	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
+	</ItemGroup>
 </Project>

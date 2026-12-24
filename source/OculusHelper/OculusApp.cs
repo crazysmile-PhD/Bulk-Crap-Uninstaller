@@ -3,10 +3,12 @@
     Apache License Version 2.0
 */
 
+using Klocman;
+
 namespace OculusHelper
 {
 #nullable enable annotations
-    internal class OculusApp
+    internal class OculusApp : IHelperRecord
     {
         public OculusApp(string canonicalName, string? version, bool? isCore, string installLocation, string? launchFile,
             string libraryLocation, string manifestPath)
@@ -27,6 +29,19 @@ namespace OculusHelper
         public string? LaunchFile { get; }
         public string LibraryLocation { get; }
         public string ManifestPath { get; }
+
+        static int IHelperRecord.FieldWidth => nameof(InstallLocation).Length;
+
+        void IHelperRecord.WriteFields(HelperRecordWriter writer)
+        {
+            writer.Field(nameof(CanonicalName), CanonicalName);
+            writer.Field(nameof(Version), Version);
+            writer.Field(nameof(IsCore), IsCore);
+            writer.Field(nameof(InstallLocation), InstallLocation);
+            writer.Field(nameof(LaunchFile), LaunchFile);
+            writer.Field(nameof(LibraryLocation), LibraryLocation);
+            writer.Field(nameof(ManifestPath), ManifestPath);
+        }
     }
 #nullable restore annotations
 }

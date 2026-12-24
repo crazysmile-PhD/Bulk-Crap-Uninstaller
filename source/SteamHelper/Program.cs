@@ -28,7 +28,7 @@ namespace SteamHelper
             {
                 case QueryType.GetInfo:
                     var appInfo = SteamApplicationInfo.FromAppId(options.AppId);
-                    appInfo.WriteTo(Console.Out);
+                    HelperRecordWriter.WriteDetails(Console.Out, appInfo);
                     break;
 
                 case QueryType.Uninstall:
@@ -55,8 +55,7 @@ namespace SteamHelper
                                     where info != null
                                     orderby info.AppId
                                     select info;
-                        foreach (var applicationInfo in query)
-                            Console.WriteLine(HelperTools.ObjectToConsoleOutput(applicationInfo, CultureInfo.InvariantCulture));
+                        HelperRecordWriter.WriteAll(Console.Out, query);
                     }
 
                     break;

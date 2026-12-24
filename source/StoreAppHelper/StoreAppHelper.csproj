@@ -10,4 +10,7 @@
 	<ItemGroup>
 		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
 	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
+	</ItemGroup>
 </Project>

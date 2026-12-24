@@ -316,34 +316,39 @@ namespace ScriptHelper
 #nullable enable annotations
         public static TweakEntry? GetEntry(string ratingId) => _tweaks.FirstOrDefault(x => x.RatingId == ratingId);
 
-        public static IEnumerable<Dictionary<string, string>> GetConsoleOutput()
+        internal readonly record struct TweakRecord(string DisplayName, string Publisher, string RatingId,
+            string UninstallString) : IHelperRecord
         {
-            var fileLoc = Path.Combine(Path.GetDirectoryName(typeof(Tweaks).Assembly.Location) ?? throw new InvalidOperationException("null Location"), "ScriptHelper.exe");
+            static int IHelperRecord.FieldWidth => "QuietUninstallString".Length;
 
-            foreach (var tweakEntry in _tweaks)
+            void IHelperRecord.WriteFields(HelperRecordWriter writer)
             {
-                Dictionary<string, string>? dic = null;
+                writer.Field(nameof(DisplayName), DisplayName);
+                writer.Field(nameof(Publisher), Publisher);
+                writer.Field(nameof(RatingId), RatingId);
+                writer.Field(nameof(UninstallString), UninstallString);
+                writer.Field("QuietUninstallString", UninstallString);
+            }
+        }
+
+        internal static IEnumerable<TweakRecord> GetConsoleOutput()
+        {
+            var fileLoc = Path.Combine(AppContext.BaseDirectory, "ScriptHelper.exe");
+            foreach (var entry in _tweaks)
+            {
+                TweakRecord record;
                 try
                 {
-                    if (tweakEntry.IsPresent())
-                    {
-                        dic = new Dictionary<string, string>();
-                        dic["DisplayName"] = tweakEntry.DisplayName;
-                        dic["Publisher"] = tweakEntry.Publisher;
-                        var ratingId = tweakEntry.RatingId;
-                        dic["RatingId"] = ratingId;
-                        var uninsStr = $"\"{fileLoc}\" uninstall {ratingId}";
-                        dic["UninstallString"] = uninsStr;
-                        dic["QuietUninstallString"] = uninsStr;
-                    }
+                    if (!entry.IsPresent()) continue;
+                    var ratingId = entry.RatingId;
+                    record = new TweakRecord(entry.DisplayName, entry.Publisher, ratingId, $"\"{fileLoc}\" uninstall {ratingId}");
                 }
                 catch (Exception ex)
                 {
                     LogWriter.WriteExceptionToLog(ex);
-
                     continue;
                 }
-                if (dic != null) yield return dic;
+                yield return record;
             }
         }
 #nullable restore annotations

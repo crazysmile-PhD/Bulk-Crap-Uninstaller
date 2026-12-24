@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Klocman</RootNamespace>
+    <UseWindowsForms>false</UseWindowsForms>
+    <ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
+    <Nullable>enable</Nullable>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BCUninstaller" />
+    <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+    <InternalsVisibleTo Include="KlocTools" />
+    <InternalsVisibleTo Include="NBug" />
+    <InternalsVisibleTo Include="OculusHelper" />
+    <InternalsVisibleTo Include="ScriptHelper" />
+    <InternalsVisibleTo Include="SteamHelper" />
+    <InternalsVisibleTo Include="StoreAppHelper" />
+    <InternalsVisibleTo Include="UninstallTools" />
+    <InternalsVisibleTo Include="UninstallerAutomatizer" />
+    <InternalsVisibleTo Include="UniversalUninstaller" />
+  </ItemGroup>
+</Project>

@@ -8,13 +8,12 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using Klocman;
 
 namespace SteamHelper
 {
 #nullable enable annotations
-    internal class SteamApplicationInfo
+    internal class SteamApplicationInfo : IHelperRecord
     {
         private SteamApplicationInfo(int appId, string manifestPath, string uninstallString)
         {
@@ -119,10 +118,19 @@ namespace SteamHelper
         public string? WorkshopManifestPath { get; private set; }
         public string? WorkshopDirectory { get; private set; }
 
-        public void WriteTo(TextWriter wr)
+        static int IHelperRecord.FieldWidth => nameof(WorkshopManifestPath).Length;
+
+        void IHelperRecord.WriteFields(HelperRecordWriter writer)
         {
-            foreach (var property in typeof(SteamApplicationInfo).GetProperties(BindingFlags.Public | BindingFlags.Instance))
-                wr.WriteLine("{0} - {1}", property.Name, property.GetValue(this, null) ?? "N/A");
+            writer.Field(nameof(AppId), AppId);
+            writer.Field(nameof(Name), Name);
+            writer.Field(nameof(SizeOnDisk), SizeOnDisk);
+            writer.Field(nameof(UninstallString), UninstallString);
+            writer.Field(nameof(ManifestPath), ManifestPath);
+            writer.Field(nameof(InstallDirectory), InstallDirectory);
+            writer.Field(nameof(DownloadDirectory), DownloadDirectory);
+            writer.Field(nameof(WorkshopManifestPath), WorkshopManifestPath);
+            writer.Field(nameof(WorkshopDirectory), WorkshopDirectory);
         }
     }
 #nullable restore annotations

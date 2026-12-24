@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
 	<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
+	<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
 	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
 	<ProjectReference Include="..\ScriptHelper\ScriptHelper.csproj" />
 	<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" />

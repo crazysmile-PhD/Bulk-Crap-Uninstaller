@@ -4,10 +4,7 @@
 */
 
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using System.Linq;
 using Klocman;
 using Microsoft.Win32.Interop;
 
@@ -53,14 +50,7 @@ internal static class Program
         return (int)ResultWin32.ERROR_SUCCESS;
     }
 
-    private static void ListTweaks()
-    {
-        foreach (var result in Tweaks.GetConsoleOutput())
-        {
-            var converted = result.Select(x => new KeyValuePair<string, object?>(x.Key, x.Value)).ToList();
-            Console.WriteLine(HelperTools.KeyValueListToConsoleOutput(converted, CultureInfo.InvariantCulture));
-        }
-    }
+    private static void ListTweaks() => HelperRecordWriter.WriteAll(Console.Out, Tweaks.GetConsoleOutput());
 
     [SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "The helper output is a fixed command-line protocol.")]
     private static void Uninstall(string id)

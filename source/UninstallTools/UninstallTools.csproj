@@ -6,6 +6,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
 	</ItemGroup>
 
