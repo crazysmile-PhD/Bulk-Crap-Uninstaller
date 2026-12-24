@@ -221,11 +221,11 @@ public sealed class ReviewedSelectionTests
     private sealed class Folder(DirectoryInfo folder, ApplicationUninstallerEntry app) : FileSystemJunk(folder, app, null)
     {
         public int Calls { get; private set; }
-        public override void Delete() => Calls++;
+        internal override void Delete() => Calls++;
     }
 
     private sealed class FailedCommand(ApplicationUninstallerEntry app) : RunProcessJunk(app, null, null, "Test")
     {
-        public override void Delete() => throw new IOException("Fixture failure");
+        internal override void Delete() => throw new IOException("Fixture failure");
     }
 }

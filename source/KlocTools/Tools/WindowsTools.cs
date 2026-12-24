@@ -256,23 +256,13 @@ namespace Klocman.Tools
         private static long _uniqueUserId;
         public static string DefaultValueName => string.Empty;
 
-        public static string GetEnvironmentPath(CSIDL target)
-        {
-            var path = new StringBuilder(260);
-            NativeMethods.SHGetSpecialFolderPath(IntPtr.Zero, path, (int)target, false);
-            return path.ToString();
-        }
-
-
-
-
         public static string GetProgramFilesX86Path()
         {
             var result = Environment.GetEnvironmentVariable("ProgramFiles(x86)");
             if (result.IsNotEmpty())
                 return result;
 
-            return GetEnvironmentPath(CSIDL.CSIDL_PROGRAM_FILES);
+            return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         }
 
 
@@ -280,7 +270,7 @@ namespace Klocman.Tools
 
         public static string GetSystemDrive()
         {
-            return Path.GetPathRoot(GetEnvironmentPath(CSIDL.CSIDL_WINDOWS));
+            return Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows));
         }
 
 
@@ -288,7 +278,7 @@ namespace Klocman.Tools
 
         public static string GetSystemDriveName()
         {
-            return Path.GetPathRoot(GetEnvironmentPath(CSIDL.CSIDL_WINDOWS))?.TrimEnd('\\', '/');
+            return Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows))?.TrimEnd('\\', '/');
         }
 
 
@@ -324,9 +314,9 @@ namespace Klocman.Tools
             var results = new List<string>(new[]
             {
                 Path.Combine(GetProgramFilesX86Path(), @"Internet Explorer\iexplore.exe"),
-                Path.Combine(GetEnvironmentPath(CSIDL.CSIDL_PROGRAM_FILES), @"Internet Explorer\iexplore.exe"),
-                Path.Combine(GetEnvironmentPath(CSIDL.CSIDL_WINDOWS), @"SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdgeCP.exe"),
-                Path.Combine(GetEnvironmentPath(CSIDL.CSIDL_WINDOWS), @"SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdge.exe")
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Internet Explorer\iexplore.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdgeCP.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdge.exe")
             }.Where(File.Exists));
 
 
@@ -588,16 +578,6 @@ namespace Klocman.Tools
 
             internal const uint STGM_READ = 0;
             internal const int MAX_PATH = 260;
-
-            [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-            internal static extern bool SHGetSpecialFolderPath(IntPtr hwndOwner, [Out] StringBuilder lpszPath,
-                int nFolder, bool fCreate);
-
-
-
-
-
-
 
             [Flags]
             internal enum SLGP_FLAGS

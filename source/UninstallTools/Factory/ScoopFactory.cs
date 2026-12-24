@@ -37,14 +37,14 @@ namespace UninstallTools.Factory
         {
             try
             {
-                var userProfilePath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROFILE);
+                var userProfilePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
                 _scoopUserPath = Environment.GetEnvironmentVariable("SCOOP");
                 if (string.IsNullOrEmpty(_scoopUserPath))
                     _scoopUserPath = Path.Combine(userProfilePath, "scoop");
 
                 _scoopGlobalPath = Environment.GetEnvironmentVariable("SCOOP_GLOBAL");
                 if (string.IsNullOrEmpty(_scoopGlobalPath))
-                    _scoopGlobalPath = Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_APPDATA), "scoop");
+                    _scoopGlobalPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "scoop");
 
                 if (TrySetScoopRootFromShim())
                     Trace.WriteLine($"[Factory] Detected Scoop shim under {_scoopUserPath}");

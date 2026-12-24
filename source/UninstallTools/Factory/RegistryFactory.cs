@@ -113,7 +113,7 @@ namespace UninstallTools.Factory
             }
         }
 
-        private static IEnumerable<RegistryLocation> GetUninstallRoots()
+        internal static IEnumerable<RegistryLocation> GetUninstallRoots()
         {
             var is64Bit = ProcessTools.Is64BitProcess;
             yield return new(Registry.LocalMachine, RegUninstallersKeyDirect, is64Bit);
@@ -262,7 +262,7 @@ namespace UninstallTools.Factory
                    && char.IsNumber(defaultValue[2]) && char.IsNumber(defaultValue.Last());
         }
 
-        private static bool GetProtectedFlag(RegistryKey uninstallerKey)
+        internal static bool GetProtectedFlag(RegistryKey uninstallerKey)
         {
             return Convert.ToInt32(uninstallerKey.GetValue("NoRemove", 0)) != 0;
         }

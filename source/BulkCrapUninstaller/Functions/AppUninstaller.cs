@@ -128,7 +128,7 @@ namespace BulkCrapUninstaller.Functions
             var paths = new ProcessPathFilter(filters, programRoots);
             if (paths.IsEmpty) return [];
 
-            var system = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_SYSTEM);
+            var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
             var idsToCheck = new List<int>();
             foreach (var process in Process.GetProcesses())
             {

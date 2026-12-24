@@ -32,6 +32,7 @@ using System.Threading;
 using System.Windows.Forms;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Junk;
 using UninstallTools.Lists;
 using UninstallTools.Uninstaller;
 
@@ -693,37 +694,45 @@ namespace BulkCrapUninstaller.Forms
 
         private void DeleteRegistryEntries(object sender, EventArgs eventArgs)
         {
-            if (_listView.SelectedUninstallerCount == 0)
-                return;
-
-            var items = _listView.SelectedUninstallers.ToArray();
-            var protectedItems = items.Where(x => x.IsProtected).ToArray();
-
-            if (!_setMan.Selected.Settings.AdvancedDisableProtection && protectedItems.Any())
+            var snapshot = _listView.Snapshot;
+            if (!snapshot.CanClean || !_listView.HasCurrentSources)
             {
-                var affectedKeyNames = protectedItems.Select(x => x.DisplayName).ToArray();
-                if (MessageBoxes.ProtectedItemsWarningQuestion(affectedKeyNames) == MessageBoxes.PressedButton.Cancel)
-                    return;
-
-                items = _listView.SelectedUninstallers.Where(x => !x.IsProtected).ToArray();
+                MessageBoxes.IncompleteScan(true, snapshot.Warnings);
+                return;
             }
 
-            if (!items.Any() || !MessageBoxes.DeleteRegKeysConfirmation(items.Select(x => x.DisplayName).ToArray()))
-                return;
+            var targets = _listView.SelectedUninstallers.Where(app => app.IsRegistered).ToArray();
+            if (targets.Length == 0) return;
+            var protectedItems = targets.Where(x => x.IsProtected).Select(x => x.DisplayName).ToArray();
+            if (protectedItems.Length != 0)
+            {
+                if (MessageBoxes.ProtectedItemsWarningQuestion(protectedItems) == MessageBoxes.PressedButton.Cancel)
+                    return;
+                targets = targets.Where(x => !x.IsProtected).ToArray();
+                if (targets.Length == 0) return;
+            }
 
-            _listView.InvalidateInventory();
+            var started = false;
             try
             {
-                foreach (var item in items)
+                var review = CleanupReview.ForRegistrations(snapshot, targets);
+                if (!review.CanDelete(snapshot))
                 {
-                    try
-                    {
-                        if (item.IsRegistered) RegistryTools.RemoveRegistryKey(item.RegistryPath);
-                    }
-                    catch (Exception ex) { PremadeDialogs.GenericError(ex); }
+                    MessageBoxes.IncompleteScan(false, review.Warnings);
+                    return;
                 }
+                var labels = targets.Select(x => x.DisplayName + Environment.NewLine + x.RegistryPath).ToArray();
+                if (!MessageBoxes.DeleteRegKeysConfirmation(labels) || _setMan.Selected.Settings.AdvancedSimulate ||
+                    !_listView.HasCurrentSources) return;
+                started = review.TryBeginRemoval(_listView.Snapshot, review.Candidates, _listView.InvalidateInventory);
+                if (started)
+                    foreach (var action in review.Actions) review.Process(action);
             }
-            finally { _listView.InitiateListRefresh(); }
+            catch (Exception ex) { PremadeDialogs.GenericError(ex); }
+            finally
+            {
+                if (started) _listView.InitiateListRefresh();
+            }
         }
 
         private void donateButton_Click(object sender, EventArgs e)
@@ -1574,7 +1583,7 @@ namespace BulkCrapUninstaller.Forms
                 Filter = filter,
                 Title = title,
                 RestoreDirectory = true,
-                InitialDirectory = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_DESKTOPDIRECTORY)
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
             };
 
             if (dialog.ShowDialog() != DialogResult.OK) return;

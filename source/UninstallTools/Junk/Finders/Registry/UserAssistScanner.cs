@@ -51,7 +51,7 @@ namespace UninstallTools.Junk.Finders.Registry
                         var guidEnd = convertedName.IndexOf('}') + 1;
                         Guid g;
                         if (guidEnd > 0 && GuidTools.GuidTryParse(convertedName.Substring(0, guidEnd), out g))
-                            convertedName = KnownFolders.GetKnownFolderPath(g) + convertedName.Substring(guidEnd);
+                            convertedName = Klocman.RemovalLocations.KnownFolder(g) + convertedName.Substring(guidEnd);
 
 
                         if (PathTools.IsFilesystemPathInsideBasePath(target.InstallLocation, convertedName, true))

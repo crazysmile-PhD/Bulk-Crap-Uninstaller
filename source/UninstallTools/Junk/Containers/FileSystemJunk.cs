@@ -42,8 +42,10 @@ namespace UninstallTools.Junk.Containers
 
         public void ValidateForRemoval()
         {
-            if (!CanReview || _identity == null || !string.Equals(_reviewedPath, Path.FullName, StringComparison.Ordinal) ||
-                FileSystemGuard.HasLink(_reviewedPath) || Path is DirectoryInfo directory && FileSystemGuard.ContainsLink(directory) ||
+            if (!CanReview || _identity == null || !RemovalLocations.Default.Allows(_reviewedPath, Path is DirectoryInfo) ||
+                !string.Equals(_reviewedPath, Path.FullName, StringComparison.Ordinal) ||
+                FileSystemGuard.HasLink(_reviewedPath) ||
+                !FileSystemGuard.IsCanonicalPath(System.IO.Path.TrimEndingDirectorySeparator(_reviewedPath)) ||
                 FileSystemGuard.ReadIdentity(_reviewedPath, Path is DirectoryInfo) != _identity)
                 throw new IOException($"Cleanup target changed or cannot be verified: {_reviewedPath}");
         }
@@ -53,13 +55,12 @@ namespace UninstallTools.Junk.Containers
 
         }
 
-        public override void Delete()
+        internal override void Delete()
         {
             // VisualBasic FileIO falls back to permanent deletion when there is no
             // interactive desktop, even when SendToRecycleBin was requested.
             if (!Environment.UserInteractive)
                 throw new InvalidOperationException("An interactive Windows session is required to recycle files.");
-            ValidateForRemoval();
             if (Path is DirectoryInfo)
                 FileSystem.DeleteDirectory(_reviewedPath, UIOption.AllDialogs,
                     RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);

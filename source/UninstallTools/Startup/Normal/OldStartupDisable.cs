@@ -28,7 +28,7 @@ namespace UninstallTools.Startup.Normal
 
 
         private static readonly string DriveDisableBackupPath =
-            Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS), "pss");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "pss");
 
 
 

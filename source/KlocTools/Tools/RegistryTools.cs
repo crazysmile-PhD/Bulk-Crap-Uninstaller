@@ -331,39 +331,6 @@ namespace Klocman.Tools
                 ? string.Empty
                 : fullPath.Substring(firstSplitter + 1);
         }
-
-
-
-
-
-
-
-
-
-
-
-        public static void RemoveRegistryKey(string fullRegistryPath)
-        {
-            if (string.IsNullOrEmpty(fullRegistryPath))
-                throw new ArgumentException(Localisation.RegistryTools_RemoveRegistryKey_PathEmptyNull,
-                    nameof(fullRegistryPath));
-
-            if (fullRegistryPath.Count(x => x.Equals('\\')) < 2)
-                throw new ArgumentException(Localisation.RegistryTools_RemoveRegistryKey_PointsAtRoot,
-                    nameof(fullRegistryPath));
-
-            using (var key = OpenRegistryKey(Path.GetDirectoryName(fullRegistryPath), true))
-            {
-                if (key != null)
-                {
-                    var subkeyName = Path.GetFileName(fullRegistryPath);
-
-                    if (key.GetSubKeyNames().Contains(subkeyName, StringComparison.OrdinalIgnoreCase))
-                        key.DeleteSubKeyTree(subkeyName);
-                }
-            }
-        }
-
         public static void RemoveRegistryValue(string fullRegistryPath, string valueName)
         {
             if (string.IsNullOrEmpty(fullRegistryPath))

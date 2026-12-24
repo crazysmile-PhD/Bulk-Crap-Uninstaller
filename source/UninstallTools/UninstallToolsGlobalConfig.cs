@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Klocman.Extensions;
-using Klocman.Native;
+using Klocman;
 using Klocman.Tools;
 
 namespace UninstallTools
@@ -31,26 +31,18 @@ namespace UninstallTools
                 "install", "settings", "config", "configuration", "users", "data"
             };
 
-            DirectoryNameBlacklist = new[]
-            {
-                "Microsoft", "Microsoft Games", "Temp", "Programs", "Common", "Common Files", "Clients", "Downloads",
-                "Desktop", "Internet Explorer", "Windows", "Windows NT", "Windows Photo Viewer", "Windows Mail",
-                "Windows Defender", "Windows Media Player", "Uninstall Information", "Reference Assemblies",
-                "InstallShield Installation Information", "Installer", "winsxs", "WindowsApps", "DirectX", "DirectXRedist"
-            };
-
-            WindowsDirectory = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
+            WindowsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
             StockProgramFiles = new[]
             {
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROGRAM_FILES),
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                 WindowsTools.GetProgramFilesX86Path()
             }.Distinct().ToList();
 
             AppInfoCachePath = Path.Combine(AssemblyLocation, "InfoCache.xml");
 
             _pf32 = WindowsTools.GetProgramFilesX86Path();
-            _pf64 = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROGRAM_FILES);
+            _pf64 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
             if (string.IsNullOrWhiteSpace(_pf64) || PathTools.PathsEqual(_pf32, _pf64)) _pf64 = null;
         }
 
@@ -64,10 +56,6 @@ namespace UninstallTools
 
 
 
-
-        internal static IEnumerable<string> DirectoryNameBlacklist { get; }
-
-        internal static IEnumerable<string> KnownFolderList => KnownDirectorySnapshot.Folders;
 
         internal static string WindowsDirectory { get; }
 
@@ -121,9 +109,9 @@ namespace UninstallTools
             if (customProgramFiles != null)
                 pfDirectories.AddRange(customProgramFiles.Where(x => !pfDirectories.Any(y => PathTools.PathsEqual(x, y))));
 
-            pfDirectories.Add(Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_APPDATA), "Programs"));
-            pfDirectories.Add(Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_LOCAL_APPDATA), "Programs"));
-            pfDirectories.Add(Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_APPDATA), "Programs"));
+            pfDirectories.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Programs"));
+            pfDirectories.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"));
+            pfDirectories.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Programs"));
 
             var output = new List<DirectoryInfo>(pfDirectories.Count);
             foreach (var directory in pfDirectories)
@@ -164,7 +152,7 @@ namespace UninstallTools
         }
 
         public static bool IsKnownFolder(string itemParentPath) => !string.IsNullOrEmpty(itemParentPath) &&
-            KnownDirectorySnapshot.Normalized.Contains(PathTools.NormalizePath(itemParentPath));
+            RemovalLocations.Default.IsRoot(itemParentPath);
         public static bool IsKnownFolder(DirectoryInfo dir)
         {
             ArgumentNullException.ThrowIfNull(dir);
@@ -179,13 +167,8 @@ namespace UninstallTools
         internal static bool IsSystemDirectory(DirectoryInfo dir, FileAttributes attributes)
         {
             return (attributes & FileAttributes.System) == FileAttributes.System
-                   || PathTools.IsFilesystemPathInsideBasePath(WindowsDirectory, dir.FullName, true)
-                   || KnownDirectorySnapshot.DownloadsDirectory != null && PathTools.IsFilesystemPathInsideBasePath(KnownDirectorySnapshot.DownloadsDirectory, dir.FullName, true)
-                   || DirectoryNameBlacklist.Any(y => y.Equals(dir.Name, StringComparison.InvariantCultureIgnoreCase));
+                   || !RemovalLocations.Default.Allows(dir.FullName, directory: true);
         }
-
-
-
 
         public static bool IsSystemDirectory(string installLocation)
         {
@@ -213,42 +196,19 @@ namespace UninstallTools
         public static bool UninstallerAutomatizerExists { get; }
 
 
-        private static class KnownDirectorySnapshot
-        {
-            internal static readonly string DownloadsDirectory;
-            internal static readonly IReadOnlyList<string> Folders;
-
-            internal static readonly HashSet<string> Normalized;
-
-            static KnownDirectorySnapshot()
-            {
-                var folders = Enum.GetValues<CSIDL>().Attempt(WindowsTools.GetEnvironmentPath)
-                    .Where(x => !string.IsNullOrWhiteSpace(x)).Attempt(Path.GetFullPath)
-                    .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                var downloads = KnownFolders.GetKnownFolderPath(new Guid("374DE290-123F-4565-9164-39C4925E467B"));
-                if (!string.IsNullOrWhiteSpace(downloads))
-                {
-                    DownloadsDirectory = Path.GetFullPath(downloads);
-                    folders.Add(DownloadsDirectory);
-                }
-                Folders = folders;
-                Normalized = folders.Select(PathTools.NormalizePath).ToHashSet(StringComparer.InvariantCultureIgnoreCase);
-            }
-        }
-
         private static class JunkDirectorySnapshot
         {
             internal static readonly IReadOnlyList<string> Folders;
 
             static JunkDirectorySnapshot()
             {
-                var localData = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_LOCAL_APPDATA);
+                var localData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
                 var paths = new List<string>
                 {
-                    WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROGRAMS),
-                    WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_PROGRAMS),
-                    WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_APPDATA),
-                    WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_APPDATA),
+                    Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
                     localData
                 };
                 var appDataParentDir = Path.GetDirectoryName(localData.TrimEnd('\\', '/', ' '));

@@ -30,11 +30,11 @@ namespace UninstallTools.Junk.Finders.Misc
             _links = GetShortcuts();
         }
 
-        private static IEnumerable<string> GetLnkFilesSafe(CSIDL directory, SearchOption option)
+        private static IEnumerable<string> GetLnkFilesSafe(Environment.SpecialFolder directory, SearchOption option)
         {
             try
             {
-                var root = WindowsTools.GetEnvironmentPath(directory);
+                var root = Environment.GetFolderPath(directory);
                 if (string.IsNullOrWhiteSpace(root) || FileSystemGuard.HasLink(root)) return Enumerable.Empty<string>();
                 return Directory.GetFiles(root, "*.lnk", FileSystemGuard.ScanOptions(option));
             }
@@ -43,14 +43,14 @@ namespace UninstallTools.Junk.Finders.Misc
 
         private static List<Shortcut> GetShortcuts()
         {
-            var syspath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
+            var syspath = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
             var results = new List<Shortcut>();
             foreach (var linkFilename in
-                GetLnkFilesSafe(CSIDL.CSIDL_PROGRAMS, SearchOption.AllDirectories)
-                .Concat(GetLnkFilesSafe(CSIDL.CSIDL_COMMON_PROGRAMS, SearchOption.AllDirectories))
-                .Concat(GetLnkFilesSafe(CSIDL.CSIDL_DESKTOPDIRECTORY, SearchOption.TopDirectoryOnly))
-                .Concat(GetLnkFilesSafe(CSIDL.CSIDL_COMMON_DESKTOPDIRECTORY, SearchOption.TopDirectoryOnly))
+                GetLnkFilesSafe(Environment.SpecialFolder.Programs, SearchOption.AllDirectories)
+                .Concat(GetLnkFilesSafe(Environment.SpecialFolder.CommonPrograms, SearchOption.AllDirectories))
+                .Concat(GetLnkFilesSafe(Environment.SpecialFolder.DesktopDirectory, SearchOption.TopDirectoryOnly))
+                .Concat(GetLnkFilesSafe(Environment.SpecialFolder.CommonDesktopDirectory, SearchOption.TopDirectoryOnly))
                 .Distinct())
             {
                 try

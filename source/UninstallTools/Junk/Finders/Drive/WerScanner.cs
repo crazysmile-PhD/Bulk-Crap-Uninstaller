@@ -26,8 +26,8 @@ namespace UninstallTools.Junk.Finders.Drive
         {
             Archives = new[]
             {
-                WindowsTools.GetEnvironmentPath(Klocman.Native.CSIDL.CSIDL_COMMON_APPDATA),
-                WindowsTools.GetEnvironmentPath(Klocman.Native.CSIDL.CSIDL_LOCAL_APPDATA)
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
             }.SelectMany(x =>new[]
             {
                 Path.Combine(x, @"Microsoft\Windows\WER\ReportArchive"),

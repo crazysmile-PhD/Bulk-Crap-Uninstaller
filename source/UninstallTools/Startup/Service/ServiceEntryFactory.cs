@@ -22,7 +22,7 @@ namespace UninstallTools.Startup.Service
             var results = new List<ServiceEntry>();
             try
             {
-                var windowsDirectory = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
+                var windowsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
                 using var searcher = new ManagementObjectSearcher(@"root\CIMV2",
                     "SELECT Name, DisplayName, ServiceType, PathName FROM Win32_Service");
                 using var services = searcher.Get();

@@ -27,7 +27,7 @@ namespace UninstallTools.Junk.Containers
             Entry.CreateBackup(p);
         }
 
-        public override void Delete()
+        internal override void Delete()
         {
             Entry.Delete();
         }

@@ -381,17 +381,17 @@ public sealed class WinFormsCleanupSafetyTests
 
     private sealed class FakeFolder(DirectoryInfo folder, ApplicationUninstallerEntry app) : FileSystemJunk(folder, app, null)
     {
-        public override void Delete() { }
+        internal override void Delete() { }
     }
 
     private sealed class CancelledItem(ApplicationUninstallerEntry app) : Candidate(app)
     {
-        public override void Delete() => throw new OperationCanceledException();
+        internal override void Delete() => throw new OperationCanceledException();
     }
 
     private sealed class FakeCommand(ApplicationUninstallerEntry app, int exitCode = 0) : RunProcessJunk(app, null, null, "Test")
     {
-        public override void Delete() => CheckExitCode(exitCode);
+        internal override void Delete() => CheckExitCode(exitCode);
     }
 
     // Distinct candidates may compare equal. Only the exact objects reviewed are eligible.
@@ -405,7 +405,7 @@ public sealed class WinFormsCleanupSafetyTests
         public override string GetDisplayName() => "Example";
         public override void Backup(string backupDirectory) => Assert.Fail();
         public override void Open() => Assert.Fail();
-        public override void Delete()
+        internal override void Delete()
         {
             if (_fail) throw new IOException("Synthetic removal failure");
         }

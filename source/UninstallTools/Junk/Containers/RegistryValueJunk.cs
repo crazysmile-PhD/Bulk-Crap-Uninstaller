@@ -62,7 +62,7 @@ namespace UninstallTools.Junk.Containers
             return base.GetDisplayName() + " => " + (DisplayValueName ?? ValueName);
         }
 
-        public override void Delete()
+        internal override void Delete()
         {
             using (var key = RegistryTools.OpenRegistryKey(FullRegKeyPath, true))
             {

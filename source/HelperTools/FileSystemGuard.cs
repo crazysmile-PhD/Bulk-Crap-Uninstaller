@@ -74,7 +74,7 @@ internal static class FileSystemGuard
             info.Created, info.Modified, ((ulong)info.SizeHigh << 32) | info.SizeLow);
     }
 
-    internal static bool IsCanonicalDirectory(string path)
+    internal static bool IsCanonicalPath(string path)
     {
         using var handle = Open(path, 0);
         if (handle.IsInvalid) return false;

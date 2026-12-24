@@ -10,6 +10,9 @@ using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Drive;
+using UninstallTools.Junk.Finders.Misc;
+using UninstallTools.Junk.Finders.Registry;
 
 namespace BulkCrapUninstallerTests
 {
@@ -208,7 +211,18 @@ namespace BulkCrapUninstallerTests
         public void OrdinaryJunkScanDoesNotIncludeOrphanDirectoryScanner()
         {
             var scanners = JunkManager.CreateDefaultJunkScanners(Array.Empty<string>()).ToArray();
-            Assert.AreEqual(22, scanners.Length);
+            Type[] expected =
+            [
+                typeof(AppCompatFlagScanner), typeof(AudioPolicyConfigScanner), typeof(ComScanner),
+                typeof(DebugTracingScanner), typeof(EventLogScanner), typeof(FirewallRuleScanner),
+                typeof(HeapLeakDetectionScanner), typeof(RegisteredApplicationsFinder), typeof(SoftwareRegKeyScanner),
+                typeof(TracingScanner), typeof(UninstallerKeySearcher), typeof(UserAssistScanner), typeof(ShortcutJunk),
+                typeof(StartupJunk), typeof(CommonDriveJunkScanner), typeof(InstallLocationScanner),
+                typeof(SpecificUninstallerKindScanner), typeof(UninstallerLocationScanner), typeof(WerScanner),
+                typeof(SteamFactory)
+            ];
+            CollectionAssert.AreEquivalent(expected, scanners.Select(x => x.GetType()).ToArray());
+            Assert.IsNull(typeof(IJunkResult).GetMethod("Delete"));
             Assert.IsFalse(scanners.Any(x => x is ProgramFilesOrphans));
             Assert.IsFalse(typeof(IJunkCreator).IsAssignableFrom(typeof(ProgramFilesOrphans)));
             Assert.IsInstanceOfType<SteamFactory>(scanners[scanners.Length - 1]);

@@ -39,7 +39,7 @@ namespace UninstallTools.Junk.Containers
         }
 
         public abstract void Backup(string backupDirectory);
-        public abstract void Delete();
+        internal abstract void Delete();
         public abstract void Open();
 
         public abstract string GetDisplayName();

@@ -16,7 +16,7 @@ namespace Klocman.IO
 {
     public static class DismTools
     {
-        public static readonly string DismFullPath = Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_SYSTEM),
+        public static readonly string DismFullPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
             "Dism.exe");
 
         private static bool? _dismIsAvailable;

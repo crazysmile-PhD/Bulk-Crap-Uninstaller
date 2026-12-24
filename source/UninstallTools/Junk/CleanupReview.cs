@@ -1,7 +1,9 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
@@ -13,29 +15,49 @@ namespace UninstallTools.Junk;
 public sealed class CleanupReview
 {
     private readonly InventorySnapshot _source;
-#nullable enable annotations
+    private RemovalPolicy? _execution;
+    private readonly Dictionary<FileSystemJunk, RemovalPlan> _directories = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<RegistryKeyJunk, RegistryReview?> _registry = new(ReferenceEqualityComparer.Instance);
-#nullable restore annotations
-    private readonly BatchCleanupHistory _attempted;
-    private IJunkResult[] _selection;
-    private Dictionary<IJunkResult, List<IJunkResult>> _pending;
+    private readonly BatchCleanupHistory? _attempted;
+    private IJunkResult[]? _selection;
+    private Dictionary<IJunkResult, List<IJunkResult>>? _pending;
     public IReadOnlyList<IJunkResult> Actions { get; private set; } = [];
     private readonly HashSet<IJunkResult> _removed = new(ReferenceEqualityComparer.Instance);
 
     public CleanupReview(InventorySnapshot source, Func<Action<Exception>, IEnumerable<IJunkResult>> scan,
-        BatchCleanupHistory attempted = null)
+        BatchCleanupHistory? attempted = null)
     {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(scan);
         if (!source.CanClean) throw new InvalidOperationException("Cleanup requires a complete, nonempty inventory.");
         _source = source;
         _attempted = attempted;
         var warnings = new List<Exception>();
         Candidates = scan(warnings.Add).Where(x => attempted?.Contains(x) != true).ToList();
-        foreach (var item in Candidates.OfType<RegistryKeyJunk>())
+        var policy = new RemovalPolicy(source.Entries, source.CustomProgramFiles);
+        foreach (var item in Candidates)
         {
-            try { _registry[item] = RegistryReview.Capture(item); }
+            try
+            {
+                if (!policy.Allows(item))
+                    throw new IOException($"This item is shared or protected: {item.GetDisplayName()}");
+                if (item is RegistryKeyJunk registry)
+                {
+                    RegistryRemoval.VerifyRegistration(registry);
+                    _registry[registry] = RegistryReview.Capture(registry);
+                }
+                else if (item is FileSystemJunk { Path: DirectoryInfo } folder)
+                    _directories[folder] = FolderRemoval.Review(folder.ReviewedPath);
+            }
             catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }
         }
         Warnings = warnings;
+    }
+
+    public static CleanupReview ForRegistrations(InventorySnapshot source, IReadOnlyList<ApplicationUninstallerEntry> targets)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        return new CleanupReview(source, _ => RegistryRemoval.Registrations(source, targets));
     }
 
     public IReadOnlyList<IJunkResult> Candidates { get; }
@@ -50,11 +72,16 @@ public sealed class CleanupReview
     // Called on the UI thread after confirmation and before starting the deletion worker.
     public bool TryBeginRemoval(InventorySnapshot current, IReadOnlyList<IJunkResult> selected, Action invalidate)
     {
+        ArgumentNullException.ThrowIfNull(selected);
+        ArgumentNullException.ThrowIfNull(invalidate);
         if (!CanDelete(current) || selected.Count == 0) return false;
         var available = new HashSet<IJunkResult>(Candidates, ReferenceEqualityComparer.Instance);
         if (!selected.All(available.Remove)) return false;
         var selection = CleanupSelection.Group(Candidates, selected);
         if (selection == null) return false;
+        var execution = new RemovalPolicy(current.Entries, current.CustomProgramFiles);
+        if (!selected.All(execution.Allows)) return false;
+        _execution = execution;
         _selection = selected.ToArray();
         _pending = selection;
         Actions = selection.Keys.OrderByDescending(x => x is RunProcessJunk)
@@ -65,20 +92,28 @@ public sealed class CleanupReview
 
     public void Process(IJunkResult item)
     {
-        if (_pending == null || !_pending.Remove(item, out var group))
+        if (_execution == null || _pending == null || !_pending.Remove(item, out var group))
             throw new InvalidOperationException("This item was not selected or was already attempted.");
 
         // An attempted action can have side effects even when it throws. Unstarted items
         // remain eligible for a fresh review if the user cancels the batch.
-        // The action validates its own path immediately before recycling it. Covered rows
-        // also need revalidation even though their Delete methods will not be called.
-        foreach (var path in group.OfType<FileSystemJunk>())
-            if (!ReferenceEquals(path, item)) path.ValidateForRemoval();
-        foreach (var registryItem in group.OfType<RegistryKeyJunk>())
-            RegistryReview.Validate(registryItem, _registry[registryItem]);
+        foreach (var member in group)
+        {
+            if (!_execution.Allows(member)) throw new IOException($"This item is shared or protected: {member.GetDisplayName()}");
+            if (member is FileSystemJunk path)
+            {
+                path.ValidateForRemoval();
+                if (_directories.TryGetValue(path, out var plan)) plan.ValidateContents();
+            }
+            else if (member is RegistryKeyJunk registry)
+            {
+                RegistryRemoval.VerifyRegistration(registry);
+                RegistryReview.Validate(registry, _registry[registry]);
+            }
+        }
         if (_attempted != null)
             foreach (var member in group) _attempted.Record(member);
-        item.Delete();
+        ((JunkResultBase)item).Delete();
         _removed.UnionWith(group);
     }
 

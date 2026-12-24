@@ -41,9 +41,9 @@ namespace UninstallTools.Startup.Normal
             new StartupPointData(false, true, true, false, @"HKCU\RunOnce)",
                 @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce"),
             new StartupPointData(false, false, false, false, @"User\Startup",
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_STARTUP)),
+                Environment.GetFolderPath(Environment.SpecialFolder.Startup)),
             new StartupPointData(true, false, false, false, @"Common\Startup",
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_STARTUP))
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup))
         }.AsEnumerable();
         
 

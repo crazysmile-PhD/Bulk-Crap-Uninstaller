@@ -27,7 +27,7 @@ namespace UninstallTools.Junk.Containers
 
         }
 
-        public override void Delete()
+        internal override void Delete()
         {
             var info = ProcessToStart.ToProcessStartInfo();
             info.WindowStyle = ProcessWindowStyle.Minimized;

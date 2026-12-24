@@ -69,36 +69,9 @@ namespace UninstallTools.Junk
         private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input,
             IEnumerable<ApplicationUninstallerEntry> inventory, IEnumerable<string> programRoots)
         {
-            var prohibitedLocations = GetProhibitedLocations(programRoots);
-            var ownership = new CleanupOwnership(inventory);
-            return RemoveDuplicates(input)
-                .Where(x => JunkDoesNotPointToDirectories(x, prohibitedLocations))
-                .Where(JunkDoesNotPointToSelf)
-                .Where(ownership.CanRemove);
+            var policy = new RemovalPolicy(inventory, programRoots);
+            return RemoveDuplicates(input).Where(policy.Allows);
         }
-
-
-
-
-        private static bool JunkDoesNotPointToSelf(IJunkResult x)
-        {
-            if (x is FileSystemJunk fileSystemJunk)
-            {
-                return fileSystemJunk.Path == null || 
-                       !PathTools.IsFilesystemPathInsideBasePath(UninstallToolsGlobalConfig.AppLocation, fileSystemJunk.Path.FullName, true);
-            }
-
-            if (x is StartupJunkNode startupJunk)
-            {
-                return startupJunk.Entry?.CommandFilePath == null || 
-                       !PathTools.IsFilesystemPathInsideBasePath(UninstallToolsGlobalConfig.AppLocation, startupJunk.Entry.CommandFilePath, true);
-            }
-
-            return true;
-        }
-
-
-
 
         private static IEnumerable<IJunkResult> RemoveDuplicates(IEnumerable<IJunkResult> input)
         {
@@ -130,55 +103,6 @@ namespace UninstallTools.Junk
             }
         }
 
-        private static bool JunkDoesNotPointToDirectories(IJunkResult arg, HashSet<string> prohibitedDirs)
-        {
-            if (arg is not FileSystemJunk fileSystemJunk)
-                return true;
-
-            return !prohibitedDirs.Contains(Path.TrimEndingDirectorySeparator(fileSystemJunk.ReviewedPath));
-        }
-
-
-
-
-        private static HashSet<string> GetProhibitedLocations(IEnumerable<string> programRoots)
-        {
-            var results = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            void AddRange(IEnumerable<string> paths)
-            {
-                foreach (var path in paths
-                    .Where(x => !string.IsNullOrWhiteSpace(x))
-                    .Attempt(System.IO.Path.GetFullPath)
-                    .Select(Path.TrimEndingDirectorySeparator))
-                {
-                    // Removing an ancestor also removes the protected directory.
-                    for (var current = path; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
-                        if (!results.Add(current)) break;
-                }
-            }
-
-            AddRange(UninstallToolsGlobalConfig.KnownFolderList);
-            AddRange(Enum.GetValues<Klocman.Native.CSIDL>().Attempt(WindowsTools.GetEnvironmentPath));
-            AddRange(programRoots);
-
-            var knownFolderstype = Type.GetType("Windows.Storage.KnownFolders, Microsoft.Windows.SDK.NET", false);
-
-            if (knownFolderstype != null)
-            {
-                try
-                {
-                    AddRange(knownFolderstype.GetProperties().Attempt(p => ((Windows.Storage.StorageFolder)p.GetValue(null))!.Path));
-                }
-                catch (Exception ex)
-                {
-                    Trace.WriteLine("Failed to collect KnownFolders: " + ex);
-                }
-            }
-
-            return results;
-        }
-
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
             IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError)
@@ -199,7 +123,6 @@ namespace UninstallTools.Junk
                 () => new EventLogScanner(),
                 () => new FirewallRuleScanner(),
                 () => new HeapLeakDetectionScanner(),
-                () => new InstallerFoldersScanner(),
                 () => new RegisteredApplicationsFinder(),
                 () => SoftwareRegKeyScanner.ForProgramRoots(roots),
                 () => new TracingScanner(),
@@ -209,7 +132,6 @@ namespace UninstallTools.Junk
                 () => new StartupJunk(),
                 () => new CommonDriveJunkScanner(searchRoots),
                 () => new InstallLocationScanner(roots),
-                () => new PrefetchScanner(),
                 () => new SpecificUninstallerKindScanner(),
                 () => new UninstallerLocationScanner(roots),
                 () => new WerScanner(),

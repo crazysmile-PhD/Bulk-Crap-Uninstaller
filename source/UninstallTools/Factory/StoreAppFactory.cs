@@ -51,7 +51,7 @@ namespace UninstallTools.Factory
         {
             if (!DiscoveryHelper.Store.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
-            var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
+            var windowsPath = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
             foreach (var data in records)
             {

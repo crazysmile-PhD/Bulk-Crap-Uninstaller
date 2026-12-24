@@ -62,16 +62,13 @@ public sealed class InventorySnapshot
     public bool CanRemoveFolders(IEnumerable<ApplicationUninstallerEntry> targets)
     {
         ArgumentNullException.ThrowIfNull(targets);
-        CleanupOwnership? ownership = null;
+        RemovalPolicy? policy = null;
         foreach (var entry in targets)
         {
             if (entry.UninstallerKind != UninstallerType.SimpleDelete) continue;
-            if (!CanClean || !Entries.Contains(entry) || entry.IsProtected || !FolderRemoval.IsCandidate(entry.InstallLocation) ||
-                UninstallToolsGlobalConfig.IsKnownFolder(entry.InstallLocation) ||
-                CustomProgramFiles.Any(root => PathTools.IsFilesystemPathInsideBasePath(entry.InstallLocation, root, true)))
-                return false;
-            ownership ??= new CleanupOwnership(Entries);
-            if (!ownership.HasExclusiveFolder(entry)) return false;
+            if (!CanClean || !Entries.Contains(entry)) return false;
+            policy ??= new RemovalPolicy(Entries, CustomProgramFiles);
+            if (!policy.CanRemoveFolder(entry)) return false;
         }
         return true;
     }

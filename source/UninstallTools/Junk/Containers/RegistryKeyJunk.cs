@@ -59,7 +59,7 @@ namespace UninstallTools.Junk.Containers
             RegistryTools.ExportRegistry(path, new[] { FullRegKeyPath });
         }
 
-        public override void Delete()
+        internal override void Delete()
         {
             using (var key = RegistryTools.OpenRegistryKey(RegKeyParentPath, true))
             {
