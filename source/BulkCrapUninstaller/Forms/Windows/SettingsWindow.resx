@@ -1758,7 +1758,7 @@ BCU will wait until the currently running command completes before executing the
     <value>NoControl</value>
   </data>
   <data name="linkWindowsUpdateSettings.Location" type="System.Drawing.Point, System.Drawing">
-    <value>4, 292</value>
+    <value>4, 256</value>
   </data>
   <data name="linkWindowsUpdateSettings.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>4, 3, 4, 3</value>
@@ -1787,51 +1787,6 @@ BCU will wait until the currently running command completes before executing the
   <data name="&gt;&gt;linkWindowsUpdateSettings.ZOrder" xml:space="preserve">
     <value>0</value>
   </data>
-  <data name="labelWinFeatureInfo.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="labelWinFeatureInfo.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
-    <value>Top</value>
-  </data>
-  <data name="labelWinFeatureInfo.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Microsoft Sans Serif, 8.25pt, style=Italic</value>
-  </data>
-  <data name="labelWinFeatureInfo.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
-    <value>NoControl</value>
-  </data>
-  <data name="labelWinFeatureInfo.Location" type="System.Drawing.Point, System.Drawing">
-    <value>4, 151</value>
-  </data>
-  <data name="labelWinFeatureInfo.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
-  </data>
-  <data name="labelWinFeatureInfo.MaximumSize" type="System.Drawing.Size, System.Drawing">
-    <value>420, 0</value>
-  </data>
-  <data name="labelWinFeatureInfo.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>18, 0, 0, 7</value>
-  </data>
-  <data name="labelWinFeatureInfo.Size" type="System.Drawing.Size, System.Drawing">
-    <value>410, 33</value>
-  </data>
-  <data name="labelWinFeatureInfo.TabIndex" type="System.Int32, mscorlib">
-    <value>5</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Detection of Windows Features uses WMI, and can be slow or even fail on some systems (usually indicating system corruption).</value>
-  </data>
-  <data name="&gt;&gt;labelWinFeatureInfo.Name" xml:space="preserve">
-    <value>labelWinFeatureInfo</value>
-  </data>
-  <data name="&gt;&gt;labelWinFeatureInfo.Type" xml:space="preserve">
-    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;labelWinFeatureInfo.Parent" xml:space="preserve">
-    <value>groupBoxAppStores</value>
-  </data>
-  <data name="&gt;&gt;labelWinFeatureInfo.ZOrder" xml:space="preserve">
-    <value>0</value>
-  </data>
   <data name="checkBoxScanWinFeatures.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
   </data>
@@ -1857,7 +1812,7 @@ BCU will wait until the currently running command completes before executing the
     <value>4</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Windows Features</value>
+    <value>Optional Windows features (slower scan)</value>
   </data>
   <data name="&gt;&gt;checkBoxScanWinFeatures.Name" xml:space="preserve">
     <value>checkBoxScanWinFeatures</value>
@@ -1869,7 +1824,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxScanWinFeatures.ZOrder" xml:space="preserve">
-    <value>1</value>
+    <value>0</value>
   </data>
   <data name="checkBoxScanStoreApps.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1908,7 +1863,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxScanStoreApps.ZOrder" xml:space="preserve">
-    <value>2</value>
+    <value>1</value>
   </data>
   <data name="checkBoxScanSteam.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1947,7 +1902,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxScanSteam.ZOrder" xml:space="preserve">
-    <value>3</value>
+    <value>2</value>
   </data>
   <data name="checkBoxScoop.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1986,7 +1941,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxScoop.ZOrder" xml:space="preserve">
-    <value>4</value>
+    <value>3</value>
   </data>
   <data name="checkBoxOculus.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -2025,7 +1980,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxOculus.ZOrder" xml:space="preserve">
-    <value>5</value>
+    <value>4</value>
   </data>
   <data name="checkBoxChoco.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -2064,7 +2019,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxChoco.ZOrder" xml:space="preserve">
-    <value>6</value>
+    <value>5</value>
   </data>
   <data name="groupBoxAppStores.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Top</value>
@@ -2079,13 +2034,13 @@ BCU will wait until the currently running command completes before executing the
     <value>4, 3, 4, 3</value>
   </data>
   <data name="groupBoxAppStores.Size" type="System.Drawing.Size, System.Drawing">
-    <value>430, 192</value>
+    <value>430, 156</value>
   </data>
   <data name="groupBoxAppStores.TabIndex" type="System.Int32, mscorlib">
     <value>1</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Application stores to scan</value>
+    <value>Additional sources</value>
   </data>
   <data name="&gt;&gt;groupBoxAppStores.Name" xml:space="preserve">
     <value>groupBoxAppStores</value>

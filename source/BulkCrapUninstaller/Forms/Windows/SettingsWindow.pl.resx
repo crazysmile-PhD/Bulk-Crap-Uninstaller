@@ -156,16 +156,13 @@ Użyj pełnych ścieżek folderów, jedna ścieżka na linię. Nieprawidłowe ś
     <value>Aplikacje Windows Store</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Funkcje systemu Windows</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Wykrywanie funkcji systemu Windows wykorzystuje WMI i może działać wolno, lub nawet wcale na niektórych systemach (zwykle oznacza to uszkodzenie systemu).</value>
+    <value>Funkcje Windows (wolniejsze skanowanie)</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Otwórz ustawienia usługi Windows Update</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Typy aplikacji do skanowania</value>
+    <value>Dodatkowe źródła</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>Wykrywanie</value>

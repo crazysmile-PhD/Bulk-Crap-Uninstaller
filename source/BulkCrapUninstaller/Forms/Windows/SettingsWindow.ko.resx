@@ -155,11 +155,8 @@ BCU는 현재 실행 중인 명령어가 완료될 때까지 다음 명령어를
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Windows 업데이트 설정 열기</value>
   </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>윈도우즈 기능을 찾아낼 때는 WMI를 쓰는데, 일부 시스템에서는 느려지거나 멈출 수 있습니다 (보통 시스템 손상을 나타냄).</value>
-  </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>윈도우즈 기능들</value>
+    <value>Windows 선택적 기능(검색 시간 증가)</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
     <value>윈도우즈 스토어 앱들</value>
@@ -177,7 +174,7 @@ BCU는 현재 실행 중인 명령어가 완료될 때까지 다음 명령어를
     <value>Chocolatey</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>검사할 응용 프로그램 저장소들</value>
+    <value>추가 검색 대상</value>
   </data>
   <data name="checkBoxScanRegistry.Text" xml:space="preserve">
     <value>레지스트리(활성화 상태로 유지하는 것을 권장)</value>

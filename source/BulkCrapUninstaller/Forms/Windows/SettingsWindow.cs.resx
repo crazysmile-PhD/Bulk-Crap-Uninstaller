@@ -159,7 +159,7 @@ Použít celou cestu ke složce, jedna cesta na řádek. Neplatné cesty a neexi
     <value>Hledání aplikací v ...</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Úložiště aplikací pro skenování</value>
+    <value>Další zdroje</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>Detekce</value>
@@ -168,10 +168,7 @@ Použít celou cestu ke složce, jedna cesta na řádek. Neplatné cesty a neexi
     <value>Aplikace Windows Store</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Funkce systému Windows</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Detekce funkcí systému Windows používá službu WMI a v některých systémech může být pomalá nebo dokonce selhávat (obvykle indikuje poškození systému).</value>
+    <value>Volitelné funkce Windows (pomalejší kontrola)</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Otevřít nastavení služby Windows Update</value>

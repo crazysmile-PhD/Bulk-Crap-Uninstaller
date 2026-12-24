@@ -159,7 +159,7 @@ Uporabite polne poti imenikov, eno pot na vrstico. Neveljavne poti in neobstoje�
     <value>Poišči aplikacije v...</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Shranjena aplikacija za pregled</value>
+    <value>Dodatni viri</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>Odkrivanje</value>
@@ -168,10 +168,7 @@ Uporabite polne poti imenikov, eno pot na vrstico. Neveljavne poti in neobstoje�
     <value>Windows Store aplikacije</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Lastnosti sistema Windows</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Odkrivanje funkcij Windows uporablja WMI in je lahko v nekaterih sistemih počasno ali celo neuspešno (ponavadi kaže na okvaro sistema).</value>
+    <value>Funkcije Windows (počasnejši pregled)</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Odpri nastavitve storitve Windows Update</value>

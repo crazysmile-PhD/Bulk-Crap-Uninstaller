@@ -152,11 +152,8 @@ BCU将等待当前运行的命令完成后再执行下一个命令。</value>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>打开 Windows 更新设置</value>
   </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>使用WMI检测Windows功能，在某些系统上可能会缓慢甚至失败（通常表示系统损坏）。</value>
-  </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Windows功能</value>
+    <value>Windows 可选功能（扫描较慢）</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
     <value>Windows商店应用</value>
@@ -174,7 +171,7 @@ BCU将等待当前运行的命令完成后再执行下一个命令。</value>
     <value>Chocolatey</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>要扫描的应用程序商店</value>
+    <value>其他扫描来源</value>
   </data>
   <data name="checkBoxScanRegistry.Text" xml:space="preserve">
     <value>注册表(推荐启用)</value>

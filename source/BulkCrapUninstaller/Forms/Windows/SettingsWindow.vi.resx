@@ -155,11 +155,8 @@ BCU sẽ đợi cho đến khi lệnh hiện tại chạy xong rồi mới thự
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Mở cài đặt Windows Update</value>
   </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Việc phát hiện các Tính năng Windows (Windows Features) sử dụng dịch vụ WMI nên có thể chạy chậm hoặc thậm chí bị lỗi trên một số hệ thống (thường là dấu hiệu hệ thống đã bị lỗi/hỏng tệp).</value>
-  </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Windows Features</value>
+    <value>Tính năng Windows (quét chậm hơn)</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
     <value>Windows Store App</value>
@@ -177,7 +174,7 @@ BCU sẽ đợi cho đến khi lệnh hiện tại chạy xong rồi mới thự
     <value>Chocolatey</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Các chợ ứng dụng cần quét</value>
+    <value>Nguồn bổ sung</value>
   </data>
   <data name="checkBoxScanRegistry.Text" xml:space="preserve">
     <value>Registry (khuyến nghị nên bật)</value>

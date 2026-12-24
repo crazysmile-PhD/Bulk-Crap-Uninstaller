@@ -160,7 +160,7 @@ Utilisez des chemins complets de dossiers, un chemin par ligne. Les chemins inva
     <value>Chercher des applications dans...</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Magasins d'application à scanner</value>
+    <value>Autres sources</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>Détection</value>
@@ -169,10 +169,7 @@ Utilisez des chemins complets de dossiers, un chemin par ligne. Les chemins inva
     <value>Applis du Windows Store</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Fonctionnalités Windows</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>La détection des Fonctionnalités Windows utilise WMI et peut être lente et même échouer sur certains systèmes (indiquant d'habitude une corruption du système).</value>
+    <value>Fonctionnalités Windows (analyse plus lente)</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Ouvrir les paramètres de Windows Update</value>

@@ -134,7 +134,7 @@
     <value>بحث عن التطبيقات في...</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>مخازن التطبيقات للمسح</value>
+    <value>مصادر إضافية</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>كشف</value>
@@ -155,10 +155,7 @@
     <value>تطبيقات ويندوز مخزن</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>ميزات ويندوز</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>ويمكن ان يكون بطيئا او حتى يفشل على بعض الانظمه (عاده ما تشير الى تلف النظام). WMI، يستخدم الكشف عن ميزات وندوز </value>
+    <value>ميزات Windows (فحص أبطأ)</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>فتح إعدادات Windows Update</value>

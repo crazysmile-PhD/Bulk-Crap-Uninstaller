@@ -184,16 +184,13 @@ I percorsi non validi e non esistenti saranno ignorati.</value>
     <value>App di Windows Store</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Funzionalità di Windows</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Il rilevamento di funzionalità di Windows usa WMI, può quindi essere lento o persino fallire in alcuni sistemi (generalmente indica una corruzione del sistema).</value>
+    <value>Funzionalità di Windows (scansione più lenta)</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Apri le impostazioni di Windows Update</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Archivi applicazioni da scansionare</value>
+    <value>Altre fonti</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>Rilevamento</value>

@@ -162,7 +162,7 @@ BCU чекатиме завершення поточної команди, пе�
     <value>Шукати програми в...</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Магазини програм для сканування</value>
+    <value>Додаткові джерела</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>Виявлення</value>
@@ -171,10 +171,7 @@ BCU чекатиме завершення поточної команди, пе�
     <value>Програми Windows Store</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Компоненти Windows</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Виявлення компонентів Windows використовує WMI і може бути повільним або навіть непрацездатним у деяких системах (зазвичай це свідчить про пошкодження системи).</value>
+    <value>Компоненти Windows (довший пошук)</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Відкрити параметри Windows Update</value>

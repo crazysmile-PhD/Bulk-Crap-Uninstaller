@@ -186,11 +186,8 @@ Soronként egy teljes elérési útvonalat adjon meg. Az érvénytelen útvonala
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>A Windows Update beállításainak megnyitása</value>
   </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>A Windows-szolgáltatások keresése a WMI-t használja, ami lassú. Egyes rendszereken ez a folyamat akár meg is hiúsulhat (ami általában a rendszer sérülését jelzi).</value>
-  </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Windows-szolgáltatások</value>
+    <value>Windows-szolgáltatások (lassabb keresés)</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
     <value>Microsoft Store alkalmazások</value>
@@ -199,7 +196,7 @@ Soronként egy teljes elérési útvonalat adjon meg. Az érvénytelen útvonala
     <value>Scoop</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Alkalmazásforrások az ellenőrzéshez</value>
+    <value>További források</value>
   </data>
   <data name="checkBoxScanRegistry.Text" xml:space="preserve">
     <value>Beállításjegyzékben (ajánlott)</value>

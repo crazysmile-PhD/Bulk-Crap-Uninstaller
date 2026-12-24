@@ -162,16 +162,13 @@ BCU, o sırada çalışan komutun bir sonraki çalıştırılmadan önce tamamla
     <value>Dil</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Tarama için uygulama depoları</value>
+    <value>Diğer kaynaklar</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Windows Update ayarlarını aç</value>
   </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Windows Özelliklerinin Algılanması WMI'yi kullanır ve bazı sistemlerde yavaş ve hatta başarısız olabilir (genellikle sistem bozulmasını gösterir).</value>
-  </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Pencere özellikleri</value>
+    <value>Windows özellikleri (daha yavaş tarama)</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
     <value>Windows Mağazası Uygulamaları</value>

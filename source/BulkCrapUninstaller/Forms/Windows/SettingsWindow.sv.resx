@@ -155,11 +155,8 @@ BCU kommer att vänta tills det aktuella kommandot är klart innan det kör näs
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Öppna inställningarna för Windows Update</value>
   </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>Upptäckt av Windows-funktioner använder WMI och kan vara långsam eller till och med misslyckas på vissa system (vilket vanligtvis indikerar systemkorruption).</value>
-  </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Windows Funktioner</value>
+    <value>Windows-funktioner (långsammare sökning)</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
     <value>Windows Store Appar</value>
@@ -177,7 +174,7 @@ BCU kommer att vänta tills det aktuella kommandot är klart innan det kör näs
     <value>Chocolatey</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Applikationsbutiker att skanna</value>
+    <value>Fler källor</value>
   </data>
   <data name="checkBoxScanRegistry.Text" xml:space="preserve">
     <value>Register (rekommenderas att lämna aktiverat)</value>

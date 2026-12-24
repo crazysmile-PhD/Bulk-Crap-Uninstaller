@@ -85,7 +85,6 @@ namespace BulkCrapUninstaller.Forms
             tabPageDetection = new TabPage();
             groupBoxAppStores = new GroupBox();
             linkWindowsUpdateSettings = new LinkLabel();
-            labelWinFeatureInfo = new Label();
             checkBoxScanWinFeatures = new CheckBox();
             checkBoxScanStoreApps = new CheckBox();
             checkBoxScanSteam = new CheckBox();
@@ -518,7 +517,6 @@ namespace BulkCrapUninstaller.Forms
 
 
             resources.ApplyResources(groupBoxAppStores, "groupBoxAppStores");
-            groupBoxAppStores.Controls.Add(labelWinFeatureInfo);
             groupBoxAppStores.Controls.Add(checkBoxScanWinFeatures);
             groupBoxAppStores.Controls.Add(checkBoxScanStoreApps);
             groupBoxAppStores.Controls.Add(checkBoxScanSteam);
@@ -527,11 +525,6 @@ namespace BulkCrapUninstaller.Forms
             groupBoxAppStores.Controls.Add(checkBoxChoco);
             groupBoxAppStores.Name = "groupBoxAppStores";
             groupBoxAppStores.TabStop = false;
-
-
-
-            resources.ApplyResources(labelWinFeatureInfo, "labelWinFeatureInfo");
-            labelWinFeatureInfo.Name = "labelWinFeatureInfo";
 
 
 
@@ -835,7 +828,6 @@ namespace BulkCrapUninstaller.Forms
         private CheckBox checkBoxScanStoreApps;
         private CheckBox checkBoxScanWinFeatures;
         private LinkLabel linkWindowsUpdateSettings;
-        private Label labelWinFeatureInfo;
         private CheckBox checkBoxAutoInstallFolderDetect;
         private GroupBox groupBox1;
         private FlowLayoutPanel flowLayoutPanel7;

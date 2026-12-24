@@ -141,7 +141,7 @@ BCU將等待目前執行的指令完成後再執行下一個指令</value>
     <value>關閉</value>
   </data>
   <data name="tabPageGeneral.Text" xml:space="preserve">
-    <value>設置</value>
+    <value>一般</value>
   </data>
   <data name="groupBoxLanguage.Text" xml:space="preserve">
     <value>語言</value>
@@ -155,14 +155,11 @@ BCU將等待目前執行的指令完成後再執行下一個指令</value>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>開啟 Windows Update 設定</value>
   </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>使用WMI檢測Windows功能，在某些系統上可能會緩慢甚至失敗(通常表示系統損壞)。</value>
-  </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Windows功能</value>
+    <value>Windows 選用功能（掃描較慢）</value>
   </data>
   <data name="checkBoxScanStoreApps.Text" xml:space="preserve">
-    <value>Windows商店應用程式</value>
+    <value>Microsoft Store 應用程式</value>
   </data>
   <data name="checkBoxScanSteam.Text" xml:space="preserve">
     <value>Steam</value>
@@ -177,22 +174,22 @@ BCU將等待目前執行的指令完成後再執行下一個指令</value>
     <value>Chocolatey</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>要掃描的應用程式商店</value>
+    <value>其他掃描來源</value>
   </data>
   <data name="checkBoxScanRegistry.Text" xml:space="preserve">
-    <value>註冊表(建議啟用)</value>
+    <value>登錄檔（建議保持啟用）</value>
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
-    <value>驅動程式(檢測未註冊的應用程式)</value>
+    <value>磁碟機（尋找未登錄的應用程式）</value>
   </data>
   <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>預先定義規則</value>
+    <value>使用內建偵測規則</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
-    <value>在...中搜尋應用程式</value>
+    <value>尋找應用程式</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
-    <value>檢測</value>
+    <value>掃描</value>
   </data>
   <data name="tabPageExternal.Text" xml:space="preserve">
     <value>外部工具</value>
@@ -228,6 +225,6 @@ D:\applications)。BCU將使用這些資料夾來搜尋移除殘留問題、未�
     <value>其他</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Bulk Crap Uninstaller設定</value>
+    <value>Bulk Crap Uninstaller 設定</value>
   </data>
 </root>

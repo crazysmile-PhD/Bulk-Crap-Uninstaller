@@ -161,16 +161,13 @@ O BCU aguardará até que o comando em execução seja finalizado antes de execu
     <value>Apps da Window Store</value>
   </data>
   <data name="checkBoxScanWinFeatures.Text" xml:space="preserve">
-    <value>Recursos do Windows</value>
-  </data>
-  <data name="labelWinFeatureInfo.Text" xml:space="preserve">
-    <value>A detecção de recursos do Windows usa WMI e pode ser lenta ou mesmo falhar em alguns sistemas (geralmente indicando corrupção do sistema).</value>
+    <value>Recursos do Windows (verificação mais lenta)</value>
   </data>
   <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
     <value>Abrir as configurações do Windows Update</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
-    <value>Armazenamento de aplicativos para examinar</value>
+    <value>Outras fontes</value>
   </data>
   <data name="tabPageDetection.Text" xml:space="preserve">
     <value>Detecção</value>

@@ -21,6 +21,10 @@ public class SettingsChoicesTests
         var link = window.Controls.Find("linkWindowsUpdateSettings", true).Single();
         Assert.IsInstanceOfType<LinkLabel>(link);
         Assert.IsInstanceOfType<TabPage>(link.Parent);
+        var features = window.Controls.Find("checkBoxScanWinFeatures", true).Single();
+        Assert.IsInstanceOfType<CheckBox>(features);
+        Assert.IsInstanceOfType<GroupBox>(features.Parent);
+        Assert.AreSame(link.Parent, features.Parent?.Parent);
         Assert.IsTrue(link.TabStop);
         Assert.IsFalse(string.IsNullOrWhiteSpace(link.Text));
         var command = SettingsWindow.CreateWindowsUpdateSettingsCommand();
