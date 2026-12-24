@@ -9,6 +9,7 @@ using Klocman.Tools;
 using Klocman.WindowsInstaller;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Registry;
 
 namespace UninstallTools.Junk;
 
@@ -60,8 +61,12 @@ internal static class RegistryRemoval
         var normalized = key.Replace(@"SOFTWARE\Wow6432Node\", @"SOFTWARE\", IgnoreCase);
         foreach (var root in WindowsOwned)
             if (Within(root, normalized) || (!value && Within(normalized, root))) return false;
-        if (value) return true;
-        return !Within(normalized, @"SOFTWARE\RegisteredApplications") &&
+        if (!path.StartsWith(@"HKEY_CURRENT_USER\SOFTWARE\", IgnoreCase) &&
+            !path.StartsWith(@"HKEY_LOCAL_MACHINE\SOFTWARE\", IgnoreCase)) return false;
+        if (item.Source is FileRegistration registration) return registration.Describes(item);
+        return !Within(@"SOFTWARE\Classes", normalized) &&
+               !Within(@"SOFTWARE\RegisteredApplications", normalized) &&
+               !Within(@"SOFTWARE\Clients", normalized) &&
                !normalized.Equals(@"SOFTWARE\Wow6432Node", IgnoreCase);
     }
 
@@ -70,6 +75,7 @@ internal static class RegistryRemoval
 
     internal static void VerifyRegistration(RegistryKeyJunk item)
     {
+        if (item.Source is FileRegistration registration) registration.Verify(item);
         if (!IsRegistration(item.FullRegKeyPath)) return;
         var app = item.Application;
         using var key = item.OpenRegKey();

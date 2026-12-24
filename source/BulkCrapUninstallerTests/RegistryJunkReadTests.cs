@@ -35,6 +35,91 @@ public sealed class RegistryJunkReadTests
     }
 
     [TestMethod]
+    public void ComServerIsLimitedToOnePhysicalLeafAndIsRecheckedAfterReview()
+    {
+        var clsid = Guid.NewGuid().ToString("B");
+        using var owned = Create($@"First\Classes\CLSID\{clsid}\InprocServer32");
+        owned.SetValue(null, @"C:\Apps\Editor\Shell\editor.dll");
+        owned.SetValue("ThreadingModel", "Both");
+        using var other = Create($@"Second\Classes\CLSID\{clsid}\InprocServer32");
+        other.SetValue(null, @"D:\Apps\Editor\editor.dll");
+        using var sibling = Create($@"First\Classes\WOW6432Node\CLSID\{clsid}\LocalServer32");
+        sibling.SetValue(null, @"C:\Apps\EditorPlus\editor.exe");
+        using var progId = Create($@"First\Classes\CLSID\{clsid}\ProgID");
+        progId.SetValue(null, "Shared.File");
+        using var association = Create(@"First\Classes\Shared.File");
+        using var metadata = Create($@"First\Classes\TypeLib\{clsid}");
+
+        var scanner = new FileRegistrationScanner(@"HKCU\" + _path + @"\First", @"HKCU\" + _path + @"\Second");
+        scanner.Setup([_app]);
+        var item = (RegistryKeyJunk)scanner.FindJunk(_app).Single();
+        Assert.AreEqual(owned.Name, item.FullRegKeyPath);
+        Assert.IsTrue(new RemovalPolicy([_app], []).Allows(item));
+        RegistryRemoval.VerifyRegistration(item);
+
+        var shared = new ApplicationUninstallerEntry { InstallLocation = @"C:\Apps\Editor\Other" };
+        Assert.IsFalse(new RemovalPolicy([_app, shared], []).Allows(item));
+        owned.SetValue(null, @"D:\SomebodyElse\Shell.dll");
+        Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(item));
+        scanner.Setup([_app]);
+        Assert.IsFalse(scanner.FindJunk(_app).Any());
+    }
+
+    [TestMethod]
+    public void ComServerWithAdditionalOwnersOrDataIsLeftAlone()
+    {
+        using var versioned = Create($@"Classes\CLSID\{Guid.NewGuid():B}\InprocServer32");
+        versioned.SetValue(null, @"C:\Apps\Editor\editor.dll");
+        using var version = versioned.CreateSubKey("2.0", true, RegistryOptions.Volatile);
+        using var advertised = Create($@"Classes\CLSID\{Guid.NewGuid():B}\InprocServer32");
+        advertised.SetValue(null, @"C:\Apps\Editor\editor.dll");
+        advertised.SetValue("InprocServer32", "Installer registration");
+        using var alternate = Create($@"Classes\CLSID\{Guid.NewGuid():B}\LocalServer32");
+        alternate.SetValue(null, @"C:\Apps\Editor\editor.exe");
+        alternate.SetValue("ServerExecutable", @"D:\Other.exe");
+        using var malformed = Create(@"Classes\CLSID\NotAnId\InprocServer32");
+        malformed.SetValue(null, @"C:\Apps\Editor\editor.dll");
+        var scanner = new FileRegistrationScanner(@"HKCU\" + _path);
+        scanner.Setup([_app]);
+        Assert.IsFalse(scanner.FindJunk(_app).Any());
+    }
+
+    [TestMethod]
+    public void OnlyTheRegistrationValueWithAConfirmedClientCommandCanBeReviewed()
+    {
+        using var apps = Create("RegisteredApplications");
+        apps.SetValue("ExampleEditor", @"Software\AnotherApp\Capabilities");
+        apps.SetValue("Exact", @"Software\Clients\Media\Editor\Capabilities");
+        apps.SetValue("AppX", @"Software\Classes\Local Settings\Packages\Editor\Capabilities");
+        using var open = Create(@"Clients\Media\Editor\shell\open\command");
+        open.SetValue(null, "\"C:\\Apps\\Editor\\Editor.exe\" \"%1\"");
+        var scanner = new FileRegistrationScanner(@"HKCU\" + _path);
+        scanner.Setup([_app]);
+        var item = (RegistryValueJunk)scanner.FindJunk(_app).Single();
+        Assert.AreEqual(apps.Name, item.FullRegKeyPath);
+        Assert.AreEqual("Exact", item.ValueName);
+        Assert.IsTrue(RegistryRemoval.Allows(item));
+        RegistryRemoval.VerifyRegistration(item);
+        // The registration value itself is unchanged. Its external open command is not.
+        open.SetValue(null, @"C:\Apps\Other\Editor.exe");
+        Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(item));
+        scanner.Setup([_app]);
+        Assert.IsFalse(scanner.FindJunk(_app).Any());
+    }
+
+    [TestMethod]
+    [DataRow(@"HKLM\Software\Classes\CLSID")]
+    [DataRow(@"HKLM\Software\Wow6432Node\Classes\CLSID")]
+    [DataRow(@"HKCR\.txt")]
+    [DataRow(@"HKCU\Software\RegisteredApplications")]
+    [DataRow(@"HKCU\Software\Clients\StartMenuInternet\Web")]
+    public void UnverifiedAssociationsCannotBeDeletedDirectly(string path)
+    {
+        Assert.IsFalse(RegistryRemoval.Allows(new RegistryKeyJunk(path, _app, null)));
+        Assert.IsFalse(RegistryRemoval.Allows(new RegistryValueJunk(path, "Editor", _app, null)));
+    }
+
+    [TestMethod]
     public void MissingOptionalKeyDoesNotReusePreviousResults()
     {
         using (var key = Create(@"Optional\Settings"))

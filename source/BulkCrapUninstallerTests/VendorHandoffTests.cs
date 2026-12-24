@@ -1,3 +1,4 @@
+using UninstallTools.Junk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.IO;
@@ -30,12 +31,13 @@ public sealed class VendorHandoffTests
         foreach (var status in new[] { UninstallStatus.Unconfirmed, UninstallStatus.Completed, UninstallStatus.Invalid, UninstallStatus.Skipped })
         {
             var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry { UninstallerKind = kind }, false, status);
-            Assert.IsFalse(AppUninstaller.CanReviewWithoutVendorConfirmation(entry));
+            Assert.IsFalse(JunkManager.CanReviewCompleted(entry));
             Assert.AreEqual(status is UninstallStatus.Unconfirmed or UninstallStatus.Completed,
                 AppUninstaller.RequiresVendorConfirmation(entry));
         }
         var normal = new BulkUninstallEntry(new ApplicationUninstallerEntry { UninstallerKind = UninstallerType.Msiexec }, false, UninstallStatus.Completed);
-        Assert.IsTrue(AppUninstaller.CanReviewWithoutVendorConfirmation(normal));
+        normal.ForceFinished();
+        Assert.IsTrue(JunkManager.CanReviewCompleted(normal));
         Assert.IsFalse(AppUninstaller.RequiresVendorConfirmation(normal));
     }
     [TestMethod]

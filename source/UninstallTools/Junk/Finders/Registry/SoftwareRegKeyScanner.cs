@@ -22,7 +22,6 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 {
     internal const string KeyCu = @"HKEY_CURRENT_USER\SOFTWARE";
     internal const string KeyLm = @"HKEY_LOCAL_MACHINE\SOFTWARE";
-    private const string VirtualStore = @"\Classes\VirtualStore\MACHINE\SOFTWARE";
     private const string Wow = @"\Wow6432Node";
 
     private static readonly HashSet<string> Excluded = new(StringComparer.OrdinalIgnoreCase)
@@ -64,8 +63,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 
     private static IEnumerable<string> DefaultRoots()
     {
-        string[] roots = [KeyLm, KeyCu, KeyCu + VirtualStore, KeyLm + VirtualStore];
-        return roots.Concat(roots.Select(path => path + Wow));
+        return [KeyLm, KeyCu, KeyLm + Wow, KeyCu + Wow];
     }
 
     public override string CategoryName => Localisation.Junk_Registry_GroupName;
@@ -183,7 +181,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             (path.Equals(location, StringComparison.OrdinalIgnoreCase) || path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 
         // Each hive must supply its own evidence. A matching path in HKCU does not
-        // establish ownership of the same relative key in HKLM or VirtualStore.
+        // establish ownership of the same relative key in another registry view.
         var entries = _entries.Value;
         for (var i = 0; i < entries.Count; i++)
         {

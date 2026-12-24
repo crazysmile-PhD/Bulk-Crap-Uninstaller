@@ -201,8 +201,13 @@ namespace BulkCrapUninstaller.Functions
 
         private void OfferCleanup(IEnumerable<BulkUninstallEntry> task, BatchCleanupHistory attempted)
         {
-            var targets = task.Where(CanReviewWithoutVendorConfirmation).ToList();
-            var vendorEntries = task.Where(RequiresVendorConfirmation).ToList();
+            var targets = new List<BulkUninstallEntry>();
+            var vendorEntries = new List<BulkUninstallEntry>();
+            foreach (var entry in task)
+            {
+                if (JunkManager.CanReviewCompleted(entry)) targets.Add(entry);
+                else if (RequiresVendorConfirmation(entry)) vendorEntries.Add(entry);
+            }
             if (targets.Count == 0 && vendorEntries.Count == 0) return;
             if (!MessageBoxes.LookForJunkQuestion()) return;
             if (vendorEntries.Count > 0 && MessageBoxes.ConfirmVendorCleanup(vendorEntries))
@@ -238,12 +243,6 @@ namespace BulkCrapUninstaller.Functions
         internal static bool RequiresVendorConfirmation(BulkUninstallEntry entry) =>
             (entry.UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus) &&
             (entry.CurrentStatus is UninstallStatus.Unconfirmed or UninstallStatus.Completed);
-
-        internal static bool CanReviewWithoutVendorConfirmation(BulkUninstallEntry entry) =>
-            !entry.UninstallerEntry.IsProtected && entry.UninstallerEntry.Package == null &&
-            entry.UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus) &&
-            (entry.CurrentStatus == UninstallStatus.Completed ||
-             (entry.CurrentStatus == UninstallStatus.Skipped && entry.UninstallerEntry.IsRegistryKeyDefinitelyMissing()));
 
         public static IEnumerable<T> SortIntelligently<T>(IEnumerable<T> entries, Func<T, BulkUninstallEntry> entryGetter)
         {

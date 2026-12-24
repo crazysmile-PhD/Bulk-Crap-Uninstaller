@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using Klocman;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Registry;
 
 namespace UninstallTools.Junk;
 
@@ -22,6 +23,9 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
     internal bool Allows(IJunkResult item)
     {
         if (item.Application?.IsProtected == true || item.Application?.Package != null || !_owners.CanRemove(item)) return false;
+        if (item.Source is FileRegistration &&
+            (item.Application is not { } owner || !_locations.Allows(owner.InstallLocation, directory: true) ||
+             !_owners.HasExclusiveFolder(owner))) return false;
         return item switch
         {
             FileSystemJunk file => _locations.Allows(file.ReviewedPath, file.Path is DirectoryInfo),

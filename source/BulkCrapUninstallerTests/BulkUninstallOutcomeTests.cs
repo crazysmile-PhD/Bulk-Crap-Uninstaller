@@ -1,3 +1,4 @@
+using UninstallTools.Junk;
 using System;
 using System.ComponentModel;
 using System.IO;
@@ -85,7 +86,7 @@ public sealed class BulkUninstallOutcomeTests
         Assert.IsNull(item.CurrentError);
         Assert.AreEqual(UninstallStatus.Unconfirmed, item.CurrentStatus);
         Assert.IsFalse(item.TryQueueInteractive());
-        Assert.IsFalse(BulkCrapUninstaller.Functions.AppUninstaller.CanReviewWithoutVendorConfirmation(item));
+        Assert.IsFalse(JunkManager.CanReviewCompleted(item));
     }
 
     [TestMethod]

@@ -154,7 +154,7 @@ public sealed class ReviewedSelectionTests
     public void SkipsWithoutAnIdentifiedMissingRegistrationNeverTriggerCleanup()
     {
         foreach (var status in new[] { UninstallStatus.Invalid, UninstallStatus.Skipped, UninstallStatus.Unconfirmed })
-            Assert.IsFalse(AppUninstaller.CanReviewWithoutVendorConfirmation(new BulkUninstallEntry(_app, false, status)));
+            Assert.IsFalse(JunkManager.CanReviewCompleted(new BulkUninstallEntry(_app, false, status)));
     }
 
     [TestMethod]

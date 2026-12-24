@@ -22,60 +22,27 @@ namespace UninstallTools.Junk
 {
     public static class JunkManager
     {
-        /// <summary>Keep installed applications as context when scanning a completed uninstall task.</summary>
-        public static List<ApplicationUninstallerEntry> GetUninstallScanContext(
-            IEnumerable<ApplicationUninstallerEntry> allUninstallers,
-            IEnumerable<BulkUninstallEntry> taskEntries, bool simulate)
-            => GetUninstallScanContext(allUninstallers, taskEntries, simulate, RegistryKeyDefinitelyMissing);
-
-        internal static List<ApplicationUninstallerEntry> GetUninstallScanContext(
-            IEnumerable<ApplicationUninstallerEntry> allUninstallers,
-            IEnumerable<BulkUninstallEntry> taskEntries, bool simulate,
-            Func<ApplicationUninstallerEntry, bool> registryKeyDefinitelyMissing)
+        // Use the fresh inventory for ownership. Never subtract items from a stale
+        // inventory just because a process returned zero or a registration is unreadable.
+        internal static bool CanReviewCompleted(BulkUninstallEntry entry)
         {
-            if (allUninstallers == null) throw new ArgumentNullException(nameof(allUninstallers));
-            if (taskEntries == null) throw new ArgumentNullException(nameof(taskEntries));
-            if (registryKeyDefinitelyMissing == null) throw new ArgumentNullException(nameof(registryKeyDefinitelyMissing));
-
-            var inventory = allUninstallers.ToList();
-            if (simulate) return inventory;
-
-            var removed = new HashSet<ApplicationUninstallerEntry>();
-            foreach (var taskEntry in taskEntries)
-            {
-                var app = taskEntry.UninstallerEntry;
-                if (taskEntry.CurrentStatus != UninstallStatus.Completed || !taskEntry.Finished || taskEntry.IsRunning || !app.IsRegistered ||
-                    string.IsNullOrWhiteSpace(app.RegistryPath) ||
-                    app.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus)
-                    continue;
-                try
-                {
-                    if (registryKeyDefinitelyMissing(app)) removed.Add(app);
-                }
-                catch (SystemException)
-                {
-                    // Inaccessible or invalid keys are not evidence that an app is gone.
-                }
-            }
-            return inventory.Where(app => !removed.Contains(app)).ToList();
-        }
-
-        private static bool RegistryKeyDefinitelyMissing(ApplicationUninstallerEntry app)
-        {
-            using var key = app.OpenRegKey();
-            return key == null;
+            if (entry.IsRunning || !entry.Finished || entry.CurrentStatus != UninstallStatus.Completed) return false;
+            var app = entry.UninstallerEntry;
+            return !app.IsProtected && app.Package == null &&
+                   app.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus) &&
+                   (!app.IsRegistered || app.IsRegistryKeyDefinitelyMissing());
         }
 
         private static IEnumerable<IJunkResult> CleanUpResults(IEnumerable<IJunkResult> input,
             IEnumerable<ApplicationUninstallerEntry> inventory, IEnumerable<string> programRoots)
         {
             var policy = new RemovalPolicy(inventory, programRoots);
-            return RemoveDuplicates(input).Where(policy.Allows);
+            return RemoveDuplicates(input.Where(policy.Allows));
         }
 
         private static IEnumerable<IJunkResult> RemoveDuplicates(IEnumerable<IJunkResult> input)
         {
-            // Display labels can coincide for different values, especially decoded UserAssist names.
+            // Equal display labels can still refer to distinct registry values.
             static string Identity(IJunkResult item) => item switch
             {
                 RegistryValueJunk value => "value\0" + value.FullRegKeyPath + '\0' + value.ValueName,
@@ -86,20 +53,15 @@ namespace UninstallTools.Junk
 
             foreach (var appGroup in input.GroupBy(x => x.Application))
             {
-                foreach (var group in appGroup.GroupBy(Identity, StringComparer.OrdinalIgnoreCase))
+                var byIdentity = new Dictionary<string, IJunkResult>(StringComparer.OrdinalIgnoreCase);
+                foreach (var item in appGroup)
                 {
-                    IJunkResult firstJunkResult = null;
-                    foreach (var junkResult in group)
-                    {
-                        if (firstJunkResult == null)
-                            firstJunkResult = junkResult;
-                        else
-                            firstJunkResult.Confidence.AddRange(junkResult.Confidence.ConfidenceParts);
-                    }
-
-                    if (firstJunkResult != null)
-                        yield return firstJunkResult;
+                    var id = Identity(item);
+                    if (byIdentity.TryGetValue(id, out var first))
+                        first.Confidence.AddRange(item.Confidence.ConfidenceParts);
+                    else byIdentity.Add(id, item);
                 }
+                foreach (var item in byIdentity.Values) yield return item;
             }
         }
 
@@ -119,8 +81,7 @@ namespace UninstallTools.Junk
             // and per-user compatibility preferences do not belong to an installation.
             return
             [
-                new ComScanner(),
-                new RegisteredApplicationsFinder(),
+                new FileRegistrationScanner(SoftwareRegKeyScanner.KeyLm, SoftwareRegKeyScanner.KeyCu),
                 SoftwareRegKeyScanner.ForProgramRoots(roots),
                 new UninstallerKeySearcher(),
                 new ShortcutJunk(),
@@ -143,10 +104,11 @@ namespace UninstallTools.Junk
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
             IEnumerable<IJunkCreator> junkScanners, Action<Exception> reportError, IEnumerable<string> programRoots)
         {
-            if (progressCallback == null) throw new ArgumentNullException(nameof(progressCallback));
-            if (junkScanners == null) throw new ArgumentNullException(nameof(junkScanners));
-            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
+            ArgumentNullException.ThrowIfNull(progressCallback);
+            ArgumentNullException.ThrowIfNull(junkScanners);
+            ArgumentNullException.ThrowIfNull(reportError);
 
+            var targetEntries = targets as ICollection<ApplicationUninstallerEntry> ?? targets.ToArray();
             var scannerProgress = new ListGenerationProgress(-1, 0, Localisation.Junk_Progress_Startup);
             progressCallback(scannerProgress);
             var timer = Stopwatch.StartNew();
@@ -176,7 +138,6 @@ namespace UninstallTools.Junk
             }
 
             var results = new List<IJunkResult>();
-            var targetEntries = targets as IList<ApplicationUninstallerEntry> ?? targets.ToList();
             var progress = 0;
             foreach (var junkCreator in scanners)
             {
@@ -197,10 +158,6 @@ namespace UninstallTools.Junk
 
             return CleanUpResults(results, allUninstallers, programRoots);
         }
-
-        public static IEnumerable<IJunkResult> FindProgramFilesJunk(
-            ICollection<ApplicationUninstallerEntry> allUninstallers, IEnumerable<string> customProgramFiles)
-            => FindProgramFilesJunk(allUninstallers, customProgramFiles, null);
 
         public static IEnumerable<IJunkResult> FindProgramFilesJunk(
             ICollection<ApplicationUninstallerEntry> allUninstallers, IEnumerable<string> customProgramFiles,
