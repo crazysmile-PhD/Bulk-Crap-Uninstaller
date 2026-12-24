@@ -32,8 +32,9 @@ internal static partial class NativeMethods
     [LibraryImport(Msi, EntryPoint = "MsiGetProductInfoW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial int GetProductInfo(string product, string property, Span<char> value, ref int length);
 
-    [LibraryImport(Msi, EntryPoint = "MsiGetComponentPathW", StringMarshalling = StringMarshalling.Utf16)]
-    internal static partial InstallState GetComponentPath(string product, string component, Span<char> value, ref int length);
+    [LibraryImport(Msi, EntryPoint = "MsiGetComponentPathExW", StringMarshalling = StringMarshalling.Utf16)]
+    internal static partial InstallState GetComponentPath(string product, string component, nint userSid,
+        int context, Span<char> value, ref int length);
 
     [LibraryImport(Msi, EntryPoint = "MsiGetFileSignatureInformationW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial int GetSignature(string path, int flags, out nint certificate, nint hash, ref int hashLength);

@@ -53,12 +53,13 @@ internal sealed class MsiProduct
         }
     }
 
-    internal IReadOnlyCollection<string> GetComponents(CancellationToken cancellationToken)
+    internal IReadOnlyCollection<string> GetComponents(CancellationToken cancellationToken, MsiPackage.LookupTimings? timings = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         lock (_properties)
         {
-            return _components ??= MsiPackage.FindComponents(Code, GetProperty("LocalPackage"), cancellationToken);
+            return _components ??= MsiPackage.FindComponents(Code, GetProperty("LocalPackage"),
+                MsiPackage.InstallationContext(GetProperty("AssignmentType")), cancellationToken, timings);
         }
     }
 

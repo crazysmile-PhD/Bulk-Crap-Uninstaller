@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -19,6 +20,8 @@ namespace UninstallTools.Factory.InfoAdders
         private readonly ConcurrentDictionary<Guid, MsiProduct> _products = new();
         private readonly CancellationToken _cancellationToken;
 
+        internal MsiPackage.LookupTimings? Timings { get; init; }
+
         public MsiInfoAdder() : this(CancellationToken.None) { }
 
         internal MsiInfoAdder(CancellationToken cancellationToken) => _cancellationToken = cancellationToken;
@@ -34,7 +37,7 @@ namespace UninstallTools.Factory.InfoAdders
             ApplyProperties(target, product);
             // The normal directory scanner already covers a registered location.
             if (string.IsNullOrWhiteSpace(target.InstallLocation))
-                ApplyComponents(target, product.GetComponents(_cancellationToken));
+                ApplyComponents(target, product.GetComponents(_cancellationToken, Timings));
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;

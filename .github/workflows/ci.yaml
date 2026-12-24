@@ -222,7 +222,7 @@ jobs:
 
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
-        ref: 61b6ad917c4a383a83613df1d443b2e7b928af02
+        ref: 5c576d728ff0e18370dd3556a3eaad92e8ee9e1e
         path: inventory-reference
         persist-credentials: false
 

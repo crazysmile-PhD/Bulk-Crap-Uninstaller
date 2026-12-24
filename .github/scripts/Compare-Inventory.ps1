@@ -18,7 +18,7 @@ function Get-Identity($App) {
     return $App.UninstallerKind + '|' + $key
 }
 
-function Get-Command([string] $Command) {
+function Get-InventoryCommand([string] $Command) {
     return $Command -replace '(?i)[a-z]:\\[^"]*?\\bcu-list-[^\\]+\\', 'BCU\'
 }
 
@@ -39,8 +39,8 @@ function Test-Coverage([array] $Base, [array] $Other, [string] $Label) {
             else {
                 $matched = $registered[$app.RegistryPath]
                 if ($app.UninstallPossible -and !$matched.UninstallPossible) { $commands++ }
-                if ((Get-Command $matched.UninstallString) -cne (Get-Command $app.UninstallString) -or
-                    (Get-Command $matched.QuietUninstallString) -cne (Get-Command $app.QuietUninstallString)) { $changed++ }
+                if ((Get-InventoryCommand $matched.UninstallString) -cne (Get-InventoryCommand $app.UninstallString) -or
+                    (Get-InventoryCommand $matched.QuietUninstallString) -cne (Get-InventoryCommand $app.QuietUninstallString)) { $changed++ }
                 if ($app.InstallLocation -and !$matched.InstallLocation) { $inferred++ }
             }
         } elseif ($app.UninstallerKind -eq 'SimpleDelete') {

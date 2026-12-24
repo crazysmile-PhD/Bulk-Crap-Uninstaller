@@ -10,6 +10,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Klocman.WindowsInstaller;
 
 namespace UninstallTools.Factory.InfoAdders
 {
@@ -47,6 +48,7 @@ namespace UninstallTools.Factory.InfoAdders
 
             internal void Report(Action<string, int, TimeSpan> report)
             {
+                if (rule is MsiInfoAdder msi) msi.Timings?.Report(report);
                 if (_count != 0) report(rule.GetType().Name, _count, Stopwatch.GetElapsedTime(0, _elapsed));
                 _count = 0;
                 _elapsed = 0;
@@ -57,7 +59,7 @@ namespace UninstallTools.Factory.InfoAdders
             => CreateDefaultInfoAdders(generateQuietCommands, CancellationToken.None);
 
         internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands,
-            CancellationToken cancellationToken, bool measureMissingSizes = false, bool loadIcons = true)
+            CancellationToken cancellationToken, bool measureMissingSizes = false, bool loadIcons = true, bool profile = false)
         {
             yield return new AppExecutablesSearcher();
             if (loadIcons) yield return new BasicIconGetter();
@@ -68,7 +70,7 @@ namespace UninstallTools.Factory.InfoAdders
             yield return new InstallLocationGenerator();
             yield return new Is64BitGetter();
             if (loadIcons) yield return new KnownNameIconGetter();
-            yield return new MsiInfoAdder(cancellationToken);
+            yield return new MsiInfoAdder(cancellationToken) { Timings = profile ? new MsiPackage.LookupTimings() : null };
             yield return new MsiUninstallStringGenerator();
             yield return new QuietUninstallStringCopier();
             yield return new SimpleDeleteUninstallStringGenerator();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Diagnostics;
 using System.Threading;
 
 namespace Klocman.WindowsInstaller;
@@ -23,7 +24,44 @@ internal static class MsiPackage
             && !Path.GetFileName(path).Contains(':', StringComparison.Ordinal);
     }
 
-    internal static IReadOnlyCollection<string> FindComponents(string product, string? path, CancellationToken cancellationToken)
+    // Windows Installer distinguishes the two per-user contexts and the
+    // machine context. A null SID scopes per-user queries to the current user.
+    internal static int InstallationContext(string? assignment)
+    {
+        const int userManaged = 1, userUnmanaged = 2, machine = 4;
+        return assignment switch
+        {
+            "1" => machine,
+            "0" => userManaged | userUnmanaged,
+            _ => machine | userManaged | userUnmanaged
+        };
+    }
+
+    internal sealed class LookupTimings
+    {
+        private int _count;
+        private long _ticks;
+        private int _missing;
+
+        internal void Add(long start, bool missing)
+        {
+            Interlocked.Add(ref _ticks, Stopwatch.GetTimestamp() - start);
+            Interlocked.Increment(ref _count);
+            if (missing) Interlocked.Increment(ref _missing);
+        }
+
+        internal void Report(Action<string, int, TimeSpan> report)
+        {
+            if (_count == 0) return;
+            report("MsiComponentPath", _count, Stopwatch.GetElapsedTime(0, _ticks));
+            report("MsiMissingPath", _missing, TimeSpan.Zero);
+            _count = _missing = 0;
+            _ticks = 0;
+        }
+    }
+
+    internal static IReadOnlyCollection<string> FindComponents(string product, string? path, int context,
+        CancellationToken cancellationToken, LookupTimings? timings)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (path == null || !IsCacheFile(path, Environment.GetFolderPath(Environment.SpecialFolder.Windows))
@@ -38,7 +76,16 @@ internal static class MsiPackage
                     return [];
             }
 
-            return ResolveFiles(product, Components(database, cancellationToken), ReadKeyPath, cancellationToken);
+            return ResolveFiles(product, Components(database, cancellationToken), Lookup, cancellationToken);
+
+            string? Lookup(string code, string component)
+            {
+                if (timings == null) return ReadKeyPath(code, component, context);
+                var start = Stopwatch.GetTimestamp();
+                var result = ReadKeyPath(code, component, context);
+                timings.Add(start, result == null);
+                return result;
+            }
         }
         finally
         {
@@ -46,7 +93,7 @@ internal static class MsiPackage
         }
     }
 
-    // MsiGetComponentPath opens product state for every call. Large toolchains
+    // MsiGetComponentPathEx opens product state for every call. Large toolchains
     // have hundreds of thousands of components, most of them not executables.
     // Match the File key AND owning component in memory before querying Windows.
     internal readonly record struct Component(string Id, string Directory, bool Executable);
@@ -119,15 +166,15 @@ internal static class MsiPackage
         return paths;
     }
 
-    private static string? ReadKeyPath(string product, string component)
+    private static string? ReadKeyPath(string product, string component, int context)
     {
         Span<char> buffer = stackalloc char[512];
         var length = buffer.Length;
-        var state = NativeMethods.GetComponentPath(product, component, buffer, ref length);
+        var state = NativeMethods.GetComponentPath(product, component, 0, context, buffer, ref length);
         if (state == InstallState.MoreData && length is >= 512 and <= 32767)
         {
             buffer = new char[++length];
-            state = NativeMethods.GetComponentPath(product, component, buffer, ref length);
+            state = NativeMethods.GetComponentPath(product, component, 0, context, buffer, ref length);
         }
         return state == InstallState.Local && length > 0 && length < buffer.Length ? buffer[..length].ToString() : null;
     }

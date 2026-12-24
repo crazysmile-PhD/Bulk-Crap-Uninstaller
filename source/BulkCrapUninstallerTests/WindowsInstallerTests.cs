@@ -17,6 +17,14 @@ namespace BulkCrapUninstallerTests;
 public sealed class WindowsInstallerTests
 {
     [TestMethod]
+    [DataRow("1", 4)]
+    [DataRow("0", 3)]
+    [DataRow(null, 7)]
+    [DataRow("unrecognized", 7)]
+    public void ComponentLookupUsesTheRegisteredProductScope(string? assignment, int expected) =>
+        Assert.AreEqual(expected, MsiPackage.InstallationContext(assignment));
+
+    [TestMethod]
     public void RegistryPackingIsReversibleAndMatchesInstallerFormat()
     {
         var id = new Guid("12345678-9abc-def0-1234-56789abcdef0");
