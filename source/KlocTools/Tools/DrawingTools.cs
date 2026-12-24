@@ -79,6 +79,7 @@ namespace Klocman.Tools
 
 
 
+        /// <summary>Clone an owned HICON and release it. Never pass shared handles such as SystemIcons.</summary>
         public static Icon CreateOwnedIconFromHandle(IntPtr handle)
         {
             if (handle == IntPtr.Zero)
@@ -140,45 +141,53 @@ namespace Klocman.Tools
             return result;
         }
 
-
-
-
-
-
-
+        public static byte[] SerializeIcon(Icon icon)
+        {
+            using var stream = new MemoryStream();
+            try
+            {
+                // Preserve the original ICO bytes, including other resolutions, when available.
+                icon.Save(stream);
+            }
+            catch (COMException error) when (error.HResult == unchecked((int)0x80030009)) // STG_E_INVALIDPOINTER
+            {
+                // Some OLE implementations cannot save an HICON even when it can still be drawn.
+                // Discard any partial output before writing a single PNG-backed ICO image.
+                stream.SetLength(0);
+                using var bitmap = icon.ToBitmap();
+                WritePngIcon(bitmap, stream);
+            }
+            return stream.ToArray();
+        }
 
         public static Icon IconFromImage(Image img)
         {
-            var ms = new MemoryStream();
-            var bw = new BinaryWriter(ms);
+            using var stream = new MemoryStream();
+            WritePngIcon(img, stream);
+            stream.Position = 0;
+            return new Icon(stream);
+        }
 
-            bw.Write((short)0);
-            bw.Write((short)1);
-            bw.Write((short)1);
+        private static void WritePngIcon(Image image, MemoryStream stream)
+        {
+            using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
+            writer.Write((ushort)0);
+            writer.Write((ushort)1); // ICO
+            writer.Write((ushort)1); // one image
 
-            var w = img.Width;
-            if (w >= 256) w = 0;
-            bw.Write((byte)w);
-            var h = img.Height;
-            if (h >= 256) h = 0;
-            bw.Write((byte)h);
-            bw.Write((byte)0);
-            bw.Write((byte)0);
-            bw.Write((short)0);
-            bw.Write((short)0);
-            var sizeHere = ms.Position;
-            bw.Write(0);
-            var start = (int)ms.Position + 4;
-            bw.Write(start);
-
-            img.Save(ms, ImageFormat.Png);
-            var imageSize = (int)ms.Position - start;
-            ms.Seek(sizeHere, SeekOrigin.Begin);
-            bw.Write(imageSize);
-            ms.Seek(0, SeekOrigin.Begin);
-
-
-            return new Icon(ms);
+            // A zero dimension in an ICO directory entry represents 256 pixels.
+            writer.Write((byte)(image.Width >= 256 ? 0 : image.Width));
+            writer.Write((byte)(image.Height >= 256 ? 0 : image.Height));
+            writer.Write((ushort)0); // palette size and reserved byte
+            writer.Write((ushort)0); // planes
+            writer.Write((ushort)0); // bit depth is encoded in the PNG
+            var sizeOffset = stream.Position;
+            writer.Write(0);
+            var imageOffset = checked((int)stream.Position + sizeof(int));
+            writer.Write(imageOffset);
+            image.Save(stream, ImageFormat.Png);
+            stream.Position = sizeOffset;
+            writer.Write(checked((int)stream.Length - imageOffset));
         }
     }
 }

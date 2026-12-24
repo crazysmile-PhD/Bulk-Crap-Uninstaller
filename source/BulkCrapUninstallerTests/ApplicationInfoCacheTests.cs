@@ -1,8 +1,10 @@
 using System;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -92,6 +94,30 @@ namespace BulkCrapUninstallerTests
 
             Assert.IsFalse(File.Exists(folder.FilePath));
             Assert.IsNull(cache.TryGetCachedItem(entry));
+        }
+
+        [TestMethod]
+        public void HandleBackedIconSurvivesCacheSaveAndReload()
+        {
+            using var folder = new CacheFolder();
+            var entry = CreateEntry("icon");
+            var cache = new ApplicationUninstallerFactoryCache(folder.FilePath) { SerializeIcons = true };
+            using (var image = new Bitmap(32, 32))
+            {
+                using (var graphics = Graphics.FromImage(image)) graphics.Clear(Color.Coral);
+                using var icon = DrawingTools.CreateOwnedIconFromHandle(image.GetHicon());
+                entry.IconBitmap = icon;
+                cache.TryCacheItem(entry);
+                cache.Save();
+            }
+
+            var reader = new ApplicationUninstallerFactoryCache(folder.FilePath) { SerializeIcons = true };
+            reader.Read();
+            using var restored = reader.TryGetCachedItem(CreateEntry("icon"))?.GetIcon();
+            Assert.IsNotNull(restored);
+            using var pixels = restored.ToBitmap();
+            Assert.AreEqual(new Size(32, 32), pixels.Size);
+            Assert.AreEqual(Color.Coral.ToArgb(), pixels.GetPixel(16, 16).ToArgb());
         }
 
         [TestMethod]

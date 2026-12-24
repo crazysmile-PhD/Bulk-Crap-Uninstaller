@@ -60,15 +60,6 @@ namespace UninstallTools.Factory
         public string Filename { get; set; }
         public bool SerializeIcons { get; set; }
 
-        private static byte[] SerializeIcon(Icon ic)
-        {
-            using (var stream = new MemoryStream())
-            {
-                ic.Save(stream);
-                return stream.ToArray();
-            }
-        }
-
         private static Icon DeserializeIcon(byte[] bytes)
         {
             using (var stream = new MemoryStream(bytes, false))
@@ -115,7 +106,7 @@ namespace UninstallTools.Factory
                 if (_retired) return;
                 SerializationTools.SerializeToXml(Filename, Cache.Select(x => new CacheEntry(
                     x.Value,
-                    SerializeIcons && x.Value.IconBitmap != null ? SerializeIcon(x.Value.IconBitmap) : null))
+                    SerializeIcons && x.Value.IconBitmap != null ? DrawingTools.SerializeIcon(x.Value.IconBitmap) : null))
                     .ToList());
             }
         }
