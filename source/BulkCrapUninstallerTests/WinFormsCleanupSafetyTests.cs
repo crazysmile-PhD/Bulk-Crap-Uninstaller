@@ -342,6 +342,23 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [STATestMethod]
+    public void PreviewCountsOnlyVisibleCheckedItemsAndDisablesEmptySelection()
+    {
+        var recommended = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Example", _app, null);
+        recommended.Confidence.Add(4);
+        var uncertain = new RegistryValueJunk(@"HKEY_CURRENT_USER\Software\Other", "Name", _app, null);
+        uncertain.Confidence.Add(1);
+        using var window = new JunkRemoveWindow([recommended, uncertain], true);
+        var button = window.Controls.Find("buttonAccept", true)[0];
+        Assert.IsTrue(button.Enabled);
+        StringAssert.Contains(window.Text, "(1/2)", StringComparison.Ordinal);
+
+        using var empty = new JunkRemoveWindow([uncertain], true);
+        Assert.IsFalse(empty.Controls.Find("buttonAccept", true)[0].Enabled);
+        StringAssert.Contains(empty.Text, "(0/1)", StringComparison.Ordinal);
+    }
+
+    [STATestMethod]
     public void AllLowConfidencePreviewShowsRowsUncheckedAndKeepsIncompleteScanLocked()
     {
         var low = new Candidate(_app);

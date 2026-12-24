@@ -38,6 +38,9 @@ public sealed class ReviewedSelectionTests
         var snapshot = new InventorySnapshot([_app], true);
         var review = new CleanupReview(snapshot, _ => [parent, child]);
         Assert.IsTrue(CleanupSelection.HasConflict(review.Candidates, [parent]));
+        var conflict = CleanupSelection.FindConflict(review.Candidates, [parent]);
+        Assert.AreSame(parent, conflict?.Parent);
+        Assert.AreSame(child, conflict?.Unchecked);
         Assert.IsFalse(review.TryBeginRemoval(snapshot, [parent], () => Assert.Fail()));
         Assert.IsTrue(review.TryBeginRemoval(snapshot, [child], () => { }));
         Assert.AreSame(child, review.Actions.Single());
@@ -188,6 +191,23 @@ public sealed class ReviewedSelectionTests
         Assert.IsFalse(result.CanClean);
         Assert.HasCount(1, result.Warnings);
         Assert.HasCount(1, result.Entries);
+    }
+
+    [TestMethod]
+    public void ProcessModuleMatchingRespectsBoundariesAndSharedRoots()
+    {
+        var paths = new ProcessPathFilter([@"C:\", @"C:\Tools\.", @"C:\Tools\Editor\", @"C:\Data\app.exe", "relative"],
+            [@"c:\tools"]);
+        Assert.IsTrue(paths.Matches(@"c:\TOOLS\editor\bin\launch.exe"));
+        Assert.IsTrue(paths.Matches(@"C:\Data\app.exe"));
+        Assert.IsFalse(paths.Matches(@"C:\Tools\EditorPlus\launch.exe"));
+        Assert.IsFalse(paths.Matches(@"C:\Tools\Editor\..\Other\run.exe"));
+        Assert.IsFalse(paths.Matches(@"C:\Data\app.exe.bak"));
+        Assert.IsFalse(paths.Matches(@"C:\Windows\example.exe"));
+        var share = new ProcessPathFilter([@"\\server\share", @"\\server\share\Product"], []);
+        Assert.IsTrue(share.Matches(@"\\server\share\Product\bin\run.exe"));
+        Assert.IsFalse(share.Matches(@"\\server\share\Another\run.exe"));
+        Assert.IsTrue(new ProcessPathFilter([@"C:\", "relative", null], []).IsEmpty);
     }
 
     [TestMethod]

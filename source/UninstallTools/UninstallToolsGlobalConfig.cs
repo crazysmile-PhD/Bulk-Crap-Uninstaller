@@ -163,8 +163,9 @@ namespace UninstallTools
             return MachineType.Unknown;
         }
 
-        public static bool IsKnownFolder(string itemParentPath) => KnownFolderList.Any(y => PathTools.PathsEqual(y, itemParentPath));
-        public static bool IsKnownFolder(DirectoryInfo dir) => KnownFolderList.Any(y => PathTools.PathsEqual(y, dir.FullName));
+        public static bool IsKnownFolder(string itemParentPath) => !string.IsNullOrEmpty(itemParentPath) &&
+            KnownDirectorySnapshot.Normalized.Contains(PathTools.NormalizePath(itemParentPath));
+        public static bool IsKnownFolder(DirectoryInfo dir) => IsKnownFolder(dir.FullName);
 
 
 
@@ -213,6 +214,8 @@ namespace UninstallTools
             internal static readonly string DownloadsDirectory;
             internal static readonly IReadOnlyList<string> Folders;
 
+            internal static readonly HashSet<string> Normalized;
+
             static KnownDirectorySnapshot()
             {
                 var folders = Enum.GetValues<CSIDL>().Attempt(WindowsTools.GetEnvironmentPath)
@@ -225,6 +228,7 @@ namespace UninstallTools
                     folders.Add(DownloadsDirectory);
                 }
                 Folders = folders;
+                Normalized = folders.Select(PathTools.NormalizePath).ToHashSet(StringComparer.InvariantCultureIgnoreCase);
             }
         }
 

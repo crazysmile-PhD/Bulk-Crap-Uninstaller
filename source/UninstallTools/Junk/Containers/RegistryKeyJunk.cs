@@ -19,8 +19,22 @@ namespace UninstallTools.Junk.Containers
             return RegistryTools.OpenRegistryKey(FullRegKeyPath, writable);
         }
 
-        public string RegKeyParentPath => Path.GetDirectoryName(FullRegKeyPath);
-        public string RegKeyName => Path.GetFileName(FullRegKeyPath);
+        public string RegKeyParentPath => ParentOf(FullRegKeyPath);
+        public string RegKeyName => FullRegKeyPath[(FullRegKeyPath.LastIndexOf('\\') + 1)..];
+
+        // Forward slashes and trailing spaces are legal parts of a registry key name.
+        internal static string ParentOf(string path)
+        {
+            var index = path.LastIndexOf('\\');
+            return index > 0 ? path[..index] : null;
+        }
+
+        internal static string CanonicalPath(string path)
+        {
+            var root = RegistryTools.GetKeyRoot(path, false);
+            var child = string.Join('\\', RegistryTools.StripKeyRoot(path).Split('\\', StringSplitOptions.RemoveEmptyEntries));
+            return child.Length == 0 ? root : root + "\\" + child;
+        }
 
         public bool RegKeyExists()
         {
@@ -33,7 +47,7 @@ namespace UninstallTools.Junk.Containers
             if (string.IsNullOrEmpty(fullRegKeyPath))
                 throw new ArgumentException(@"Argument is null or empty", nameof(fullRegKeyPath));
 
-            FullRegKeyPath = fullRegKeyPath.TrimEnd('\\', '/', ' ');
+            FullRegKeyPath = CanonicalPath(fullRegKeyPath);
         }
 
         public override void Backup(string backupDirectory)

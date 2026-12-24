@@ -30,7 +30,11 @@ namespace UninstallTools.Junk.Confidence
 
             if (result < 0)
                 return ConfidenceLevel.Bad;
-            if (result < 2)
+            // Positive location/emptiness bonuses cannot resolve ownership ambiguity.
+            if (result < 2 || _items.Contains(ConfidenceRecords.UsedBySimilarNamedApp) ||
+                _items.Contains(ConfidenceRecords.DirectoryStillUsed) ||
+                (_items.Contains(ConfidenceRecords.ProductNameDodgyMatch) &&
+                 !_items.Contains(ConfidenceRecords.ExplicitConnection)))
                 return ConfidenceLevel.Questionable;
             if (result < 5)
                 return ConfidenceLevel.Good;

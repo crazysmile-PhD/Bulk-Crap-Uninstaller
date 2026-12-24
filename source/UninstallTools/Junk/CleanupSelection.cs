@@ -9,13 +9,26 @@ namespace UninstallTools.Junk;
 public static class CleanupSelection
 {
     public static bool HasConflict(IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected) =>
-        Group(candidates, selected) == null;
+        FindConflict(candidates, selected) != null;
+
+    public static (IJunkResult Parent, IJunkResult Unchecked)? FindConflict(
+        IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected)
+    {
+        Group(candidates, selected, out var conflict);
+        return conflict;
+    }
 
     // A parent deletion also removes its descendants. Run the outermost checked action
     // once, credit its entire group on success, and reject it if it covers an unchecked row.
     internal static Dictionary<IJunkResult, List<IJunkResult>> Group(
-        IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected)
+        IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected) =>
+        Group(candidates, selected, out _);
+
+    private static Dictionary<IJunkResult, List<IJunkResult>> Group(
+        IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected,
+        out (IJunkResult Parent, IJunkResult Unchecked)? conflict)
     {
+        conflict = null;
         var checkedItems = new HashSet<IJunkResult>(selected, ReferenceEqualityComparer.Instance);
         var groups = new Dictionary<IJunkResult, List<IJunkResult>>(ReferenceEqualityComparer.Instance);
         var paths = new Dictionary<string, FileSystemJunk>(StringComparer.OrdinalIgnoreCase);
@@ -35,7 +48,11 @@ public static class CleanupSelection
         {
             var owner = Owner(item);
             if (owner == null) continue;
-            if (!checkedItems.Contains(item)) return null;
+            if (!checkedItems.Contains(item))
+            {
+                conflict = (owner, item);
+                return null;
+            }
             if (!groups.TryGetValue(owner, out var group)) groups.Add(owner, group = []);
             group.Add(item);
         }
@@ -54,7 +71,7 @@ public static class CleanupSelection
             {
                 if (key is RegistryValueJunk value && values.TryGetValue(ValueId(value), out var sameValue))
                     owner = sameValue;
-                for (var path = key.FullRegKeyPath; !string.IsNullOrEmpty(path); path = Path.GetDirectoryName(path))
+                for (var path = key.FullRegKeyPath; !string.IsNullOrEmpty(path); path = RegistryKeyJunk.ParentOf(path))
                     if (keys.TryGetValue(path, out var parent)) owner = parent;
             }
             return owner;

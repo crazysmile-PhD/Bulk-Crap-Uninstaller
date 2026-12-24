@@ -1,0 +1,40 @@
+using System;
+using Klocman.Tools;
+
+namespace UninstallTools.Junk.Confidence;
+
+// Scoped to one target. Trimming versions and publisher suffixes is expensive in directory loops.
+internal readonly struct ProductNameMatcher
+{
+    private readonly string _product;
+    private readonly string _withoutPublisher;
+
+    internal ProductNameMatcher(ApplicationUninstallerEntry app)
+    {
+        _product = app.DisplayNameTrimmed.ToLowerInvariant();
+        var publisher = app.PublisherTrimmed.ToLowerInvariant();
+        _withoutPublisher = publisher.Length > 4 && _product.Contains(publisher)
+            ? _product.Replace(publisher, "").Trim()
+            : null;
+    }
+
+    internal int Match(string name)
+    {
+        name = name.Replace('_', ' ').ToLowerInvariant().Trim();
+        var shortest = Math.Min(_product.Length, name.Length);
+        if (shortest <= 4) return -1;
+
+        var distance = Sift4.SimplestDistance(_product, name, 1);
+        if (distance <= 1) return distance;
+
+        if (_withoutPublisher != null)
+        {
+            if (_withoutPublisher.Length <= 4) return -1;
+            var trimmedDistance = Sift4.SimplestDistance(_withoutPublisher, name, 1);
+            if (trimmedDistance <= 1) return trimmedDistance;
+        }
+
+        if (name.Contains(_product) || _product.Contains(name)) return 2;
+        return distance < shortest / 3 ? distance : -1;
+    }
+}

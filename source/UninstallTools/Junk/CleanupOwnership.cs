@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using Klocman.Tools;
+using UninstallTools.Factory;
+using UninstallTools.Junk.Containers;
+
+namespace UninstallTools.Junk;
+
+// Index the full inventory once. Deleting a parent covers every product below it,
+// whereas deleting a child must also respect the product that owns its parent.
+internal sealed class CleanupOwnership
+{
+    private readonly Paths _files = new();
+    private readonly Paths _registrations = new();
+
+    internal CleanupOwnership(IEnumerable<ApplicationUninstallerEntry> inventory)
+    {
+        foreach (var app in inventory)
+        {
+            _files.Add(PathTools.NormalizeFilesystemPathForComparison(app.InstallLocation), app);
+            _files.Add(PathTools.NormalizeFilesystemPathForComparison(app.UninstallerLocation), app);
+            _files.Add(PathTools.NormalizeFilesystemPathForComparison(app.UninstallerFullFilename), app);
+            foreach (var executable in app.SortedExecutables ?? [])
+                _files.Add(PathTools.NormalizeFilesystemPathForComparison(executable), app);
+
+            if (!string.IsNullOrWhiteSpace(app.RegistryPath))
+                _registrations.Add(RegistryPath(app.RegistryPath), app);
+        }
+    }
+
+    internal bool CanRemove(IJunkResult item)
+    {
+        var app = item.Application;
+        if (item is RegistryKeyJunk key)
+        {
+            var path = RegistryPath(key.FullRegKeyPath);
+            return !_registrations.HasOtherOwnerAbove(path, app, out _) &&
+                   (key is RegistryValueJunk || !_registrations.HasOtherOwnerBelow(path, app));
+        }
+
+        if (item is not FileSystemJunk file) return true;
+        if (!file.CanReview) return false;
+        var candidate = PathTools.NormalizeFilesystemPathForComparison(file.ReviewedPath);
+        if (candidate == null || _files.HasOtherOwnerBelow(candidate, app) ||
+            PathTools.IsFilesystemPathInsideBasePath(file.ReviewedPath, UninstallToolsGlobalConfig.AppLocation, true))
+            return false;
+
+        if (!_files.HasOtherOwnerAbove(candidate, app, out var host)) return true;
+        // A nested installation owns its own tree. Steam also identifies per-ID caches.
+        var target = PathTools.NormalizeFilesystemPathForComparison(app?.InstallLocation);
+        return PathTools.SubPathIsInsideBasePath(host, target, false, false) &&
+               (item.Source is SteamFactory || PathTools.SubPathIsInsideBasePath(target, candidate, false, true));
+    }
+
+    private static string RegistryPath(string path)
+    {
+        try { path = RegistryKeyJunk.CanonicalPath(path); }
+        catch (ArgumentException) { /* Preserve nonstandard inventory paths for comparison. */ }
+        return path.Replace('\\', '/');
+    }
+
+    private sealed class Paths
+    {
+        // Null means multiple distinct owners, including when the candidate has no application.
+        private readonly Dictionary<string, ApplicationUninstallerEntry> _exact = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, ApplicationUninstallerEntry> _trees = new(StringComparer.OrdinalIgnoreCase);
+
+        internal void Add(string path, ApplicationUninstallerEntry app)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            Register(_exact, path);
+            for (var current = path; current != null; current = Parent(current))
+                Register(_trees, current);
+
+            void Register(Dictionary<string, ApplicationUninstallerEntry> owners, string key)
+            {
+                if (!owners.TryAdd(key, app) && owners[key] != app) owners[key] = null;
+            }
+        }
+
+        internal bool HasOtherOwnerBelow(string path, ApplicationUninstallerEntry app) =>
+            _trees.TryGetValue(path, out var owner) && (owner == null || owner != app);
+
+        internal bool HasOtherOwnerAbove(string path, ApplicationUninstallerEntry app, out string host)
+        {
+            for (host = path; host != null; host = Parent(host))
+                if (_exact.TryGetValue(host, out var owner) && (owner == null || owner != app)) return true;
+            return false;
+        }
+
+        private static string Parent(string path)
+        {
+            var separator = path.LastIndexOf('/');
+            return separator > 0 ? path[..separator] : null;
+        }
+    }
+}
