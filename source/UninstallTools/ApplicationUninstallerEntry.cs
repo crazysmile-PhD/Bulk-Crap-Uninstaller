@@ -57,6 +57,11 @@ namespace UninstallTools
         internal static readonly IEnumerable<string> CompanyNameEndTrimmers =
             new[] { "corp", "corporation", "limited", "inc", "incorporated" };
 
+        // The effective name can change through RawDisplayName or its registry fallback.
+        // Publish the input and derived value together for concurrent readers.
+        private sealed record CachedName(string Original, string Trimmed);
+        private volatile CachedName _cachedName;
+
         private X509Certificate2 _certificate;
         private bool _certificateGotten;
         private bool? _certificateValid;
@@ -84,7 +89,18 @@ namespace UninstallTools
 
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayNameTrimmed))]
-        public string DisplayNameTrimmed => StringTools.StripStringFromVersionNumber(DisplayName);
+        public string DisplayNameTrimmed
+        {
+            get
+            {
+                var name = DisplayName;
+                var cached = _cachedName;
+                if (cached != null && cached.Original == name) return cached.Trimmed;
+                var trimmed = StringTools.StripStringFromVersionNumber(name);
+                _cachedName = new CachedName(name, trimmed);
+                return trimmed;
+            }
+        }
 
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.PublisherTrimmed))]

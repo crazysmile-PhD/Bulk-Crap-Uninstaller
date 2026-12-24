@@ -18,44 +18,25 @@ namespace UninstallTools.Factory
             ICollection<ApplicationUninstallerEntry> newResults, ListGenerationProgress.ListGenerationCallback? progressCallback,
             Action<string?, string?>? recordNoteTransfer = null)
         {
+            if (newResults.Count == 0) return;
+            var index = new EntryMatchIndex(baseEntries, newResults.Any(entry => entry.IsOrphaned));
             var newToAdd = new List<ApplicationUninstallerEntry>();
             var progress = 0;
-            var trimmedNames = new Dictionary<ApplicationUninstallerEntry, (string Name, string Trimmed)>(ReferenceEqualityComparer.Instance);
-
-
-            string GetTrimmedName(ApplicationUninstallerEntry item)
-            {
-                var name = item.DisplayName;
-                if (trimmedNames.TryGetValue(item, out var cached) && string.Equals(cached.Name, name, StringComparison.Ordinal))
-                    return cached.Trimmed;
-
-                var trimmed = StringTools.StripStringFromVersionNumber(name);
-                trimmedNames[item] = (name, trimmed);
-                return trimmed;
-            }
-            Func<ApplicationUninstallerEntry, string> getTrimmedName = GetTrimmedName;
 
             foreach (var entry in newResults)
             {
                 progressCallback?.Invoke(new ListGenerationProgress(progress++, newResults.Count, null));
 
-                ApplicationUninstallerEntry? matchedEntry = null;
-                var bestScore = 0;
-                foreach (var candidate in baseEntries)
+                var match = index.Find(entry);
+                if (match >= 0)
                 {
-                    var score = ApplicationEntryTools.AreEntriesRelated(candidate, entry, getTrimmedName);
-
-                    if (score <= bestScore) continue;
-                    bestScore = score;
-                    matchedEntry = candidate;
-                }
-
-                if (matchedEntry != null)
-                {
+                    var matchedEntry = index[match];
                     if (matchedEntry.UninstallPossible)
                         entry.UninstallerKind = UninstallerType.Unknown;
 
+                    index.Update(match, false);
                     CopyMissingInformation(matchedEntry, entry, recordNoteTransfer);
+                    index.Update(match, true);
                     continue;
                 }
 

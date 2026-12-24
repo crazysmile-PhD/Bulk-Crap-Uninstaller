@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Klocman.Tools;
+
+namespace UninstallTools.Factory;
+
+// An exact match outranks every combination of metadata scores. Keep the original
+// inventory order for ties, including ties between different kinds of exact match.
+internal sealed class EntryMatchIndex
+{
+    private readonly Dictionary<string, SortedSet<int>> _locations = new(StringComparer.InvariantCultureIgnoreCase);
+    private readonly Dictionary<string, SortedSet<int>> _commands = new(StringComparer.InvariantCultureIgnoreCase);
+    private readonly Dictionary<string, SortedSet<int>> _uninstallerParents = new(StringComparer.OrdinalIgnoreCase);
+    private readonly bool _includeParents;
+    private readonly ApplicationUninstallerEntry[] _entries;
+
+    internal EntryMatchIndex(IEnumerable<ApplicationUninstallerEntry> entries, bool includeParents)
+    {
+        _includeParents = includeParents;
+        _entries = entries.ToArray();
+        for (var i = 0; i < _entries.Length; i++) Update(i, true);
+    }
+
+    internal ApplicationUninstallerEntry this[int index] => _entries[index];
+
+    internal int Find(ApplicationUninstallerEntry entry)
+    {
+        var first = int.MaxValue;
+        if (!string.IsNullOrEmpty(entry.InstallLocation))
+        {
+            Probe(_locations, MatchKey(entry.InstallLocation));
+            if (entry.IsOrphaned && DirectoryKey(entry.InstallLocation) is { } path)
+                Probe(_uninstallerParents, path);
+        }
+        if (!string.IsNullOrEmpty(entry.UninstallString))
+            Probe(_commands, MatchKey(entry.UninstallString));
+        if (first != int.MaxValue) return first;
+
+        var best = -1;
+        var bestScore = 0;
+        for (var i = 0; i < _entries.Length; i++)
+        {
+            var score = ApplicationEntryTools.ScoreMetadata(_entries[i], entry);
+            if (score <= bestScore) continue;
+            best = i;
+            bestScore = score;
+        }
+        return best;
+
+        void Probe(Dictionary<string, SortedSet<int>> keys, string key)
+        {
+            if (keys.TryGetValue(key, out var indices)) first = Math.Min(first, indices.Min);
+        }
+    }
+
+    // A merge can replace the location or command. Remove old keys before the copy.
+    internal void Update(int index, bool add)
+    {
+        var entry = _entries[index];
+        if (!string.IsNullOrEmpty(entry.InstallLocation))
+            Change(_locations, MatchKey(entry.InstallLocation));
+        if (!string.IsNullOrEmpty(entry.UninstallString))
+            Change(_commands, MatchKey(entry.UninstallString));
+        if (!_includeParents) return;
+        foreach (var parent in UninstallerParents(entry)) Change(_uninstallerParents, parent);
+
+        void Change(Dictionary<string, SortedSet<int>> keys, string key)
+        {
+            if (!keys.TryGetValue(key, out var indices))
+                keys.Add(key, indices = []);
+            if (add) indices.Add(index);
+            else if (indices.Remove(index) && indices.Count == 0) keys.Remove(key);
+        }
+    }
+
+    private static string MatchKey(string value)
+    {
+        try { return PathTools.NormalizePath(value); }
+        catch (InvalidDataException) { return value; }
+    }
+
+    // A command-line argument or a sibling with a common prefix is not an installation.
+    internal static IEnumerable<string> UninstallerParents(ApplicationUninstallerEntry entry)
+    {
+        var path = DirectoryKey(entry.UninstallerLocation);
+        while (path != null)
+        {
+            yield return path;
+            path = Path.GetDirectoryName(path);
+            if (string.IsNullOrEmpty(path) || Path.EndsInDirectorySeparator(path)) yield break;
+        }
+    }
+
+    internal static string DirectoryKey(string path)
+    {
+        var normalized = PathTools.NormalizeFilesystemPathForComparison(path)?.Replace('/', Path.DirectorySeparatorChar);
+        return normalized != null && Path.IsPathFullyQualified(normalized) && Path.GetDirectoryName(normalized) != null
+            ? normalized : null;
+    }
+}
