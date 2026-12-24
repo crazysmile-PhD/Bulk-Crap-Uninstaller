@@ -51,7 +51,10 @@ public sealed class ApplicationUninstallerFactoryCache(string filename) : IAppli
                     using var stream = new MemoryStream(bytes, writable: false);
                     entry.IconBitmap = new Icon(stream);
                 }
-                catch (SystemException ex) { Trace.WriteLine(ex); }
+                catch (Exception ex) when (ExternalFailure.Path(ex) || ex is System.Runtime.InteropServices.ExternalException)
+                {
+                    Trace.WriteLine(ex);
+                }
             }
             return true;
         }

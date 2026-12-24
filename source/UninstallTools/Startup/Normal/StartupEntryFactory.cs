@@ -40,45 +40,52 @@ public static class StartupEntryFactory
         var results = new List<StartupEntry>();
         foreach (var point in points)
         {
-            try
-            {
-                using var approval = RegistryTools.OpenRegistryKey(point.ApprovalPath);
-                if (point.IsRegKey)
-                {
-                    using var run = RegistryTools.OpenRegistryKey(point.Path);
-                    if (run == null) continue;
-                    foreach (var name in run.GetValueNames())
-                    {
-                        if (name.Length == 0) continue;
-                        try
-                        {
-                            if (run.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not string { Length: > 0 } value) continue;
-                            results.Add(new StartupEntry(point, name, value, run.GetValueKind(name), ReadState(approval, name)));
-                        }
-                        catch (Exception ex) when (ex is not OperationCanceledException) { reportError(ex); }
-                    }
-                }
-                else
-                {
-                    if (!Directory.Exists(point.Path) || FileSystemGuard.HasLink(point.Path)) continue;
-                    foreach (var file in Directory.EnumerateFiles(point.Path, "*.lnk", FileSystemGuard.ScanOptions(SearchOption.TopDirectoryOnly)))
-                    {
-                        try
-                        {
-                            var name = Path.GetFileName(file);
-                            var identity = FileSystemGuard.ReadIdentity(file, false);
-                            var command = WindowsTools.ResolveShortcutCommand(file);
-                            if (identity == null || identity != FileSystemGuard.ReadIdentity(file, false))
-                                throw new IOException($"Startup shortcut changed: {file}");
-                            results.Add(new StartupEntry(point, name, command, RegistryValueKind.String, ReadState(approval, name), identity));
-                        }
-                        catch (Exception ex) when (ex is not OperationCanceledException) { reportError(ex); }
-                    }
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException) { reportError(ex); }
+            try { ReadPoint(point); }
+            catch (Exception ex) when (StartupManager.IsAccessFailure(ex)) { reportError(ex); }
         }
         return results;
+
+        void ReadPoint(StartupPointData point)
+        {
+            using var approval = RegistryTools.OpenRegistryKey(point.ApprovalPath);
+            if (point.IsRegKey) ReadRegistry(point, approval);
+            else ReadDirectory(point, approval);
+        }
+
+        void ReadRegistry(StartupPointData point, RegistryKey? approval)
+        {
+            using var run = RegistryTools.OpenRegistryKey(point.Path);
+            if (run == null) return;
+            foreach (var name in run.GetValueNames())
+            {
+                if (name.Length == 0) continue;
+                try
+                {
+                    if (run.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not string { Length: > 0 } value)
+                        continue;
+                    results.Add(new StartupEntry(point, name, value, run.GetValueKind(name), ReadState(approval, name)));
+                }
+                catch (Exception ex) when (StartupManager.IsAccessFailure(ex)) { reportError(ex); }
+            }
+        }
+
+        void ReadDirectory(StartupPointData point, RegistryKey? approval)
+        {
+            if (!Directory.Exists(point.Path) || FileSystemGuard.HasLink(point.Path)) return;
+            foreach (var file in Directory.EnumerateFiles(point.Path, "*.lnk", FileSystemGuard.ScanOptions(SearchOption.TopDirectoryOnly)))
+            {
+                try
+                {
+                    var name = Path.GetFileName(file);
+                    var identity = FileSystemGuard.ReadIdentity(file, false);
+                    var command = WindowsTools.ResolveShortcutCommand(file);
+                    if (identity == null || identity != FileSystemGuard.ReadIdentity(file, false))
+                        throw new IOException($"Startup shortcut changed: {file}");
+                    results.Add(new StartupEntry(point, name, command, RegistryValueKind.String, ReadState(approval, name), identity));
+                }
+                catch (Exception ex) when (StartupManager.IsAccessFailure(ex)) { reportError(ex); }
+            }
+        }
     }
 
     private static bool ReadState(RegistryKey? key, string name) =>

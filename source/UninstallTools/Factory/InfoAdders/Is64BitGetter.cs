@@ -3,6 +3,8 @@
     Apache License Version 2.0
 */
 
+using System;
+using Klocman;
 using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
@@ -19,7 +21,7 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 target.Is64Bit = FilesystemTools.CheckExecutableMachineType(target.SortedExecutables[0]);
             }
-            catch
+            catch (Exception ex) when (ExternalFailure.Path(ex) || ex is BadImageFormatException)
             {
                 target.Is64Bit = MachineType.Unknown;
             }

@@ -1,3 +1,4 @@
+using Klocman;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -65,7 +66,7 @@ namespace UninstallTools.Factory
                 if (File.Exists(Filename)) cache.Read();
                 _cache = cache;
             }
-            catch (SystemException ex)
+            catch (Exception ex) when (ExternalFailure.Path(ex))
             {
                 _cache = new ApplicationUninstallerFactoryCache(Filename);
                 Trace.WriteLine("Cache reload failed: " + ex);

@@ -35,7 +35,7 @@ namespace UninstallTools.Factory
         {
             return appEntries.Where(x => x.UninstallerKind == UninstallerType.StoreApp && !x.IsProtected && !x.SystemComponent &&
                     StorePackage.IsFullName(x.CacheIdOverride))
-                .Select(x => GetPowerShellRemoveCommand(x.CacheIdOverride))
+                .Select(x => GetPowerShellRemoveCommand(x.CacheIdOverride!))
                 .ToArray();
         }
 
@@ -52,7 +52,7 @@ namespace UninstallTools.Factory
 
             foreach (var data in records)
             {
-                if (!data.ContainsKey("InstalledLocation") || !Directory.Exists(data["InstalledLocation"])) continue;
+                if (!data.TryGetValue("InstalledLocation", out var location) || !Directory.Exists(location)) continue;
 
                 var fullName = data["FullName"];
                 if (!StorePackage.IsFullName(fullName)) throw new InvalidDataException("Invalid package identity.");
@@ -70,8 +70,8 @@ namespace UninstallTools.Factory
                     Publisher = data["PublisherDisplayName"],
                     IsValid = true,
                     UninstallerKind = UninstallerType.StoreApp,
-                    InstallLocation = data["InstalledLocation"],
-                    InstallDate = Directory.GetCreationTime(data["InstalledLocation"]),
+                    InstallLocation = location,
+                    InstallDate = Directory.GetCreationTime(location),
                     IsProtected = isProtected,
                     SystemComponent = isProtected
                 };

@@ -227,7 +227,7 @@ namespace UninstallTools.Factory
                 return UninstallerType.InnoSetup;
             }
 
-            if (entry.RegistryKeyName?.StartsWith(SteamFactory.RatingPrefix, StringComparison.Ordinal) == true)
+            if (SteamFactory.TryGetAppId(entry.RegistryKeyName, out _))
             {
                 return UninstallerType.Steam;
             }

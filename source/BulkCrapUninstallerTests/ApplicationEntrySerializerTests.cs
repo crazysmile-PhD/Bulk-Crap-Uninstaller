@@ -29,6 +29,10 @@ namespace BulkCrapUninstallerTests
                 ApplicationEntrySerializer.SerializeApplicationEntriesToJson(file, entries);
                 var data = ApplicationEntrySerializer.SerializeApplicationEntriesToJson(entries);
                 Assert.AreEqual(data, File.ReadAllText(file));
+                using var output = new MemoryStream();
+                ApplicationEntrySerializer.WriteJson(output, entries);
+                CollectionAssert.AreEqual(File.ReadAllBytes(file), output.ToArray());
+                Assert.IsTrue(output.CanWrite);
                 using var json = JsonDocument.Parse(data);
                 Assert.AreEqual(256, json.RootElement.GetArrayLength());
                 var row = json.RootElement[255];

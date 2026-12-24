@@ -4,6 +4,7 @@
 */
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Threading;
 using System.IO;
@@ -66,7 +67,9 @@ namespace UninstallTools.Factory
 
         public string DisplayName => Localisation.Progress_AppStores_Oculus;
 
+        private static readonly SearchValues<char> UnsafeCharacters = SearchValues.Create("\"\r\n\0");
+
         private static bool OculusCommandArgumentIsSafe(string value) =>
-            !string.IsNullOrWhiteSpace(value) && value.IndexOfAny(new[] { '"', '\r', '\n', '\0' }) < 0;
+            !string.IsNullOrWhiteSpace(value) && !value.AsSpan().ContainsAny(UnsafeCharacters);
     }
 }

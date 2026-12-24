@@ -26,7 +26,7 @@ namespace UninstallTools.Factory
             appId = 0;
             return ratingId != null && ratingId.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase) &&
                    uint.TryParse(ratingId.AsSpan(RatingPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out appId) &&
-                   appId != 0;
+                   appId is > 0 and <= int.MaxValue;
         }
 
         internal static string? ResolveSteamLocation(string? output)
@@ -78,7 +78,7 @@ namespace UninstallTools.Factory
                     UninstallerKind = UninstallerType.Steam,
                     IsValid = true,
                     IsOrphaned = true,
-                    RatingId = RatingPrefix + appId.ToString("G")
+                    RatingId = RatingPrefix + appId.ToString(CultureInfo.InvariantCulture)
                 };
 
                 if (long.TryParse(data["SizeOnDisk"], out var bytes))
@@ -117,6 +117,7 @@ namespace UninstallTools.Factory
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) { }
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
+            ArgumentNullException.ThrowIfNull(target);
             if (target.UninstallerKind != UninstallerType.Steam ||
                 string.IsNullOrWhiteSpace(target.InstallLocation) || !Path.IsPathFullyQualified(target.InstallLocation) ||
                 !TryGetAppId(target.RatingId, out var appId))

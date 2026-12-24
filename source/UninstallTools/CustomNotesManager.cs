@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -19,7 +20,6 @@ namespace UninstallTools
             _filename = Path.GetFullPath(filename);
         }
 
-
         public IReadOnlyDictionary<string, string> Load() => ReadNotes();
 
         internal static void ApplySnapshot(IEnumerable<ApplicationUninstallerEntry> entries,
@@ -32,12 +32,9 @@ namespace UninstallTools
             }
         }
 
-
-#nullable enable annotations
         public IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string?> ids, string? note)
-#nullable restore annotations
         {
-            if (ids == null) throw new ArgumentNullException(nameof(ids));
+            ArgumentNullException.ThrowIfNull(ids);
             var keys = ids.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).Distinct(StringComparer.Ordinal).ToArray();
             if (keys.Length == 0) return ReadNotes();
 
@@ -60,11 +57,9 @@ namespace UninstallTools
             }
         }
 
-
-
         internal NoteTransferSession BeginTransferSession() => new(this, ReadNotes());
 
-        private IReadOnlyDictionary<string, string> CommitTransfers(IReadOnlyList<NoteTransfer> transfers)
+        private Dictionary<string, string> CommitTransfers(IReadOnlyList<NoteTransfer> transfers)
         {
             if (transfers.Count == 0) return ReadNotes();
 
@@ -87,7 +82,7 @@ namespace UninstallTools
         }
 
         private readonly record struct NoteTransfer(string Source, string Target, string SourceValue,
-            bool TargetExisted, string TargetValue);
+            bool TargetExisted, string? TargetValue);
 
         internal sealed class NoteTransferSession
         {
@@ -95,7 +90,7 @@ namespace UninstallTools
             private readonly Dictionary<string, string> _original;
             private readonly Dictionary<string, string> _working;
             private readonly List<NoteTransfer> _transfers = new();
-            private readonly object _sync = new();
+            private readonly Lock _sync = new();
 
             internal NoteTransferSession(CustomNotesManager store, Dictionary<string, string> original)
             {
@@ -106,16 +101,14 @@ namespace UninstallTools
 
             internal IReadOnlyDictionary<string, string> InitialSnapshot => _original;
 
-#nullable enable annotations
             internal void Record(string? source, string? target)
-#nullable restore annotations
             {
                 if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(target)) return;
                 lock (_sync)
                 {
                     if (!_working.TryGetValue(source, out var incoming) || string.IsNullOrEmpty(incoming)) return;
                     var existed = _working.TryGetValue(target, out var existing);
-                    if (existed && incoming.Length <= existing.Length) return;
+                    if (existing != null && incoming.Length <= existing.Length) return;
                     _transfers.Add(new NoteTransfer(source, target, incoming, existed, existing));
                     _working[target] = incoming;
                 }
@@ -175,10 +168,11 @@ namespace UninstallTools
         internal static void WriteToFile(string filename, List<NoteEntry> entries) =>
             SerializationTools.SerializeToXml(filename, entries);
 
-        public class NoteEntry
-        {
-            public string CacheId { get; set; }
-            public string Note { get; set; }
-        }
+    }
+
+    public sealed class NoteEntry
+    {
+        public string CacheId { get; set; } = string.Empty;
+        public string Note { get; set; } = string.Empty;
     }
 }

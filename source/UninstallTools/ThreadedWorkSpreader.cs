@@ -7,7 +7,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -47,7 +46,7 @@ namespace UninstallTools
 
             var progressLock = new Lock();
             var nextProgress = 0;
-            ExceptionDispatchInfo? failure = null;
+            var failed = false;
 
             var tasks = partitions.Select(partition => Task.Run(() =>
             {
@@ -60,39 +59,37 @@ namespace UninstallTools
                         processItem(item, partition.State);
                     }
                 }
-                catch (Exception ex)
+                catch
                 {
-                    RecordFailure(ex);
+                    Volatile.Write(ref failed, true);
+                    throw;
                 }
                 return partition.State;
             }));
 
-            var states = Task.WhenAll(tasks).GetAwaiter().GetResult();
-            failure?.Throw();
-            return states;
+            // WhenAll drains every in-flight worker, then rethrows the original
+            // failure. The shared stop flag prevents new work after a rejection.
+            return Task.WhenAll(tasks).GetAwaiter().GetResult();
 
             bool ReportItem(TData item)
             {
                 lock (progressLock)
                 {
-                    if (Volatile.Read(ref failure) != null) return false;
+                    if (Volatile.Read(ref failed)) return false;
                     try
                     {
                         var name = getName(item) ?? item?.ToString() ?? string.Empty;
                         reportProgress(new ListGenerationProgress(nextProgress++, totalCount, name));
                     }
-                    catch (Exception ex)
+                    catch
                     {
                         // Publish a rejected item before another worker enters the callback.
-                        RecordFailure(ex);
-                        return false;
+                        Volatile.Write(ref failed, true);
+                        throw;
                     }
-                    return Volatile.Read(ref failure) == null;
+                    return !Volatile.Read(ref failed);
                 }
             }
-
-            void RecordFailure(Exception ex) =>
-                Interlocked.CompareExchange(ref failure, ExceptionDispatchInfo.Capture(ex), null);
         }
     }
 }

@@ -65,14 +65,19 @@ public sealed class ApplicationEntrySerializer
     }
 
     public static void SerializeApplicationEntriesToJson(string filename, IEnumerable<ApplicationUninstallerEntry> items) =>
-        LocalFile.Replace(filename, stream =>
-        {
-            using var writer = new Utf8JsonWriter(stream, JsonOptions);
-            WriteJson(writer, items);
-        });
+        LocalFile.Replace(filename, stream => WriteJson(stream, items));
+
+    public static void WriteJson(Stream stream, IEnumerable<ApplicationUninstallerEntry> items)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentNullException.ThrowIfNull(items);
+        using var writer = new Utf8JsonWriter(stream, JsonOptions);
+        WriteJson(writer, items);
+    }
 
     public static string SerializeApplicationEntriesToJson(IEnumerable<ApplicationUninstallerEntry> items)
     {
+        ArgumentNullException.ThrowIfNull(items);
         var buffer = new ArrayBufferWriter<byte>();
         using var writer = new Utf8JsonWriter(buffer, JsonOptions);
         WriteJson(writer, items);

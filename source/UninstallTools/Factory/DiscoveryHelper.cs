@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -43,12 +44,12 @@ namespace UninstallTools.Factory
         }
 
         // The location probe also fails when Steam is not installed. Listing games is a required query.
-        internal static string ProbeSteamLocation(CancellationToken cancellationToken = default) =>
+        internal static string? ProbeSteamLocation(CancellationToken cancellationToken = default) =>
             File.Exists(Steam.ExecutablePath)
                 ? DiscoveryQuery.Read(new ProcessStartInfo(Steam.ExecutablePath, "steam"), Encoding.Unicode, cancellationToken, optionalProbe: true)
                 : null;
 
-        internal static string CheckOutput(string filename, int exitCode, string output, bool optionalProbe = false)
+        internal static string? CheckOutput(string filename, int exitCode, string output, bool optionalProbe = false)
         {
             if (exitCode == 0) return output;
             if (optionalProbe && exitCode == 59) return null; // SteamHelper: Steam is not installed.

@@ -80,12 +80,32 @@ public sealed class InstallerQuietCommandTests
     }
 
     [TestMethod]
+    [DataRow("steam 42")]
+    [DataRow("unrelated 42")]
+    [DataRow("Steam App 2147483648")]
+    [DataRow("Steam App 42 43")]
+    [DataRow("Steam App 0")]
+    public void MalformedSteamIdentifiersCannotSelectAnyUninstaller(string id)
+    {
+        var app = new ApplicationUninstallerEntry
+        {
+            UninstallerKind = UninstallerType.Steam,
+            RatingId = id,
+            UninstallString = "original",
+            QuietUninstallString = "original /S"
+        };
+        new GenerateSteamHelperStrings().AddMissingInformation(app);
+        Assert.IsFalse(app.UninstallPossible);
+        Assert.IsFalse(app.QuietUninstallPossible);
+    }
+
+    [TestMethod]
     public void SteamNeverGetsAnAutomatedConfirmation()
     {
         foreach (var enabled in new[] { false, true })
         {
             var app = new ApplicationUninstallerEntry
-                { UninstallerKind = UninstallerType.Steam, RatingId = "steam 42", UninstallString = "original" };
+                { UninstallerKind = UninstallerType.Steam, RatingId = "Steam App 42", UninstallString = "original" };
             var rules = InfoAdderManager.CreateDefaultInfoAdders(enabled).ToArray();
             rules.OfType<GenerateSteamHelperStrings>().Single().AddMissingInformation(app);
             rules.OfType<InstallerQuietCommand>().Single().AddMissingInformation(app);

@@ -48,7 +48,10 @@ public sealed class JunkPathSafetyTests
             paths.Add(path);
             return path == @"C:\Apps\Link" ? FileAttributes.ReparsePoint : FileAttributes.Directory;
         }));
-        CollectionAssert.AreEqual(new[] { @"C:\", @"C:\Apps", @"C:\Apps\Link" }, paths);
+        Assert.HasCount(3, paths);
+        Assert.AreEqual(@"C:\", paths[0]);
+        Assert.AreEqual(@"C:\Apps", paths[1]);
+        Assert.AreEqual(@"C:\Apps\Link", paths[2]);
     }
 
     [TestMethod]

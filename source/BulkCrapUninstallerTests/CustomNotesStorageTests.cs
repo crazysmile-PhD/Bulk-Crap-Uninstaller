@@ -284,7 +284,7 @@ namespace BulkCrapUninstallerTests
             try
             {
                 File.WriteAllText(filename, "previous content");
-                var invalid = new List<CustomNotesManager.NoteEntry>
+                var invalid = new List<NoteEntry>
                 {
                     new() { CacheId = "test", Note = "invalid \u0001 character" }
                 };
@@ -308,12 +308,12 @@ namespace BulkCrapUninstallerTests
             var filename = Path.Combine(folder.FullName, "notes.xml");
             try
             {
-                var entries = new List<CustomNotesManager.NoteEntry> { new() { CacheId = "test", Note = "example" } };
+                var entries = new List<NoteEntry> { new() { CacheId = "test", Note = "example" } };
                 File.WriteAllText(filename, "previous content");
 
                 CustomNotesManager.WriteToFile(filename, entries);
 
-                var loaded = SerializationTools.DeserializeFromXml<List<CustomNotesManager.NoteEntry>>(filename);
+                var loaded = SerializationTools.DeserializeFromXml<List<NoteEntry>>(filename);
                 Assert.AreEqual("test", loaded.Single().CacheId);
                 Assert.AreEqual("example", loaded.Single().Note);
                 CollectionAssert.AreEqual(new[] { filename }, folder.GetFiles().Select(x => x.FullName).ToArray());

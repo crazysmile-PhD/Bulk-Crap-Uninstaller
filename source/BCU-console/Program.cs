@@ -178,9 +178,13 @@ Return codes:
 
             if (format != null)
             {
-                _dataOutput.WriteLine(format.Equals("json", StringComparison.OrdinalIgnoreCase)
-                    ? ApplicationEntrySerializer.SerializeApplicationEntriesToJson(apps)
-                    : ApplicationEntrySerializer.SerializeApplicationEntriesToXml(apps));
+                if (format.Equals("json", StringComparison.OrdinalIgnoreCase))
+                {
+                    using var output = Console.OpenStandardOutput();
+                    ApplicationEntrySerializer.WriteJson(output, apps);
+                    output.Write("\r\n"u8);
+                }
+                else _dataOutput.WriteLine(ApplicationEntrySerializer.SerializeApplicationEntriesToXml(apps));
                 return 0;
             }
 

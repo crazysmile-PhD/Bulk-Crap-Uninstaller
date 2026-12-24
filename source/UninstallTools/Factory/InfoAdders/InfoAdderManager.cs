@@ -67,7 +67,6 @@ namespace UninstallTools.Factory.InfoAdders
                 new FileIconGetter(),
                 new GenerateSteamHelperStrings(),
                 new InstallerQuietCommand(generateQuietCommands),
-                new InstallDateAdder(),
                 new InstallLocationGenerator(),
                 new Is64BitGetter(),
                 new KnownNameIconGetter(),
@@ -123,12 +122,8 @@ namespace UninstallTools.Factory.InfoAdders
             string GetRoot(ApplicationUninstallerEntry entry)
             {
                 var path = entry.InstallLocation ?? entry.UninstallerLocation;
-                if (!string.IsNullOrEmpty(path))
-                {
-                    try { return new DirectoryInfo(path).Root.Name; }
-                    catch (SystemException ex) { Trace.WriteLine(ex); }
-                }
-                return systemRoot;
+                return path != null && Klocman.WindowsCommands.IsDrivePath(path)
+                    ? Path.GetPathRoot(path) ?? systemRoot : systemRoot;
             }
         }
 

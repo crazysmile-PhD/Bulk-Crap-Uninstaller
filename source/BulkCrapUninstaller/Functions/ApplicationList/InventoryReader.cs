@@ -20,7 +20,7 @@ internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDi
 
     private readonly Lock _gate = new();
     private volatile Request? _current;
-    private CancellationTokenSource? _active;
+    private Action? _cancelActive;
     private bool _running;
     private bool _disposed;
 
@@ -34,7 +34,7 @@ internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDi
         {
             if (_disposed) return;
             _current = request;
-            _active?.Cancel();
+            _cancelActive?.Invoke();
             if (items.Length != 0)
             {
                 if (_running) return;
@@ -51,7 +51,7 @@ internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDi
         lock (_gate)
         {
             _current = null;
-            _active?.Cancel();
+            _cancelActive?.Invoke();
         }
     }
 
@@ -70,7 +70,9 @@ internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDi
                     return;
                 }
                 previous = request = _current;
-                _active = stop;
+                // Only the worker owns and disposes the source. The UI can
+                // cancel the active operation until the worker retires it.
+                _cancelActive = stop.Cancel;
             }
 
             try { ReadRows(request, stop.Token); }
@@ -80,7 +82,7 @@ internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDi
                 // Surface unexpected errors through the same UI handler as foreground work.
                 post(ExceptionDispatchInfo.Capture(error).Throw);
             }
-            finally { lock (_gate) _active = null; }
+            finally { lock (_gate) _cancelActive = null; }
         }
     }
 
