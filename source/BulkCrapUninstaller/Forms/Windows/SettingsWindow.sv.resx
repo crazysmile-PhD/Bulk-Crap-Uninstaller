@@ -152,11 +152,8 @@ BCU kommer att vänta tills det aktuella kommandot är klart innan det kör näs
   <data name="tabPageUninstallation.Text" xml:space="preserve">
     <value>Avinstallation</value>
   </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Upptäckt av Windows-uppdateringar använder WUA, vilket är långsamt. Det kan ta några minuter att slutföra.</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows Update</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Öppna inställningarna för Windows Update</value>
   </data>
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>Upptäckt av Windows-funktioner använder WMI och kan vara långsam eller till och med misslyckas på vissa system (vilket vanligtvis indikerar systemkorruption).</value>

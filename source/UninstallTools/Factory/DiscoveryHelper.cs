@@ -20,7 +20,6 @@ namespace UninstallTools.Factory
         internal static readonly DiscoveryHelper Script = new("ScriptHelper.exe", "list");
         internal static readonly DiscoveryHelper Steam = new("SteamHelper.exe", "l /i");
         internal static readonly DiscoveryHelper Store = new("StoreAppHelper.exe", "/query");
-        internal static readonly DiscoveryHelper WindowsUpdate = new("WinUpdateHelper.exe", "list");
 
         private DiscoveryHelper(string fileName, string query)
         {
@@ -52,13 +51,7 @@ namespace UninstallTools.Factory
 
         internal static string CheckOutput(string filename, int exitCode, string output, bool optionalProbe = false)
         {
-            if (exitCode == 0)
-            {
-                if (string.Equals(Path.GetFileName(filename), WindowsUpdate.FileName, StringComparison.OrdinalIgnoreCase) &&
-                    output.TrimStart().StartsWith("Error", StringComparison.OrdinalIgnoreCase))
-                    throw new IOException($"{WindowsUpdate.FileName} reported a query failure.");
-                return output;
-            }
+            if (exitCode == 0) return output;
             if (optionalProbe && exitCode == 59) return null; // SteamHelper: Steam is not installed.
             // The discovery coordinator reports this failure and continues with the other sources.
             throw new IOException($"{Path.GetFileName(filename)} exited with code 0x{exitCode:X8}.");

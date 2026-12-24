@@ -25,7 +25,7 @@ public sealed class DiscoveryQueryTests
             DiscoveryQuery.Read(DiscoveryQueryProbe.Start("fail"), Encoding.Default, CancellationToken.None));
         StringAssert.Contains(failure.Message, "0x00000007", StringComparison.Ordinal);
         Assert.Throws<IOException>(() => DiscoveryHelper.CheckOutput("SteamHelper.exe", 7, "", optionalProbe: true));
-        Assert.Throws<IOException>(() => DiscoveryHelper.CheckOutput("WinUpdateHelper.exe", 0, " Error: failure"));
+        Assert.Throws<IOException>(() => DiscoveryHelper.CheckOutput("StoreAppHelper.exe", 59, "partial"));
     }
 
     [TestMethod]

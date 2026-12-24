@@ -11,13 +11,11 @@
   <!-- Compile the console protocol only into its providers. Keep all files visible in the shared project. -->
   <PropertyGroup>
     <_StoreCommands Condition="'$(MSBuildProjectName)' == 'OculusHelper' Or '$(MSBuildProjectName)' == 'StoreAppHelper' Or '$(MSBuildProjectName)' == 'HelperTools'">true</_StoreCommands>
-    <_ListCommands Condition="'$(MSBuildProjectName)' == 'ScriptHelper' Or '$(MSBuildProjectName)' == 'WinUpdateHelper' Or '$(MSBuildProjectName)' == 'HelperTools'">true</_ListCommands>
-    <_HelperConsole Condition="'$(_StoreCommands)' == 'true' Or '$(_ListCommands)' == 'true' Or '$(MSBuildProjectName)' == 'SteamHelper'">true</_HelperConsole>
+    <_HelperConsole Condition="'$(_StoreCommands)' == 'true' Or '$(MSBuildProjectName)' == 'ScriptHelper' Or '$(MSBuildProjectName)' == 'SteamHelper'">true</_HelperConsole>
   </PropertyGroup>
   <ItemGroup Condition="'$(_HelperConsole)' == 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)HelperTools.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)StoreCommands.cs" Condition="'$(_StoreCommands)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)ListCommands.cs" Condition="'$(_ListCommands)' == 'true'" />
   </ItemGroup>
   <ItemGroup Condition="'$(_HelperConsole)' == 'true' Or
                         '$(MSBuildProjectName)' == 'BulkCrapUninstaller' Or

@@ -149,11 +149,8 @@ BCU将等待当前运行的命令完成后再执行下一个命令。</value>
   <data name="tabPageUninstallation.Text" xml:space="preserve">
     <value>卸载</value>
   </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>使用WUA检测Windows更新，速度很慢。可能需要几分钟才能完成。</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows更新</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>打开 Windows 更新设置</value>
   </data>
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>使用WMI检测Windows功能，在某些系统上可能会缓慢甚至失败（通常表示系统损坏）。</value>

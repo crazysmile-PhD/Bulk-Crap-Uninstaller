@@ -189,11 +189,8 @@ I percorsi non validi e non esistenti saranno ignorati.</value>
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>Il rilevamento di funzionalità di Windows usa WMI, può quindi essere lento o persino fallire in alcuni sistemi (generalmente indica una corruzione del sistema).</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows Update</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Il rilevamento di Windows Update usa WUA, che è lento. Potrebbe essere completato in alcuni minuti.</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Apri le impostazioni di Windows Update</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
     <value>Archivi applicazioni da scansionare</value>

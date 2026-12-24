@@ -29,7 +29,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 ScanStoreApps = settings.ScanStoreApps,
                 ScanOculus = settings.ScanOculus,
                 ScanWinFeatures = settings.ScanWinFeatures,
-                ScanWinUpdates = settings.ScanWinUpdates,
                 ScanChocolatey = settings.ScanChocolatey,
                 ScanScoop = settings.ScanScoop,
                 AutoDetectCustomProgramFiles = settings.FoldersAutoDetect,

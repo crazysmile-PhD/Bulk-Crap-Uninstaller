@@ -422,12 +422,6 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>不足している情報を生成中...</value>
   </data>
-  <data name="UninstallerType_WindowsUpdate" xml:space="preserve">
-    <value>Windows アップデート</value>
-  </data>
-  <data name="Progress_AppStores_WinUpdates" xml:space="preserve">
-    <value>Windows アップデートを検索中</value>
-  </data>
   <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
     <value>ファイアウォールルール</value>
   </data>

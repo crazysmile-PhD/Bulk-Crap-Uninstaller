@@ -20,7 +20,6 @@ namespace UninstallTools.Factory
         public bool ScanStoreApps { get; init; } = true;
         public bool ScanOculus { get; init; } = true;
         public bool ScanWinFeatures { get; init; } = true;
-        public bool ScanWinUpdates { get; init; } = true;
         public bool ScanChocolatey { get; init; } = true;
         public bool ScanScoop { get; init; } = true;
         public bool AutoDetectCustomProgramFiles { get; init; }

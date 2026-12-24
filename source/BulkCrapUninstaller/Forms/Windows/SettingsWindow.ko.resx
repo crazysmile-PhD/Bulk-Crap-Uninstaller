@@ -152,11 +152,8 @@ BCU는 현재 실행 중인 명령어가 완료될 때까지 다음 명령어를
   <data name="tabPageUninstallation.Text" xml:space="preserve">
     <value>제거</value>
   </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>f</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>윈도우즈 업데이트</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Windows 업데이트 설정 열기</value>
   </data>
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>윈도우즈 기능을 찾아낼 때는 WMI를 쓰는데, 일부 시스템에서는 느려지거나 멈출 수 있습니다 (보통 시스템 손상을 나타냄).</value>

@@ -283,7 +283,6 @@ namespace UninstallTools.Factory
             if (options.ScanSteam) yield return (static () => new SteamFactory(), DiscoveryHelper.Steam);
             if (options.ScanStoreApps) yield return (static () => new StoreAppFactory(), DiscoveryHelper.Store);
             if (options.ScanWinFeatures) yield return (static () => new WindowsFeatureFactory(), null);
-            if (options.ScanWinUpdates) yield return (static () => new WindowsUpdateFactory(), DiscoveryHelper.WindowsUpdate);
         }
 
         internal static List<ApplicationUninstallerEntry> GetMiscUninstallerEntries(

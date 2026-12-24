@@ -28,6 +28,11 @@ Startup discovery likewise accepts named `StartupDiscoverySource` objects;
 `StartupManager.CreateDefaultSources` creates the built-ins in order. Callers
 can replace or extend the list without mutating a process-wide registry.
 
+Windows Update management belongs to Windows Settings. A link on the detection
+tab opens `ms-settings:windowsupdate` only when clicked. Neither client queries
+the Windows Update Agent or requires an update helper for cleanup. Windows
+optional features and the filter for application patches remain independent.
+
 Each scan waits for its independent sources and its registry, directory and
 enrichment workers before returning. Workers report progress one at a time.
 A failed or cancelled worker stops further items from starting in that stage.

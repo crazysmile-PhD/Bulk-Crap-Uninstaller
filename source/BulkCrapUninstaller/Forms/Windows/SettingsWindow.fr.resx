@@ -174,11 +174,8 @@ Utilisez des chemins complets de dossiers, un chemin par ligne. Les chemins inva
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>La détection des Fonctionnalités Windows utilise WMI et peut être lente et même échouer sur certains systèmes (indiquant d'habitude une corruption du système).</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows Update</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>La détection de Windows Update utilise WUA, qui est lent. Cela peut prendre quelques minutes.</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Ouvrir les paramètres de Windows Update</value>
   </data>
   <data name="radioButtonBackupAsk.Text" xml:space="preserve">
     <value>Toujours demander pour créer</value>

@@ -161,11 +161,8 @@ Użyj pełnych ścieżek folderów, jedna ścieżka na linię. Nieprawidłowe ś
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>Wykrywanie funkcji systemu Windows wykorzystuje WMI i może działać wolno, lub nawet wcale na niektórych systemach (zwykle oznacza to uszkodzenie systemu).</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Aktualizacje systemu Windows</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Wykrywanie aktualizacji systemu Windows używa technologii WUA, która działa wolno. Skanowanie może potrwać kilka minut.</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Otwórz ustawienia usługi Windows Update</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
     <value>Typy aplikacji do skanowania</value>

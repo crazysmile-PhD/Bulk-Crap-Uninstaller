@@ -176,11 +176,8 @@ BCU чекатиме завершення поточної команди, пе�
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>Виявлення компонентів Windows використовує WMI і може бути повільним або навіть непрацездатним у деяких системах (зазвичай це свідчить про пошкодження системи).</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Оновлення Windows</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Виявлення оновлень Windows використовує WUA, що працює повільно. Це може зайняти кілька хвилин.</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Відкрити параметри Windows Update</value>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>Спробувати автоматично визначити користувацькі теки встановлення</value>

@@ -160,11 +160,8 @@
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>ويمكن ان يكون بطيئا او حتى يفشل على بعض الانظمه (عاده ما تشير الى تلف النظام). WMI، يستخدم الكشف عن ميزات وندوز </value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>تحديث ويندوز</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>وهو بطيء. ويمكن ان يستغرق بضع دقائق لاكمال. WUA,يستخدم الكشف عن تحديثات وندوز </value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>فتح إعدادات Windows Update</value>
   </data>
   <data name="groupBoxProgramFolders.Text" xml:space="preserve">
     <value>مجلدات تثبيت البرنامج</value>

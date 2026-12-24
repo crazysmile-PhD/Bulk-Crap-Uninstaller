@@ -153,11 +153,8 @@
   <data name="tabPageUninstallation.Text" xml:space="preserve">
     <value>アンインストール</value>
   </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Windowsアップデートの検出にはWUAを使用しており、これが遅い場合があります。完了するまでに数分かかることがあります。</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windowsアップデート</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Windows Update の設定を開く</value>
   </data>
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>Windows機能の検出にはWMIを使用しており、一部のシステムでは遅くなったり、失敗したりすることがあります（通常はシステムの破損を示しています）。</value>

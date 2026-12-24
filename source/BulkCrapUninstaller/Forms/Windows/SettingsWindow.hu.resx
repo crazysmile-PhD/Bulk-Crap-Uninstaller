@@ -183,11 +183,8 @@ Soronként egy teljes elérési útvonalat adjon meg. Az érvénytelen útvonala
   <data name="tabPageUninstallation.Text" xml:space="preserve">
     <value>Eltávolítás</value>
   </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>A Windows-frissítések keresése a WUA-t használja, ami lassú. Több percig is eltarthat, mire befejeződik.</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows Update</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>A Windows Update beállításainak megnyitása</value>
   </data>
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>A Windows-szolgáltatások keresése a WMI-t használja, ami lassú. Egyes rendszereken ez a folyamat akár meg is hiúsulhat (ami általában a rendszer sérülését jelzi).</value>

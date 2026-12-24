@@ -3,6 +3,7 @@
 	<OutputType>Exe</OutputType>
 	<!-- VSTest loads the assembly. Launch it directly only as the discovery probe. -->
 	<GenerateProgramFile>false</GenerateProgramFile>
+	<IsPublishable>false</IsPublishable>
 	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	<OutputPath>bin</OutputPath>
 	  <NoWarn>CA1707;CA1861</NoWarn>
@@ -11,7 +12,6 @@
 	<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
 	<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
 	<ProjectReference Include="..\ScriptHelper\ScriptHelper.csproj" />
-	<ProjectReference Include="..\WinUpdateHelper\WinUpdateHelper.csproj" />
 	<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" />
 	<ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" />
 	<ProjectReference Include="..\BulkCrapUninstaller\BulkCrapUninstaller.csproj" />

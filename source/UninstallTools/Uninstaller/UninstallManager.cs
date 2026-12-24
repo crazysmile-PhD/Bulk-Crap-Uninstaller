@@ -202,7 +202,6 @@ namespace UninstallTools.Uninstaller
                 case UninstallerType.PowerShell:
                 case UninstallerType.Steam:
                 case UninstallerType.WindowsFeature:
-                case UninstallerType.WindowsUpdate:
                 case UninstallerType.StoreApp:
                 case UninstallerType.Oculus:
                     return true;

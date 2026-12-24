@@ -38,7 +38,7 @@ The source should compile from within VS without any extra work. If the compile 
 Some of the tests require running as 64bit to pass, or some specific applications to be installed.
 
 ### Overview of the codebase
-The codebase is split into the user interfaces (BCU-Console and BulkCrapUninstaller), libraries that do the actual work (UninstallTools), and small helper applications (SteamHelper, WinUpdateHelper).
+The codebase is split into the user interfaces (BCU-Console and BulkCrapUninstaller), libraries that do the actual work (UninstallTools), and small helper applications (SteamHelper, StoreAppHelper).
 
 The helpers adapt different kinds of applications into something that BCUninstaller can easily digest, and decouple highly specialized code from the main application. All of the helpers use CLI to talk with the UninstallTools library, and can be freely used by themselves in batch scripts and such.
 

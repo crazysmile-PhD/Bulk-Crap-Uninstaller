@@ -166,11 +166,8 @@ O BCU aguardará até que o comando em execução seja finalizado antes de execu
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>A detecção de recursos do Windows usa WMI e pode ser lenta ou mesmo falhar em alguns sistemas (geralmente indicando corrupção do sistema).</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows Update</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>A detecção de atualizações do Windows usa a WUA, que é lenta. Pode demorar alguns minutos para ser concluído.</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Abrir as configurações do Windows Update</value>
   </data>
   <data name="groupBoxAppStores.Text" xml:space="preserve">
     <value>Armazenamento de aplicativos para examinar</value>

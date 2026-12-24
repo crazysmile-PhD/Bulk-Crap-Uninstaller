@@ -173,11 +173,8 @@ Uporabite polne poti imenikov, eno pot na vrstico. Neveljavne poti in neobstoje�
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>Odkrivanje funkcij Windows uporablja WMI in je lahko v nekaterih sistemih počasno ali celo neuspešno (ponavadi kaže na okvaro sistema).</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Posodobitev Windows</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Odkrivanje posodobitev Windows uporablja WUA, kar je počasno. Za dokončanje lahko vzame nekaj minut časa,</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Odpri nastavitve storitve Windows Update</value>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>Poskusi samodejno odkriti namestitvene mape po meri</value>

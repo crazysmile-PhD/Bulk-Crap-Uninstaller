@@ -1748,89 +1748,44 @@ BCU will wait until the currently running command completes before executing the
   <data name="groupBoxAppStores.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
   </data>
-  <data name="labelWinUpdateInfo.AutoSize" type="System.Boolean, mscorlib">
+  <data name="linkWindowsUpdateSettings.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
   </data>
-  <data name="labelWinUpdateInfo.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+  <data name="linkWindowsUpdateSettings.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Top</value>
   </data>
-  <data name="labelWinUpdateInfo.Font" type="System.Drawing.Font, System.Drawing">
-    <value>Microsoft Sans Serif, 8.25pt, style=Italic</value>
-  </data>
-  <data name="labelWinUpdateInfo.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+  <data name="linkWindowsUpdateSettings.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
     <value>NoControl</value>
   </data>
-  <data name="labelWinUpdateInfo.Location" type="System.Drawing.Point, System.Drawing">
-    <value>4, 206</value>
+  <data name="linkWindowsUpdateSettings.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 292</value>
   </data>
-  <data name="labelWinUpdateInfo.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 0</value>
-  </data>
-  <data name="labelWinUpdateInfo.MaximumSize" type="System.Drawing.Size, System.Drawing">
-    <value>420, 0</value>
-  </data>
-  <data name="labelWinUpdateInfo.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>18, 0, 0, 7</value>
-  </data>
-  <data name="labelWinUpdateInfo.Size" type="System.Drawing.Size, System.Drawing">
-    <value>411, 33</value>
-  </data>
-  <data name="labelWinUpdateInfo.TabIndex" type="System.Int32, mscorlib">
-    <value>7</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Detection of Windows Updates uses WUA, which is slow. It can take a couple of minutes to complete.</value>
-  </data>
-  <data name="&gt;&gt;labelWinUpdateInfo.Name" xml:space="preserve">
-    <value>labelWinUpdateInfo</value>
-  </data>
-  <data name="&gt;&gt;labelWinUpdateInfo.Type" xml:space="preserve">
-    <value>System.Windows.Forms.Label, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;labelWinUpdateInfo.Parent" xml:space="preserve">
-    <value>groupBoxAppStores</value>
-  </data>
-  <data name="&gt;&gt;labelWinUpdateInfo.ZOrder" xml:space="preserve">
-    <value>0</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
-    <value>Top</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
-    <value>NoControl</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Location" type="System.Drawing.Point, System.Drawing">
-    <value>4, 184</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+  <data name="linkWindowsUpdateSettings.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>4, 3, 4, 3</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 0, 4, 3</value>
+  <data name="linkWindowsUpdateSettings.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>4, 6, 4, 3</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Size" type="System.Drawing.Size, System.Drawing">
-    <value>422, 22</value>
+  <data name="linkWindowsUpdateSettings.Size" type="System.Drawing.Size, System.Drawing">
+    <value>430, 26</value>
   </data>
-  <data name="checkBoxScanWinUpdates.TabIndex" type="System.Int32, mscorlib">
-    <value>6</value>
+  <data name="linkWindowsUpdateSettings.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows Update</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Open Windows Update settings</value>
   </data>
-  <data name="&gt;&gt;checkBoxScanWinUpdates.Name" xml:space="preserve">
-    <value>checkBoxScanWinUpdates</value>
+  <data name="&gt;&gt;linkWindowsUpdateSettings.Name" xml:space="preserve">
+    <value>linkWindowsUpdateSettings</value>
   </data>
-  <data name="&gt;&gt;checkBoxScanWinUpdates.Type" xml:space="preserve">
-    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  <data name="&gt;&gt;linkWindowsUpdateSettings.Type" xml:space="preserve">
+    <value>System.Windows.Forms.LinkLabel, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;checkBoxScanWinUpdates.Parent" xml:space="preserve">
-    <value>groupBoxAppStores</value>
+  <data name="&gt;&gt;linkWindowsUpdateSettings.Parent" xml:space="preserve">
+    <value>tabPageDetection</value>
   </data>
-  <data name="&gt;&gt;checkBoxScanWinUpdates.ZOrder" xml:space="preserve">
-    <value>1</value>
+  <data name="&gt;&gt;linkWindowsUpdateSettings.ZOrder" xml:space="preserve">
+    <value>0</value>
   </data>
   <data name="labelWinFeatureInfo.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1875,7 +1830,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;labelWinFeatureInfo.ZOrder" xml:space="preserve">
-    <value>2</value>
+    <value>0</value>
   </data>
   <data name="checkBoxScanWinFeatures.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1914,7 +1869,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxScanWinFeatures.ZOrder" xml:space="preserve">
-    <value>3</value>
+    <value>1</value>
   </data>
   <data name="checkBoxScanStoreApps.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1953,7 +1908,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxScanStoreApps.ZOrder" xml:space="preserve">
-    <value>4</value>
+    <value>2</value>
   </data>
   <data name="checkBoxScanSteam.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -1992,7 +1947,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxScanSteam.ZOrder" xml:space="preserve">
-    <value>5</value>
+    <value>3</value>
   </data>
   <data name="checkBoxScoop.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -2031,7 +1986,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxScoop.ZOrder" xml:space="preserve">
-    <value>6</value>
+    <value>4</value>
   </data>
   <data name="checkBoxOculus.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -2070,7 +2025,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxOculus.ZOrder" xml:space="preserve">
-    <value>7</value>
+    <value>5</value>
   </data>
   <data name="checkBoxChoco.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -2109,7 +2064,7 @@ BCU will wait until the currently running command completes before executing the
     <value>groupBoxAppStores</value>
   </data>
   <data name="&gt;&gt;checkBoxChoco.ZOrder" xml:space="preserve">
-    <value>8</value>
+    <value>6</value>
   </data>
   <data name="groupBoxAppStores.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Top</value>
@@ -2124,7 +2079,7 @@ BCU will wait until the currently running command completes before executing the
     <value>4, 3, 4, 3</value>
   </data>
   <data name="groupBoxAppStores.Size" type="System.Drawing.Size, System.Drawing">
-    <value>430, 242</value>
+    <value>430, 192</value>
   </data>
   <data name="groupBoxAppStores.TabIndex" type="System.Int32, mscorlib">
     <value>1</value>
@@ -2142,7 +2097,7 @@ BCU will wait until the currently running command completes before executing the
     <value>tabPageDetection</value>
   </data>
   <data name="&gt;&gt;groupBoxAppStores.ZOrder" xml:space="preserve">
-    <value>0</value>
+    <value>1</value>
   </data>
   <data name="groupBox1.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -2313,7 +2268,7 @@ BCU will wait until the currently running command completes before executing the
     <value>tabPageDetection</value>
   </data>
   <data name="&gt;&gt;groupBox1.ZOrder" xml:space="preserve">
-    <value>1</value>
+    <value>2</value>
   </data>
   <data name="tabPageDetection.Location" type="System.Drawing.Point, System.Drawing">
     <value>4, 24</value>

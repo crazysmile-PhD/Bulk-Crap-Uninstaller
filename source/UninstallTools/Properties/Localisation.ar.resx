@@ -310,12 +310,6 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>يتم الان انشاء معلومات مفقوده...</value>
   </data>
-  <data name="UninstallerType_WindowsUpdate" xml:space="preserve">
-    <value>تحديث ويندوز</value>
-  </data>
-  <data name="Progress_AppStores_WinUpdates" xml:space="preserve">
-    <value>البحث عن تحديثات وندوز</value>
-  </data>
   <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
     <value>قاعده جدار الحماية</value>
   </data>

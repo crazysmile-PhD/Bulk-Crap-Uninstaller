@@ -350,7 +350,6 @@ namespace UninstallTools.Uninstaller
                 case UninstallerType.InstallShield:
                 case UninstallerType.SdbInst:
                 case UninstallerType.WindowsFeature:
-                case UninstallerType.WindowsUpdate:
                 case UninstallerType.Unknown:
 
                 case UninstallerType.Chocolatey:

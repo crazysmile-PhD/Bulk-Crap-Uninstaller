@@ -8,6 +8,9 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Xml;
+using System.Xml.Linq;
+using System.Xml.Serialization;
 using Klocman.Extensions;
 using Klocman.Tools;
 
@@ -73,10 +76,8 @@ namespace UninstallTools.Factory
                 if (_retired) return;
                 try
                 {
-                    var result = SerializationTools.DeserializeFromXml<List<CacheEntry>>(Filename);
-
+                    var result = ReadEntries();
                     Cache.Clear();
-
 
                     foreach (var group in result
                                           .GroupBy(x => x.Entry.GetCacheId())
@@ -96,6 +97,31 @@ namespace UninstallTools.Factory
                     Cache.Clear();
                     File.Delete(Filename);
                 }
+            }
+        }
+
+        private List<CacheEntry> ReadEntries()
+        {
+            try
+            {
+                return SerializationTools.DeserializeFromXml<List<CacheEntry>>(Filename);
+            }
+            catch (InvalidOperationException)
+            {
+                // XmlSerializer rejects the entire cache when it encounters a retired enum name.
+                // Only take this migration path for old files. Leave unrelated failures to Read.
+                using var input = XmlReader.Create(Filename, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+                var document = XDocument.Load(input);
+                var obsolete = document.Root?.Elements(nameof(CacheEntry))
+                    .Where(item => item.Element(nameof(CacheEntry.Entry))?.Element(nameof(ApplicationUninstallerEntry.UninstallerKind))?.Value == "WindowsUpdate")
+                    .ToArray();
+                if (obsolete == null || obsolete.Length == 0) throw;
+
+                obsolete.Remove();
+                using var reader = document.CreateReader();
+                if (new XmlSerializer(typeof(List<CacheEntry>)).Deserialize(reader) is List<CacheEntry> entries)
+                    return entries;
+                throw;
             }
         }
 

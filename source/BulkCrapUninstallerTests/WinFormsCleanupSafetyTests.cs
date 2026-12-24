@@ -29,8 +29,7 @@ public sealed class WinFormsCleanupSafetyTests
         ScanSteam = helper == "SteamHelper.exe",
         ScanOculus = helper == "OculusHelper.exe",
         ScanStoreApps = helper == "StoreAppHelper.exe",
-        ScanPreDefined = helper == "ScriptHelper.exe",
-        ScanWinUpdates = helper == "WinUpdateHelper.exe"
+        ScanPreDefined = helper == "ScriptHelper.exe"
     };
 
     [TestMethod]
@@ -38,7 +37,6 @@ public sealed class WinFormsCleanupSafetyTests
     [DataRow("OculusHelper.exe")]
     [DataRow("StoreAppHelper.exe")]
     [DataRow("ScriptHelper.exe")]
-    [DataRow("WinUpdateHelper.exe")]
     public void OnlyEnabledHelpersAreRequired(string helper)
     {
         InventorySnapshot Discover(string enabled) =>
@@ -51,6 +49,17 @@ public sealed class WinFormsCleanupSafetyTests
         Assert.AreEqual(helper, ((FileNotFoundException)missing.Warnings[0]).FileName);
         File.WriteAllText(Path.Combine(_folder.FullName, helper), string.Empty);
         Assert.IsTrue(Discover(helper).CanClean);
+    }
+
+    [TestMethod]
+    public void DefaultInventoryCanBeReviewedWithOnlyTheFourApplicationHelpers()
+    {
+        foreach (var helper in new[] { "SteamHelper.exe", "OculusHelper.exe", "StoreAppHelper.exe", "ScriptHelper.exe" })
+            File.WriteAllText(Path.Combine(_folder.FullName, helper), string.Empty);
+
+        var snapshot = InventorySnapshot.Discover(new ApplicationDiscoveryOptions(), _folder.FullName, _ => [_app]);
+        Assert.IsEmpty(snapshot.Warnings);
+        Assert.IsTrue(snapshot.CanClean);
     }
 
     [TestMethod]

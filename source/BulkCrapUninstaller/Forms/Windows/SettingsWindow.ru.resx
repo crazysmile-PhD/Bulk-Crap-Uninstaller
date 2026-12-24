@@ -173,11 +173,8 @@ BCU будет ждать завершения одной команды для 
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>Обнаружение функций Windows использует WMI и может быть медленным или даже неработоспособным в некоторых системах (обычно это указывает на повреждение системы).</value>
   </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Обновления Windows</value>
-  </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Обнаружение обновлений Windows использует WUA, что происходит медленно. Это может занять пару минут.</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Открыть параметры Центра обновления Windows</value>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>Попытатся автоопределить папки с приложениями</value>

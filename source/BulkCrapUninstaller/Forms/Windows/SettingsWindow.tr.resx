@@ -164,11 +164,8 @@ BCU, o sırada çalışan komutun bir sonraki çalıştırılmadan önce tamamla
   <data name="groupBoxAppStores.Text" xml:space="preserve">
     <value>Tarama için uygulama depoları</value>
   </data>
-  <data name="labelWinUpdateInfo.Text" xml:space="preserve">
-    <value>Windows Güncellemelerinin Saptanması, yavaş olan WUA kullanır. Tamamlanması birkaç dakika sürebilir.</value>
-  </data>
-  <data name="checkBoxScanWinUpdates.Text" xml:space="preserve">
-    <value>Windows güncelleme</value>
+  <data name="linkWindowsUpdateSettings.Text" xml:space="preserve">
+    <value>Windows Update ayarlarını aç</value>
   </data>
   <data name="labelWinFeatureInfo.Text" xml:space="preserve">
     <value>Windows Özelliklerinin Algılanması WMI'yi kullanır ve bazı sistemlerde yavaş ve hatta başarısız olabilir (genellikle sistem bozulmasını gösterir).</value>
