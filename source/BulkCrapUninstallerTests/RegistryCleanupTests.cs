@@ -13,7 +13,7 @@ using UninstallTools.Junk.Finders.Registry;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public sealed class RegistryCleanupTests
+internal sealed class RegistryCleanupTests
 {
     private readonly string _path = $@"Software\BCU.RegistryCleanup.{Guid.NewGuid():N}";
     private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", InstallLocation = @"C:\Apps\Editor" };
@@ -75,6 +75,61 @@ public sealed class RegistryCleanupTests
         scanner.Setup([_app, other]);
         Assert.AreEqual(preferences.Name, scanner.FindJunk(_app).Single().GetDisplayName());
         Assert.AreEqual(plugin.Name, scanner.FindJunk(other).Single().GetDisplayName());
+    }
+
+    [TestMethod]
+    public void DeeperAndExcludedBranchesCanVetoButNeverNominateAProductKey()
+    {
+        var other = new ApplicationUninstallerEntry { DisplayName = "BrowserSuite", InstallLocation = @"C:\Apps\Browser" };
+        using var parent = Create("ExampleEditor");
+        using var components = Create(@"ExampleEditor\Components");
+        using var deep = Create(@"ExampleEditor\Components\Plugins\Browser");
+        using var sibling = Create(@"ExampleEditor\Preferences");
+        using var ignored = Create(@"ExampleEditor\Preferences\Classes\Registration");
+        using var safe = Create(@"ExampleEditor\Backups");
+        using var safeChild = Create(@"ExampleEditor\Backups\Subfolder\Versions");
+        parent.SetValue("InstallDir", _app.InstallLocation);
+        components.SetValue("InstallDir", _app.InstallLocation);
+        sibling.SetValue("InstallDir", _app.InstallLocation);
+        safe.SetValue("InstallDir", _app.InstallLocation);
+        safeChild.SetValue("InstallDir", _app.InstallLocation);
+        deep.SetValue("InstallDir", other.InstallLocation);
+        ignored.SetValue("InstallDir", other.InstallLocation);
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app, other]);
+        CollectionAssert.AreEqual(new[] { safe.Name }, scanner.FindJunk(_app).Select(entry => entry.GetDisplayName()).ToArray());
+        Assert.IsFalse(scanner.FindJunk(other).Any());
+    }
+
+    [TestMethod]
+    public void UnlistedGrandchildChangesBlockDeletionOfReviewedKey()
+    {
+        using var parent = Create("ExampleEditor");
+        using var child = Create(@"ExampleEditor\Components\Plugin");
+        var candidate = new RegistryKeyJunk(parent.Name, _app, null);
+        var snapshot = new InventorySnapshot([_app], true);
+        var review = new CleanupReview(snapshot, _ => [candidate]);
+        child.SetValue("NewValue", "new data");
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, [candidate], () => { }));
+        Assert.Throws<IOException>(() => review.Process(candidate));
+        Assert.AreEqual("new data", child.GetValue("NewValue"));
+    }
+
+    [TestMethod]
+    public void UnchangedNestedKeyCanBeRemovedWithoutTouchingItsSibling()
+    {
+        using var parent = Create("ExampleEditor");
+        using var child = Create(@"ExampleEditor\Components\Plugin");
+        using var sibling = Create("ExampleEditorPlus");
+        child.SetValue("Data", "owned");
+        sibling.SetValue("Data", "keep");
+        var candidate = new RegistryKeyJunk(parent.Name, _app, null);
+        var snapshot = new InventorySnapshot([_app], true);
+        var review = new CleanupReview(snapshot, _ => [candidate]);
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, [candidate], () => { }));
+        review.Process(candidate);
+        Assert.IsFalse(candidate.RegKeyExists());
+        Assert.AreEqual("keep", sibling.GetValue("Data"));
     }
 
     [TestMethod]

@@ -103,8 +103,11 @@ the current path at most once per 100 ms during traversal. Read errors allow
 other branches to be previewed and prevent deletion for that review. Registry
 hives are matched independently. A shared relative key name alone cannot
 transfer confidence between hives. Drive roots and shared program roots cannot
-establish direct ownership. A location in a scanned subkey that belongs to a
-different installed product protects the enclosing key. Unattributed conflicting
+establish direct ownership. A location belonging to another
+installed product protects the enclosing key. The normal search stops at three
+levels under each Software root. If a candidate covers deeper or excluded
+branches, scan those branches on demand for conflicts only. Reuse this
+evidence across the batch. Unattributed conflicting
 paths keep the key out of the default selection. Subkey evidence never promotes
 a vendor parent to a match.
 
@@ -119,9 +122,10 @@ and their ancestors are filtered even for additional helper results.
 action. A conflict identifies both the selected parent and the unchecked row,
 including hidden rows. `CleanupReview` rechecks filesystem identities and
 reviewed registry entries before each action, including covered rows.
-`RegistryReview` compares value type and data, or key modification time and
-direct child and value counts. This cannot detect every change to unreviewed
-descendants or prevent changes between validation and deletion.
+`RegistryReview` compares a selected value's type and data. For recursive key
+removal it compares names, modification times, child counts and value counts
+across the entire subtree in stable order. These checks cannot prevent changes
+between validation and deletion.
 
 ## Uninstall task lifetime
 

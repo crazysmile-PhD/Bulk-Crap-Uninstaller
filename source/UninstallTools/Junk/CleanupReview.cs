@@ -13,7 +13,9 @@ namespace UninstallTools.Junk;
 public sealed class CleanupReview
 {
     private readonly InventorySnapshot _source;
-    private readonly Dictionary<RegistryKeyJunk, RegistryReview> _registry = new(ReferenceEqualityComparer.Instance);
+#nullable enable annotations
+    private readonly Dictionary<RegistryKeyJunk, RegistryReview?> _registry = new(ReferenceEqualityComparer.Instance);
+#nullable restore annotations
     private readonly BatchCleanupHistory _attempted;
     private IJunkResult[] _selection;
     private Dictionary<IJunkResult, List<IJunkResult>> _pending;
@@ -84,10 +86,9 @@ public sealed class CleanupReview
     // A command alone does not establish that the application was removed.
     public IReadOnlyCollection<ApplicationUninstallerEntry> CompletedApplications(
         IReadOnlyCollection<ApplicationUninstallerEntry> targets) =>
-        (_selection ?? []).Where(x => x.Application != null && targets.Contains(x.Application))
-            .GroupBy(x => x.Application)
+        (_selection ?? []).GroupBy(x => x.Application)
             .Where(group => group.Any(x => x is not RunProcessJunk) && group.All(_removed.Contains))
-            .Select(group => group.Key).ToArray();
+            .Select(group => group.Key).OfType<ApplicationUninstallerEntry>().Where(targets.Contains).ToArray();
 
     // A removed shortcut, cache or startup entry is not evidence that the product is gone.
     // The operator must have removed an installation marker and no known marker may remain.

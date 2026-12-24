@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -40,19 +41,22 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         "exe64", "exe32", "Executable", "PathToExe", "ExePath"
     };
 
-    private sealed record Entry(string Path, string Name, int Depth, string[] Locations);
+    private sealed record Entry(string Path, string Name, int Depth, string[] Locations, Lazy<string[]>? Extra)
+    {
+        internal IEnumerable<string> CoveredLocations => Extra == null ? Locations : Locations.Concat(Extra.Value);
+    }
     private readonly string[] _roots;
     private readonly string[] _programRoots;
-    private PathOwnershipIndex _installations;
-    private Lazy<List<Entry>> _entries;
-    private Action<string> _progress;
+    private PathOwnershipIndex _installations = new();
+    private Lazy<List<Entry>>? _entries;
+    private Action<string> _progress = _ => { };
 
     public SoftwareRegKeyScanner() : this(DefaultRoots()) { }
 
     internal static SoftwareRegKeyScanner ForProgramRoots(IEnumerable<string> programRoots) =>
         new(DefaultRoots(), programRoots);
 
-    internal SoftwareRegKeyScanner(IEnumerable<string> roots, IEnumerable<string> programRoots = null)
+    internal SoftwareRegKeyScanner(IEnumerable<string> roots, IEnumerable<string>? programRoots = null)
     {
         _roots = roots.ToArray();
         _programRoots = (programRoots ?? UninstallToolsGlobalConfig.StockProgramFiles).ToArray();
@@ -72,6 +76,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
     public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers,
         Action<Exception> reportError, Action<string> reportProgress)
     {
+        ArgumentNullException.ThrowIfNull(allUninstallers);
         base.Setup(allUninstallers);
         _progress = reportProgress;
         _installations = new PathOwnershipIndex();
@@ -95,10 +100,17 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         {
             using var key = RegistryTools.OpenRegistryKey(path);
             if (key == null) return;
-            if (depth >= 0)
-                entries.Add(new Entry(path, path[(path.LastIndexOf('\\') + 1)..], depth, ReadLocations(key).ToArray()));
-            if (depth >= 2) return;
             children = key.GetSubKeyNames();
+            if (depth >= 0)
+            {
+                // Only inspect out-of-scope branches if a candidate would remove them.
+                // Cache their evidence across the batch, but never nominate them directly.
+                var skipped = depth == 2 ? children : children.Where(Excluded.Contains).ToArray();
+                var extra = skipped.Length == 0 ? null : new Lazy<string[]>(() => ReadCoveredLocations(path, skipped));
+                entries.Add(new Entry(path, path[(path.LastIndexOf('\\', StringComparison.Ordinal) + 1)..],
+                    depth, ReadLocations(key).ToArray(), extra));
+            }
+            if (depth == 2) return;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException or ArgumentException)
         {
@@ -111,6 +123,23 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
                 Read(path + "\\" + child, depth + 1, entries, reportError);
     }
 
+    private string[] ReadCoveredLocations(string parent, string[] children)
+    {
+        var locations = new List<string>();
+        foreach (var name in children)
+        {
+            var path = parent + "\\" + name;
+            using var child = RegistryTools.OpenRegistryKey(path) ??
+                throw new IOException($"Registry key disappeared during inspection: {path}");
+            RegistryTree.Visit(child, key =>
+            {
+                _progress(key.Name);
+                locations.AddRange(ReadLocations(key));
+            });
+        }
+        return locations.ToArray();
+    }
+
     private static IEnumerable<string> ReadLocations(RegistryKey key)
     {
         foreach (var name in key.GetValueNames())
@@ -121,7 +150,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             if (path == null) continue;
             if (executable)
             {
-                var separator = path.LastIndexOf('/');
+                var separator = path.LastIndexOf('/', StringComparison.Ordinal);
                 if (separator <= 0) continue;
                 path = path[..separator];
             }
@@ -129,7 +158,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         }
     }
 
-    private string GetProductDirectory(ApplicationUninstallerEntry target)
+    private string? GetProductDirectory(ApplicationUninstallerEntry target)
     {
         var path = target.InstallLocation;
         var location = PathTools.NormalizeFilesystemPathForComparison(path);
@@ -145,6 +174,8 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 
     public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
     {
+        ArgumentNullException.ThrowIfNull(target);
+        if (_entries == null) throw new InvalidOperationException("Set up the scanner before scanning for leftovers.");
         var matcher = new ProductNameMatcher(target);
         var location = GetProductDirectory(target);
         var prefix = location + "/";
@@ -168,7 +199,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             var conflictingLocation = false;
             for (var j = i; j < entries.Count && (j == i || entries[j].Depth > entry.Depth); j++)
             {
-                foreach (var path in entries[j].Locations)
+                foreach (var path in entries[j].CoveredLocations)
                 {
                     var matches = MatchesTarget(path);
                     if (!matches) conflictingLocation = true;
