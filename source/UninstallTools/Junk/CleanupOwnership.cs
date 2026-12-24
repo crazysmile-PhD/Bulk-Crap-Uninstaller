@@ -45,6 +45,11 @@ internal sealed class CleanupOwnership
                    (key is RegistryValueJunk || !_registrations.HasOtherOwnerBelow(path, app));
         }
 
+        if (item is StartupJunkNode startup)
+        {
+            var executable = PathTools.NormalizeFilesystemPathForComparison(startup.Entry.CommandFilePath);
+            return executable != null && !_files.HasOtherOwnerAbove(executable, app, out _);
+        }
         if (item is not FileSystemJunk file) return true;
         if (!file.CanReview) return false;
         var candidate = PathTools.NormalizeFilesystemPathForComparison(file.ReviewedPath);

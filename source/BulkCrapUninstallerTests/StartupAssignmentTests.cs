@@ -59,10 +59,12 @@ namespace BulkCrapUninstallerTests
 
             StartupManager.AssignStartupEntries(new[] { protectedRoot, parent, child, tied }, new[] { startup, rootStartup }, roots);
 
-            Assert.IsNull(protectedRoot.StartupEntries);
-            Assert.IsNull(parent.StartupEntries);
+            Assert.HasCount(0, protectedRoot.StartupEntries);
+            Assert.HasCount(0, parent.StartupEntries);
             CollectionAssert.AreEqual(new[] { startup }, child.StartupEntries.ToArray());
             CollectionAssert.AreEqual(new[] { startup }, tied.StartupEntries.ToArray());
+            Assert.IsFalse(startup.BelongsTo(child));
+            Assert.IsFalse(startup.BelongsTo(tied));
         }
 
         [TestMethod]
@@ -75,7 +77,7 @@ namespace BulkCrapUninstallerTests
             StartupManager.AssignStartupEntries(new[] { parent, sibling }, new[] { startup }, Array.Empty<string>());
 
             CollectionAssert.AreEqual(new[] { startup }, parent.StartupEntries.ToArray());
-            Assert.IsNull(sibling.StartupEntries);
+            Assert.HasCount(0, sibling.StartupEntries);
         }
 
         [TestMethod]
@@ -99,11 +101,45 @@ namespace BulkCrapUninstallerTests
 
             StartupManager.AssignStartupEntries(new[] { protectedRoot }, new[] { startup }, [@"C:\Apps\Shared"]);
 
-            Assert.IsNull(protectedRoot.StartupEntries);
+            Assert.HasCount(0, protectedRoot.StartupEntries);
         }
 
         [TestMethod]
-        public void AssignmentAgreesWithPreviousMatchingAcrossVariedInputs()
+        public void MatchingNamesNeverOverrideAConflictingCommandAndRefreshingClearsOldAssignments()
+        {
+            var real = new ApplicationUninstallerEntry { DisplayName = "Actual", InstallLocation = @"C:\Apps\Product" };
+            var other = new ApplicationUninstallerEntry { DisplayName = "Namesake", InstallLocation = @"D:\Apps\Product" };
+            var command = new FakeStartup("Namesake", @"C:\Apps\Product\Tools\run.exe");
+            var missing = new FakeStartup("Namesake", null);
+            var relative = new FakeStartup("Actual", @"Tools\run.exe");
+            StartupManager.AssignStartupEntries([real, other], [command, missing, relative], []);
+            Assert.AreSame(command, real.StartupEntries.Single());
+            Assert.IsTrue(command.BelongsTo(real));
+            Assert.IsFalse(command.BelongsTo(other));
+            Assert.HasCount(0, other.StartupEntries);
+            real.InstallLocation = @"E:\Apps\Product";
+            Assert.IsFalse(command.BelongsTo(real));
+            StartupManager.AssignStartupEntries([real, other], [], []);
+            Assert.HasCount(0, real.StartupEntries);
+        }
+
+        [TestMethod]
+        public void UninstallerDirectoriesCannotClaimProtectedRootsOrOverrideADeeperInstallation()
+        {
+            var root = new ApplicationUninstallerEntry { UninstallerLocation = @"C:\Programs" };
+            var outer = new ApplicationUninstallerEntry { UninstallerLocation = @"C:\Programs\Company" };
+            var inner = new ApplicationUninstallerEntry { InstallLocation = @"C:\Programs\Company\Product" };
+            var owned = new FakeStartup("Other", @"C:\Programs\Company\Product\launch.exe");
+            var shared = new FakeStartup("Product", @"C:\Programs\shared.exe");
+            StartupManager.AssignStartupEntries([root, outer, inner], [shared, owned], [@"C:\Programs"]);
+            Assert.HasCount(0, root.StartupEntries);
+            Assert.HasCount(0, outer.StartupEntries);
+            Assert.AreSame(owned, inner.StartupEntries.Single());
+            Assert.IsTrue(owned.BelongsTo(inner));
+        }
+
+        [TestMethod]
+        public void IndexedAssignmentAgreesWithIndependentLongestDirectoryMatches()
         {
             var roots = new[] { @"C:\Shared", @"C:\Apps\Protected" };
             for (var seed = 0; seed < 30; seed++)
@@ -134,22 +170,19 @@ namespace BulkCrapUninstallerTests
 
         private static void ReferenceAssign(ApplicationUninstallerEntry[] apps, FakeStartup[] startups, string[] roots)
         {
-            foreach (var app in apps)
+            foreach (var app in apps) app.StartupEntries = [];
+            foreach (var startup in startups)
             {
-                var positives = startups.Where(startup =>
-                {
-                    if (startup.ProgramNameTrimmed?.Equals(app.DisplayNameTrimmed, StringComparison.OrdinalIgnoreCase) == true) return true;
-                    if (startup.CommandFilePath == null) return false;
-                    var install = app.InstallLocation;
-                    if (app.IsInstallLocationValid(roots) && startup.CommandFilePath.StartsWith(install, StringComparison.OrdinalIgnoreCase) &&
-                        !apps.Where(x => x.IsInstallLocationValid(roots)).Select(x => x.InstallLocation)
-                            .Where(x => startup.CommandFilePath.StartsWith(x, StringComparison.OrdinalIgnoreCase)).Any(x => x.Length > install.Length)) return true;
-                    var uninstall = app.UninstallerLocation;
-                    return !string.IsNullOrEmpty(uninstall) && startup.CommandFilePath.StartsWith(uninstall, StringComparison.OrdinalIgnoreCase) &&
-                           !apps.Where(x => !string.IsNullOrEmpty(x.UninstallerLocation)).Select(x => x.UninstallerLocation)
-                               .Where(x => startup.CommandFilePath.StartsWith(x, StringComparison.OrdinalIgnoreCase)).Any(x => x.Length > uninstall.Length);
-                }).Cast<StartupEntryBase>().ToList();
-                if (positives.Count > 0) app.StartupEntries = positives;
+                var path = startup.CommandFilePath;
+                if (path == null) continue;
+                var matches = apps.SelectMany(app => new[] { app.InstallLocation, app.UninstallerLocation }
+                    .OfType<string>().Where(folder => !roots.Contains(folder, StringComparer.OrdinalIgnoreCase) &&
+                        path.StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase))
+                    .Select(folder => (app, folder.Length))).ToArray();
+                if (matches.Length == 0) continue;
+                var length = matches.Max(x => x.Length);
+                foreach (var owner in matches.Where(x => x.Length == length).Select(x => x.app).Distinct())
+                    owner.StartupEntries = [..owner.StartupEntries, startup];
             }
         }
 

@@ -30,7 +30,8 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
         {
             FileSystemJunk file => _locations.Allows(file.ReviewedPath, file.Path is DirectoryInfo),
             RegistryKeyJunk key => RegistryRemoval.Allows(key),
-            StartupJunkNode startup => startup.Entry.CanRemove(_locations),
+            StartupJunkNode startup => startup.Application is { } ownerApp && startup.Entry.BelongsTo(ownerApp) &&
+                startup.Entry.CanRemove(_locations),
             _ => false
         };
     }

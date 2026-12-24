@@ -59,8 +59,6 @@ namespace UninstallTools.Factory
             if (target.EstimatedSize == default) target.EstimatedSize = source.EstimatedSize;
             if (target.InstallDate == default) target.InstallDate = source.InstallDate;
             if (target.Is64Bit == default) target.Is64Bit = source.Is64Bit;
-            if (source.StartupEntries != null)
-                target.StartupEntries = target.StartupEntries?.Concat(source.StartupEntries) ?? source.StartupEntries;
 
             if (source.InstallLocation != null && (string.IsNullOrEmpty(target.InstallLocation) ||
                 !target.IsRegistered && Longer(source.InstallLocation, target.InstallLocation)))

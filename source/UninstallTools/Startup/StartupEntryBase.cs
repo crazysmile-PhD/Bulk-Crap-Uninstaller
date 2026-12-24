@@ -19,6 +19,15 @@ namespace UninstallTools.Startup
 
         public virtual string? CommandFilePath { get; protected set; }
 
+        // Display ties in the inventory but do not change a shared startup through one app.
+        internal string? ExclusiveDirectory { get; set; }
+
+        internal bool BelongsTo(ApplicationUninstallerEntry app) =>
+            ExclusiveDirectory is { } directory &&
+            (string.Equals(directory, PathTools.NormalizeFilesystemPathForComparison(app.InstallLocation), StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(directory, PathTools.NormalizeFilesystemPathForComparison(app.UninstallerLocation), StringComparison.OrdinalIgnoreCase)) &&
+            PathTools.ContainsNormalizedPath(directory, PathTools.NormalizeFilesystemPathForComparison(CommandFilePath), false);
+
         public virtual string? Company { get; protected set; }
 
         public abstract bool Disabled { get; set; }

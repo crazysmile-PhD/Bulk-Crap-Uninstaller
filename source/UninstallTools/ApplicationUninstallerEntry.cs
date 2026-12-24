@@ -163,9 +163,9 @@ namespace UninstallTools
         public string? RegistryPath { get; set; }
 
         [XmlIgnore]
-        public IEnumerable<StartupEntryBase>? StartupEntries { get; set; }
+        public IReadOnlyList<StartupEntryBase> StartupEntries { get; internal set; } = [];
 
-        public bool HasStartups => StartupEntries != null && StartupEntries.Any();
+        public bool HasStartups => StartupEntries.Count != 0;
 
         public bool SystemComponent { get; set; }
 

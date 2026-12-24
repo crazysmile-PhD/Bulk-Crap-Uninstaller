@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UninstallTools.Junk.Containers;
@@ -20,10 +21,8 @@ namespace UninstallTools.Junk.Finders.Misc
 
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
-            if (target.StartupEntries == null)
-                return Enumerable.Empty<IJunkResult>();
-
-            return target.StartupEntries.Where(x => x.StillExists())
+            ArgumentNullException.ThrowIfNull(target);
+            return target.StartupEntries.Where(x => x.BelongsTo(target) && x.StillExists())
                 .Select(x => (IJunkResult)new StartupJunkNode(x, target, this));
         }
     }

@@ -352,8 +352,7 @@ namespace UninstallTools.Factory
             IEnumerable<StartupEntryBase> startupEntries, IReadOnlyCollection<string> programFileRoots)
         {
 
-            StartupManager.AssignStartupEntries(uninstallers
-                .DoForEach(x => { if (x != null) x.StartupEntries = null; }), startupEntries, programFileRoots);
+            StartupManager.AssignStartupEntries(uninstallers, startupEntries, programFileRoots);
         }
     }
 }
