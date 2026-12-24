@@ -428,9 +428,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>Uživatelská pomoc</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Hlášení o chybách systému Windows</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Nastavení nevyžádaných skenerů ...</value>
   </data>

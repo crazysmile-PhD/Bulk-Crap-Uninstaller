@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32;
+using Klocman;
 using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
@@ -36,27 +37,36 @@ public sealed class RegistryJunkReadTests
     [TestMethod]
     public void MissingOptionalKeyDoesNotReusePreviousResults()
     {
-        var present = true;
-        var scanner = new HeapLeakDetectionScanner(() => present ? ["fixture.exe", "FIXTURE.EXE"] : null);
-        var app = new ApplicationUninstallerEntry { SortedExecutables = [@"C:\Fixture\Fixture.exe"] };
-        scanner.Setup([app]);
-        Assert.AreEqual(1, scanner.FindJunk(app).Count());
+        using (var key = Create(@"Optional\Settings"))
+            key.SetValue("InstallDir", _app.InstallLocation);
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path + @"\Optional"]);
+        scanner.Setup([_app]);
+        Assert.AreEqual(1, scanner.FindJunk(_app).Count());
 
-        present = false;
-        scanner.Setup([app]);
-        Assert.AreEqual(0, scanner.FindJunk(app).Count());
+        Registry.CurrentUser.DeleteSubKeyTree(_path + @"\Optional");
+        scanner.Setup([_app]);
+        Assert.AreEqual(0, scanner.FindJunk(_app).Count());
+    }
+
+    private sealed class UnavailableRegistrySource(Exception failure) : IJunkCreator
+    {
+        public string CategoryName => "Unavailable";
+        public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) => throw failure;
+        public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target) =>
+            throw new AssertFailedException("A failed scanner was reused.");
     }
 
     [TestMethod]
     public void RegistryReadFailuresReachCleanupReviewAndOtherScannersContinue()
     {
-        var app = new ApplicationUninstallerEntry { SortedExecutables = [@"C:\Fixture\Fixture.exe"] };
+        using var key = Create(@"Optional\Settings");
+        key.SetValue("InstallDir", _app.InstallLocation);
         var errors = new List<Exception>();
         Exception[] failures = [new UnauthorizedAccessException(), new IOException(), new SecurityException()];
-        var scanners = failures.Select(error => new HeapLeakDetectionScanner(() => throw error))
-            .Append(new HeapLeakDetectionScanner(() => ["fixture.exe"]));
+        var scanners = failures.Select<Exception, IJunkCreator>(error => new UnavailableRegistrySource(error))
+            .Append(new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path + @"\Optional"]));
 
-        var results = JunkManager.FindJunk([app], new[] { app }, _ => { }, scanners, errors.Add).ToList();
+        var results = JunkManager.FindJunk([_app], new[] { _app }, _ => { }, scanners, errors.Add).ToList();
 
         CollectionAssert.AreEqual(failures, errors);
         Assert.HasCount(1, results);
@@ -65,11 +75,33 @@ public sealed class RegistryJunkReadTests
     [TestMethod]
     public void CancellationDuringRegistryEnumerationIsNotAReadFailure()
     {
-        var scanner = new HeapLeakDetectionScanner(() => throw new OperationCanceledException());
+        var scanner = new UnavailableRegistrySource(new OperationCanceledException());
         var errors = new List<Exception>();
         Assert.Throws<OperationCanceledException>(() =>
             JunkManager.FindJunk([], Array.Empty<ApplicationUninstallerEntry>(), _ => { }, new[] { scanner }, errors.Add).ToList());
         Assert.HasCount(0, errors);
+    }
+
+    [TestMethod]
+    [DataRow(@"HKLM\SOFTWARE\Microsoft\RADAR\HeapLeakDetection\DiagnosedApplications\Editor.exe")]
+    [DataRow(@"HKLM\SOFTWARE\Wow6432Node\Microsoft\RADAR")]
+    [DataRow(@"HKCU\Software\Microsoft\Windows\Windows Error Reporting\LocalDumps\Editor.exe")]
+    public void IndirectCandidatesCannotDeleteWindowsDiagnosticState(string path)
+    {
+        Assert.IsFalse(RegistryRemoval.Allows(new RegistryKeyJunk(path, _app, null)));
+        Assert.IsFalse(RegistryRemoval.Allows(new RegistryValueJunk(path, "Editor", _app, null)));
+    }
+
+    [TestMethod]
+    public void WindowsReportsCannotBelongToAnAppByExecutableNameAlone()
+    {
+        foreach (var type in new[] { Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolder.CommonApplicationData })
+        {
+            var root = Environment.GetFolderPath(type);
+            var report = Path.Combine(root, @"Microsoft\Windows\WER\ReportQueue\AppCrash_Editor_123");
+            Assert.IsFalse(RemovalLocations.Default.Allows(report, true));
+            Assert.IsFalse(RemovalLocations.Default.Allows(Path.Combine(report, "Report.wer"), false));
+        }
     }
 
     [TestMethod]

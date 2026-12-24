@@ -428,9 +428,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>Βοήθεια χρήστη</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Η αναφορά σφαλμάτων των Windows αναφέρει</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Ρύθμιση της αναζήτησης σκουπιδιών...</value>
   </data>

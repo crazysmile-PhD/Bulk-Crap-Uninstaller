@@ -19,6 +19,16 @@ internal static class RegistryRemoval
     private static readonly string[] RegistrationRoots = RegistryFactory.GetUninstallRoots()
         .Select(root => root.Hive.Name + "\\" + root.Path).ToArray();
 
+    private static readonly string[] WindowsOwned =
+    [
+        @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer",
+        @"SOFTWARE\Classes\Installer",
+        @"SOFTWARE\Microsoft\Installer",
+        @"SOFTWARE\Microsoft\RADAR",
+        @"SOFTWARE\Microsoft\Windows\Windows Error Reporting",
+        "Installer"
+    ];
+
     internal static bool IsRegistration(string path)
     {
         var parent = RegistryKeyJunk.ParentOf(path);
@@ -41,18 +51,13 @@ internal static class RegistryRemoval
                        string.Equals(item.RegKeyName, app.RegistryKeyName, IgnoreCase);
         }
 
-        // Installer bookkeeping belongs to Windows. These checks also cover paths
-        // nominated indirectly by software, COM and registered-application scanners.
+        // Protect both the Windows-managed records and ancestor keys that contain them.
         var key = RegistryTools.StripKeyRoot(path);
         var normalized = key.Replace(@"SOFTWARE\Wow6432Node\", @"SOFTWARE\", IgnoreCase);
-        if (Within(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer", normalized) ||
-            Within(@"SOFTWARE\Classes\Installer", normalized) ||
-            Within(@"SOFTWARE\Microsoft\Installer", normalized) ||
-            Within("Installer", normalized)) return false;
+        foreach (var root in WindowsOwned)
+            if (Within(root, normalized) || (!value && Within(normalized, root))) return false;
         if (value) return true;
-        return !Within(normalized, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer") &&
-               !Within(normalized, @"SOFTWARE\Classes\Installer") &&
-               !Within(normalized, @"SOFTWARE\RegisteredApplications") &&
+        return !Within(normalized, @"SOFTWARE\RegisteredApplications") &&
                !Within(normalized, @"SYSTEM\CurrentControlSet\Services") &&
                !normalized.Equals(@"SOFTWARE\Wow6432Node", IgnoreCase);
     }

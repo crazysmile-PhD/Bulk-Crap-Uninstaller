@@ -428,9 +428,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>Допомога користувачу</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Звіти Windows Error Reporting</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Налаштування сканерів сміття...</value>
   </data>

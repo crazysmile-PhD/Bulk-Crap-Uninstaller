@@ -428,9 +428,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>Pomoč uporabnikom</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Poročila o poročanju o napakah v sistemu Windows</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Nastavitev iskalnikov smetja...</value>
   </data>

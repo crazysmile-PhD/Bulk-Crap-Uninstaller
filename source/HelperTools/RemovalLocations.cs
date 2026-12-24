@@ -46,6 +46,9 @@ internal sealed class RemovalLocations
         AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), "Programs", false);
         AddBelow(Environment.GetFolderPath(SpecialFolder.ProgramFiles), "WindowsApps", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.ProgramFilesX86), "WindowsApps", true);
+        // App names in Windows Error Reporting are neither unique nor reliable ownership evidence.
+        AddBelow(Environment.GetFolderPath(SpecialFolder.LocalApplicationData), @"Microsoft\Windows\WER", true);
+        AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), @"Microsoft\Windows\WER", true);
         // Package managers own these trees, including shims, shared caches and user data.
         AddBelow(Environment.GetFolderPath(SpecialFolder.UserProfile), "scoop", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), "scoop", true);

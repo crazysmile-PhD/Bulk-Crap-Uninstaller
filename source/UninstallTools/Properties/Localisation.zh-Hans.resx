@@ -428,9 +428,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>用户助手</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows错误报告</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>正在设置垃圾扫描器...</value>
   </data>

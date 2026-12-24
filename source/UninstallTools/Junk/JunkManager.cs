@@ -122,7 +122,6 @@ namespace UninstallTools.Junk
                 () => new DebugTracingScanner(),
                 () => new EventLogScanner(),
                 () => new FirewallRuleScanner(),
-                () => new HeapLeakDetectionScanner(),
                 () => new RegisteredApplicationsFinder(),
                 () => SoftwareRegKeyScanner.ForProgramRoots(roots),
                 () => new TracingScanner(),
@@ -134,7 +133,6 @@ namespace UninstallTools.Junk
                 () => new InstallLocationScanner(roots),
                 () => new SpecificUninstallerKindScanner(),
                 () => new UninstallerLocationScanner(roots),
-                () => new WerScanner(),
                 () => new SteamFactory()
             };
             // A scanner that failed to start must not silently disappear from a cleanup scan.

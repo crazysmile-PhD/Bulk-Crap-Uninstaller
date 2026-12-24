@@ -428,9 +428,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>Kullanıcı yardımı</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows Hata Bildirimi raporları</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Önemsiz tarayıcıların ayarlanması ...</value>
   </data>

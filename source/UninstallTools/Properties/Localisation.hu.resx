@@ -437,9 +437,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>Felhasználósegéd</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows hibajelentések</value>
-  </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Befejezés...</value>
   </data>

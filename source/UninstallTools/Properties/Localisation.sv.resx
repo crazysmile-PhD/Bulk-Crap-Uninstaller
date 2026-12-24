@@ -428,9 +428,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>Användar-assistans</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows felrapporterings-rapporter</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Konfigurerar skräp-skannrar…</value>
   </data>

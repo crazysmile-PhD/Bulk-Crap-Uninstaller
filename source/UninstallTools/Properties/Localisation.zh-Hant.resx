@@ -426,9 +426,6 @@
   <data name="Junk_UserAssist_GroupName" xml:space="preserve">
     <value>使用者幫手</value>
   </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows錯誤報告</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>正在設定垃圾掃描...</value>
   </data>

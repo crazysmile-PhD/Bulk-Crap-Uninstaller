@@ -716,11 +716,6 @@ namespace UninstallTools.Properties {
 
 
 
-        internal static string Junk_WerReports_GroupName {
-            get {
-                return ResourceManager.GetString("Junk_WerReports_GroupName", resourceCulture);
-            }
-        }
         
 
 

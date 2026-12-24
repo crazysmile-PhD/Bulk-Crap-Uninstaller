@@ -212,10 +212,10 @@ namespace BulkCrapUninstallerTests
             [
                 typeof(AppCompatFlagScanner), typeof(AudioPolicyConfigScanner), typeof(ComScanner),
                 typeof(DebugTracingScanner), typeof(EventLogScanner), typeof(FirewallRuleScanner),
-                typeof(HeapLeakDetectionScanner), typeof(RegisteredApplicationsFinder), typeof(SoftwareRegKeyScanner),
+                typeof(RegisteredApplicationsFinder), typeof(SoftwareRegKeyScanner),
                 typeof(TracingScanner), typeof(UninstallerKeySearcher), typeof(UserAssistScanner), typeof(ShortcutJunk),
                 typeof(StartupJunk), typeof(CommonDriveJunkScanner), typeof(InstallLocationScanner),
-                typeof(SpecificUninstallerKindScanner), typeof(UninstallerLocationScanner), typeof(WerScanner),
+                typeof(SpecificUninstallerKindScanner), typeof(UninstallerLocationScanner),
                 typeof(SteamFactory)
             ];
             CollectionAssert.AreEquivalent(expected, scanners.Select(x => x.GetType()).ToArray());
