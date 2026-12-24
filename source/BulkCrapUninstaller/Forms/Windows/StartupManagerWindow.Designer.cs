@@ -1,5 +1,4 @@
-﻿using BrightIdeasSoftware;
-
+﻿
 namespace BulkCrapUninstaller.Forms
 {
     partial class StartupManagerWindow
@@ -42,12 +41,12 @@ namespace BulkCrapUninstaller.Forms
             buttonCancel = new System.Windows.Forms.Button();
             buttonExport = new System.Windows.Forms.Button();
             groupBox1 = new System.Windows.Forms.GroupBox();
-            listView1 = new ObjectListView();
-            columnHeader1 = new OLVColumn();
-            columnHeader5 = new OLVColumn();
-            columnHeader2 = new OLVColumn();
-            columnHeader3 = new OLVColumn();
-            columnHeader4 = new OLVColumn();
+            listView1 = new ModelList.ModelListView<UninstallTools.Startup.StartupEntryBase>();
+            columnHeader1 = new ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase>();
+            columnHeader5 = new ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase>();
+            columnHeader2 = new ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase>();
+            columnHeader3 = new ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase>();
+            columnHeader4 = new ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase>();
             contextMenuStrip = new System.Windows.Forms.ContextMenuStrip(components);
             openFileLocationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             openLinkLocationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -66,7 +65,7 @@ namespace BulkCrapUninstaller.Forms
             panel2.SuspendLayout();
             panel5.SuspendLayout();
             groupBox1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)listView1).BeginInit();
+
             contextMenuStrip.SuspendLayout();
             SuspendLayout();
 
@@ -144,7 +143,11 @@ namespace BulkCrapUninstaller.Forms
 
 
             listView1.AutoArrange = false;
-            listView1.CellEditUseWholeCell = false;
+            listView1.AllColumns.Add(columnHeader1);
+            listView1.AllColumns.Add(columnHeader5);
+            listView1.AllColumns.Add(columnHeader2);
+            listView1.AllColumns.Add(columnHeader3);
+            listView1.AllColumns.Add(columnHeader4);
             listView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { columnHeader1, columnHeader5, columnHeader2, columnHeader3, columnHeader4 });
             listView1.ContextMenuStrip = contextMenuStrip;
             resources.ApplyResources(listView1, "listView1");
@@ -153,7 +156,6 @@ namespace BulkCrapUninstaller.Forms
             listView1.Name = "listView1";
             listView1.ShowGroups = false;
             listView1.ShowItemToolTips = true;
-            listView1.Sorting = System.Windows.Forms.SortOrder.Ascending;
             listView1.UseCompatibleStateImageBehavior = false;
             listView1.View = System.Windows.Forms.View.Details;
             listView1.SelectedIndexChanged += SelectionChanged;
@@ -162,27 +164,22 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            columnHeader1.AspectName = "ProgramName";
             resources.ApplyResources(columnHeader1, "columnHeader1");
 
 
 
-            columnHeader5.AspectName = "Disabled";
             resources.ApplyResources(columnHeader5, "columnHeader5");
 
 
 
-            columnHeader2.AspectName = "Company";
             resources.ApplyResources(columnHeader2, "columnHeader2");
 
 
 
-            columnHeader3.AspectName = "ParentShortName";
             resources.ApplyResources(columnHeader3, "columnHeader3");
 
 
 
-            columnHeader4.AspectName = "Command";
             resources.ApplyResources(columnHeader4, "columnHeader4");
 
 
@@ -297,7 +294,7 @@ namespace BulkCrapUninstaller.Forms
             panel2.PerformLayout();
             panel5.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)listView1).EndInit();
+
             contextMenuStrip.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -307,11 +304,11 @@ namespace BulkCrapUninstaller.Forms
         private System.Windows.Forms.Button buttonExport;
         private System.Windows.Forms.Button buttonCancel;
         private System.Windows.Forms.GroupBox groupBox1;
-        private ObjectListView listView1;
-        private OLVColumn columnHeader1;
-        private OLVColumn columnHeader2;
-        private OLVColumn columnHeader3;
-        private OLVColumn columnHeader4;
+        private ModelList.ModelListView<UninstallTools.Startup.StartupEntryBase> listView1;
+        private ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase> columnHeader1;
+        private ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase> columnHeader2;
+        private ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase> columnHeader3;
+        private ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase> columnHeader4;
         private System.Windows.Forms.ContextMenuStrip contextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem deleteToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
@@ -322,7 +319,7 @@ namespace BulkCrapUninstaller.Forms
         private System.Windows.Forms.ToolStripMenuItem runCommandToolStripMenuItem;
         private System.Windows.Forms.Button buttonRefresh;
         private System.Windows.Forms.SaveFileDialog exportDialog;
-        private OLVColumn columnHeader5;
+        private ModelList.ModelColumn<UninstallTools.Startup.StartupEntryBase> columnHeader5;
         private System.Windows.Forms.ToolStripMenuItem enableToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem createBackupToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem moveToRegistryToolStripMenuItem;

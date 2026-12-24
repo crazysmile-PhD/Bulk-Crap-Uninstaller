@@ -70,17 +70,17 @@ namespace BulkCrapUninstaller.Functions.Tools
         {
             try
             {
-                _mainWindow.uninstallerObjectListView.Sorting = Selected.Settings.UninstallerListSortOrder;
-                _mainWindow.uninstallerObjectListView.Sort(Selected.Settings.UninstallerListSortColumn);
+                _mainWindow.uninstallerObjectListView.Rows.Direction = Selected.Settings.UninstallerListSortOrder;
+                var list = _mainWindow.uninstallerObjectListView;
+                var index = Selected.Settings.UninstallerListSortColumn;
+                if (index >= 0 && index < list.Columns.Count)
+                    list.Rows.Primary = (ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>)list.Columns[index];
             }
             catch
             {
 
             }
         }
-
-
-
 
         public void ResetSettingsDialog()
         {
@@ -117,9 +117,9 @@ namespace BulkCrapUninstaller.Functions.Tools
                 Selected.Settings.UninstallerListViewState =
                     Convert.ToBase64String(_mainWindow.uninstallerObjectListView.SaveState());
 
-                Selected.Settings.UninstallerListSortOrder = _mainWindow.uninstallerObjectListView.PrimarySortOrder;
+                Selected.Settings.UninstallerListSortOrder = _mainWindow.uninstallerObjectListView.Rows.Direction;
                 Selected.Settings.UninstallerListSortColumn = _mainWindow.uninstallerObjectListView.Columns.IndexOf(
-                    _mainWindow.uninstallerObjectListView.PrimarySortColumn);
+                    _mainWindow.uninstallerObjectListView.Rows.Primary);
                 Selected.Settings.MiscVersion = Program.AssemblyVersion.ToString();
 
                 try

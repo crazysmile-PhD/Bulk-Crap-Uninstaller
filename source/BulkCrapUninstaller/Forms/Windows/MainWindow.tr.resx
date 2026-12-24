@@ -530,4 +530,25 @@
   <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
     <value>Sahipliği alın</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Uygulamalar</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Uygulama veya yayımcı ara</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtreler</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Diğer</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Aramayı temizle</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Sütunlar</value>
+  </data>
 </root>

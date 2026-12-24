@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
 using BulkCrapUninstaller.Functions.Tracking;
 
 namespace BulkCrapUninstaller.Forms
@@ -43,10 +42,10 @@ namespace BulkCrapUninstaller.Forms
             checkBoxHideLowConfidence = new CheckBox();
             panel1 = new Panel();
             groupBox1 = new GroupBox();
-            objectListViewMain = new ObjectListView();
-            olvColumnPath = new OLVColumn();
-            olvColumnSafety = new OLVColumn();
-            olvColumnUninstallerName = new OLVColumn();
+            objectListViewMain = new ModelList.ModelListView<UninstallTools.Junk.Containers.IJunkResult>();
+            olvColumnPath = new ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult>();
+            olvColumnSafety = new ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult>();
+            olvColumnUninstallerName = new ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult>();
             flowLayoutPanel1 = new FlowLayoutPanel();
             headerIntro = new Label();
             headerConfTitle = new Label();
@@ -59,7 +58,7 @@ namespace BulkCrapUninstaller.Forms
             detailsToolStripMenuItem = new ToolStripMenuItem();
             panel1.SuspendLayout();
             groupBox1.SuspendLayout();
-            ((ISupportInitialize)objectListViewMain).BeginInit();
+
             flowLayoutPanel1.SuspendLayout();
             listViewContextMenuStrip.SuspendLayout();
             SuspendLayout();
@@ -136,9 +135,8 @@ namespace BulkCrapUninstaller.Forms
             objectListViewMain.AllColumns.Add(olvColumnPath);
             objectListViewMain.AllColumns.Add(olvColumnSafety);
             objectListViewMain.AllColumns.Add(olvColumnUninstallerName);
-            objectListViewMain.CellEditActivation = ObjectListView.CellEditActivateMode.DoubleClick;
-            objectListViewMain.CellEditUseWholeCell = false;
-            objectListViewMain.CheckBoxes = true;
+            objectListViewMain.RowChecks = true;
+            objectListViewMain.Virtualize = true;
             objectListViewMain.Columns.AddRange(new ColumnHeader[] { olvColumnPath, olvColumnSafety, olvColumnUninstallerName });
             resources.ApplyResources(objectListViewMain, "objectListViewMain");
             objectListViewMain.FullRowSelect = true;
@@ -147,22 +145,19 @@ namespace BulkCrapUninstaller.Forms
             objectListViewMain.ShowItemToolTips = true;
             objectListViewMain.UseCompatibleStateImageBehavior = false;
             objectListViewMain.View = View.Details;
-            objectListViewMain.CellEditStarting += objectListViewMain_CellEditStarting;
+            objectListViewMain.CellDoubleClick += objectListViewMain_CellDoubleClick;
             objectListViewMain.CellRightClick += objectListViewMain_CellRightClick;
 
 
 
-            olvColumnPath.AspectName = "";
             resources.ApplyResources(olvColumnPath, "olvColumnPath");
 
 
 
-            olvColumnSafety.AspectName = "";
             resources.ApplyResources(olvColumnSafety, "olvColumnSafety");
 
 
 
-            olvColumnUninstallerName.AspectName = "";
             resources.ApplyResources(olvColumnUninstallerName, "olvColumnUninstallerName");
 
 
@@ -237,7 +232,7 @@ namespace BulkCrapUninstaller.Forms
             panel1.PerformLayout();
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
-            ((ISupportInitialize)objectListViewMain).EndInit();
+
             flowLayoutPanel1.ResumeLayout(false);
             flowLayoutPanel1.PerformLayout();
             listViewContextMenuStrip.ResumeLayout(false);
@@ -255,10 +250,10 @@ namespace BulkCrapUninstaller.Forms
         private CheckBox checkBoxHideLowConfidence;
         private Panel panel1;
         private GroupBox groupBox1;
-        private ObjectListView objectListViewMain;
-        private OLVColumn olvColumnPath;
-        private OLVColumn olvColumnSafety;
-        private OLVColumn olvColumnUninstallerName;
+        private ModelList.ModelListView<UninstallTools.Junk.Containers.IJunkResult> objectListViewMain;
+        private ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult> olvColumnPath;
+        private ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult> olvColumnSafety;
+        private ModelList.ModelColumn<UninstallTools.Junk.Containers.IJunkResult> olvColumnUninstallerName;
         private UsageTracker usageTracker1;
         private FlowLayoutPanel flowLayoutPanel1;
         private Label headerConfInfo;

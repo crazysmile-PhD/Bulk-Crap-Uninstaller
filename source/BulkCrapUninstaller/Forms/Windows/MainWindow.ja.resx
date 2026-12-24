@@ -530,4 +530,25 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>新しい復元ポイントを作成</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>アプリ</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>アプリ名または発行元で検索</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>検索をクリア</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>列の選択</value>
+  </data>
 </root>

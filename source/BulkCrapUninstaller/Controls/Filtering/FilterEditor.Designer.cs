@@ -5,13 +5,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
     partial class FilterEditor
     {
 
-
-
         private System.ComponentModel.IContainer components = null;
-
-
-
-
 
         protected override void Dispose(bool disposing)
         {
@@ -39,29 +33,20 @@ namespace BulkCrapUninstaller.Controls.Filtering
             this.label1 = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
             this.checkBoxInvert = new System.Windows.Forms.CheckBox();
-            this.searchBox1 = new Klocman.Controls.SearchBox();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
-
-
 
             this.labelText.AccessibleRole = System.Windows.Forms.AccessibleRole.StaticText;
             resources.ApplyResources(this.labelText, "labelText");
             this.labelText.Name = "labelText";
 
-
-
             resources.ApplyResources(this.textBoxFilterText, "textBoxFilterText");
             this.textBoxFilterText.Name = "textBoxFilterText";
             this.textBoxFilterText.TextChanged += new System.EventHandler(this.textBoxFilterText_TextChanged);
 
-
-
             this.label2.AccessibleRole = System.Windows.Forms.AccessibleRole.StaticText;
             resources.ApplyResources(this.label2, "label2");
             this.label2.Name = "label2";
-
-
 
             resources.ApplyResources(this.comboBoxCompareMethod, "comboBoxCompareMethod");
             this.comboBoxCompareMethod.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -69,44 +54,23 @@ namespace BulkCrapUninstaller.Controls.Filtering
             this.comboBoxCompareMethod.Sorted = true;
             this.comboBoxCompareMethod.SelectedIndexChanged += new System.EventHandler(this.comboBoxCompareMethod_SelectedIndexChanged);
 
-
-
             resources.ApplyResources(this.comboBox1, "comboBox1");
             this.comboBox1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBox1.Name = "comboBox1";
             this.comboBox1.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
 
-
-
             this.label1.AccessibleRole = System.Windows.Forms.AccessibleRole.StaticText;
             resources.ApplyResources(this.label1, "label1");
             this.label1.Name = "label1";
-
-
 
             resources.ApplyResources(this.panel1, "panel1");
             this.panel1.Controls.Add(this.checkBoxInvert);
             this.panel1.Name = "panel1";
 
-
-
             resources.ApplyResources(this.checkBoxInvert, "checkBoxInvert");
             this.checkBoxInvert.Name = "checkBoxInvert";
             this.checkBoxInvert.UseVisualStyleBackColor = true;
             this.checkBoxInvert.CheckedChanged += new System.EventHandler(this.checkBoxInvert_CheckedChanged);
-
-
-
-            resources.ApplyResources(this.searchBox1, "searchBox1");
-            this.searchBox1.BackColor = System.Drawing.SystemColors.Window;
-            this.searchBox1.Cursor = System.Windows.Forms.Cursors.Default;
-            this.searchBox1.InactiveSearchColor = System.Drawing.SystemColors.GrayText;
-            this.searchBox1.Name = "searchBox1";
-            this.searchBox1.NormalSearchColor = System.Drawing.SystemColors.WindowText;
-            this.searchBox1.SearchBoxBorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.searchBox1.SearchTextChanged += new System.EventHandler<Klocman.Controls.SearchBox.SearchEventArgs>(this.searchBox1_SearchTextChanged);
-
-
 
             resources.ApplyResources(this, "$this");
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -117,7 +81,6 @@ namespace BulkCrapUninstaller.Controls.Filtering
             this.Controls.Add(this.label2);
             this.Controls.Add(this.textBoxFilterText);
             this.Controls.Add(this.labelText);
-            this.Controls.Add(this.searchBox1);
             this.Name = "FilterEditor";
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
@@ -132,7 +95,6 @@ namespace BulkCrapUninstaller.Controls.Filtering
         private System.Windows.Forms.TextBox textBoxFilterText;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.ComboBox comboBoxCompareMethod;
-        private Klocman.Controls.SearchBox searchBox1;
         private System.Windows.Forms.ComboBox comboBox1;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Panel panel1;

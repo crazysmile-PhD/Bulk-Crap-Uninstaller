@@ -60,10 +60,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="olvColumnDisplayName.Text" xml:space="preserve">
-    <value>程式名</value>
+    <value>應用程式名稱</value>
   </data>
   <data name="olvColumnPublisher.Text" xml:space="preserve">
-    <value>發布人員</value>
+    <value>發行者</value>
   </data>
   <data name="olvColumnRating.Text" xml:space="preserve">
     <value>使用者評分</value>
@@ -120,7 +120,7 @@
     <value>全選</value>
   </data>
   <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>取消全選</value>
+    <value>清除選取</value>
   </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>反向選擇</value>
@@ -129,22 +129,22 @@
     <value>透過視窗,目錄,或文件移除...</value>
   </data>
   <data name="toolStripButtonUninstall.Text" xml:space="preserve">
-    <value>移除</value>
+    <value>解除安裝</value>
   </data>
   <data name="toolStripButton2.Text" xml:space="preserve">
-    <value>最小化移除</value>
+    <value>靜默解除安裝</value>
   </data>
   <data name="toolStripButtonModify.Text" xml:space="preserve">
     <value>修改</value>
   </data>
   <data name="toolStripButtonProperties.Text" xml:space="preserve">
-    <value>屬性</value>
+    <value>詳細資料</value>
   </data>
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>設定</value>
   </data>
   <data name="toolStripButton8.Text" xml:space="preserve">
-    <value>幫助</value>
+    <value>說明</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>BCUninstaller</value>
@@ -294,7 +294,7 @@
     <value>顯示樹狀圖</value>
   </data>
   <data name="displaySettingsToolStripMenuItem.Text" xml:space="preserve">
-    <value>顯示設定側邊攔</value>
+    <value>顯示篩選側欄</value>
   </data>
   <data name="displayStatusbarToolStripMenuItem.Text" xml:space="preserve">
     <value>顯示狀態列</value>
@@ -342,7 +342,7 @@
     <value>搜尋...</value>
   </data>
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
-    <value>快速選項</value>
+    <value>快速篩選</value>
   </data>
   <data name="uninstallToolStripMenuItem.Text" xml:space="preserve">
     <value>解除安裝</value>
@@ -516,7 +516,7 @@
     <value>關於</value>
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
-    <value>幫助</value>
+    <value>說明</value>
   </data>
   <data name="debugToolStripMenuItem.Text" xml:space="preserve">
     <value>開啟測試視窗</value>
@@ -532,5 +532,26 @@
   </data>
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>重設所有欄位</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>應用程式</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>搜尋應用程式或發行者</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>篩選條件</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>重新整理</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>清除搜尋</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>選擇欄位</value>
   </data>
 </root>

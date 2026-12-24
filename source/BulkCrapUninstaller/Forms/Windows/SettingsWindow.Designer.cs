@@ -63,7 +63,6 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1 = new FlowLayoutPanel();
             checkBoxShowAllBadJunk = new CheckBox();
             checkBoxLoud = new CheckBox();
-            checkBoxNeverFeedback = new CheckBox();
             panel1 = new Panel();
             comboBoxJunk = new ComboBox();
             label1 = new Label();
@@ -343,7 +342,6 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(checkBoxShowAllBadJunk);
             flowLayoutPanel1.Controls.Add(checkBoxLoud);
-            flowLayoutPanel1.Controls.Add(checkBoxNeverFeedback);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
 
 
@@ -360,9 +358,6 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            resources.ApplyResources(checkBoxNeverFeedback, "checkBoxNeverFeedback");
-            checkBoxNeverFeedback.Name = "checkBoxNeverFeedback";
-            checkBoxNeverFeedback.UseVisualStyleBackColor = true;
 
 
 
@@ -821,7 +816,6 @@ namespace BulkCrapUninstaller.Forms
         private TabPage tabPageUninstallation;
         private Controls.UninstallationSettings uninstallationSettings1;
         private CheckBox checkBoxShowAllBadJunk;
-        private CheckBox checkBoxNeverFeedback;
         private TabPage tabPageDetection;
         private GroupBox groupBoxAppStores;
         private CheckBox checkBoxScanSteam;

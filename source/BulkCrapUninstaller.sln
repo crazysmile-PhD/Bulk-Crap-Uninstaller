@@ -40,7 +40,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UninstallerAutomatizer", "U
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SteamHelper", "SteamHelper\SteamHelper.csproj", "{43022440-594D-437C-96C8-6AA24F6CEE63}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ObjectListView", "ObjectListView\ObjectListView.csproj", "{18FEDA0C-D147-4286-B39A-01204808106A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ModelList", "ModelList\ModelList.csproj", "{18FEDA0C-D147-4286-B39A-01204808106A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UniversalUninstaller", "UniversalUninstaller\UniversalUninstaller.csproj", "{129CBF33-9E19-4D26-A601-5E8394907AE1}"
 EndProject

@@ -572,4 +572,25 @@
   <metadata name="globalHotkeys1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>1074, 17</value>
   </metadata>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Програми</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Пошук програм або видавців</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Фільтри</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Більше</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Очистити пошук</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Стовпці</value>
+  </data>
 </root>

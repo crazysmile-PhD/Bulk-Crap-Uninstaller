@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
+using ModelList;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
@@ -28,7 +28,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
     internal class UninstallerListViewUpdater : IDisposable
     {
         private readonly UninstallerIconGetter _iconGetter;
-        private readonly TypedObjectListView<ApplicationUninstallerEntry> _listView;
+        private readonly ModelListView<ApplicationUninstallerEntry> _listView;
         private readonly MainWindow _reference;
         private readonly CustomNotesManager _notes;
         readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
@@ -39,27 +39,25 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         {
             _reference = reference;
             _notes = notes ?? throw new ArgumentNullException(nameof(notes));
-            _listView = new TypedObjectListView<ApplicationUninstallerEntry>(reference.uninstallerObjectListView);
+            _listView = reference.uninstallerObjectListView;
 
             _iconGetter = new UninstallerIconGetter();
-            _reference.olvColumnDisplayName.ImageGetter = _iconGetter.ColumnImageGetter;
-
+            _reference.olvColumnDisplayName.ImageIndexFor = _iconGetter.ColumnImageGetter;
 
             _settings.Subscribe((x, y) =>
             {
                 if (CheckIsAppDisposed()) return;
 
                 if (!_firstRefresh)
-                    _listView.ListView.RefreshObjects(AllUninstallers.Where(u => !u.IsValid).ToList());
+                    _listView.RefreshObjects(AllUninstallers.Where(u => !u.IsValid).ToList());
             }, x => x.AdvancedTestInvalid, this);
 
-
             _settings.Subscribe((x, y) =>
             {
                 if (CheckIsAppDisposed()) return;
 
                 if (!_firstRefresh)
-                    _listView.ListView.UpdateColumnFiltering();
+                    _listView.Rebuild();
             }, x => x.AdvancedDisplayOrphans, this);
 
         }
@@ -79,7 +77,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             =>
                 (Snapshot == InventorySnapshot.Empty || CheckIsAppDisposed())
                     ? AllUninstallers
-                    : _listView.ListView.FilteredObjects.Cast<ApplicationUninstallerEntry>();
+                    : _listView.FilteredObjects;
 
         public bool FirstRefreshCompleted => !_firstRefresh;
 
@@ -96,16 +94,13 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             }
         }
 
-
-
-
-        public int SelectedUninstallerCount => Snapshot == InventorySnapshot.Empty ? 0 : _listView.ListView.CheckBoxes
+        public int SelectedUninstallerCount => Snapshot == InventorySnapshot.Empty ? 0 : _listView.RowChecks
             ? _listView.CheckedObjects.Count
             : _listView.SelectedObjects.Count;
 
-        public IEnumerable<ApplicationUninstallerEntry> SelectedUninstallers => Snapshot == InventorySnapshot.Empty ? [] : _listView.ListView.CheckBoxes
-            ? _listView.ListView.GetAllObjectsWithMappedCheckState(CheckState.Checked).Cast<ApplicationUninstallerEntry>().Where(e => e != null && AllUninstallers.Contains(e))
-            : _listView.SelectedObjects.Where(e => e != null);
+        public IEnumerable<ApplicationUninstallerEntry> SelectedUninstallers => Snapshot == InventorySnapshot.Empty ? [] : _listView.RowChecks
+            ? _listView.CheckedObjects
+            : _listView.SelectedObjects;
 
         public void Dispose()
         {
@@ -116,43 +111,34 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         private void ChangeSelection(IEnumerable<ApplicationUninstallerEntry> newSelection)
         {
-            _listView.ListView.BeginUpdate();
+            _listView.BeginUpdate();
 
             var items = newSelection.ToList();
-            if (_listView.ListView.CheckBoxes)
-                _listView.ListView.CheckedObjects = items;
-            _listView.ListView.SelectedObjects = items;
+            if (_listView.RowChecks)
+                _listView.SetChecks(items);
+            _listView.SelectObjects(items);
 
-            _listView.ListView.EndUpdate();
-            _listView.ListView.Refresh();
-            _listView.ListView.Focus();
+            _listView.EndUpdate();
+            _listView.Refresh();
+            _listView.Focus();
         }
 
         public bool CheckIsAppDisposed()
         {
-            return _listView.ListView.IsDisposed || _listView.ListView.Disposing
+            return _listView.IsDisposed || _listView.Disposing
                    || _reference.IsDisposed || _reference.Disposing;
         }
 
         public void DeselectAllItems(object sender, EventArgs e)
         {
-            var selected = _listView.ListView.CheckBoxes ? _listView.CheckedObjects : _listView.SelectedObjects;
-            var subtracted = selected.Except(FilteredUninstallers);
-            ChangeSelection(subtracted);
+            ChangeSelection([]);
         }
-
-
-
 
         public FileSize GetFilteredSize()
         {
             return FilteredUninstallers.Select(x => x.EstimatedSize).DefaultIfEmpty(FileSize.Empty)
                 .Aggregate((size1, size2) => size1 + size2);
         }
-
-
-
-
 
         public FileSize GetSelectedSize()
         {
@@ -181,9 +167,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             ListRefreshIsRunning = true;
             if (!waitForCompletion) _reference.LockApplication(true);
 
-            var list = _listView.ListView;
+            var list = _listView;
             list.SuspendLayout();
-            list.BeginUpdate();
             InventorySnapshot result = null;
             void Discover(LoadingDialogInterface controller) => result = ListRefreshThread(controller);
 
@@ -196,9 +181,9 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     ActivityHistory.Current.Record(Snapshot.Complete ? ReportActivity.ScanComplete : ReportActivity.ScanIncomplete);
                     if (Snapshot != InventorySnapshot.Empty)
                     {
-                        var previous = list.SmallImageList;
-                        list.SmallImageList = _iconGetter.IconList;
-                        if (previous != list.SmallImageList) previous?.Dispose();
+                        var previous = list.RowImages;
+                        list.RowImages = _iconGetter.IconList;
+                        if (previous != list.RowImages) previous?.Dispose();
                     }
 
                     // A cancelled or failed refresh must also remove the old selection and filtered rows.
@@ -211,7 +196,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 }
                 finally
                 {
-                    list.EndUpdate();
                     list.ResumeLayout();
                     if (!waitForCompletion)
                     {
@@ -250,8 +234,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         public void InvertSelectedItems(object sender, EventArgs e)
         {
-            var selected = _listView.ListView.CheckBoxes ? _listView.CheckedObjects : _listView.SelectedObjects;
-            var inverted = FilteredUninstallers.Except(selected);
+            var selected = SelectedUninstallers;
+            var inverted = FilteredUninstallers.Except<ApplicationUninstallerEntry>(selected, ReferenceEqualityComparer.Instance);
             ChangeSelection(inverted);
         }
 
@@ -307,7 +291,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             dialogInterface.SetSubProgressVisible(false);
 
-
             _reference.SafeInvoke(() =>
             {
                 if (_reference.WindowState == FormWindowState.Minimized)
@@ -331,21 +314,14 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             if (CheckIsAppDisposed())
                 return;
 
-            _listView.ListView.UpdateColumnFiltering();
+            _listView.Rebuild();
 
         }
 
         public void SelectAllItems(object sender, EventArgs e)
         {
-            var selected = _listView.ListView.CheckBoxes ? _listView.CheckedObjects : _listView.SelectedObjects;
-            var added = selected.Union(FilteredUninstallers);
-            ChangeSelection(added);
+            ChangeSelection(FilteredUninstallers);
         }
-
-
-
-
-
 
         public bool SelectItemFromKeystroke(Keys keyCode)
         {
@@ -357,12 +333,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     FilteredUninstallers.FirstOrDefault(
                         x => x.DisplayName.StartsWith(keyName, StringComparison.InvariantCultureIgnoreCase));
 
-                _listView.ListView.DeselectAll();
+                _listView.SelectObjects([]);
 
                 if (selectedObj != null)
                 {
-                    _listView.ListView.SelectObject(selectedObj, true);
-                    _listView.ListView.EnsureModelVisible(selectedObj);
+                    _listView.SelectObjects([selectedObj]);
+                    _listView.EnsureModelVisible(selectedObj);
 
                     return true;
                 }

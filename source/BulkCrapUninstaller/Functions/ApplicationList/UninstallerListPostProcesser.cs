@@ -4,7 +4,6 @@
 */
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -23,8 +22,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         private bool _abortPostprocessingThread;
         private Thread _finalizerThread;
         private readonly Queue<ApplicationUninstallerEntry> _itemsToProcess = new();
-        private readonly List<object> _objectsToUpdate = new();
-        private readonly Action<IList> _updateItemsCallback;
+        private readonly List<ApplicationUninstallerEntry> _objectsToUpdate = new();
+        private readonly Action<IReadOnlyList<ApplicationUninstallerEntry>> _updateItemsCallback;
 
 
 
@@ -35,7 +34,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         public event EventHandler<CountingUpdateEventArgs> UninstallerPostprocessingProgressUpdate;
 
-        public UninstallerListPostProcesser(Action<IList> updateItemsCallback, CertificateCache certificateCache)
+        public UninstallerListPostProcesser(Action<IReadOnlyList<ApplicationUninstallerEntry>> updateItemsCallback, CertificateCache certificateCache)
         {
             _updateItemsCallback = updateItemsCallback ?? throw new ArgumentNullException(nameof(updateItemsCallback));
             _certificateCache = certificateCache;
@@ -134,10 +133,10 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         {
             lock (_objectsToUpdate)
             {
-                if (y.Tag != null)
-                    _objectsToUpdate.Add(y.Tag);
+                if (y.Tag is ApplicationUninstallerEntry item)
+                    _objectsToUpdate.Add(item);
 
-                if (y.Value == y.Maximum || _objectsToUpdate.Count % 35 == 0)
+                if (_objectsToUpdate.Count > 0 && (y.Value == y.Maximum || _objectsToUpdate.Count >= 35))
                 {
                     try
                     {

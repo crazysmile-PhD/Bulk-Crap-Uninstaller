@@ -533,4 +533,25 @@
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Ridimensionamento automatico di tutte le colonne</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Applicazioni</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Cerca applicazioni o autori</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtri</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Altro</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Cancella ricerca</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Colonne</value>
+  </data>
 </root>

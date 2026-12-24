@@ -533,4 +533,25 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Criar um novo ponto de restauração</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Aplicativos</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Pesquisar aplicativos ou fornecedores</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Mais</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Limpar pesquisa</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Colunas</value>
+  </data>
 </root>

@@ -19,6 +19,7 @@ using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
 using Klocman.Tools;
+using Klocman.Localising;
 using UninstallTools;
 using UninstallTools.Uninstaller;
 
@@ -29,8 +30,7 @@ namespace BulkCrapUninstaller.Forms
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
 
         private BulkUninstallTask _currentTargetStatus;
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "False positive")]
-        private CustomMessageBox _walkAwayBox;
+        private int _refreshQueued;
         private BulkUninstallTask _status;
         private Action<IReadOnlyCollection<BulkUninstallEntry>> _uninstallManuallyAction;
 
@@ -99,20 +99,22 @@ namespace BulkCrapUninstaller.Forms
 
                 SleepControls.AllowSleepOrShutdown(windowHandle);
 
-                _walkAwayBox?.Dispose();
+                _currentTargetStatus.OnStatusChanged -= currentTargetStatus_OnCurrentTaskChanged;
             };
 
-            olvColumnName.AspectGetter = BulkUninstallTask.DisplayNameAspectGetter;
-            olvColumnStatus.AspectGetter = BulkUninstallTask.StatusAspectGetter;
-            olvColumnIsSilent.AspectGetter = BulkUninstallTask.IsSilentAspectGetter;
-            olvColumnId.AspectName = nameof(BulkUninstallEntry.Id);
+            olvColumnName.Value = entry => entry.UninstallerEntry.DisplayName;
+            olvColumnStatus.Value = entry => entry.CurrentError is { } error
+                ? string.Concat(entry.CurrentStatus.GetLocalisedName(), " - ", error.Message)
+                : entry.CurrentStatus.GetLocalisedName();
+            olvColumnIsSilent.Value = entry => entry.IsSilentPossible.ToYesNo();
+            olvColumnId.Value = entry => entry.Id;
 
-            olvColumnStatus.GroupKeyGetter = rowObject => (rowObject as BulkUninstallEntry)?.CurrentStatus;
-            olvColumnName.GroupKeyGetter = rowObject => (rowObject as BulkUninstallEntry)?.UninstallerEntry.DisplayName.SafeNormalize().FirstOrDefault();
-            olvColumnId.GroupKeyGetter = rowObject => (rowObject as BulkUninstallEntry)?.Id / 10;
+            olvColumnStatus.GroupBy = rowObject => rowObject.CurrentStatus;
+            olvColumnName.GroupBy = rowObject => rowObject.UninstallerEntry.DisplayName.SafeNormalize().FirstOrDefault();
+            olvColumnId.GroupBy = rowObject => rowObject.Id / 10;
 
-            objectListView1.PrimarySortColumn = olvColumnStatus;
-            objectListView1.SecondarySortColumn = olvColumnId;
+            objectListView1.Rows.Primary = olvColumnStatus;
+            objectListView1.Rows.Secondary = olvColumnId;
 
             forceUpdateTimer.Tick += (o, args) =>
             {
@@ -121,7 +123,6 @@ namespace BulkCrapUninstaller.Forms
                 else
                     forceUpdateTimer.Stop();
             };
-
 
             sleepTimer.Interval = 1000;
             sleepTimer.Tick += (sender, args) =>
@@ -153,7 +154,7 @@ namespace BulkCrapUninstaller.Forms
         }
 
         private IEnumerable<BulkUninstallEntry> SelectedTaskEntries
-            => objectListView1.SelectedObjects.Cast<BulkUninstallEntry>();
+            => objectListView1.SelectedObjects;
 
         private IEnumerable<ApplicationUninstallerEntry> SelectedUninstallerEntries
             => SelectedTaskEntries.Select(x => x.UninstallerEntry);
@@ -164,7 +165,6 @@ namespace BulkCrapUninstaller.Forms
 
             progressBar1.Maximum = _currentTargetStatus.AllUninstallersList.Count;
 
-            objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList);
             _currentTargetStatus.OnStatusChanged += currentTargetStatus_OnCurrentTaskChanged;
             currentTargetStatus_OnCurrentTaskChanged(this, EventArgs.Empty);
         }
@@ -176,30 +176,33 @@ namespace BulkCrapUninstaller.Forms
 
         private void currentTargetStatus_OnCurrentTaskChanged(object sender, EventArgs e)
         {
-            sleepTimer.Enabled = true;
-            forceUpdateTimer.Stop();
-
-
-            new Thread(() => objectListView1.SafeInvoke(() =>
+            // Status can be raised on several worker threads. Publish one batch per UI turn.
+            if (!IsHandleCreated || IsDisposed || Disposing || Interlocked.Exchange(ref _refreshQueued, 1) != 0) return;
+            try
             {
-                objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
-
-                if (_currentTargetStatus.Finished)
-                    OnTaskFinished();
-                else
-                    OnTaskUpdated();
-            }))
-            { IsBackground = false }.Start();
-
-
-            forceUpdateTimer.Start();
+                BeginInvoke(() =>
+                {
+                    Interlocked.Exchange(ref _refreshQueued, 0);
+                    if (IsDisposed || Disposing) return;
+                    sleepTimer.Enabled = true;
+                    forceUpdateTimer.Stop();
+                    objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
+                    if (_currentTargetStatus.Finished) OnTaskFinished();
+                    else
+                    {
+                        OnTaskUpdated();
+                        forceUpdateTimer.Start();
+                    }
+                });
+            }
+            catch (InvalidOperationException) when (!IsHandleCreated || IsDisposed || Disposing)
+            {
+                Interlocked.Exchange(ref _refreshQueued, 0);
+            }
         }
 
         private void OnTaskFinished()
         {
-            if (_walkAwayBox != null && _walkAwayBox.Visible)
-                _walkAwayBox.Close();
-
             if (!_currentTargetStatus.Aborted && _currentTargetStatus.Configuration.PreferQuiet)
             {
                 var failedSilent = _currentTargetStatus.AllUninstallersList
@@ -210,8 +213,7 @@ namespace BulkCrapUninstaller.Forms
                 {
                     if (QueueInteractive(failedSilent))
                     {
-                        objectListView1.UpdateObjects(failedSilent);
-                        objectListView1.BuildGroups();
+                        objectListView1.Rebuild();
                         _currentTargetStatus.Start();
                         return;
                     }
@@ -236,25 +238,9 @@ namespace BulkCrapUninstaller.Forms
             {
                 var uninstList = _currentTargetStatus.AllUninstallersList;
 
-                if (_walkAwayBox == null &&
-
-                    uninstList.Any(x => !x.IsSilentPossible) &&
-
-                    !uninstList.Any(x => !x.IsSilentPossible &&
-                        (x.CurrentStatus == UninstallStatus.Waiting || x.CurrentStatus == UninstallStatus.Uninstalling)) &&
-
-                    uninstList.Any(x => x.IsSilentPossible &&
-                        (x.CurrentStatus == UninstallStatus.Waiting || x.CurrentStatus == UninstallStatus.Uninstalling)))
-                {
-                    _walkAwayBox = MessageBoxes.CanWalkAwayInfo(this);
-
-                    Enabled = false;
-                    _walkAwayBox.FormClosed += (x1, y1) => Enabled = true;
-                }
-
                 buttonClose.Enabled = true;
 
-                var progress = uninstList.Count(x => x.CurrentStatus != UninstallStatus.Waiting);
+                var progress = uninstList.Count(x => x.CurrentStatus is not (UninstallStatus.Waiting or UninstallStatus.Uninstalling or UninstallStatus.Paused));
                 var statusString = string.Join("; ",
                     uninstList.Where(x1 => x1.CurrentStatus == UninstallStatus.Uninstalling)
                         .Select(x2 => x2.UninstallerEntry.DisplayName)
@@ -264,7 +250,7 @@ namespace BulkCrapUninstaller.Forms
                     Localisable.UninstallProgressWindow_Uninstalling, progress, uninstList.Count, statusString);
 
                 buttonClose.Text = Buttons.ButtonCancel;
-                progressBar1.Value = Math.Max(0, progress - 1);
+                progressBar1.Value = progress;
                 progressBar1.Style = ProgressBarStyle.Continuous;
             }
             catch

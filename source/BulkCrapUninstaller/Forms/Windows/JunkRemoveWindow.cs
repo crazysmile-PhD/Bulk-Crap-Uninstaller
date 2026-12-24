@@ -10,7 +10,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
+using ModelList;
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Properties;
 using Klocman;
@@ -34,7 +34,6 @@ namespace BulkCrapUninstaller.Forms
 
         private readonly IReadOnlyList<IJunkResult> _candidates;
         private bool _confirmLowConfidenceMessageShown;
-        private TypedObjectListView<IJunkResult> _listViewWrapper;
 
         public JunkRemoveWindow(IEnumerable<IJunkResult> junk) : this(junk, true) { }
 
@@ -79,13 +78,13 @@ namespace BulkCrapUninstaller.Forms
             new[] { ConfidenceLevel.VeryGood, ConfidenceLevel.Good, ConfidenceLevel.Questionable, ConfidenceLevel.Bad }
                 .ForEach(x => comboBoxChecker.Items.Add(new LocalisedEnumWrapper(x)));
             comboBoxChecker_DropDownClosed(this, EventArgs.Empty);
-            objectListViewMain.ItemChecked += QueueSelectionUpdate;
+            objectListViewMain.ChecksChanged += QueueSelectionUpdate;
             checkBoxHideLowConfidence.CheckedChanged += QueueSelectionUpdate;
             Shown += QueueSelectionUpdate;
             UpdateSelection();
         }
 
-        public IEnumerable<IJunkResult> SelectedJunk => _listViewWrapper.CheckedObjects.Where(JunkListFilter);
+        public IEnumerable<IJunkResult> SelectedJunk => objectListViewMain.CheckedObjects;
 
         private void buttonAccept_Click(object sender, EventArgs e)
         {
@@ -217,7 +216,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void checkBoxHideLowConfidence_CheckedChanged(object sender, EventArgs e)
         {
-            objectListViewMain.UpdateColumnFiltering();
+            objectListViewMain.Rebuild();
         }
 
         private void checkBoxHideLowConfidence_Click(object sender, EventArgs e)
@@ -257,14 +256,14 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxChecker_SelectedIndexChanged(object sender, EventArgs e)
         {
-            objectListViewMain.BuildList(true);
+            objectListViewMain.Rebuild();
         }
 
         private void copyToClipboardToolStripMenuItem_Click(object sender, EventArgs e)
         {
             try
             {
-                var items = objectListViewMain.SelectedObjects.Cast<IJunkResult>().Select(x => x.ToLongString()).ToArray();
+                var items = objectListViewMain.SelectedObjects.Select(x => x.ToLongString()).ToArray();
 
                 if (items.Any())
                 {
@@ -279,7 +278,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void detailsToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (objectListViewMain.SelectedObject is not IJunkResult item) return;
+            if (objectListViewMain.SelectedObjects.FirstOrDefault() is not { } item) return;
             DisplayDetails(item);
         }
 
@@ -319,7 +318,7 @@ namespace BulkCrapUninstaller.Forms
             try
             {
                 File.WriteAllLines(exportDialog.FileName,
-                    objectListViewMain.FilteredObjects.Cast<IJunkResult>().Select(x => x.ToLongString()).ToArray());
+                    objectListViewMain.FilteredObjects.Select(x => x.ToLongString()).ToArray());
             }
             catch (Exception ex)
             {
@@ -332,43 +331,19 @@ namespace BulkCrapUninstaller.Forms
             return "BCU Backup " + DateTime.Now.ToString(BackupDateFormat, CultureInfo.InvariantCulture);
         }
 
-        private bool JunkListFilter(object obj)
+        private bool JunkListFilter(IJunkResult item) =>
+            !checkBoxHideLowConfidence.Checked || item.Confidence.GetRawConfidence() >= 0;
+
+        private void objectListViewMain_CellDoubleClick(object sender, CellEventArgs<IJunkResult> e)
         {
-            if (obj is not IJunkResult item)
-                return false;
-
-            if (checkBoxHideLowConfidence.Checked && item.Confidence.GetRawConfidence() < 0)
-                return false;
-
-            return true;
+            objectListViewMain.SelectObjects([e.Model]);
+            OpenJunkNodePreview(e.Model);
         }
 
-        private void objectListViewMain_CellEditStarting(object sender, CellEditEventArgs e)
+        private void objectListViewMain_CellRightClick(object sender, CellEventArgs<IJunkResult> e)
         {
-            e.Cancel = true;
-            if (e.RowObject is not IJunkResult item) return;
-
-            EnsureSingleSelection(e.ListViewItem);
-            OpenJunkNodePreview(item);
-        }
-
-        private void objectListViewMain_CellRightClick(object sender, CellRightClickEventArgs e)
-        {
-            if (e.Model == null)
-                return;
-
-            EnsureSingleSelection(e.Item);
-
-            e.MenuStrip = listViewContextMenuStrip;
-        }
-
-        private void EnsureSingleSelection(ListViewItem clickedItem)
-        {
-            if (objectListViewMain.SelectedItems.Count != 1)
-            {
-                objectListViewMain.DeselectAll();
-                clickedItem.Selected = true;
-            }
+            objectListViewMain.SelectObjects([e.Model]);
+            listViewContextMenuStrip.Show(objectListViewMain, e.Location);
         }
 
         private static void OpenJunkNodePreview(IJunkResult item)
@@ -385,7 +360,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void openToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (objectListViewMain.SelectedObject is not IJunkResult item) return;
+            if (objectListViewMain.SelectedObjects.FirstOrDefault() is not { } item) return;
             OpenJunkNodePreview(item);
         }
 
@@ -410,7 +385,6 @@ namespace BulkCrapUninstaller.Forms
             {
                 failed.Sort();
 
-
                 if (failed.Count > 6) failed = failed.Take(5).Concat(new[] { "... (check log for the full list)" }).ToList();
 
                 if (MessageBoxes.BackupFailedQuestion(string.Join("\n", failed.ToArray()), this)
@@ -423,27 +397,18 @@ namespace BulkCrapUninstaller.Forms
 
         private void SelectUpTo(ConfidenceLevel selectedConfidenceLevel)
         {
-            objectListViewMain.BeginControlUpdate();
-            objectListViewMain.BeginUpdate();
-
-            objectListViewMain.DeselectAll();
-            objectListViewMain.UncheckAll();
-
-            objectListViewMain.CheckObjects(objectListViewMain.FilteredObjects.Cast<IJunkResult>()
-                .Where(x => x.Confidence.GetConfidence() >= selectedConfidenceLevel).ToList());
-
-            objectListViewMain.EndUpdate();
-            objectListViewMain.EndControlUpdate();
+            objectListViewMain.SelectObjects([]);
+            objectListViewMain.SetChecks(objectListViewMain.FilteredObjects
+                .Where(x => x.Confidence.GetConfidence() >= selectedConfidenceLevel));
         }
 
         private void SetupListView(IEnumerable<IJunkResult> junk)
         {
-            _listViewWrapper = new TypedObjectListView<IJunkResult>(objectListViewMain);
 
-            olvColumnSafety.AspectGetter = x => ((x as IJunkResult)?.Confidence?.GetConfidence() ?? ConfidenceLevel.Unknown).GetLocalisedName();
-            olvColumnPath.GroupKeyGetter = x => (x as IJunkResult)?.Source?.CategoryName ?? CommonStrings.Unknown;
-            olvColumnPath.AspectGetter = rowObject => (rowObject as IJunkResult)?.GetDisplayName();
-            olvColumnUninstallerName.AspectGetter = rowObject =>
+            olvColumnSafety.Value = x => ((x as IJunkResult)?.Confidence?.GetConfidence() ?? ConfidenceLevel.Unknown).GetLocalisedName();
+            olvColumnPath.GroupBy = x => (x as IJunkResult)?.Source?.CategoryName ?? CommonStrings.Unknown;
+            olvColumnPath.Value = rowObject => (rowObject as IJunkResult)?.GetDisplayName();
+            olvColumnUninstallerName.Value = rowObject =>
             {
                 if (rowObject is not IJunkResult junkResult)
                     return null;
@@ -459,19 +424,15 @@ namespace BulkCrapUninstaller.Forms
                 return Localisable.NotAvailable;
             };
 
-            objectListViewMain.BeginUpdate();
+            objectListViewMain.Rows.Filter = JunkListFilter;
 
-            objectListViewMain.UseFiltering = true;
-            objectListViewMain.AdditionalFilter = new ModelFilter(JunkListFilter);
-
-            objectListViewMain.PrimarySortColumn = olvColumnUninstallerName;
-            objectListViewMain.PrimarySortOrder = SortOrder.Ascending;
+            objectListViewMain.Rows.Primary = olvColumnUninstallerName;
+            objectListViewMain.Rows.Direction = SortOrder.Ascending;
 
             objectListViewMain.SetObjects(junk);
 
             SelectUpTo(ConfidenceLevel.Good);
 
-            objectListViewMain.EndUpdate();
         }
     }
 }

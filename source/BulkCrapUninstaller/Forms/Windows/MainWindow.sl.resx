@@ -549,4 +549,25 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Ustvari novo obnovitveno točko</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Programi</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Poišči programe ali izdajatelje</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtri</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Osveži</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Več</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Počisti iskanje</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Stolpci</value>
+  </data>
 </root>

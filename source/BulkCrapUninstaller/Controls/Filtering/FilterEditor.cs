@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
-using Klocman.Controls;
 using Klocman.Localising;
 using UninstallTools.Lists;
 
@@ -16,11 +15,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
 {
     public partial class FilterEditor : UserControl
     {
-        public event EventHandler FocusSearchTarget
-        {
-            add { searchBox1.FocusSearchTarget += value; }
-            remove { searchBox1.FocusSearchTarget -= value; }
-        }
+        public event EventHandler FocusSearchTarget;
 
         private static readonly LocalisedEnumWrapper[] FilteringOptions;
         private static readonly Dictionary<string, ComparisonTargetInfo> PropertyTargets;
@@ -55,7 +50,6 @@ namespace BulkCrapUninstaller.Controls.Filtering
             textBoxFilterText.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             textBoxFilterText.AutoCompleteSource = AutoCompleteSource.CustomSource;
 
-            searchBox1.AutoCompleteCustomSource = autoCompleteStringCollection;
         }
 
         private ComparisonTargetInfo SelectedTargetInfo
@@ -113,34 +107,23 @@ namespace BulkCrapUninstaller.Controls.Filtering
             if (textBoxFilterText.Text != _targetFilterCondition.FilterText)
                 textBoxFilterText.Text = _targetFilterCondition.FilterText;
 
-            if (searchBox1.SearchString != _targetFilterCondition.FilterText)
-            {
-                searchBox1.SearchTextChanged -= searchBox1_SearchTextChanged;
-                searchBox1.Search(_targetFilterCondition.FilterText);
-                searchBox1.SearchTextChanged += searchBox1_SearchTextChanged;
-            }
-
             if (checkBoxInvert.Checked != _targetFilterCondition.InvertResults)
                 checkBoxInvert.Checked = _targetFilterCondition.InvertResults;
         }
 
-        [DefaultValue(false)]
-        public bool ShowAsSearch
+        internal TextBox TakeSearchField()
         {
-            get { return searchBox1.Visible; }
-            set
+            labelText.Visible = false;
+            textBoxFilterText.Dock = DockStyle.None;
+            textBoxFilterText.KeyDown += (_, e) =>
             {
-                searchBox1.Visible = value;
-                searchBox1.Enabled = value;
-                labelText.Visible = !value;
-                textBoxFilterText.Visible = !value;
-                textBoxFilterText.Enabled = !value;
-            }
+                if (e.KeyCode is not (Keys.Escape or Keys.Enter)) return;
+                e.SuppressKeyPress = true;
+                if (e.KeyCode == Keys.Escape) textBoxFilterText.Clear();
+                FocusSearchTarget?.Invoke(this, EventArgs.Empty);
+            };
+            return textBoxFilterText;
         }
-
-
-
-
 
         public event EventHandler ComparisonMethodChanged;
 
@@ -152,10 +135,8 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
         public void FocusSearchbox()
         {
-            if (searchBox1.Visible)
-                searchBox1.FocusSearchBox();
-            else
-                textBoxFilterText.Focus();
+            textBoxFilterText.Focus();
+            textBoxFilterText.SelectAll();
         }
 
         public void Search(string searchStr, ComparisonMethod method, string targetPropertyName = null, bool negate = false)
@@ -165,10 +146,6 @@ namespace BulkCrapUninstaller.Controls.Filtering
             _targetFilterCondition.FilterText = searchStr;
             _targetFilterCondition.TargetPropertyId = targetPropertyName;
 
-            searchBox1.SearchTextChanged -= searchBox1_SearchTextChanged;
-            searchBox1.Search(searchStr);
-            searchBox1.SearchTextChanged += searchBox1_SearchTextChanged;
-            
             RefreshEditor();
             OnComparisonMethodChanged(this, EventArgs.Empty);
         }
@@ -181,14 +158,6 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
             _targetFilterCondition.ComparisonMethod = (ComparisonMethod)localisedEnumWrapper.TargetEnum;
             OnComparisonMethodChanged(sender, e);
-        }
-
-        private void searchBox1_SearchTextChanged(object sender, SearchBox.SearchEventArgs searchEventArgs)
-        {
-            if (_targetFilterCondition == null || _targetFilterCondition.FilterText == searchEventArgs.SearchText) return;
-
-            _targetFilterCondition.FilterText = searchEventArgs.SearchText;
-            OnComparisonMethodChanged(sender, searchEventArgs);
         }
 
         private void textBoxFilterText_TextChanged(object sender, EventArgs e)

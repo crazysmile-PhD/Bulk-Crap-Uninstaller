@@ -47,21 +47,21 @@ namespace BulkCrapUninstaller.Forms
 
             comboBoxFilter.SelectedIndex = 0;
 
-            columnHeader5.AspectToStringConverter = x => (!(bool)x).ToYesNo();
-            listView1.FormatRow += (sender, args) =>
-            {
-                if (args.Model is StartupEntryBase seb)
-                    args.Item.ForeColor = seb.Disabled ? SystemColors.GrayText : SystemColors.ControlText;
-            };
+            columnHeader1.Value = entry => entry.ProgramName;
+            columnHeader1.ImageIndexFor = entry => listView1.RowImages?.Images.IndexOfKey(entry.ProgramName) ?? -1;
+            columnHeader2.Value = entry => entry.Company;
+            columnHeader3.Value = entry => entry.ParentShortName;
+            columnHeader4.Value = entry => entry.Command;
+            columnHeader5.Value = entry => entry.Disabled;
+            columnHeader5.Format = value => (value is false).ToYesNo();
+            listView1.Rows.Primary = columnHeader1;
+            listView1.FormatRow = (entry, item) =>
+                item.ForeColor = entry.Disabled ? SystemColors.GrayText : SystemColors.ControlText;
         }
 
         private List<StartupEntryBase> AllItems { get; set; }
 
-        private IEnumerable<StartupEntryBase> Selection => listView1.SelectedObjects.Cast<StartupEntryBase>();
-
-
-
-
+        private IEnumerable<StartupEntryBase> Selection => listView1.SelectedObjects;
 
         public static IEnumerable<StartupEntryBase> ShowManagerDialog(Form owner)
         {
@@ -274,18 +274,17 @@ namespace BulkCrapUninstaller.Forms
 
             AllItems = StartupManager.GetAllStartupItems(StartupManager.CreateDefaultSources(), PremadeDialogs.GenericError).ToList();
 
-
-            if (listView1.SmallImageList == null)
-                listView1.SmallImageList = new ImageList();
-            listView1.SmallImageList.Images.Clear();
-            listView1.SmallImageList.Images.Add(SystemIcons.Warning);
+            if (listView1.RowImages == null)
+                listView1.RowImages = new ImageList();
+            listView1.RowImages.Images.Clear();
+            listView1.RowImages.Images.Add(SystemIcons.Warning);
             foreach (var entry in AllItems)
             {
-                if (entry.CommandFilePath != null && !listView1.SmallImageList.Images.ContainsKey(entry.ProgramName))
+                if (entry.CommandFilePath != null && !listView1.RowImages.Images.ContainsKey(entry.ProgramName))
                 {
                     var icon = DrawingTools.TryExtractAssociatedIcon(entry.CommandFilePath);
                     if (icon != null)
-                        listView1.SmallImageList.Images.Add(entry.ProgramName, icon);
+                        listView1.RowImages.Images.Add(entry.ProgramName, icon);
                 }
             }
 
@@ -301,12 +300,7 @@ namespace BulkCrapUninstaller.Forms
             if (pauseLvUpdates)
             {
                 Cursor = Cursors.WaitCursor;
-                listView1.BeginUpdate();
             }
-
-            listView1.ClearObjects();
-
-            listView1.Sort(columnHeader1, SortOrder.Ascending);
 
             var query = from item in AllItems
                         where comboBoxFilter.SelectedIndex == 0 ||
@@ -314,15 +308,12 @@ namespace BulkCrapUninstaller.Forms
                               comboBoxFilter.SelectedIndex == 2 && item is TaskEntry ||
                               comboBoxFilter.SelectedIndex == 3 && item is BrowserHelperEntry ||
                               comboBoxFilter.SelectedIndex == 4 && item is ServiceEntry
-                        orderby item.ProgramName ascending
                         select item;
-
 
             listView1.SetObjects(query);
 
             if (pauseLvUpdates)
             {
-                listView1.EndUpdate();
                 Cursor = Cursors.Default;
             }
         }

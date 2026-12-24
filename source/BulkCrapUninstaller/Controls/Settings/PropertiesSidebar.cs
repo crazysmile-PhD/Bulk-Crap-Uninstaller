@@ -5,7 +5,7 @@
 
 using System.ComponentModel;
 using System.Linq;
-using System.Reflection;
+using System.Drawing;
 using System.Windows.Forms;
 using Klocman.Binding.Settings;
 
@@ -18,6 +18,11 @@ namespace BulkCrapUninstaller.Controls
         public PropertiesSidebar()
         {
             InitializeComponent();
+            foreach (var button in Options)
+            {
+                button.MinimumSize = new Size(0, LogicalToDeviceUnits(32));
+                button.Margin = new Padding(LogicalToDeviceUnits(2));
+            }
         }
 
         protected override void OnLoad(System.EventArgs e)
@@ -46,18 +51,12 @@ namespace BulkCrapUninstaller.Controls
             Disposed += (x, y) => _settings.RemoveHandlers(this);
         }
 
-        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        public int GetSuggestedWidth()
-        {
-            var maxWidth = typeof(PropertiesSidebar)
-                .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                .Where(x => x.FieldType == typeof(CheckBox))
-                .Select(x => x.GetValue(this))
-                .Cast<CheckBox>()
-                .Max(c => c.Width);
+        private System.Collections.Generic.IEnumerable<CheckBox> Options =>
+            flowLayoutPanel1.Controls.OfType<CheckBox>().Concat(flowLayoutPanel2.Controls.OfType<CheckBox>());
 
-            return maxWidth + (groupBox1.Width - groupBox1.DisplayRectangle.Width) + Padding.Left + Padding.Right;
-        }
+        internal int GetSuggestedWidth() =>
+            System.Math.Max(LogicalToDeviceUnits(236), Options.Max(c => c.PreferredSize.Width) +
+                Padding.Horizontal + LogicalToDeviceUnits(36));
 
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

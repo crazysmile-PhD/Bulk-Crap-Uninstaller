@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
+using ModelList;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Functions.Ratings;
 using BulkCrapUninstaller.Properties;
@@ -16,7 +16,7 @@ using Klocman.IO;
 using Klocman.Localising;
 using Klocman.Resources;
 using UninstallTools;
-using UninstallTools.Factory;
+using Klocman.Forms.Tools;
 using UninstallTools.Lists;
 
 namespace BulkCrapUninstaller.Functions.ApplicationList
@@ -24,7 +24,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
     internal class UninstallerListConfigurator : IDisposable
     {
         private readonly FilterCondition _filteringFilterCondition = new() { FilterText = string.Empty };
-        private readonly TypedObjectListView<ApplicationUninstallerEntry> _listView;
+        private readonly ModelListView<ApplicationUninstallerEntry> _listView;
         private readonly MainWindow _reference;
 
         private readonly Timer _updateThrottleTimer;
@@ -34,15 +34,15 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         public UninstallerListConfigurator(MainWindow reference)
         {
             _reference = reference;
-            _listView = new TypedObjectListView<ApplicationUninstallerEntry>(reference.uninstallerObjectListView);
+            _listView = reference.uninstallerObjectListView;
 
             _reference.filterEditor1.TargetFilterCondition = _filteringFilterCondition;
 
-            _updateThrottleTimer = new Timer { Interval = 500 };
+            _updateThrottleTimer = new Timer { Interval = 150 };
             _updateThrottleTimer.Tick += (sender, args) =>
             {
                 _updateThrottleTimer.Stop();
-                _listView.ListView.UpdateColumnFiltering();
+                _listView.Rebuild();
             };
 
             SetupListView();
@@ -63,12 +63,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _updateThrottleTimer.Dispose();
         }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1713:Events should not have 'Before' or 'After' prefix", Justification = "<Pending>")]
-        public event EventHandler AfterFiltering;
-
-
-
-
+        public event EventHandler ViewChanged;
 
         public IEnumerable<Filter> GenerateEquivalentFilter()
         {
@@ -118,11 +113,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             return results;
         }
 
-        private bool ListViewFilter(object obj)
+        private bool ListViewFilter(ApplicationUninstallerEntry entry)
         {
-            if (obj is not ApplicationUninstallerEntry entry) return false;
 
-            if (FilteringOverride != null) return FilteringOverride.TestEntry(entry) == true;
+            if (FilteringOverride != null)
+                return FilteringOverride.TestEntry(entry) == true &&
+                       (string.IsNullOrEmpty(_filteringFilterCondition.FilterText) || _filteringFilterCondition.TestEntry(entry) == true);
 
             if (_settings.Settings.FilterHideMicrosoft && !string.IsNullOrEmpty(entry.Publisher) &&
                 entry.Publisher.Contains("Microsoft"))
@@ -152,36 +148,34 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         public void SetupListView()
         {
-            _reference.uninstallerObjectListView.VirtualMode = false;
-
-            _reference.olvColumnDisplayName.AspectName = RegistryFactory.RegistryNameDisplayName;
-            _reference.olvColumnDisplayName.GroupKeyGetter = ListViewDelegates.GetFirstCharGroupKeyGetter;
-
-            _reference.olvColumnStartup.AspectGetter = x =>
+            _reference.olvColumnCustomNote.Value = entry => entry.CustomNote;
+            _reference.olvColumnProtected.Value = entry => entry.IsProtected;
+            _reference.olvColumnAbout.FollowLink = entry =>
             {
-                var obj = x as ApplicationUninstallerEntry;
-                return (obj?.HasStartups).ToYesNo();
+                if (entry.GetAboutUri() is { Scheme: "https" or "http" } uri)
+                    PremadeDialogs.StartProcessSafely(uri.AbsoluteUri);
             };
 
-            _reference.olvColumnPublisher.AspectName = RegistryFactory.RegistryNamePublisher;
-            _reference.olvColumnPublisher.GroupKeyGetter = ListViewDelegates.ColumnPublisherGroupKeyGetter;
+            _reference.olvColumnDisplayName.Value = entry => entry.DisplayName;
+            _reference.olvColumnDisplayName.GroupBy = ListViewDelegates.GetFirstCharGroupKeyGetter;
 
-            _reference.olvColumnDisplayVersion.AspectName = RegistryFactory.RegistryNameDisplayVersion;
-            _reference.olvColumnDisplayVersion.GroupKeyGetter = ListViewDelegates.DisplayVersionGroupKeyGetter;
+            _reference.olvColumnStartup.Value = entry => entry.HasStartups.ToYesNo();
 
-            _reference.olvColumnUninstallString.AspectGetter = ListViewDelegates.ColumnUninstallStringGetter;
-            _reference.olvColumnUninstallString.GroupKeyGetter = ListViewDelegates.ColumnUninstallStringGroupKeyGetter;
+            _reference.olvColumnPublisher.Value = entry => entry.Publisher;
+            _reference.olvColumnPublisher.GroupBy = ListViewDelegates.ColumnPublisherGroupKeyGetter;
 
-            _reference.olvColumnQuietUninstallString.AspectGetter = ListViewDelegates.ColumnQuietUninstallStringGetter;
-            _reference.olvColumnQuietUninstallString.GroupKeyGetter = ListViewDelegates.ColumnQuietUninstallStringGroupKeyGetter;
+            _reference.olvColumnDisplayVersion.Value = entry => entry.DisplayVersion;
+            _reference.olvColumnDisplayVersion.GroupBy = ListViewDelegates.DisplayVersionGroupKeyGetter;
 
-            _reference.olvColumnInstallDate.AspectGetter = x =>
-            {
-                var obj = x as ApplicationUninstallerEntry;
-                return obj?.InstallDate.Date ?? DateTime.MinValue;
-            };
+            _reference.olvColumnUninstallString.Value = ListViewDelegates.ColumnUninstallStringGetter;
+            _reference.olvColumnUninstallString.GroupBy = ListViewDelegates.ColumnUninstallStringGroupKeyGetter;
 
-            _reference.olvColumnInstallDate.AspectToStringConverter = x =>
+            _reference.olvColumnQuietUninstallString.Value = ListViewDelegates.ColumnQuietUninstallStringGetter;
+            _reference.olvColumnQuietUninstallString.GroupBy = ListViewDelegates.ColumnQuietUninstallStringGroupKeyGetter;
+
+            _reference.olvColumnInstallDate.Value = entry => entry.InstallDate.Date;
+
+            _reference.olvColumnInstallDate.Format = x =>
             {
                 if (x is not DateTime time) return Localisable.Empty;
                 try
@@ -194,37 +188,37 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 }
             };
 
-            _reference.olvColumnGuid.AspectGetter = ListViewDelegates.ColumnGuidAspectGetter;
-            _reference.olvColumnGuid.GroupKeyGetter = ListViewDelegates.ColumnGuidGroupKeyGetter;
+            _reference.olvColumnGuid.Value = ListViewDelegates.ColumnGuidAspectGetter;
+            _reference.olvColumnGuid.GroupBy = ListViewDelegates.ColumnGuidGroupKeyGetter;
 
-            _reference.olvColumnSystemComponent.AspectName = RegistryFactory.RegistryNameSystemComponent;
-            _reference.olvColumnSystemComponent.AspectToStringConverter = ListViewDelegates.BoolToYesNoAspectConverter;
-            _reference.olvColumnSystemComponent.GroupKeyToTitleConverter = ListViewDelegates.BoolToYesNoAspectConverter;
+            _reference.olvColumnSystemComponent.Value = entry => entry.SystemComponent;
+            _reference.olvColumnSystemComponent.Format = ListViewDelegates.BoolToYesNoAspectConverter;
+            _reference.olvColumnSystemComponent.GroupTitle = ListViewDelegates.BoolToYesNoAspectConverter;
 
-            _reference.olvColumnCertificate.AspectGetter = y => ApplicationListConstants.GetApplicationCertificateText(y as ApplicationUninstallerEntry);
+            _reference.olvColumnCertificate.Value = y => ApplicationListConstants.GetApplicationCertificateText(y);
 
-            _reference.olvColumnIntegrity.AspectGetter = y => ApplicationListConstants.GetApplicationIntegrityText(y as ApplicationUninstallerEntry);
-            _reference.olvColumnIntegrity.AspectToStringConverter = x => x is string[] arr ? string.Join(", ", arr) : x?.ToString();
+            _reference.olvColumnIntegrity.Value = y => ApplicationListConstants.GetApplicationIntegrityText(y);
+            _reference.olvColumnIntegrity.Format = x => x is string[] arr ? string.Join(", ", arr) : x?.ToString();
 
-            _reference.olvColumnIs64.AspectGetter =
-                y => (y as ApplicationUninstallerEntry)?.Is64Bit.GetLocalisedName();
+            _reference.olvColumnIs64.Value =
+                y => y.Is64Bit.GetLocalisedName();
 
-            _reference.olvColumnProtected.AspectToStringConverter = ListViewDelegates.BoolToYesNoAspectConverter;
-            _reference.olvColumnProtected.GroupKeyToTitleConverter = ListViewDelegates.BoolToYesNoAspectConverter;
+            _reference.olvColumnProtected.Format = ListViewDelegates.BoolToYesNoAspectConverter;
+            _reference.olvColumnProtected.GroupTitle = ListViewDelegates.BoolToYesNoAspectConverter;
 
-            _reference.olvColumnInstallLocation.AspectName = RegistryFactory.RegistryNameInstallLocation;
-            _reference.olvColumnInstallLocation.GroupKeyGetter = ListViewDelegates.ColumnInstallLocationGroupKeyGetter;
+            _reference.olvColumnInstallLocation.Value = entry => entry.InstallLocation;
+            _reference.olvColumnInstallLocation.GroupBy = ListViewDelegates.ColumnInstallLocationGroupKeyGetter;
 
-            _reference.olvColumnInstallSource.AspectName = RegistryFactory.RegistryNameInstallSource;
-            _reference.olvColumnInstallSource.GroupKeyGetter = ListViewDelegates.ColumnInstallSourceGroupKeyGetter;
+            _reference.olvColumnInstallSource.Value = entry => entry.InstallSource;
+            _reference.olvColumnInstallSource.GroupBy = ListViewDelegates.ColumnInstallSourceGroupKeyGetter;
 
-            _reference.olvColumnRegistryKeyName.AspectName = "RegistryKeyName";
+            _reference.olvColumnRegistryKeyName.Value = entry => entry.RegistryKeyName;
 
-            _reference.olvColumnUninstallerKind.AspectGetter =
-                y => (y as ApplicationUninstallerEntry)?.UninstallerKind.GetLocalisedName();
+            _reference.olvColumnUninstallerKind.Value =
+                y => y.UninstallerKind.GetLocalisedName();
 
-            _reference.olvColumnAbout.AspectName = "AboutUrl";
-            _reference.olvColumnAbout.GroupKeyGetter = x =>
+            _reference.olvColumnAbout.Value = entry => entry.AboutUrl;
+            _reference.olvColumnAbout.GroupBy = x =>
             {
                 var entry = x as ApplicationUninstallerEntry;
                 var aboutUri = entry?.GetAboutUri();
@@ -232,35 +226,24 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             };
 
             _reference.olvColumnSize.TextAlign = HorizontalAlignment.Right;
-            _reference.olvColumnSize.AspectGetter = ListViewDelegates.ColumnSizeAspectGetter;
-            _reference.olvColumnSize.AspectToStringConverter = ListViewDelegates.AspectToStringConverter;
-            _reference.olvColumnSize.GroupKeyGetter = ListViewDelegates.ColumnSizeGroupKeyGetter;
-            _reference.olvColumnSize.GroupKeyToTitleConverter = x => x is long num and > 0 ? FileSize.GetUnitName(num) : CommonStrings.Unknown;
+            _reference.olvColumnSize.Value = ListViewDelegates.ColumnSizeAspectGetter;
+            _reference.olvColumnSize.Format = ListViewDelegates.AspectToStringConverter;
+            _reference.olvColumnSize.GroupBy = ListViewDelegates.ColumnSizeGroupKeyGetter;
+            _reference.olvColumnSize.GroupTitle = x => x is long num and > 0 ? FileSize.GetUnitName(num) : CommonStrings.Unknown;
 
-            _reference.uninstallerObjectListView.PrimarySortColumn = _reference.olvColumnDisplayName;
-            _reference.uninstallerObjectListView.SecondarySortColumn = _reference.olvColumnPublisher;
-            _reference.uninstallerObjectListView.Sorting = SortOrder.Ascending;
+            _listView.Rows.Primary = _reference.olvColumnDisplayName;
+            _listView.Rows.Secondary = _reference.olvColumnPublisher;
+            _listView.Rows.Direction = SortOrder.Ascending;
 
-            _reference.uninstallerObjectListView.AdditionalFilter = new ModelFilter(ListViewFilter);
-            _reference.uninstallerObjectListView.UseFiltering = true;
+            _listView.Rows.Filter = ListViewFilter;
 
-            _reference.uninstallerObjectListView.FormatRow += UninstallerObjectListView_FormatRow;
-
-            _listView.ListView.AfterSorting += (x, y) => { AfterFiltering?.Invoke(x, y); };
-        }
-
-        private void UninstallerObjectListView_FormatRow(object sender, FormatRowEventArgs e)
-        {
-            if (e.Model is not ApplicationUninstallerEntry entry) return;
-
-            var color = ApplicationListConstants.GetApplicationBackColor(entry);
-            if (!color.IsEmpty)
-                e.Item.BackColor = color;
+            _listView.FormatRow = (entry, item) => item.BackColor = ApplicationListConstants.GetApplicationBackColor(entry);
+            _listView.ViewChanged += (sender, args) => ViewChanged?.Invoke(sender, args);
         }
 
         public void UpdateColumnFiltering(bool anyUninstallers)
         {
-            _listView.ListView.EmptyListMsg = anyUninstallers
+            _listView.EmptyListMsg = anyUninstallers
                 ? Localisable.SearchNothingFoundMessage
                 : null;
 

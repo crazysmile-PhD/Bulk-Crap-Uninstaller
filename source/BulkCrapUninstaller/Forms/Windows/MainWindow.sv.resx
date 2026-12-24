@@ -530,4 +530,25 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Bulk Crap Uninstaller</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Sök efter program eller utgivare</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Uppdatera</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Mer</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Rensa sökning</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Kolumner</value>
+  </data>
 </root>

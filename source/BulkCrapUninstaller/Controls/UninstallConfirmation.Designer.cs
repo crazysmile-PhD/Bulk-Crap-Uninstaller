@@ -29,18 +29,18 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(UninstallConfirmation));
-            objectListView1 = new BrightIdeasSoftware.ObjectListView();
-            olvColumnName = new BrightIdeasSoftware.OLVColumn();
-            olvColumnEnabled = new BrightIdeasSoftware.OLVColumn();
-            olvColumnQuiet = new BrightIdeasSoftware.OLVColumn();
-            olvColumnInstallLocation = new BrightIdeasSoftware.OLVColumn();
+            objectListView1 = new ModelList.ModelListView<ConfirmationEntry>();
+            olvColumnName = new ModelList.ModelColumn<ConfirmationEntry>();
+            olvColumnEnabled = new ModelList.ModelColumn<ConfirmationEntry>();
+            olvColumnQuiet = new ModelList.ModelColumn<ConfirmationEntry>();
+            olvColumnInstallLocation = new ModelList.ModelColumn<ConfirmationEntry>();
             panel1 = new System.Windows.Forms.Panel();
             buttonSmartSort = new System.Windows.Forms.Button();
             flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
             labelInfo = new System.Windows.Forms.Label();
             labelInfo2 = new System.Windows.Forms.Label();
             pictureBox1 = new System.Windows.Forms.PictureBox();
-            ((System.ComponentModel.ISupportInitialize)objectListView1).BeginInit();
+
             panel1.SuspendLayout();
             flowLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
@@ -52,7 +52,6 @@
             objectListView1.AllColumns.Add(olvColumnEnabled);
             objectListView1.AllColumns.Add(olvColumnQuiet);
             objectListView1.AllColumns.Add(olvColumnInstallLocation);
-            objectListView1.CellEditUseWholeCell = false;
             objectListView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { olvColumnName, olvColumnEnabled, olvColumnQuiet, olvColumnInstallLocation });
             resources.ApplyResources(objectListView1, "objectListView1");
             objectListView1.FullRowSelect = true;
@@ -69,13 +68,11 @@
 
 
 
-            olvColumnEnabled.CheckBoxes = true;
             olvColumnEnabled.Hideable = false;
             resources.ApplyResources(olvColumnEnabled, "olvColumnEnabled");
 
 
 
-            olvColumnQuiet.CheckBoxes = true;
             resources.ApplyResources(olvColumnQuiet, "olvColumnQuiet");
 
 
@@ -129,7 +126,7 @@
             Controls.Add(flowLayoutPanel1);
             Controls.Add(panel1);
             Name = "UninstallConfirmation";
-            ((System.ComponentModel.ISupportInitialize)objectListView1).EndInit();
+
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
             flowLayoutPanel1.ResumeLayout(false);
@@ -142,14 +139,14 @@
 
         #endregion
 
-        private BrightIdeasSoftware.ObjectListView objectListView1;
+        private ModelList.ModelListView<ConfirmationEntry> objectListView1;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
         private System.Windows.Forms.Label labelInfo;
-        private BrightIdeasSoftware.OLVColumn olvColumnEnabled;
-        private BrightIdeasSoftware.OLVColumn olvColumnQuiet;
-        private BrightIdeasSoftware.OLVColumn olvColumnName;
-        private BrightIdeasSoftware.OLVColumn olvColumnInstallLocation;
+        private ModelList.ModelColumn<ConfirmationEntry> olvColumnEnabled;
+        private ModelList.ModelColumn<ConfirmationEntry> olvColumnQuiet;
+        private ModelList.ModelColumn<ConfirmationEntry> olvColumnName;
+        private ModelList.ModelColumn<ConfirmationEntry> olvColumnInstallLocation;
         private System.Windows.Forms.Button buttonSmartSort;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label labelInfo2;

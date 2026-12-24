@@ -9,7 +9,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
+using ModelList;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
@@ -24,11 +24,7 @@ namespace BulkCrapUninstaller.Functions.Ratings
     {
         private readonly UninstallerRatingManager _ratingManager = new(Settings.Default.MiscUserId, () => Program.HomeServerClient);
 
-
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
-        
-
-
 
         public void ProcessGatheredRatings()
         {
@@ -61,9 +57,9 @@ namespace BulkCrapUninstaller.Functions.Ratings
             }
         }
 
-        public void InitializeRatingColumn(OLVColumn olvColumnRating, ObjectListView uninstallerObjectListView)
+        public void InitializeRatingColumn(ModelColumn<ApplicationUninstallerEntry> olvColumnRating, ModelListView<ApplicationUninstallerEntry> uninstallerObjectListView)
         {
-            olvColumnRating.AspectGetter = x =>
+            olvColumnRating.Value = x =>
             {
                 var entry = x as ApplicationUninstallerEntry;
                 return string.IsNullOrEmpty(entry?.RatingId)
@@ -71,9 +67,10 @@ namespace BulkCrapUninstaller.Functions.Ratings
                     : _ratingManager.GetRating(entry.RatingId);
             };
 
-            olvColumnRating.Renderer = new RatingRenderer();
+            olvColumnRating.PaintCell = (graphics, bounds, entry, foreground) =>
+                RatingRenderer.Draw(graphics, bounds, (RatingEntry)olvColumnRating.Value(entry), uninstallerObjectListView.Font, foreground);
 
-            olvColumnRating.GroupKeyGetter = x =>
+            olvColumnRating.GroupBy = x =>
             {
                 var model = x as ApplicationUninstallerEntry;
 
@@ -93,13 +90,10 @@ namespace BulkCrapUninstaller.Functions.Ratings
 
             uninstallerObjectListView.CellClick += (x, y) =>
             {
-                if (y.Column == null || (y.ModifierKeys != Keys.None) || !y.Column.Equals(olvColumnRating))
+                if (y.Column != olvColumnRating)
                     return;
 
-                if (y.Model is not ApplicationUninstallerEntry model)
-                    return;
-
-                RateEntries(new[] { model }, uninstallerObjectListView.PointToScreen(y.Location));
+                RateEntries([y.Model], uninstallerObjectListView.PointToScreen(y.Location));
             };
         }
 
@@ -146,8 +140,6 @@ namespace BulkCrapUninstaller.Functions.Ratings
                         FlushRatings();
                         PremadeDialogs.GenericError(ex);
                     }
-
-
 
                     if (_ratingManager.RemoteRatingCount > 0 &&
                         (DateTime.Now - _settings.Settings.MiscRatingCacheDate).Duration() < _settings.Settings._CacheUpdateRate)

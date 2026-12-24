@@ -530,4 +530,25 @@
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Programma’s</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Programma’s of uitgevers zoeken</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Vernieuwen</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Meer</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Zoekopdracht wissen</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Kolommen</value>
+  </data>
 </root>

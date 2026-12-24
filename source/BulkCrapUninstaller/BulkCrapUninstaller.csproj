@@ -42,7 +42,7 @@
 		<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
 		<ProjectReference Include="..\NetSettingBinder\NetSettingBinder.csproj" />
-		<ProjectReference Include="..\ObjectListView\ObjectListView.csproj" />
+		<ProjectReference Include="..\ModelList\ModelList.csproj" />
 		<ProjectReference Include="..\PortableSettingsProvider\PortableSettingsProvider.csproj" />
 		<ProjectReference Include="..\SimpleTreeMap\SimpleTreeMap.csproj" />
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />

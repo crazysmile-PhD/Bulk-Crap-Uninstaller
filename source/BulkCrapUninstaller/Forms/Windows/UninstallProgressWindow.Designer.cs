@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
 using BulkCrapUninstaller.Functions.Tracking;
 
 namespace BulkCrapUninstaller.Forms
@@ -38,11 +37,11 @@ namespace BulkCrapUninstaller.Forms
             progressBar1 = new ProgressBar();
             label1 = new Label();
             buttonClose = new Button();
-            olvColumnStatus = new OLVColumn();
-            olvColumnIsSilent = new OLVColumn();
-            olvColumnName = new OLVColumn();
-            objectListView1 = new ObjectListView();
-            olvColumnId = new OLVColumn();
+            olvColumnStatus = new ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry>();
+            olvColumnIsSilent = new ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry>();
+            olvColumnName = new ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry>();
+            objectListView1 = new ModelList.ModelListView<UninstallTools.Uninstaller.BulkUninstallEntry>();
+            olvColumnId = new ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry>();
             contextMenuStrip1 = new ContextMenuStrip(components);
             skipToolStripMenuItem = new ToolStripMenuItem();
             terminateToolStripMenuItem = new ToolStripMenuItem();
@@ -75,7 +74,7 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel2 = new FlowLayoutPanel();
             checkBoxFinishSleep = new CheckBox();
             sleepTimer = new Timer(components);
-            ((ISupportInitialize)objectListView1).BeginInit();
+
             contextMenuStrip1.SuspendLayout();
             groupBox1.SuspendLayout();
             toolStrip1.SuspendLayout();
@@ -124,7 +123,6 @@ namespace BulkCrapUninstaller.Forms
             objectListView1.AllColumns.Add(olvColumnStatus);
             objectListView1.AllColumns.Add(olvColumnIsSilent);
             objectListView1.AllColumns.Add(olvColumnName);
-            objectListView1.CellEditUseWholeCell = false;
             objectListView1.Columns.AddRange(new ColumnHeader[] { olvColumnId, olvColumnStatus, olvColumnIsSilent, olvColumnName });
             objectListView1.ContextMenuStrip = contextMenuStrip1;
             resources.ApplyResources(objectListView1, "objectListView1");
@@ -349,7 +347,7 @@ namespace BulkCrapUninstaller.Forms
             Controls.Add(flowLayoutPanel1);
             Name = "UninstallProgressWindow";
             FormClosing += UninstallProgressWindow_FormClosing;
-            ((ISupportInitialize)objectListView1).EndInit();
+
             contextMenuStrip1.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
@@ -372,10 +370,10 @@ namespace BulkCrapUninstaller.Forms
         private ProgressBar progressBar1;
         private Label label1;
         private Button buttonClose;
-        private OLVColumn olvColumnStatus;
-        private OLVColumn olvColumnIsSilent;
-        private OLVColumn olvColumnName;
-        private ObjectListView objectListView1;
+        private ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry> olvColumnStatus;
+        private ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry> olvColumnIsSilent;
+        private ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry> olvColumnName;
+        private ModelList.ModelListView<UninstallTools.Uninstaller.BulkUninstallEntry> objectListView1;
         private GroupBox groupBox1;
         private Label label2;
         private Label label3;
@@ -391,7 +389,7 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripButton toolStripButtonSkip;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripButton toolStripButtonProperties;
-        private OLVColumn olvColumnId;
+        private ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry> olvColumnId;
         private ToolStripButton toolStripButtonTerminate;
         private ToolStripButton toolStripButtonHelp;
         private Timer forceUpdateTimer;

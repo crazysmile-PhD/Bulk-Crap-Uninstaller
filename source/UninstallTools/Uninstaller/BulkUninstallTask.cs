@@ -83,28 +83,6 @@ namespace UninstallTools.Uninstaller
 
         public event EventHandler OnStatusChanged;
 
-        public static object DisplayNameAspectGetter(object rowObj)
-        {
-            var temp = rowObj as BulkUninstallEntry;
-            return temp?.UninstallerEntry.DisplayName;
-        }
-
-        public static object IsSilentAspectGetter(object rowObj)
-        {
-            var temp = rowObj as BulkUninstallEntry;
-            return temp?.IsSilentPossible.ToYesNo();
-        }
-
-        public static object StatusAspectGetter(object rowObj)
-        {
-            if (rowObj is not BulkUninstallEntry temp) return null;
-
-            var name = temp.CurrentStatus.GetLocalisedName();
-            if (temp.CurrentError != null)
-                name = string.Concat(name, " - ", temp.CurrentError.Message);
-            return name;
-        }
-
         // Synchronize with dispatch, including the decision that no pending work remains.
         // Never hold the scheduler lock while showing a dialog or running user code.
         public bool WithQueuePaused(Action review)

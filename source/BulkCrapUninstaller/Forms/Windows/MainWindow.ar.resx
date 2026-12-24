@@ -482,4 +482,25 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>انشاء نقطه استعاده جديده</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>التطبيقات</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>ابحث عن تطبيق أو ناشر</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>عوامل التصفية</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>المزيد</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>مسح البحث</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>الأعمدة</value>
+  </data>
 </root>

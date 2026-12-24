@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
 using BulkCrapUninstaller.Functions;
 using UninstallTools.Uninstaller;
 
@@ -14,38 +13,29 @@ namespace BulkCrapUninstaller.Forms
         {
             InitializeComponent();
 
-            olvColumnEnabled.AspectGetter = rowObject => ((ConfirmationEntry) rowObject).Enabled;
-            olvColumnEnabled.AspectPutter = (rowObject, value) => ((ConfirmationEntry) rowObject).Enabled = (bool) value;
+            olvColumnEnabled.Value = rowObject => rowObject.Enabled;
+            olvColumnEnabled.SetChecked = (rowObject, value) => rowObject.Enabled = value;
 
-            olvColumnQuiet.AspectGetter = rowObject => ((ConfirmationEntry) rowObject).Entry.IsSilentPossible;
-            olvColumnQuiet.AspectPutter = (rowObject, value) =>
+            olvColumnQuiet.Value = rowObject => rowObject.Entry.IsSilentPossible;
+            olvColumnQuiet.SetChecked = (rowObject, value) =>
             {
-                var entry = ((ConfirmationEntry) rowObject).Entry;
-                entry.IsSilentPossible = (bool) value && entry.UninstallerEntry.QuietUninstallPossible;
+                var entry = rowObject.Entry;
+                entry.IsSilentPossible = value && entry.UninstallerEntry.QuietUninstallPossible;
             };
 
-            olvColumnInstallLocation.AspectGetter =
-                rowObject => ((ConfirmationEntry) rowObject).Entry.UninstallerEntry.InstallLocation;
-            olvColumnName.AspectGetter = rowObject => ((ConfirmationEntry) rowObject).Entry.UninstallerEntry.DisplayName;
+            olvColumnInstallLocation.Value =
+                rowObject => rowObject.Entry.UninstallerEntry.InstallLocation;
+            olvColumnName.Value = rowObject => rowObject.Entry.UninstallerEntry.DisplayName;
 
-            objectListView1.DragSource = new SimpleDragSource();
-            var rearrangingDropSink = new RearrangingDropSink(false);
-            objectListView1.DropSink = rearrangingDropSink;
-            rearrangingDropSink.Dropped += (sender, args) =>
-            {
-                objectListView1.PrimarySortColumn = null;
-                objectListView1.Sort();
-            };
-
-
+            objectListView1.CanReorderRows = true;
             objectListView1.HeaderStyle = ColumnHeaderStyle.Nonclickable;
         }
 
-        private IEnumerable<ConfirmationEntry> Entries => (objectListView1.Objects ?? Enumerable.Empty<ConfirmationEntry>()).Cast<ConfirmationEntry>();
+        private IEnumerable<ConfirmationEntry> Entries => objectListView1.Objects;
 
         private void buttonSort_Click(object sender, EventArgs e)
         {
-            objectListView1.PrimarySortColumn = null;
+            objectListView1.Rows.Primary = null;
             var results = AppUninstaller.SortIntelligently(Entries, entry => entry.Entry);
             objectListView1.SetObjects(results.ToList());
         }

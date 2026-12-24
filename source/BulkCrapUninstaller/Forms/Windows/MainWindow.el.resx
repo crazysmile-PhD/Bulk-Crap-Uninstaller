@@ -227,4 +227,25 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Τοποθεσία πηγής</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Εφαρμογές</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Αναζήτηση εφαρμογών ή εκδοτών</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Φίλτρα</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Ανανέωση</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Περισσότερα</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Εκκαθάριση αναζήτησης</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Στήλες</value>
+  </data>
 </root>

@@ -541,4 +541,25 @@
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>잘못된 것을 보기</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>앱</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>앱 또는 게시자 검색</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>더 보기</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>검색 지우기</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>열 선택</value>
+  </data>
 </root>

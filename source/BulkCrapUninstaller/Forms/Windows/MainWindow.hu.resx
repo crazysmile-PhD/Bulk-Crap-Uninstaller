@@ -533,4 +533,25 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Új visszaállítási pont létrehozása</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Alkalmazások</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Alkalmazás vagy kiadó keresése</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Szűrők</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Továbbiak</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Keresés törlése</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Oszlopok</value>
+  </data>
 </root>

@@ -29,15 +29,15 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RelatedUninstallerAdder));
-            objectListView1 = new BrightIdeasSoftware.ObjectListView();
-            olvColumnName = new BrightIdeasSoftware.OLVColumn();
-            olvColumnEnabled = new BrightIdeasSoftware.OLVColumn();
-            olvColumnRelatedApps = new BrightIdeasSoftware.OLVColumn();
+            objectListView1 = new ModelList.ModelListView<RelatedApplicationEntry>();
+            olvColumnName = new ModelList.ModelColumn<RelatedApplicationEntry>();
+            olvColumnEnabled = new ModelList.ModelColumn<RelatedApplicationEntry>();
+            olvColumnRelatedApps = new ModelList.ModelColumn<RelatedApplicationEntry>();
             flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
             labelInfo = new System.Windows.Forms.Label();
             labelInfo2 = new System.Windows.Forms.Label();
             pictureBox1 = new System.Windows.Forms.PictureBox();
-            ((System.ComponentModel.ISupportInitialize)objectListView1).BeginInit();
+
             flowLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
@@ -47,7 +47,6 @@
             objectListView1.AllColumns.Add(olvColumnName);
             objectListView1.AllColumns.Add(olvColumnEnabled);
             objectListView1.AllColumns.Add(olvColumnRelatedApps);
-            objectListView1.CellEditUseWholeCell = false;
             objectListView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { olvColumnName, olvColumnEnabled, olvColumnRelatedApps });
             resources.ApplyResources(objectListView1, "objectListView1");
             objectListView1.FullRowSelect = true;
@@ -65,7 +64,6 @@
 
 
 
-            olvColumnEnabled.CheckBoxes = true;
             olvColumnEnabled.Hideable = false;
             resources.ApplyResources(olvColumnEnabled, "olvColumnEnabled");
 
@@ -106,7 +104,7 @@
             Controls.Add(objectListView1);
             Controls.Add(flowLayoutPanel1);
             Name = "RelatedUninstallerAdder";
-            ((System.ComponentModel.ISupportInitialize)objectListView1).EndInit();
+
             flowLayoutPanel1.ResumeLayout(false);
             flowLayoutPanel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
@@ -117,12 +115,12 @@
 
         #endregion
 
-        private BrightIdeasSoftware.ObjectListView objectListView1;
+        private ModelList.ModelListView<RelatedApplicationEntry> objectListView1;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
         private System.Windows.Forms.Label labelInfo;
-        private BrightIdeasSoftware.OLVColumn olvColumnEnabled;
-        private BrightIdeasSoftware.OLVColumn olvColumnName;
-        private BrightIdeasSoftware.OLVColumn olvColumnRelatedApps;
+        private ModelList.ModelColumn<RelatedApplicationEntry> olvColumnEnabled;
+        private ModelList.ModelColumn<RelatedApplicationEntry> olvColumnName;
+        private ModelList.ModelColumn<RelatedApplicationEntry> olvColumnRelatedApps;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label labelInfo2;
     }

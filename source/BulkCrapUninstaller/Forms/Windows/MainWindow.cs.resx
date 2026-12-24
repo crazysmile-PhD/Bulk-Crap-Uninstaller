@@ -480,4 +480,25 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Vytvořit nový bod obnovení</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Aplikace</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Hledat aplikace nebo vydavatele</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtry</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Další</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Vymazat hledání</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Sloupce</value>
+  </data>
 </root>

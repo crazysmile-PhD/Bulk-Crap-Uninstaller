@@ -16,7 +16,7 @@ namespace BulkCrapUninstallerTests
         public void CoreDoesNotReferenceTheListViewUiAssembly()
         {
             var referencedNames = typeof(ApplicationUninstallerEntry).Assembly.GetReferencedAssemblies();
-            Assert.IsFalse(referencedNames.Any(x => x.Name == "ObjectListView"));
+            Assert.IsFalse(referencedNames.Any(x => x.Name is "ObjectListView" or "ModelList"));
             Assert.IsFalse(referencedNames.Any(x => x.Name == "System.Windows.Forms"));
             Assert.AreEqual("BCUninstaller", typeof(StartupManagerWindow).Assembly.GetName().Name);
         }

@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
 using BulkCrapUninstaller.Controls;
 using BulkCrapUninstaller.Functions.Tracking;
 
@@ -27,28 +26,28 @@ namespace BulkCrapUninstaller.Forms
             advancedFilters1 = new AdvancedFilters();
             splitContainerListAndMap = new SplitContainer();
             listViewPanel = new Panel();
-            uninstallerObjectListView = new ObjectListView();
-            olvColumnDisplayName = new OLVColumn();
-            olvColumnPublisher = new OLVColumn();
-            olvColumnCertificate = new OLVColumn();
-            olvColumnRating = new OLVColumn();
-            olvColumnDisplayVersion = new OLVColumn();
-            olvColumnInstallDate = new OLVColumn();
-            olvColumnSize = new OLVColumn();
-            olvColumnStartup = new OLVColumn();
-            olvColumnIs64 = new OLVColumn();
-            olvColumnUninstallString = new OLVColumn();
-            olvColumnAbout = new OLVColumn();
-            olvColumnInstallSource = new OLVColumn();
-            olvColumnInstallLocation = new OLVColumn();
-            olvColumnUninstallerKind = new OLVColumn();
-            olvColumnSystemComponent = new OLVColumn();
-            olvColumnIntegrity = new OLVColumn();
-            olvColumnProtected = new OLVColumn();
-            olvColumnRegistryKeyName = new OLVColumn();
-            olvColumnGuid = new OLVColumn();
-            olvColumnQuietUninstallString = new OLVColumn();
-            olvColumnCustomNote = new OLVColumn();
+            uninstallerObjectListView = new ModelList.ModelListView<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnDisplayName = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnPublisher = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnCertificate = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnRating = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnDisplayVersion = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnInstallDate = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnSize = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnStartup = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnIs64 = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnUninstallString = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnAbout = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnInstallSource = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnInstallLocation = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnUninstallerKind = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnSystemComponent = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnIntegrity = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnProtected = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnRegistryKeyName = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnGuid = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnQuietUninstallString = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
+            olvColumnCustomNote = new ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>();
             treeMap1 = new SimpleTreeMap.TreeMap();
             toolStrip = new ToolStrip();
             toolStripButton1 = new ToolStripButton();
@@ -233,7 +232,6 @@ namespace BulkCrapUninstaller.Forms
             debugToolStripMenuItem = new ToolStripMenuItem();
             createBackupFileDialog = new SaveFileDialog();
             globalHotkeys1 = new Klocman.Subsystems.GlobalHotkeys();
-            splashScreen1 = new Klocman.Forms.SplashScreen();
             usageTracker = new UsageTracker();
             editCustomNoteMenuItem = new ToolStripMenuItem();
             ((ISupportInitialize)splitContainer1).BeginInit();
@@ -245,7 +243,7 @@ namespace BulkCrapUninstaller.Forms
             splitContainerListAndMap.Panel2.SuspendLayout();
             splitContainerListAndMap.SuspendLayout();
             listViewPanel.SuspendLayout();
-            ((ISupportInitialize)uninstallerObjectListView).BeginInit();
+
             toolStrip.SuspendLayout();
             statusStrip1.SuspendLayout();
             settingsSidebarPanel.SuspendLayout();
@@ -322,29 +320,20 @@ namespace BulkCrapUninstaller.Forms
             uninstallerObjectListView.AllColumns.Add(olvColumnQuietUninstallString);
             uninstallerObjectListView.AllowColumnReorder = true;
             uninstallerObjectListView.BorderStyle = BorderStyle.None;
-            uninstallerObjectListView.CellEditActivation = ObjectListView.CellEditActivateMode.DoubleClick;
-            uninstallerObjectListView.CellEditUseWholeCell = false;
-            uninstallerObjectListView.CheckBoxes = true;
+            uninstallerObjectListView.RowChecks = true;
             uninstallerObjectListView.Columns.AddRange(new ColumnHeader[] { olvColumnDisplayName, olvColumnCustomNote, olvColumnPublisher, olvColumnCertificate, olvColumnRating, olvColumnDisplayVersion, olvColumnInstallDate, olvColumnSize, olvColumnStartup, olvColumnIs64, olvColumnUninstallString, olvColumnAbout, olvColumnInstallSource, olvColumnInstallLocation, olvColumnUninstallerKind, olvColumnSystemComponent, olvColumnProtected, olvColumnIntegrity, olvColumnRegistryKeyName, olvColumnGuid, olvColumnQuietUninstallString });
             resources.ApplyResources(uninstallerObjectListView, "uninstallerObjectListView");
             uninstallerObjectListView.FullRowSelect = true;
-            uninstallerObjectListView.GridLines = true;
             uninstallerObjectListView.Name = "uninstallerObjectListView";
             uninstallerObjectListView.ShowGroups = false;
-            uninstallerObjectListView.ShowImagesOnSubItems = true;
             uninstallerObjectListView.ShowItemToolTips = true;
-            uninstallerObjectListView.SortGroupItemsByPrimaryColumn = false;
             uninstallerObjectListView.UseCompatibleStateImageBehavior = false;
-            uninstallerObjectListView.UseFilterIndicator = true;
-            uninstallerObjectListView.UseHyperlinks = true;
             uninstallerObjectListView.View = View.Details;
-            uninstallerObjectListView.VirtualMode = true;
-            uninstallerObjectListView.CellEditStarting += uninstallerObjectListView_CellEditStarting;
+            uninstallerObjectListView.Virtualize = true;
+            uninstallerObjectListView.CellDoubleClick += uninstallerObjectListView_CellDoubleClick;
             uninstallerObjectListView.CellRightClick += uninstallerObjectListView_CellRightClick;
-            uninstallerObjectListView.ItemsChanged += RefreshStatusbarTotalLabel;
             uninstallerObjectListView.SelectionChanged += uninstallerObjectListView_SelectedChanged;
-            uninstallerObjectListView.ItemChecked += uninstallerObjectListView_SelectedChanged;
-            uninstallerObjectListView.Click += uninstallerObjectListView_Click;
+            uninstallerObjectListView.ChecksChanged += uninstallerObjectListView_SelectedChanged;
             uninstallerObjectListView.KeyDown += uninstallerObjectListView_KeyDown;
             uninstallerObjectListView.KeyUp += HandleListViewMenuKeystroke;
 
@@ -363,12 +352,10 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            olvColumnRating.IsEditable = false;
             olvColumnRating.MaximumWidth = 160;
             olvColumnRating.MinimumWidth = 80;
-            olvColumnRating.Searchable = false;
             resources.ApplyResources(olvColumnRating, "olvColumnRating");
-            olvColumnRating.UseFiltering = false;
+            olvColumnRating.CanFilter = false;
 
 
 
@@ -376,22 +363,18 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            olvColumnInstallDate.IsEditable = false;
             resources.ApplyResources(olvColumnInstallDate, "olvColumnInstallDate");
 
 
 
-            olvColumnSize.Searchable = false;
             resources.ApplyResources(olvColumnSize, "olvColumnSize");
 
 
 
-            olvColumnStartup.AspectName = "";
             resources.ApplyResources(olvColumnStartup, "olvColumnStartup");
 
 
 
-            olvColumnIs64.AspectName = "Is64Bit";
             resources.ApplyResources(olvColumnIs64, "olvColumnIs64");
 
 
@@ -400,8 +383,6 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            olvColumnAbout.Hyperlink = true;
-            olvColumnAbout.IsEditable = false;
             resources.ApplyResources(olvColumnAbout, "olvColumnAbout");
 
 
@@ -426,7 +407,6 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            olvColumnProtected.AspectName = "IsProtected";
             resources.ApplyResources(olvColumnProtected, "olvColumnProtected");
 
 
@@ -443,7 +423,6 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            olvColumnCustomNote.AspectName = "CustomNote";
             olvColumnCustomNote.Text = "Custom Note";
             olvColumnCustomNote.Width = 150;
 
@@ -632,7 +611,6 @@ namespace BulkCrapUninstaller.Forms
 
             resources.ApplyResources(filterEditor1, "filterEditor1");
             filterEditor1.Name = "filterEditor1";
-            filterEditor1.ShowAsSearch = true;
             filterEditor1.FocusSearchTarget += filterEditor1_FocusSearchTarget;
 
 
@@ -1574,9 +1552,6 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            splashScreen1.AutomaticallyClose = false;
-            splashScreen1.ContainerControl = this;
-            splashScreen1.SplashScreenImage = Properties.Resources._bcu_logo;
 
 
 
@@ -1603,7 +1578,7 @@ namespace BulkCrapUninstaller.Forms
             ((ISupportInitialize)splitContainerListAndMap).EndInit();
             splitContainerListAndMap.ResumeLayout(false);
             listViewPanel.ResumeLayout(false);
-            ((ISupportInitialize)uninstallerObjectListView).EndInit();
+
             toolStrip.ResumeLayout(false);
             toolStrip.PerformLayout();
             statusStrip1.ResumeLayout(false);
@@ -1622,26 +1597,26 @@ namespace BulkCrapUninstaller.Forms
         #endregion
 
         private SplitContainer splitContainer1;
-        internal ObjectListView uninstallerObjectListView;
-        internal OLVColumn olvColumnDisplayName;
-        internal OLVColumn olvColumnPublisher;
-        internal OLVColumn olvColumnDisplayVersion;
-        internal OLVColumn olvColumnUninstallString;
-        internal OLVColumn olvColumnInstallDate;
-        internal OLVColumn olvColumnIs64;
-        internal OLVColumn olvColumnGuid;
-        internal OLVColumn olvColumnSize;
-        internal OLVColumn olvColumnInstallSource;
-        internal OLVColumn olvColumnInstallLocation;
-        internal OLVColumn olvColumnUninstallerKind;
-        internal OLVColumn olvColumnAbout;
-        internal OLVColumn olvColumnRegistryKeyName;
-        internal OLVColumn olvColumnCertificate;
-        internal OLVColumn olvColumnSystemComponent;
-        internal OLVColumn olvColumnIntegrity;
-        internal OLVColumn olvColumnQuietUninstallString;
-        internal OLVColumn olvColumnProtected;
-        internal OLVColumn olvColumnCustomNote;
+        internal ModelList.ModelListView<UninstallTools.ApplicationUninstallerEntry> uninstallerObjectListView;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnDisplayName;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnPublisher;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnDisplayVersion;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnUninstallString;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnInstallDate;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnIs64;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnGuid;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnSize;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnInstallSource;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnInstallLocation;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnUninstallerKind;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnAbout;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnRegistryKeyName;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnCertificate;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnSystemComponent;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnIntegrity;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnQuietUninstallString;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnProtected;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnCustomNote;
         private SaveFileDialog exportDialog;
         private ContextMenuStrip uninstallListContextMenuStrip;
         private ToolStripMenuItem uninstallContextMenuStripItem;
@@ -1759,10 +1734,10 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripButton toolStripButtonSelNone;
         private ToolStripSeparator toolStripSeparator22;
         private ToolStripMenuItem openStartupManagerToolStripMenuItem;
-        internal OLVColumn olvColumnStartup;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnStartup;
         private Panel listViewPanel;
         private ToolStripMenuItem disableAutostartToolStripMenuItem;
-        internal OLVColumn olvColumnRating;
+        internal ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry> olvColumnRating;
         private ToolStripMenuItem rateToolStripMenuItem;
         private ToolStripMenuItem rateToolStripMenuItem1;
         private ToolStripButton toolStripButtonTarget;
@@ -1783,7 +1758,6 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripMenuItem toolStripMenuItem15;
         private ToolStripMenuItem toolStripMenuItem16;
         private ToolStripMenuItem openSystemRestoreToolStripMenuItem;
-        private Klocman.Forms.SplashScreen splashScreen1;
         private ToolStripSeparator toolStripSeparator3;
         private ToolStripMenuItem runToolStripMenuItem;
         private ToolStripMenuItem viewUpdatesToolStripMenuItem;

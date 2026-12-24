@@ -533,4 +533,25 @@
   <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
     <value>Verantwortung übernehmen</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Programme</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Programm oder Herausgeber suchen</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Mehr</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Suche löschen</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
 </root>

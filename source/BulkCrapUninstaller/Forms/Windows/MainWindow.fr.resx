@@ -542,4 +542,25 @@
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>Voir les Invalides</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Applications</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Rechercher une application ou un éditeur</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtres</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Effacer la recherche</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Colonnes</value>
+  </data>
 </root>

@@ -542,4 +542,25 @@
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>查看无效项</value>
   </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>应用程序</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>搜索应用程序或发布者</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>筛选条件</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>清除搜索</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>选择列</value>
+  </data>
 </root>

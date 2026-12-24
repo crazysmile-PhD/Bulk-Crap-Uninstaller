@@ -16,16 +16,16 @@ namespace BulkCrapUninstaller.Forms
         {
             InitializeComponent();
 
-            olvColumnEnabled.AspectGetter = rowObject => ((RelatedApplicationEntry)rowObject).Enabled;
-            olvColumnEnabled.AspectPutter = (rowObject, value) => ((RelatedApplicationEntry)rowObject).Enabled = (bool)value;
+            olvColumnEnabled.Value = rowObject => rowObject.Enabled;
+            olvColumnEnabled.SetChecked = (rowObject, value) => rowObject.Enabled = value;
 
-            olvColumnRelatedApps.AspectGetter = rowObject => string.Join(", ",
-                ((RelatedApplicationEntry)rowObject).RelatedEntries.Select(x => x.DisplayName).ToArray());
+            olvColumnRelatedApps.Value = rowObject => string.Join(", ",
+                rowObject.RelatedEntries.Select(x => x.DisplayName).ToArray());
 
-            olvColumnName.AspectGetter = rowObject => ((RelatedApplicationEntry)rowObject).Entry.DisplayName;
+            olvColumnName.Value = rowObject => rowObject.Entry.DisplayName;
         }
 
-        private IEnumerable<RelatedApplicationEntry> Entries => (objectListView1.Objects ?? Enumerable.Empty<RelatedApplicationEntry>()).Cast<RelatedApplicationEntry>();
+        private IEnumerable<RelatedApplicationEntry> Entries => objectListView1.Objects;
 
         public IEnumerable<ApplicationUninstallerEntry> GetResults()
         {
