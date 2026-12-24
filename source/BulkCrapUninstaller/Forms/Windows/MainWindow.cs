@@ -128,8 +128,6 @@ namespace BulkCrapUninstaller.Forms
 
             filterEditor1.ComparisonMethodChanged += SearchCriteriaChanged;
 
-            MessageBoxes.DefaultOwner = this;
-            LoadingDialog.DefaultOwner = this;
             PremadeDialogs.DefaultOwner = this;
 
             ConfigureShortcuts();
@@ -246,7 +244,7 @@ namespace BulkCrapUninstaller.Forms
                 if (treeMap1.Visible) treeMap1.Invalidate();
             }
             toolStripLabelStatus.Text = remaining == 0 ? string.Empty
-                : string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_ProcessingUninstallers, remaining);
+                : UiText.Format(Localisable.MainWindow_Statusbar_ProcessingUninstallers, remaining);
         }
 
         private void ClearDisabledCache()
@@ -862,7 +860,7 @@ namespace BulkCrapUninstaller.Forms
         private void RefreshStatusbarTotalLabel(object sender, EventArgs e)
         {
             RefreshSelectionSummary();
-            toolStripLabelTotal.Text = string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_Total,
+            toolStripLabelTotal.Text = UiText.Format(Localisable.MainWindow_Statusbar_Total,
                 _listView.FilteredUninstallers.Count(), _listView.GetFilteredSize());
         }
 
@@ -896,7 +894,7 @@ namespace BulkCrapUninstaller.Forms
                 return;
             }
 
-            if (StringEditBox.ShowDialog(string.Format(CultureInfo.InvariantCulture, Localisable.MainWindow_Rename_Description, selected.DisplayName),
+            if (StringEditBox.ShowDialog(UiText.Format(Localisable.MainWindow_Rename_Description, selected.DisplayName),
                                          Localisable.MainWindow_Rename_Title, selected.DisplayName, Buttons.ButtonOk, Buttons.ButtonCancel,
                                          out var output))
             {
@@ -960,22 +958,8 @@ namespace BulkCrapUninstaller.Forms
         private void settingsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             using (var sw = new SettingsWindow())
-                sw.ShowDialog();
+                sw.ShowDialog(this);
             if (!_listView.HasCurrentSources) _listView.InitiateListRefresh();
-        }
-
-        private void OnClickStartSetupWizard(object sender, EventArgs e)
-        {
-            StartSetupWizard(true);
-        }
-
-        private void StartSetupWizard(bool canExit)
-        {
-            using (var wizard = new FirstStartBox(canExit))
-            {
-                wizard.StartPosition = FormStartPosition.CenterParent;
-                wizard.ShowDialog(this);
-            }
         }
 
         private void toolsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
@@ -1035,7 +1019,7 @@ namespace BulkCrapUninstaller.Forms
         {
             if (_listView == null) return;
             toolStripLabelStatus.Text = _listView.SelectedUninstallerCount > 0
-                ? string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_StatusSelection, _listView.SelectedUninstallerCount)
+                ? UiText.Format(Localisable.MainWindow_Statusbar_StatusSelection, _listView.SelectedUninstallerCount)
                 : string.Empty;
 
             toolStripLabelSize.Text = _listView.GetSelectedSize().ToString();

@@ -437,9 +437,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Abrir &amp;ajuda</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Iniciar o assistente de configuração</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Verificar atualizações</value>
   </data>

@@ -338,9 +338,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Otwórz &amp;pomoc</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Uruchom kreator konfiguracji</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Sprawdź uaktualnienia</value>
   </data>

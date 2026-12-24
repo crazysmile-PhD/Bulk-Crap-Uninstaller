@@ -476,9 +476,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Öppna &amp;hjälp</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Starta installationsguiden</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Sök efter uppdateringar</value>
   </data>

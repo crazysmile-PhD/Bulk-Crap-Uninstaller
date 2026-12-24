@@ -473,9 +473,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;ヘルプを開く</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>セットアップウィザードを開始</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>アップデートを確認</value>
   </data>

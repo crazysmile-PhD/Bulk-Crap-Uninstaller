@@ -37,7 +37,6 @@ internal sealed class LoadingDialog : Form
     private bool _finished;
     private bool _released;
 
-    internal static Form? DefaultOwner { get; set; }
     internal Exception? Error { get; private set; }
 
     private LoadingDialog(string title, Action<LoadingProgress> work)
@@ -217,7 +216,7 @@ internal sealed class LoadingDialog : Form
     }
 
     private static Form? GetOwner(Form? owner) =>
-        (owner ?? DefaultOwner) is { IsHandleCreated: true, IsDisposed: false } valid ? valid : null;
+        (owner ?? PremadeDialogs.DefaultOwner) is { IsHandleCreated: true, IsDisposed: false } valid ? valid : null;
 
     internal static LoadingDialog Show(Form? owner, string title, Action<LoadingProgress> work)
     {

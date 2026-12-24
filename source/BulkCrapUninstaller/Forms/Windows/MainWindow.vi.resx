@@ -476,9 +476,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Mở tài liệu hướng dẫn (&amp;H)</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chạy "Setup Wizard"</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Kiểm tra cập nhật</value>
   </data>

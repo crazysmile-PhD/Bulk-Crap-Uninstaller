@@ -1964,12 +1964,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Open &amp;help</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>194, 22</value>
-  </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Start setup wizard</value>
-  </data>
   <data name="toolStripSeparator16.Size" type="System.Drawing.Size, System.Drawing">
     <value>191, 6</value>
   </data>
@@ -3149,12 +3143,6 @@
     <value>openHelpToolStripMenuItem</value>
   </data>
   <data name="&gt;&gt;openHelpToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;startSetupWizardToolStripMenuItem.Name" xml:space="preserve">
-    <value>startSetupWizardToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;startSetupWizardToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;toolStripSeparator16.Name" xml:space="preserve">

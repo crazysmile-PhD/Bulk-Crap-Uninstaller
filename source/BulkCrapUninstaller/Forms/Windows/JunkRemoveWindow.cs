@@ -294,7 +294,7 @@ namespace BulkCrapUninstaller.Forms
                     negatives = string.Join("\n", items);
             }
 
-            MessageBox.Show(string.Format(CultureInfo.CurrentCulture, Localisable.JunkRemove_Details_Message,
+            MessageBox.Show(UiText.Format(Localisable.JunkRemove_Details_Message,
                 item.Confidence.RawConfidence, positives, negatives), Localisable.JunkRemove_Details_Title,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }

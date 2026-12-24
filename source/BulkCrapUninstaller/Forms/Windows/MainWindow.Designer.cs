@@ -212,7 +212,6 @@ namespace BulkCrapUninstaller.Forms
             settingsToolStripMenuItem = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
             openHelpToolStripMenuItem = new ToolStripMenuItem();
-            startSetupWizardToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator16 = new ToolStripSeparator();
             checkForUpdatesToolStripMenuItem = new ToolStripMenuItem();
             submitFeedbackToolStripMenuItem = new ToolStripMenuItem();
@@ -1039,7 +1038,7 @@ namespace BulkCrapUninstaller.Forms
             settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
             settingsToolStripMenuItem.Click += settingsToolStripMenuItem_Click;
 
-            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openHelpToolStripMenuItem, startSetupWizardToolStripMenuItem, toolStripSeparator16, checkForUpdatesToolStripMenuItem, submitFeedbackToolStripMenuItem, toolStripSeparator18, resetSettingsToolStripMenuItem, uninstallBCUninstallToolstripMenuItem, toolStripSeparator17, aboutToolStripMenuItem });
+            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openHelpToolStripMenuItem, toolStripSeparator16, checkForUpdatesToolStripMenuItem, submitFeedbackToolStripMenuItem, toolStripSeparator18, resetSettingsToolStripMenuItem, uninstallBCUninstallToolstripMenuItem, toolStripSeparator17, aboutToolStripMenuItem });
             helpToolStripMenuItem.Name = "helpToolStripMenuItem";
             resources.ApplyResources(helpToolStripMenuItem, "helpToolStripMenuItem");
             helpToolStripMenuItem.DropDownOpening += helpToolStripMenuItem_DropDownOpening;
@@ -1049,9 +1048,6 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(openHelpToolStripMenuItem, "openHelpToolStripMenuItem");
             openHelpToolStripMenuItem.Click += openHelpToolStripMenuItem_Click;
 
-            startSetupWizardToolStripMenuItem.Name = "startSetupWizardToolStripMenuItem";
-            resources.ApplyResources(startSetupWizardToolStripMenuItem, "startSetupWizardToolStripMenuItem");
-            startSetupWizardToolStripMenuItem.Click += OnClickStartSetupWizard;
 
             toolStripSeparator16.Name = "toolStripSeparator16";
             resources.ApplyResources(toolStripSeparator16, "toolStripSeparator16");
@@ -1245,7 +1241,6 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripSeparator toolStripSeparator16;
         private ToolStripSeparator toolStripSeparator17;
         private ToolStripSeparator toolStripSeparator4;
-        private ToolStripMenuItem startSetupWizardToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator18;
         private ToolStripSeparator toolStripSeparator19;
         private ToolStripMenuItem settingsToolStripMenuItem;

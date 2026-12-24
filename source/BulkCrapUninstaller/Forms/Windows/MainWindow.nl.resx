@@ -377,9 +377,6 @@
   <data name="toolsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Gereedschappen</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Setup assistent starten</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Naar updates zoeken</value>
   </data>

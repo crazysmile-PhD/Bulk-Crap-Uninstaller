@@ -482,9 +482,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>打开帮助</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>启动设置向导</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>检查更新</value>
   </data>

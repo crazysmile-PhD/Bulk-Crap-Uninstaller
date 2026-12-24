@@ -311,9 +311,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Ouvrir l'&amp;aide</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Démarrer l'assistant d'installation</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Vérifier les mises à jour</value>
   </data>

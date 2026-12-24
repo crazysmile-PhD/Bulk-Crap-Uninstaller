@@ -708,4 +708,5 @@ The lists are separated by a single newline.</comment>
   <data name="CleanupSelectionConflict" xml:space="preserve"><value>移除目前選取的項目也會刪除未勾選的項目。請取消勾選上層資料夾或登錄機碼，或重新檢查重疊的項目，包括隱藏的列。</value></data>
   <data name="ReportGitHub" xml:space="preserve"><value>BCU 會開啟已填好版本和錯誤類型的 GitHub 草稿，並在檔案總管選取 ZIP。請先檢查檔案，拖入頁面時 GitHub 就會收到附件。</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>BCU 發生嚴重錯誤，將在關閉此視窗後結束。</value></data>
+  <data name="OpenReleasePage" xml:space="preserve"><value>要開啟 GitHub 發行頁面下載更新嗎？</value></data>
 </root>

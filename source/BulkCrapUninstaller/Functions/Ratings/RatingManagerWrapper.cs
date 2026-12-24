@@ -75,7 +75,7 @@ internal sealed class RatingManagerWrapper
             return;
         }
         var title = targets.Length == 1 ? targets[0].DisplayName :
-            string.Format(CultureInfo.CurrentCulture, Localisable.RateTitle_Counted, targets.Length);
+            UiText.Format(Localisable.RateTitle_Counted, targets.Length);
         var result = RatingPopup.ShowRateDialog(MessageBoxes.DefaultOwner, title, location);
         if (result == UninstallerRating.Unknown) return;
         try

@@ -467,9 +467,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Ya&amp;rdım'ı aç</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kurulum sihirbazını başlat</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Güncellemeleri kontrol et</value>
   </data>

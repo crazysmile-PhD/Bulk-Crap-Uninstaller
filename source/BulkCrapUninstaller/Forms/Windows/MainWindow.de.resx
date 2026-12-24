@@ -320,9 +320,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Hilfe öffnen</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Setup-Assistenten starten</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Nach Updates suchen</value>
   </data>

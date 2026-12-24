@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -22,14 +23,14 @@ namespace BulkCrapUninstaller.Functions
 {
     internal static class MessageBoxes
     {
-        public enum PressedButton
+        internal enum PressedButton
         {
             Cancel,
             Yes,
             No
         }
 
-        public static Form DefaultOwner { get; set; }
+        internal static Form? DefaultOwner => PremadeDialogs.DefaultOwner;
 
         internal static void IncompleteScan(bool inventory, IEnumerable<Exception> warnings)
         {
@@ -45,10 +46,11 @@ namespace BulkCrapUninstaller.Functions
         internal static bool ConfirmVendorCleanup(IEnumerable<BulkUninstallEntry> entries)
         {
             var names = string.Join(Environment.NewLine, entries.Select(item => "• " + item.UninstallerEntry.DisplayName));
-            var message = string.Format(CultureInfo.CurrentCulture,
-                Localisable.ResourceManager.GetString("VendorCleanupReview", CultureInfo.CurrentUICulture), names);
+            var template = Localisable.ResourceManager.GetString("VendorCleanupReview", CultureInfo.CurrentUICulture);
+            if (string.IsNullOrEmpty(template)) return false;
+            var message = UiText.Format(template, names);
             return MessageBox.Show(DefaultOwner, message, Localisable.MessageBoxes_Title_Junk_Leftover_removal,
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }
 
         public static void RatingsDisabled()
@@ -64,7 +66,6 @@ namespace BulkCrapUninstaller.Functions
                 Localisable.MessageBoxes_RatingUnavailable_Message,
                 Localisable.MessageBoxes_RatingErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-
 
         internal static PressedButton BackupFailedQuestion(string exMessage, Form owner)
         {
@@ -117,10 +118,6 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Warning, Buttons.ButtonOk));
         }
 
-
-
-
-
         internal static bool ConfirmLowConfidenceQuestion(Form owner)
         {
             return CustomMessageBox.ShowDialog(owner ?? DefaultOwner,
@@ -136,13 +133,13 @@ namespace BulkCrapUninstaller.Functions
             return CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisable.MessageBoxes_DeleteRegKeysConfirmation_Title,
                     Localisable.MessageBoxes_DeleteRegKeysConfirmation_Message,
-                    string.Format(CultureInfo.InvariantCulture, Localisable.MessageBoxes_DeleteRegKeysConfirmation_Details,
+                    UiText.Format(Localisable.MessageBoxes_DeleteRegKeysConfirmation_Details,
                         string.Join("\n", affectedKeyNames)),
                     SystemIcons.Question, Buttons.ButtonRemove, Buttons.ButtonCancel)) ==
                    CustomMessageBox.PressedButton.Middle;
         }
 
-        internal static void ExportFailed(string exMessage, Form owner)
+        internal static void ExportFailed(string exMessage, Form? owner)
         {
             CustomMessageBox.ShowDialog(owner ?? DefaultOwner, new CmbBasicSettings(Localisable.MessageBoxes_ExportFailed_Title,
                 Localisable.MessageBoxes_ExportFailed_Message,
@@ -152,7 +149,7 @@ namespace BulkCrapUninstaller.Functions
 
         internal static string GetSystemRestoreDescription(int count)
         {
-            return string.Format(CultureInfo.InvariantCulture, Localisable.MessageBoxes_GetSystemRestoreDescription, count);
+            return UiText.Format(Localisable.MessageBoxes_GetSystemRestoreDescription, count);
         }
 
         internal static void InvalidNewEntryName()
@@ -160,14 +157,10 @@ namespace BulkCrapUninstaller.Functions
             CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisable.MessageBoxes_Title_Rename_uninstaller,
                     Localisable.MessageBoxes_InvalidNewEntryName_Message,
-                    string.Format(CultureInfo.InvariantCulture, Localisable.MessageBoxes_InvalidNewEntryName_Details,
+                    UiText.Format(Localisable.MessageBoxes_InvalidNewEntryName_Details,
                         string.Join(" ", Path.GetInvalidPathChars().Where(static ch => !char.IsControl(ch)))),
                     SystemIcons.Warning, Buttons.ButtonOk));
         }
-
-
-
-
 
         internal static bool LookForJunkQuestion()
         {
@@ -208,7 +201,6 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Information, Buttons.ButtonOk));
         }
 
-
         internal static void NothingToCopy()
         {
             MessageBox.Show(
@@ -237,7 +229,7 @@ namespace BulkCrapUninstaller.Functions
             }
 
             return (sourceDirCount == 1) || (MessageBox.Show(
-                string.Format(CultureInfo.CurrentCulture, Localisable.MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple, sourceDirCount),
+                UiText.Format(Localisable.MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple, sourceDirCount),
                 Localisable.MessageBoxes_Title_Open_directories, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.Cancel);
         }
 
@@ -293,35 +285,29 @@ namespace BulkCrapUninstaller.Functions
             }
 
             return (sourceDirCount == 1) || (MessageBox.Show(
-                string.Format(CultureInfo.CurrentCulture, Localisable.MessageBoxes_OpenUrlsMessageBox_OpenMultiple_Message, sourceDirCount),
+                UiText.Format(Localisable.MessageBoxes_OpenUrlsMessageBox_OpenMultiple_Message, sourceDirCount),
                 Localisable.MessageBoxes_Title_Open_urls, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.Cancel);
         }
-
-
-
 
         internal static void ProtectedItemError(string affectedKeyName)
         {
             CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisable.MessageBoxes_Title_Modify_protected_items,
                     Localisable.MessageBoxes_ProtectedItemError_Message,
-                    string.Format(CultureInfo.InvariantCulture, Localisable.MessageBoxes_ProtectedItemError_Details, affectedKeyName),
+                    UiText.Format(Localisable.MessageBoxes_ProtectedItemError_Details, affectedKeyName),
                     SystemIcons.Error, Buttons.ButtonOk));
         }
 
-
-
-
         internal static PressedButton ProtectedItemsWarningQuestion(string[] affectedKeyNames)
         {
-            if (!affectedKeyNames.Any())
+            if (affectedKeyNames.Length == 0)
                 return PressedButton.Yes;
 
             switch (
                 CustomMessageBox.ShowDialog(DefaultOwner,
                     new CmbBasicSettings(Localisable.MessageBoxes_Title_Modify_protected_items,
                         Localisable.MessageBoxes_ProtectedItemsWarningQuestion_Message,
-                        string.Format(CultureInfo.InvariantCulture, Localisable.MessageBoxes_ProtectedItemsWarningQuestion_Details,
+                        UiText.Format(Localisable.MessageBoxes_ProtectedItemsWarningQuestion_Details,
                             string.Join("\n", affectedKeyNames)),
                         SystemIcons.Warning, Buttons.ButtonRemove, Buttons.ButtonCancel)))
             {
@@ -346,7 +332,7 @@ namespace BulkCrapUninstaller.Functions
                 CustomMessageBox.ShowDialog(DefaultOwner,
                     new CmbBasicSettings(Localisable.MessageBoxes_Title_Quiet_uninstall,
                         Localisable.MessageBoxes_QuietUninstallersNotAvailableQuestion_Message,
-                        string.Format(CultureInfo.InvariantCulture, Localisable.MessageBoxes_QuietUninstallersNotAvailableQuestion_Details,
+                        UiText.Format(Localisable.MessageBoxes_QuietUninstallersNotAvailableQuestion_Details,
                             string.Join("\n", nonQuiet)),
                         SystemIcons.Question, Buttons.ButtonUseLoud, Buttons.ButtonRemove, Buttons.ButtonCancel), check);
 
@@ -419,7 +405,7 @@ namespace BulkCrapUninstaller.Functions
                 return PressedButton.Yes;
 
             switch (MessageBox.Show(
-                string.Format(CultureInfo.CurrentCulture, Localisable.MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple,
+                UiText.Format(Localisable.MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple,
                     sourceDirCount),
                 Localisable.MessageBoxes_Title_Open_directories, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning))
             {
@@ -458,12 +444,6 @@ namespace BulkCrapUninstaller.Functions
                     return PressedButton.Cancel;
             }
         }
-
-
-
-
-
-
 
         internal static PressedButton TaskStopConfirmation(Form ownerForm)
         {
@@ -505,13 +485,13 @@ namespace BulkCrapUninstaller.Functions
 
         internal static bool UpdateAskToDownload(Version latestVersion)
         {
-            if (latestVersion == null) throw new ArgumentNullException(nameof(latestVersion));
+            ArgumentNullException.ThrowIfNull(latestVersion);
 
             return CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisable.MessageBoxes_Title_Search_for_updates,
-                    string.Format(CultureInfo.CurrentCulture, Localisable.MessageBoxes_UpdateAskToDownload_Message, latestVersion),
+                    UiText.Format(Localisable.MessageBoxes_UpdateAskToDownload_Message, latestVersion),
 
-                    string.Format(CultureInfo.CurrentCulture, "Do you want to open the download page to get the latest version of BCUninstaller?"),
+                    Localisable.ResourceManager.GetString("OpenReleasePage", CultureInfo.CurrentUICulture) ?? string.Empty,
                     SystemIcons.Information, Buttons.ButtonYes, Buttons.ButtonNo)) == CustomMessageBox.PressedButton.Middle;
         }
 
@@ -539,51 +519,20 @@ namespace BulkCrapUninstaller.Functions
             CustomMessageBox.ShowDialog(owner,
                 new CmbBasicSettings(Localisable.MessageBoxes_ForceRunUninstallFailedError_Title,
                     Localisable.MessageBoxes_ForceRunUninstallFailedError_Header,
-                    string.Format(CultureInfo.InvariantCulture, Localisable.MessageBoxes_ForceRunUninstallFailedError_Message,
-                        string.Join("\n", failed.ToArray())),
+                    UiText.Format(Localisable.MessageBoxes_ForceRunUninstallFailedError_Message,
+                        string.Join("\n", failed)),
                     SystemIcons.Error, Buttons.ButtonClose));
         }
 
+        public static void DisplayHelp() => OpenDocument(Resources.HelpFilename);
+        public static void DisplayLicense() => OpenDocument(Resources.LicenceFilename);
+        public static void DisplayPrivacyPolicy() => OpenDocument(Resources.PrivacyPolicyFilename);
 
-
-
-
-
-
-
-
-        public static void DisplayHelp()
+        private static void OpenDocument(string filename)
         {
-            var path = GetBundledFilePath(Resources.HelpFilename);
-            if (path != null) PremadeDialogs.StartProcessSafely(path);
-        }
-
-        public static void DisplayLicense()
-        {
-            var path = GetBundledFilePath(Resources.LicenceFilename);
-            if (path != null) PremadeDialogs.StartProcessSafely(path);
-        }
-
-        public static void DisplayPrivacyPolicy()
-        {
-            var path = GetBundledFilePath(Resources.PrivacyPolicyFilename);
-            if (path != null) PremadeDialogs.StartProcessSafely(path);
-        }
-
-        public static string GetBundledFilePath(string filename)
-        {
-            var path = Path.Combine(Program.AssemblyLocation.FullName, filename);
-            if (!File.Exists(path))
-            {
-                path = Path.Combine(Program.AssemblyLocation.FullName, "..", filename);
-                if (!File.Exists(path))
-                {
-                    MessageBox.Show("Could not find file " + filename);
-                    path = null;
-                }
-            }
-
-            return path;
+            var path = Path.Combine(AppContext.BaseDirectory, filename);
+            if (File.Exists(path)) PremadeDialogs.StartProcessSafely(path);
+            else PremadeDialogs.GenericError(Localisable.Error_FileNotFound + Environment.NewLine + path);
         }
 
         public static bool AskToRetryFailedQuietAsLoud(Form owner, IEnumerable<string> failedNames)
@@ -592,7 +541,7 @@ namespace BulkCrapUninstaller.Functions
                 new CmbBasicSettings(Localisable.MessageBoxes_AskToRetryFailedQuietAsLoud_Title,
                     Localisable.MessageBoxes_AskToRetryFailedQuietAsLoud_Header,
                     string.Format(CultureInfo.InvariantCulture, "{0}\n\n{1}", Localisable.MessageBoxes_AskToRetryFailedQuietAsLoud_Details,
-                        string.Join("\n", failedNames.OrderBy(x => x).ToArray())),
+                        string.Join("\n", failedNames.Order())),
                     SystemIcons.Question, Buttons.ButtonYes, Buttons.ButtonNo)) == CustomMessageBox.PressedButton.Middle;
         }
 
@@ -624,39 +573,17 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        public static string SelectFolder(string title)
+        public static string? SelectFolder(string title)
         {
-            try
-            {
-                var dialog = new FolderBrowserDialog
-                {
-                    AutoUpgradeEnabled = true,
-                    Description = title,
-                    UseDescriptionForTitle = true,
-                };
-
-                return dialog.ShowDialog() == DialogResult.OK ? dialog.SelectedPath : null;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-
-                var dialog = new FolderBrowserDialog
-                {
-                    RootFolder = Environment.SpecialFolder.Desktop,
-                    Description = title,
-                    ShowNewFolderButton = false
-                };
-
-                return dialog.ShowDialog() == DialogResult.OK ? dialog.SelectedPath : null;
-            }
+            using var dialog = new FolderBrowserDialog { Description = title, UseDescriptionForTitle = true };
+            return dialog.ShowDialog(Form.ActiveForm ?? DefaultOwner) == DialogResult.OK ? dialog.SelectedPath : null;
         }
 
         public static void CantRenameUninstallerKind(string displayName, UninstallerType uninstallerKind)
         {
             CustomMessageBox.ShowDialog(DefaultOwner, new CmbBasicSettings(Localisable.MessageBoxes_Title_Rename_uninstaller,
-                                                                           string.Format(Localisable.MessageBoxes_CantRenameUninstallerKind_Title, displayName),
-                                                                           string.Format(Localisable.MessageBoxes_CantRenameUninstallerKind_Details, uninstallerKind.GetLocalisedName()),
+                                                                           UiText.Format(Localisable.MessageBoxes_CantRenameUninstallerKind_Title, displayName),
+                                                                           UiText.Format(Localisable.MessageBoxes_CantRenameUninstallerKind_Details, uninstallerKind.GetLocalisedName()),
                                                                            SystemIcons.Error, Buttons.ButtonOk));
         }
     }

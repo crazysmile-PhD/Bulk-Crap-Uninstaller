@@ -332,9 +332,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Otevřít &amp;Pomoc</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Spustit průvodce nastavením</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Kontrola aktualizací</value>
   </data>

@@ -377,9 +377,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Apri &amp;Guida in linea</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Avvia assistente configurazione</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Controlla aggiornamenti</value>
   </data>

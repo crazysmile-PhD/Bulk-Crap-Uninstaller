@@ -422,9 +422,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>فتح &amp;التعليمات</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>بدء تشغيل معالج الاعداد</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>التحقق من وجود تحديثات</value>
   </data>

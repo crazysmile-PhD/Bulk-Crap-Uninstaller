@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable annotations
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -10,7 +11,7 @@ using BulkCrapUninstaller.Functions.Ratings;
 
 namespace BulkCrapUninstaller.Forms
 {
-    public partial class RatingPopup : Form
+    internal partial class RatingPopup : Form
     {
         private UninstallerRating _result = UninstallerRating.Unknown;
 
@@ -19,20 +20,12 @@ namespace BulkCrapUninstaller.Forms
             InitializeComponent();
         }
 
-        public static UninstallerRating ShowRateDialog(Form owner, string applicationName)
+        internal static UninstallerRating ShowRateDialog(Form? owner, string applicationName, Point mouseLocation)
         {
-            return ShowRateDialog(owner, applicationName, Point.Empty);
-        }
-
-        public static UninstallerRating ShowRateDialog(Form owner, string applicationName, Point mouseLocation)
-        {
-            if (owner == null)
-                throw new ArgumentNullException(nameof(owner));
-
             using (var window = new RatingPopup())
             {
                 window.Text += " " + applicationName;
-                window.Icon = owner.Icon;
+                if (owner != null) window.Icon = owner.Icon;
 
                 if (mouseLocation.IsEmpty)
                     window.StartPosition = FormStartPosition.CenterParent;

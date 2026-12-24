@@ -362,9 +362,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Открыть &amp;справку</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Мастер настройки</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Проверить обновления</value>
   </data>

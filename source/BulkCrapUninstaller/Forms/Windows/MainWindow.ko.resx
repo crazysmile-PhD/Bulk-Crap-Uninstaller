@@ -472,9 +472,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>도움말 열기 (&amp;O)</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>설정 마법사를 시작</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>판올림을 검사</value>
   </data>

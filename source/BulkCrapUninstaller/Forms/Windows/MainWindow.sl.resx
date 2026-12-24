@@ -335,9 +335,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Odpri po&amp;moč</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Zažni čarovnika za namestitev</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Preveri obstoj posodobitev</value>
   </data>

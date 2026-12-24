@@ -383,9 +383,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Sú&amp;gó megnyitása</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Telepítővarázsló elindítása</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Frissítések ellenőrzése</value>
   </data>

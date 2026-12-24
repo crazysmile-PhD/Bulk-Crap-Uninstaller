@@ -175,7 +175,7 @@ internal sealed partial class MainWindow
     {
         var count = _listView?.SelectedUninstallerCount ?? 0;
         _selectionSummary.Text = count == 0 ? string.Empty :
-            string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_StatusSelection, count)
+            UiText.Format(Localisable.MainWindow_Statusbar_StatusSelection, count)
             + "   ·   " + _listView?.GetSelectedSize();
         _selectionSummary.Visible = count > 0;
         if (SystemInformation.HighContrast) return;
