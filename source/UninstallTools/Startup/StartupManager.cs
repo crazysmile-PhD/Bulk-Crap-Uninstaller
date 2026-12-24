@@ -17,8 +17,7 @@ namespace UninstallTools.Startup
     {
 
         internal static bool IsAccessFailure(Exception error) =>
-            ExternalFailure.Deployment(error) || error is System.Management.ManagementException or
-                System.Runtime.InteropServices.ExternalException or System.Xml.XmlException or InvalidDataException;
+            ExternalFailure.Deployment(error) || error is System.Runtime.InteropServices.ExternalException or System.Xml.XmlException or InvalidDataException;
 
         public static IReadOnlyList<StartupDiscoverySource> CreateDefaultSources() => new[]
         {

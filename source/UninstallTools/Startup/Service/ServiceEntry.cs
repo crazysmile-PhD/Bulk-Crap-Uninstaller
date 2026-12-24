@@ -35,13 +35,13 @@ public sealed class ServiceEntry : StartupEntryBase
         {
             if (Disabled == value) return;
             if (!CanModify) throw new IOException($"Cannot modify service {ProgramName}.");
-            _registration = ServiceEntryFactory.SetAutomatic(_registration, !value);
+            _registration = ServiceControlManager.SetAutomatic(_registration, !value);
         }
     }
 
-    internal override void DeleteCore() => ServiceEntryFactory.Delete(_registration);
+    internal override void DeleteCore() => ServiceControlManager.Delete(_registration);
 
-    public override bool StillExists() => ServiceEntryFactory.Matches(_registration);
+    public override bool StillExists() => ServiceControlManager.Matches(_registration);
 
     public override void CreateBackup(string backupPath)
     {

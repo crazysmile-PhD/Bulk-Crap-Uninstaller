@@ -15,8 +15,8 @@ namespace BulkCrapUninstallerTests;
 [STATestClass]
 public sealed class StartupWindowTests
 {
-    private static ServiceEntry App(string name, string mode = "Auto", string type = "Own Process") =>
-        new(new ServiceRegistration(name, name, type, $@"C:\Apps\{name}\service.exe", mode));
+    private static ServiceEntry App(string name, StartMode mode = StartMode.Automatic, ServiceHost type = ServiceHost.Own) =>
+        new(new ServiceRegistration(name, name, type, $@"C:\Apps\{name}\service.exe", mode, "Fixture"));
 
     [TestMethod]
     public void ReloadDoesNotBlockTheWindowAndSwitchingSourcesCannotRetainHiddenSelections()
@@ -26,8 +26,8 @@ public sealed class StartupWindowTests
         try
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hant");
-            var entries = new StartupEntryBase[] { App("Audio Studio"), App("Photo Editor", "Disabled"),
-                App("Video Export", "Manual"), App("Media Sync") };
+            var entries = new StartupEntryBase[] { App("Audio Studio"), App("Photo Editor", StartMode.Disabled),
+                App("Video Export", StartMode.Manual), App("Media Sync") };
             var uiThread = Environment.CurrentManagedThreadId;
             var loaderThread = uiThread;
             var source = new StartupDiscoverySource("Fixture", _ =>
@@ -95,7 +95,7 @@ public sealed class StartupWindowTests
         var app = App("Demo");
         Assert.IsTrue(StartupManagerWindow.CanEdit([app], false));
         Assert.IsFalse(StartupManagerWindow.CanEdit([app], true));
-        Assert.IsFalse(StartupManagerWindow.CanEdit([app, App("Shared", type: "Share Process")], false));
+        Assert.IsFalse(StartupManagerWindow.CanEdit([app, App("Shared", type: ServiceHost.Shared)], false));
         Assert.IsFalse(StartupManagerWindow.CanEdit([], false));
     }
 
