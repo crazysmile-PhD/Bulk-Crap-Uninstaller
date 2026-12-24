@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Functions;
-using Klocman.Localising;
 using ModelList;
 using UninstallTools;
 using UninstallTools.Uninstaller;

@@ -3,184 +3,163 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using BulkCrapUninstaller.Functions.Tools;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using BulkCrapUninstaller.Properties;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.IO;
-using Klocman.Localising;
 using UninstallTools;
+using Labels = Klocman.Properties.Localisation;
 
-namespace BulkCrapUninstaller.Functions
+namespace BulkCrapUninstaller.Functions;
+
+internal enum InfoType { Invalid, Overview, FileInfo, Certificate, Registry }
+
+internal static class AppPropertiesGatherer
 {
-    using SingleProperty = KeyValuePair<string, object>;
-
-    internal enum InfoType
+    internal static DataTable GetInfo(ApplicationUninstallerEntry entry, InfoType infoType)
     {
-        Invalid = 0,
-        Overview,
-        FileInfo,
-        Certificate,
-        Registry
+        var table = new DataTable { Locale = CultureInfo.CurrentCulture };
+        table.Columns.Add(Localisable.PropertiesWindow_Table_Name, typeof(string));
+        table.Columns.Add(Localisable.PropertiesWindow_Table_Value, typeof(string));
+        try
+        {
+            switch (infoType)
+            {
+                case InfoType.Overview:
+                    foreach (var property in ApplicationProperty.All)
+                        Add(table, property.DisplayName, property.Read(entry));
+                    break;
+                case InfoType.FileInfo:
+                    AddFile(table, entry);
+                    break;
+                case InfoType.Registry:
+                    AddRegistry(table, entry);
+                    break;
+                case InfoType.Certificate:
+                    AddCertificate(table, entry.GetCertificate());
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(infoType));
+            }
+        }
+        catch (Exception ex) when (ExternalFailure.Windows(ex) ||
+                                   ex is CryptographicException or NotSupportedException or InvalidOperationException)
+        {
+            AddError(table, ex.Message);
+        }
+        return table;
     }
 
-    internal static class AppPropertiesGatherer
+    private static void Add(DataTable table, string name, object? value)
     {
-        public static DataTable GetInfo(ApplicationUninstallerEntry entry, InfoType infoType)
+        var text = value switch
         {
-            try
-            {
-                switch (infoType)
-                {
-                    case InfoType.Overview:
-                        return ExtractOverview(entry);
+            null => null,
+            Guid guid when guid == Guid.Empty => null,
+            DateTime date when date == default => null,
+            bool flag => flag.ToYesNo(),
+            Enum item => item.GetLocalisedName(),
+            byte[] bytes => Convert.ToHexString(bytes),
+            ICollection items => string.Join(" | ", items.Cast<object>()),
+            _ => value.ToString()
+        };
+        if (!string.IsNullOrEmpty(text)) table.Rows.Add(name, text);
+    }
 
-                    case InfoType.FileInfo:
-                        return ExtractFileInfo(entry);
+    private static void AddError(DataTable table, string message) =>
+        table.Rows.Add(Localisable.PropertiesWindow_Table_Error, message);
 
-                    case InfoType.Registry:
-                        return ExtractRegistryInfo(entry);
+    private static void AddRegistry(DataTable table, ApplicationUninstallerEntry entry)
+    {
+        using var key = entry.IsRegistered ? entry.OpenRegKey() : null;
+        if (key == null)
+        {
+            AddError(table, Localisable.PropertiesWindow_Table_ErrorMissingRegistry);
+            return;
+        }
+        foreach (var name in key.GetValueNames())
+            Add(table, name, key.GetValue(name, null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames));
+    }
 
-                    case InfoType.Certificate:
-                        return ExtractCertificateInfo(entry);
-
-                    default:
-                        throw new InvalidOperationException("Selected tab is invalid or not supported.");
-                }
-            }
-            catch (Exception ex)
-            {
-                return GetError(ex.Message);
-            }
+    private static void AddFile(DataTable table, ApplicationUninstallerEntry entry)
+    {
+        var path = entry.UninstallerFullFilename;
+        if (entry.UninstallerKind == UninstallerType.Msiexec)
+        {
+            AddError(table, Localisable.PropertiesWindow_Table_ErrorMsi);
+            return;
+        }
+        if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || path.Contains('\0'))
+        {
+            AddError(table, Localisable.PropertiesWindow_Table_ErrorMissingUninstaller);
+            return;
         }
 
-        private static void ConvertPropertiesIntoDataTable(IEnumerable<SingleProperty> lq, DataTable dt)
+        var file = new FileInfo(path);
+        if (!file.Exists)
         {
-            foreach (var kvp in lq.OrderBy(x => x.Key))
-            {
-                if (kvp.Value == null)
-                    continue;
+            AddError(table, Localisable.PropertiesWindow_Table_ErrorDoesntExist);
+            return;
+        }
+        Add(table, Labels.FileInfo_CreationTime, file.CreationTime);
+        Add(table, Labels.FileInfo_LastAccessTime, file.LastAccessTime);
+        Add(table, Labels.FileInfo_LastWriteTime, file.LastWriteTime);
+        Add(table, Labels.FileInfo_Attributes, file.Attributes);
+        Add(table, Labels.FileInfo_IsReadOnly, file.IsReadOnly);
+        Add(table, Labels.FileInfo_FullName, file.FullName);
+        Add(table, Labels.FileInfo_FileName, file.Name);
+        Add(table, Labels.FileInfo_Size, FileSize.FromBytes(file.Length));
+        Add(table, Labels.FileInfo_Directory, file.DirectoryName);
+        Add(table, Labels.FileInfo_Exists, file.Exists);
 
-                if (kvp.Value is Guid guid && guid.IsEmpty())
-                    continue;
+        var version = FileVersionInfo.GetVersionInfo(file.FullName);
+        Add(table, Labels.FileInfo_Comments, version.Comments);
+        Add(table, Labels.FileInfo_CompanyName, version.CompanyName);
+        Add(table, Labels.FileInfo_FileDescription, version.FileDescription);
+        Add(table, Labels.FileInfo_FileVersion, version.FileVersion);
+        Add(table, Labels.FileInfo_InternalName, version.InternalName);
+        Add(table, Labels.FileInfo_Language, version.Language);
+        Add(table, Labels.FileInfo_LegalCopyright, version.LegalCopyright);
+        Add(table, Labels.FileInfo_LegalTrademarks, version.LegalTrademarks);
+        Add(table, Labels.FileInfo_OriginalFilename, version.OriginalFilename);
+        Add(table, Labels.FileInfo_ProductName, version.ProductName);
+        Add(table, Labels.FileInfo_ProductVersion, version.ProductVersion);
+    }
 
-                if (kvp.Value is DateTime time && time.IsDefault())
-                    continue;
-                
-                if ((kvp.Value as Version)?.IsZeroOrNull() ?? false)
-                    continue;
-
-                string result;
-                
-                if (kvp.Value is bool b)
-                    result = b.ToYesNo();
-                else if (kvp.Value is Enum e)
-                    result = e.GetLocalisedName();
-                else if (kvp.Value is ICollection c)
-                    result = string.Join(" | ", c.Cast<object>().Select(x => x.ToString()).ToArray());
-                else
-                    result = kvp.Value.ToString();
-
-                if (!string.IsNullOrEmpty(result))
-                    dt.Rows.Add(kvp.Key, result);
-            }
+    private static void AddCertificate(DataTable table, X509Certificate2? cert)
+    {
+        if (cert == null)
+        {
+            AddError(table, Localisable.PropertiesWindow_Table_ErrorNoCertificate);
+            return;
         }
 
-        private static DataTable ExtractCertificateInfo(ApplicationUninstallerEntry tag)
-        {
-            var cert = tag.GetCertificate();
-
-            if (cert == null)
-                return GetError(Localisable.PropertiesWindow_Table_ErrorNoCertificate);
-
-            var localizedCert = new LocalizedX509Certificate2(cert);
-
-
-            var lq = from property in typeof(LocalizedX509Certificate2).GetProperties()
-                     select new SingleProperty(property.GetLocalisedName(), property.GetValue(localizedCert, new object[] { }));
-
-
-            var dt = GetCleanDataTable();
-            ConvertPropertiesIntoDataTable(lq.ToList(), dt);
-            return dt;
-        }
-
-        private static DataTable ExtractFileInfo(ApplicationUninstallerEntry tag)
-        {
-            if (string.IsNullOrEmpty(tag.UninstallerFullFilename))
-                throw new InvalidOperationException(Localisable.PropertiesWindow_Table_ErrorMissingUninstaller);
-
-            if (!File.Exists(tag.UninstallerFullFilename))
-            {
-                if (tag.UninstallerKind == UninstallerType.Msiexec)
-                    throw new NotSupportedException(Localisable.PropertiesWindow_Table_ErrorMsi);
-                throw new IOException(Localisable.PropertiesWindow_Table_ErrorDoesntExist);
-            }
-            
-            var fi = AdvancedFileInfo.FromPath(tag.UninstallerFullFilename);
-            
-            var lq = from property in typeof(AdvancedFileInfo).GetProperties()
-                     select new SingleProperty(property.GetLocalisedName(), property.GetValue(fi, new object[] { }));
-
-
-            var dt = GetCleanDataTable();
-            ConvertPropertiesIntoDataTable(lq, dt);
-            return dt;
-        }
-
-        private static DataTable ExtractOverview(ApplicationUninstallerEntry tag)
-        {
-            var lq = from property in typeof(ApplicationUninstallerEntry).GetProperties()
-                     select new SingleProperty(property.GetLocalisedName(), property.GetValue(tag, new object[] { }));
-
-
-            var dt = GetCleanDataTable();
-            ConvertPropertiesIntoDataTable(lq, dt);
-            return dt;
-        }
-
-        private static DataTable ExtractRegistryInfo(ApplicationUninstallerEntry tag)
-        {
-            if (!tag.IsRegistered)
-                throw new InvalidOperationException(Localisable.PropertiesWindow_Table_ErrorMissingRegistry);
-
-            var targetKey = tag.OpenRegKey();
-            var dt = GetCleanDataTable();
-
-            var valueNames = targetKey.GetValueNames();
-            foreach (var valueName in valueNames)
-            {
-                dt.Rows.Add(valueName, targetKey.GetValue(valueName));
-            }
-
-            targetKey.Close();
-            return dt;
-        }
-
-        private static DataTable GetCleanDataTable()
-        {
-            var dt = new DataTable {Locale = CultureInfo.InvariantCulture};
-            dt.Columns.Add(Localisable.PropertiesWindow_Table_Name, typeof(string));
-            dt.Columns.Add(Localisable.PropertiesWindow_Table_Value, typeof(string));
-            return dt;
-        }
-
-        private static DataTable GetError(string message)
-        {
-            return GetMessage(Localisable.PropertiesWindow_Table_Error, message);
-        }
-
-        private static DataTable GetMessage(string name, string message)
-        {
-            var dt = GetCleanDataTable();
-            dt.Rows.Add(name, message);
-            return dt;
-        }
+        static string? Label(Oid? id) => id?.FriendlyName ?? id?.Value;
+        Add(table, Localisable.LocalizedX509Certificate2_Archived, cert.Archived);
+        Add(table, Localisable.LocalizedX509Certificate2_Extensions,
+            string.Join(", ", cert.Extensions.Cast<X509Extension>().Select(x => Label(x.Oid))));
+        Add(table, Localisable.LocalizedX509Certificate2_FriendlyName, cert.FriendlyName);
+        Add(table, Localisable.LocalizedX509Certificate2_Issuer, cert.Issuer);
+        Add(table, Localisable.LocalizedX509Certificate2_IssuerName, cert.IssuerName.Format(false));
+        Add(table, Localisable.LocalizedX509Certificate2_NotAfter, cert.NotAfter);
+        Add(table, Localisable.LocalizedX509Certificate2_NotBefore, cert.NotBefore);
+        Add(table, Localisable.LocalizedX509Certificate2_PublicKey, Label(cert.PublicKey.Oid));
+        Add(table, Localisable.LocalizedX509Certificate2_RawData, Convert.ToHexString(cert.RawDataMemory.Span));
+        Add(table, Localisable.LocalizedX509Certificate2_SerialNumber, cert.SerialNumber);
+        Add(table, Localisable.LocalizedX509Certificate2_SignatureAlgorithm, Label(cert.SignatureAlgorithm));
+        Add(table, Localisable.LocalizedX509Certificate2_Subject, cert.Subject);
+        Add(table, Localisable.LocalizedX509Certificate2_SubjectName, cert.SubjectName.Format(false));
+        Add(table, Localisable.LocalizedX509Certificate2_Thumbprint, cert.Thumbprint);
+        Add(table, Localisable.LocalizedX509Certificate2_Version, cert.Version);
     }
 }

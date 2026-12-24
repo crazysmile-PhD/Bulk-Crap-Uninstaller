@@ -3,8 +3,6 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Properties;
-using Klocman.Forms.Tools;
-using Klocman.Localising;
 
 namespace BulkCrapUninstaller.Forms;
 
@@ -14,13 +12,13 @@ internal static class SettingsChoices
     {
         box.Items.Add(Localisable.DefaultLanguage);
         foreach (var culture in CultureConfigurator.SupportedLanguages.OrderBy(x => x.DisplayName))
-            box.Items.Add(new ComboBoxWrapper<CultureInfo>(culture, x => x.DisplayName));
+            box.Items.Add(new Choice<CultureInfo>(culture, x => x.DisplayName));
     }
 
     internal static void SelectLanguage(ComboBox box, string name)
     {
-        var match = box.Items.OfType<ComboBoxWrapper<CultureInfo>>()
-            .FirstOrDefault(x => x.WrappedObject.Name == name);
+        var match = box.Items.OfType<Choice<CultureInfo>>()
+            .FirstOrDefault(x => x.Value.Name == name);
         if (match == null)
             box.SelectedIndex = 0;
         else
@@ -31,15 +29,15 @@ internal static class SettingsChoices
     {
         foreach (var value in Enum.GetValues<T>())
         {
-            var item = new LocalisedEnumWrapper(value);
+            var item = new Choice<T>(value, static x => x.GetLocalisedName());
             foreach (var box in boxes)
                 box.Items.Add(item);
         }
     }
 
-    internal static void SelectEnumValue(ComboBox box, Enum value)
+    internal static void SelectEnumValue<T>(ComboBox box, T value) where T : struct, Enum
     {
-        var match = box.Items.Cast<LocalisedEnumWrapper>().FirstOrDefault(x => x.TargetEnum.Equals(value));
+        var match = box.Items.Cast<Choice<T>>().FirstOrDefault(x => x.Value.Equals(value));
         if (match != null && !match.Equals(box.SelectedItem))
             box.SelectedItem = match;
     }

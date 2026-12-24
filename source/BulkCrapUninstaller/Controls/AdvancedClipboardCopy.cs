@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -14,16 +15,18 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Controls
 {
-    public partial class AdvancedClipboardCopy : UserControl
+    internal sealed partial class AdvancedClipboardCopy : UserControl
     {
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public IEnumerable<ApplicationUninstallerEntry> Targets { get; set; }
+        public IEnumerable<ApplicationUninstallerEntry> Targets { get; set; } = [];
 
         public AdvancedClipboardCopy()
         {
             InitializeComponent();
 
-            comboBoxInsert.Items.AddRange(ClipboardCopyItem.Items.Cast<object>().ToArray());
+            comboBoxInsert.Items.AddRange(ApplicationProperty.All.OrderBy(p => p.DisplayName, StringComparer.CurrentCulture)
+                .Select(static field => new Choice<ApplicationProperty>(field, static p => $"{{{p.Id}}} – {p.DisplayName}"))
+                .ToArray());
             comboBoxInsert.SelectedIndex = 0;
         }
 
@@ -34,39 +37,39 @@ namespace BulkCrapUninstaller.Controls
             set { textBoxPatternInput.Text = value; }
         }
 
-        public string Result => textBoxResults.Text;
+        public string Result { get; private set; } = string.Empty;
 
-        private void RefreshResult(object sender, EventArgs e)
+        private void RefreshResult(object? sender, EventArgs e)
         {
             try
             {
                 var pattern = checkBoxUnescape.Checked
                     ? Regex.Unescape(textBoxPatternInput.Text)
                     : textBoxPatternInput.Text;
-                textBoxResults.Text = string.Join(Environment.NewLine,
-                    Targets.Select(x => ClipboardCopyItem.GetStringFromPattern(pattern, x))
-                        .ToArray());
+                Result = ClipboardTemplate.Render(pattern, Targets);
+                textBoxResults.Text = Result;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is FormatException or RegexParseException)
             {
-                textBoxResults.Text = ex.Message;
+                Result = string.Empty;
+                textBoxResults.Text = Properties.Localisable.MessageBoxes_Error_details + ex.Message;
             }
         }
 
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        private void comboBox1_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (comboBoxInsert.SelectedIndex == 0) return;
-            if (comboBoxInsert.SelectedItem is ClipboardCopyItem x)
-                textBoxPatternInput.SelectedText = x.Name;
+            if (comboBoxInsert.SelectedItem is Choice<ApplicationProperty> item)
+                textBoxPatternInput.SelectedText = $"{{{item.Value.Id}}}";
             comboBoxInsert.SelectedIndex = 0;
         }
 
-        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        private void checkBox1_CheckedChanged(object? sender, EventArgs e)
         {
             RefreshResult(sender, e);
         }
 
-        private void buttonHelp_Click(object sender, EventArgs e)
+        private void buttonHelp_Click(object? sender, EventArgs e)
         {
             MessageBoxes.DisplayHelp();
         }

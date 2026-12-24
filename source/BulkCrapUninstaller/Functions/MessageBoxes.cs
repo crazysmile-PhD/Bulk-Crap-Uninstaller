@@ -14,7 +14,6 @@ using BulkCrapUninstaller.Properties;
 using Klocman;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
-using Klocman.Localising;
 using Klocman.Tools;
 using UninstallTools;
 using UninstallTools.Uninstaller;

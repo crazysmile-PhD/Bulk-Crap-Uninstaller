@@ -16,7 +16,6 @@ using BulkCrapUninstaller.Properties;
 using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms.Tools;
-using Klocman.Localising;
 using Klocman.Resources;
 using Klocman.Tools;
 using UninstallTools.Junk;
@@ -76,7 +75,7 @@ namespace BulkCrapUninstaller.Forms
                 checkBoxHideLowConfidence.Enabled = false;
 
             new[] { ConfidenceLevel.VeryGood, ConfidenceLevel.Good, ConfidenceLevel.Questionable, ConfidenceLevel.Bad }
-                .ForEach(x => comboBoxChecker.Items.Add(new LocalisedEnumWrapper(x)));
+                .ForEach(x => comboBoxChecker.Items.Add(new Choice<ConfidenceLevel>(x, static value => value.GetLocalisedName())));
             comboBoxChecker_DropDownClosed(this, EventArgs.Empty);
             objectListViewMain.ChecksChanged += QueueSelectionUpdate;
             checkBoxHideLowConfidence.CheckedChanged += QueueSelectionUpdate;
@@ -225,9 +224,9 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxChecker_DropDownClosed(object sender, EventArgs e)
         {
-            if (comboBoxChecker.SelectedItem is LocalisedEnumWrapper localisedEnumWrapper)
+            if (comboBoxChecker.SelectedItem is Choice<ConfidenceLevel> choice)
             {
-                var selectedConfidence = (ConfidenceLevel)localisedEnumWrapper.TargetEnum;
+                var selectedConfidence = choice.Value;
 
                 if ((selectedConfidence != ConfidenceLevel.Bad && selectedConfidence != ConfidenceLevel.Questionable)
                     || MessageBoxes.ConfirmLowConfidenceQuestion(this))

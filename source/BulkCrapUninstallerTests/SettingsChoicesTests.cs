@@ -5,8 +5,6 @@ using BulkCrapUninstaller;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman;
-using Klocman.Forms.Tools;
-using Klocman.Localising;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace BulkCrapUninstallerTests;
@@ -46,8 +44,8 @@ public sealed class SettingsChoicesTests
             box.Items.Cast<object>().Skip(1).Select(item => item.ToString()).ToArray());
 
         SettingsChoices.SelectLanguage(box, "en-US");
-        var selected = Assert.IsInstanceOfType<ComboBoxWrapper<CultureInfo>>(box.SelectedItem);
-        Assert.AreEqual("en-US", selected.WrappedObject.Name);
+        var selected = Assert.IsInstanceOfType<Choice<CultureInfo>>(box.SelectedItem);
+        Assert.AreEqual("en-US", selected.Value.Name);
         SettingsChoices.SelectLanguage(box, "en-us");
         Assert.AreEqual(0, box.SelectedIndex);
         SettingsChoices.SelectLanguage(box, "en-GB");
@@ -63,7 +61,7 @@ public sealed class SettingsChoicesTests
         SettingsChoices.AddEnumValues<YesNoAsk>(junk, restore);
         foreach (var box in new[] { junk, restore })
             CollectionAssert.AreEqual(new[] { YesNoAsk.Ask, YesNoAsk.Yes, YesNoAsk.No },
-                box.Items.Cast<LocalisedEnumWrapper>().Select(item => (YesNoAsk)item.TargetEnum).ToArray());
+                box.Items.Cast<Choice<YesNoAsk>>().Select(item => item.Value).ToArray());
 
         var changeCount = 0;
         junk.SelectedIndexChanged += (_, _) => changeCount++;

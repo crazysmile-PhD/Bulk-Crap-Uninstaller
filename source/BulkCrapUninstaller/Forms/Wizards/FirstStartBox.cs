@@ -70,7 +70,7 @@ namespace BulkCrapUninstaller.Forms
         private void buttonLanguageApply_Click(object sender, EventArgs e)
         {
             _settings.Settings.Language = comboBoxLanguage.SelectedIndex == 0 ? string.Empty :
-                ((ComboBoxWrapper<CultureInfo>)comboBoxLanguage.SelectedItem).WrappedObject.Name;
+                ((Choice<CultureInfo>)comboBoxLanguage.SelectedItem).Value.Name;
 
             _settings.Settings.Save();
 

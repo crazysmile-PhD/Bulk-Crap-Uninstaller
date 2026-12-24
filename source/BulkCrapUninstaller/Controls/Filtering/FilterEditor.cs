@@ -8,7 +8,6 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
-using Klocman.Localising;
 using UninstallTools;
 using UninstallTools.Lists;
 
@@ -17,8 +16,8 @@ namespace BulkCrapUninstaller.Controls.Filtering
     internal sealed partial class FilterEditor : UserControl
     {
         public event EventHandler? FocusSearchTarget;
-        private static readonly LocalisedEnumWrapper[] FilteringOptions =
-            Enum.GetValues<ComparisonMethod>().Select(static x => new LocalisedEnumWrapper(x)).ToArray();
+        private static readonly Choice<ComparisonMethod>[] FilteringOptions =
+            Enum.GetValues<ComparisonMethod>().Select(static x => new Choice<ComparisonMethod>(x, static value => value.GetLocalisedName())).ToArray();
         private readonly ErrorProvider _errors;
         private FilterCondition? _targetFilterCondition;
 
@@ -81,7 +80,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
             // The combo box sorts the translated labels. Its index is unrelated to the enum value.
             comboBoxCompareMethod.SelectedItem = FilteringOptions.First(option =>
-                option.TargetEnum is ComparisonMethod method && method == _targetFilterCondition.ComparisonMethod);
+                option.Value == _targetFilterCondition.ComparisonMethod);
             comboBox1.SelectedItem = string.IsNullOrEmpty(_targetFilterCondition.TargetPropertyId)
                 ? comboBox1.Items[0]
                 : ApplicationProperty.FilterTargets[_targetFilterCondition.TargetPropertyId];
@@ -136,7 +135,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
         private void comboBoxCompareMethod_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (comboBoxCompareMethod.SelectedItem is not LocalisedEnumWrapper { TargetEnum: ComparisonMethod method } ||
+            if (comboBoxCompareMethod.SelectedItem is not Choice<ComparisonMethod> { Value: var method } ||
                 _targetFilterCondition == null || _targetFilterCondition.ComparisonMethod == method)
                 return;
             _targetFilterCondition.ComparisonMethod = method;

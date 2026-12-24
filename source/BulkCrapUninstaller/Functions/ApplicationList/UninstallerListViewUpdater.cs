@@ -136,14 +136,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         public FileSize GetFilteredSize()
         {
-            return FilteredUninstallers.Select(x => x.EstimatedSize).DefaultIfEmpty(FileSize.Empty)
-                .Aggregate((size1, size2) => size1 + size2);
+            return FileSize.SumFileSizes(FilteredUninstallers.Select(static x => x.EstimatedSize));
         }
 
         public FileSize GetSelectedSize()
         {
-            return SelectedUninstallers.Select(x => x.EstimatedSize).DefaultIfEmpty(FileSize.Empty)
-                .Aggregate((size1, size2) => size1 + size2);
+            return FileSize.SumFileSizes(SelectedUninstallers.Select(static x => x.EstimatedSize));
         }
 
         public void InitiateListRefresh() => RefreshInventory(false);

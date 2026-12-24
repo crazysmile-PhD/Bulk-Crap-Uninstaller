@@ -13,7 +13,6 @@ using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
 using Klocman.Extensions;
 using Klocman.IO;
-using Klocman.Localising;
 using Klocman.Resources;
 using UninstallTools;
 using Klocman.Forms.Tools;

@@ -844,7 +844,7 @@ namespace BulkCrapUninstaller.Forms
 
             using (var propertiesWindow = new PropertiesWindow())
             {
-                propertiesWindow.ShowPropertiesDialog(_listView.SelectedUninstallers);
+                propertiesWindow.ShowPropertiesDialog(this, _listView.SelectedUninstallers);
             }
         }
 

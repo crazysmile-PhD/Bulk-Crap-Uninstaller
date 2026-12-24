@@ -13,7 +13,6 @@ using BulkCrapUninstaller.Properties;
 using Klocman;
 using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
-using Klocman.Localising;
 
 namespace BulkCrapUninstaller.Forms
 {
@@ -122,17 +121,17 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxJunk_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxJunk.SelectedItem is LocalisedEnumWrapper wrapper)
+            if (comboBoxJunk.SelectedItem is Choice<YesNoAsk> wrapper)
             {
-                _settings.Settings.MessagesRemoveJunk = (YesNoAsk)wrapper.TargetEnum;
+                _settings.Settings.MessagesRemoveJunk = wrapper.Value;
             }
         }
 
         private void comboBoxLanguage_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxLanguage.SelectedItem is ComboBoxWrapper<CultureInfo> wrapper)
+            if (comboBoxLanguage.SelectedItem is Choice<CultureInfo> wrapper)
             {
-                _settings.Settings.Language = wrapper.WrappedObject.Name;
+                _settings.Settings.Language = wrapper.Value.Name;
                 _restartNeeded = true;
             }
             else if (comboBoxLanguage.SelectedItem is string)
@@ -144,9 +143,9 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxRestore_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxRestore.SelectedItem is LocalisedEnumWrapper wrapper)
+            if (comboBoxRestore.SelectedItem is Choice<YesNoAsk> wrapper)
             {
-                _settings.Settings.MessagesRestorePoints = (YesNoAsk)wrapper.TargetEnum;
+                _settings.Settings.MessagesRestorePoints = wrapper.Value;
             }
         }
 
@@ -196,9 +195,9 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxDoubleClick_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxDoubleClick.SelectedItem is LocalisedEnumWrapper wrapper)
+            if (comboBoxDoubleClick.SelectedItem is Choice<UninstallerListDoubleClickAction> wrapper)
             {
-                _settings.Settings.UninstallerListDoubleClickAction = (UninstallerListDoubleClickAction)wrapper.TargetEnum;
+                _settings.Settings.UninstallerListDoubleClickAction = wrapper.Value;
             }
         }
     }

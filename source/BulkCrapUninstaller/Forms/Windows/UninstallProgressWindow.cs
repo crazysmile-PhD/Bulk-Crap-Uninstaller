@@ -19,7 +19,6 @@ using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
 using Klocman.Tools;
-using Klocman.Localising;
 using UninstallTools;
 using UninstallTools.Uninstaller;
 
@@ -297,7 +296,7 @@ namespace BulkCrapUninstaller.Forms
         {
             using (var propertiesWindow = new PropertiesWindow())
             {
-                propertiesWindow.ShowPropertiesDialog(SelectedUninstallerEntries);
+                propertiesWindow.ShowPropertiesDialog(this, SelectedUninstallerEntries);
             }
         }
 
