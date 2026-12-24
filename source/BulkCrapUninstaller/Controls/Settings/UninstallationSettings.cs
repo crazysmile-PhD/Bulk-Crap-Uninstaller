@@ -24,10 +24,7 @@ namespace BulkCrapUninstaller.Controls
         private readonly CheckBox checkBoxDiisableProtection = Option(nameof(checkBoxDiisableProtection));
         private readonly CheckBox checkBoxSimulate = Option(nameof(checkBoxSimulate));
         private readonly CheckBox checkBoxRetryQuiet = Option(nameof(checkBoxRetryQuiet));
-        private readonly CheckBox checkBoxAutoKillQuiet = Option(nameof(checkBoxAutoKillQuiet));
-        private readonly CheckBox checkBoxAutoDaemon = Option(nameof(checkBoxAutoDaemon));
         private readonly CheckBox checkBoxGenerate = Option(nameof(checkBoxGenerate));
-        private readonly CheckBox checkBoxGenerateStuck = Option(nameof(checkBoxGenerateStuck));
         private readonly CheckBox checkBoxConcurrent = Option(nameof(checkBoxConcurrent));
         private readonly CheckBox checkBoxConcurrentOneLoud = Option(nameof(checkBoxConcurrentOneLoud));
         private readonly CheckBox checkBoxManualNoCollisionProtection = Option(nameof(checkBoxManualNoCollisionProtection));
@@ -71,12 +68,10 @@ namespace BulkCrapUninstaller.Controls
             var limit = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, Dock = DockStyle.Top };
             limit.Controls.Add(new Label { AutoSize = true, Text = Caption("label2"), Anchor = AnchorStyles.Left });
             limit.Controls.Add(numericUpDownMaxConcurrent);
-            checkBoxGenerateStuck.Padding = new Padding(24, 0, 0, 0);
             checkBoxRestorePoint.Visible = !reviewing;
             var general = Group("groupBox2", checkBoxShutdown, checkBoxRestorePoint, checkBoxBatchSortQuiet,
                 checkBoxSimulate, checkBoxDiisableProtection);
-            var quiet = Group("groupBox1", checkBoxRetryQuiet, checkBoxAutoKillQuiet, checkBoxAutoDaemon,
-                checkBoxGenerate, checkBoxGenerateStuck);
+            var quiet = Group("groupBox1", checkBoxRetryQuiet, checkBoxGenerate);
             var parallel = Group("groupBox3", checkBoxConcurrent, limit, checkBoxConcurrentOneLoud,
                 checkBoxManualNoCollisionProtection);
             general.TabIndex = 0;
@@ -96,7 +91,6 @@ namespace BulkCrapUninstaller.Controls
             _bound = true;
 
             var sb = Properties.Settings.Default.SettingBinder;
-
 
             sb.BindControl(checkBoxShutdown, settings => settings.UninstallPreventShutdown, this);
 
@@ -124,13 +118,8 @@ namespace BulkCrapUninstaller.Controls
             sb.BindControl(checkBoxDiisableProtection, x => x.AdvancedDisableProtection, this);
             sb.BindControl(checkBoxSimulate, x => x.AdvancedSimulate, this);
 
-            sb.BindControl(checkBoxAutoKillQuiet, x => x.QuietAutoKillStuck, this);
             sb.BindControl(checkBoxRetryQuiet, x => x.QuietRetryFailedOnce, this);
-            sb.BindControl(checkBoxGenerate, x => x.QuietAutomatization, this);
-            sb.BindControl(checkBoxGenerateStuck, x => x.QuietAutomatizationKillStuck, this);
-            sb.BindControl(checkBoxAutoDaemon, x => x.QuietUseDaemon, this);
-
-            sb.Subscribe((sender, args) => checkBoxGenerateStuck.Enabled = args.NewValue, settings => settings.QuietAutomatization, this);
+            sb.BindControl(checkBoxGenerate, x => x.GenerateQuietCommands, this);
 
             sb.Subscribe(
                 (x, y) => checkBoxSimulate.ForeColor = y.NewValue ? Color.OrangeRed : SystemColors.ControlText,

@@ -27,7 +27,7 @@ namespace UninstallTools.Factory
         public bool AutoDetectScanRemovable { get; init; }
 
         public IReadOnlyCollection<string> CustomProgramFiles { get; init; } = Array.Empty<string>();
-        public UninstallAutomationOptions Automation { get; init; } = new();
+        public bool GenerateQuietCommands { get; init; }
         public IReadOnlyCollection<StartupDiscoverySource> StartupSources { get; init; } = StartupManager.CreateDefaultSources();
 
 #nullable enable

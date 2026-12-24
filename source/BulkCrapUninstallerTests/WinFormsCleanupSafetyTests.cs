@@ -152,7 +152,7 @@ public sealed class WinFormsCleanupSafetyTests
         var second = new BulkUninstallEntry(new ApplicationUninstallerEntry(), false, UninstallStatus.Waiting);
         var paused = new BulkUninstallEntry(new ApplicationUninstallerEntry(), false, UninstallStatus.Paused);
         using var task = UninstallManager.CreateBulkUninstallTask([first, second, paused],
-            new BulkUninstallConfiguration(false, false, true, false, false, new AutomationDaemonOptions()));
+            new BulkUninstallConfiguration(false, true, false));
         Assert.IsTrue(task.WithQueuePaused(() =>
         {
             Assert.AreEqual(UninstallStatus.Paused, first.CurrentStatus);

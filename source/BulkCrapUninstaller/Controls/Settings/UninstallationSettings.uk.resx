@@ -35,25 +35,16 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Загальні налаштування</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>Автоматично завершувати завислі тихі деінсталятори</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>Повторити одну спробу тихого видалення при невдачі</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
     <value>Генерувати тихе видалення, якщо можливо</value>
   </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>Автоматично завершувати, якщо застрягли в очікуванні введення користувача</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Тихе видалення</value>
   </data>
   <data name="checkBoxRestorePoint.Text" xml:space="preserve">
     <value>Створювати точку відновлення перед видаленням</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>Відстежувати "тихі" деінсталятори на наявність спливаючих вікон або інших несподіванок і автоматизувати їх (запускати демона-автоматизатор)</value>
   </data>
 </root>

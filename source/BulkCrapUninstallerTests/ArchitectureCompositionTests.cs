@@ -112,28 +112,25 @@ namespace BulkCrapUninstallerTests
         public void DirectorySettingsAreCapturedForEachScan()
         {
             var settings = new Settings { FoldersAutoDetect = true, FoldersScanRemovable = false,
-                ScanRegistry = false, ScanDrives = true, QuietAutomatization = true, QuietAutomatizationKillStuck = false };
+                ScanRegistry = false, ScanDrives = true, GenerateQuietCommands = true };
             var first = DesktopDiscoverySettings.Capture(settings, null);
             settings.FoldersAutoDetect = false;
             settings.FoldersScanRemovable = true;
             settings.ScanRegistry = true;
             settings.ScanDrives = false;
-            settings.QuietAutomatization = false;
-            settings.QuietAutomatizationKillStuck = true;
+            settings.GenerateQuietCommands = false;
             var second = DesktopDiscoverySettings.Capture(settings, null);
 
             Assert.IsTrue(first.AutoDetectCustomProgramFiles);
             Assert.IsFalse(first.AutoDetectScanRemovable);
             Assert.IsFalse(first.ScanRegistry);
             Assert.IsTrue(first.ScanDrives);
-            Assert.IsTrue(first.Automation.Enabled);
-            Assert.IsFalse(first.Automation.KillStuck);
+            Assert.IsTrue(first.GenerateQuietCommands);
             Assert.IsFalse(second.AutoDetectCustomProgramFiles);
             Assert.IsTrue(second.AutoDetectScanRemovable);
             Assert.IsTrue(second.ScanRegistry);
             Assert.IsFalse(second.ScanDrives);
-            Assert.IsFalse(second.Automation.Enabled);
-            Assert.IsTrue(second.Automation.KillStuck);
+            Assert.IsFalse(second.GenerateQuietCommands);
         }
 
         [TestMethod]

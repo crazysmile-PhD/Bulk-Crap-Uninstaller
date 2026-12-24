@@ -17,7 +17,7 @@ namespace UninstallTools.Factory.InfoAdders
     {
         private readonly IMissingInfoAdder[] _infoAdders;
 
-        public InfoAdderManager(UninstallAutomationOptions automation) : this(CreateDefaultInfoAdders(automation)) { }
+        public InfoAdderManager(bool generateQuietCommands) : this(CreateDefaultInfoAdders(generateQuietCommands)) { }
 
         public InfoAdderManager(IEnumerable<IMissingInfoAdder> infoAdders)
         {
@@ -25,14 +25,12 @@ namespace UninstallTools.Factory.InfoAdders
             _infoAdders = infoAdders.OrderByDescending(x => x.Priority).ToArray();
         }
 
+        public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands)
+            => CreateDefaultInfoAdders(generateQuietCommands, CancellationToken.None);
 
-        public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(UninstallAutomationOptions automation)
-            => CreateDefaultInfoAdders(automation, CancellationToken.None);
-
-        internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(UninstallAutomationOptions automation,
+        internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands,
             CancellationToken cancellationToken)
         {
-            if (automation == null) throw new ArgumentNullException(nameof(automation));
 
             Func<IMissingInfoAdder>[] creators =
             {
@@ -41,17 +39,14 @@ namespace UninstallTools.Factory.InfoAdders
                 () => new ExecutableAttributeExtractor(),
                 () => new FastSizeGenerator(cancellationToken),
                 () => new FileIconGetter(),
-                () => new GenerateSteamHelperStrings(automation.Enabled),
-                () => new InnoSetupQuietUninstallStringGenerator(automation.Enabled),
+                () => new GenerateSteamHelperStrings(),
+                () => new InstallerQuietCommand(generateQuietCommands),
                 () => new InstallDateAdder(),
                 () => new InstallLocationGenerator(),
                 () => new Is64BitGetter(),
                 () => new KnownNameIconGetter(),
                 () => new MsiInfoAdder(cancellationToken),
                 () => new MsiUninstallStringGenerator(),
-                () => new NsisQuietUninstallStringGenerator(automation.Enabled, automation.KillStuck,
-                    automation.HelperExists, automation.HelperPath),
-                () => new PredefinedAppQuietUninstallStringGenerator(),
                 () => new QuietUninstallStringCopier(),
                 () => new SimpleDeleteUninstallStringGenerator(),
                 () => new UninstallerSearcher(),
@@ -62,14 +57,10 @@ namespace UninstallTools.Factory.InfoAdders
             return creators.Attempt(create => create());
         }
 
-
-
-
         public void AddMissingInformation(ApplicationUninstallerEntry target, bool skipRunLast = false)
         {
             var adders = _infoAdders.Where(x => !skipRunLast || x.Priority > InfoAdderPriority.RunLast).ToList();
             var valueIsDefaultCache = new Dictionary<string, bool>();
-
 
             bool IsValueDefault(string key)
             {
@@ -84,7 +75,6 @@ namespace UninstallTools.Factory.InfoAdders
                     return valIsDefault;
                 }
 
-
                 return true;
             }
 
@@ -92,7 +82,6 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 var infoAdder = adders[index];
                 var requirements = infoAdder.RequiredValueNames;
-
 
                 if (requirements.Any())
                 {
@@ -108,14 +97,12 @@ namespace UninstallTools.Factory.InfoAdders
                     }
                 }
 
-
                 if (!infoAdder.AlwaysRun && !infoAdder.CanProduceValueNames.Any(IsValueDefault))
                     continue;
 
                 infoAdder.AddMissingInformation(target);
 
                 adders.Remove(infoAdder);
-
 
                 foreach (var valueName in infoAdder.CanProduceValueNames)
                 {
@@ -124,7 +111,6 @@ namespace UninstallTools.Factory.InfoAdders
                     foreach (var relatedValueName in ApplicationUninstallerEntry.PropertyRelationships[valueName])
                         valueIsDefaultCache.Remove(relatedValueName);
                 }
-
 
                 index = -1;
             }
@@ -186,20 +172,8 @@ namespace UninstallTools.Factory.InfoAdders
         public void TryAddFieldInformation(ApplicationUninstallerEntry target, string targetValueName)
         {
 
-
-
-
-
-
-
-
             throw new NotImplementedException();
         }
-
-
-
-
-
 
         public void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge)
         {

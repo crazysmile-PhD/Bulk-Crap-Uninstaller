@@ -37,20 +37,11 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>一般設定</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>フリーズした無音アンインストーラーを自動的に強制終了</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>失敗した無音アンインストーラーを1度再試行</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
     <value>可能であれば不足している無音アンインストーラーを生成</value>
-  </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>ユーザー入力待機でフリーズした場合、自動的に強制終了</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>ポップアップやその他の停止状態を監視し、それらを自動化する（自動化デーモンを実行）</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>無音アンインストール</value>

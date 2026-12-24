@@ -11,7 +11,7 @@ internal static class DiagnosticLog
     private const int MaxLogBytes = 512 * 1024;
     private static readonly string[] Applications =
     [
-        "BCUninstaller", "UninstallerAutomatizer", "OculusHelper", "ScriptHelper", "SteamHelper",
+        "BCUninstaller", "OculusHelper", "ScriptHelper", "SteamHelper",
         "StoreAppHelper", "UniversalUninstaller"
     ];
 

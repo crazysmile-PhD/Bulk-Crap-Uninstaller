@@ -13,9 +13,8 @@ namespace BulkCrapUninstallerTests
     public class UninstallTaskIsolationTests
     {
         [TestMethod]
-        public void MissingDaemonDisablesOnlyTheCurrentSimulatedTask()
+        public void SimulationFinishesWithoutStartingAnotherTaskOrItsUninstaller()
         {
-            var daemon = new AutomationDaemonOptions { Enabled = true, HelperExists = false, HelperPath = "unused" };
             BulkUninstallTask NewTask()
             {
                 var app = new ApplicationUninstallerEntry
@@ -27,7 +26,7 @@ namespace BulkCrapUninstallerTests
                 };
                 var entry = new BulkUninstallEntry(app, true, UninstallStatus.Waiting);
                 return UninstallManager.CreateBulkUninstallTask(new[] { entry },
-                    new BulkUninstallConfiguration(false, true, true, false, false, daemon));
+                    new BulkUninstallConfiguration(true, true, false));
             }
 
             using var first = NewTask();
@@ -36,9 +35,9 @@ namespace BulkCrapUninstallerTests
             Assert.IsTrue(SpinWait.SpinUntil(() => first.Finished, TimeSpan.FromSeconds(20)), "Simulated task timed out");
 
             Assert.AreEqual(UninstallStatus.Completed, first.AllUninstallersList[0].CurrentStatus);
-            Assert.IsFalse(first.QuietAutomationEnabled);
-            Assert.IsTrue(second.QuietAutomationEnabled);
-            Assert.IsTrue(daemon.Enabled);
+            Assert.IsFalse(first.AllUninstallersList[0].IsRunning);
+            Assert.IsFalse(second.Finished);
+            Assert.AreEqual(UninstallStatus.Waiting, second.AllUninstallersList[0].CurrentStatus);
         }
 
         [TestMethod]

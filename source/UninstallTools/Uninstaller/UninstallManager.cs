@@ -19,9 +19,6 @@ namespace UninstallTools.Uninstaller
     public static class UninstallManager
     {
 
-
-
-
         public static bool Rename(this ApplicationUninstallerEntry entry, string newName)
         {
             if (string.IsNullOrEmpty(newName) || newName.ContainsAny(StringTools.InvalidPathChars))
@@ -34,41 +31,18 @@ namespace UninstallTools.Uninstaller
             return true;
         }
 
-
-
-
-
-
-
-
         public static BulkUninstallTask CreateBulkUninstallTask(IReadOnlyList<BulkUninstallEntry> targets,
             BulkUninstallConfiguration configuration)
         {
             return new BulkUninstallTask(targets, configuration);
         }
 
-
-
-
-
-
-
         public static Process RunUninstaller(this ApplicationUninstallerEntry entry)
         {
             return RunUninstaller(entry, false, false);
         }
 
-
-
-
-
-
-
-
-
-
-
-        public static Process RunUninstaller(this ApplicationUninstallerEntry entry, bool silentIfAvailable, bool simulate, bool safeMode = false)
+        public static Process RunUninstaller(this ApplicationUninstallerEntry entry, bool silentIfAvailable, bool simulate)
         {
             if (entry == null) throw new ArgumentNullException(nameof(entry));
             try
@@ -113,8 +87,6 @@ namespace UninstallTools.Uninstaller
                         startInfo = ProcessTools.SeparateArgsFromCommand(entry.UninstallString).ToProcessStartInfo();
                         Debug.Assert(!startInfo.FileName.Contains(' ') || File.Exists(startInfo.FileName));
 
-                        if (entry.UninstallerKind == UninstallerType.Nsis && !safeMode)
-                            UpdateNsisStartInfo(startInfo, entry.DisplayName);
                     }
                     catch (FormatException)
                     {
@@ -137,7 +109,6 @@ namespace UninstallTools.Uninstaller
                     startInfo.UseShellExecute = true;
                     return Process.Start(startInfo);
                 }
-
 
                 throw new NoWayToUninstallException();
             }
@@ -226,41 +197,6 @@ namespace UninstallTools.Uninstaller
                         entry.QuietUninstallString.Contains("cmd.exe", StringComparison.OrdinalIgnoreCase);
             }
         }
-
-
-
-
-
-        private static void UpdateNsisStartInfo(ProcessStartInfo startInfo, string entryName)
-        {
-            var dirName = Path.GetFileName(Path.GetDirectoryName(startInfo.FileName));
-            if (!string.IsNullOrEmpty(startInfo.Arguments)
-
-                || !Path.GetFileNameWithoutExtension(startInfo.FileName).Contains("uninst", StringComparison.InvariantCultureIgnoreCase)
-                || (dirName != null && dirName.Equals("uninstall", StringComparison.InvariantCultureIgnoreCase)))
-                return;
-
-            var newName = PathTools.SanitizeFileName(entryName);
-            if (newName.Length > 8) newName = newName.Substring(0, 8);
-            newName += "_" + Path.GetFileName(startInfo.FileName);
-
-            var originalDirectory = Path.GetDirectoryName(startInfo.FileName)?.TrimEnd('\\');
-            Debug.Assert(originalDirectory != null);
-            startInfo.Arguments = "_?=" + originalDirectory;
-
-            var tempPath = Path.Combine(Path.GetTempPath(), newName);
-            File.Copy(startInfo.FileName, tempPath, true);
-            startInfo.FileName = tempPath;
-        }
-
-
-
-
-
-
-
-
-
 
         public static int UninstallUsingMsi(this ApplicationUninstallerEntry entry, MsiUninstallModes mode,
             bool simulate)

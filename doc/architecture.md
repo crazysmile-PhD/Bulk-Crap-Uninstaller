@@ -58,16 +58,17 @@ that boundary; some best-effort operations still log or skip errors as before.
 session and passes a captured `IApplicationInfoCache` to discovery. Disabling or
 clearing the session retires old snapshots, preventing a running scan from
 recreating a deleted cache. Clearing an enabled session creates a fresh cache
-without switching off the user's setting. Cache operations synchronize storage
-and lifetime; returned entries remain mutable.
+without switching off the user's setting. The cache is an atomic JSON snapshot of the
+last inventory. Only display metadata can be restored. A matching ID, location
+and version are required. Duplicate identities are rejected. Commands, product
+codes, notes, paths to remove and ownership are always obtained independently.
 
-`InfoAdderManager` takes explicit `UninstallAutomationOptions` or a supplied
-sequence of adders. `CreateDefaultInfoAdders` builds the built-ins in their
-equal-priority order. Steam, Inno Setup and NSIS command generators use the
-captured automation choices rather than rereading settings per entry.
-`FastSizeGenerator` initializes its shared providers only when an eligible entry
-needs a size; it still tries Everything first and falls back to the Windows
-filesystem provider.
+`InfoAdderManager` accepts a per-scan `GenerateQuietCommands` choice or a supplied
+sequence of adders. `CreateDefaultInfoAdders` preserves equal-priority ordering.
+The opt-in installer rule recognizes bare NSIS or Inno Setup executables and
+adds documented silent switches. Existing vendor commands take precedence.
+Steam and Oculus require their own client confirmation. `FastSizeGenerator`
+measures each eligible directory once per scan and skips reparse points.
 
 `ApplicationEntryMerger` combines entries independently of the orchestrator or
 enrichment manager. `ApplicationEntryPropertyMetadata` defines copy order and
@@ -134,18 +135,17 @@ between validation and deletion.
 
 ## Uninstall task lifetime
 
-Each `BulkUninstallConfiguration` supplies `AutomationDaemonOptions`. A task
-owns the state of its daemon connection and a failure disables that task's
-daemon only. A later task may retry if the setting is still enabled. This
-changes the previous process-wide failure flag, which silently disabled the
-feature for subsequent tasks. The helper path and availability are captured at
-task creation. Simulated tests use a missing helper and never run uninstallers.
+`BulkUninstallConfiguration` captures the requested quiet mode, simulation and
+retry policy. Simulation uses no external processes. Dispatch is signalled by
+queue changes. A worker sleeps only while it cannot dispatch another entry.
+The queue groups installers symmetrically and checks whole path components to
+avoid running two uninstallers against overlapping directories.
 
 `UninstallProcessWatch` tracks the launcher and its children, excludes
 pre-existing processes and releases duplicate handles between polls.
 Processes found only by installation directory are observation-only. The
 worker can wake on the launcher's exit when it is the only watched process.
-Missing samples or ambiguous process names cannot establish an idle timeout.
+No timer or CPU sample triggers automatic termination.
 
 ## Notes, identity and persistence
 
@@ -184,18 +184,16 @@ properties marked `XmlIgnore`.
   to `BulkCrapUninstaller.Controls.Filtering`; the startup manager window lives
   in `BulkCrapUninstaller.Forms`.
 - Construct `ApplicationDiscoveryOptions` explicitly and pass error handlers to
-  discovery, startup enumeration and junk scanning. The old global scan settings,
-  mutable startup factory dictionary and global daemon flag were removed.
-- Supply automation options to `InfoAdderManager`, program roots to location
+  discovery, startup enumeration and junk scanning. The old global scan settings
+  and mutable startup factory dictionary were removed.
+- Supply the quiet command choice to `InfoAdderManager`, program roots to location
   validation and startup association, and custom roots to directory and orphan
-  scanning. `BulkUninstallConfiguration` now also needs daemon options.
+  scanning.
 - The desktop owns an `ApplicationInfoCacheSession`; callers can own separate
   sessions or supply their own `IApplicationInfoCache`.
 - Construct a `CustomNotesManager` with an explicit file path and pass it via
   `ApplicationDiscoveryOptions.CustomNotes`. Updating `CustomNote` alone no
   longer persists it; call `SetNotes` for explicit user edits.
-- `NotSendableException` moved from the dialog helper to `Klocman.Tools`, keeping
-  the error-reporting marker independent of the presentation layer.
 - Independent discovery sources and leftover scanners are no longer discovered
   merely because their assembly is loaded. Supply custom implementations
   explicitly. `IJunkResult.Source` uses the narrower `IJunkSource` contract.

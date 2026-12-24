@@ -44,11 +44,13 @@ namespace UninstallTools.Uninstaller
 
         private readonly object _operationLock = new();
 
-        private readonly Dictionary<string, PerfCounterEntry> _perfCounterBuffer = new(StringComparer.OrdinalIgnoreCase);
-
         private bool _retry;
         private volatile SkipCurrentLevel _skipLevel;
         private Thread _worker;
+
+        // Signal only after releasing the entry lock. Dispatch takes the queue
+        // lock first and must never race an inverted lock order.
+        internal event Action Changed;
 
         public BulkUninstallEntry(ApplicationUninstallerEntry uninstallerEntry, bool isSilentPossible,
             UninstallStatus startingStatus)
@@ -83,7 +85,7 @@ namespace UninstallTools.Uninstaller
             get
             {
                 lock (_operationLock)
-                    return _worker != null && _worker.IsAlive;
+                    return _worker != null;
             }
         }
 
@@ -108,7 +110,7 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        public void Reset()
+        private void Reset()
         {
             lock (_operationLock)
             {
@@ -129,23 +131,16 @@ namespace UninstallTools.Uninstaller
             lock (_operationLock)
             {
                 if (!CanRunInteractively) return false;
-                // The alternate NSIS launch copies the uninstaller to a temporary directory.
-                // Use it only after a failed interactive attempt and an explicit retry.
-                var alternate = CurrentStatus == UninstallStatus.Failed && !IsSilentPossible &&
-                    UninstallerEntry.UninstallerKind == UninstallerType.Nsis;
                 IsSilentPossible = false;
                 Reset();
-                _retry = alternate;
-                return true;
             }
+            Changed?.Invoke();
+            return true;
         }
 
         internal bool UseQuietCommand(RunUninstallerOptions options) =>
             options.PreferQuiet && IsSilentPossible && UninstallerEntry.QuietUninstallPossible &&
             UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus);
-
-        internal bool UseAlternateNsisLaunch(RunUninstallerOptions options) =>
-            _retry && !options.Simulate && !IsSilentPossible && UninstallerEntry.UninstallerKind == UninstallerType.Nsis;
 
         // Detection can disappear before dispatch, but no uninstaller returned a success code.
         internal bool FinishIfAlreadyMissing(RunUninstallerOptions options, bool registrationMissing,
@@ -177,6 +172,11 @@ namespace UninstallTools.Uninstaller
                 if (Finished || IsRunning || CurrentStatus != UninstallStatus.Waiting)
                     return;
 
+                if (options.Simulate)
+                {
+                    CompleteAttempt(options, 0);
+                    return;
+                }
                 if (FinishIfAlreadyMissing(options, UninstallerEntry.IsRegistryKeyDefinitelyMissing(),
                         MsiProduct.IsMissing))
                     return;
@@ -191,6 +191,7 @@ namespace UninstallTools.Uninstaller
                 }
                 catch
                 {
+                    _worker = null;
                     CurrentStatus = UninstallStatus.Failed;
                     Finished = true;
                     throw;
@@ -207,28 +208,19 @@ namespace UninstallTools.Uninstaller
 
                 if (!IsRunning)
                 {
-                    if (CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Paused)
-                    {
-                        CurrentError = new OperationCanceledException(Localisation.ManagerError_Skipped);
-                        CurrentStatus = UninstallStatus.Skipped;
-                        Finished = true;
-                    }
-                    return;
+                    if (CurrentStatus is not (UninstallStatus.Waiting or UninstallStatus.Paused)) return;
+                    CurrentError = new OperationCanceledException(Localisation.ManagerError_Skipped);
+                    CurrentStatus = UninstallStatus.Skipped;
+                    Finished = true;
                 }
-
-
-                if (CurrentStatus == UninstallStatus.Uninstalling &&
-                    UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
-                    !terminate)
-                    return;
-
-                _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
+                else
+                {
+                    if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec) return;
+                    _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
+                }
             }
+            Changed?.Invoke();
         }
-
-
-
-
 
         public void ForceFinished()
         {
@@ -240,88 +232,7 @@ namespace UninstallTools.Uninstaller
                 CurrentStatus = UninstallStatus.Completed;
                 Finished = true;
             }
-        }
-
-        private bool TestUninstallerForStalls(UninstallProcessWatch watch)
-        {
-            var childProcessNames = SafeGetProcessNames(watch.Processes).ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var perfCounterEntry in _perfCounterBuffer.ToList())
-            {
-                if (!childProcessNames.Contains(perfCounterEntry.Key))
-                {
-                    _perfCounterBuffer.Remove(perfCounterEntry.Key);
-                    perfCounterEntry.Value.Dispose();
-                }
-            }
-
-            foreach (var childProcessName in childProcessNames)
-            {
-                if (_perfCounterBuffer.ContainsKey(childProcessName)) continue;
-                PerformanceCounter[] perfCounters = null;
-                try
-                {
-                    perfCounters = new[]
-                    {
-                        new PerformanceCounter("Process", "% Processor Time", childProcessName, true),
-                        new PerformanceCounter("Process", "IO Data Bytes/sec", childProcessName, true)
-                    };
-
-                    _perfCounterBuffer.Add(childProcessName, new PerfCounterEntry(
-                        perfCounters, new[] { perfCounters[0].NextSample(), perfCounters[1].NextSample() }));
-                }
-                catch
-                {
-
-                    if (perfCounters != null && perfCounters.Length == 2)
-                    {
-                        perfCounters[0].Dispose();
-                        perfCounters[1].Dispose();
-                    }
-                }
-            }
-
-
-            if (watch.WaitForLauncherExit(1100)) return false;
-            // Missing counters and duplicate process names make the idle sample ambiguous.
-            if (childProcessNames.Count != watch.Processes.Count || _perfCounterBuffer.Count != childProcessNames.Count)
-                return false;
-
-            bool? anyWorking = null;
-
-            foreach (var perfCounterEntry in _perfCounterBuffer.ToList())
-            {
-                try
-                {
-                    var new0 = perfCounterEntry.Value.Counter[0].NextSample();
-                    var new1 = perfCounterEntry.Value.Counter[1].NextSample();
-                    var c0 = CounterSample.Calculate(perfCounterEntry.Value.Sample[0], new0);
-                    var c1 = CounterSample.Calculate(perfCounterEntry.Value.Sample[1], new1);
-                    perfCounterEntry.Value.Sample[0] = new0;
-                    perfCounterEntry.Value.Sample[1] = new1;
-
-                    Debug.WriteLine("CPU " + c0 + "%, IO " + c1 + "B");
-
-
-                    if (c0 <= 1 && c1 <= 10240)
-                    {
-                        anyWorking = false;
-                    }
-                    else
-                    {
-                        anyWorking = true;
-                        break;
-                    }
-                }
-                catch
-                {
-                    perfCounterEntry.Value.Dispose();
-                    _perfCounterBuffer.Remove(perfCounterEntry.Key);
-                }
-            }
-
-
-            return anyWorking == false && _perfCounterBuffer.Count == childProcessNames.Count;
+            Changed?.Invoke();
         }
 
         private void UninstallThread(object parameters)
@@ -335,11 +246,11 @@ namespace UninstallTools.Uninstaller
             var isVendor = UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus;
             try
             {
-                var processSnapshot = UninstallProcessWatch.CaptureRunningIds();
                 if (_skipLevel != SkipCurrentLevel.None || options.Owner.Aborted)
                     throw new OperationCanceledException();
+                var processSnapshot = UninstallProcessWatch.CaptureRunningIds();
 
-                using (var uninstaller = UninstallerEntry.RunUninstaller(quiet, options.Simulate, !UseAlternateNsisLaunch(options)))
+                using (var uninstaller = UninstallerEntry.RunUninstaller(quiet, simulate: false))
                 {
                     if (uninstaller == null) return;
 
@@ -355,13 +266,7 @@ namespace UninstallTools.Uninstaller
                         }
                     }
 
-                    var checkCounters = quiet && options.AutoKillStuckQuiet;
-
                     using var watch = new UninstallProcessWatch(uninstaller, processSnapshot, NamesOfIgnoredProcesses);
-                    int[] previousWatchedProcessIds = { };
-
-                    var idleCounter = 0;
-
                     while (true)
                     {
                         if (_skipLevel == SkipCurrentLevel.Skip)
@@ -369,38 +274,7 @@ namespace UninstallTools.Uninstaller
 
                         if (!watch.Refresh(isVendor, UninstallerEntry.InstallLocation)) break;
 
-                        if (!watch.ObservationOnly && quiet && options.Owner.QuietAutomationEnabled && !_retry)
-                        {
-
-                            if (!UninstallerEntry.QuietUninstallerIsCLI() && !UninstallerEntry.QuietUninstallString
-                                .Contains(UninstallToolsGlobalConfig.AssemblyLocation, StringComparison.OrdinalIgnoreCase))
-                            {
-                                var processIds = SafeGetProcessIds(watch.Processes).ToArray();
-
-                                options.Owner.SendProcessesToWatchToDeamon(processIds.Except(previousWatchedProcessIds));
-
-                                previousWatchedProcessIds = processIds;
-                            }
-                        }
-
-
-
-                        if (checkCounters && !watch.ObservationOnly)
-                        {
-                            if (TestUninstallerForStalls(watch))
-                                idleCounter++;
-                            else
-                                idleCounter = 0;
-
-
-                            if (idleCounter > 30)
-                            {
-                                KillProcesses(watch.Processes);
-                                throw new IOException(Localisation.UninstallError_UninstallerTimedOut);
-                            }
-                        }
-                        else watch.WaitForLauncherExit(1000);
-
+                        watch.WaitForLauncherExit(1000);
 
                         if (_skipLevel == SkipCurrentLevel.Terminate)
                         {
@@ -421,16 +295,12 @@ namespace UninstallTools.Uninstaller
             }
             finally
             {
-                try
+                try { CompleteAttempt(options, exitCode, error); }
+                finally
                 {
-                    _perfCounterBuffer.ForEach(x => x.Value.Dispose());
+                    lock (_operationLock) _worker = null;
+                    Changed?.Invoke();
                 }
-                catch
-                {
-
-                }
-                _perfCounterBuffer.Clear();
-                CompleteAttempt(options, exitCode, error);
             }
         }
 
@@ -513,90 +383,13 @@ namespace UninstallTools.Uninstaller
             !simulated && (kind is UninstallerType.Steam or UninstallerType.Oculus) &&
             exitCode is null or 0 or GameClient.UnconfirmedExitCode;
 
-        private static IEnumerable<string> SafeGetProcessNames(IEnumerable<Process> processes)
-        {
-            return processes.Select(x =>
-            {
-                try
-                {
-                    return x.ProcessName;
-                }
-                catch
-                {
-
-                    return null;
-                }
-            }).Where(x => !string.IsNullOrEmpty(x));
-        }
-
-        private static IEnumerable<int> SafeGetProcessIds(IEnumerable<Process> processes)
-        {
-            return processes.Select(x =>
-            {
-                try
-                {
-                    x.Refresh();
-                    if (x.MainWindowHandle == IntPtr.Zero)
-                        return -1;
-
-                    Debug.WriteLine("Process ID " + x.Id + " is running: " + !x.HasExited);
-                    return x.Id;
-                }
-                catch
-                {
-
-                    return -1;
-                }
-            }).Where(x => x >= 0);
-        }
-
         internal static bool IsInstalledExecutable(string directory, string filename) =>
             !string.IsNullOrWhiteSpace(directory) && Path.IsPathFullyQualified(directory) &&
             Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(directory)) != null &&
             PathTools.IsFilesystemPathInsideBasePath(directory, filename, false);
 
-        private sealed class PerfCounterEntry : IDisposable
-        {
-            public PerfCounterEntry(PerformanceCounter[] counter, CounterSample[] sample)
-            {
-                Counter = counter;
-                Sample = sample;
-            }
-
-            public PerformanceCounter[] Counter { get; }
-
-            public CounterSample[] Sample { get; }
-
-            public void Dispose()
-            {
-                foreach (var performanceCounter in Counter)
-                {
-                    performanceCounter?.Dispose();
-                }
-            }
-        }
-
-        internal sealed class RunUninstallerOptions
-        {
-            public RunUninstallerOptions(bool autoKillStuckQuiet, bool retryFailedQuiet, bool preferQuiet, bool simulate, BulkUninstallTask owner)
-            {
-                AutoKillStuckQuiet = autoKillStuckQuiet;
-                RetryFailedQuiet = retryFailedQuiet;
-                PreferQuiet = preferQuiet;
-                Simulate = simulate;
-                Owner = owner;
-            }
-
-            public bool AutoKillStuckQuiet { get; }
-
-            public bool PreferQuiet { get; }
-
-            public bool RetryFailedQuiet { get; }
-
-            public bool Simulate { get; }
-
-            public BulkUninstallTask Owner { get; }
-        }
+        internal sealed record RunUninstallerOptions(bool RetryFailedQuiet, bool PreferQuiet,
+            bool Simulate, BulkUninstallTask Owner);
 
         internal enum SkipCurrentLevel
         {
@@ -618,9 +411,10 @@ namespace UninstallTools.Uninstaller
         {
             lock (_operationLock)
             {
-                if (_status == UninstallStatus.Paused)
-                    CurrentStatus = UninstallStatus.Waiting;
+                if (_status != UninstallStatus.Paused) return;
+                CurrentStatus = UninstallStatus.Waiting;
             }
+            Changed?.Invoke();
         }
     }
 }

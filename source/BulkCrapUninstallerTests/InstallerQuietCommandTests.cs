@@ -1,0 +1,96 @@
+#nullable enable
+using System;
+using System.Buffers.Binary;
+using System.IO;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using UninstallTools;
+using UninstallTools.Factory.InfoAdders;
+
+namespace BulkCrapUninstallerTests;
+
+[TestClass]
+internal sealed class InstallerQuietCommandTests
+{
+    [TestMethod]
+    [DataRow(UninstallerType.Nsis, "/S")]
+    [DataRow(UninstallerType.InnoSetup, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART")]
+    public void OnlyOptedInScansAddNativeQuietFlags(UninstallerType type, string flags)
+    {
+        var entry = new ApplicationUninstallerEntry
+        {
+            UninstallerKind = type, UninstallString = "\"C:\\App Suite\\uninstall.exe\""
+        };
+        foreach (var enabled in new[] { false, true })
+        {
+            var generator = InfoAdderManager.CreateDefaultInfoAdders(enabled).OfType<InstallerQuietCommand>().Single();
+            generator.AddMissingInformation(entry);
+            Assert.AreEqual(enabled, entry.QuietUninstallPossible);
+        }
+        Assert.AreEqual($"\"C:\\App Suite\\uninstall.exe\" {flags}", entry.QuietUninstallString);
+        Assert.AreEqual("\"C:\\App Suite\\uninstall.exe\"", entry.UninstallString);
+    }
+
+    [TestMethod]
+    [DataRow(UninstallerType.Nsis)]
+    [DataRow(UninstallerType.InnoSetup)]
+    public void KeepVendorCommandsAndNeverDropArguments(UninstallerType type)
+    {
+        var generator = new InstallerQuietCommand(true);
+        var entry = new ApplicationUninstallerEntry
+        {
+            UninstallerKind = type, UninstallString = @"C:\App\uninstall.exe", QuietUninstallString = "vendor --silent"
+        };
+        generator.AddMissingInformation(entry);
+        Assert.AreEqual("vendor --silent", entry.QuietUninstallString);
+        foreach (var command in new[] { @"C:\App\uninstall.exe /profile 3", "cmd.exe", @"C:\App\script.cmd",
+                     "\"C:\\App\\uninstall.exe\" /K", @"C:\App\uninstall.exe --msedge-beta --uninstall" })
+        {
+            var custom = new ApplicationUninstallerEntry { UninstallerKind = type, UninstallString = command };
+            generator.AddMissingInformation(custom);
+            Assert.IsFalse(custom.QuietUninstallPossible, command);
+        }
+    }
+
+    [TestMethod]
+    public void DetectorReadsOnlyTheStubAndRequiresAnUninstallerHeader()
+    {
+        using var data = new MemoryStream(2 * 1024 * 1024);
+        data.SetLength(data.Capacity);
+        var bytes = data.GetBuffer();
+        "MZ"u8.CopyTo(bytes);
+        "Nullsoft"u8.CopyTo(bytes.AsSpan(50));
+        Assert.IsFalse(UninstallerTypeAdder.HasNsisUninstallerHeader(data));
+        Assert.AreEqual(1024L * 1024, data.Position);
+
+        const int offset = 16384;
+        var header = bytes.AsSpan(offset, 28);
+        BinaryPrimitives.WriteUInt32LittleEndian(header[4..], 0xdeadbeef);
+        "NullsoftInst"u8.CopyTo(header[8..]);
+        BinaryPrimitives.WriteUInt32LittleEndian(header[24..], 256);
+        data.Position = 0;
+        Assert.IsFalse(UninstallerTypeAdder.HasNsisUninstallerHeader(data), "A setup must never become an uninstaller.");
+        header[0] = 1;
+        data.Position = 0;
+        Assert.IsTrue(UninstallerTypeAdder.HasNsisUninstallerHeader(data));
+        Assert.AreEqual(32768L, data.Position);
+        data.SetLength(offset + 28);
+        data.Position = 0;
+        Assert.IsFalse(UninstallerTypeAdder.HasNsisUninstallerHeader(data));
+    }
+
+    [TestMethod]
+    public void SteamNeverGetsAnAutomatedConfirmation()
+    {
+        foreach (var enabled in new[] { false, true })
+        {
+            var app = new ApplicationUninstallerEntry
+                { UninstallerKind = UninstallerType.Steam, RatingId = "steam 42", UninstallString = "original" };
+            var rules = InfoAdderManager.CreateDefaultInfoAdders(enabled).ToArray();
+            rules.OfType<GenerateSteamHelperStrings>().Single().AddMissingInformation(app);
+            rules.OfType<InstallerQuietCommand>().Single().AddMissingInformation(app);
+            StringAssert.Contains(app.UninstallString, " uninstall 42");
+            Assert.IsFalse(app.QuietUninstallPossible);
+        }
+    }
+}

@@ -34,23 +34,14 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Impostazioni generali</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>Termina automaticamente disinstallatori silenziosi bloccati</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>Esegui nuovamente disinstallatori silenziosi non andati a buon fine</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
     <value>Genera se possibile disinstallatori silenziosi mancanti</value>
   </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>Termina automaticamente se bloccato in attesa di comandi dell'utente</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Disinstallazione silenziosa</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>Controlla i popup o le fasi di stallo dei disinstallatori "silenziosi" e rendili automatici (esegui demone che li automatizza)</value>
   </data>
   <data name="checkBoxRestorePoint.Text" xml:space="preserve">
     <value>Crea un punto di ripristino prima della disinstallazione</value>

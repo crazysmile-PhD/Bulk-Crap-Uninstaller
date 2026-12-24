@@ -35,24 +35,14 @@ dezinstalatorów ręcznie</value>
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Ustawienia ogólne</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>Automatycznie zatrzymuj zawieszone ciche dezinstalatory</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>Ponów raz próbę niepowiedzonej cichej dezinstalacji</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
     <value>Wygeneruj brakujące ciche dezinstalatory jeśli to możliwe</value>
   </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>Automatycznie zakończ jeśli czeka na interwencję użytkownika</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Cicha dezinstalacja</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>Monitoruj "ciche" deinstalatory I zautomatyzuj
-nieprzewidziane wyskakujące okiena</value>
   </data>
   <data name="checkBoxRestorePoint.Text" xml:space="preserve">
     <value>Utwórz punkt przywracania przed odinstalowaniem</value>

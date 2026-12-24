@@ -37,20 +37,11 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Allmänna inställningar</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>Automatisk stängning a frysta tysta avinstallationsprogram</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>Försök starta om misslyckade tysta avinstallationsprogram en gång</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
     <value>Generera saknade tysta avinstallationsprogram om möjligt</value>
-  </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>Automatisk avslutning vid väntan på användarindata</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>Automatisera tysta popup-fönster för avinstallation via daemon.</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Tyst avinstallation</value>

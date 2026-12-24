@@ -38,21 +38,11 @@ uninstallers manually</value>
   <data name="groupBox2.Text" xml:space="preserve">
     <value>General settings</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>Automatically kill stuck quiet uninstallers</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>Retry failed quiet uninstallers once</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
-    <value>Generate missing quiet uninstallers if possible</value>
-  </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>Automatically kill if stuck waiting for user input</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>Monitor "silent" uninstallers for popups or other stalls
-and automatize them (run automatizer daemon)</value>
+    <value>Use documented silent flags for NSIS and Inno Setup when the vendor provides no quiet command</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Quiet uninstallation</value>

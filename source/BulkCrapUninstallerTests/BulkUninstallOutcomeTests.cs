@@ -17,7 +17,7 @@ internal sealed class BulkUninstallOutcomeTests
             quiet, status);
 
     private static BulkUninstallEntry.RunUninstallerOptions Options(bool simulate = false, bool retry = true) =>
-        new(true, retry, true, simulate, null);
+        new(retry, true, simulate, null);
 
     [TestMethod]
     public void ARegistrationMustBeKnownAndSuccessfullyReadToProveAbsence()
@@ -199,19 +199,21 @@ internal sealed class BulkUninstallOutcomeTests
     }
 
     [TestMethod]
-    public void AlternateNsisLaunchRequiresAnExplicitInteractiveRetryAndIsNeverUsedInSimulation()
+    public void NsisInteractiveRetriesUseTheOriginalRegisteredCommand()
     {
         var item = Entry(UninstallerType.Nsis, true);
         item.CompleteAttempt(Options(retry: false), 1627);
         Assert.AreEqual(UninstallStatus.Failed, item.CurrentStatus);
         Assert.IsTrue(item.TryQueueInteractive());
         Assert.IsFalse(item.UseQuietCommand(Options()));
-        Assert.IsFalse(item.UseAlternateNsisLaunch(Options()));
         item.CompleteAttempt(Options(), 1627);
         Assert.AreEqual(UninstallStatus.Failed, item.CurrentStatus);
         Assert.IsTrue(item.TryQueueInteractive());
-        Assert.IsTrue(item.UseAlternateNsisLaunch(Options()));
-        Assert.IsFalse(item.UseAlternateNsisLaunch(Options(simulate: true)));
+        Assert.IsFalse(item.UseQuietCommand(Options()));
+        Assert.IsFalse(item.UseQuietCommand(Options(simulate: true)));
+        var command = item.UninstallerEntry.UninstallString = @"C:\Example\uninstall.exe";
+        Assert.IsNull(item.UninstallerEntry.RunUninstaller(false, simulate: true));
+        Assert.AreEqual(command, item.UninstallerEntry.UninstallString);
     }
 
     [TestMethod]

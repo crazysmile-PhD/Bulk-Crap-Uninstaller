@@ -50,7 +50,7 @@ namespace UninstallTools.Factory
 
 #nullable enable annotations
         internal static void CopyMissingInformation(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry entryToMerge,
-            Action<string?, string?>? recordNoteTransfer = null, bool copyNoteValue = true)
+            Action<string?, string?>? recordNoteTransfer = null)
 #nullable restore annotations
         {
             if (baseEntry.StartupEntries != null && entryToMerge.StartupEntries != null)
@@ -80,7 +80,6 @@ namespace UninstallTools.Factory
                 if (property.PropertyInfo.Name == nameof(ApplicationUninstallerEntry.CustomNote))
                 {
                     recordNoteTransfer?.Invoke(entryToMerge.GetCacheId(), baseEntry.GetCacheId());
-                    if (!copyNoteValue) continue;
                 }
                 CopyPropertyIfBetter(property, false);
             }

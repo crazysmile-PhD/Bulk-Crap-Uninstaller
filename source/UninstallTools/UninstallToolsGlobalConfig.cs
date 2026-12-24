@@ -14,8 +14,6 @@ namespace UninstallTools
         static UninstallToolsGlobalConfig()
         {
             AssemblyLocation = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
-            UninstallerAutomatizerPath = Path.Combine(AssemblyLocation, @"UninstallerAutomatizer.exe");
-            UninstallerAutomatizerExists = File.Exists(UninstallerAutomatizerPath);
 
             QuestionableDirectoryNames = new[]
             {
@@ -30,7 +28,8 @@ namespace UninstallTools
                 WindowsTools.GetProgramFilesX86Path()
             }.Distinct().ToList();
 
-            AppInfoCachePath = Path.Combine(AssemblyLocation, "InfoCache.xml");
+            AppInfoCachePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "BCUninstaller", "InfoCache.json");
 
             _pf32 = WindowsTools.GetProgramFilesX86Path();
             _pf64 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
@@ -182,8 +181,6 @@ namespace UninstallTools
             }
         }
 
-        public static string UninstallerAutomatizerPath { get; }
-        public static bool UninstallerAutomatizerExists { get; }
 
 
         private static class JunkDirectorySnapshot

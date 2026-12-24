@@ -49,12 +49,6 @@ namespace BulkCrapUninstaller.Functions
             _visibleCallback = visibleCallback;
         }
 
-
-
-
-
-
-
         public static bool ExportUninstallers(IEnumerable<ApplicationUninstallerEntry> itemsToExport, string filename)
         {
             var applicationUninstallerEntries = itemsToExport as List<ApplicationUninstallerEntry> ??
@@ -174,7 +168,6 @@ namespace BulkCrapUninstaller.Functions
             }
             catch (ObjectDisposedException ex)
             {
-
 
                 if (ex.TargetSite?.Name != "CreateHandle") throw;
             }
@@ -584,13 +577,7 @@ namespace BulkCrapUninstaller.Functions
 
         private BulkUninstallConfiguration GetConfiguration(bool quiet, bool simulate)
         {
-            return new BulkUninstallConfiguration(_settings.AdvancedDisableProtection, quiet, simulate,
-                _settings.QuietAutoKillStuck, _settings.QuietRetryFailedOnce, new AutomationDaemonOptions
-                {
-                    Enabled = _settings.QuietUseDaemon,
-                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
-                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
-                });
+            return new BulkUninstallConfiguration(quiet, simulate, _settings.QuietRetryFailedOnce);
         }
 
         private void ReleaseUninstallLock()
@@ -628,10 +615,6 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-
-
-
-
         private bool TryGetUninstallLock()
         {
             if (Monitor.TryEnter(_uninstallLock))
@@ -660,7 +643,7 @@ namespace BulkCrapUninstaller.Functions
             var exceptions = allUninstallers.Where(x => x.InstallLocation != null).ToList();
 
             var discoveryOptions = DesktopDiscoverySettings.Capture(Settings.Default, null);
-            var infoAdder = new InfoAdderManager(discoveryOptions.Automation);
+            var infoAdder = new InfoAdderManager(discoveryOptions.GenerateQuietCommands);
             var customProgramFiles = discoveryOptions.CustomProgramFiles;
             foreach (var dir in processed)
             {

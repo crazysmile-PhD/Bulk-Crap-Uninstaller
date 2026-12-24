@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Klocman;
+using Klocman.IO;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -15,33 +17,70 @@ namespace BulkCrapUninstallerTests
     public class ApplicationInfoCacheTests
     {
         [TestMethod]
-        public void LoadingAnOldCacheDropsOnlyWindowsUpdateEntries()
+        public void CacheCanOnlySupplyDisplayMetadataAndNeverCommandsOrDeletionTargets()
         {
             using var folder = new CacheFolder();
             var cache = new ApplicationUninstallerFactoryCache(folder.FilePath);
-            var keep = CreateEntry("WindowsUpdate");
-            keep.UninstallerKind = UninstallerType.StoreApp;
-            var removed = CreateEntry("obsolete");
-            removed.UninstallerKind = UninstallerType.WindowsFeature;
-            cache.TryCacheItem(keep);
-            cache.TryCacheItem(removed);
-            cache.Save();
+            var saved = CreateEntry("example");
+            saved.EstimatedSize = new FileSize(710);
+            saved.UninstallerKind = UninstallerType.Nsis;
+            saved.UninstallString = @"C:\Example\unsafe.exe";
+            saved.QuietUninstallString = "unsafe /S";
+            saved.ModifyPath = "unsafe /repair";
+            saved.CustomNote = "private note";
+            saved.BundleProviderKey = Guid.NewGuid();
+            cache.Save([saved]);
+            var serialized = File.ReadAllText(folder.FilePath);
+            Assert.IsFalse(serialized.Contains("unsafe", StringComparison.Ordinal));
+            Assert.IsFalse(serialized.Contains(saved.BundleProviderKey.ToString(), StringComparison.Ordinal));
+            Assert.IsFalse(serialized.Contains("private note", StringComparison.Ordinal));
 
-            const string retired = "<UninstallerKind>WindowsUpdate</UninstallerKind>";
-            var original = File.ReadAllText(folder.FilePath);
-            var legacy = original.Replace("<UninstallerKind>WindowsFeature</UninstallerKind>", retired, StringComparison.Ordinal);
-            StringAssert.Contains(legacy, retired, StringComparison.Ordinal);
-            File.WriteAllText(folder.FilePath, legacy);
+            var reader = new ApplicationUninstallerFactoryCache(folder.FilePath);
+            reader.Read();
+            var app = CreateEntry("example");
+            Assert.IsTrue(reader.TryApply(app));
+            Assert.AreEqual(710L, app.EstimatedSize.GetKbSize());
+            Assert.AreEqual(UninstallerType.Unknown, app.UninstallerKind);
+            Assert.IsFalse(app.UninstallPossible);
+            Assert.IsFalse(app.QuietUninstallPossible);
+            Assert.IsTrue(string.IsNullOrEmpty(app.ModifyPath));
+            Assert.AreEqual(Guid.Empty, app.BundleProviderKey);
+            app.EstimatedSize = new FileSize(20);
+            Assert.IsTrue(reader.TryApply(app));
+            Assert.AreEqual(20L, app.EstimatedSize.GetKbSize());
+            app.DisplayVersion = "updated";
+            Assert.IsFalse(reader.TryApply(app));
+            app.DisplayVersion = saved.DisplayVersion;
+            app.InstallLocation = @"C:\AnotherApp";
+            Assert.IsFalse(reader.TryApply(app));
+        }
 
-            var loaded = new ApplicationUninstallerFactoryCache(folder.FilePath);
-            loaded.Read();
-            var retained = loaded.TryGetCachedItem(keep);
-            Assert.IsNotNull(retained);
-            Assert.AreEqual(keep.DisplayName, retained.DisplayName);
-            Assert.AreEqual(UninstallerType.StoreApp, retained.UninstallerKind);
-            Assert.IsNull(loaded.TryGetCachedItem(removed));
-            loaded.Save();
-            Assert.IsFalse(File.ReadAllText(folder.FilePath).Contains(retired, StringComparison.Ordinal));
+        [TestMethod]
+        public void DuplicatesAndRemovedInstallationsCannotSupplyMetadata()
+        {
+            using var folder = new CacheFolder();
+            var cache = new ApplicationUninstallerFactoryCache(folder.FilePath);
+            var app = CreateEntry("duplicate");
+            cache.Save([app, CreateEntry("duplicate")]);
+            Assert.IsFalse(cache.TryApply(app));
+            cache.Save([app]);
+            Assert.IsTrue(cache.TryApply(app));
+            cache.Save([CreateEntry("new")]);
+            Assert.IsFalse(cache.TryApply(app));
+        }
+
+        [TestMethod]
+        public void AFailedWritePreservesTheOriginalFile()
+        {
+            using var folder = new CacheFolder();
+            File.WriteAllText(folder.FilePath, "original");
+            Assert.ThrowsExactly<IOException>(() => LocalFile.Replace(folder.FilePath, stream =>
+            {
+                stream.WriteByte(1);
+                throw new IOException();
+            }));
+            Assert.AreEqual("original", File.ReadAllText(folder.FilePath));
+            Assert.HasCount(1, Directory.GetFiles(Path.GetDirectoryName(folder.FilePath)!));
         }
 
         [TestMethod]
@@ -54,19 +93,16 @@ namespace BulkCrapUninstallerTests
             var firstSnapshot = first.Capture();
             var secondSnapshot = second.Capture();
             var entry = CreateEntry("independent");
-            firstSnapshot.TryCacheItem(entry);
-            secondSnapshot.TryCacheItem(entry);
-            firstSnapshot.Save();
-            secondSnapshot.Save();
+            firstSnapshot.Save([entry]);
+            secondSnapshot.Save([entry]);
 
             first.Enabled = false;
-            firstSnapshot.TryCacheItem(entry);
-            firstSnapshot.Save();
+            firstSnapshot.Save([entry]);
 
             Assert.IsNull(first.Capture());
             Assert.IsFalse(File.Exists(firstFolder.FilePath));
             Assert.IsTrue(File.Exists(secondFolder.FilePath));
-            Assert.IsNotNull(secondSnapshot.TryGetCachedItem(entry));
+            Assert.IsTrue(secondSnapshot.TryApply(entry));
             second.Enabled = false;
         }
 
@@ -77,20 +113,17 @@ namespace BulkCrapUninstallerTests
             var session = new ApplicationInfoCacheSession(folder.FilePath) { Enabled = true };
             var old = session.Capture();
             var entry = CreateEntry("before-clear");
-            old.TryCacheItem(entry);
-            old.Save();
+            old.Save([entry]);
 
             session.Clear();
             var current = session.Capture();
-            old.TryCacheItem(entry);
-            old.Save();
+            old.Save([entry]);
 
             Assert.IsTrue(session.Enabled);
             Assert.AreNotSame(old, current);
             Assert.IsFalse(File.Exists(folder.FilePath));
-            Assert.IsNull(current.TryGetCachedItem(entry));
-            current.TryCacheItem(CreateEntry("after-clear"));
-            current.Save();
+            Assert.IsFalse(current.TryApply(entry));
+            current.Save([CreateEntry("after-clear")]);
             Assert.IsTrue(File.Exists(folder.FilePath));
             session.Enabled = false;
         }
@@ -114,16 +147,14 @@ namespace BulkCrapUninstallerTests
             using var folder = new CacheFolder();
             var cache = new ApplicationUninstallerFactoryCache(folder.FilePath);
             var entry = CreateEntry("first");
-            cache.TryCacheItem(entry);
-            cache.Save();
+            cache.Save([entry]);
             Assert.IsTrue(File.Exists(folder.FilePath));
 
             cache.RetireAndDelete();
-            cache.TryCacheItem(CreateEntry("after-retirement"));
-            cache.Save();
+            cache.Save([CreateEntry("after-retirement")]);
 
             Assert.IsFalse(File.Exists(folder.FilePath));
-            Assert.IsNull(cache.TryGetCachedItem(entry));
+            Assert.IsFalse(cache.TryApply(entry));
         }
 
         [TestMethod]
@@ -137,13 +168,14 @@ namespace BulkCrapUninstallerTests
                 using (var graphics = Graphics.FromImage(image)) graphics.Clear(Color.Coral);
                 using var icon = DrawingTools.CreateOwnedIconFromHandle(image.GetHicon());
                 entry.IconBitmap = icon;
-                cache.TryCacheItem(entry);
-                cache.Save();
+                cache.Save([entry]);
             }
 
             var reader = new ApplicationUninstallerFactoryCache(folder.FilePath) { SerializeIcons = true };
             reader.Read();
-            using var restored = reader.TryGetCachedItem(CreateEntry("icon"))?.GetIcon();
+            var loaded = CreateEntry("icon");
+            Assert.IsTrue(reader.TryApply(loaded));
+            using var restored = loaded.GetIcon();
             Assert.IsNotNull(restored);
             using var pixels = restored.ToBitmap();
             Assert.AreEqual(new Size(32, 32), pixels.Size);
@@ -155,19 +187,17 @@ namespace BulkCrapUninstallerTests
         {
             using var folder = new CacheFolder();
             var cache = new ApplicationUninstallerFactoryCache(folder.FilePath);
-            cache.TryCacheItem(CreateEntry("old"));
-            cache.Save();
+            cache.Save([CreateEntry("old")]);
             cache.Delete();
             Assert.IsFalse(File.Exists(folder.FilePath));
 
             var replacement = CreateEntry("new");
-            cache.TryCacheItem(replacement);
-            cache.Save();
+            cache.Save([replacement]);
             var reloaded = new ApplicationUninstallerFactoryCache(folder.FilePath);
             reloaded.Read();
 
-            Assert.IsNotNull(reloaded.TryGetCachedItem(replacement));
-            Assert.IsNull(reloaded.TryGetCachedItem(CreateEntry("old")));
+            Assert.IsTrue(reloaded.TryApply(replacement));
+            Assert.IsFalse(reloaded.TryApply(CreateEntry("old")));
         }
 
         [TestMethod]
@@ -179,8 +209,7 @@ namespace BulkCrapUninstallerTests
             var writers = Enumerable.Range(0, 6).Select(worker => Task.Run(() =>
             {
                 start.Wait();
-                for (var i = 0; i < 20; i++) cache.TryCacheItem(CreateEntry($"{worker}-{i}"));
-                cache.Save();
+                for (var i = 0; i < 20; i++) cache.Save([CreateEntry($"{worker}-{i}")]);
             })).ToArray();
 
             start.Set();
@@ -188,7 +217,7 @@ namespace BulkCrapUninstallerTests
             Task.WaitAll(writers);
 
             Assert.IsFalse(File.Exists(folder.FilePath));
-            Assert.IsNull(cache.TryGetCachedItem(CreateEntry("0-0")));
+            Assert.IsFalse(cache.TryApply(CreateEntry("0-0")));
         }
 
         private static ApplicationUninstallerEntry CreateEntry(string id) => new()
@@ -200,7 +229,7 @@ namespace BulkCrapUninstallerTests
         private sealed class CacheFolder : IDisposable
         {
             private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("bcu-cache-tests-");
-            public string FilePath => Path.Combine(_directory.FullName, "cache.xml");
+            public string FilePath => Path.Combine(_directory.FullName, "cache.json");
             public void Dispose()
             {
                 File.Delete(FilePath);

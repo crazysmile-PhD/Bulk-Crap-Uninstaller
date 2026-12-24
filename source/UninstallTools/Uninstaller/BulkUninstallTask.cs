@@ -5,14 +5,10 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
-using System.IO;
-using System.IO.Pipes;
 using System.Linq;
 using System.Threading;
 using Klocman.Extensions;
-using Klocman.Localising;
+using Klocman.Tools;
 
 namespace UninstallTools.Uninstaller
 {
@@ -20,22 +16,16 @@ namespace UninstallTools.Uninstaller
     {
         private readonly object _operationLock = new();
         private int _concurrentUninstallerCount = 1;
+        private bool _oneLoudLimit = true;
         private volatile bool _finished;
         private bool _aborted;
         private bool _disposed;
         private bool _queuePaused;
         private Thread _workerThread;
-        private volatile bool _quietAutomationEnabled;
-
-
-
-
-
 
         internal BulkUninstallTask(IReadOnlyList<BulkUninstallEntry> taskList, BulkUninstallConfiguration configuration)
         {
             Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            _quietAutomationEnabled = configuration.Daemon.Enabled;
 
             if (taskList == null) throw new ArgumentNullException(nameof(taskList));
             if (taskList.Count < 1) throw new ArgumentException("Task list can't be empty");
@@ -45,6 +35,7 @@ namespace UninstallTools.Uninstaller
             {
                 var bulkUninstallEntry = taskList[index];
                 bulkUninstallEntry.Id = index + 1;
+                bulkUninstallEntry.Changed += WakeQueue;
                 AllUninstallersList.Add(bulkUninstallEntry);
             }
         }
@@ -52,11 +43,10 @@ namespace UninstallTools.Uninstaller
         public bool Aborted
         {
             get { lock (_operationLock) return _aborted; }
-            set { lock (_operationLock) _aborted = value; }
+            set { lock (_operationLock) { _aborted = value; Monitor.PulseAll(_operationLock); } }
         }
 
         public BulkUninstallConfiguration Configuration { get; }
-        internal bool QuietAutomationEnabled => _quietAutomationEnabled;
 
         public bool Finished => _finished;
 
@@ -64,20 +54,39 @@ namespace UninstallTools.Uninstaller
 
         public int ConcurrentUninstallerCount
         {
-            get { return _concurrentUninstallerCount; }
-            set { _concurrentUninstallerCount = Math.Min(1000, Math.Max(1, value)); }
+            get { lock (_operationLock) return _concurrentUninstallerCount; }
+            set
+            {
+                lock (_operationLock)
+                {
+                    _concurrentUninstallerCount = Math.Clamp(value, 1, 1000);
+                    Monitor.PulseAll(_operationLock);
+                }
+            }
         }
 
-        public bool OneLoudLimit { get; set; } = true;
+        public bool OneLoudLimit
+        {
+            get { lock (_operationLock) return _oneLoudLimit; }
+            set { lock (_operationLock) { _oneLoudLimit = value; Monitor.PulseAll(_operationLock); } }
+        }
+
+        private void WakeQueue()
+        {
+            lock (_operationLock) Monitor.PulseAll(_operationLock);
+        }
 
         public void Dispose()
         {
             lock (_operationLock)
             {
+                if (_disposed) return;
                 OnStatusChanged = null;
+                foreach (var entry in AllUninstallersList) entry.Changed -= WakeQueue;
                 _disposed = true;
                 if (!_finished) _aborted = true;
                 _finished = true;
+                Monitor.PulseAll(_operationLock);
             }
         }
 
@@ -137,232 +146,87 @@ namespace UninstallTools.Uninstaller
 
         private void UninstallWorkerThread()
         {
-            var targetList = AllUninstallersList;
-            var configuration = Configuration;
-            if (targetList == null || configuration == null)
-                throw new ArgumentException("BulkUninstallTask is incomplete, this should not have happened.");
-
-            if (configuration.Simulate) _quietAutomationEnabled = false;
-            if (_quietAutomationEnabled && configuration.PreferQuiet
-                && AllUninstallersList.Any(x => x.IsSilentPossible))
-                StartAutomationDaemon();
-
-            try
+            while (true)
             {
-                while (AdvanceQueue())
-                    Thread.Sleep(500);
-            }
-            finally
-            {
-                StopAutomationDaemon();
+                bool done;
                 lock (_operationLock)
                 {
-                    // A review may have started while the daemon was shutting down.
-                    while (_queuePaused) Monitor.Wait(_operationLock);
-                    _finished = true;
+                    // Checking the queue and going to sleep share the same lock.
+                    // A completion, resume or cancellation cannot be lost between them.
+                    var state = AdvanceLocked();
+                    if (state == QueueState.Blocked)
+                    {
+                        Monitor.Wait(_operationLock);
+                        continue;
+                    }
+                    done = state == QueueState.Drained;
+                    if (done) _finished = true;
                 }
                 OnStatusChanged?.Invoke(this, EventArgs.Empty);
+                if (done) return;
             }
         }
 
-        // Return false only when the worker can finish. Never dispatch a partial resume.
         internal bool AdvanceQueue()
         {
-            lock (_operationLock)
-            {
-                if (_queuePaused) return true;
-                if (_aborted || _disposed)
-                    AllUninstallersList.ForEach(x => x.SkipWaiting(false));
-
-                // Read IsRunning first: a worker can put itself back in Waiting for a retry.
-                if (!AllUninstallersList.Any(x => x.IsRunning ||
-                    x.CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Paused))
-                    return false;
-
-                if (_aborted || _disposed || AllUninstallersList.Count(x => x.IsRunning) >= ConcurrentUninstallerCount)
-                    return true;
-
-                var result = GetNextUninstaller();
-                if (result == null) return true;
-                result.RunUninstaller(
-                    new BulkUninstallEntry.RunUninstallerOptions(Configuration.AutoKillStuckQuiet,
-                        Configuration.RetryFailedQuiet, Configuration.PreferQuiet, Configuration.Simulate, this));
-            }
-
-            OnStatusChanged?.Invoke(this, EventArgs.Empty);
-            return true;
+            QueueState state;
+            lock (_operationLock) state = AdvanceLocked();
+            if (state == QueueState.Dispatched) OnStatusChanged?.Invoke(this, EventArgs.Empty);
+            return state != QueueState.Drained;
         }
 
-        private BulkUninstallEntry GetNextUninstaller()
+        private enum QueueState { Blocked, Dispatched, Drained }
+
+        private QueueState AdvanceLocked()
         {
-            var running =
-                AllUninstallersList.Where(x => x.CurrentStatus == UninstallStatus.Uninstalling).ToList();
-            var runningTypes = running.Select(y => y.UninstallerEntry.UninstallerKind).ToList();
-            var loudBlocked = OneLoudLimit && running.Any(y => !y.IsSilentPossible);
-
-            return AllUninstallersList.FirstOrDefault(x =>
+            if (_queuePaused) return QueueState.Blocked;
+            if (_aborted || _disposed)
             {
-                if (x.CurrentStatus != UninstallStatus.Waiting || (loudBlocked && !x.IsSilentPossible))
-                    return false;
+                foreach (var entry in AllUninstallersList) entry.SkipWaiting(false);
+                return _disposed || !AllUninstallersList.Any(entry => entry.IsRunning)
+                    ? QueueState.Drained : QueueState.Blocked;
+            }
 
-                if (CheckForTypeCollisions(x.UninstallerEntry.UninstallerKind, runningTypes))
-                    return false;
+            var running = AllUninstallersList.Where(entry => entry.IsRunning).ToList();
+            if (running.Count >= _concurrentUninstallerCount) return QueueState.Blocked;
+            var loudBlocked = _oneLoudLimit && running.Any(entry => !entry.IsSilentPossible);
+            var pending = running.Count > 0;
+            foreach (var entry in AllUninstallersList)
+            {
+                if (entry.CurrentStatus == UninstallStatus.Paused) pending = true;
+                if (entry.CurrentStatus != UninstallStatus.Waiting) continue;
+                pending = true;
+                if (entry.IsRunning || (loudBlocked && !entry.IsSilentPossible) ||
+                    running.Any(other => Collide(entry.UninstallerEntry, other.UninstallerEntry))) continue;
 
-                if (CheckForAdvancedCollisions(x.UninstallerEntry, running.Select(y => y.UninstallerEntry)))
-                    return false;
-
-                return true;
-            });
+                entry.RunUninstaller(new BulkUninstallEntry.RunUninstallerOptions(
+                    Configuration.RetryFailedQuiet, Configuration.PreferQuiet, Configuration.Simulate, this));
+                return QueueState.Dispatched;
+            }
+            return pending ? QueueState.Blocked : QueueState.Drained;
         }
 
-        private void StopAutomationDaemon()
+        // Use the same exclusion group in both directions. Windows Installer
+        // itself arbitrates external clients and reports busy (1618) at launch.
+        private static UninstallerType Group(UninstallerType type) => type switch
         {
-            try
-            {
-                using (_client)
-                using (_writer)
-                {
-                    _writer?.WriteLine(@"stop");
-                    _client = null;
-                    _writer = null;
-                }
+            UninstallerType.InnoSetup or UninstallerType.Steam or UninstallerType.Nsis or
+                UninstallerType.StoreApp or UninstallerType.SimpleDelete or UninstallerType.Oculus => type,
+            _ => UninstallerType.Msiexec
+        };
 
-                if (_quietUninstallDaemonProcess != null && !_quietUninstallDaemonProcess.HasExited)
-                    _quietUninstallDaemonProcess.WaitForExit(7000);
-            }
-            catch (SystemException ex)
-            {
-                Trace.WriteLine(@"Failed to peacefully close automatizer daemon: " + ex);
-
-                try { _quietUninstallDaemonProcess?.Kill(); }
-                catch (SystemException) { }
-            }
-
-            _quietUninstallDaemonProcess = null;
-        }
-
-        Process _quietUninstallDaemonProcess;
-
-        private void StartAutomationDaemon()
+        internal static bool Collide(ApplicationUninstallerEntry left, ApplicationUninstallerEntry right)
         {
-            if (!Configuration.Daemon.HelperExists)
-                _quietAutomationEnabled = false;
-            else
-            {
-                try
-                {
-                    _quietUninstallDaemonProcess = Process.Start(Configuration.Daemon.HelperPath, "/d");
+            if (Group(left.UninstallerKind) == Group(right.UninstallerKind)) return true;
+            var publisher = left.PublisherTrimmed;
+            if (!string.IsNullOrEmpty(publisher) &&
+                publisher.Equals(right.PublisherTrimmed, StringComparison.OrdinalIgnoreCase)) return true;
 
-                    try
-                    {
-                        _client = new NamedPipeClientStream(".", "UninstallAutomatizerDaemon", PipeDirection.Out);
-                        _writer = new StreamWriter(_client);
-
-                        _client.Connect(7000);
-                        _writer.AutoFlush = true;
-                    }
-                    catch (SystemException ex)
-                    {
-                        _quietAutomationEnabled = false;
-
-                        Trace.WriteLine(@"Failed to connect to automatization daemon: " + ex);
-
-                        StopAutomationDaemon();
-                    }
-                }
-                catch (SystemException ex)
-                {
-                    _quietAutomationEnabled = false;
-
-                    Trace.WriteLine(@"Failed to start automatization daemon:" + ex);
-                }
-            }
-        }
-
-        private NamedPipeClientStream _client;
-        private StreamWriter _writer;
-
-        internal void SendProcessesToWatchToDeamon(IEnumerable<int> processIdsToAutomate)
-        {
-            if (_writer == null || _client == null || !_client.IsConnected) return;
-
-            var pidList = processIdsToAutomate.ToList();
-
-            foreach (var pid in pidList)
-            {
-                Debug.WriteLine("Sending pid: " + pid + " to automatizer daemon");
-                _writer.WriteLine(pid.ToString(CultureInfo.InvariantCulture));
-            }
-        }
-
-        private static bool CheckForAdvancedCollisions(ApplicationUninstallerEntry target,
-            IEnumerable<ApplicationUninstallerEntry> running)
-        {
-            var entries = running.ToList();
-
-            if (entries.Any(x => x.PublisherTrimmed.Equals(
-                target.PublisherTrimmed, StringComparison.InvariantCultureIgnoreCase)))
-                return true;
-
-            if (target.InstallLocation.IsNotEmpty() &&
-                entries.Any(x => x.InstallLocation.IsNotEmpty() &&
-                                 (x.InstallLocation.StartsWith(target.InstallLocation, StringComparison.InvariantCultureIgnoreCase) ||
-                                  target.InstallLocation.StartsWith(x.InstallLocation, StringComparison.InvariantCultureIgnoreCase))))
-                return true;
-
-            if (target.UninstallerKind == UninstallerType.Msiexec)
-            {
-                var processes = Process.GetProcessesByName("msiexec");
-                if (processes.Length > 1)
-                    return true;
-            }
-
-            return false;
-        }
-
-        private static bool CheckForTypeCollisions(UninstallerType target, IEnumerable<UninstallerType> running)
-        {
-            switch (target)
-            {
-
-                case UninstallerType.Msiexec:
-                case UninstallerType.InstallShield:
-                case UninstallerType.SdbInst:
-                case UninstallerType.WindowsFeature:
-                case UninstallerType.Unknown:
-
-                case UninstallerType.Chocolatey:
-
-                case UninstallerType.PowerShell:
-                    target = UninstallerType.Msiexec;
-                    break;
-
-
-                case UninstallerType.InnoSetup:
-                case UninstallerType.Steam:
-                case UninstallerType.Nsis:
-                case UninstallerType.StoreApp:
-                case UninstallerType.SimpleDelete:
-                    break;
-
-                default:
-                    Debug.Fail("Unhandled UninstallerType - " + target);
-                    goto case UninstallerType.Unknown;
-            }
-
-            foreach (var item in running)
-            {
-                var x = item;
-                if (x == UninstallerType.InstallShield || x == UninstallerType.WindowsFeature || x == UninstallerType.SdbInst || x == UninstallerType.Unknown)
-                    x = UninstallerType.Msiexec;
-
-                if (x == target)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            var first = left.InstallLocation;
+            var second = right.InstallLocation;
+            return !string.IsNullOrEmpty(first) && !string.IsNullOrEmpty(second) &&
+                (PathTools.IsFilesystemPathInsideBasePath(first, second, true) ||
+                 PathTools.IsFilesystemPathInsideBasePath(second, first, true));
         }
     }
 }

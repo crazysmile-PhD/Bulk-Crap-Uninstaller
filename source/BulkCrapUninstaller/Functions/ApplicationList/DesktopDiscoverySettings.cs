@@ -34,13 +34,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 AutoDetectCustomProgramFiles = settings.FoldersAutoDetect,
                 AutoDetectScanRemovable = settings.FoldersScanRemovable,
                 CustomProgramFiles = CustomProgramFiles(settings),
-                Automation = new UninstallAutomationOptions
-                {
-                    Enabled = settings.QuietAutomatization,
-                    KillStuck = settings.QuietAutomatizationKillStuck,
-                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
-                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
-                },
+                GenerateQuietCommands = settings.GenerateQuietCommands,
                 AppInfoCache = cache,
                 CustomNotes = notes,
                 ReportNoteError = reportNoteError

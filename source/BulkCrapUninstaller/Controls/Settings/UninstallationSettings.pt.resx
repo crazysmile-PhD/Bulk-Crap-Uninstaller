@@ -34,17 +34,11 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Configurações gerais</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>Eliminar automaticamente os desinstaladores de segunto plano bloqueados</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>Tentar de novo os desinstaladores de segundo plano fracassados</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
     <value>Criar os desinstaladores de segundo plano em falta, se possível</value>
-  </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>Eliminar automaticamente se bloqueado à espera da intervenção do utilizador</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Desinstalação em segundo plano</value>

@@ -37,20 +37,11 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>일반 설정들</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>멈춰버린 조용한 제거 프로그램을 강제로 종료</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>못 마친 조용한 제거 프로그램들을 한 번 다시 시도</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
     <value>될 수 있으면 누락된 조용한 제거 프로그램을 생성</value>
-  </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>사용자 입력을 기다리다가 멈추면 강제 종료</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>팝업 창들이나 다른 오류로 인해 "조용한" 제거 프로그램들이 멈추는지 감시하고, 이를 자동화 처리(자동화 데몬 실행)</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>조용한 제거 프로그램</value>

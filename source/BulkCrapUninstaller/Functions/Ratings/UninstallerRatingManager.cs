@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using Klocman;
 
 namespace BulkCrapUninstaller.Functions.Ratings;
 
@@ -47,19 +48,7 @@ internal sealed class UninstallerRatingManager
         }
         if (!changed) return;
 
-        var directory = Path.GetDirectoryName(_path)!;
-        Directory.CreateDirectory(directory);
-        var temporary = Path.Combine(directory, Path.GetRandomFileName());
-        var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        try
-        {
-            using (file) JsonSerializer.Serialize(file, next);
-            File.Move(temporary, _path, true);
-            _ratings = next;
-        }
-        finally
-        {
-            File.Delete(temporary);
-        }
+        LocalFile.Replace(_path, file => JsonSerializer.Serialize(file, next));
+        _ratings = next;
     }
 }

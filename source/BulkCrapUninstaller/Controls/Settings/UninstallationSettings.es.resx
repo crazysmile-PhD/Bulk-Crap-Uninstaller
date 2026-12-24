@@ -34,25 +34,16 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Configuración general</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>Eliminar automáticamente los desinstaladores bloqueados</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>Reintentar los desinstaladores silenciosos fallidos una vez</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
     <value>Generar posibles desinstaladores silenciosos si es posible</value>
   </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>Matar si está atascado esperando la entrada del usuario</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Desinstalación silenciosa</value>
   </data>
   <data name="checkBoxRestorePoint.Text" xml:space="preserve">
     <value>Crear un punto de restauración antes de desinstalar</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>Monitorear los desinstaladores "silenciosos" en busca de ventanas emergentes u otros atascos y automatizarlos (ejecutar daemon automatizador)</value>
   </data>
 </root>

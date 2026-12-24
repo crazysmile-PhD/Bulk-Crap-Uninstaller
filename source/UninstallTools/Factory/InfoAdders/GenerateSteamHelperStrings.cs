@@ -10,7 +10,6 @@ namespace UninstallTools.Factory.InfoAdders
 {
     public class GenerateSteamHelperStrings : IMissingInfoAdder
     {
-        public GenerateSteamHelperStrings(bool automationEnabled) { }
 
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {

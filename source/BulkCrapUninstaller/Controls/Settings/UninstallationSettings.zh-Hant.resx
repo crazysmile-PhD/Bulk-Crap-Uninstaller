@@ -37,20 +37,11 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>一般設定</value>
   </data>
-  <data name="checkBoxAutoKillQuiet.Text" xml:space="preserve">
-    <value>強制結束沒有回應的靜默卸載程式</value>
-  </data>
   <data name="checkBoxRetryQuiet.Text" xml:space="preserve">
     <value>失敗時自動重試一次</value>
   </data>
   <data name="checkBoxGenerate.Text" xml:space="preserve">
-    <value>程式未提供靜默卸載時，允許自動操作卸載視窗</value>
-  </data>
-  <data name="checkBoxGenerateStuck.Text" xml:space="preserve">
-    <value>等待輸入逾時時強制結束卸載程式</value>
-  </data>
-  <data name="checkBoxAutoDaemon.Text" xml:space="preserve">
-    <value>監看靜默卸載過程並自動回應彈出視窗</value>
+    <value>廠商未提供靜默命令時，使用 NSIS 或 Inno Setup 支援的靜默參數</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>靜默卸載</value>

@@ -333,12 +333,7 @@ Return codes:
             var targets = apps.Select(a => new BulkUninstallEntry(a, isQuiet && a.QuietUninstallPossible,
                 a.IsProtected ? UninstallStatus.Protected : UninstallStatus.Waiting)).ToList();
             using var task = UninstallManager.CreateBulkUninstallTask(targets,
-                new BulkUninstallConfiguration(false, isQuiet, isDryRun, true, true, new AutomationDaemonOptions
-                {
-                    Enabled = true,
-                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
-                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
-                }));
+                new BulkUninstallConfiguration(isQuiet, isDryRun, RetryFailedQuiet: true));
             using var done = new ManualResetEventSlim();
             task.OnStatusChanged += (sender, args) =>
             {
@@ -474,13 +469,7 @@ Return codes:
                 AutoDetectCustomProgramFiles = true,
                 CustomNotes = new CustomNotesManager(Path.Combine(
                     Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml")),
-                Automation = new UninstallAutomationOptions
-                {
-                    Enabled = true,
-                    KillStuck = true,
-                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
-                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
-                }
+                GenerateQuietCommands = isQuiet
             };
 
             Console.WriteLine(@"Looking for applications...");

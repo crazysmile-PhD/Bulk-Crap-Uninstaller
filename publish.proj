@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Ship only the applications. Each project supplies its own runtime and library references. -->
-    <Helper Include="BCU-console;OculusHelper;ScriptHelper;SteamHelper;StoreAppHelper;UninstallerAutomatizer;UniversalUninstaller" />
+    <Helper Include="BCU-console;OculusHelper;ScriptHelper;SteamHelper;StoreAppHelper;UniversalUninstaller" />
     <App Include="@(Helper);BulkCrapUninstaller" />
     <ApplicationProject Include="@(App->'source/%(Identity)/%(Identity).csproj')" />
   </ItemGroup>

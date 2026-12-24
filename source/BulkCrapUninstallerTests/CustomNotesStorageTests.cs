@@ -215,7 +215,14 @@ namespace BulkCrapUninstallerTests
         {
             var target = new ApplicationUninstallerEntry { CacheIdOverride = "id" };
             var cached = new ApplicationUninstallerEntry { CacheIdOverride = "id", CustomNote = "stale" };
-            ApplicationEntryMerger.CopyMissingInformation(target, cached, copyNoteValue: false);
+            var path = Path.GetTempFileName();
+            try
+            {
+                var cache = new ApplicationUninstallerFactoryCache(path);
+                cache.Save([cached]);
+                Assert.IsTrue(cache.TryApply(target));
+            }
+            finally { File.Delete(path); }
             Assert.AreEqual(string.Empty, target.CustomNote);
         }
 

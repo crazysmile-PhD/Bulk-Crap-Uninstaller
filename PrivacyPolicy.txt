@@ -2,6 +2,8 @@ BCUninstaller privacy
 
 This build does not generate a tracking ID or send usage statistics, ratings or crash reports to a developer server. If you enable personal ratings, they are stored in %LOCALAPPDATA%\BCUninstaller\Ratings.json on your computer. Disable ratings to hide them. You can delete that file to remove them.
 
+The optional application cache in %LOCALAPPDATA%\BCUninstaller\InfoCache.json stores local application identifiers, locations, versions, estimated sizes and installation dates. Disabling this cache removes the file. Reports exclude it.
+
 Update checks and links that you choose to open make network requests. Your browser or network provider may record them.
 
 GitHub issue reporting

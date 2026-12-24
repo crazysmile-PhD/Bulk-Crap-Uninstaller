@@ -52,7 +52,7 @@ namespace UninstallTools.Factory
             var customProgramFiles = options.CustomProgramFiles?.ToArray()
                 ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));
             var startupSources = options.StartupSources?.ToArray() ?? throw new ArgumentException("Startup sources are required", nameof(options));
-            var infoAdder = new InfoAdderManager(InfoAdderManager.CreateDefaultInfoAdders(options.Automation, cancellationToken));
+            var infoAdder = new InfoAdderManager(InfoAdderManager.CreateDefaultInfoAdders(options.GenerateQuietCommands, cancellationToken));
             var drives = new PhysicalDriveMap();
             var appInfoCache = options.AppInfoCache;
             var notes = options.CustomNotes;
@@ -105,7 +105,7 @@ namespace UninstallTools.Factory
 
 
                     if (appInfoCache != null)
-                        ApplyCache(results, appInfoCache, recordNoteTransfer);
+                        ApplyCache(results, appInfoCache);
 
                     var installLocAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GatherUninstallerInfo);
                     callback(installLocAddProgress);
@@ -171,7 +171,7 @@ namespace UninstallTools.Factory
 
 
                 if (appInfoCache != null)
-                    ApplyCache(results, appInfoCache, recordNoteTransfer);
+                    ApplyCache(results, appInfoCache);
 
                 var infoAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GeneratingInfo);
                 callback(infoAddProgress);
@@ -184,12 +184,9 @@ namespace UninstallTools.Factory
 
                 if (appInfoCache != null)
                 {
-                    foreach (var entry in results)
-                        appInfoCache.TryCacheItem(entry);
-
                     try
                     {
-                        appInfoCache.Save();
+                        appInfoCache.Save(results);
                     }
                     catch (SystemException e) when (e is not OperationCanceledException)
                     {
@@ -246,26 +243,13 @@ namespace UninstallTools.Factory
             }
         }
 
-        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, IApplicationInfoCache cache,
-            Action<string?, string?>? recordNoteTransfer)
+        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> entries, IApplicationInfoCache cache)
         {
             var hits = 0;
-            foreach (var entry in baseEntries)
-            {
-                var matchedEntry = cache.TryGetCachedItem(entry);
-                if (matchedEntry != null)
-                {
-                    ApplicationEntryMerger.CopyMissingInformation(entry, matchedEntry, recordNoteTransfer, copyNoteValue: false);
-                    hits++;
-                }
-                else
-                {
-                    Debug.WriteLine("Cache miss: " + entry.DisplayName);
-                }
-            }
-            Trace.WriteLine($@"Cache hits: {hits}/{baseEntries.Count}");
+            foreach (var entry in entries)
+                if (cache.TryApply(entry)) hits++;
+            Trace.WriteLine($@"Cache hits: {hits}/{entries.Count}");
         }
-
 
         public static IEnumerable<IIndependantUninstallerFactory> CreateDefaultIndependentFactories(ApplicationDiscoveryOptions options)
         {
