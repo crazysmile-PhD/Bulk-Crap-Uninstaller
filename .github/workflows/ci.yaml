@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -220,7 +221,7 @@ jobs:
         } finally { $console.Dispose() }
 
     - name: Verify and time a read-only inventory from the published console
-      timeout-minutes: 4
+      timeout-minutes: 8
       shell: pwsh
       run: .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}'
 

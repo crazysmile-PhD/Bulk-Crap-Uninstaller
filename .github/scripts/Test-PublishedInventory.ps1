@@ -12,7 +12,7 @@ try {
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
     $start.StandardOutputEncoding = [Text.Encoding]::UTF8
-    foreach ($arg in 'list', '/U', '/F=json') { $start.ArgumentList.Add($arg) }
+    foreach ($arg in 'list', '/U', '/V', '/F=json') { $start.ArgumentList.Add($arg) }
 
     $watch = [Diagnostics.Stopwatch]::StartNew()
     $process = [Diagnostics.Process]::Start($start)
@@ -26,6 +26,11 @@ try {
         if ($process.ExitCode -ne 0) { throw "Inventory exited with code $($process.ExitCode)." }
     } finally { $process.Dispose() }
 
+    foreach ($line in $diagnostics -split '\r?\n') {
+        if ($line -cmatch '^BCU (stage \d+ of \d+ at \d+\.\d ms|rule [A-Za-z0-9]+ \d+ calls \d+\.\d worker-ms)$') {
+            Write-Host $line
+        }
+    }
     # Only the console's own control messages belong on stderr. Count discovery errors by type.
     $issues = [regex]::Matches($diagnostics, '(?m)^[\w.]+Exception(?=[:\r\n ])')
     if ($issues.Count) {

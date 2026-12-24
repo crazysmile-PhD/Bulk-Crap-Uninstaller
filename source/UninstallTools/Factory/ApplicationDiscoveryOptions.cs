@@ -37,6 +37,9 @@ namespace UninstallTools.Factory
 
         // Notes can fail to load or save without losing any discovered application.
         public Action<Exception>? ReportNoteError { get; init; }
+
+        // Aggregate per pass, with no names, paths or application identifiers.
+        public Action<string, int, TimeSpan>? ReportRuleTiming { get; init; }
 #nullable restore
     }
 }

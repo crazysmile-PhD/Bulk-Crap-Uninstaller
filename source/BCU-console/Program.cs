@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -50,7 +51,7 @@ Switches:
                   uninstall. If no level is passed then defaults to ""VeryGood"". ***WARNING***: USE
                   EXTREME CAUTION WHEN CHOOSING ANY LEVEL BELOW VeryGood. THERE ARE NO WARRANTIES.
                   Valid levels are: VeryGood, Good, Questionable, Bad, Unknown
- /V             - Verbose logging mode (show more information about what is currently happening).
+ /V             - Include scan timings. With /U, progress omits individual application names.
  /N             - Dry run (preview) mode. Runs the uninstall task in simulation mode to show which
                   applications would be uninstalled and, when combined with /J, which junk items
                   would be removed, without uninstalling or deleting anything. ""--dry-run"" is
@@ -461,11 +462,16 @@ Return codes:
 
         private static InventorySnapshot QueryApps(bool isQuiet, bool isUnattended, bool isVerbose)
         {
+            var started = Stopwatch.GetTimestamp();
+            var lastStage = 0;
             var discoveryOptions = new ApplicationDiscoveryOptions
             {
                 AutoDetectCustomProgramFiles = true,
                 CustomNotes = new CustomNotesManager(Path.Combine(
                     Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml")),
+                ReportRuleTiming = isVerbose ? static (name, count, time) =>
+                    Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                        $"BCU rule {name} {count} calls {time.TotalMilliseconds:F1} worker-ms")) : null,
                 GenerateQuietCommands = isQuiet
             };
 
@@ -474,6 +480,12 @@ Return codes:
 
             void Progress(ListGenerationProgress report)
             {
+                if (isVerbose && lastStage != report.CurrentCount)
+                {
+                    lastStage = report.CurrentCount;
+                    Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                        $"BCU stage {lastStage} of {report.TotalCount} at {Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} ms"));
+                }
                 if (isQuiet || isUnattended) return;
                 if (previousMain != report.Message)
                 {

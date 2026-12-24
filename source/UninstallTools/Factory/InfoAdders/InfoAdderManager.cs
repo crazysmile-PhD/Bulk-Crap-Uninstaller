@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -18,10 +19,38 @@ namespace UninstallTools.Factory.InfoAdders
 
         public InfoAdderManager(bool generateQuietCommands) : this(CreateDefaultInfoAdders(generateQuietCommands)) { }
 
-        public InfoAdderManager(IEnumerable<IMissingInfoAdder> infoAdders)
+        private readonly Action<string, int, TimeSpan>? _report;
+
+        public InfoAdderManager(IEnumerable<IMissingInfoAdder> infoAdders, Action<string, int, TimeSpan>? report = null)
         {
             ArgumentNullException.ThrowIfNull(infoAdders);
+            _report = report;
+            if (report != null) infoAdders = infoAdders.Select(static rule => new TimedRule(rule));
             _infoAdders = infoAdders.OrderByDescending(x => x.Priority).ToArray();
+        }
+
+        // Only instrument verbose scans. Total worker time can exceed elapsed time.
+        private sealed class TimedRule(IMissingInfoAdder rule) : IMissingInfoAdder
+        {
+            private int _count;
+            private long _elapsed;
+            public InfoAdderPriority Priority => rule.Priority;
+            public bool CanRun(ApplicationUninstallerEntry entry) => rule.CanRun(entry);
+
+            public void AddMissingInformation(ApplicationUninstallerEntry target)
+            {
+                var start = Stopwatch.GetTimestamp();
+                rule.AddMissingInformation(target);
+                Interlocked.Add(ref _elapsed, Stopwatch.GetTimestamp() - start);
+                Interlocked.Increment(ref _count);
+            }
+
+            internal void Report(Action<string, int, TimeSpan> report)
+            {
+                if (_count != 0) report(rule.GetType().Name, _count, Stopwatch.GetElapsedTime(0, _elapsed));
+                _count = 0;
+                _elapsed = 0;
+            }
         }
 
         public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands)
@@ -71,7 +100,6 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
-#nullable enable annotations
         internal void AddMissingInformation(IList<ApplicationUninstallerEntry> entries, PhysicalDriveMap drives,
             IList<Guid>? msiProducts, bool skipRunLast, ListGenerationProgress.ListGenerationCallback progressCallback)
         {
@@ -79,6 +107,8 @@ namespace UninstallTools.Factory.InfoAdders
             var buckets = drives.Group(entries, GetRoot);
             ThreadedWorkSpreader.Run<ApplicationUninstallerEntry, object?>(buckets, _ => null,
                 entry => entry.DisplayName ?? entry.RatingId ?? string.Empty, Enrich, progressCallback);
+            if (_report != null)
+                foreach (var rule in _infoAdders) ((TimedRule)rule).Report(_report);
 
             void Enrich(ApplicationUninstallerEntry entry, object? _)
             {
@@ -98,7 +128,6 @@ namespace UninstallTools.Factory.InfoAdders
                 return systemRoot;
             }
         }
-#nullable restore annotations
 
         private static bool HasValidUninstaller(ApplicationUninstallerEntry target, IEnumerable<Guid> msiProducts)
         {
