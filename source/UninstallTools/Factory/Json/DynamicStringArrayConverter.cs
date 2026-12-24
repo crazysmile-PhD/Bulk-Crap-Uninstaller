@@ -1,89 +1,52 @@
-﻿using System;
+﻿#nullable enable
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace UninstallTools.Factory.Json
+namespace UninstallTools.Factory.Json;
+
+// Scoop accepts a single path, a list of paths, or rows [path, alias, options].
+// An alias or an argument must never be interpreted as another executable.
+internal sealed class DynamicStringArrayConverter : JsonConverter<string[]>
 {
-
-
-
-    internal class DynamicStringArrayConverter : JsonConverter<string[]>
+    public override string[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        public override string[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
+        if (reader.TokenType == JsonTokenType.String) return [reader.GetString()!];
+        if (reader.TokenType != JsonTokenType.StartArray) throw new JsonException("Expected a string or an array.");
 
+        var paths = new List<string>();
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        {
             if (reader.TokenType == JsonTokenType.String)
-                return new[] { reader.GetString() };
-
-            if (reader.TokenType == JsonTokenType.StartArray)
+                paths.Add(reader.GetString()!);
+            else if (reader.TokenType == JsonTokenType.StartArray)
             {
-                var results = new List<string>();
-                ReadStrings(ref reader, results);
-                return results.ToArray();
+                if (FirstPath(ref reader) is { } file) paths.Add(file);
             }
-
-            throw new JsonException($"Expected string or array token but got {reader.TokenType}");
+            else reader.Skip();
         }
+        return paths.ToArray();
+    }
 
-        private static void ReadStrings(ref Utf8JsonReader reader, List<string> results)
+    private static string? FirstPath(ref Utf8JsonReader reader)
+    {
+        string? result = null;
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
-            while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
-            {
-                switch (reader.TokenType)
-                {
-
-                    case JsonTokenType.String:
-                        results.Add(reader.GetString());
-                        break;
-
-
-                    case JsonTokenType.StartArray:
-                        var first = ReadFirstString(ref reader);
-                        if (first != null)
-                            results.Add(first);
-                        break;
-
-                    case JsonTokenType.StartObject:
-                        reader.Skip();
-                        break;
-                }
-            }
+            if (result == null && reader.TokenType == JsonTokenType.String)
+                result = reader.GetString();
+            else if (result == null && reader.TokenType == JsonTokenType.StartArray)
+                result = FirstPath(ref reader);
+            else reader.Skip();
         }
+        return result;
+    }
 
-        private static string ReadFirstString(ref Utf8JsonReader reader)
-        {
-            string result = null;
-            while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
-            {
-                if (result != null)
-                {
-                    if (reader.TokenType == JsonTokenType.StartArray || reader.TokenType == JsonTokenType.StartObject)
-                        reader.Skip();
-                    continue;
-                }
-
-                switch (reader.TokenType)
-                {
-                    case JsonTokenType.String:
-                        result = reader.GetString();
-                        break;
-
-                    case JsonTokenType.StartArray:
-                        result = ReadFirstString(ref reader);
-                        break;
-
-                    case JsonTokenType.StartObject:
-                        reader.Skip();
-                        break;
-                }
-            }
-            return result;
-        }
-
-        public override void Write(Utf8JsonWriter writer, string[] value, JsonSerializerOptions options)
-        {
-            throw new NotImplementedException();
-        }
+    public override void Write(Utf8JsonWriter writer, string[] value, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        foreach (var path in value) writer.WriteStringValue(path);
+        writer.WriteEndArray();
     }
 }

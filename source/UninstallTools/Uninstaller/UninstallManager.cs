@@ -50,6 +50,13 @@ namespace UninstallTools.Uninstaller
         internal static ProcessStartInfo CreateStartInfo(ApplicationUninstallerEntry entry, bool preferQuiet, string helpers)
         {
             ArgumentNullException.ThrowIfNull(entry);
+            if (entry.Package is { } package)
+            {
+                if (entry.IsProtected || entry.SystemComponent) throw new InvalidOperationException("Protected package.");
+                return package.StartInfo();
+            }
+            if (entry.UninstallerKind == UninstallerType.Chocolatey)
+                throw new InvalidOperationException("Missing Chocolatey package identity.");
             var quiet = preferQuiet && entry.QuietUninstallPossible;
             if (entry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.StoreApp)
                 return CreateStoreStartInfo(entry, helpers);

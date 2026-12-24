@@ -479,10 +479,6 @@
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Recherche de paquets Chocolatey</value>
   </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Désinstaller dans Chocolatey</value>
-    <comment>Shown in junk results window</comment>
-  </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Peut démarrer automatiquement</value>
   </data>

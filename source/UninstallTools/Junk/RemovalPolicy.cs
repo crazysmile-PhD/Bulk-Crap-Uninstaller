@@ -21,13 +21,13 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
 
     internal bool Allows(IJunkResult item)
     {
-        if (item.Application?.IsProtected == true || !_owners.CanRemove(item)) return false;
+        if (item.Application?.IsProtected == true || item.Application?.Package != null || !_owners.CanRemove(item)) return false;
         return item switch
         {
             FileSystemJunk file => _locations.Allows(file.ReviewedPath, file.Path is DirectoryInfo),
             RegistryKeyJunk key => RegistryRemoval.Allows(key),
             StartupJunkNode startup => startup.Entry.CanRemove(_locations),
-            _ => item is JunkResultBase
+            _ => false
         };
     }
 }

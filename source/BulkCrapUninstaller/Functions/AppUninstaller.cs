@@ -244,7 +244,7 @@ namespace BulkCrapUninstaller.Functions
             (entry.CurrentStatus is UninstallStatus.Unconfirmed or UninstallStatus.Completed);
 
         internal static bool CanReviewWithoutVendorConfirmation(BulkUninstallEntry entry) =>
-            !entry.UninstallerEntry.IsProtected &&
+            !entry.UninstallerEntry.IsProtected && entry.UninstallerEntry.Package == null &&
             entry.UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus) &&
             (entry.CurrentStatus == UninstallStatus.Completed ||
              (entry.CurrentStatus == UninstallStatus.Skipped && entry.UninstallerEntry.IsRegistryKeyDefinitelyMissing()));

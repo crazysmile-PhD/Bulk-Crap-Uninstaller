@@ -84,8 +84,7 @@ public sealed class CleanupReview
         _execution = execution;
         _selection = selected.ToArray();
         _pending = selection;
-        Actions = selection.Keys.OrderByDescending(x => x is RunProcessJunk)
-            .ThenByDescending(x => x is StartupJunkNode).ToArray();
+        Actions = selection.Keys.OrderByDescending(x => x is StartupJunkNode).ToArray();
         invalidate();
         return true;
     }
@@ -118,11 +117,10 @@ public sealed class CleanupReview
     }
 
     // Each application needs a successful removal for every item selected for it.
-    // A command alone does not establish that the application was removed.
     public IReadOnlyCollection<ApplicationUninstallerEntry> CompletedApplications(
         IReadOnlyCollection<ApplicationUninstallerEntry> targets) =>
         (_selection ?? []).GroupBy(x => x.Application)
-            .Where(group => group.Any(x => x is not RunProcessJunk) && group.All(_removed.Contains))
+            .Where(group => group.All(_removed.Contains))
             .Select(group => group.Key).OfType<ApplicationUninstallerEntry>().Where(targets.Contains).ToArray();
 
     // A removed shortcut, cache or startup entry is not evidence that the product is gone.
@@ -157,22 +155,22 @@ public sealed class CleanupReview
     }
 }
 
-// A refreshed app can carry a new instance of the same built-in command or Scoop folder.
-// Other results are freshly discovered and may legitimately be offered on a later pass.
+// A cancelled batch must not repeat an attempted removal. Scanners can return
+// new candidates, but a manually supplied path remains the same across reviews.
 public sealed class BatchCleanupHistory
 {
     private readonly HashSet<IJunkResult> _items = new(ReferenceEqualityComparer.Instance);
-    private readonly HashSet<(Type, string)> _builtIn = new();
+    private readonly HashSet<(Type, string)> _manualFiles = new();
 
-    private static bool IsBuiltIn(IJunkResult item) =>
-        item.Source == null && item is RunProcessJunk or FileSystemJunk;
+    private static bool IsManualFile(IJunkResult item) =>
+        item.Source == null && item is FileSystemJunk;
 
     public bool Contains(IJunkResult item) => _items.Contains(item) ||
-        IsBuiltIn(item) && _builtIn.Contains((item.GetType(), item.GetDisplayName()));
+        IsManualFile(item) && _manualFiles.Contains((item.GetType(), item.GetDisplayName()));
 
     internal void Record(IJunkResult item)
     {
         _items.Add(item);
-        if (IsBuiltIn(item)) _builtIn.Add((item.GetType(), item.GetDisplayName()));
+        if (IsManualFile(item)) _manualFiles.Add((item.GetType(), item.GetDisplayName()));
     }
 }

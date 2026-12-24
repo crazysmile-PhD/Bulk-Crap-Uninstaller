@@ -59,7 +59,9 @@ namespace UninstallTools
 
 
         [XmlIgnore]
-        internal readonly List<Junk.Containers.IJunkResult> AdditionalJunk = new();
+#nullable enable annotations
+        internal Uninstaller.PackageRemoval? Package { get; init; }
+#nullable restore annotations
 
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayName))]
@@ -106,7 +108,9 @@ namespace UninstallTools
 
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.AboutUrl))]
-        public string AboutUrl { get; set; }
+#nullable enable annotations
+        public string? AboutUrl { get; set; }
+#nullable restore annotations
 
 
 
@@ -116,18 +120,22 @@ namespace UninstallTools
         public Guid BundleProviderKey { get; set; }
 
         [LocalisedName(typeof(Localisation), nameof(Localisation.Comment))]
-        public string Comment { get; set; }
+#nullable enable annotations
+        public string? Comment { get; set; }
+#nullable restore annotations
 
         [XmlIgnore]
         [LocalisedName(typeof(Localisation), nameof(Localisation.CustomNote))]
         public string CustomNote { get; set; } = string.Empty;
 
         [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayIcon))]
-        public string DisplayIcon
+#nullable enable annotations
+        public string? DisplayIcon
         {
             get { return _displayIcon; }
             set { _displayIcon = CleanupPath(value, true); }
         }
+#nullable restore annotations
 
         [ComparisonTarget]
         [LocalisedName(typeof(Localisation), nameof(Localisation.DisplayVersion))]

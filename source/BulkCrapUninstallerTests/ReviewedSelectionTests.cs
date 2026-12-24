@@ -100,11 +100,12 @@ public sealed class ReviewedSelectionTests
         var replacement = new ApplicationUninstallerEntry { DisplayName = "Beta", RegistryPath = Key };
         var snapshot = new InventorySnapshot([replacement], true);
         Assert.AreSame(_app, snapshot.ResolveManualTarget(_app));
-        _app.AdditionalJunk.Add(new RegistryKeyJunk(Key, _app, null));
-        _app.AdditionalJunk.Add(new RegistryKeyJunk(Key + @"\Child", _app, null));
-        _app.AdditionalJunk.Add(new RegistryKeyJunk(@"HKEY_LOCAL_MACHINE\Software\Example", _app, null));
-        _app.AdditionalJunk.Add(new RegistryKeyJunk(Key + "Plus", _app, null));
-        var result = JunkManager.FindJunk([_app], [replacement], _ => { }, Array.Empty<IJunkCreator>(),
+        var scanner = new CandidateScanner();
+        scanner.Items.Add(new RegistryKeyJunk(Key, _app, null));
+        scanner.Items.Add(new RegistryKeyJunk(Key + @"\Child", _app, null));
+        scanner.Items.Add(new RegistryKeyJunk(@"HKEY_LOCAL_MACHINE\Software\Example", _app, null));
+        scanner.Items.Add(new RegistryKeyJunk(Key + "Plus", _app, null));
+        var result = JunkManager.FindJunk([_app], [replacement], _ => { }, [scanner],
             ex => Assert.Fail(ex.Message)).Single();
         Assert.AreEqual(Key + "Plus", result.GetDisplayName());
     }
@@ -140,21 +141,13 @@ public sealed class ReviewedSelectionTests
     }
 
     [TestMethod]
-    public void FailedMergedPackageActionBelongsToTheSelectedApplication()
+    public void UnrecognizedRemovalActionsAreBlockedBeforeReview()
     {
-        var package = new ApplicationUninstallerEntry { DisplayName = "Beta" };
-        var command = new FailedCommand(package);
-        package.AdditionalJunk.Add(command);
-        ApplicationEntryMerger.CopyMissingInformation(_app, package);
-        var merged = _app.AdditionalJunk.Single();
-        Assert.AreSame(_app, merged.Application);
-        Assert.AreSame(package, command.Application);
         var snapshot = new InventorySnapshot([_app], true);
-        var folder = new Folder(_root, _app);
-        var review = Begin(snapshot, folder, merged);
-        Assert.Throws<IOException>(() => review.Process(merged));
-        review.Process(folder);
-        Assert.IsEmpty(review.CompletedApplications(snapshot.Entries));
+        var item = new UnrecognizedItem(_app);
+        var review = new CleanupReview(snapshot, _ => [item]);
+        Assert.HasCount(1, review.Warnings);
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [item], () => Assert.Fail()));
     }
 
     [TestMethod]
@@ -224,8 +217,11 @@ public sealed class ReviewedSelectionTests
         internal override void Delete() => Calls++;
     }
 
-    private sealed class FailedCommand(ApplicationUninstallerEntry app) : RunProcessJunk(app, null, null, "Test")
+    private sealed class UnrecognizedItem(ApplicationUninstallerEntry app) : JunkResultBase(app, null)
     {
-        internal override void Delete() => throw new IOException("Fixture failure");
+        public override string GetDisplayName() => "Unknown";
+        public override void Backup(string backupDirectory) => Assert.Fail();
+        public override void Open() => Assert.Fail();
+        internal override void Delete() => Assert.Fail();
     }
 }

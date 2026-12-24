@@ -69,10 +69,11 @@ public sealed class JunkPathSafetyTests
         {
             InstallLocation = game.FullName, UninstallerKind = UninstallerType.Steam, RatingId = "Steam App 42"
         };
+        var scanner = new CandidateScanner();
         foreach (FileSystemInfo path in new FileSystemInfo[] { host, game, shared, file })
-            target.AdditionalJunk.Add(new FileSystemJunk(path, target, null));
+            scanner.Items.Add(new FileSystemJunk(path, target, null));
 
-        var found = JunkManager.FindJunk([target], new[] { installed, target }, _ => { }, new[] { new SteamFactory() },
+        var found = JunkManager.FindJunk([target], new[] { installed, target }, _ => { }, [new SteamFactory(), scanner],
             error => Assert.Fail(error.Message)).Select(item => item.GetDisplayName()).ToArray();
 
         CollectionAssert.AreEquivalent(new[] { game.FullName, cache.FullName }, found);
@@ -121,13 +122,14 @@ public sealed class JunkPathSafetyTests
     }
 
     [TestMethod]
-    public void NeitherACustomRootNorItsParentCanBeOfferedAsAdditionalJunk()
+    public void NeitherACustomRootNorItsParentCanBeOfferedByAScanner()
     {
         var programs = _root.CreateSubdirectory("Programs");
         var sibling = _root.CreateSubdirectory("ProgramsPlus");
+        var scanner = new CandidateScanner();
         foreach (var directory in new[] { _root, programs, sibling })
-            _first.AdditionalJunk.Add(new FileSystemJunk(directory, _first, null));
-        var candidates = JunkManager.FindJunk([_first], [_first], _ => { }, Array.Empty<IJunkCreator>(),
+            scanner.Items.Add(new FileSystemJunk(directory, _first, null));
+        var candidates = JunkManager.FindJunk([_first], [_first], _ => { }, [scanner],
             error => Assert.Fail(error.Message), [programs.FullName + "\\"]);
         Assert.AreEqual(sibling.FullName, candidates.Single().GetDisplayName());
     }
@@ -235,13 +237,14 @@ public sealed class JunkPathSafetyTests
     [TestMethod]
     public void EqualDisplayLabelsDoNotMergeDistinctRegistryValues()
     {
+        var scanner = new CandidateScanner();
         foreach (var name in new[] { "one", "two", "ONE" })
-            _first.AdditionalJunk.Add(new RegistryValueJunk(@"HKEY_CURRENT_USER\Software\Fixture", name, _first, null)
+            scanner.Items.Add(new RegistryValueJunk(@"HKEY_CURRENT_USER\Software\Fixture", name, _first, null)
             {
                 DisplayValueName = "Same label"
             });
 
-        var names = JunkManager.FindJunk([_first], [_first], _ => { }, Array.Empty<IJunkCreator>(),
+        var names = JunkManager.FindJunk([_first], [_first], _ => { }, [scanner],
             error => Assert.Fail(error.Message)).Cast<RegistryValueJunk>().Select(value => value.ValueName).ToArray();
         CollectionAssert.AreEqual((string[])["one", "two"], names);
     }

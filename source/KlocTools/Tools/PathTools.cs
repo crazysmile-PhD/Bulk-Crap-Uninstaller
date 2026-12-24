@@ -9,7 +9,6 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Klocman.Extensions;
-using Microsoft.Win32;
 
 namespace Klocman.Tools
 {
@@ -70,25 +69,6 @@ namespace Klocman.Tools
 
             '\u0085'
         };
-
-        public static string GetFullPathOfExecutable(string filename)
-        {
-            IEnumerable<string> paths = new[] { Environment.CurrentDirectory };
-            var pathVariable = Environment.GetEnvironmentVariable("PATH");
-            if (pathVariable != null) paths = paths.Concat(pathVariable.Split(';'));
-            var combinations = paths.Select(x => Path.Combine(x, filename));
-            return combinations.FirstOrDefault(File.Exists) ?? GetExecutablePathFromAppPaths(filename);
-        }
-
-        private static string GetExecutablePathFromAppPaths(string exename)
-        {
-            const string appPaths = @"Software\Microsoft\Windows\CurrentVersion\App Paths";
-            var executableEntry = Path.Combine(appPaths, exename);
-            using (var key = Registry.CurrentUser.OpenSubKey(executableEntry) ?? Registry.LocalMachine.OpenSubKey(executableEntry))
-            {
-                return key?.GetStringSafe(null);
-            }
-        }
 
         public static string GetDirectory(string fullPath)
         {

@@ -1,147 +1,98 @@
-﻿using Klocman.Tools;
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
+using System.IO.Compression;
 using System.Threading;
+using System.Xml;
+using System.Xml.Linq;
+using Klocman;
 using UninstallTools.Properties;
+using UninstallTools.Uninstaller;
+using FileSnapshot = UninstallTools.Uninstaller.PackageRemoval.FileSnapshot;
 
-namespace UninstallTools.Factory
+namespace UninstallTools.Factory;
+
+internal sealed class ChocolateyFactory : LocalPackageFactory
 {
-    public sealed class ChocolateyFactory : IIndependantUninstallerFactory
+    public override string DisplayName => Localisation.Progress_AppStores_Chocolatey;
+
+    internal override List<ApplicationUninstallerEntry> Scan(Action<Exception>? report, CancellationToken token) =>
+        Read(PackageLocations.Chocolatey, report, token);
+
+    internal static string Executable(string root)
     {
-        private static readonly string[] NewlineSeparators = StringTools.NewLineChars.ToArray();
+        var path = Path.Combine(root, "choco.exe");
+        return File.Exists(path) ? path : Path.Combine(root, "bin", "choco.exe");
+    }
 
-        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
-            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+    internal static string? Metadata(DirectoryInfo folder)
+    {
+        if (File.Exists(Path.Combine(folder.FullName, ".chocolateyPending"))) return null;
+        var prefix = Path.Combine(folder.FullName, folder.Name);
+        if (File.Exists(prefix + ".nuspec")) return prefix + ".nuspec";
+        return File.Exists(prefix + ".nupkg") ? prefix + ".nupkg" : null;
+    }
 
-        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
-            CancellationToken cancellationToken)
+    internal static List<ApplicationUninstallerEntry> Read(string root, Action<Exception>? report, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var executable = Executable(root);
+        if (!File.Exists(executable)) return [];
+        var manager = new FileSnapshot(executable);
+        var results = new List<ApplicationUninstallerEntry>();
+        ReadDirectory(Path.Combine(root, "lib"), ReadPackage, results, report, token);
+        return results;
+
+        ApplicationUninstallerEntry? ReadPackage(DirectoryInfo folder)
         {
-            var chocoFullFilename = PathTools.GetFullPathOfExecutable("choco.exe");
-            if (string.IsNullOrEmpty(chocoFullFilename)) return [];
-            string Query(string args) => DiscoveryQuery.Read(new ProcessStartInfo(chocoFullFilename, args), Encoding.Default, cancellationToken);
-            var versionString = Query("--version").Trim();
-            if (!Version.TryParse(versionString, out var version))
-                throw new InvalidDataException("Failed to parse Chocolatey version: " + versionString);
+            if (folder.Name.Equals("chocolatey", StringComparison.OrdinalIgnoreCase) || Metadata(folder) is not { } path)
+                return null;
+            var name = RequireId(folder.Name);
+            var record = new FileSnapshot(path);
+            var metadata = LoadMetadata(path, name);
+            var ns = metadata.Name.Namespace;
+            string? Field(string key) => metadata.Element(ns + key)?.Value.Trim() is { Length: > 0 } text ? text : null;
+            if (!string.Equals(Field("id"), name, StringComparison.OrdinalIgnoreCase) || Field("version") is not { } version)
+                throw new InvalidDataException("The package identifier or version is missing or inconsistent.");
 
-            var result = Query(version.Major >= 2 ? "list -nocolor --detail" : "list -lo -nocolor --detail");
-            return ParsePackages(chocoFullFilename, result);
-        }
-
-        internal static List<ApplicationUninstallerEntry> ParsePackages(string chocoFullFilename, string result)
-        {
-            var results = new List<ApplicationUninstallerEntry>();
-            if (string.IsNullOrWhiteSpace(result)) return results;
-
-            // The last package may have neither a count footer nor a trailing newline.
-            var headers = Regex.Matches(result, @"^(\w[\w.+-]*)[ \t]+(\S[^\r\n]*)\r?\n Title:", RegexOptions.Multiline);
-            for (var index = 0; index < headers.Count; index++)
+            var package = new PackageRemoval(folder, manager, record);
+            return new ApplicationUninstallerEntry
             {
-                var header = headers[index];
-                var name = header.Groups[1].Value;
-                var version = header.Groups[2].Value.Trim();
-                var end = index + 1 < headers.Count ? headers[index + 1].Index : result.Length;
-                var kvps = ExtractPackageInformation(result[header.Index..end]);
-                var entry = new ApplicationUninstallerEntry();
-
-                entry.RawDisplayName = kvps.TryGetValue("Title", out var title) && !string.IsNullOrWhiteSpace(title) ? title : name;
-
-                entry.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(version);
-                entry.RatingId = "Choco " + name;
-                entry.UninstallerKind = UninstallerType.Chocolatey;
-
-                AddInfo(entry, kvps, "Summary", (e, s) => e.Comment = s);
-                if (string.IsNullOrEmpty(entry.Comment))
-                {
-                    AddInfo(entry, kvps, "Description", (e, s) => e.Comment = s);
-                    if (string.IsNullOrEmpty(entry.Comment))
-                        AddInfo(entry, kvps, "Tags", (e, s) => e.Comment = s);
-                }
-
-                AddInfo(entry, kvps, "Documentation", (e, s) => e.AboutUrl = s);
-                if (string.IsNullOrEmpty(entry.AboutUrl))
-                {
-                    AddInfo(entry, kvps, "Software Site", (e, s) => e.AboutUrl = s);
-                    if (string.IsNullOrEmpty(entry.AboutUrl))
-                        AddInfo(entry, kvps, "Chocolatey Package Source", (e, s) => e.AboutUrl = s);
-                }
-
-                var psc = new ProcessStartCommand(chocoFullFilename, $"uninstall {name} -y -r");
-
-                entry.UninstallString = psc.ToString();
-
-                if (entry.RawDisplayName == "Chocolatey")
-                    entry.InstallLocation = GetChocoInstallLocation(chocoFullFilename);
-
-
-                psc.Arguments += " -n --skipautouninstaller";
-                var junk = new Junk.Containers.RunProcessJunk(entry, null, psc, Localisation.ChocolateyFactory_UninstallInChocolateyJunkName);
-                junk.Confidence.Add(Junk.Confidence.ConfidenceRecords.ExplicitConnection);
-                junk.Confidence.Add(4);
-                entry.AdditionalJunk.Add(junk);
-
-                results.Add(entry);
-            }
-
-            var count = Regex.Match(result, @"^(\d+) packages? installed\.?\r?$", RegexOptions.Multiline);
-            if (count.Success && int.TryParse(count.Groups[1].Value, out var expected) && expected != results.Count)
-                throw new InvalidDataException($"Chocolatey reported {expected} packages but returned {results.Count} readable entries.");
-            return results;
+                RawDisplayName = Field("title") ?? name,
+                DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(version),
+                UninstallerKind = UninstallerType.Chocolatey,
+                CacheIdOverride = "Chocolatey:" + name,
+                RatingId = "Choco " + name,
+                Comment = Field("summary") ?? Field("description") ?? Field("tags"),
+                AboutUrl = Field("docsUrl") ?? Field("projectUrl") ?? Field("packageSourceUrl"),
+                InstallDate = File.GetLastWriteTime(path),
+                Package = package,
+                UninstallString = package.DisplayCommand
+            };
         }
+    }
 
-        private static string GetChocoInstallLocation(string chocoFullFilename)
+    // Only read the root nuspec. Do not extract packages or interpret Chocolatey scripts.
+    private static XElement LoadMetadata(string path, string name)
+    {
+        const int limit = 1024 * 1024;
+        using var stream = File.OpenRead(path);
+        if (path.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase)) return Parse(stream);
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        var entry = archive.GetEntry(name + ".nuspec");
+        if (entry == null || entry.Length > limit) throw new InvalidDataException("Missing or oversized package manifest.");
+        using var contents = entry.Open();
+        return Parse(contents);
+
+        static XElement Parse(Stream input)
         {
-
-            var chocoLocation = Path.GetDirectoryName(chocoFullFilename);
-            if (chocoLocation != null && chocoLocation.EndsWith(@"\bin", StringComparison.OrdinalIgnoreCase))
-                return chocoLocation.Substring(0, chocoLocation.Length - 4);
-            return chocoLocation;
-        }
-
-        private static void AddInfo(ApplicationUninstallerEntry target, Dictionary<string, string> source,
-            string key, Action<ApplicationUninstallerEntry, string> setter)
-        {
-            if (source.TryGetValue(key, out var val))
+            using var reader = XmlReader.Create(input, new XmlReaderSettings
             {
-                try
-                {
-                    setter(target, val);
-                }
-                catch (SystemException ex)
-                {
-                    Trace.WriteLine(@"Exception while extracting info from choco: " + ex.Message);
-                }
-            }
+                DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = limit
+            });
+            var root = XElement.Load(reader);
+            return root.Element(root.Name.Namespace + "metadata") ?? throw new InvalidDataException("Missing package metadata.");
         }
-
-        private static Dictionary<string, string> ExtractPackageInformation(string result)
-        {
-
-            var lines = result.Split(NewlineSeparators, StringSplitOptions.RemoveEmptyEntries)
-                .Where(x => x.Length > 2 && x[0] == ' ' && x[1] != ' ' && x.Contains(": "))
-                .Select(x => x.TrimStart())
-                .SelectMany(x => x.Split(new[] { " | " }, StringSplitOptions.None));
-
-            var kvps = new Dictionary<string, string>();
-            foreach (var line in lines)
-            {
-                var i = line.IndexOf(": ", StringComparison.Ordinal);
-                if (i <= 0) continue;
-
-                var key = line.Substring(0, i);
-                var val = line.Substring(i + 2);
-                if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(val)) continue;
-
-                kvps.Add(key, val);
-            }
-
-            return kvps;
-        }
-
-        public string DisplayName => Localisation.Progress_AppStores_Chocolatey;
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Klocman;
+using UninstallTools.Factory;
 
 namespace BulkCrapUninstallerTests;
 
@@ -11,6 +12,31 @@ internal static class FolderProbe
         try { FolderRemoval.Review(path); }
         catch (IOException) { return; }
         throw new InvalidDataException("Folder review allowed a link.");
+    }
+
+    private static void CheckScoopVersionLink(DirectoryInfo root, DirectoryInfo outside)
+    {
+        var app = root.CreateSubdirectory("app");
+        var version = app.CreateSubdirectory("1.0");
+        var record = Path.Combine(version.FullName, "install.json");
+        var current = Path.Combine(app.FullName, "current");
+        File.WriteAllText(record, "{}");
+        Directory.CreateSymbolicLink(current, version.FullName);
+        try
+        {
+            if (!string.Equals(ScoopFactory.InstallRecord(app), record, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("The local Scoop version was not recognized.");
+        }
+        finally { Directory.Delete(current); }
+
+        Directory.CreateSymbolicLink(current, outside.FullName);
+        try
+        {
+            try { ScoopFactory.InstallRecord(app); }
+            catch (IOException) { return; }
+            throw new InvalidDataException("Scoop followed an unrelated installation.");
+        }
+        finally { Directory.Delete(current); }
     }
 
     // Run separately on a disposable runner with permission to create directory links.
@@ -34,6 +60,7 @@ internal static class FolderProbe
                 throw new InvalidDataException("The size calculation followed a link.");
             ExpectBlocked(target.FullName);
             ExpectBlocked(link);
+            CheckScoopVersionLink(root, outside);
             if (File.ReadAllText(marker) != "keep")
                 throw new InvalidDataException("The linked file was modified.");
             return 0;

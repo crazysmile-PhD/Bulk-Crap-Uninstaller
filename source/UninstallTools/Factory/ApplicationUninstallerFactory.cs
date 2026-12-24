@@ -323,7 +323,9 @@ namespace UninstallTools.Factory
                 try
                 {
                     var sw = Stopwatch.StartNew();
-                    var entries = factory.GetUninstallerEntries(ReportNestedProgress, cancellationToken);
+                    var entries = factory is LocalPackageFactory packages
+                        ? packages.Scan(reportError, cancellationToken)
+                        : factory.GetUninstallerEntries(ReportNestedProgress, cancellationToken);
                     progressFailure?.Throw();
                     cancellationToken.ThrowIfCancellationRequested();
                     ApplicationEntryMerger.MergeResults(otherResults, entries, null, recordNoteTransfer);

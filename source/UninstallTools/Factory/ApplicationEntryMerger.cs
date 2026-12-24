@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UninstallTools.Junk.Containers;
 
 namespace UninstallTools.Factory
 {
@@ -96,8 +95,6 @@ namespace UninstallTools.Factory
                 if (target.BundleProviderKey == Guid.Empty) target.BundleProviderKey = source.BundleProviderKey;
             }
 
-            foreach (var item in source.AdditionalJunk)
-                target.AdditionalJunk.Add(item is JunkResultBase junk ? junk.ForApplication(target) : item);
 
             // Cache IDs can depend on both name and path. Transfer only to the finished entry.
             recordNoteTransfer?.Invoke(source.GetCacheId(), target.GetCacheId());

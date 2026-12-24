@@ -81,11 +81,6 @@ namespace UninstallTools.Properties {
 
 
 
-        internal static string ChocolateyFactory_UninstallInChocolateyJunkName {
-            get {
-                return ResourceManager.GetString("ChocolateyFactory_UninstallInChocolateyJunkName", resourceCulture);
-            }
-        }
         
 
 

@@ -473,10 +473,6 @@
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Đang tìm kiếm các gói phần mềm Chocolatey</value>
   </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Gỡ cài đặt trong Chocolatey</value>
-    <comment>Shown in junk results window</comment>
-  </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Có thể tự động khởi động</value>
   </data>

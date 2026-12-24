@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using System.Linq;
 using System.Runtime.InteropServices;
 using SpecialFolder = System.Environment.SpecialFolder;
@@ -44,6 +46,24 @@ internal sealed class RemovalLocations
         AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), "Programs", false);
         AddBelow(Environment.GetFolderPath(SpecialFolder.ProgramFiles), "WindowsApps", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.ProgramFilesX86), "WindowsApps", true);
+        // Package managers own these trees, including shims, shared caches and user data.
+        AddBelow(Environment.GetFolderPath(SpecialFolder.UserProfile), "scoop", true);
+        AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), "scoop", true);
+        AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), "chocolatey", true);
+        try
+        {
+            Add(PackageLocations.Chocolatey, true);
+        }
+        catch (Exception ex) when (ExternalFailure.Path(ex) || ex is InvalidDataException) { Trace.WriteLine(ex); }
+        try
+        {
+            Add(Environment.GetEnvironmentVariable("SCOOP"), true);
+            Add(Environment.GetEnvironmentVariable("SCOOP_GLOBAL"), true);
+            var (user, global) = PackageLocations.Scoop();
+            Add(user, true);
+            Add(global, true);
+        }
+        catch (Exception ex) when (ExternalFailure.Path(ex) || ex is InvalidDataException or JsonException) { Trace.WriteLine(ex); }
         Add(Path.GetTempPath(), false);
         Add(AppContext.BaseDirectory, true);
         if (programRoots != null)

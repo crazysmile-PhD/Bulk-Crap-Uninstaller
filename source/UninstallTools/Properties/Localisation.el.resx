@@ -473,10 +473,6 @@
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Αναζήτηση για πακέτα Chocolatey</value>
   </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Απεγκατάσταση στο Chocolatey</value>
-    <comment>Shown in junk results window</comment>
-  </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Μπορεί να ξεκινήσει αυτόματα</value>
   </data>

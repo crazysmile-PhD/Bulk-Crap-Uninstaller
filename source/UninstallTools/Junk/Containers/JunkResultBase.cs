@@ -27,16 +27,7 @@ namespace UninstallTools.Junk.Containers
 
         public ConfidenceCollection Confidence { get; }
         public IJunkSource? Source { get; }
-        public ApplicationUninstallerEntry? Application { get; private set; }
-
-        // Merging a package into a registry entry must carry its cleanup action with it.
-        // Keep the original result intact for any other consumer of the source inventory.
-        internal JunkResultBase ForApplication(ApplicationUninstallerEntry application)
-        {
-            var result = (JunkResultBase)MemberwiseClone();
-            result.Application = application;
-            return result;
-        }
+        public ApplicationUninstallerEntry? Application { get; }
 
         public abstract void Backup(string backupDirectory);
         internal abstract void Delete();

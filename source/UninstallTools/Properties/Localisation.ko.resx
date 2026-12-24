@@ -473,10 +473,6 @@
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Chocolatey 꾸러미들을 검색하고 있음</value>
   </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Chocolatey에서 제거</value>
-    <comment>Shown in junk results window</comment>
-  </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>자동으로 시작 가능</value>
   </data>

@@ -471,10 +471,6 @@
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>正在尋找Chocolatey包</value>
   </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>在Chocolatey中移除</value>
-    <comment>Shown in junk results window</comment>
-  </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>是否能自動啟動</value>
   </data>

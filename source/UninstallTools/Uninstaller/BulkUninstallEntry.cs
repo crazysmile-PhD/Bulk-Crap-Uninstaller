@@ -313,6 +313,8 @@ namespace UninstallTools.Uninstaller
                 {
                     unverifiedRegistration = UninstallerEntry.IsRegistered &&
                         !(registrationMissing ?? UninstallerEntry.IsRegistryKeyDefinitelyMissing)();
+                    if (!unverifiedRegistration && UninstallerEntry.Package is { } package)
+                        unverifiedRegistration = !package.IsMissing();
                     if (!unverifiedRegistration && UninstallerEntry.UninstallerKind == UninstallerType.Msiexec &&
                         UninstallerEntry.BundleProviderKey != Guid.Empty)
                         unverifiedRegistration = !(productMissing ?? MsiProduct.IsMissing)(UninstallerEntry.BundleProviderKey);

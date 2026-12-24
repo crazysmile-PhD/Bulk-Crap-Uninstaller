@@ -68,6 +68,10 @@ internal sealed class EntryMatchIndex
     // Keep conflicting targets visible to the ownership check, even on an exact path hit.
     private static bool CanCombine(ApplicationUninstallerEntry left, ApplicationUninstallerEntry right, bool exactMatch)
     {
+        if (left.Package != null || right.Package != null) return false;
+        if (left.UninstallerKind == UninstallerType.StoreApp || right.UninstallerKind == UninstallerType.StoreApp)
+            return left.UninstallerKind == right.UninstallerKind && !string.IsNullOrEmpty(left.CacheIdOverride) &&
+                string.Equals(left.CacheIdOverride, right.CacheIdOverride, StringComparison.Ordinal);
         var haveProducts = left.BundleProviderKey != Guid.Empty && right.BundleProviderKey != Guid.Empty;
         var haveKeys = !string.IsNullOrEmpty(left.RegistryPath) && !string.IsNullOrEmpty(right.RegistryPath);
         if (haveProducts && left.BundleProviderKey != right.BundleProviderKey) return false;
@@ -79,7 +83,7 @@ internal sealed class EntryMatchIndex
 
         // Metadata similarity alone must not import executable actions or cleanup targets.
         return exactMatch || (!left.UninstallPossible && !right.UninstallPossible &&
-            !left.IsRegistered && !right.IsRegistered && left.AdditionalJunk.Count == 0 && right.AdditionalJunk.Count == 0);
+            !left.IsRegistered && !right.IsRegistered);
     }
 
     // A merge can replace the location or command. Remove old keys before the copy.
