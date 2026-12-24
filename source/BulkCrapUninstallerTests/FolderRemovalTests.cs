@@ -243,9 +243,11 @@ public sealed class FolderRemovalTests
             UninstallerKind = UninstallerType.SimpleDelete,
             QuietUninstallString = "cmd.exe /c stale"
         };
+        Assert.IsNull(FolderRemoval.FindHelper(_root.FullName));
         Assert.Throws<IOException>(() => UninstallManager.CreateFolderStartInfo(entry, _root.FullName, true));
         var helper = Path.Combine(_root.FullName, FolderRemoval.Executable);
         File.WriteAllText(helper, "placeholder");
+        Assert.AreEqual(helper, FolderRemoval.FindHelper(_root.FullName));
         var start = UninstallManager.CreateFolderStartInfo(entry, _root.FullName, true);
         Assert.AreEqual(helper, start.FileName);
         CollectionAssert.AreEqual(new[] { "/Q", entry.InstallLocation }, start.ArgumentList);

@@ -115,10 +115,10 @@ namespace UninstallTools.Uninstaller
             ArgumentNullException.ThrowIfNull(entry);
             if (entry.UninstallerKind != UninstallerType.SimpleDelete || entry.IsProtected ||
                 !FolderRemoval.IsCandidate(entry.InstallLocation) || UninstallToolsGlobalConfig.IsKnownFolder(entry.InstallLocation) ||
-                UninstallToolsGlobalConfig.IsSystemDirectory(entry.InstallLocation) || !Path.IsPathFullyQualified(directory))
+                UninstallToolsGlobalConfig.IsSystemDirectory(entry.InstallLocation))
                 throw new IOException("Cannot verify an application-specific directory.");
-            var helper = Path.Combine(directory, FolderRemoval.Executable);
-            if (!File.Exists(helper) || FileSystemGuard.HasLink(helper))
+            var helper = FolderRemoval.FindHelper(directory);
+            if (helper == null)
                 throw new IOException("The folder removal helper is unavailable.");
             var start = new ProcessStartInfo(helper);
             if (quiet) start.ArgumentList.Add("/Q");

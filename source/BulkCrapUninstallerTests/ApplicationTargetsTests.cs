@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Functions;
+using Klocman;
 using Klocman.Controls;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -79,6 +81,22 @@ public sealed class ApplicationTargetsTests
         Assert.AreNotEqual(window, window with { Started = window.Started.AddMinutes(1) });
         Assert.AreNotEqual(window, window with { FileName = @"C:\Apps\B.exe" });
         Assert.IsNull(WindowIdentity.Read(0));
+    }
+
+    [STATestMethod]
+    public void ManuallyPickedApplicationHasAnEnabledFolderRemovalInTheReview()
+    {
+        var standalone = _root.CreateSubdirectory("Standalone");
+        File.WriteAllText(Path.Combine(standalone.FullName, "Editor.exe"), "fixture");
+        var inventory = new InventorySnapshot([Entry(_root.CreateSubdirectory("Other"))], true);
+        var app = ApplicationTargets.Find(inventory, [standalone], false, default).Single();
+        Assert.AreEqual(Path.Combine(AppContext.BaseDirectory, FolderRemoval.Executable), app.UninstallerFullFilename);
+        Assert.IsTrue(app.IsValid);
+        using var confirmation = new UninstallConfirmation();
+        confirmation.SetEntries([app], quiet: false, allowProtected: false, initialize: true, sort: false);
+        Assert.IsTrue(confirmation.Choices.Single().CanUninstall);
+        Assert.AreSame(app, confirmation.Selected.Single().UninstallerEntry);
+        Assert.IsTrue(File.Exists(Path.Combine(standalone.FullName, "Editor.exe")));
     }
 
     [TestMethod]

@@ -77,7 +77,8 @@ namespace UninstallTools.Factory.InfoAdders
             if (measureMissingSizes) yield return new FastSizeGenerator(cancellationToken);
         }
 
-        public void AddMissingInformation(ApplicationUninstallerEntry target, bool skipRunLast = false)
+        public void AddMissingInformation(ApplicationUninstallerEntry target, bool skipRunLast = false,
+            IEnumerable<Guid>? msiProducts = null)
         {
             ArgumentNullException.ThrowIfNull(target);
             Span<bool> completed = _infoAdders.Length <= 64 ? stackalloc bool[_infoAdders.Length] : new bool[_infoAdders.Length];
@@ -95,6 +96,11 @@ namespace UninstallTools.Factory.InfoAdders
                 completed[i] = true;
                 i = -1;
             }
+
+            // Only the final pass validates commands. Both the picker and full
+            // inventory must validate the command produced by the last rule.
+            if (msiProducts != null)
+                target.IsValid = HasValidUninstaller(target, msiProducts);
         }
 
         internal void AddMissingInformation(IList<ApplicationUninstallerEntry> entries, PhysicalDriveMap drives,
@@ -109,9 +115,7 @@ namespace UninstallTools.Factory.InfoAdders
 
             void Enrich(ApplicationUninstallerEntry entry, object? _)
             {
-                AddMissingInformation(entry, skipRunLast);
-                if (msiProducts != null)
-                    entry.IsValid = HasValidUninstaller(entry, msiProducts);
+                AddMissingInformation(entry, skipRunLast, msiProducts);
             }
 
             string GetRoot(ApplicationUninstallerEntry entry)

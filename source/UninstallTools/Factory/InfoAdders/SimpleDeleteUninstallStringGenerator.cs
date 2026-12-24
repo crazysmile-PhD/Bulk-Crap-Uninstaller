@@ -17,8 +17,8 @@ namespace UninstallTools.Factory.InfoAdders
             if (target.UninstallerKind != UninstallerType.SimpleDelete || target.IsProtected ||
                 !FolderRemoval.IsCandidate(target.ConfirmedInstallLocation)) return;
 
-            var helper = Path.Combine(UninstallToolsGlobalConfig.AssemblyLocation, FolderRemoval.Executable);
-            if (!File.Exists(helper)) return;
+            var helper = FolderRemoval.FindHelper(UninstallToolsGlobalConfig.AssemblyLocation);
+            if (helper == null) return;
             var folder = Path.TrimEndingDirectorySeparator(target.ConfirmedInstallLocation);
             target.UninstallString = $"\"{helper}\" \"{folder}\"";
             target.QuietUninstallString = $"\"{helper}\" /Q \"{folder}\"";

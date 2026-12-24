@@ -101,7 +101,7 @@ internal static class ApplicationTargets
                     return [];
                 owner = discovered[0];
                 enrich ??= new InfoAdderManager(generateQuiet);
-                enrich.AddMissingInformation(owner);
+                enrich.AddMissingInformation(owner, msiProducts: []);
             }
             if (owner.IsProtected || !locations.Allows(owner.InstallLocation, true)) return [];
             if (result.All(other => !PathTools.PathsEqual(other.InstallLocation, owner.InstallLocation))) result.Add(owner);

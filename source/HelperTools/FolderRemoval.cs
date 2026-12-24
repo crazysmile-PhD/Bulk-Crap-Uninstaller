@@ -17,6 +17,13 @@ internal static class FolderRemoval
 
     internal static bool IsCandidate([NotNullWhen(true)] string? path) => RemovalLocations.Default.Allows(path, directory: true);
 
+    internal static string? FindHelper(string directory)
+    {
+        if (!Path.IsPathFullyQualified(directory)) return null;
+        var helper = Path.Combine(directory, Executable);
+        return File.Exists(helper) && !FileSystemGuard.HasLink(helper) ? helper : null;
+    }
+
     internal static RemovalPlan Review(string path, CancellationToken cancellationToken = default) =>
         Review(path, ScanBudget.FileTree(), cancellationToken);
 
