@@ -95,12 +95,6 @@
     <Setting Name="AdvancedDisplayOrphans" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
     </Setting>
-    <Setting Name="UninstallerListSortOrder" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Windows.Forms.SortOrder" Scope="User">
-      <Value Profile="(Default)">None</Value>
-    </Setting>
-    <Setting Name="UninstallerListSortColumn" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Int32" Scope="User">
-      <Value Profile="(Default)">0</Value>
-    </Setting>
     <Setting Name="UninstallerListShowLegend" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>

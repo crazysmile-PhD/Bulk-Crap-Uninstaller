@@ -52,34 +52,7 @@ namespace BulkCrapUninstaller.Functions.Tools
                 }
             }
 
-            if (!string.IsNullOrEmpty(Selected.Settings.UninstallerListViewState))
-            {
-                try
-                {
-                    _mainWindow.uninstallerObjectListView.RestoreState(
-                        Convert.FromBase64String(Selected.Settings.UninstallerListViewState));
-                }
-                catch (Exception)
-                {
-
-                }
-            }
-        }
-
-        public void LoadSorting()
-        {
-            try
-            {
-                _mainWindow.uninstallerObjectListView.Rows.Direction = Selected.Settings.UninstallerListSortOrder;
-                var list = _mainWindow.uninstallerObjectListView;
-                var index = Selected.Settings.UninstallerListSortColumn;
-                if (index >= 0 && index < list.Columns.Count)
-                    list.Rows.Primary = (ModelList.ModelColumn<UninstallTools.ApplicationUninstallerEntry>)list.Columns[index];
-            }
-            catch
-            {
-
-            }
+            _mainWindow.uninstallerObjectListView.RestoreState(Selected.Settings.UninstallerListViewState);
         }
 
         public void ResetSettingsDialog()
@@ -99,9 +72,8 @@ namespace BulkCrapUninstaller.Functions.Tools
                 {
                     File.Delete(Program.ConfigFileFullname);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (Klocman.ExternalFailure.Access(ex) || ex is System.Xml.XmlException or ArgumentException or System.Configuration.ConfigurationErrorsException)
                 {
-
                     PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
                 }
             }
@@ -114,20 +86,14 @@ namespace BulkCrapUninstaller.Functions.Tools
                     Selected.Settings.WindowPosition = _mainWindow.Location;
                 }
 
-                Selected.Settings.UninstallerListViewState =
-                    Convert.ToBase64String(_mainWindow.uninstallerObjectListView.SaveState());
-
-                Selected.Settings.UninstallerListSortOrder = _mainWindow.uninstallerObjectListView.Rows.Direction;
-                Selected.Settings.UninstallerListSortColumn = _mainWindow.uninstallerObjectListView.Columns.IndexOf(
-                    _mainWindow.uninstallerObjectListView.Rows.Primary);
+                Selected.Settings.UninstallerListViewState = _mainWindow.uninstallerObjectListView.SaveState();
 
                 try
                 {
                     Selected.Settings.Save();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (Klocman.ExternalFailure.Access(ex) || ex is System.Xml.XmlException or ArgumentException or System.Configuration.ConfigurationErrorsException)
                 {
-
                     PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
                 }
             }

@@ -745,7 +745,6 @@ namespace BulkCrapUninstaller.Forms
                 ResumeLayout();
             }
 
-            _setMan.LoadSorting();
             _listView.InitiateListRefresh();
 
             settingsSidebarPanel.Width = Math.Min(Width / 2, propertiesSidebar.GetSuggestedWidth() + settingsSidebarPanel.Padding.Horizontal);

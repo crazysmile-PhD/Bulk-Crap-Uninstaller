@@ -223,9 +223,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _reference.olvColumnSize.GroupBy = ListViewDelegates.ColumnSizeGroupKeyGetter;
             _reference.olvColumnSize.GroupTitle = x => x is long num and > 0 ? FileSize.GetUnitName(num) : CommonStrings.Unknown;
 
-            _listView.Rows.Primary = _reference.olvColumnDisplayName;
+            if (_listView.Rows.Primary == null)
+            {
+                _listView.Rows.Primary = _reference.olvColumnDisplayName;
+                _listView.Rows.Direction = SortOrder.Ascending;
+            }
             _listView.Rows.Secondary = _reference.olvColumnPublisher;
-            _listView.Rows.Direction = SortOrder.Ascending;
 
             _listView.Rows.Filter = ListViewFilter;
 

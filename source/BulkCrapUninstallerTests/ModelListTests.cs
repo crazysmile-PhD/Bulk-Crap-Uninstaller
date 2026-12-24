@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ModelList;
@@ -105,35 +104,37 @@ public sealed class ModelListTests
     }
 
     [TestMethod]
-    public void LegacyLayoutRestoresOrderAndRejectsMalformedSettingsAtomically()
+    public void LayoutKeepsTheSortTargetAcrossHiddenColumnsAndRejectsMalformedStateAtomically()
     {
         using var list = new ModelListView<App>();
-        using var first = new ModelColumn<App> { Text = Klocman.Properties.Localisation.FileInfo_ProductName, Hideable = false };
-        using var second = new ModelColumn<App> { Text = Klocman.Properties.Localisation.FileInfo_Size };
-        list.AllColumns.AddRange([first, second]);
-        const string xml = """
-            <ObjectListViewState xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-              <VersionNumber>1</VersionNumber><NumberOfColumns>2</NumberOfColumns><CurrentView>Details</CurrentView>
-              <SortColumn>1</SortColumn><LastSortOrder>Descending</LastSortOrder><IsShowingGroups>false</IsShowingGroups>
-              <ColumnIsVisible><anyType xsi:type="xsd:boolean">true</anyType><anyType xsi:type="xsd:boolean">true</anyType></ColumnIsVisible>
-              <ColumnDisplayIndicies><anyType>1</anyType><anyType>0</anyType></ColumnDisplayIndicies>
-              <ColumnWidths><anyType>210</anyType><anyType>112</anyType></ColumnWidths>
-            </ObjectListViewState>
-            """;
-        Assert.IsTrue(list.RestoreState(Encoding.UTF8.GetBytes(xml)));
-        Assert.AreEqual(210, first.Width);
-        Assert.AreEqual(0, second.DisplayIndex);
-        Assert.AreSame(second, list.Rows.Primary);
-        Assert.AreEqual(SortOrder.Descending, list.Rows.Direction);
+        using var first = new ModelColumn<App> { Hideable = false, Width = list.LogicalToDeviceUnits(210) };
+        using var hidden = new ModelColumn<App> { IsVisible = false };
+        using var last = new ModelColumn<App> { Width = list.LogicalToDeviceUnits(112) };
+        list.AllColumns.AddRange([first, hidden, last]);
+        list.RebuildColumns();
+        last.DisplayIndex = 0;
+        list.Rows.Primary = last;
+        list.Rows.Direction = SortOrder.Descending;
         var saved = list.SaveState();
         first.Width = 160;
+        list.Rows.Primary = first;
+        list.Rows.Direction = SortOrder.Ascending;
+        hidden.IsVisible = true;
+        list.RebuildColumns();
         Assert.IsTrue(list.RestoreState(saved));
-        Assert.AreEqual(210, first.Width);
-        var malformed = xml.Replace("210", "99", StringComparison.Ordinal).Replace("112", "-9", StringComparison.Ordinal);
-        Assert.IsFalse(list.RestoreState(Encoding.UTF8.GetBytes(malformed)));
-        Assert.IsFalse(list.RestoreState(Encoding.UTF8.GetBytes("<!DOCTYPE x>" + xml)));
-        Assert.IsFalse(list.RestoreState(new byte[65537]));
-        Assert.AreEqual(210, first.Width);
+        Assert.AreEqual(list.LogicalToDeviceUnits(210), first.Width);
+        Assert.AreEqual(0, last.DisplayIndex);
+        Assert.IsFalse(hidden.IsVisible);
+        Assert.AreSame(last, list.Rows.Primary);
+        Assert.AreEqual(SortOrder.Descending, list.Rows.Direction);
+
+        var malformed = saved.Replace("210", "99", StringComparison.Ordinal).Replace("112", "-9", StringComparison.Ordinal);
+        Assert.IsFalse(list.RestoreState(malformed));
+        Assert.IsFalse(list.RestoreState(saved.Replace("\"Position\":1", "\"Position\":0", StringComparison.Ordinal)));
+        Assert.IsFalse(list.RestoreState(saved.Replace("\"Sort\":2", "\"Sort\":3", StringComparison.Ordinal)));
+        Assert.IsFalse(list.RestoreState("{}"));
+        Assert.IsFalse(list.RestoreState(new string('A', 65537)));
+        Assert.AreEqual(list.LogicalToDeviceUnits(210), first.Width);
     }
 
     [TestMethod]

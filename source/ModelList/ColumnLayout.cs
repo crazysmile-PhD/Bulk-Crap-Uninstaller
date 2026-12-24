@@ -1,15 +1,18 @@
 using System;
-using System.Globalization;
-using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Windows.Forms;
-using System.Xml;
-using System.Xml.Linq;
 
 namespace ModelList;
 
-// Keep the previous XML field names so user column layouts survive an upgrade.
-// Read just the scalar data. No type information from the file is interpreted.
+internal readonly record struct ColumnState(int Position, int Width, bool Fill);
+internal sealed record ColumnLayout(int Sort, SortOrder Direction, ColumnState[] Columns);
+
+[JsonSourceGenerationOptions(RespectRequiredConstructorParameters = true)]
+[JsonSerializable(typeof(ColumnLayout))]
+internal sealed partial class LayoutJson : JsonSerializerContext;
+
 internal sealed partial class ModelListView<T>
 {
     private bool _resizing;
@@ -19,73 +22,63 @@ internal sealed partial class ModelListView<T>
         foreach (ModelColumn<T> column in Columns) column.LastPosition = column.DisplayIndex;
     }
 
-    internal byte[] SaveState()
+    internal string SaveState()
     {
-        RememberOrder();
-        var root = new XElement("ObjectListViewState",
-            new XElement("VersionNumber", 1),
-            new XElement("NumberOfColumns", AllColumns.Count),
-            new XElement("CurrentView", "Details"),
-            new XElement("SortColumn", Rows.Primary == null ? -1 : AllColumns.IndexOf(Rows.Primary)),
-            new XElement("LastSortOrder", Rows.Direction),
-            new XElement("IsShowingGroups", ShowGroups),
-            new XElement("ColumnIsVisible", AllColumns.Select(column => new XElement("boolean", column.IsVisible))),
-            new XElement("ColumnDisplayIndicies", AllColumns.Select(column => new XElement("int", column.LastPosition))),
-            new XElement("ColumnWidths", AllColumns.Select(column => new XElement("int", column.Width))));
-        using var buffer = new MemoryStream();
-        root.Save(buffer, SaveOptions.DisableFormatting);
-        return buffer.ToArray();
-    }
-
-    internal bool RestoreState(byte[] state)
-    {
-        if (state.Length is 0 or > 65536 || AllColumns.Count == 0) return false;
-        XElement root;
-        try
-        {
-            using var buffer = new MemoryStream(state, false);
-            using var reader = XmlReader.Create(buffer, new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit,
-                MaxCharactersInDocument = 65536,
-                XmlResolver = null
-            });
-            root = XElement.Load(reader);
-        }
-        catch (XmlException) { return false; }
-
-        var count = AllColumns.Count;
-        var visible = root.Element("ColumnIsVisible")?.Elements().ToArray();
-        var widths = root.Element("ColumnWidths")?.Elements().ToArray();
-        var order = root.Element("ColumnDisplayIndicies")?.Elements().ToArray();
-        if (root.Name != "ObjectListViewState" ||
-            !int.TryParse(root.Element("NumberOfColumns")?.Value, CultureInfo.InvariantCulture, out var n) || n != count ||
-            !int.TryParse(root.Element("SortColumn")?.Value, CultureInfo.InvariantCulture, out var sort) || sort < -1 || sort >= count ||
-            !bool.TryParse(root.Element("IsShowingGroups")?.Value, out var groups) ||
-            !Enum.TryParse<SortOrder>(root.Element("LastSortOrder")?.Value, out var direction) || !Enum.IsDefined(direction) ||
-            visible?.Length != count || widths?.Length != count || order?.Length != count) return false;
-
-        var layout = new (bool Visible, int Width, int Position)[count];
-        for (var i = 0; i < count; i++)
-        {
-            ref var item = ref layout[i];
-            if (!bool.TryParse(visible[i].Value, out item.Visible) ||
-                !int.TryParse(widths[i].Value, CultureInfo.InvariantCulture, out item.Width) ||
-                !int.TryParse(order[i].Value, CultureInfo.InvariantCulture, out item.Position) ||
-                item.Position < -1 || item.Position >= count || item.Width < 0) return false;
-        }
-
-        for (var i = 0; i < count; i++)
+        // Column positions refer to the visible headers. The sort key refers to all
+        // columns so hiding a preceding column never changes the sort target.
+        var layout = new ColumnState[AllColumns.Count];
+        for (var i = 0; i < layout.Length; i++)
         {
             var column = AllColumns[i];
-            column.FillsFreeSpace = false;
-            column.IsVisible = layout[i].Visible || i == 0 || !column.Hideable;
-            column.LastPosition = layout[i].Position;
-            column.Width = Math.Clamp(layout[i].Width, column.MinimumWidth, column.MaximumWidth);
+            var logicalWidth = (int)Math.Round(column.Width * 96d / DeviceDpi);
+            layout[i] = new ColumnState(column.IsVisible ? column.DisplayIndex : -1, logicalWidth, column.FillsFreeSpace);
         }
-        Rows.Primary = sort < 0 ? null : AllColumns[sort];
-        Rows.Direction = direction;
-        ShowGroups = groups;
+        var sort = Rows.Primary == null ? -1 : AllColumns.IndexOf(Rows.Primary);
+        return JsonSerializer.Serialize(new ColumnLayout(sort, Rows.Direction, layout), LayoutJson.Default.ColumnLayout);
+    }
+
+    internal bool RestoreState(string? state)
+    {
+        var count = AllColumns.Count;
+        if (state is null or { Length: 0 or > 65536 } || count == 0) return false;
+        ColumnLayout? layout;
+        try { layout = JsonSerializer.Deserialize(state, LayoutJson.Default.ColumnLayout); }
+        catch (JsonException) { return false; }
+        if (layout?.Columns == null || layout.Columns.Length != count ||
+            layout.Sort < -1 || layout.Sort >= count || !Enum.IsDefined(layout.Direction)) return false;
+
+        // Reject partial or ambiguous layouts before changing any header.
+        var visible = layout.Columns.Count(static c => c.Position >= 0);
+        var positions = new bool[visible];
+        var hasFill = false;
+        for (var i = 0; i < count; i++)
+        {
+            var item = layout.Columns[i];
+            if (item.Width is < 0 or > 32768 || item.Position < -1 || item.Position >= visible ||
+                (item.Position < 0 && (i == 0 || !AllColumns[i].Hideable)) ||
+                (item.Fill && hasFill)) return false;
+            hasFill |= item.Fill;
+            if (item.Position < 0) continue;
+            if (positions[item.Position]) return false;
+            positions[item.Position] = true;
+        }
+
+        _resizing = true;
+        try
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var column = AllColumns[i];
+                var item = layout.Columns[i];
+                column.FillsFreeSpace = item.Fill;
+                column.IsVisible = item.Position >= 0;
+                column.LastPosition = item.Position;
+                column.Width = Math.Clamp(LogicalToDeviceUnits(item.Width), column.MinimumWidth, column.MaximumWidth);
+            }
+        }
+        finally { _resizing = false; }
+        Rows.Primary = layout.Sort < 0 ? null : AllColumns[layout.Sort];
+        Rows.Direction = layout.Direction;
         RebuildColumns();
         return true;
     }
