@@ -17,7 +17,7 @@ public sealed class CleanupReview
 {
     private readonly InventorySnapshot _source;
     private RemovalPolicy? _execution;
-    private readonly Dictionary<FileSystemJunk, RemovalPlan> _directories = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<FileSystemJunk, RemovalPlan?> _directories = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<RegistryKeyJunk, RegistryReview?> _registry = new(ReferenceEqualityComparer.Instance);
     private readonly BatchCleanupHistory? _attempted;
     private IJunkResult[]? _selection;
@@ -49,7 +49,16 @@ public sealed class CleanupReview
                     _registry[registry] = RegistryReview.Capture(registry);
                 }
                 else if (item is FileSystemJunk { Path: DirectoryInfo } folder)
-                    _directories[folder] = FolderRemoval.Review(folder.ReviewedPath, budget: budget);
+                {
+                    // A null plan means one root will be recycled by Windows. Weak or
+                    // manually located candidates still need individual verification.
+                    if (policy.IsWholeInstallation(folder))
+                    {
+                        folder.ValidateForRemoval();
+                        _directories.Add(folder, null);
+                    }
+                    else _directories.Add(folder, FolderRemoval.Review(folder.ReviewedPath, budget: budget));
+                }
             }
             catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }
         }
@@ -107,7 +116,12 @@ public sealed class CleanupReview
             {
                 path.ValidateForRemoval();
                 if (member.Source is ShortcutTarget shortcut) shortcut.Verify(path);
-                if (_directories.TryGetValue(path, out var plan)) plan.ValidateContents();
+                if (_directories.TryGetValue(path, out var plan))
+                {
+                    if (plan != null) plan.ValidateContents();
+                    else if (!_execution.IsWholeInstallation(path))
+                        throw new IOException($"The installation was registered again: {path.ReviewedPath}");
+                }
             }
             else if (member is RegistryKeyJunk registry)
             {

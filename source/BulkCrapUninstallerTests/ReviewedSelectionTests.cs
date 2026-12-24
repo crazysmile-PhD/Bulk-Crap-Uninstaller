@@ -8,6 +8,8 @@ using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Drive;
+using Microsoft.Win32;
 using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests;
@@ -27,6 +29,45 @@ public sealed class ReviewedSelectionTests
         var review = new CleanupReview(snapshot, _ => selected);
         Assert.IsTrue(review.TryBeginRemoval(snapshot, selected, () => { }));
         return review;
+    }
+
+    [TestMethod]
+    public void ARemovedRegisteredProductRecyclesItsWholeFolderWithoutReadingChildren()
+    {
+        using var held = new FileStream(Path.Combine(_root.FullName, "locked.exe"), FileMode.CreateNew,
+            FileAccess.ReadWrite, FileShare.None);
+        // A full tree review would hit the depth limit and fail, even if all files were empty.
+        var sub = _root;
+        for (var i = 0; i < 34; i++) sub = sub.CreateSubdirectory("d");
+        var item = RemovedInstallation(out _);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = Begin(snapshot, item);
+        review.Process(item);
+        Assert.AreEqual(1, item.Calls);
+    }
+
+    [TestMethod]
+    public void AReinstalledProductProtectsItsRemainingFolder()
+    {
+        var item = RemovedInstallation(out var key);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = Begin(snapshot, item);
+        using (Registry.CurrentUser.CreateSubKey(key, true, RegistryOptions.Volatile)) { }
+        try
+        {
+            Assert.Throws<IOException>(() => review.Process(item));
+            Assert.AreEqual(0, item.Calls);
+        }
+        finally { Registry.CurrentUser.DeleteSubKey(key); }
+    }
+
+    private Folder RemovedInstallation(out string key)
+    {
+        key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BCUTest-" + Guid.NewGuid().ToString("N");
+        _app.IsRegistered = true;
+        _app.InstallLocation = _root.FullName;
+        _app.RegistryPath = @"HKEY_CURRENT_USER\" + key;
+        return new Folder(_root, _app, new InstallLocationScanner([]));
     }
 
     [TestMethod]
@@ -211,7 +252,8 @@ public sealed class ReviewedSelectionTests
         Assert.IsFalse(BulkUninstallEntry.IsInstalledExecutable(@"C:\", @"C:\Other\run.exe"));
     }
 
-    private sealed class Folder(DirectoryInfo folder, ApplicationUninstallerEntry app) : FileSystemJunk(folder, app, null)
+    private sealed class Folder(DirectoryInfo folder, ApplicationUninstallerEntry app, IJunkSource? source = null)
+        : FileSystemJunk(folder, app, source)
     {
         public int Calls { get; private set; }
         internal override void Delete() => Calls++;

@@ -8,6 +8,7 @@ using Klocman.WindowsInstaller;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders;
 using UninstallTools.Junk.Finders.Registry;
+using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Junk.Finders.Misc;
 
 namespace UninstallTools.Junk;
@@ -23,6 +24,16 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
         entry.UninstallerKind == UninstallerType.SimpleDelete && !entry.IsProtected &&
         _locations.Allows(entry.ConfirmedInstallLocation, directory: true) && _owners.HasExclusiveFolder(entry) &&
         !UninstallToolsGlobalConfig.IsSystemDirectory(entry.ConfirmedInstallLocation);
+
+    // A registered product left its own entire directory behind. The review unit is
+    // the folder itself, never a list of executables or an inferred parent.
+    internal bool IsWholeInstallation(FileSystemJunk folder) =>
+        folder.Source is InstallLocationScanner && folder.Path is DirectoryInfo &&
+        folder.Application is { IsRegistered: true, RegistryPath: { Length: > 0 } key } app &&
+        RegistryRemoval.IsRegistration(RegistryKeyJunk.CanonicalPath(key)) &&
+        PathTools.PathsEqual(folder.ReviewedPath, app.ConfirmedInstallLocation) && _owners.HasExclusiveFolder(app) &&
+        app.IsRegistryKeyDefinitelyMissing() &&
+        (app.UninstallerKind != UninstallerType.Msiexec || app.CanGenerateMsiCommand && MsiProduct.IsMissing(app.BundleProviderKey));
 
     internal bool Allows(IJunkResult item)
     {
