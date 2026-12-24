@@ -12,6 +12,12 @@ A user should be able to answer three questions before starting an operation. Wh
 
 These sources motivate design decisions. They do not measure BCU. Automated tests and synthetic benchmarks cannot establish how users perform in a usability study.
 
+## Reviewing an uninstall
+
+The first screen lists every chosen installation and the requested action. Use Space to include or exclude an item, Shift+Space for quiet mode and Alt+Up or Alt+Down to reorder. An unavailable action stays disabled. The count and estimated size reflect the active choices. Cancel has initial focus.
+
+Open related applications or settings only when needed. Both tabs return to review before any uninstaller can run. Suggestions begin unchecked. Returning to review preserves ordering and exclusions. An empty selection disables the start command. Simulation skips restore, external commands, automation and cleanup. Cancelling a requested restore point stops the operation.
+
 ## Where to make a change
 
 * Set available fields and first-run visibility in the desktop configurator and `MainWindow.Commands.cs`. The saved layout takes precedence. Add translations in the matching resources.

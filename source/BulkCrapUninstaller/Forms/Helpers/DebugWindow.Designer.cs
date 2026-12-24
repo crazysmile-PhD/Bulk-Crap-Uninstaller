@@ -60,9 +60,6 @@ namespace BulkCrapUninstaller.Forms
             button9 = new Button();
             button14 = new Button();
             checkBoxSysRestoreAvail = new CheckBox();
-            button15 = new Button();
-            button16 = new Button();
-            button17 = new Button();
             button18 = new Button();
             groupBox1.SuspendLayout();
             groupBox3.SuspendLayout();
@@ -339,9 +336,6 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1.Controls.Add(button9);
             flowLayoutPanel1.Controls.Add(button14);
             flowLayoutPanel1.Controls.Add(checkBoxSysRestoreAvail);
-            flowLayoutPanel1.Controls.Add(button15);
-            flowLayoutPanel1.Controls.Add(button16);
-            flowLayoutPanel1.Controls.Add(button17);
             flowLayoutPanel1.Controls.Add(button18);
             flowLayoutPanel1.Dock = DockStyle.Fill;
             flowLayoutPanel1.Location = new System.Drawing.Point(7, 23);
@@ -463,42 +457,12 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            button15.AutoSize = true;
-            button15.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            button15.Location = new System.Drawing.Point(143, 65);
-            button15.Margin = new Padding(4, 3, 4, 3);
-            button15.Name = "button15";
-            button15.Size = new System.Drawing.Size(157, 25);
-            button15.TabIndex = 13;
-            button15.Text = "Start restore point creation";
-            button15.UseVisualStyleBackColor = true;
-            button15.Click += button15_Click;
 
 
 
-            button16.AutoSize = true;
-            button16.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            button16.Location = new System.Drawing.Point(308, 65);
-            button16.Margin = new Padding(4, 3, 4, 3);
-            button16.Name = "button16";
-            button16.Size = new System.Drawing.Size(76, 25);
-            button16.TabIndex = 14;
-            button16.Text = "EndRestore";
-            button16.UseVisualStyleBackColor = true;
-            button16.Click += button16_Click;
 
 
 
-            button17.AutoSize = true;
-            button17.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            button17.Location = new System.Drawing.Point(392, 65);
-            button17.Margin = new Padding(4, 3, 4, 3);
-            button17.Name = "button17";
-            button17.Size = new System.Drawing.Size(92, 25);
-            button17.TabIndex = 15;
-            button17.Text = "CancelRestore";
-            button17.UseVisualStyleBackColor = true;
-            button17.Click += button17_Click;
 
 
 
@@ -575,9 +539,6 @@ namespace BulkCrapUninstaller.Forms
         private Button button8;
         private Button button9;
         private Button button14;
-        private Button button15;
-        private Button button16;
-        private Button button17;
         private CheckBox checkBoxSysRestoreAvail;
         private Button button18;
     }

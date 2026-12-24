@@ -142,6 +142,7 @@ namespace UninstallTools.Uninstaller
             if (targetList == null || configuration == null)
                 throw new ArgumentException("BulkUninstallTask is incomplete, this should not have happened.");
 
+            if (configuration.Simulate) _quietAutomationEnabled = false;
             if (_quietAutomationEnabled && configuration.PreferQuiet
                 && AllUninstallersList.Any(x => x.IsSilentPossible))
                 StartAutomationDaemon();

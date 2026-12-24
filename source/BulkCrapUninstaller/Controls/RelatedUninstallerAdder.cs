@@ -1,65 +1,65 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
+#nullable enable
+using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
+using ModelList;
 using UninstallTools;
+using UninstallTools.Factory;
 
-namespace BulkCrapUninstaller.Forms
+namespace BulkCrapUninstaller.Forms;
+
+internal sealed class RelatedUninstallerAdder : UserControl
 {
-    public partial class RelatedUninstallerAdder : UserControl
+    private static readonly ComponentResourceManager Captions = new(typeof(RelatedUninstallerAdder));
+    private readonly ModelListView<Candidate> _list = new()
     {
-        public RelatedUninstallerAdder()
+        Dock = DockStyle.Fill, ShowGroups = false, Virtualize = true, RowChecks = true, CheckOnRowClick = true,
+        HideSelection = false, HeaderStyle = ColumnHeaderStyle.Nonclickable
+    };
+
+    internal sealed record Candidate(ApplicationUninstallerEntry Entry, string RelatedTo);
+
+    internal RelatedUninstallerAdder()
+    {
+        _list.AccessibleName = Caption("olvColumnName");
+        _list.EmptyListMsg = Caption("Empty");
+        _list.AllColumns.AddRange([
+            new() { Text = _list.AccessibleName, Width = LogicalToDeviceUnits(360), Value = row => row.Entry.DisplayName },
+            new() { Text = Caption("olvColumnRelatedApps"), FillsFreeSpace = true, Value = row => row.RelatedTo }
+        ]);
+        _list.RebuildColumns();
+        Controls.Add(_list);
+        Controls.Add(new Label
         {
-            InitializeComponent();
+            Text = Caption("labelInfo"), Dock = DockStyle.Top, Height = LogicalToDeviceUnits(56),
+            TextAlign = System.Drawing.ContentAlignment.MiddleLeft, AutoEllipsis = true, UseMnemonic = false
+        });
+    }
 
-            olvColumnEnabled.Value = rowObject => rowObject.Enabled;
-            olvColumnEnabled.SetChecked = (rowObject, value) => rowObject.Enabled = value;
+    private static string Caption(string name) =>
+        Captions.GetString(name + ".Text", CultureInfo.CurrentUICulture) ?? name;
 
-            olvColumnRelatedApps.Value = rowObject => string.Join(", ",
-                rowObject.RelatedEntries.Select(x => x.DisplayName).ToArray());
+    internal IEnumerable<ApplicationUninstallerEntry> Selected => _list.CheckedObjects.Select(row => row.Entry);
+    internal void LoadCandidates(IReadOnlyList<Candidate> entries) => _list.SetObjects(entries);
 
-            olvColumnName.Value = rowObject => rowObject.Entry.DisplayName;
-        }
-
-        private IEnumerable<RelatedApplicationEntry> Entries => objectListView1.Objects;
-
-        public IEnumerable<ApplicationUninstallerEntry> GetResults()
+    internal static List<Candidate> Find(IReadOnlyList<ApplicationUninstallerEntry> selected,
+        IReadOnlyList<ApplicationUninstallerEntry> inventory, CancellationToken cancellation)
+    {
+        var seen = new HashSet<ApplicationUninstallerEntry>(selected, ReferenceEqualityComparer.Instance);
+        var result = new List<Candidate>();
+        foreach (var app in inventory)
         {
-            return Entries.Where(x => x.Enabled).Select(x => x.Entry);
+            cancellation.ThrowIfCancellationRequested();
+            if (!seen.Add(app) || !app.IsValid || app.SystemComponent || app.IsProtected) continue;
+            var matches = selected.Where(other => other.IsValid && ApplicationEntryTools.AreEntriesRelated(app, other, -3))
+                .Select(other => other.DisplayName).ToArray();
+            if (matches.Length > 0) result.Add(new Candidate(app, string.Join(", ", matches)));
         }
-
-        public void SetRelatedApps(IEnumerable<RelatedApplicationEntry> items)
-        {
-            objectListView1.SetObjects(items
-                .OrderBy(x => x.RelatedEntries.FirstOrDefault()?.DisplayName ?? string.Empty)
-                .ThenBy(x => x.Entry.DisplayName).ToList());
-        }
-
-        public sealed class RelatedApplicationEntry
-        {
-            public RelatedApplicationEntry(ApplicationUninstallerEntry entry,
-                IEnumerable<ApplicationUninstallerEntry> relatedEntries)
-            {
-                Entry = entry;
-                RelatedEntries = relatedEntries.OrderBy(x => x.DisplayName).ToList();
-                Enabled = false;
-            }
-
-            private bool _enabled;
-
-            public bool Enabled
-            {
-                get { return _enabled; }
-                set { _enabled = value; }
-            }
-
-            public ApplicationUninstallerEntry Entry { get; }
-
-            public IEnumerable<ApplicationUninstallerEntry> RelatedEntries { get; }
-        }
+        result.Sort((a, b) => StringComparer.CurrentCultureIgnoreCase.Compare(a.Entry.DisplayName, b.Entry.DisplayName));
+        return result;
     }
 }

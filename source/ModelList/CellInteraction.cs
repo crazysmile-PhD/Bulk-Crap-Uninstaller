@@ -62,7 +62,11 @@ internal sealed partial class ModelListView<T>
         }
         if (column.SetChecked != null)
         {
-            DrawCheck(e.Graphics, bounds, column.Value(row) is true);
+            if (column.CanCheck?.Invoke(row) == false)
+                TextRenderer.DrawText(e.Graphics, "—", Font, bounds, textColor,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.SingleLine);
+            else
+                DrawCheck(e.Graphics, bounds, column.Value(row) is true);
             return;
         }
         if (e.ColumnIndex == 0)
@@ -166,9 +170,9 @@ internal sealed partial class ModelListView<T>
         {
             ToggleCheck(cell.Model);
         }
-        else if (cell.Column.SetChecked is { } toggle)
+        else if (cell.Column.SetChecked != null)
         {
-            toggle(cell.Model, cell.Column.Value(cell.Model) is not true);
+            cell.Column.Toggle(cell.Model);
             RefreshObjects([cell.Model]);
         }
         else if (ModifierKeys == Keys.None)
@@ -205,10 +209,11 @@ internal sealed partial class ModelListView<T>
             ChecksChanged?.Invoke(this, EventArgs.Empty);
             e.SuppressKeyPress = true;
         }
-        else if (e.KeyData == Keys.Space && Columns.OfType<ModelColumn<T>>().FirstOrDefault(c => c.SetChecked != null) is { } column)
+        else if ((e.KeyData == Keys.Space || e.KeyData == (Keys.Shift | Keys.Space)) &&
+                 Columns.OfType<ModelColumn<T>>().Where(c => c.SetChecked != null).ElementAtOrDefault(e.Shift ? 1 : 0) is { } column)
         {
             var models = SelectedObjects;
-            foreach (var model in models) column.SetChecked?.Invoke(model, column.Value(model) is not true);
+            foreach (var model in models) column.Toggle(model);
             RefreshObjects(models);
             e.SuppressKeyPress = true;
         }

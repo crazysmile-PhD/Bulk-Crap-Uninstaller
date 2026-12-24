@@ -79,7 +79,7 @@
   </data>
   <data name="StrExportHeader" xml:space="preserve">
     <value>BCUninstaller匯出
-發布者 | 版本 | 日期 | 大小 | 註册表 | 移除程式類型 | 移除字串 | 最小化移除字串 | 建議</value>
+發布者 | 版本 | 日期 | 大小 | 註册表 | 移除程式類型 | 移除字串 | 靜默卸載字串 | 建議</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>免安裝</value>
@@ -318,7 +318,7 @@
     <value>確定要重置所有應用程式設定？</value>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Message" xml:space="preserve">
-    <value>有些應用程式無法最小化移除</value>
+    <value>有些應用程式無法靜默卸載</value>
   </data>
   <data name="MessageBoxes_ProtectedItemsWarningQuestion_Message" xml:space="preserve">
     <value>某些項目受保護，無法修改</value>
@@ -354,7 +354,7 @@
     <value>部分應用程式失敗</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Header" xml:space="preserve">
-    <value>交互移除失敗後你想嘗試執行最小化移除嗎？</value>
+    <value>靜默卸載失敗。要改用互動模式重試嗎？</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Details" xml:space="preserve">
     <value>以下移除程式將充新啟動為交互式：</value>
@@ -487,13 +487,13 @@
     <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
-    <value>以下項目缺少最小化移除程式：
+    <value>以下項目缺少靜默卸載程式：
 {0}
 你是否想要為這些項目使用交互移除程式，或者從任務中刪除它們？</value>
     <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
-    <value>最小化移除</value>
+    <value>靜默卸載</value>
   </data>
   <data name="MessageBoxes_Title_Restore_default_settings" xml:space="preserve">
     <value>還原預設設定</value>

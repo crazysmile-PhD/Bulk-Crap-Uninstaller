@@ -21,6 +21,13 @@ internal sealed class ModelColumn<T> : ColumnHeader where T : class
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Action<T, bool>? SetChecked { get; set; }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal Func<T, bool>? CanCheck { get; set; }
+
+    internal void Toggle(T item)
+    {
+        if (SetChecked != null && CanCheck?.Invoke(item) != false) SetChecked(item, Value(item) is not true);
+    }
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Action<T>? FollowLink { get; set; }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Action<Graphics, Rectangle, T, Color>? PaintCell { get; set; }

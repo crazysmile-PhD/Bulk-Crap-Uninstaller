@@ -442,43 +442,6 @@ namespace BulkCrapUninstaller.Functions
                    CustomMessageBox.PressedButton.Middle;
         }
 
-        internal static PressedButton SysRestoreBeginQuestion()
-        {
-            switch (Settings.Default.MessagesRestorePoints)
-            {
-                case YesNoAsk.Yes:
-                    return PressedButton.Yes;
-                case YesNoAsk.No:
-                    return PressedButton.No;
-            }
-
-            var check = new CmbCheckboxSettings(Localisable.MessageBoxes_RememberChoiceCheckbox);
-            switch (
-                CustomMessageBox.ShowDialog(DefaultOwner,
-                    new CmbBasicSettings(Localisable.MessageBoxes_Title_Create_restore_point,
-                        Localisable.MessageBoxes_SysRestoreBeginQuestion_Message,
-                        Localisable.MessageBoxes_SysRestoreBeginQuestion_Details,
-                        SystemIcons.Question, Buttons.ButtonCreate, Buttons.ButtonDontCreate, Buttons.ButtonCancel),
-                    check))
-            {
-                case CustomMessageBox.PressedButton.Left:
-                    if (check.Result.HasValue && check.Result.Value)
-                        Settings.Default.MessagesRestorePoints = YesNoAsk.Yes;
-                    return PressedButton.Yes;
-
-                case CustomMessageBox.PressedButton.Middle:
-                    if (check.Result.HasValue && check.Result.Value)
-                        Settings.Default.MessagesRestorePoints = YesNoAsk.No;
-                    return PressedButton.No;
-
-                default:
-                    return PressedButton.Cancel;
-            }
-        }
-
-
-
-
         internal static PressedButton SysRestoreContinueAfterError(string exMessage)
         {
             switch (

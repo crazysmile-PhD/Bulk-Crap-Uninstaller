@@ -184,21 +184,6 @@ namespace BulkCrapUninstaller.Forms
             GitHubIssue.Report();
         }
 
-        private static long _currentRestoreId;
-        private void button15_Click(object sender, EventArgs e)
-        {
-            SysRestore.StartRestore("BCU RESTORE POINT TEST " + DateTime.Now.ToShortTimeString(), out _currentRestoreId);
-        }
-
-        private void button16_Click(object sender, EventArgs e)
-        {
-            SysRestore.EndRestore(_currentRestoreId);
-        }
-
-        private void button17_Click(object sender, EventArgs e)
-        {
-            SysRestore.CancelRestore(_currentRestoreId);
-        }
 
         private void button18_Click(object sender, EventArgs e)
         {

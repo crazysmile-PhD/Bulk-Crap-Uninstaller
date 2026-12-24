@@ -109,7 +109,7 @@
     <value>總是顯示低信任度</value>
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
-    <value>從最小化任務中刪除交互移除程式時詢問</value>
+    <value>從靜默卸載工作中刪除交互移除程式時詢問</value>
   </data>
   <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
     <value>從不詢問回饋或幫助</value>

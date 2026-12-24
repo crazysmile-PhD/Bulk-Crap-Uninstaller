@@ -60,7 +60,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="label1.Text" xml:space="preserve">
-    <value>此工具通過點擊移除程式的按鈕(而不是使用者)自動移除沒有最小化移除程式的應用程式。</value>
+    <value>此工具通過點擊移除程式的按鈕(而不是使用者)自動移除沒有靜默卸載程式的應用程式。</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>狀態</value>

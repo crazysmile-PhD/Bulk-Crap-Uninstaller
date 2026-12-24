@@ -168,6 +168,8 @@ jobs:
         dotnet build source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj -c Release
 
     - name: Test
+      env:
+        BCU_TEST_SCREENSHOTS: ${{ github.workspace }}\TestResults
       run: >
            dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj
            --configuration Release
@@ -193,7 +195,9 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: windows-test-results_${{ matrix.arch }}_${{ github.sha }}
-        path: TestResults\*.trx
+        path: |
+          TestResults\*.trx
+          TestResults\*.png
         if-no-files-found: error
 
     - name: Publish native self-contained apps

@@ -111,7 +111,7 @@
     <value>產品代碼</value>
   </data>
   <data name="olvColumnQuietUninstallString.Text" xml:space="preserve">
-    <value>最小化安裝命令</value>
+    <value>靜默卸載命令</value>
   </data>
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>重新載入移除程式</value>
@@ -132,7 +132,7 @@
     <value>解除安裝</value>
   </data>
   <data name="toolStripButton2.Text" xml:space="preserve">
-    <value>靜默解除安裝</value>
+    <value>靜默卸載</value>
   </data>
   <data name="toolStripButtonModify.Text" xml:space="preserve">
     <value>修改</value>
@@ -159,7 +159,7 @@
     <value>解除安裝</value>
   </data>
   <data name="quietUninstallContextMenuStripItem.Text" xml:space="preserve">
-    <value>最小化解除安裝</value>
+    <value>靜默卸載</value>
   </data>
   <data name="manualUninstallToolStripMenuItem1.Text" xml:space="preserve">
     <value>手動解除安裝</value>
@@ -171,7 +171,7 @@
     <value>解除安裝(/X)</value>
   </data>
   <data name="msiQuietUninstallContextMenuStripItem.Text" xml:space="preserve">
-    <value>最小化解除安裝(/X /qb)</value>
+    <value>靜默卸載(/X /qb)</value>
   </data>
   <data name="uninstallUsingMsiExecContextMenuStripItem.Text" xml:space="preserve">
     <value>使用&amp;MsiExec解除安裝...</value>
@@ -348,7 +348,7 @@
     <value>解除安裝</value>
   </data>
   <data name="quietUninstallToolStripMenuItem.Text" xml:space="preserve">
-    <value>最小化解除安裝</value>
+    <value>靜默卸載</value>
   </data>
   <data name="modifyToolStripMenuItem.Text" xml:space="preserve">
     <value>修改</value>
@@ -432,7 +432,7 @@
     <value>解除安裝(/X)</value>
   </data>
   <data name="toolStripMenuItem4.Text" xml:space="preserve">
-    <value>最小化解除安裝(/X /qb)</value>
+    <value>靜默卸載(/X /qb)</value>
   </data>
   <data name="msiUninstalltoolStripMenuItem.Text" xml:space="preserve">
     <value>使用MsiExec解除安裝</value>

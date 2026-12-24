@@ -772,7 +772,6 @@ namespace BulkCrapUninstaller.Forms
         private void MainWindow_FormClosed(object sender, FormClosedEventArgs e)
         {
             _setMan.SaveSettings();
-            SystemRestore.CancelSysRestore();
         }
 
         private void MainWindow_Shown(object sender, EventArgs e)
@@ -1542,7 +1541,8 @@ namespace BulkCrapUninstaller.Forms
             LockApplication(true);
             try
             {
-                SystemRestore.BeginSysRestore(0, false, this);
+                using var restore = new SystemRestore();
+                restore.Begin(0, this);
             }
             catch (Exception exception)
             {

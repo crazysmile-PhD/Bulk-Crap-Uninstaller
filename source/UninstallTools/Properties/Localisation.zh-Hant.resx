@@ -108,10 +108,10 @@
     <value>修飾後的發布人員名稱</value>
   </data>
   <data name="QuietUninstallPossible" xml:space="preserve">
-    <value>能否最小化移除</value>
+    <value>能否靜默卸載</value>
   </data>
   <data name="QuietUninstallString" xml:space="preserve">
-    <value>最小化移除字串</value>
+    <value>靜默卸載字串</value>
   </data>
   <data name="RegistryKeyName" xml:space="preserve">
     <value>註冊表鍵名稱</value>

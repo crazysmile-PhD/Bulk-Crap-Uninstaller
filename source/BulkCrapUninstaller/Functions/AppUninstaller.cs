@@ -181,6 +181,7 @@ namespace BulkCrapUninstaller.Functions
                     _lockApplication(true);
 
                     IReadOnlyList<BulkUninstallEntry> taskEntries;
+                    UninstallOptions options;
 
                     using (var wizard = new BeginUninstallTaskWizard())
                     {
@@ -191,6 +192,7 @@ namespace BulkCrapUninstaller.Functions
                             return;
 
                         taskEntries = wizard.Results;
+                        options = wizard.Options;
                     }
 
                     var folders = taskEntries.Select(item => item.UninstallerEntry)
@@ -202,22 +204,13 @@ namespace BulkCrapUninstaller.Functions
                         return;
                     }
 
+                    using var restore = new SystemRestore();
+                    if (!options.CanBegin(() => restore.Begin(taskEntries.Count))) return;
+
                     _visibleCallback(false);
-                    _listView.InvalidateInventory();
+                    if (!options.Simulate) _listView.InvalidateInventory();
 
-                    if (_settings.MessagesRestorePoints != YesNoAsk.No)
-                    {
-                        try
-                        {
-                            SystemRestore.BeginSysRestore(taskEntries.Count, true);
-                        }
-                        catch (Exception exception)
-                        {
-                            PremadeDialogs.GenericError(exception);
-                        }
-                    }
-
-                    if (_settings.ExternalEnable && _settings.ExternalPreCommands.IsNotEmpty())
+                    if (options.RunCommands && _settings.ExternalPreCommands.IsNotEmpty())
                     {
                         var error = LoadingDialog.ShowDialog(
                             MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitlePreUninstallCommands,
@@ -229,7 +222,7 @@ namespace BulkCrapUninstaller.Functions
                         }
                     }
 
-                    var status = UninstallManager.CreateBulkUninstallTask(taskEntries, GetConfiguration(taskEntries.Any(entry => entry.IsSilentPossible)));
+                    var status = UninstallManager.CreateBulkUninstallTask(taskEntries, GetConfiguration(taskEntries.Any(entry => entry.IsSilentPossible), options.Simulate));
                     status.OneLoudLimit = _settings.UninstallConcurrentOneLoud;
                     status.ConcurrentUninstallerCount = _settings.UninstallConcurrency
                         ? _settings.UninstallConcurrentMaxCount
@@ -238,14 +231,17 @@ namespace BulkCrapUninstaller.Functions
 
                     // A target can carry precomputed Chocolatey or Scoop items into several reviews.
                     var attempted = new BatchCleanupHistory();
-                    UninstallProgressWindow.ShowUninstallDialog(status, entries => ReviewDuringUninstall(status, entries, attempted));
+                    UninstallProgressWindow.ShowUninstallDialog(status, entries =>
+                    {
+                        if (!options.Simulate) ReviewDuringUninstall(status, entries, attempted);
+                    });
 
                     // Disposing a progress window can mark the task as finished during an abort.
-                    if (!status.Finished) return;
+                    if (!status.Finished || options.Simulate) return;
                     if (!status.Aborted && !status.AllUninstallersList.Any(x => x.IsRunning))
                         OfferCleanup(status.AllUninstallersList, attempted);
 
-                    if (_settings.ExternalEnable && _settings.ExternalPostCommands.IsNotEmpty())
+                    if (options.RunCommands && _settings.ExternalPostCommands.IsNotEmpty())
                     {
                         _listView.InvalidateInventory();
                         LoadingDialog.ShowDialog(
@@ -266,8 +262,7 @@ namespace BulkCrapUninstaller.Functions
             }
             finally
             {
-                try { SystemRestore.EndSysRestore(); }
-                finally { FinishOperation(true); }
+                FinishOperation(true);
             }
         }
 
@@ -665,9 +660,9 @@ namespace BulkCrapUninstaller.Functions
             }
         }
 
-        private BulkUninstallConfiguration GetConfiguration(bool quiet)
+        private BulkUninstallConfiguration GetConfiguration(bool quiet, bool simulate)
         {
-            return new BulkUninstallConfiguration(_settings.AdvancedDisableProtection, quiet, _settings.AdvancedSimulate,
+            return new BulkUninstallConfiguration(_settings.AdvancedDisableProtection, quiet, simulate,
                 _settings.QuietAutoKillStuck, _settings.QuietRetryFailedOnce, new AutomationDaemonOptions
                 {
                     Enabled = _settings.QuietUseDaemon,

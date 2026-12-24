@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Globalization;
-using System.Threading;
 using Klocman;
 using Klocman.Extensions;
 using Klocman.Tools;
@@ -19,7 +18,6 @@ namespace UninstallTools.Uninstaller
 {
     public static class UninstallManager
     {
-        private const int SimulationDelay = 2500;
 
 
 
@@ -129,13 +127,7 @@ namespace UninstallTools.Uninstaller
                     throw new NoWayToUninstallException();
                 }
 
-                if (simulate)
-                {
-                    Thread.Sleep(SimulationDelay);
-                    if (Debugger.IsAttached && new Random().Next(0, 2) == 0)
-                        throw new IOException("Random failure for debugging");
-                    return null;
-                }
+                if (simulate) return null;
 
                 if (fallBack != null)
                     return Process.Start(new ProcessStartInfo(fallBack) { UseShellExecute = true });
@@ -278,11 +270,7 @@ namespace UninstallTools.Uninstaller
                 ArgumentNullException.ThrowIfNull(entry);
                 if (entry.BundleProviderKey == Guid.Empty) return -1;
                 var startInfo = CreateMsiStartInfo(entry.BundleProviderKey, mode);
-                if (simulate)
-                {
-                    Thread.Sleep(SimulationDelay);
-                    return 0;
-                }
+                if (simulate) return 0;
                 return startInfo.StartAndWait();
             }
             catch (IOException)
@@ -323,11 +311,7 @@ namespace UninstallTools.Uninstaller
 
                 var startInfo = ProcessTools.SeparateArgsFromCommand(entry.ModifyPath).ToProcessStartInfo();
                 startInfo.UseShellExecute = false;
-                if (simulate)
-                {
-                    Thread.Sleep(SimulationDelay);
-                    return 0;
-                }
+                if (simulate) return 0;
                 return startInfo.StartAndWait();
             }
             catch (IOException)
