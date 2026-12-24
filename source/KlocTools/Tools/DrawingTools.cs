@@ -4,6 +4,7 @@
 */
 
 using System;
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -146,18 +147,30 @@ namespace Klocman.Tools
             using var stream = new MemoryStream();
             try
             {
-                // Preserve the original ICO bytes, including other resolutions, when available.
                 icon.Save(stream);
+                if (!IsSingleBitmapFrame(stream)) return stream.ToArray();
             }
             catch (COMException error) when (error.HResult == unchecked((int)0x80030009)) // STG_E_INVALIDPOINTER
             {
-                // Some OLE implementations cannot save an HICON even when it can still be drawn.
-                // Discard any partial output before writing a single PNG-backed ICO image.
-                stream.SetLength(0);
-                using var bitmap = icon.ToBitmap();
-                WritePngIcon(bitmap, stream);
+                // Some OLE implementations cannot save a handle-backed icon at all.
             }
+
+            // Windows OLE can silently reduce HICONs to a 16-colour bitmap. Encode the
+            // original pixels instead, keeping multi-frame and PNG-backed ICOs unchanged.
+            stream.SetLength(0);
+            using var bitmap = icon.ToBitmap();
+            WritePngIcon(bitmap, stream);
             return stream.ToArray();
+        }
+
+        private static bool IsSingleBitmapFrame(MemoryStream stream)
+        {
+            var ico = stream.GetBuffer().AsSpan(0, checked((int)stream.Length));
+            // ICONDIR (6 bytes), followed by a 16-byte ICONDIRENTRY per frame.
+            if (ico.Length < 22 || BinaryPrimitives.ReadUInt16LittleEndian(ico[4..]) != 1) return false;
+            var offset = BinaryPrimitives.ReadInt32LittleEndian(ico[18..]);
+            // PNG frames start with 0x89. The first DWORD of a bitmap is its DIB header size.
+            return offset >= 22 && offset < ico.Length && ico[offset] != 0x89;
         }
 
         public static Icon IconFromImage(Image img)

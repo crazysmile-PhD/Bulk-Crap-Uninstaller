@@ -16,6 +16,8 @@ namespace BulkCrapUninstallerTests
             using (var graphics = Graphics.FromImage(source)) graphics.Clear(Color.Turquoise);
             using var ownedIcon = DrawingTools.CreateOwnedIconFromHandle(source.GetHicon());
             Assert.AreEqual(source.Size, ownedIcon.Size);
+            using (var before = ownedIcon.ToBitmap())
+                Assert.AreEqual(Color.Turquoise.ToArgb(), before.GetPixel(10, 10).ToArgb());
 
             using var stream = new MemoryStream(DrawingTools.SerializeIcon(ownedIcon), writable: false);
             Assert.IsGreaterThan(0, stream.Length);
