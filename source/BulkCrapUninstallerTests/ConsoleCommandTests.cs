@@ -24,6 +24,8 @@ public sealed class ConsoleCommandTests
     [DataRow("/Q /Q")]
     [DataRow("/N --dry-run")]
     [DataRow("/J=Good /J=Bad")]
+    [DataRow("/J /J=Good")]
+    [DataRow("/J=Good /J")]
     [DataRow("/J=0")]
     [DataRow("/J=Good,Bad")]
     [DataRow("/J=")]
@@ -47,13 +49,16 @@ public sealed class ConsoleCommandTests
         var unattended = Options.Parse(["uninstall", "list.bcul", "/U"], redirected: true);
         Assert.IsTrue(unattended?.Unattended);
         var review = Options.Parse(["uninstall", "list.bcul", "/J"], redirected: false);
-        Assert.AreEqual(ConfidenceLevel.VeryGood, review?.Cleanup);
+        Assert.IsNotNull(review);
+        Assert.IsTrue(review.ReviewLeftovers);
+        Assert.IsNull(review.MinimumConfidence);
         var preview = Options.Parse(["Uninstall", "/u", "/V", "--Dry-Run", "/j=good", @"C:\my list.bcul"], redirected: true);
         Assert.IsNotNull(preview);
         Assert.IsTrue(preview.DryRun);
         Assert.IsTrue(preview.Unattended);
         Assert.IsTrue(preview.Verbose);
-        Assert.AreEqual(ConfidenceLevel.Good, preview.Cleanup);
+        Assert.IsTrue(preview.ReviewLeftovers);
+        Assert.AreEqual(ConfidenceLevel.Good, preview.MinimumConfidence);
         Assert.AreEqual(@"C:\my list.bcul", preview.File);
     }
 

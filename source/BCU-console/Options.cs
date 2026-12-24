@@ -11,7 +11,7 @@ internal enum OutputFormat { Default, Json, Xml }
 // ignoring a misspelled --dry-run would turn a preview into a real uninstall.
 internal sealed record Options(Command Action, string? File = null, OutputFormat Format = OutputFormat.Default,
     bool Quiet = false, bool Unattended = false, bool Verbose = false, bool MeasureSizes = false,
-    bool DryRun = false, ConfidenceLevel? Cleanup = null)
+    bool DryRun = false, bool ReviewLeftovers = false, ConfidenceLevel? MinimumConfidence = null)
 {
     internal static Options? Parse(ReadOnlySpan<string> args, bool redirected)
     {
@@ -37,7 +37,8 @@ internal sealed record Options(Command Action, string? File = null, OutputFormat
         var verbose = false;
         var sizes = false;
         var preview = false;
-        ConfidenceLevel? cleanup = null;
+        var review = false;
+        ConfidenceLevel? minimum = null;
         foreach (var arg in args[1..])
         {
             if (string.IsNullOrWhiteSpace(arg)) return null;
@@ -60,14 +61,15 @@ internal sealed record Options(Command Action, string? File = null, OutputFormat
                 case "/F=XML" or "--FORMAT=XML" when !uninstall && format == OutputFormat.Default:
                     format = OutputFormat.Xml;
                     break;
-                case "/J" when uninstall && cleanup == null: cleanup = ConfidenceLevel.VeryGood; break;
+                case "/J" when uninstall && !review: review = true; break;
                 default:
-                    if (!uninstall || cleanup != null || !arg.StartsWith("/J=", StringComparison.OrdinalIgnoreCase))
+                    if (!uninstall || review || !arg.StartsWith("/J=", StringComparison.OrdinalIgnoreCase))
                         return null;
                     var name = arg.AsSpan(3);
                     if (!Enum.TryParse<ConfidenceLevel>(name, true, out var level) ||
                         !name.Equals(Enum.GetName(level), StringComparison.OrdinalIgnoreCase)) return null;
-                    cleanup = level;
+                    review = true;
+                    minimum = level;
                     break;
             }
         }
@@ -75,7 +77,7 @@ internal sealed record Options(Command Action, string? File = null, OutputFormat
         if (action != Command.List && file == null) return null;
         // A real cleanup needs a second interactive review. Never discover that
         // the caller cannot confirm it after already removing applications.
-        if (uninstall && !preview && ((redirected && !unattended) || (cleanup != null && unattended))) return null;
-        return new(action.Value, file, format, quiet, unattended, verbose, sizes, preview, cleanup);
+        if (uninstall && !preview && ((redirected && !unattended) || (review && unattended))) return null;
+        return new(action.Value, file, format, quiet, unattended, verbose, sizes, preview, review, minimum);
     }
 }

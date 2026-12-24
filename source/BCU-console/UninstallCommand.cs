@@ -72,15 +72,15 @@ internal static class UninstallCommand
             if (exit == 14) Console.Error.WriteLine(Messages.Unconfirmed);
             if (exit == 13) Console.Error.WriteLine(Messages.FailedUninstall);
             if (result == 0) result = exit;
-            if (options.Cleanup == null) return result;
+            if (!options.ReviewLeftovers) return result;
             targets = CleanupTargets(entries);
             if (targets.Count == 0) return result;
             inventory = Program.QueryApps(options);
         }
 
-        if (options.Cleanup is { } level)
+        if (options.ReviewLeftovers)
         {
-            var exit = Review(inventory, targets, level, options.DryRun);
+            var exit = Review(inventory, targets, options.MinimumConfidence, options.DryRun);
             if (exit != 0) return exit;
         }
         if (options.DryRun) Console.WriteLine(Messages.PreviewDone);
@@ -129,7 +129,7 @@ internal static class UninstallCommand
     }
 
     private static int Review(InventorySnapshot inventory, List<ApplicationUninstallerEntry> targets,
-        ConfidenceLevel minimum, bool preview)
+        ConfidenceLevel? minimum, bool preview)
     {
         if (!inventory.CanClean)
         {
@@ -139,7 +139,9 @@ internal static class UninstallCommand
         if (preview) Console.WriteLine(Messages.PreviewCleanup);
         var review = new CleanupReview(inventory, warn => JunkManager.FindJunk(targets,
             inventory.Entries.ToList(), _ => { }, UninstallToolsGlobalConfig.CaptureProgramFileRoots(inventory.CustomProgramFiles), warn));
-        var selected = review.Candidates.Where(item => item.Confidence.Level >= minimum).ToList();
+        var selected = minimum is { } level
+            ? review.Candidates.Where(item => item.Confidence.Level >= level).ToList()
+            : review.Candidates;
         foreach (var warning in review.Warnings) Console.Error.WriteLine(warning);
         if (!review.CanDelete(inventory) || CleanupSelection.HasConflict(review.Candidates, selected))
         {
@@ -151,8 +153,8 @@ internal static class UninstallCommand
             Console.WriteLine(Messages.NoLeftovers);
             return 0;
         }
-        Console.WriteLine(Messages.Leftovers, minimum);
-        foreach (var item in selected) Console.WriteLine(item);
+        Console.WriteLine(Messages.Leftovers);
+        foreach (var item in selected) Console.WriteLine($"{item.Application?.DisplayName}  {item.GetDisplayName()}");
         if (preview) return 0;
         if (!Confirm(Messages.Remove)) return Cancel();
         if (!review.TryBeginRemoval(inventory, selected, () => { })) return 13;

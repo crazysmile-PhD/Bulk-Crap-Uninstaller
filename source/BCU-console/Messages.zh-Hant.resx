@@ -12,10 +12,10 @@ BCU-console help
   /N 或 --dry-run     只預覽符合的項目，不執行卸載或清理。
   /Q                  有靜默卸載命令時優先使用。
   /U                  略過第一次卸載確認。請先用 /N 檢查同一份清單。
-  /J                  卸載後檢查殘留項目，預設只列出 VeryGood。
+  /J                  卸載後只列出與程式直接相關的殘留項目。
                       實際清理一定要在主控台確認，不能搭配 /U。
                       可用等級為 VeryGood、Good、Questionable、Bad 和 Unknown。
-                      等級越低越可能誤判，請逐項核對路徑。
+                      可另指定等級來縮小清單，請確認移除範圍。
   /V                  顯示掃描耗時。加上 /U 可省略進度中的個別程式名稱。
   /F 或 --format      例如 /F=json 或 --format=xml。list 預設顯示表格，export 預設寫入 XML。
                       指定格式時，標準輸出只包含資料，進度寫入標準錯誤。
@@ -57,7 +57,7 @@ BCU-console help
   <data name="PreviewCleanup" xml:space="preserve"><value>應用程式仍在電腦上，卸載後實際殘留項目可能不同。</value></data>
   <data name="IncompleteCleanup" xml:space="preserve"><value>掃描不完整或所選資料夾包含已排除的項目，已停止清理。</value></data>
   <data name="NoLeftovers" xml:space="preserve"><value>沒有符合條件的殘留項目。</value></data>
-  <data name="Leftovers" xml:space="preserve"><value>請檢查可信度為 {0} 以上的殘留項目。</value></data>
+  <data name="Leftovers" xml:space="preserve"><value>請確認以下項目。移除資料夾會一併移除裡面的所有檔案。</value></data>
   <data name="Remove" xml:space="preserve"><value>要移除列出的項目嗎？此處無法復原登錄變更。[Y] 是 / [N] 否</value></data>
   <data name="Cancelled" xml:space="preserve"><value>已取消。</value></data>
   <data name="PreviewDone" xml:space="preserve"><value>預覽完成，未進行任何變更。</value></data>

@@ -12,10 +12,10 @@ BCU-console help
   /N or --dry-run     Preview matches without running uninstallers or deleting leftovers.
   /Q                  Prefer a quiet uninstaller when available.
   /U                  Skip the initial uninstall confirmation. Test the exact list with /N first.
-  /J                  Review leftovers after uninstall. Default threshold is VeryGood.
+  /J                  Review directly related leftovers after uninstall.
                       Real cleanup always requires an interactive confirmation and cannot use /U.
                       Valid thresholds are VeryGood, Good, Questionable, Bad and Unknown.
-                      A lower threshold includes less certain matches. Review every path.
+                      A threshold can further narrow this list. Review every path.
   /V                  Show scan timings. Use /U to omit per-application progress.
   /F or --format      Use /F=json or --format=xml. List defaults to a table and export to XML.
                       Formatted output goes to stdout and progress goes to stderr.
@@ -57,7 +57,7 @@ Exit codes
   <data name="PreviewCleanup" xml:space="preserve"><value>The applications are still installed. Leftovers may differ after uninstall.</value></data>
   <data name="IncompleteCleanup" xml:space="preserve"><value>The scan is incomplete or a selected folder contains an excluded item. Cleanup stopped.</value></data>
   <data name="NoLeftovers" xml:space="preserve"><value>No matching leftovers found.</value></data>
-  <data name="Leftovers" xml:space="preserve"><value>Review leftovers with confidence {0} or higher.</value></data>
+  <data name="Leftovers" xml:space="preserve"><value>Review the items below. Removing a folder includes all its contents.</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove the listed items? Registry changes cannot be undone here. [Y]es / [N]o</value></data>
   <data name="Cancelled" xml:space="preserve"><value>Canceled.</value></data>
   <data name="PreviewDone" xml:space="preserve"><value>Preview finished. No changes were made.</value></data>
