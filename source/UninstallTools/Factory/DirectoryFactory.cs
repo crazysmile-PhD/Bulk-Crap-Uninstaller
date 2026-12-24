@@ -305,10 +305,6 @@ namespace UninstallTools.Factory
 
 
 
-        public static IEnumerable<ApplicationUninstallerEntry> TryCreateFromDirectory(
-            DirectoryInfo directory, ICollection<string> dirsToSkip)
-            => ScanDirectory(directory, dirsToSkip);
-
         internal static List<ApplicationUninstallerEntry> ScanDirectory(DirectoryInfo directory, ICollection<string> dirsToSkip,
             Action<Exception>? reportError = null)
         {

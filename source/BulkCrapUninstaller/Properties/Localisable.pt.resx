@@ -604,12 +604,6 @@ Pode sentir-se tentado a desactivar o detector de conflitos nas configurações.
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Certifique-se de que seleccionou o directório correcto e que os executáveis do aplicativo ainda estão presentes.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Encontrado um dsinstalador para  {0}  </value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Quer executar este desinstalador?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Editor</value>
   </data>

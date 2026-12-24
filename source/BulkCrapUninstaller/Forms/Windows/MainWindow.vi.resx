@@ -440,9 +440,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>Mở trong Regedit (&amp;O)</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chiếm quyền sở hữu (Take ownership)</value>
-  </data>
   <data name="advancedOperationsToolStripMenuItem.Text" xml:space="preserve">
     <value>Thao tác nâng cao (&amp;A)</value>
   </data>
@@ -458,8 +455,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>Gỡ cài đặt từ thư mục...</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chạy Disk Cleanup</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Cài đặt lưu trữ của Windows</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Tạo một điểm khôi phục (restore point) mới</value>
@@ -499,9 +496,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>Trợ giúp (&amp;H)</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Mở cửa sổ sửa lỗi (&amp;Debug)</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Tệp registry|*.reg</value>

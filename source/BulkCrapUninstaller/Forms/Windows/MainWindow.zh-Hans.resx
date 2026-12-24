@@ -449,9 +449,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>在Regedit中打开键</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>取得所有权</value>
-  </data>
   <data name="openStartupManagerToolStripMenuItem.Text" xml:space="preserve">
     <value>打开开机启动项管理器</value>
   </data>
@@ -464,8 +461,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>从目录卸载...</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>启动硬盘清理</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows 存储设置</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>创建新还原点</value>
@@ -502,9 +499,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>帮助</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>打开调试窗口</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>注册表文件|*.reg</value>

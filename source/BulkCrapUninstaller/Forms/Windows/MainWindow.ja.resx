@@ -440,9 +440,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Regeditでキーを開く</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>所有権を得る</value>
-  </data>
   <data name="advancedOperationsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;高度な操作</value>
   </data>
@@ -458,8 +455,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>ディレクトリからアンインストール...</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>ディスククリーンアップを開始</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows のストレージ設定</value>
   </data>
   <data name="openProgramsAndFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;「プログラムと機能」を開く</value>
@@ -496,9 +493,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;ヘルプ</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;デバッグウィンドウを開く</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>レジストリファイル|*.reg</value>

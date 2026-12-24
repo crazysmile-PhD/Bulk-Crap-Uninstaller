@@ -587,12 +587,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Σιγουρευτείτε ότι επιλέξατε τον σωστό κατάλογο και ότι τα εκτελέσιμα αρχεία της εφαρμογής υπάρχουν ακόμη.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Βρέθηκε ένας απεγκαταστάτης για το {0}</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Θέλετε να εκτελέσετε αυτό τον απεγκαταστάτη ?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Εκδότης</value>
   </data>
@@ -652,12 +646,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>Δεν επιλέχθηκαν έγκυρα αρχεία ή κατάλογοι. Σιγουρευτείτε ότι έχετε πρόσβαση σε αυτά, και ότι δεν είναι επισημασμένα σαν αρχεία συστήματος.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Αναζήτηση για εφαρμογές</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>Αποτυχία να βρεθεί ποιοαδήποτε εφαρμογή μέσα στο {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Τροποποίηση εφαρμογής</value>

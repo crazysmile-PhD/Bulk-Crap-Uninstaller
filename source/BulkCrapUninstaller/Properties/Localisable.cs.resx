@@ -597,12 +597,6 @@ Můžete zkusit zakázat detekci kolizí v nastavení, není doporučeno.</value
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Ujistěte se, že jste vybrali správného adresáře a že spustitelné soubory aplikace jsou stále přítomny.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Našel pro odinstalaci {0}</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Chcete spustit odinstalační program?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Vydavatel</value>
   </data>
@@ -662,12 +656,6 @@ Můžete zkusit zakázat detekci kolizí v nastavení, není doporučeno.</value
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>Nebyly vybrány žádné platné soubory nebo adresáře. Ujistěte se, že k nim máte přístup a nejsou označeny jako systémové soubory.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Vyhledat aplikace</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>Nepodařilo se najít žádné aplikace uvnitř {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Změnit aplikaci</value>

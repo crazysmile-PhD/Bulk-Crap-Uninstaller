@@ -359,9 +359,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>Po&amp;moc</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Otwórz okno &amp;debugowania</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Pliki rejestru|*.reg</value>
   </data>
@@ -461,8 +458,8 @@
   <data name="modifyToolStripMenuItem.Text" xml:space="preserve">
     <value>Modyfikuj</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Uruchom Oczyszczanie dysku</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Ustawienia pamięci systemu Windows</value>
   </data>
   <data name="toolStripButtonModify.Text" xml:space="preserve">
     <value>Modyfikuj</value>

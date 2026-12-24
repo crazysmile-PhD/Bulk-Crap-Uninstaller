@@ -598,12 +598,6 @@ Lahko poskusite onemogočiti zaznavanje sporov v Nastavitvah, toda to ni priporo
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Prepričajte se, da ste izbrali pravilno mapo in, da so izvedljive datoteke aplikacij še vedno prisotne.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Najden je odstranjevalec za {0}</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Ali želite zagnati tega odstranjevalca?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Izdajatelj</value>
   </data>
@@ -663,12 +657,6 @@ Lahko poskusite onemogočiti zaznavanje sporov v Nastavitvah, toda to ni priporo
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>Ni izbranih veljavnih datotek ali map. Prepričajte se, da imate dostop do njih in, da te niso označene kot sistemske datoteke.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Poglej za aplikacije</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>Ni bilo mogoče najti nobenih aplikacij znotraj {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Spremeni aplikacijo</value>

@@ -196,8 +196,6 @@ namespace BulkCrapUninstaller.Forms
             toolStripSeparator5 = new ToolStripSeparator();
             createBackupToolStripMenuItem = new ToolStripMenuItem();
             openKeyInRegeditToolStripMenuItem = new ToolStripMenuItem();
-            toolStripSeparator32 = new ToolStripSeparator();
-            takeOwnershipToolStripMenuItem = new ToolStripMenuItem();
             toolsToolStripMenuItem = new ToolStripMenuItem();
             openStartupManagerToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator25 = new ToolStripSeparator();
@@ -205,7 +203,7 @@ namespace BulkCrapUninstaller.Forms
             targetMenuItem = new ToolStripMenuItem();
             uninstallFromDirectoryToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator13 = new ToolStripSeparator();
-            startDiskCleanupToolStripMenuItem = new ToolStripMenuItem();
+            storageSettingsToolStripMenuItem = new ToolStripMenuItem();
             createRestorePointToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator29 = new ToolStripSeparator();
             openProgramsAndFeaturesToolStripMenuItem = new ToolStripMenuItem();
@@ -223,9 +221,7 @@ namespace BulkCrapUninstaller.Forms
             uninstallBCUninstallToolstripMenuItem = new ToolStripMenuItem();
             toolStripSeparator17 = new ToolStripSeparator();
             aboutToolStripMenuItem = new ToolStripMenuItem();
-            debugToolStripMenuItem = new ToolStripMenuItem();
             createBackupFileDialog = new SaveFileDialog();
-            globalHotkeys1 = new Klocman.Subsystems.GlobalHotkeys();
             editCustomNoteMenuItem = new ToolStripMenuItem();
             ((ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
@@ -667,7 +663,7 @@ namespace BulkCrapUninstaller.Forms
             exportDialog.FileOk += exportDialog_FileOk;
 
             menuStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
-            menuStrip.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, viewToolStripMenuItem, filteringToolStripMenuItem, basicOperationsToolStripMenuItem, advancedOperationsToolStripMenuItem, toolsToolStripMenuItem, helpToolStripMenuItem, debugToolStripMenuItem });
+            menuStrip.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, viewToolStripMenuItem, filteringToolStripMenuItem, basicOperationsToolStripMenuItem, advancedOperationsToolStripMenuItem, toolsToolStripMenuItem, helpToolStripMenuItem });
             resources.ApplyResources(menuStrip, "menuStrip");
             menuStrip.Name = "menuStrip";
 
@@ -935,7 +931,7 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(propertiesToolStripMenuItem, "propertiesToolStripMenuItem");
             propertiesToolStripMenuItem.Click += OpenProperties;
 
-            advancedOperationsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { manualUninstallToolStripMenuItem, msiUninstalltoolStripMenuItem, toolStripSeparator14, renameToolStripMenuItem, disableAutostartToolStripMenuItem, deleteToolStripMenuItem, toolStripSeparator5, createBackupToolStripMenuItem, openKeyInRegeditToolStripMenuItem, toolStripSeparator32, takeOwnershipToolStripMenuItem });
+            advancedOperationsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { manualUninstallToolStripMenuItem, msiUninstalltoolStripMenuItem, toolStripSeparator14, renameToolStripMenuItem, disableAutostartToolStripMenuItem, deleteToolStripMenuItem, toolStripSeparator5, createBackupToolStripMenuItem, openKeyInRegeditToolStripMenuItem });
             resources.ApplyResources(advancedOperationsToolStripMenuItem, "advancedOperationsToolStripMenuItem");
             advancedOperationsToolStripMenuItem.Name = "advancedOperationsToolStripMenuItem";
             advancedOperationsToolStripMenuItem.DropDownOpening += advancedOperationsToolStripMenuItem_DropDownOpening;
@@ -987,13 +983,9 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(openKeyInRegeditToolStripMenuItem, "openKeyInRegeditToolStripMenuItem");
             openKeyInRegeditToolStripMenuItem.Click += OpenInRegedit;
 
-            toolStripSeparator32.Name = "toolStripSeparator32";
-            resources.ApplyResources(toolStripSeparator32, "toolStripSeparator32");
 
-            takeOwnershipToolStripMenuItem.Name = "takeOwnershipToolStripMenuItem";
-            resources.ApplyResources(takeOwnershipToolStripMenuItem, "takeOwnershipToolStripMenuItem");
 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openStartupManagerToolStripMenuItem, toolStripSeparator25, cleanUpProgramFilesToolStripMenuItem, targetMenuItem, uninstallFromDirectoryToolStripMenuItem, toolStripSeparator13, startDiskCleanupToolStripMenuItem, createRestorePointToolStripMenuItem, toolStripSeparator29, openProgramsAndFeaturesToolStripMenuItem, openSystemRestoreToolStripMenuItem, toolStripSeparator19, settingsToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openStartupManagerToolStripMenuItem, toolStripSeparator25, cleanUpProgramFilesToolStripMenuItem, targetMenuItem, uninstallFromDirectoryToolStripMenuItem, toolStripSeparator13, storageSettingsToolStripMenuItem, createRestorePointToolStripMenuItem, toolStripSeparator29, openProgramsAndFeaturesToolStripMenuItem, openSystemRestoreToolStripMenuItem, toolStripSeparator19, settingsToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             resources.ApplyResources(toolsToolStripMenuItem, "toolsToolStripMenuItem");
             toolsToolStripMenuItem.DropDownOpening += toolsToolStripMenuItem_DropDownOpening;
@@ -1021,9 +1013,9 @@ namespace BulkCrapUninstaller.Forms
             toolStripSeparator13.Name = "toolStripSeparator13";
             resources.ApplyResources(toolStripSeparator13, "toolStripSeparator13");
 
-            startDiskCleanupToolStripMenuItem.Name = "startDiskCleanupToolStripMenuItem";
-            resources.ApplyResources(startDiskCleanupToolStripMenuItem, "startDiskCleanupToolStripMenuItem");
-            startDiskCleanupToolStripMenuItem.Click += startDiskCleanupToolStripMenuItem_Click;
+            storageSettingsToolStripMenuItem.Name = "storageSettingsToolStripMenuItem";
+            resources.ApplyResources(storageSettingsToolStripMenuItem, "storageSettingsToolStripMenuItem");
+            storageSettingsToolStripMenuItem.Click += storageSettingsToolStripMenuItem_Click;
 
             createRestorePointToolStripMenuItem.Name = "createRestorePointToolStripMenuItem";
             resources.ApplyResources(createRestorePointToolStripMenuItem, "createRestorePointToolStripMenuItem");
@@ -1090,25 +1082,18 @@ namespace BulkCrapUninstaller.Forms
             aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
             aboutToolStripMenuItem.Click += aboutToolStripMenuItem_Click;
 
-            debugToolStripMenuItem.Name = "debugToolStripMenuItem";
-            resources.ApplyResources(debugToolStripMenuItem, "debugToolStripMenuItem");
-            debugToolStripMenuItem.Click += OpenDebugWindow;
 
             createBackupFileDialog.DefaultExt = "reg";
             createBackupFileDialog.FileName = "New Uninstaller Backup";
             resources.ApplyResources(createBackupFileDialog, "createBackupFileDialog");
             createBackupFileDialog.FileOk += createBackupFileDialog_FileOk;
 
-            globalHotkeys1.ContainerControl = this;
-            globalHotkeys1.StopWhenFormIsDisabled = true;
-            globalHotkeys1.SuppressKeyPresses = true;
 
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(splitContainer1);
             Controls.Add(settingsSidebarPanel);
             Controls.Add(menuStrip);
-            KeyPreview = true;
             Name = "MainWindow";
             FormClosed += MainWindow_FormClosed;
             Shown += MainWindow_Shown;
@@ -1243,7 +1228,6 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripMenuItem lookUpOnlineToolStripMenuItem;
         private ToolStripMenuItem onlineSearchToolStripMenuItem;
         private PropertiesSidebar propertiesSidebar;
-        private ToolStripMenuItem debugToolStripMenuItem;
         private ToolStripMenuItem uninstallBCUninstallToolstripMenuItem;
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel toolStripLabelStatus;
@@ -1268,7 +1252,6 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripMenuItem cleanUpProgramFilesToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator20;
         private ToolStripMenuItem searchToolStripMenuItem;
-        internal Klocman.Subsystems.GlobalHotkeys globalHotkeys1;
         private ToolStripMenuItem showColorLegendToolStripMenuItem;
         private GroupBox groupBox1;
         private ToolStripSeparator toolStripSeparator21;
@@ -1328,7 +1311,7 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripSeparator toolStripSeparator28;
         private ToolStripMenuItem viewUnregisteredToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator29;
-        private ToolStripMenuItem startDiskCleanupToolStripMenuItem;
+        private ToolStripMenuItem storageSettingsToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator30;
         private ToolStripMenuItem exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem;
         private ToolStripMenuItem exportToABatchUninstallScriptToolStripMenuItem;
@@ -1340,8 +1323,6 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripSeparator toolStripSeparator31;
         private ToolStripMenuItem everythingToolStripMenuItem;
         private ToolStripMenuItem onlyWebBrowsersToolStripMenuItem;
-        private ToolStripSeparator toolStripSeparator32;
-        private ToolStripMenuItem takeOwnershipToolStripMenuItem;
         private ToolStripMenuItem slantcoToolStripMenuItem;
         private ToolStripMenuItem slantcoToolStripMenuItem1;
         private ToolStripMenuItem createRestorePointToolStripMenuItem;

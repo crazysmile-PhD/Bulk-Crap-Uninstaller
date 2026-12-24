@@ -377,9 +377,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Ajuda</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Abrir a &amp;janela de depuração</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Ficheiros do registo|*.reg</value>
   </data>
@@ -472,5 +469,8 @@
   </data>
   <data name="InventoryColumns" xml:space="preserve">
     <value>Colunas</value>
+  </data>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Definições de armazenamento do Windows</value>
   </data>
 </root>

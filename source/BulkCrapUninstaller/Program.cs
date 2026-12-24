@@ -28,7 +28,11 @@ namespace BulkCrapUninstaller
         public static DirectoryInfo AssemblyLocation { get; } = new(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
         public static Version AssemblyVersion { get; } = typeof(Program).Assembly.GetName().Version
             ?? throw new InvalidOperationException("Missing application version.");
-        public static bool EnableDebug => Debugger.IsAttached || Settings.Default.Debug;
+#if DEBUG
+        public static bool EnableDebug => true;
+#else
+        public static bool EnableDebug => Debugger.IsAttached;
+#endif
         public static string InstalledRegistryKeyName { get; } = FindRegistration();
         public static bool IsInstalled { get; internal set; } = InstalledRegistryKeyName.Length != 0;
         internal static string ConfigFileFullname { get; } = Path.Combine(AssemblyLocation.FullName, Name + ".settings");

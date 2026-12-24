@@ -12,7 +12,6 @@ using Klocman.Forms.Tools;
 
 namespace BulkCrapUninstaller.Controls
 {
-    [WindowStyleController.ControlStyle(false)]
     public partial class ListLegend : UserControl
     {
         public ListLegend()

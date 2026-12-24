@@ -606,15 +606,6 @@ namespace BulkCrapUninstaller.Functions
                     SystemIcons.Information, Buttons.ButtonOk));
         }
 
-        public static bool UninstallFromDirectoryUninstallerFound(string displayName, string uninstallString)
-        {
-            return CustomMessageBox.ShowDialog(DefaultOwner,
-                new CmbBasicSettings(Localisable.MessageBoxes_UninstallFromDirectory_Title,
-                    string.Format(Localisable.MessageBoxes_UninstallFromDirectoryUninstallerFound_Message, displayName),
-                    Localisable.MessageBoxes_UninstallFromDirectoryUninstallerFound_Details + "\n\n" + uninstallString,
-                    SystemIcons.Information, Buttons.ButtonUninstall, Buttons.ButtonSkip)) == CustomMessageBox.PressedButton.Middle;
-        }
-
         public static PressedButton AskToSaveUninstallList()
         {
             switch (CustomMessageBox.ShowDialog(DefaultOwner,

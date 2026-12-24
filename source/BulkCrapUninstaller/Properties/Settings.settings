@@ -56,9 +56,6 @@
     <Setting Name="AdvancedSimulate" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
-    <Setting Name="Debug" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">False</Value>
-    </Setting>
     <Setting Name="MessagesRemoveJunk" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="Klocman.YesNoAsk" Scope="User">
       <Value Profile="(Default)">Ask</Value>
     </Setting>

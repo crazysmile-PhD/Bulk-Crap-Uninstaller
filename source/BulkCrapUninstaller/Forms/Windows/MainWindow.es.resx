@@ -383,9 +383,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Ayuda</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Abrir &amp;ventana de depuración</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Archivos de registro|*.reg</value>
   </data>
@@ -455,8 +452,8 @@
   <data name="modifyToolStripMenuItem.Text" xml:space="preserve">
     <value>Modificar</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Iniciar limpieza del disco</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Configuración de almacenamiento de Windows</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Crear un nuevo punto de restauración</value>
@@ -508,9 +505,6 @@
   </data>
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
-  </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Tomar posesión</value>
   </data>
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Redimensionar automáticamente todas las columnas</value>

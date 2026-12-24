@@ -73,6 +73,11 @@ public sealed class InventorySnapshot
         return true;
     }
 
+    // Only the explicit picker may supply newly discovered applications. Include
+    // them alongside all registered owners for this review, never in the UI cache.
+    internal InventorySnapshot IncludingPickedApplications(IEnumerable<ApplicationUninstallerEntry> picked) =>
+        new(Entries.Concat(picked).Distinct(), CanClean) { Sources = Sources, Warnings = Warnings };
+
     public bool Matches(ApplicationDiscoveryOptions current) =>
         Sources != null &&
         Sources.ScanRegistry == current.ScanRegistry && Sources.ScanDrives == current.ScanDrives &&

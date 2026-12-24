@@ -606,12 +606,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>올바른 디렉토리를 선택했는지, 응용 프로그램의 실행 파일이 여전히 존재하는지 확인하십시오.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>{0}의 제거 프로그램을 찾았습니다</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>이 제거 프로그램을 실행하겠습니까?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>발급자</value>
   </data>
@@ -671,12 +665,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>유효한 파일이나 디렉토리가 선택되지 않았습니다. 접근 권한이 있는지, 시스템 파일로 표시되어 있지 않은지 확인하십시오.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>응용 프로그램을 검색</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>{0} 안에서 응용 프로그램을 찾지 못했습니다</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>응용 프로그램을 수정</value>

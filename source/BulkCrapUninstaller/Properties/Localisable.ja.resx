@@ -255,12 +255,6 @@
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>正しいディレクトリを選択し、アプリケーションの実行ファイルがまだ存在することを確認してください。</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>{0} のアンインストーラーが見つかりました。</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>このアンインストーラーを実行しますか？</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>発行者</value>
   </data>
@@ -320,12 +314,6 @@
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>有効なファイルまたはディレクトリが選択されていません。</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>アプリケーションを探す</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>{0} 内にアプリケーションが見つかりませんでした。</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>アプリケーションを変更</value>

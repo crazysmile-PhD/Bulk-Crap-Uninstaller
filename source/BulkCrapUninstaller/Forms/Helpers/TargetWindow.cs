@@ -3,107 +3,57 @@
     Apache License Version 2.0
 */
 
-using BulkCrapUninstaller.Controls;
+#nullable enable
 using BulkCrapUninstaller.Properties;
-using Klocman.Extensions;
-using Klocman.Forms.Tools;
+using BulkCrapUninstaller.Functions;
 using Klocman.Tools;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Windows.Forms;
 
-namespace BulkCrapUninstaller.Forms
+namespace BulkCrapUninstaller.Forms;
+
+internal sealed partial class TargetWindow : Form
 {
-    public partial class TargetWindow : Form
+    private ICollection<DirectoryInfo>? _selection;
+
+    private TargetWindow(Action<bool> showMain)
     {
-        private Action<bool> _setMainWindowVisible;
-
-        public event EventHandler<DirectoriesSelectedEventArgs> DirectoriesSelected;
-
-        public TargetWindow()
+        InitializeComponent();
+        fileTargeter1.DirectoriesSelected += (_, e) => SelectFolders(e.SelectedFiles);
+        windowTargeter1.PickingStarted += (_, _) => showMain(false);
+        windowTargeter1.PickingEnded += path =>
         {
-            InitializeComponent();
+            showMain(true);
+            if (path != null && !PathTools.IsFilesystemPathInsideBasePath(Program.AssemblyLocation.FullName, path, true))
+                SelectFolders(ApplicationTargets.Directories([path]));
+        };
+    }
 
-            fileTargeter1.DirectoriesSelected += DirectoryTargeterDirectoriesSelected;
-            windowTargeter1.PickingStarted += WindowTargeter1OnPickingStarted;
-            windowTargeter1.WindowSelected += WindowTargeterWindowSelected;
-        }
-
-        private void DirectoryTargeterDirectoriesSelected(object sender, DirectoriesSelectedEventArgs e)
+    private void SelectFolders(ICollection<DirectoryInfo> folders)
+    {
+        if (folders.Count == 0)
         {
-            if (e.SelectedFiles.Count == 0)
-            {
-                MessageBox.Show(
-                    Localisable.TargetWindow_NoFilesSelected_Message,
-                    Localisable.TargetWindow_NoFilesSelected_Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            OnDirectoriesSelected(e);
+            MessageBox.Show(this, Localisable.TargetWindow_NoFilesSelected_Message,
+                Localisable.TargetWindow_NoFilesSelected_Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
         }
+        _selection = folders;
+        DialogResult = DialogResult.OK;
+    }
 
-        protected virtual void OnDirectoriesSelected(DirectoriesSelectedEventArgs e)
-        {
-            DialogResult = DialogResult.OK;
-            Close();
-            DirectoriesSelected?.Invoke(this, e);
-        }
-
-        private void WindowTargeter1OnPickingStarted(object sender, EventArgs e)
-        {
-            _setMainWindowVisible(false);
-        }
-
-        private void WindowTargeterWindowSelected(object sender, Klocman.Subsystems.WindowHoverEventArgs e)
-        {
-            _setMainWindowVisible(true);
-
-            try
-            {
-                var fileName = e.TargetWindow.GetRunningProcess().MainModule?.FileName;
-                if (fileName == null)
-                    throw new InvalidOperationException("Process has no MainModule");
-
-                var parentDirectory = new FileInfo(fileName).Directory;
-                if (parentDirectory == null)
-                    throw new InvalidOperationException("Failed to get MainModule Directory");
-
-
-                if (PathTools.IsFilesystemPathInsideBasePath(Program.AssemblyLocation.FullName, fileName, true))
-                    return;
-
-                OnDirectoriesSelected(new DirectoriesSelectedEventArgs(parentDirectory.ToEnumerable().ToList()));
-            }
-            catch (Exception exception)
-            {
-                Console.WriteLine(exception);
-                PremadeDialogs.GenericError(exception);
-            }
-        }
-
-        public static ICollection<DirectoryInfo> ShowDialog(IWin32Window owner, Action<bool> setMainWindowVisible)
-        {
-            using (var window = new TargetWindow())
-            {
-                window._setMainWindowVisible = setMainWindowVisible ?? throw new ArgumentNullException(nameof(setMainWindowVisible));
-
-                window.StartPosition = FormStartPosition.Manual;
-                var targeterHalf = window.windowTargeter1.Height / 2;
-                var offsetx = targeterHalf + 10;
-                var offsety = targeterHalf + 30;
-                window.Location = new Point(Cursor.Position.X - offsetx, Cursor.Position.Y - offsety);
-
-                ICollection<DirectoryInfo> results = null;
-                window.DirectoriesSelected += (sender, args) => results = args.SelectedFiles;
-
-                if (window.ShowDialog() != DialogResult.OK)
-                    return null;
-
-                return results;
-            }
-        }
+    internal static ICollection<DirectoryInfo>? ShowDialog(IWin32Window owner, Action<bool> showMain)
+    {
+        using var window = new TargetWindow(showMain) { StartPosition = FormStartPosition.Manual };
+        var cursor = Cursor.Position;
+        var screen = Screen.FromPoint(cursor).WorkingArea;
+        var center = window.windowTargeter1.Height / 2;
+        window.Location = new Point(
+            Math.Clamp(cursor.X - center - 10, screen.Left, Math.Max(screen.Left, screen.Right - window.Width)),
+            Math.Clamp(cursor.Y - center - 30, screen.Top, Math.Max(screen.Top, screen.Bottom - window.Height)));
+        try { return window.ShowDialog(owner) == DialogResult.OK ? window._selection : null; }
+        finally { if (owner is Form { Visible: false, IsDisposed: false }) showMain(true); }
     }
 }

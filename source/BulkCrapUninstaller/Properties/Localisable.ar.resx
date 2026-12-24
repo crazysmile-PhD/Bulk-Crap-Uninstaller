@@ -603,12 +603,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>تأكد من أنك حددت المجلد الصحيح وأن ملفات التشغيل الخاصة بالتطبيق ما زالت موجودة.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>تم العثور على برنامج إلغاء تثبيت لـ {0}</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>هل تريد تشغيل برنامج إلغاء التثبيت هذا؟</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>الجهة المُصدِرة</value>
   </data>
@@ -668,12 +662,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>لم يتم تحديد أي ملفات أو مجلدات صالحة. تأكد من أن لديك صلاحية الوصول إليها، وأنها ليست مُصنَّفة كملفات نظام.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>البحث عن تطبيقات</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>فشل العثور على أي تطبيقات داخل {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>تعديل التطبيق</value>

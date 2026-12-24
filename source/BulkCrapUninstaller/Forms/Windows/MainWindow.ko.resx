@@ -439,9 +439,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>Regedit에서 키를 열기 (&amp;O)</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>소유권을 갖기</value>
-  </data>
   <data name="advancedOperationsToolStripMenuItem.Text" xml:space="preserve">
     <value>고급 운영들(&amp;A)</value>
   </data>
@@ -457,8 +454,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>...디렉토리에서 제거</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>디스크 정리를 시작</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows 저장소 설정</value>
   </data>
   <data name="openProgramsAndFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>"프로그램 및 기능"을 열기 (&amp;O)</value>
@@ -495,9 +492,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>도움말 (&amp;H)</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>디버그 창을 열기(&amp;D)</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>레지스트리 파일들|*.reg</value>

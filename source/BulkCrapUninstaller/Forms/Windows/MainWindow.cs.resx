@@ -350,9 +350,6 @@
   <data name="aboutToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;O Programu</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Otevřít &amp;ladicí okno</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Soubor registrů|*.reg</value>
   </data>
@@ -491,5 +488,8 @@
   </data>
   <data name="InventoryColumns" xml:space="preserve">
     <value>Sloupce</value>
+  </data>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Nastavení úložiště ve Windows</value>
   </data>
 </root>

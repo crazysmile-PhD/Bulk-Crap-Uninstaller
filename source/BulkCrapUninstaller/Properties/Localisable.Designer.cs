@@ -1542,20 +1542,10 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string MessageBoxes_UninstallFromDirectoryUninstallerFound_Details {
-            get {
-                return ResourceManager.GetString("MessageBoxes_UninstallFromDirectoryUninstallerFound_Details", resourceCulture);
-            }
-        }
         
 
 
 
-        internal static string MessageBoxes_UninstallFromDirectoryUninstallerFound_Message {
-            get {
-                return ResourceManager.GetString("MessageBoxes_UninstallFromDirectoryUninstallerFound_Message", resourceCulture);
-            }
-        }
         
 
 
@@ -1853,20 +1843,10 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string Uninstaller_GetApplicationsFromDirectories_NothingFound_Message {
-            get {
-                return ResourceManager.GetString("Uninstaller_GetApplicationsFromDirectories_NothingFound_Message", resourceCulture);
-            }
-        }
         
 
 
 
-        internal static string Uninstaller_GetApplicationsFromDirectories_NothingFound_Title {
-            get {
-                return ResourceManager.GetString("Uninstaller_GetApplicationsFromDirectories_NothingFound_Title", resourceCulture);
-            }
-        }
         
 
 

@@ -599,12 +599,6 @@ A beállításoknál megpróbálhatja letiltani az összeütközések észlelés
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Gondoskodjék a megfelelő könyvtár kiválasztásáról és arról, hogy a futtatható alkalmazás ebben a könyvtárban legyen.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Eltávolítót találtam ehhez {0}</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Szeretné futtatni ezt az eltávolítóprogramot?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Kiállító</value>
   </data>
@@ -673,12 +667,6 @@ A beállításoknál megpróbálhatja letiltani az összeütközések észlelés
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>Nincs érvényes fájl vagy könyvtár kiválasztva. Győződjön meg arról, hogy hozzáférhet ezekhez, és hogy nincsenek rendszerfájlként megjelölve.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Alkalmazás keresése</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>Nem található alkalmazás a ezen helyen: {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Alkalmazás módosítása</value>

@@ -332,9 +332,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>Ai&amp;de</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ouvrir la fenêtre de débo&amp;guage</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Fichiers registre|*.reg</value>
   </data>
@@ -494,8 +491,8 @@
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>Filtres &amp;Rapides</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Lancer le Nettoyage de disque</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Paramètres de stockage de Windows</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>Fichiers XML|*.xml</value>
@@ -508,9 +505,6 @@
   </data>
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
-  </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Devenir propriétaire</value>
   </data>
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Redimensionner auto toutes les colonnes</value>

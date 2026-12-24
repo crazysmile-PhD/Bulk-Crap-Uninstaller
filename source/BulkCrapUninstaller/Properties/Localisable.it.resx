@@ -603,12 +603,6 @@ Puoi provare a disabilitare la rilevazione delle collisioni nelle impostazioni, 
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Assicurati di aver selezionato le cartelle corrette e che gli eseguibili delle applicazioni siano ancora presenti.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Trovato un disinstallatore per {0}</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Vuoi eseguire questo disinstallatore?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Produttore</value>
   </data>
@@ -668,12 +662,6 @@ Puoi provare a disabilitare la rilevazione delle collisioni nelle impostazioni, 
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>Non sono stati selezionati file o cartelle validi. Assicurati di avere i corretti diritti di accesso e che non abbiano attributi di sistema</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Ricerca applicazioni</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>Impossibile rilevare applicazioni all'interno di {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Modifica applicazione</value>

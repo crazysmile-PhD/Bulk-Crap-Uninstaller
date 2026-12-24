@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
@@ -13,6 +14,68 @@ namespace BulkCrapUninstaller.Forms;
 
 internal sealed partial class MainWindow
 {
+    // Form-wide commands use WinForms' built-in routing. Selection commands
+    // belong to the inventory only, never to an editor or search field.
+    private void ConfigureShortcuts()
+    {
+        reloadUninstallersToolStripMenuItem.ShortcutKeys = Keys.F5;
+        loadUninstallerListToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
+        settingsToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.P;
+        searchToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.F;
+        exitToolStripMenuItem.ShortcutKeyDisplayString = "Alt+F4";
+        _listShortcuts = new()
+        {
+            [Keys.Delete] = uninstallToolStripMenuItem,
+            [Keys.Shift | Keys.Delete] = quietUninstallToolStripMenuItem,
+            [Keys.Control | Keys.Shift | Keys.Delete] = manualUninstallToolStripMenuItem,
+            [Keys.Control | Keys.C] = copyFullInformationToolStripMenuItem,
+            [Keys.Alt | Keys.Enter] = propertiesToolStripMenuItem,
+            [Keys.Control | Keys.B] = createBackupToolStripMenuItem,
+            [Keys.Control | Keys.R] = openKeyInRegeditToolStripMenuItem
+        };
+        var converter = new KeysConverter();
+        foreach (var (keys, command) in _listShortcuts)
+            command.ShortcutKeyDisplayString = converter.ConvertToString(keys);
+    }
+
+    private Dictionary<Keys, ToolStripMenuItem>? _listShortcuts;
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (Enabled && keyData == Keys.F3)
+        {
+            searchToolStripMenuItem.PerformClick();
+            return true;
+        }
+        if (Enabled && _listShortcuts != null && uninstallerObjectListView.ContainsFocus &&
+            _listShortcuts.TryGetValue(keyData, out var command))
+        {
+            if (command.Enabled && !_listView.CheckIsAppDisposed()) command.PerformClick();
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    private static void ApplySystemStyles(Control parent, bool system)
+    {
+        var style = system ? FlatStyle.System : FlatStyle.Standard;
+        foreach (Control control in parent.Controls)
+        {
+            switch (control)
+            {
+                case BulkCrapUninstaller.Controls.ListLegend: continue;
+                case ButtonBase button: button.FlatStyle = style; break;
+                case Label label: label.FlatStyle = style; break;
+                case GroupBox group: group.FlatStyle = style; break;
+                case ComboBox combo: combo.FlatStyle = style; break;
+                case ToolStrip strip:
+                    strip.RenderMode = system ? ToolStripRenderMode.System : ToolStripRenderMode.ManagerRenderMode;
+                    break;
+            }
+            if (control.HasChildren) ApplySystemStyles(control, system);
+        }
+    }
+
     private readonly CheckBox _filtersButton = new() { Appearance = Appearance.Button, AutoCheck = false };
     private readonly ToolStripLabel _selectionSummary = new();
     private static readonly ComponentResourceManager Captions = new(typeof(MainWindow));

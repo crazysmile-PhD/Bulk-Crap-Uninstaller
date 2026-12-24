@@ -596,12 +596,6 @@ Bạn có thể thử tắt tính năng phát hiện xung đột trong phần c�
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Hãy chắc chắn rằng bạn đã chọn đúng thư mục và các tệp tin thực thi (.exe) của ứng dụng vẫn còn.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Tìm thấy trình gỡ cài đặt của ứng dụng "{0}"</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Bạn có muốn chạy trình gỡ cài đặt này không?</value>
-  </data>
   <data name="Error_SaveSettingsFailed" xml:space="preserve">
     <value>Không thể lưu các cài đặt thiết lập</value>
   </data>
@@ -616,12 +610,6 @@ Bạn có thể thử tắt tính năng phát hiện xung đột trong phần c�
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>Không có tệp tin hoặc thư mục hợp lệ nào được chọn. Hãy đảm bảo bạn có quyền truy cập và chúng không phải là các tệp tin hệ thống được bảo vệ.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Tìm kiếm ứng dụng</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>Không tìm thấy bất kỳ ứng dụng nào nằm bên trong thư mục {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Sửa đổi ứng dụng</value>

@@ -3,7 +3,9 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
+using System.Globalization;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -19,57 +21,22 @@ namespace Klocman.Forms.Tools
 {
     public static class PremadeDialogs
     {
-        public static Form DefaultOwner { get; set; }
+        public static Form? DefaultOwner { get; set; }
 
-        public static Action<Exception> ReportErrorAction { get; set; }
+        public static Action<Exception>? ReportErrorAction { get; set; }
 
-
-
-
-
-        public static bool StartProcessSafely(string command)
+        public static bool StartProcessSafely(string? command)
         {
+            if (string.IsNullOrWhiteSpace(command)) return false;
             try
             {
-                Process.Start(new ProcessStartInfo(command) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(command) { UseShellExecute = true })?.Dispose();
                 return true;
             }
-            catch (Win32Exception)
-            {
-
-            }
-            catch (Exception ex)
-            {
-                GenericError(ex);
-            }
+            catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return false; }
+            catch (Exception ex) when (ExternalFailure.Deployment(ex)) { GenericError(ex); }
             return false;
         }
-
-
-
-
-
-        public static bool StartProcessSafely(string command, string arguments)
-        {
-            try
-            {
-                Process.Start(new ProcessStartInfo(command, arguments) { UseShellExecute = true });
-                return true;
-            }
-            catch (Win32Exception)
-            {
-
-            }
-            catch (Exception ex)
-            {
-                GenericError(ex);
-            }
-            return false;
-        }
-
-
-
-
 
         public static void GenericError(Exception ex)
         {
@@ -84,7 +51,7 @@ namespace Klocman.Forms.Tools
                 GenericError(ex.Message, GetExceptionDetailString(ex));
         }
 
-        private static string GetExceptionDetailString(Exception ex)
+        private static string GetExceptionDetailString(Exception? ex)
         {
             if (ex == null) return string.Empty;
 
@@ -116,7 +83,7 @@ namespace Klocman.Forms.Tools
             return details;
         }
 
-        public static void GenericError(string errorType, string additionalInfo = null)
+        public static void GenericError(string errorType, string? additionalInfo = null)
         {
             if (string.IsNullOrEmpty(errorType))
                 return;
@@ -141,7 +108,7 @@ namespace Klocman.Forms.Tools
             switch (CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisation.PremadeDialogs_GenericError_Title,
                     Localisation.PremadeDialogs_GenericError_Heading,
-                    string.Format(Localisation.PremadeDialogs_GenericError_Details, errorType), SystemIcons.Error,
+                    string.Format(CultureInfo.CurrentCulture, Localisation.PremadeDialogs_GenericError_Details, errorType), SystemIcons.Error,
                     Buttons.ButtonCopy, Buttons.ButtonDetails, Buttons.ButtonClose)))
             {
                 case CustomMessageBox.PressedButton.Middle:
@@ -165,7 +132,7 @@ namespace Klocman.Forms.Tools
 
         private static void GenericErrorExtendedSafe(string fullInfo)
         {
-            var trimmed = fullInfo.Length > 1000 ? fullInfo.Substring(0, 997) + "..." : fullInfo;
+            var trimmed = fullInfo.Length > 1000 ? string.Concat(fullInfo.AsSpan(0, 997), "...") : fullInfo;
 
             if (CustomMessageBox.ShowDialog(DefaultOwner,
                 new CmbBasicSettings(Localisation.PremadeDialogs_GenericError_Title,

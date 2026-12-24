@@ -601,12 +601,6 @@ Para modificar esta entrada tiene que desactivar la protección de desinstalaci�
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Asegúrese de que ha seleccionado el directorio correcto y que los ejecutables de la aplicación siguen estando presentes.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Encontrado un desinstalador para {0}</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>¿Desea ejecutar este desinstalador?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Editor</value>
   </data>
@@ -667,12 +661,6 @@ Para modificar esta entrada tiene que desactivar la protección de desinstalaci�
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>No se seleccionaron archivos o directorios válidos. Asegúrese de tener acceso a ellos y no están marcados como archivos de sistema.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Buscar aplicaciones</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>No se pudo encontrar ninguna aplicación dentro de {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Modificar aplicación</value>

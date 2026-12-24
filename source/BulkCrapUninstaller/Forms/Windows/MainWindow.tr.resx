@@ -449,8 +449,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>Dizinden kaldır ...</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Disk Temizleme'yi Başlat</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows depolama ayarları</value>
   </data>
   <data name="openProgramsAndFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>"Programlar ve Özellikler" i açın</value>
@@ -488,9 +488,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Yardım</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ha&amp;ta ayıklama penceresini aç</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Kayıt dosyaları|*.reg</value>
   </data>
@@ -508,9 +505,6 @@
   </data>
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
-  </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Sahipliği alın</value>
   </data>
   <data name="InventoryTitle" xml:space="preserve">
     <value>Uygulamalar</value>

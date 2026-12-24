@@ -615,12 +615,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>确保你选择了正确的目录，并且仍然存在应用程序的可执行文件。</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>找到了{0}的卸载程序</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>你想运行这个卸载程序吗?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Extensions" xml:space="preserve">
     <value>扩展名</value>
   </data>
@@ -671,12 +665,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>未选择有效的文件或目录。确保你有权访问它们，并且它们没有被标记为系统文件。</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>查找应用程序</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>在{0}内找不到任何应用程序</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>修改应用程序</value>

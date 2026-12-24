@@ -341,9 +341,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Hilfe</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Debug-Fenster öffnen</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Registry-Dateien|*.reg</value>
   </data>
@@ -494,8 +491,8 @@
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Erzeuge eine PowerShell entfernungs script für Store Programme</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Starte Disk Cleanup</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows-Speichereinstellungen</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>XML Dateien|*.xml</value>
@@ -511,9 +508,6 @@
   </data>
   <data name="slantcoToolStripMenuItem.Text" xml:space="preserve">
     <value>Slant.co</value>
-  </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Verantwortung übernehmen</value>
   </data>
   <data name="InventoryTitle" xml:space="preserve">
     <value>Programme</value>

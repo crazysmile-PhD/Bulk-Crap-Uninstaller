@@ -404,9 +404,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Súgó</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Hibakeresés ablak megnyitása</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Registry fájlok|*.reg</value>
   </data>
@@ -503,14 +500,11 @@
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Tulajdonba vétel</value>
-  </data>
   <data name="targetMenuItem.Text" xml:space="preserve">
     <value>Eltávolítás ablak, mappa vagy fájl segítségével...</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Lemezkarbantartó indítása</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows tárhelybeállítások</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Új visszaállítási pont létrehozása</value>

@@ -443,9 +443,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;التعليمات</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>فتح نافذه &amp;التصحيح</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>ملفات مكتب التسجيل|*.reg</value>
   </data>
@@ -493,5 +490,8 @@
   </data>
   <data name="InventoryColumns" xml:space="preserve">
     <value>الأعمدة</value>
+  </data>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>إعدادات التخزين في Windows</value>
   </data>
 </root>

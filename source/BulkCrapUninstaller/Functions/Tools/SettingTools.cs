@@ -30,9 +30,6 @@ namespace BulkCrapUninstaller.Functions.Tools
 
         public void LoadSettings()
         {
-#if DEBUG
-            Selected.Settings.Debug = true;
-#endif
             if (Selected.Settings.MiscFirstRun) return;
 
             if (Selected.Settings.WindowSize.Width >= _mainWindow.MinimumSize.Width &&
