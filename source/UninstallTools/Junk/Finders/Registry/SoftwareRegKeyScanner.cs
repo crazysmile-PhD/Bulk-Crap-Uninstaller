@@ -42,12 +42,21 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 
     private sealed record Entry(string Path, string Name, int Depth, string[] Locations);
     private readonly string[] _roots;
+    private readonly string[] _programRoots;
+    private PathOwnershipIndex _installations;
     private Lazy<List<Entry>> _entries;
     private Action<string> _progress;
 
     public SoftwareRegKeyScanner() : this(DefaultRoots()) { }
 
-    internal SoftwareRegKeyScanner(IEnumerable<string> roots) => _roots = roots.ToArray();
+    internal static SoftwareRegKeyScanner ForProgramRoots(IEnumerable<string> programRoots) =>
+        new(DefaultRoots(), programRoots);
+
+    internal SoftwareRegKeyScanner(IEnumerable<string> roots, IEnumerable<string> programRoots = null)
+    {
+        _roots = roots.ToArray();
+        _programRoots = (programRoots ?? UninstallToolsGlobalConfig.StockProgramFiles).ToArray();
+    }
 
     private static IEnumerable<string> DefaultRoots()
     {
@@ -65,6 +74,9 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
     {
         base.Setup(allUninstallers);
         _progress = reportProgress;
+        _installations = new PathOwnershipIndex();
+        foreach (var app in allUninstallers)
+            _installations.Add(PathTools.NormalizeFilesystemPathForComparison(app.InstallLocation), app);
         _entries = new Lazy<List<Entry>>(() =>
         {
             var entries = new List<Entry>();
@@ -117,28 +129,56 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         }
     }
 
+    private string GetProductDirectory(ApplicationUninstallerEntry target)
+    {
+        var path = target.InstallLocation;
+        var location = PathTools.NormalizeFilesystemPathForComparison(path);
+        // A drive, a shared programs directory or its parent could match every product below it.
+        if (location == null) return null;
+        path = Path.GetFullPath(path.Trim().Trim('"'));
+        if (Path.GetDirectoryName(path) == null || UninstallToolsGlobalConfig.IsKnownFolder(path) ||
+            PathTools.IsFilesystemPathInsideBasePath(UninstallToolsGlobalConfig.WindowsDirectory, path, true) ||
+            _programRoots.Any(root => PathTools.IsFilesystemPathInsideBasePath(path, root, true)))
+            return null;
+        return location;
+    }
+
     public override IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
     {
         var matcher = new ProductNameMatcher(target);
-        var location = PathTools.NormalizeFilesystemPathForComparison(target.InstallLocation);
+        var location = GetProductDirectory(target);
         var prefix = location + "/";
+        bool MatchesTarget(string path) => location != null &&
+            (path.Equals(location, StringComparison.OrdinalIgnoreCase) || path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+
         // Each hive must supply its own evidence. A matching path in HKCU does not
         // establish ownership of the same relative key in HKLM or VirtualStore.
-        foreach (var entry in _entries.Value)
+        var entries = _entries.Value;
+        for (var i = 0; i < entries.Count; i++)
         {
+            var entry = entries[i];
             _progress(entry.Path);
             var score = matcher.Match(entry.Name);
-            var direct = false;
-            var conflictingLocation = false;
-            foreach (var path in entry.Locations)
-            {
-                if (location != null && (path.Equals(location, StringComparison.OrdinalIgnoreCase) ||
-                                         path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
-                    direct = true;
-                else
-                    conflictingLocation = true;
-            }
+            var direct = entry.Locations.Length != 0 && entry.Locations.Any(MatchesTarget);
             if (score < 0 && !direct) continue;
+
+            // The snapshot is in pre-order. A child can veto deletion of its ancestors,
+            // but evidence for the child alone must never nominate an entire vendor key.
+            var foreignOwner = false;
+            var conflictingLocation = false;
+            for (var j = i; j < entries.Count && (j == i || entries[j].Depth > entry.Depth); j++)
+            {
+                foreach (var path in entries[j].Locations)
+                {
+                    var matches = MatchesTarget(path);
+                    if (!matches) conflictingLocation = true;
+                    if (_installations.HasOtherOwnerAbove(path, target, out var host) &&
+                        !(matches && PathTools.SubPathIsInsideBasePath(host, location, false, false)))
+                        foreignOwner = true;
+                }
+                if (foreignOwner) break;
+            }
+            if (foreignOwner) continue;
 
             var node = new RegistryKeyJunk(entry.Path, target, this);
             node.Confidence.AddRange(ConfidenceGenerators.GenerateConfidence(entry.Name, score,

@@ -101,7 +101,11 @@ batch. Calling `Setup` again discards that metadata. Progress reports include
 the current path at most once per 100 ms during traversal. Read errors allow
 other branches to be previewed and prevent deletion for that review. Registry
 hives are matched independently. A shared relative key name alone cannot
-transfer confidence between hives.
+transfer confidence between hives. Drive roots and shared program roots cannot
+establish direct ownership. A location in a scanned subkey that belongs to a
+different installed product protects the enclosing key. Unattributed conflicting
+paths keep the key out of the default selection. Subkey evidence never promotes
+a vendor parent to a match.
 
 `CleanupOwnership` indexes installed locations, uninstallers, executables and
 registrations together with their ancestors. The index protects both a shared

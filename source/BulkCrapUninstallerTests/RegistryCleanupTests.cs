@@ -32,6 +32,11 @@ public sealed class RegistryCleanupTests
         Assert.AreEqual("Key/Name ", child.RegKeyName);
         Assert.AreEqual(parent.FullRegKeyPath, child.RegKeyParentPath);
         Assert.IsTrue(CleanupSelection.HasConflict([parent, child], [parent]));
+
+        var other = new ApplicationUninstallerEntry { RegistryPath = child.FullRegKeyPath };
+        var ownership = new CleanupOwnership([_app, other]);
+        Assert.IsFalse(ownership.CanRemove(parent));
+        Assert.IsTrue(ownership.CanRemove(new RegistryKeyJunk(@"HKCU\Software\Fixture\Key", _app, null)));
     }
 
     [TestMethod]
@@ -54,6 +59,53 @@ public sealed class RegistryCleanupTests
         Assert.AreEqual(second.Name, scanner.FindJunk(other).Single().GetDisplayName());
         scanner.Setup([other]);
         Assert.AreEqual(2, scanner.FindJunk(other).Count());
+    }
+
+    [TestMethod]
+    public void AnotherProductsLocationsProtectTheEntireContainingKeyButNotItsSibling()
+    {
+        using var parent = Create("ExampleEditor");
+        using var plugin = Create(@"ExampleEditor\Components\Plugin");
+        using var preferences = Create(@"ExampleEditor\Preferences");
+        var other = new ApplicationUninstallerEntry { DisplayName = "BrowserSuite", InstallLocation = _app.InstallLocation + @"\Browser" };
+        parent.SetValue("InstallDir", _app.InstallLocation);
+        plugin.SetValue("ExePath", other.InstallLocation + @"\Browser.exe");
+        preferences.SetValue("InstallDir", _app.InstallLocation);
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app, other]);
+        Assert.AreEqual(preferences.Name, scanner.FindJunk(_app).Single().GetDisplayName());
+        Assert.AreEqual(plugin.Name, scanner.FindJunk(other).Single().GetDisplayName());
+    }
+
+    [TestMethod]
+    public void ConflictingUnattributedDescendantPreventsPreselectionOfParent()
+    {
+        using var parent = Create("ExampleEditor");
+        using var child = Create(@"ExampleEditor\Integration");
+        parent.SetValue("InstallDir", _app.InstallLocation);
+        child.SetValue("InstallDir", @"C:\Different\Programs");
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app]);
+        var candidate = scanner.FindJunk(_app).Single();
+        Assert.AreEqual(parent.Name, candidate.GetDisplayName());
+        Assert.IsTrue(candidate.Confidence.GetConfidence() < ConfidenceLevel.Good);
+    }
+
+    [TestMethod]
+    public void ProgramRootsAndSharedInstallationsCannotClaimUnrelatedSoftwareKeys()
+    {
+        using var key = Create("Sample");
+        key.SetValue("InstallDir", @"C:\Apps\Editor\Data");
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path], [@"C:\Apps"]);
+        var other = new ApplicationUninstallerEntry { InstallLocation = _app.InstallLocation };
+        scanner.Setup([_app, other]);
+        Assert.IsFalse(scanner.FindJunk(_app).Any());
+        foreach (var root in new[] { @"C:\", @"C:\Apps", @"C:\Apps\Editor\..\" })
+        {
+            _app.InstallLocation = root;
+            scanner.Setup([_app]);
+            Assert.IsFalse(scanner.FindJunk(_app).Any());
+        }
     }
 
     [TestMethod]

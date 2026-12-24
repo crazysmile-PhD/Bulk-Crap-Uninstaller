@@ -10,8 +10,8 @@ namespace UninstallTools.Junk;
 // whereas deleting a child must also respect the product that owns its parent.
 internal sealed class CleanupOwnership
 {
-    private readonly Paths _files = new();
-    private readonly Paths _registrations = new();
+    private readonly PathOwnershipIndex _files = new();
+    private readonly PathOwnershipIndex _registrations = new('\\');
 
     internal CleanupOwnership(IEnumerable<ApplicationUninstallerEntry> inventory)
     {
@@ -56,42 +56,43 @@ internal sealed class CleanupOwnership
     {
         try { path = RegistryKeyJunk.CanonicalPath(path); }
         catch (ArgumentException) { /* Preserve nonstandard inventory paths for comparison. */ }
-        return path.Replace('\\', '/');
+        return path;
+    }
+}
+
+// Filesystem comparison keys use '/'. In the registry only a backslash is a separator.
+internal sealed class PathOwnershipIndex(char delimiter = '/')
+{
+    // Null means multiple distinct owners, including when the candidate has no application.
+    private readonly Dictionary<string, ApplicationUninstallerEntry> _exact = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ApplicationUninstallerEntry> _trees = new(StringComparer.OrdinalIgnoreCase);
+
+    internal void Add(string path, ApplicationUninstallerEntry app)
+    {
+        if (string.IsNullOrEmpty(path)) return;
+        Register(_exact, path);
+        for (var current = path; current != null; current = Parent(current))
+            Register(_trees, current);
+
+        void Register(Dictionary<string, ApplicationUninstallerEntry> owners, string key)
+        {
+            if (!owners.TryAdd(key, app) && owners[key] != app) owners[key] = null;
+        }
     }
 
-    private sealed class Paths
+    internal bool HasOtherOwnerBelow(string path, ApplicationUninstallerEntry app) =>
+        _trees.TryGetValue(path, out var owner) && (owner == null || owner != app);
+
+    internal bool HasOtherOwnerAbove(string path, ApplicationUninstallerEntry app, out string host)
     {
-        // Null means multiple distinct owners, including when the candidate has no application.
-        private readonly Dictionary<string, ApplicationUninstallerEntry> _exact = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, ApplicationUninstallerEntry> _trees = new(StringComparer.OrdinalIgnoreCase);
+        for (host = path; host != null; host = Parent(host))
+            if (_exact.TryGetValue(host, out var owner) && (owner == null || owner != app)) return true;
+        return false;
+    }
 
-        internal void Add(string path, ApplicationUninstallerEntry app)
-        {
-            if (string.IsNullOrEmpty(path)) return;
-            Register(_exact, path);
-            for (var current = path; current != null; current = Parent(current))
-                Register(_trees, current);
-
-            void Register(Dictionary<string, ApplicationUninstallerEntry> owners, string key)
-            {
-                if (!owners.TryAdd(key, app) && owners[key] != app) owners[key] = null;
-            }
-        }
-
-        internal bool HasOtherOwnerBelow(string path, ApplicationUninstallerEntry app) =>
-            _trees.TryGetValue(path, out var owner) && (owner == null || owner != app);
-
-        internal bool HasOtherOwnerAbove(string path, ApplicationUninstallerEntry app, out string host)
-        {
-            for (host = path; host != null; host = Parent(host))
-                if (_exact.TryGetValue(host, out var owner) && (owner == null || owner != app)) return true;
-            return false;
-        }
-
-        private static string Parent(string path)
-        {
-            var separator = path.LastIndexOf('/');
-            return separator > 0 ? path[..separator] : null;
-        }
+    private string Parent(string path)
+    {
+        var separator = path.LastIndexOf(delimiter);
+        return separator > 0 ? path[..separator] : null;
     }
 }

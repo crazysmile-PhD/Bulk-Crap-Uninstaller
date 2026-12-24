@@ -201,7 +201,7 @@ namespace UninstallTools.Junk
                 () => new HeapLeakDetectionScanner(),
                 () => new InstallerFoldersScanner(),
                 () => new RegisteredApplicationsFinder(),
-                () => new SoftwareRegKeyScanner(),
+                () => SoftwareRegKeyScanner.ForProgramRoots(roots),
                 () => new TracingScanner(),
                 () => new UninstallerKeySearcher(),
                 () => new UserAssistScanner(),
