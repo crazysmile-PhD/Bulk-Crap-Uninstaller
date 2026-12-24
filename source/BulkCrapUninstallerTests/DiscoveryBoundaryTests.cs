@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
 
 namespace BulkCrapUninstallerTests;
 
@@ -29,5 +31,65 @@ public sealed class DiscoveryBoundaryTests
             Assert.HasCount(1, DirectoryFactory.ScanDirectory(sibling, ["Foo", "FooBar"]));
         }
         finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void AProductNamePrefixIsNotAnArchitectureOrBinaryFolder()
+    {
+        foreach (var name in new[] { "Apple", "Applications", "AppData", "WinMerge", "Windows Terminal",
+            "Binary Studio", "WindowsApps", "Client Tools", "Program Files", "X86 Editor" })
+            Assert.IsFalse(AppExecutablesSearcher.IsBinaryDirectory(name), name);
+        foreach (var name in new[] { "Application", "bin", "Binaries", "Bin-x64", "Win11-ARM64", "client64" })
+            Assert.IsTrue(AppExecutablesSearcher.IsBinaryDirectory(name), name);
+    }
+
+    [TestMethod]
+    public void AlreadyOwnedBinarySubdirectoryIsNotMergedIntoTheParent()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-discovery-");
+        try
+        {
+            var registered = root.CreateSubdirectory("bin");
+            File.WriteAllText(Path.Combine(registered.FullName, "Executable.exe"), "fixture");
+            var sibling = root.CreateSubdirectory("WinMerge");
+            File.WriteAllText(Path.Combine(sibling.FullName, "Executable.exe"), "fixture");
+            var match = DirectoryFactory.ScanDirectory(root, [registered.FullName]).Single();
+            Assert.AreEqual(sibling.FullName, match.InstallLocation);
+            Assert.IsTrue(match.IsOrphaned);
+            Assert.IsFalse(match.IsRegistered);
+            Assert.AreEqual(Path.Combine(sibling.FullName, "Executable.exe"), match.SortedExecutables!.Single());
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void RepeatedRegistryViewsOfOneProductDoNotExpandTheScanRoot()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-library-");
+        try
+        {
+            var a = root.CreateSubdirectory("Alpha");
+            var b = root.CreateSubdirectory("Beta");
+            var first = new ApplicationUninstallerEntry { InstallLocation = a.FullName };
+            var duplicate = new ApplicationUninstallerEntry { InstallLocation = a.FullName.ToUpperInvariant() + "\\" };
+            var second = new ApplicationUninstallerEntry { InstallLocation = b.FullName };
+            Assert.IsEmpty(DirectoryFactory.FindExtraPfDirectories([first, duplicate]));
+            Assert.AreEqual(root.FullName, DirectoryFactory.FindExtraPfDirectories([first, duplicate, second]).Single().FullName);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void MatchingMetadataDoesNotMergeSeparatePortableApplications()
+    {
+        static ApplicationUninstallerEntry App(string path) => new()
+        {
+            InstallLocation = path, IsOrphaned = true, IsRegistered = false, DisplayName = "Editor", Publisher = "Example",
+            DisplayVersion = "1.0"
+        };
+        var entries = new System.Collections.Generic.List<ApplicationUninstallerEntry> { App(@"C:\Apps\Editor") };
+        ApplicationEntryMerger.MergeResults(entries, [App(@"D:\Apps\Editor")], null);
+        Assert.HasCount(2, entries);
+        Assert.AreEqual(@"D:\Apps\Editor", entries[1].InstallLocation);
     }
 }

@@ -7,6 +7,7 @@
 using System;
 using System.Buffers;
 using System.IO;
+using System.Collections.Generic;
 using System.Text;
 
 namespace Klocman.Tools;
@@ -61,6 +62,23 @@ internal static class PathTools
             return Path.GetFullPath(path).TrimEnd('\\', '/').Replace('\\', '/');
         }
         catch (Exception ex) when (ExternalFailure.Path(ex)) { return null; }
+    }
+
+    // Probe whole components of a normalized path. Never treat a prefix such as
+    // "Editor" as the owner of its sibling "Editor Plus".
+    internal static bool MatchesAnyAncestor(HashSet<string> paths, string? filename)
+    {
+        if (paths.Count == 0) return false;
+        var path = NormalizeFilesystemPathForComparison(filename).AsSpan();
+        var lookup = paths.GetAlternateLookup<ReadOnlySpan<char>>();
+        while (!path.IsEmpty)
+        {
+            if (lookup.Contains(path)) return true;
+            var separator = path.LastIndexOf('/');
+            if (separator < 0) break;
+            path = path[..separator];
+        }
+        return false;
     }
 
     public static bool IsFilesystemPathInsideBasePath(string? basePath, string? subPath, bool includeExactMatch) =>

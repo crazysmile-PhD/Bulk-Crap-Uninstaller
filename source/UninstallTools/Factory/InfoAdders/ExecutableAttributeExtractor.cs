@@ -3,8 +3,10 @@
     Apache License Version 2.0
 */
 
+#nullable enable
+using System;
 using System.Diagnostics;
-using System.Linq;
+using Klocman;
 using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
@@ -13,7 +15,7 @@ namespace UninstallTools.Factory.InfoAdders
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
-            if (target.SortedExecutables == null || !target.SortedExecutables.Any())
+            if (target.SortedExecutables is not { Length: > 0 })
                 return;
 
             FillInformationFromFileAttribs(target, target.SortedExecutables[0], true);
@@ -33,14 +35,12 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 verInfo = FileVersionInfo.GetVersionInfo(infoSourceFilename);
             }
-            catch
+            catch (Exception ex) when (ExternalFailure.Deployment(ex))
             {
                 return;
             }
 
-#nullable enable annotations
             bool CanFill(string? value) => !onlyUnpopulated || string.IsNullOrWhiteSpace(value);
-#nullable restore annotations
 
             var companyName = verInfo.CompanyName?.Trim();
             if (CanFill(targetEntry.Publisher) && !string.IsNullOrEmpty(companyName))

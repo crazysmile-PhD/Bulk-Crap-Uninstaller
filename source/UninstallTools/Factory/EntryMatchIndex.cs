@@ -40,6 +40,9 @@ internal sealed class EntryMatchIndex
         if (!string.IsNullOrEmpty(entry.UninstallString))
             Probe(_commands, PathTools.NormalizePath(entry.UninstallString));
         if (first != int.MaxValue) return first;
+        // An orphan with an explicit location is never an alias of an unrelated
+        // installation with a similar name. Avoid the full fuzzy search on misses.
+        if (entry.IsOrphaned && !string.IsNullOrEmpty(entry.InstallLocation)) return -1;
 
         var best = -1;
         var bestScore = 0;

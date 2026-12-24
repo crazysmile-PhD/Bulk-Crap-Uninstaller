@@ -60,6 +60,16 @@ internal static class FolderProbe
                 throw new InvalidDataException("The size calculation followed a link.");
             ExpectBlocked(target.FullName);
             ExpectBlocked(link);
+            var binary = Path.Combine(target.FullName, "bin");
+            File.WriteAllText(Path.Combine(outside.FullName, "outside.exe"), "fixture");
+            Directory.CreateSymbolicLink(binary, outside.FullName);
+            try
+            {
+                if (DirectoryFactory.ScanDirectory(target, []).Count != 0 ||
+                    DirectoryFactory.ScanDirectory(new DirectoryInfo(binary), []).Count != 0)
+                    throw new InvalidDataException("Directory discovery followed an external executable link.");
+            }
+            finally { Directory.Delete(binary); }
             CheckScoopVersionLink(root, outside);
             if (File.ReadAllText(marker) != "keep")
                 throw new InvalidDataException("The linked file was modified.");

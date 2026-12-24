@@ -3,9 +3,12 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Enumeration;
+using Klocman;
 using System.Linq;
 using Klocman.Extensions;
 using Klocman.Tools;
@@ -14,23 +17,35 @@ namespace UninstallTools.Factory.InfoAdders
 {
     internal sealed class AppExecutablesSearcher : IMissingInfoAdder
     {
-        private static readonly string[] BinaryRoots = ["bin", "program", "client", "app", "win"];
+        private static readonly string[] BinaryRoots = ["bin", "binaries", "program", "client", "app", "application", "win", "windows"];
         private static readonly string[] Architectures =
             ["arm64", "aarch64", "32", "64", "x32", "x64", "x86", "ia32", "ia64", "ia-32", "ia-64"];
 
-        // A root already covers all its suffixes, including version and architecture.
+        // Accept architecture and numeric suffixes without claiming unrelated applications
+        // such as Apple, Windows Terminal or WinMerge as the parent's binary folder.
         internal static bool IsBinaryDirectory(ReadOnlySpan<char> name)
         {
             if (name.IsEmpty) return false;
-            if (name[0] is '-' or '_' or ' ' or '.')
-                name = name[1..];
-            else
-                foreach (var root in BinaryRoots)
-                    if (name.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return true;
+            foreach (var root in BinaryRoots)
+            {
+                if (!name.StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;
+                var suffix = name[root.Length..];
+                if (suffix.IsEmpty) return true;
+                while (!suffix.IsEmpty && (char.IsAsciiDigit(suffix[0]) || IsSeparator(suffix[0])))
+                    suffix = suffix[1..];
+                if (suffix.IsEmpty || IsArchitecture(suffix)) return true;
+            }
+            return IsArchitecture(IsSeparator(name[0]) ? name[1..] : name);
 
-            foreach (var architecture in Architectures)
-                if (name.StartsWith(architecture, StringComparison.OrdinalIgnoreCase)) return true;
-            return false;
+            static bool IsSeparator(char value) => value is '-' or '_' or ' ' or '.';
+
+            static bool IsArchitecture(ReadOnlySpan<char> suffix)
+            {
+                if (suffix.Equals("x86-64", StringComparison.OrdinalIgnoreCase)) return true;
+                foreach (var architecture in Architectures)
+                    if (suffix.Equals(architecture, StringComparison.OrdinalIgnoreCase)) return true;
+                return false;
+            }
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
@@ -41,7 +56,7 @@ namespace UninstallTools.Factory.InfoAdders
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
 
-            if (!Directory.Exists(target.InstallLocation))
+            if (!WindowsCommands.IsDrivePath(target.InstallLocation) || !Directory.Exists(target.InstallLocation))
                 return;
 
             var trimmedDispName = target.DisplayNameTrimmed;
@@ -53,53 +68,63 @@ namespace UninstallTools.Factory.InfoAdders
                 target.SortedExecutables = SortListExecutables(results.ExecutableFiles, trimmedDispName)
                     .Select(x => x.FullName).ToArray();
             }
-            catch (IOException)
-            {
-            }
-            catch (UnauthorizedAccessException)
-            {
-            }
+            catch (Exception ex) when (ExternalFailure.Access(ex)) { System.Diagnostics.Trace.WriteLine(ex); }
         }
 
-        internal static ScanDirectoryResult ScanDirectory(DirectoryInfo directory, Action<Exception> reportError = null)
+        private static readonly EnumerationOptions TopLevel = FileSystemGuard.ScanOptions(SearchOption.TopDirectoryOnly);
+
+        internal static ScanDirectoryResult ScanDirectory(DirectoryInfo directory, Action<Exception>? reportError = null,
+            HashSet<string>? exclusions = null)
         {
-            var results = new List<FileInfo>(directory.GetFiles("*.exe", SearchOption.TopDirectoryOnly));
-            var binSubdirs = new List<DirectoryInfo>();
-            var otherSubdirs = new List<DirectoryInfo>();
-            var maybeSubdirs = new List<DirectoryInfo>();
-            foreach (var subdir in directory.GetDirectories())
+            var result = new ScanDirectoryResult();
+            if (!WindowsCommands.IsDrivePath(directory.FullName) || FileSystemGuard.HasLink(directory.FullName))
+                return result;
+
+            var children = new FileSystemEnumerable<FileSystemInfo>(directory.FullName,
+                static (ref FileSystemEntry entry) => entry.ToFileSystemInfo(), TopLevel)
             {
-                try
+                ShouldIncludePredicate = static (ref FileSystemEntry entry) => entry.IsDirectory ||
+                    entry.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            };
+            List<DirectoryInfo>? shortNames = null;
+            foreach (var item in children)
+            {
+                if (item is FileInfo file)
                 {
-                    var subName = subdir.Name;
-                    if (IsBinaryDirectory(subName))
-                    {
-                        binSubdirs.Add(subdir);
-                        results.AddRange(subdir.GetFiles("*.exe", SearchOption.TopDirectoryOnly));
-                    }
-                    else
-                    {
-
-                        if (subName.Length == 5 && subName[2].Equals('-')) continue;
-
-                        if (subName.Length > 3)
-                            otherSubdirs.Add(subdir);
-                        else 
-                            maybeSubdirs.Add(subdir);
-                    }
+                    Add(file);
+                    continue;
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+                var subdir = (DirectoryInfo)item;
+                if (exclusions != null && PathTools.MatchesAnyAncestor(exclusions, subdir.FullName)) continue;
+                var name = subdir.Name;
+                if (IsBinaryDirectory(name))
                 {
-                    reportError?.Invoke(ex);
+                    try
+                    {
+                        foreach (var binary in subdir.EnumerateFiles("*.exe", TopLevel))
+                        {
+                            result.HasBinaryDirectory = true;
+                            Add(binary);
+                        }
+                    }
+                    catch (Exception ex) when (ExternalFailure.Access(ex)) { reportError?.Invoke(ex); }
                 }
+                else if (name.Length > 3)
+                {
+                    if (name.Length != 5 || name[2] != '-') result.OtherSubdirs.Add(subdir);
+                }
+                else (shortNames ??= []).Add(subdir);
             }
 
-            if (results.Count == 0 && binSubdirs.Count == 0)
-                otherSubdirs.AddRange(maybeSubdirs);
+            if (shortNames != null && result.ExecutableFiles.Count == 0 && !result.HasBinaryDirectory)
+                result.OtherSubdirs.AddRange(shortNames);
+            return result;
 
-            results.RemoveAll(x => string.Equals(x.Name, "7z.exe", StringComparison.OrdinalIgnoreCase));
-
-            return new ScanDirectoryResult(results, binSubdirs, otherSubdirs);
+            void Add(FileInfo candidate)
+            {
+                if (!candidate.Name.Equals("7z.exe", StringComparison.OrdinalIgnoreCase))
+                    result.ExecutableFiles.Add(candidate);
+            }
         }
 
         internal static IEnumerable<FileInfo> SortListExecutables(IEnumerable<FileInfo> targets, string targetString)
@@ -124,24 +149,14 @@ namespace UninstallTools.Factory.InfoAdders
                 return 0;
             }
 
-            return targets.Select(x => new { x, p = GetPenaltyPoints(x) })
-                .OrderBy(x => Sift4.SimplestDistance(x.x.Name, targetString, 3) + x.p)
-                .Select(x => x.x);
+            return targets.OrderBy(file => Sift4.SimplestDistance(file.Name, targetString, 3) + GetPenaltyPoints(file));
         }
 
         internal sealed class ScanDirectoryResult
         {
-            public ScanDirectoryResult(ICollection<FileInfo> executableFiles,
-                ICollection<DirectoryInfo> binSubdirs, ICollection<DirectoryInfo> otherSubdirs)
-            {
-                OtherSubdirs = otherSubdirs;
-                ExecutableFiles = executableFiles;
-                BinSubdirs = binSubdirs;
-            }
-
-            public ICollection<DirectoryInfo> BinSubdirs { get; }
-            public ICollection<FileInfo> ExecutableFiles { get; }
-            public ICollection<DirectoryInfo> OtherSubdirs { get; }
+            internal List<FileInfo> ExecutableFiles { get; } = [];
+            internal List<DirectoryInfo> OtherSubdirs { get; } = [];
+            internal bool HasBinaryDirectory { get; set; }
         }
     }
 }

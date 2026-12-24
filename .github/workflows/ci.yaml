@@ -219,6 +219,11 @@ jobs:
           if ($console.ExitCode -ne 0 -or $help -notmatch 'BCU-console uninstall') { throw 'Console did not return valid help' }
         } finally { $console.Dispose() }
 
+    - name: Verify and time a read-only inventory from the published console
+      timeout-minutes: 4
+      shell: pwsh
+      run: .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}'
+
     - name: Read installed Store packages with the published helper
       timeout-minutes: 2
       shell: pwsh

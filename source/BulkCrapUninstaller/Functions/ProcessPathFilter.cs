@@ -32,17 +32,5 @@ internal sealed class ProcessPathFilter
 
     internal bool IsEmpty => _paths.Count == 0;
 
-    internal bool Matches(string filename)
-    {
-        var path = PathTools.NormalizeFilesystemPathForComparison(filename).AsSpan();
-        var lookup = _paths.GetAlternateLookup<ReadOnlySpan<char>>();
-        while (!path.IsEmpty)
-        {
-            if (lookup.Contains(path)) return true;
-            var separator = path.LastIndexOf('/');
-            if (separator < 0) break;
-            path = path[..separator];
-        }
-        return false;
-    }
+    internal bool Matches(string filename) => PathTools.MatchesAnyAncestor(_paths, filename);
 }

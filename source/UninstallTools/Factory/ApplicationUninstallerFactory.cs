@@ -131,7 +131,7 @@ namespace UninstallTools.Factory
 
                     var sw = Stopwatch.StartNew();
                     var driveFactory = new DirectoryFactory(results,
-                        options.AutoDetectCustomProgramFiles, options.AutoDetectScanRemovable, customProgramFiles, recordNoteTransfer);
+                        options.AutoDetectCustomProgramFiles, options.AutoDetectScanRemovable, customProgramFiles);
                     driveResults = driveFactory.GetUninstallerEntries(report =>
                     {
                         driveProgress.Inner = report;
