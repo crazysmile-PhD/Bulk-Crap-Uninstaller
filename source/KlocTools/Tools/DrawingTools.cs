@@ -144,6 +144,7 @@ namespace Klocman.Tools
 
         public static byte[] SerializeIcon(Icon icon)
         {
+            ArgumentNullException.ThrowIfNull(icon);
             using var stream = new MemoryStream();
             try
             {

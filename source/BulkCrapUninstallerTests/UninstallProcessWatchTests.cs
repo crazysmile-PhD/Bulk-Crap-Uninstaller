@@ -8,7 +8,7 @@ using UninstallTools.Uninstaller;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public sealed class UninstallProcessWatchTests
+internal sealed class UninstallProcessWatchTests
 {
     [TestMethod]
     public void PreexistingAndIgnoredProcessesAreExcludedAndLauncherRemainsOwnedByCaller()

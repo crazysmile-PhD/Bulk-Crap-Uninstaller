@@ -13,7 +13,7 @@ using UninstallTools.Junk.Finders.Drive;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public sealed class BatchCleanupTests
+internal sealed class BatchCleanupTests
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-batch-");
     private readonly ApplicationUninstallerEntry _first = new() { DisplayName = "ExampleEditor" };

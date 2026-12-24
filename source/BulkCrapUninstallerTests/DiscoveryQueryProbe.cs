@@ -25,11 +25,12 @@ internal static class DiscoveryQueryProbe
         {
             case ["pipes"]:
                 // Fill stderr first to catch readers that drain the two pipes sequentially.
-                Console.OpenStandardError().Write(new byte[131072]);
-                Console.OpenStandardOutput().Write(Encoding.Unicode.GetBytes(new string('A', 131072)));
+                using (var error = Console.OpenStandardError()) error.Write(new byte[131072]);
+                using (var output = Console.OpenStandardOutput())
+                    output.Write(Encoding.Unicode.GetBytes(new string('A', 131072)));
                 return 0;
             case ["fail"]:
-                Console.Write("partial");
+                using (var output = Console.OpenStandardOutput()) output.Write("partial"u8);
                 return 7;
             case ["close-pipes"]:
                 // Close the actual pipe handles. Closing a TextWriter alone can leave them open.
@@ -38,6 +39,7 @@ internal static class DiscoveryQueryProbe
                 break;
             case ["quiet"]:
                 var marker = Environment.GetEnvironmentVariable("BCU_QUERY_MARKER");
+                if (string.IsNullOrWhiteSpace(marker)) return 2;
                 using (var file = new StreamWriter(new FileStream(marker, FileMode.CreateNew, FileAccess.Write)))
                     file.Write(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
                 break;
@@ -51,6 +53,7 @@ internal static class DiscoveryQueryProbe
 
     private static void ClosePipe(int id) => new SafeFileHandle(GetStdHandle(id), ownsHandle: true).Dispose();
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("kernel32.dll")]
     private static extern IntPtr GetStdHandle(int id);
 }
