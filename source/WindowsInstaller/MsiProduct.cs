@@ -5,6 +5,7 @@ using System.IO;
 using System.Diagnostics;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
+using System.Runtime.InteropServices;
 
 namespace Klocman.WindowsInstaller;
 
@@ -34,9 +35,21 @@ internal sealed class MsiProduct
     {
         if (!Path.IsPathFullyQualified(path) || !char.IsAsciiLetter(path[0]) || path[1] != ':' ||
             !path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) return Guid.Empty;
-        Span<char> product = stackalloc char[39];
-        return NativeMethods.GetShortcutTarget(path, product, stackalloc char[39], stackalloc char[39]) == 0 &&
-               Guid.TryParseExact(product[..38], "B", out var id) ? id : Guid.Empty;
+        // Shell links require COM even in a console or thread-pool worker. Reuse
+        // an existing STA and balance only successful COM initializations.
+        const int changedMode = unchecked((int)0x80010106);
+        var status = NativeMethods.CoInitializeEx(0, 0);
+        if (status < 0 && status != changedMode) Marshal.ThrowExceptionForHR(status);
+        try
+        {
+            Span<char> product = stackalloc char[39];
+            return NativeMethods.GetShortcutTarget(path, product, 0, 0) == 0 &&
+                   Guid.TryParseExact(product[..38], "B", out var id) ? id : Guid.Empty;
+        }
+        finally
+        {
+            if (status >= 0) NativeMethods.CoUninitialize();
+        }
     }
 
     internal static IEnumerable<Guid> EnumerateProducts(CancellationToken cancellationToken)

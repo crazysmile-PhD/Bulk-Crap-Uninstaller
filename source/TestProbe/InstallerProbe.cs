@@ -36,7 +36,7 @@ internal static class InstallerProbe
             CreatePackage(package, id);
             var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe"))
             {
-                ArgumentList = { "/i", package, "/qn", "/norestart", "/lv", Path.Combine(directory.FullName, "fixture.log") }
+                ArgumentList = { "/i", package, "/qn", "/norestart" }
             };
             using var process = Process.Start(start) ?? throw new IOException("Could not launch the MSI fixture.");
             process.WaitForExit();
@@ -73,27 +73,19 @@ internal static class InstallerProbe
         if (!InstallerFolders.Contains(folder) || FolderRemoval.IsCandidate(folder))
             throw new InvalidDataException("An active Installer directory was not protected.");
         var shortcut = Path.Combine(folder, "BCU Proof.lnk");
-        if (!File.Exists(shortcut) || MsiProduct.ShortcutProduct(shortcut) != id)
+        if (!File.Exists(shortcut)) throw new FileNotFoundException("Missing advertised shortcut.", shortcut);
+        var workerProduct = MsiProduct.ShortcutProduct(shortcut);
+        var uiProduct = Guid.Empty;
+        var sta = new Thread(() =>
         {
-            foreach (var line in File.ReadLines(Path.Combine(desktop, "fixture.log")))
-                if (line.Contains("Shortcut", StringComparison.OrdinalIgnoreCase) ||
-                    line.Contains("ShellAdvtSupport", StringComparison.OrdinalIgnoreCase))
-                    Console.WriteLine(line);
-            var names = string.Join(", ", Directory.EnumerateFiles(folder).Select(Path.GetFileName));
-            Span<char> productCode = stackalloc char[39];
-            var result = Klocman.WindowsInstaller.NativeMethods.GetShortcutTarget(shortcut, productCode, stackalloc char[39], stackalloc char[39]);
-            var flags = File.Exists(shortcut) ? BitConverter.ToUInt32(File.ReadAllBytes(shortcut), 20) : 0;
-            var afterLoad = Guid.Empty;
-            var sta = new Thread(() =>
-            {
-                _ = System.Windows.Forms.Application.OleRequired();
-                afterLoad = MsiProduct.ShortcutProduct(shortcut);
-            });
-            sta.SetApartmentState(ApartmentState.STA);
-            sta.Start();
-            sta.Join();
-            throw new InvalidDataException($"Advertised link lookup returned {result}. Link flags {flags:X8}, STA {afterLoad:B}. Fixture files: {names}.");
-        }
+            _ = System.Windows.Forms.Application.OleRequired();
+            uiProduct = MsiProduct.ShortcutProduct(shortcut);
+        });
+        sta.SetApartmentState(ApartmentState.STA);
+        sta.Start();
+        sta.Join();
+        if (workerProduct != id || uiProduct != id)
+            throw new InvalidDataException($"Expected {id:B}, worker returned {workerProduct:B}, STA returned {uiProduct:B}.");
         File.Copy(shortcut, Path.Combine(desktop, name + ".lnk"));
 
         var entry = new ApplicationUninstallerEntry
