@@ -41,6 +41,8 @@
 		<ProjectReference Include="..\NetSettingBinder\NetSettingBinder.csproj" />
 		<ProjectReference Include="..\ModelList\ModelList.csproj" />
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+		<!-- Publish the entire desktop distribution from one graph. -->
+		<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

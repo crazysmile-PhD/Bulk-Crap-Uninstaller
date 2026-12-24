@@ -116,8 +116,8 @@ Return codes:
 
             var isMachineReadable = GetFormatArgument(args) != null;
 
-            try { Console.OutputEncoding = isMachineReadable ? new UTF8Encoding(false) : Encoding.Unicode; }
-            catch (SystemException) { }
+            if (isMachineReadable || Console.IsOutputRedirected)
+                Console.OutputEncoding = new UTF8Encoding(false);
 
             _dataOutput = Console.Out;
             if (isMachineReadable)

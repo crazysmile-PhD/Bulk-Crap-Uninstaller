@@ -6,10 +6,11 @@
 		<Copyright>Copyright Apache-2.0 © 2026</Copyright>
 
 		<Platforms>AnyCPU;x64;ARM64</Platforms>
+		<Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
 		<TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
 		<RoslynCompilerType>Core</RoslynCompilerType>
 
-		<OutputPath>..\..\bin\$(Configuration)\$(Platform)\</OutputPath>
+		<OutputPath>..\..\bin\$(MSBuildProjectName)\$(Configuration)\$(Platform)\</OutputPath>
 		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 

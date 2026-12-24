@@ -188,6 +188,33 @@ jobs:
     - name: Publish native self-contained apps
       run: dotnet msbuild publish.proj -p:Architecture=${{ matrix.arch }} -verbosity:minimal
 
+    - name: Verify desktop and console tool deployment
+      timeout-minutes: 2
+      shell: pwsh
+      run: |
+        $published = Resolve-Path 'bin\publish\win-${{ matrix.arch }}'
+        foreach ($root in 'bin\BulkCrapUninstaller\Release\AnyCPU','bin\BCU-console\Release\AnyCPU',$published) {
+          foreach ($tool in 'BCU-console','SteamHelper','StoreAppHelper','OculusHelper','UniversalUninstaller') {
+            foreach ($ext in '.exe','.dll','.runtimeconfig.json','.deps.json') {
+              $path = Join-Path $root ($tool + $ext)
+              if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $path" }
+            }
+          }
+        }
+        $start = [Diagnostics.ProcessStartInfo]::new((Join-Path $published 'BCU-console.exe'))
+        $start.UseShellExecute = $false
+        $start.RedirectStandardInput = $true
+        $start.RedirectStandardOutput = $true
+        $start.StandardOutputEncoding = [Text.Encoding]::UTF8
+        $start.ArgumentList.Add('help')
+        $console = [Diagnostics.Process]::Start($start)
+        try {
+          $console.StandardInput.Close()
+          $help = $console.StandardOutput.ReadToEnd()
+          $console.WaitForExit()
+          if ($console.ExitCode -ne 0 -or $help -notmatch 'BCU-console uninstall') { throw 'Console did not return valid help' }
+        } finally { $console.Dispose() }
+
     - name: Read installed Store packages with the published helper
       timeout-minutes: 2
       shell: pwsh
