@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,7 +15,7 @@ internal static class FolderRemoval
     internal const string Executable = "UniversalUninstaller.exe";
     internal const int PartialExitCode = 0x40002002;
 
-    internal static bool IsCandidate(string? path) => RemovalLocations.Default.Allows(path, directory: true);
+    internal static bool IsCandidate([NotNullWhen(true)] string? path) => RemovalLocations.Default.Allows(path, directory: true);
 
     internal static RemovalPlan Review(string path, CancellationToken cancellationToken = default)
     {

@@ -55,7 +55,7 @@ public sealed class WindowsInstallerTests
         Assert.AreEqual("Keep this", entry.Publisher);
         Assert.AreEqual("1.2.3", entry.DisplayVersion);
         Assert.AreEqual(new DateTime(2024, 2, 29), entry.InstallDate);
-        Assert.AreEqual("https://example.org/", entry.AboutUrl);
+        Assert.AreEqual("https://example.org/", entry.WebsiteText);
         Assert.IsNull(new MsiProduct(id, Read).GetProperty("ProductIcon"));
         Assert.AreEqual(first + 1, calls.Count);
     }

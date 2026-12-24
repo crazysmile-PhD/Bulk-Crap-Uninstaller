@@ -6,6 +6,9 @@ namespace Klocman;
 
 internal static class WindowsCommands
 {
+    // Windows still places the built-in PowerShell host here on Windows 11.
+    internal static string PowerShell => Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
+
     internal static ProcessStartInfo InstalledApps() => new("ms-settings:appsfeatures") { UseShellExecute = true };
     internal static ProcessStartInfo WindowsUpdate() => new("ms-settings:windowsupdate") { UseShellExecute = true };
     internal static ProcessStartInfo SystemProtection() =>

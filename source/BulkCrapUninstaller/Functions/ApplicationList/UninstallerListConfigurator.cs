@@ -204,7 +204,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _reference.olvColumnUninstallerKind.Value =
                 y => y.UninstallerKind.GetLocalisedName();
 
-            _reference.olvColumnAbout.Value = entry => entry.AboutUrl;
+            _reference.olvColumnAbout.Value = entry => entry.WebsiteText;
             _reference.olvColumnAbout.GroupBy = x =>
             {
                 var entry = x as ApplicationUninstallerEntry;

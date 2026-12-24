@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,13 +22,13 @@ namespace UninstallTools.Uninstaller
 
         public static bool Rename(this ApplicationUninstallerEntry entry, string newName)
         {
-            if (string.IsNullOrWhiteSpace(newName) || PathTools.HasInvalidPathCharacters(newName))
-                return false;
-
-            using (var key = entry.OpenRegKey(true))
-            {
-                key.SetValue(RegistryFactory.RegistryNameDisplayName, newName);
-            }
+            ArgumentNullException.ThrowIfNull(entry);
+            if (string.IsNullOrWhiteSpace(newName) || PathTools.HasInvalidPathCharacters(newName) ||
+                !entry.IsRegistered || entry.IsProtected || entry.SystemComponent ||
+                entry.Registration is not { Protected: false } registration) return false;
+            using var key = RegistryTools.OpenRegistryKey(registration.Path, writable: true);
+            if (key == null || !RegisteredAction.Matches(entry, key)) return false;
+            key.SetValue(RegistryFactory.RegistryNameDisplayName, newName);
             return true;
         }
 
@@ -37,14 +38,15 @@ namespace UninstallTools.Uninstaller
             return new BulkUninstallTask(targets, configuration);
         }
 
-#nullable enable
         public static Process? RunUninstaller(this ApplicationUninstallerEntry entry) =>
             RunUninstaller(entry, silentIfAvailable: false, simulate: false);
 
         public static Process? RunUninstaller(this ApplicationUninstallerEntry entry, bool silentIfAvailable, bool simulate)
         {
             var start = CreateStartInfo(entry, silentIfAvailable, UninstallToolsGlobalConfig.AssemblyLocation);
-            return simulate ? null : Process.Start(start);
+            if (simulate) return null;
+            RegisteredAction.VerifyBeforeLaunch(entry);
+            return Process.Start(start);
         }
 
         internal static ProcessStartInfo CreateStartInfo(ApplicationUninstallerEntry entry, bool preferQuiet, string helpers)
@@ -72,19 +74,32 @@ namespace UninstallTools.Uninstaller
                 return MsiProduct.CreateCommand(entry.BundleProviderKey, modify: false, quiet);
             }
 
-            // Never ask the shell to guess what an invalid or ambiguous command means.
-            if (string.IsNullOrWhiteSpace(command) || command.AsSpan().IndexOfAny('\0', '\r', '\n') >= 0 ||
-                !ProcessStartCommand.TryParse(command, out var parsed) || string.IsNullOrWhiteSpace(parsed.FileName) ||
-                MsiCommand.IsHostName(parsed.FileName) ||
-                parsed.FileName.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ||
-                parsed.FileName.EndsWith(".msp", StringComparison.OrdinalIgnoreCase))
-                throw new NoWayToUninstallException();
-
-            var start = parsed.ToProcessStartInfo();
+            var start = ExecutableCommand(command);
             if (quiet && entry.QuietUninstallerIsCLI()) start.WindowStyle = ProcessWindowStyle.Minimized;
             return start;
         }
-#nullable restore
+
+        // Do not let the current directory, PATH, or file associations pick a program.
+        private static ProcessStartInfo ExecutableCommand(string? command)
+        {
+            if (!ProcessStartCommand.TryParse(command, out var parsed) || MsiCommand.IsHostName(parsed.FileName))
+                throw new NoWayToUninstallException();
+            var file = parsed.FileName;
+            if (!Path.IsPathFullyQualified(file))
+            {
+                file = file.ToUpperInvariant() switch
+                {
+                    "CMD" or "CMD.EXE" => Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+                    "RUNDLL32" or "RUNDLL32.EXE" => Path.Combine(Environment.SystemDirectory, "rundll32.exe"),
+                    "POWERSHELL" or "POWERSHELL.EXE" => WindowsCommands.PowerShell,
+                    _ => throw new NoWayToUninstallException()
+                };
+            }
+            if (!file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+                file.Length < 4 || !char.IsAsciiLetter(file[0]) || file[1] != ':' || file.AsSpan(2).Contains(':') ||
+                PathTools.HasInvalidPathCharacters(file)) throw new NoWayToUninstallException();
+            return new ProcessStartInfo(file, parsed.Arguments) { UseShellExecute = false };
+        }
 
         internal static ProcessStartInfo CreateFolderStartInfo(ApplicationUninstallerEntry entry, string directory, bool quiet)
         {
@@ -154,6 +169,7 @@ namespace UninstallTools.Uninstaller
 
         public static bool QuietUninstallerIsCLI(this ApplicationUninstallerEntry entry)
         {
+            ArgumentNullException.ThrowIfNull(entry);
             if (string.IsNullOrWhiteSpace(entry.QuietUninstallString)) return false;
             switch (entry.UninstallerKind)
             {
@@ -173,26 +189,14 @@ namespace UninstallTools.Uninstaller
         public static int UninstallUsingMsi(this ApplicationUninstallerEntry entry, MsiUninstallModes mode,
             bool simulate)
         {
-            try
-            {
-                ArgumentNullException.ThrowIfNull(entry);
-                if (!entry.CanGenerateMsiCommand) throw new NoWayToUninstallException();
-                var startInfo = CreateMsiStartInfo(entry.BundleProviderKey, mode);
-                if (simulate) return 0;
-                return startInfo.StartAndWait();
-            }
-            catch (IOException)
-            {
-                throw;
-            }
-            catch (NoWayToUninstallException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw new FormatException(ex.Message, ex);
-            }
+            ArgumentNullException.ThrowIfNull(entry);
+            if (!entry.CanGenerateMsiCommand ||
+                (mode == MsiUninstallModes.InstallModify && entry.Registration?.NoModify == true))
+                throw new NoWayToUninstallException();
+            var startInfo = CreateMsiStartInfo(entry.BundleProviderKey, mode);
+            if (simulate) return 0;
+            RegisteredAction.VerifyBeforeLaunch(entry);
+            return startInfo.StartAndWait();
         }
 
         private static ProcessStartInfo CreateMsiStartInfo(Guid productCode, MsiUninstallModes mode) =>
@@ -213,27 +217,24 @@ namespace UninstallTools.Uninstaller
 
         public static int Modify(this ApplicationUninstallerEntry entry, bool simulate)
         {
-            try
-            {
-                if (string.IsNullOrEmpty(entry.ModifyPath)) return -1;
+            ArgumentNullException.ThrowIfNull(entry);
+            var start = CreateModifyStartInfo(entry);
+            if (simulate) return 0;
+            RegisteredAction.VerifyBeforeLaunch(entry);
+            return start.StartAndWait();
+        }
 
-                var startInfo = ProcessStartCommand.Parse(entry.ModifyPath).ToProcessStartInfo();
-                startInfo.UseShellExecute = false;
-                if (simulate) return 0;
-                return startInfo.StartAndWait();
-            }
-            catch (IOException)
+        internal static ProcessStartInfo CreateModifyStartInfo(ApplicationUninstallerEntry entry)
+        {
+            if (entry.IsProtected || entry.Registration?.NoModify == true ||
+                string.IsNullOrWhiteSpace(entry.ModifyPath)) throw new NoWayToUninstallException();
+            if (MsiCommand.IsHost(entry.ModifyPath))
             {
-                throw;
+                if (!entry.CanGenerateMsiCommand || !MsiCommand.Targets(entry.ModifyPath, entry.BundleProviderKey))
+                    throw new NoWayToUninstallException();
+                return MsiProduct.CreateCommand(entry.BundleProviderKey, modify: true, quiet: false);
             }
-            catch (InvalidOperationException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw new FormatException(ex.Message, ex);
-            }
+            return ExecutableCommand(entry.ModifyPath);
         }
     }
 }

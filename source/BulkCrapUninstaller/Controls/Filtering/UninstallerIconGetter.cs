@@ -33,7 +33,7 @@ internal sealed class UninstallerIconGetter : IDisposable
             images.Images.Add(installer ?? SystemIcons.Application);
             foreach (var entry in entries)
             {
-                var icon = entry.GetIcon();
+                var icon = entry.IconBitmap;
                 if (icon == null) continue;
                 try
                 {

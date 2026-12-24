@@ -20,7 +20,8 @@ namespace BulkCrapUninstallerTests;
 public sealed class RegistryJunkReadTests
 {
     private string? _path;
-    private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", InstallLocation = @"C:\Apps\Editor" };
+    private const string InstallDirectory = @"C:\Apps\Editor";
+    private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", InstallLocation = InstallDirectory };
 
     [TestCleanup]
     public void Cleanup()
@@ -123,7 +124,7 @@ public sealed class RegistryJunkReadTests
     public void MissingOptionalKeyDoesNotReusePreviousResults()
     {
         using (var key = Create(@"Optional\Settings"))
-            key.SetValue("InstallDir", _app.InstallLocation);
+            key.SetValue("InstallDir", InstallDirectory);
         var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path + @"\Optional"]);
         scanner.Setup([_app]);
         Assert.AreEqual(1, scanner.FindJunk(_app).Count());
@@ -145,7 +146,7 @@ public sealed class RegistryJunkReadTests
     public void RegistryReadFailuresReachCleanupReviewAndOtherScannersContinue()
     {
         using var key = Create(@"Optional\Settings");
-        key.SetValue("InstallDir", _app.InstallLocation);
+        key.SetValue("InstallDir", InstallDirectory);
         var errors = new List<Exception>();
         Exception[] failures = [new UnauthorizedAccessException(), new IOException(), new SecurityException()];
         var scanners = failures.Select<Exception, IJunkCreator>(error => new UnavailableRegistrySource(error))
@@ -216,7 +217,7 @@ public sealed class RegistryJunkReadTests
     {
         using var first = Create(@"First\Settings");
         using var second = Create(@"Second\Settings");
-        first.SetValue("InstallDir", _app.InstallLocation);
+        first.SetValue("InstallDir", InstallDirectory);
         second.SetValue("InstallDir", _app.InstallLocation + "Plus");
         var other = new ApplicationUninstallerEntry { DisplayName = "BrowserSuite", InstallLocation = _app.InstallLocation + "Plus" };
         var root = @"HKEY_CURRENT_USER\" + _path;
@@ -240,9 +241,9 @@ public sealed class RegistryJunkReadTests
         using var plugin = Create(@"ExampleEditor\Components\Plugin");
         using var preferences = Create(@"ExampleEditor\Preferences");
         var other = new ApplicationUninstallerEntry { DisplayName = "BrowserSuite", InstallLocation = _app.InstallLocation + @"\Browser" };
-        parent.SetValue("InstallDir", _app.InstallLocation);
+        parent.SetValue("InstallDir", InstallDirectory);
         plugin.SetValue("ExePath", other.InstallLocation + @"\Browser.exe");
-        preferences.SetValue("InstallDir", _app.InstallLocation);
+        preferences.SetValue("InstallDir", InstallDirectory);
         var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
         scanner.Setup([_app, other]);
         Assert.AreEqual(preferences.Name, scanner.FindJunk(_app).Single().GetDisplayName());
@@ -260,11 +261,11 @@ public sealed class RegistryJunkReadTests
         using var ignored = Create(@"ExampleEditor\Preferences\Classes\Registration");
         using var safe = Create(@"ExampleEditor\Backups");
         using var safeChild = Create(@"ExampleEditor\Backups\Subfolder\Versions");
-        parent.SetValue("InstallDir", _app.InstallLocation);
-        components.SetValue("InstallDir", _app.InstallLocation);
-        sibling.SetValue("InstallDir", _app.InstallLocation);
-        safe.SetValue("InstallDir", _app.InstallLocation);
-        safeChild.SetValue("InstallDir", _app.InstallLocation);
+        parent.SetValue("InstallDir", InstallDirectory);
+        components.SetValue("InstallDir", InstallDirectory);
+        sibling.SetValue("InstallDir", InstallDirectory);
+        safe.SetValue("InstallDir", InstallDirectory);
+        safeChild.SetValue("InstallDir", InstallDirectory);
         deep.SetValue("InstallDir", other.InstallLocation);
         ignored.SetValue("InstallDir", other.InstallLocation);
         var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
@@ -309,7 +310,7 @@ public sealed class RegistryJunkReadTests
     {
         using var parent = Create("ExampleEditor");
         using var child = Create(@"ExampleEditor\Integration");
-        parent.SetValue("InstallDir", _app.InstallLocation);
+        parent.SetValue("InstallDir", InstallDirectory);
         child.SetValue("InstallDir", @"C:\Different\Programs");
         var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
         scanner.Setup([_app]);

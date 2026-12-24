@@ -3,7 +3,10 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
+using System.Globalization;
+using Klocman;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
@@ -12,9 +15,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
-using System.Text;
 using System.Xml.Serialization;
-using Klocman.Extensions;
 using Klocman.IO;
 using Klocman.Tools;
 using Klocman.WindowsInstaller;
@@ -25,37 +26,21 @@ using UninstallTools.Startup;
 
 namespace UninstallTools
 {
-    public class ApplicationUninstallerEntry
+    public sealed class ApplicationUninstallerEntry
     {
         // The effective name can change through RawDisplayName or its registry fallback.
         // Publish the input and derived value together for concurrent readers.
         private sealed record CachedName(string Original, string Trimmed);
-#nullable enable annotations
         private volatile CachedName? _cachedName;
-#nullable restore annotations
 
-#nullable enable
         private sealed record Signature(X509Certificate2? Certificate, bool? Valid);
         private Signature? _signature;
         private object? _signatureLock;
         internal bool CertificateChecked => Volatile.Read(ref _signature) != null;
         internal bool? CertificateValid => Volatile.Read(ref _signature)?.Valid;
-#nullable restore
-        private string _ratingId;
-        private string _installLocation;
-        private string _installSource;
-        private string _modifyPath;
-        private string _displayIcon;
-        private string _uninstallString;
-        private string _uninstallerFullFilename;
-
-
-
 
         [XmlIgnore]
-#nullable enable annotations
         internal Uninstaller.PackageRemoval? Package { get; init; }
-#nullable restore annotations
 
         [AllowNull]
         public string DisplayName
@@ -89,102 +74,68 @@ namespace UninstallTools
             BundleProviderKey != Guid.Empty && (!UninstallPossible || MsiCommand.Targets(UninstallString, BundleProviderKey));
 
         [XmlIgnore]
-        public bool UninstallPossible => !string.IsNullOrEmpty(UninstallString);
+        [MemberNotNullWhen(true, nameof(UninstallString))]
+        public bool UninstallPossible => !string.IsNullOrWhiteSpace(UninstallString);
 
-#nullable enable annotations
-        public string? AboutUrl { get; set; }
-#nullable restore annotations
-
-
-
+        // Keep the publisher's original metadata for display/export. Only the parsed
+        // HTTP(S) URI returned by GetAboutUri can be opened in a browser.
+        [XmlElement("AboutUrl")]
+        public string? WebsiteText { get; set; }
 
         public Guid BundleProviderKey { get; set; }
 
-#nullable enable annotations
         public string? Comment { get; set; }
-#nullable restore annotations
 
         [XmlIgnore]
         public string CustomNote { get; set; } = string.Empty;
 
-#nullable enable annotations
         public string? DisplayIcon
         {
-            get { return _displayIcon; }
-            set { _displayIcon = CleanupPath(value, true); }
+            get;
+            set => field = ApplicationEntryTools.ExtractFullFilename(value);
         }
-#nullable restore annotations
 
-        public string DisplayVersion { get; set; }
+        public string? DisplayVersion { get; set; }
 
         public FileSize EstimatedSize { get; set; }
 
         public DateTime InstallDate { get; set; }
 
-        public string InstallLocation
+        public string? InstallLocation
         {
-            get { return _installLocation; }
-            set { _installLocation = CleanupPath(value); }
+            get;
+            set => field = DirectoryPath(value);
         }
 
-        public string InstallSource
+        public string? InstallSource
         {
-            get { return _installSource; }
-            set { _installSource = CleanupPath(value); }
+            get;
+            set => field = DirectoryPath(value);
         }
 
         public MachineType Is64Bit { get; set; }
 
-
-
-
         public bool IsProtected { get; set; }
-
-
-
 
         public bool IsRegistered { get; set; }
 
-
-
-
         public bool IsOrphaned { get; set; }
-
-
-
 
         public bool IsUpdate { get; set; }
 
-
-
-
-
         public bool IsValid { get; set; }
-
-
-
 
         public bool IsWebBrowser { get; set; }
 
-        public string ModifyPath
-        {
-            get { return _modifyPath; }
-            set { _modifyPath = CleanupPath(value); }
-        }
+        public string? ModifyPath { get; set; }
 
-        public string ParentKeyName { get; set; }
+        public string? ParentKeyName { get; set; }
 
-        public string Publisher { get; set; }
+        public string? Publisher { get; set; }
 
-        public string QuietUninstallString { get; set; }
+        public string? QuietUninstallString { get; set; }
 
-
-
-
-
-#nullable enable annotations
         public string? GetCacheId()
-#nullable restore annotations
         {
             if (!string.IsNullOrEmpty(CacheIdOverride))
                 return CacheIdOverride;
@@ -199,98 +150,63 @@ namespace UninstallTools
             return null;
         }
 
-        public string CacheIdOverride;
+        public string? CacheIdOverride { get; set; }
 
-        public string RatingId
+        public string? RatingId
         {
-            get
-            {
-                if (!string.IsNullOrEmpty(_ratingId))
-                    return _ratingId;
-                if (!string.IsNullOrEmpty(RegistryKeyName))
-                    return RegistryKeyName;
-
-
-                return null;
-            }
-            set { _ratingId = value; }
+            get => string.IsNullOrEmpty(field) ? RegistryKeyName : field;
+            set;
         }
 
-        public string RegistryKeyName { get; set; }
+        public string? RegistryKeyName { get; set; }
 
-
-
-
-        public string RegistryPath { get; set; }
+        public string? RegistryPath { get; set; }
 
         [XmlIgnore]
-        public IEnumerable<StartupEntryBase> StartupEntries { get; set; }
+        public IEnumerable<StartupEntryBase>? StartupEntries { get; set; }
 
         public bool HasStartups => StartupEntries != null && StartupEntries.Any();
 
         public bool SystemComponent { get; set; }
 
-        public string UninstallerFullFilename
+        public string? UninstallerFullFilename
         {
-            get { return _uninstallerFullFilename; }
+            get;
             set
             {
-                _uninstallerFullFilename = value;
-
-                UninstallerLocation = ApplicationEntryTools.ExtractDirectoryName(UninstallerFullFilename)
-                                      ?? UninstallerLocation ?? string.Empty;
+                field = value;
+                UninstallerLocation = ApplicationEntryTools.ExtractDirectoryName(value);
             }
         }
 
         public UninstallerType UninstallerKind { get; set; }
+        public string? UninstallerLocation { get; set; }
 
-
-
-
-        public string UninstallerLocation { get; set; }
-
-        public string UninstallString
+        public string? UninstallString
         {
-            get { return _uninstallString; }
+            get;
             set
             {
-                _uninstallString = value;
-
-                UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(value)
-                    ?? UninstallerFullFilename ?? string.Empty;
+                if (field == value) return;
+                field = value;
+                UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(value);
             }
         }
 
-#nullable enable annotations
+        internal RegisteredAction? Registration { get; set; }
         internal string? RawDisplayName { get; set; }
-#nullable restore annotations
 
-        internal Icon IconBitmap { get; set; }
+        internal Icon? IconBitmap { get; set; }
 
-
-
-
+        [MemberNotNullWhen(true, nameof(InstallLocation))]
         public bool IsInstallLocationValid(IEnumerable<string> programFileRoots)
         {
-            if (programFileRoots == null) throw new ArgumentNullException(nameof(programFileRoots));
-            if (string.IsNullOrEmpty(InstallLocation?.Trim()))
+            ArgumentNullException.ThrowIfNull(programFileRoots);
+            if (string.IsNullOrWhiteSpace(InstallLocation))
                 return false;
             return !programFileRoots.Any(x => PathTools.PathsEqual(x, InstallLocation));
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-#nullable enable
         // The result belongs to this scan only. An application ID cannot identify a file's current contents.
         internal X509Certificate2? GetCertificate()
         {
@@ -306,18 +222,8 @@ namespace UninstallTools
             try { return new(certificate, certificate.Verify()); }
             catch (CryptographicException) { return new(certificate, false); }
         }
-#nullable restore
 
-        public Icon GetIcon()
-        {
-            return IconBitmap;
-        }
-
-
-
-
-
-        internal string[] SortedExecutables { get; set; }
+        internal string[]? SortedExecutables { get; set; }
 
         public IEnumerable<string> GetSortedExecutables()
         {
@@ -325,13 +231,13 @@ namespace UninstallTools
                 return Enumerable.Empty<string>();
             var output = SortedExecutables.AsEnumerable();
             if (!string.IsNullOrEmpty(UninstallerFullFilename))
-                output = output.OrderBy(x => x.Equals(UninstallerFullFilename, StringComparison.InvariantCultureIgnoreCase));
+                output = output.OrderBy(x => x.Equals(UninstallerFullFilename, StringComparison.OrdinalIgnoreCase));
             return output;
         }
 
-        public Uri GetAboutUri()
+        public Uri? GetAboutUri()
         {
-            var value = AboutUrl?.Trim();
+            var value = WebsiteText?.Trim();
             if (string.IsNullOrEmpty(value)) return null;
             if (value.StartsWith("www.", StringComparison.OrdinalIgnoreCase)) value = "https://" + value;
 
@@ -339,33 +245,15 @@ namespace UninstallTools
                 && link is { Scheme: "https" or "http", UserInfo.Length: 0, Host.Length: > 0 } ? link : null;
         }
 
-        public RegistryKey OpenRegKey()
-        {
-            return RegistryPath != null ? RegistryTools.OpenRegistryKey(RegistryPath) : null;
-        }
-
-
-
-
-
-
-
-
-        public RegistryKey OpenRegKey(bool writable)
-        {
-            return RegistryTools.OpenRegistryKey(RegistryPath, writable);
-        }
-
-
-
-
+        public RegistryKey? OpenRegKey() =>
+            string.IsNullOrWhiteSpace(RegistryPath) ? null : RegistryTools.OpenRegistryKey(RegistryPath);
 
         public bool RegKeyStillExists() => ReadRegistration(OpenRegKey) == true;
 
         // An absent registration, an unreadable registration and a missing path are distinct.
         public bool IsRegistryKeyDefinitelyMissing() => IsRegistered && ReadRegistration(OpenRegKey) == false;
 
-        internal bool? ReadRegistration(Func<RegistryKey> openKey)
+        internal bool? ReadRegistration(Func<RegistryKey?> openKey)
         {
             if (string.IsNullOrWhiteSpace(RegistryPath)) return null;
             try
@@ -373,7 +261,7 @@ namespace UninstallTools
                 using var key = openKey();
                 return key != null;
             }
-            catch (SystemException)
+            catch (Exception error) when (ExternalFailure.Path(error))
             {
                 return null;
             }
@@ -381,78 +269,26 @@ namespace UninstallTools
 
         public string ToLongString()
         {
-            var sb = new StringBuilder();
-            sb.Append(DisplayName);
-            sb.AppendFormat(" | {0}", Publisher);
-            sb.AppendFormat(" | {0}", DisplayVersion);
-            sb.AppendFormat(" | {0}", GetInstallDateString());
-            sb.AppendFormat(" | {0}", EstimatedSize);
-            sb.AppendFormat(" | {0}", RegistryPath);
-            sb.AppendFormat(" | {0}", UninstallerKind);
-            sb.AppendFormat(" | {0}", UninstallString);
-            sb.AppendFormat(" | {0}", QuietUninstallString);
-            sb.AppendFormat(" | {0}", Comment);
-
-            return sb.ToString();
+            var date = InstallDate == default ? string.Empty : InstallDate.ToString("d", CultureInfo.CurrentCulture);
+            return string.Create(CultureInfo.CurrentCulture,
+                $"{DisplayName} | {Publisher} | {DisplayVersion} | {date} | {EstimatedSize} | {RegistryPath} | {UninstallerKind} | {UninstallString} | {QuietUninstallString} | {Comment}");
         }
 
-        private string GetInstallDateString()
+        public override string ToString() => $"{DisplayName} | {Publisher} | {DisplayVersion} | {UninstallString} | {Comment}";
+
+        private static string? DirectoryPath(string? value)
         {
-            try
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            var path = value.Trim();
+            if (path.Length >= 2 && path[0] is '"' or '\'' && path[0] == path[^1]) path = path[1..^1];
+            if (path.Length == 0 || PathTools.HasInvalidPathCharacters(path)) return null;
+            while (Path.EndsInDirectorySeparator(path))
             {
-                return DateTime.MinValue.Equals(InstallDate) ? string.Empty : InstallDate.ToShortDateString();
+                var shorter = Path.TrimEndingDirectorySeparator(path);
+                if (shorter.Length == path.Length) break;
+                path = shorter;
             }
-            catch (SystemException)
-            {
-                return string.Empty;
-            }
-        }
-
-        public override string ToString()
-        {
-            var sb = new StringBuilder();
-            sb.Append(DisplayName);
-            sb.AppendFormat(" | {0}", Publisher);
-            sb.AppendFormat(" | {0}", DisplayVersion);
-            sb.AppendFormat(" | {0}", UninstallString);
-            sb.AppendFormat(" | {0}", Comment);
-
-            return sb.ToString();
-        }
-
-        private static string CleanupPath(string path, bool isFilename = false)
-        {
-            if (string.IsNullOrEmpty(path)) return null;
-
-            if (!isFilename)
-            {
-
-                // Preserve UNC prefixes and drive roots when normalizing directory values.
-                var trimmed = path.Trim('"', ' ', '\'');
-                if (Path.IsPathFullyQualified(trimmed))
-                {
-                    var root = Path.GetPathRoot(trimmed);
-                    trimmed = trimmed.TrimEnd('\\', '/');
-                    if (trimmed.Length < root.Length) trimmed = root;
-                }
-                else
-                    trimmed = trimmed.Trim('\\', '/');
-
-                if (!PathTools.HasInvalidPathCharacters(trimmed))
-                    return trimmed;
-            }
-
-            try
-            {
-                path = ProcessStartCommand.Parse(path).FileName;
-                if (!isFilename && path.Contains('.') && !Directory.Exists(path))
-                    return Path.GetDirectoryName(path);
-            }
-            catch
-            {
-
-            }
-            return path.TrimEnd('\\');
+            return path;
         }
     }
 }

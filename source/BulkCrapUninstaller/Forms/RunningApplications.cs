@@ -40,7 +40,7 @@ internal static class RunningApplications
     }
 
     internal static Instance[] Find(IEnumerable<ApplicationUninstallerEntry> entries, bool skipSteam, CancellationToken token) =>
-        Find(entries.SelectMany(e => new[] { e.InstallLocation, e.UninstallerLocation }), skipSteam, token);
+        Find(entries.SelectMany(e => new[] { e.InstallLocation, e.UninstallerLocation }).OfType<string>(), skipSteam, token);
 
     internal static Instance[] Find(IEnumerable<string> filters, bool skipSteam, CancellationToken token)
     {

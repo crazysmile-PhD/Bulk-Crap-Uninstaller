@@ -80,7 +80,7 @@ internal sealed class RatingManagerWrapper
         if (result == UninstallerRating.Unknown) return;
         try
         {
-            _ratings.SetRatings(targets.Select(entry => entry.RatingId), result);
+            _ratings.SetRatings(targets.Select(entry => entry.RatingId).OfType<string>(), result);
             _list?.RefreshObjects(targets);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)

@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.IO;
 using System.Linq;
@@ -24,6 +25,8 @@ namespace UninstallTools.Factory
 
         public static int AreEntriesRelated(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry)
         {
+            ArgumentNullException.ThrowIfNull(baseEntry);
+            ArgumentNullException.ThrowIfNull(otherEntry);
             if (PathTools.PathsEqual(baseEntry.InstallLocation, otherEntry.InstallLocation) ||
                 PathTools.PathsEqual(baseEntry.UninstallString, otherEntry.UninstallString) ||
                 otherEntry.IsOrphaned && EntryMatchIndex.DirectoryKey(otherEntry.InstallLocation) is { } location &&
@@ -104,7 +107,7 @@ namespace UninstallTools.Factory
             return totalHours <= 1;
         }
 
-        private static bool? CompareStrings(string a, string b, bool relaxMatchRequirement = false)
+        private static bool? CompareStrings(string? a, string? b, bool relaxMatchRequirement = false)
         {
             var lengthRequirement = !relaxMatchRequirement ? 5 : 4;
             if (a == null || (a.Length < lengthRequirement) || b == null || b.Length < lengthRequirement)
@@ -126,29 +129,13 @@ namespace UninstallTools.Factory
             else score = testResult.Value ? score + successScore : score + failScore;
         }
 
-        public static bool PathPointsToMsiExec(string path) => MsiCommand.IsHost(path);
+        public static bool PathPointsToMsiExec(string? path) => MsiCommand.IsHost(path);
 
-        public static string CleanupDisplayVersion(string version)
-        {
-            return version?.Replace(", ", ".").Replace(". ", ".").Replace(",", ".").Replace(". ", ".").Trim();
-        }
+        public static string? CleanupDisplayVersion(string? version) =>
+            version?.Replace(',', '.').Replace(". ", ".", StringComparison.Ordinal).Trim();
 
-        public static string ExtractDirectoryName(string uninstallerLocation)
-        {
-            if (!string.IsNullOrEmpty(uninstallerLocation))
-            {
-                try
-                {
-                    return Path.GetDirectoryName(uninstallerLocation);
-                }
-                catch (ArgumentException) { }
-                catch (PathTooLongException) { }
-            }
+        public static string? ExtractDirectoryName(string? filename) => Path.GetDirectoryName(filename);
 
-            return null;
-        }
-
-#nullable enable
         public static string? ExtractFullFilename(string? uninstallString) =>
             ProcessStartCommand.TryParse(uninstallString, out var command) ? command.FileName : null;
     }

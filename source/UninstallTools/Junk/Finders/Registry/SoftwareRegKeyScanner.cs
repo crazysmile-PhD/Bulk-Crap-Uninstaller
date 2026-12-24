@@ -161,7 +161,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         var path = target.InstallLocation;
         var location = PathTools.NormalizeFilesystemPathForComparison(path);
         // A drive, a shared programs directory or its parent could match every product below it.
-        if (location == null) return null;
+        if (location == null || path == null) return null;
         path = Path.GetFullPath(path.Trim().Trim('"'));
         if (Path.GetDirectoryName(path) == null || UninstallToolsGlobalConfig.IsKnownFolder(path) ||
             PathTools.IsFilesystemPathInsideBasePath(UninstallToolsGlobalConfig.WindowsDirectory, path, true) ||

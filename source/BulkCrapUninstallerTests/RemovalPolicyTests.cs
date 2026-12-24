@@ -7,6 +7,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
+using UninstallTools.Uninstaller;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
 
@@ -31,10 +33,92 @@ public sealed class RemovalPolicyTests
     {
         using var key = Registry.CurrentUser.CreateSubKey(Subkey);
         key.SetValue("DisplayName", _name);
-        return new ApplicationUninstallerEntry
+        return new RegistryFactory([]).TryCreateFromRegistry(key, true) ?? throw new AssertFailedException();
+    }
+
+    [TestMethod]
+    public void RenamingARegistrationDoesNotWriteToItsReplacement()
+    {
+        var app = CreateRegistration();
+        using var key = Registry.CurrentUser.OpenSubKey(Subkey, true)!;
+        key.SetValue("UninstallString", @"C:\NewProgram\tool.exe");
+        Assert.IsFalse(app.Rename("Should not be written"));
+        Assert.AreEqual(_name, key.GetValue("DisplayName"));
+        Assert.Throws<IOException>(() => RegisteredAction.VerifyBeforeLaunch(app));
+        var source = new InventorySnapshot([app], true);
+        Assert.IsFalse(CleanupReview.ForRegistrations(source, [app]).CanDelete(source));
+
+        var current = new RegistryFactory([]).TryCreateFromRegistry(key, true)!;
+        Assert.IsTrue(current.Rename("New name"));
+        Assert.AreEqual("New name", key.GetValue("DisplayName"));
+        Assert.IsFalse(current.Rename("Stale"));
+    }
+
+    [TestMethod]
+    public void ModificationUsesTheWholeRegisteredCommandAndHonorsNoModify()
+    {
+        const string command = "\"C:\\Program Files\\Example\\maintain.exe\" /repair \"App ID\"";
+        using var key = Registry.CurrentUser.CreateSubKey(Subkey);
+        key.SetValue("DisplayName", _name);
+        key.SetValue("ModifyPath", command);
+        var reader = new RegistryFactory([]);
+        var entry = reader.TryCreateFromRegistry(key, true)!;
+        Assert.AreEqual(command, entry.ModifyPath);
+        var info = UninstallManager.CreateModifyStartInfo(entry);
+        Assert.AreEqual(@"C:\Program Files\Example\maintain.exe", info.FileName);
+        Assert.AreEqual("/repair \"App ID\"", info.Arguments);
+        Assert.IsFalse(info.UseShellExecute);
+        key.SetValue("NoModify", 1);
+        Assert.Throws<IOException>(() => RegisteredAction.VerifyBeforeLaunch(entry));
+        Assert.Throws<NoWayToUninstallException>(() => UninstallManager.CreateModifyStartInfo(reader.TryCreateFromRegistry(key, true)!));
+    }
+
+    [TestMethod]
+    public void InstallerMaintenanceAlwaysTargetsTheSelectedProduct()
+    {
+        var product = Guid.NewGuid();
+        var entry = new ApplicationUninstallerEntry
         {
-            RegistryKeyName = _name, RegistryPath = key.Name, DisplayName = _name, IsRegistered = true
+            BundleProviderKey = product, UninstallerKind = UninstallerType.Msiexec,
+            UninstallString = $"msiexec /x{product:B}", ModifyPath = $"msiexec /I {product:B} /qn"
         };
+        var info = UninstallManager.CreateModifyStartInfo(entry);
+        Assert.AreEqual(Path.Combine(Environment.SystemDirectory, "msiexec.exe"), info.FileName);
+        Assert.AreEqual($"/I{product:B}", info.ArgumentList[0]);
+        Assert.IsFalse(info.ArgumentList.Contains("/qn"));
+        entry.ModifyPath = $"msiexec /i {Guid.NewGuid():B}";
+        Assert.Throws<NoWayToUninstallException>(() => UninstallManager.CreateModifyStartInfo(entry));
+    }
+
+    [TestMethod]
+    [DataRow("remove.exe")]
+    [DataRow(@"..\uninstall.exe")]
+    [DataRow(@"C:\Apps\setup.msi")]
+    [DataRow(@"C:\Apps\readme.txt")]
+    [DataRow(@"C:\Apps\uninstall.bat")]
+    [DataRow(@"C:\Apps\tool:stream.exe")]
+    [DataRow(@"\\server\share\remote.exe")]
+    public void UnverifiedExecutableCommandsNeverSearchPathOrOpenDocuments(string command)
+    {
+        var app = new ApplicationUninstallerEntry { UninstallString = command, ModifyPath = command };
+        Assert.Throws<NoWayToUninstallException>(() => UninstallManager.CreateStartInfo(app, false, "unused"));
+        Assert.Throws<NoWayToUninstallException>(() => UninstallManager.CreateModifyStartInfo(app));
+    }
+
+    [TestMethod]
+    public void FileNamesAloneNeverProvideCommandsAndClearingTheCommandClearsTheOldTarget()
+    {
+        var app = new ApplicationUninstallerEntry
+        {
+            UninstallString = @"C:\Apps\Other.exe", SortedExecutables = [@"C:\Apps\uninstall-helper.exe"]
+        };
+        app.UninstallString = null;
+        Assert.IsNull(app.UninstallerFullFilename);
+        Assert.IsNull(app.UninstallerLocation);
+        var manager = new InfoAdderManager(InfoAdderManager.CreateDefaultInfoAdders(false, default));
+        manager.AddMissingInformation(app);
+        Assert.AreNotEqual(app.SortedExecutables[0], app.UninstallString);
+        Assert.IsFalse(app.QuietUninstallPossible);
     }
 
     [TestMethod]

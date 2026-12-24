@@ -114,7 +114,7 @@ public sealed class ApplicationListActionsTests
     [TestMethod]
     public void SourceAndWebsiteAloneDoNotEnableManualRemoval()
     {
-        var source = new ApplicationUninstallerEntry { InstallSource = @"C:\Media", AboutUrl = "https://example.org" };
+        var source = new ApplicationUninstallerEntry { InstallSource = @"C:\Media", WebsiteText = "https://example.org" };
         var actions = new SelectionActions([source]);
         Assert.IsTrue(actions.OpenSource && actions.OpenInExplorer && actions.OpenWebsite);
         Assert.IsFalse(actions.OpenInstallLocation || actions.OpenUninstallerLocation || actions.ManualUninstall);

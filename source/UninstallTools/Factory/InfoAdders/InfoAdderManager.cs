@@ -46,7 +46,6 @@ namespace UninstallTools.Factory.InfoAdders
                 new MsiUninstallStringGenerator(),
                 new QuietUninstallStringCopier(),
                 new SimpleDeleteUninstallStringGenerator(),
-                new UninstallerSearcher(),
                 new UninstallerTypeAdder(),
                 new VersionCleaner(),
                 new WebBrowserMarker()

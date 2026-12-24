@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -65,7 +66,7 @@ namespace UninstallTools.Factory
             => GetUninstallerEntries(GetUninstallRoots(), progressCallback, reportError);
 
         internal IList<ApplicationUninstallerEntry> GetUninstallerEntries(IEnumerable<RegistryLocation> roots,
-            ListGenerationProgress.ListGenerationCallback progressCallback, Action<Exception> reportError = null)
+            ListGenerationProgress.ListGenerationCallback progressCallback, Action<Exception>? reportError = null)
         {
             ArgumentNullException.ThrowIfNull(progressCallback);
             var errors = new ConcurrentQueue<Exception>();
@@ -122,29 +123,31 @@ namespace UninstallTools.Factory
             yield return new(Registry.CurrentUser, RegUninstallersKeyWow, false);
         }
 
-        private static string GetAboutUrl(RegistryKey uninstallerKey)
+        private static string? GetAboutUrl(RegistryKey uninstallerKey)
         {
             return RegistryNamesOfUrlSources.Select(uninstallerKey.GetStringSafe)
-                .FirstOrDefault(tempSource => !string.IsNullOrEmpty(tempSource) && tempSource.Contains('.'));
+                .FirstOrDefault(tempSource => !string.IsNullOrEmpty(tempSource) && tempSource.Contains('.', StringComparison.Ordinal));
         }
 
         private static ApplicationUninstallerEntry GetBasicInformation(RegistryKey uninstallerKey)
         {
-            var quiet = uninstallerKey.GetStringSafe(RegistryNameQuietUninstallString);
-            var command = uninstallerKey.GetStringSafe(RegistryNameUninstallString);
+            var source = RegisteredAction.Read(uninstallerKey);
             return new ApplicationUninstallerEntry
             {
-                RegistryPath = uninstallerKey.Name,
+                Registration = source,
+                RegistryPath = source.Path,
+                IsRegistered = true,
+                IsProtected = source.Protected,
                 RegistryKeyName = uninstallerKey.GetKeyName(),
                 Comment = uninstallerKey.GetStringSafe(RegistryNameComment),
-                RawDisplayName = uninstallerKey.GetStringSafe(RegistryNameDisplayName),
-                DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(uninstallerKey.GetStringSafe(RegistryNameDisplayVersion)),
+                RawDisplayName = source.Name,
+                DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(source.Version),
                 ParentKeyName = uninstallerKey.GetStringSafe(RegistryNameParentKeyName),
-                Publisher = uninstallerKey.GetStringSafe(RegistryNamePublisher),
-                UninstallString = string.IsNullOrWhiteSpace(command) ? quiet : command,
-                QuietUninstallString = quiet,
-                ModifyPath = uninstallerKey.GetStringSafe(RegistryNameModifyPath),
-                InstallLocation = uninstallerKey.GetStringSafe(RegistryNameInstallLocation),
+                Publisher = source.Publisher,
+                UninstallString = string.IsNullOrWhiteSpace(source.Command) ? source.QuietCommand : source.Command,
+                QuietUninstallString = source.QuietCommand,
+                ModifyPath = source.NoModify ? null : source.ModifyCommand,
+                InstallLocation = source.InstallLocation,
                 InstallSource = uninstallerKey.GetStringSafe(RegistryNameInstallSource),
                 SystemComponent = Convert.ToInt32(uninstallerKey.GetValue(RegistryNameSystemComponent, 0), CultureInfo.InvariantCulture) != 0,
                 DisplayIcon = uninstallerKey.GetStringSafe(RegistryNameDisplayIcon)
@@ -165,10 +168,10 @@ namespace UninstallTools.Factory
             }
         }
 
-        private static Guid GetGuid(RegistryKey uninstallerKey, ApplicationUninstallerEntry entry)
+        private static Guid GetGuid(ApplicationUninstallerEntry entry)
         {
 
-            var tempGuidString = uninstallerKey.GetStringSafe(RegistryNameBundleProviderKey);
+            var tempGuidString = entry.Registration?.Product;
 
             if (Guid.TryParse(tempGuidString, out var resultGuid))
                 return resultGuid;
@@ -186,7 +189,7 @@ namespace UninstallTools.Factory
                 ? date : default;
         }
 
-        private static bool GetIsUpdate(RegistryKey uninstallerKey, string parentKeyName)
+        private static bool GetIsUpdate(RegistryKey uninstallerKey, string? parentKeyName)
         {
             if (!string.IsNullOrEmpty(parentKeyName))
                 return true;
@@ -214,7 +217,7 @@ namespace UninstallTools.Factory
 
             var uninstallString = entry.UninstallString;
             if (MsiCommand.IsHost(uninstallString) ||
-                string.IsNullOrEmpty(uninstallString) && Convert.ToInt32(uninstallerKey.GetValue(RegistryNameWindowsInstaller, 0), CultureInfo.InvariantCulture) != 0)
+                string.IsNullOrEmpty(uninstallString) && entry.Registration?.Installer == true)
             {
                 return UninstallerType.Msiexec;
             }
@@ -224,7 +227,7 @@ namespace UninstallTools.Factory
                 return UninstallerType.InnoSetup;
             }
 
-            if (entry.RegistryKeyName.StartsWith(SteamFactory.RatingPrefix, StringComparison.Ordinal))
+            if (entry.RegistryKeyName?.StartsWith(SteamFactory.RatingPrefix, StringComparison.Ordinal) == true)
             {
                 return UninstallerType.Steam;
             }
@@ -234,12 +237,11 @@ namespace UninstallTools.Factory
                 : UninstallerTypeAdder.GetUninstallerType(uninstallString);
         }
 
-        private ApplicationUninstallerEntry TryCreateFromRegistry(RegistryKey uninstallerKey, bool is64Bit)
+        internal ApplicationUninstallerEntry? TryCreateFromRegistry(RegistryKey uninstallerKey, bool is64Bit)
         {
             ArgumentNullException.ThrowIfNull(uninstallerKey);
 
             var tempEntry = GetBasicInformation(uninstallerKey);
-            tempEntry.IsRegistered = true;
 
             if (tempEntry.RawDisplayName == null)
             {
@@ -251,15 +253,14 @@ namespace UninstallTools.Factory
                 tempEntry.RawDisplayName = string.Empty;
             }
 
-            tempEntry.IsProtected = GetProtectedFlag(uninstallerKey);
             tempEntry.InstallDate = GetInstallDate(uninstallerKey);
             tempEntry.EstimatedSize = GetEstimatedSize(uninstallerKey);
-            tempEntry.AboutUrl = GetAboutUrl(uninstallerKey);
+            tempEntry.WebsiteText = GetAboutUrl(uninstallerKey);
 
             tempEntry.Is64Bit = is64Bit ? MachineType.X64 : MachineType.X86;
             tempEntry.IsUpdate = GetIsUpdate(uninstallerKey, tempEntry.ParentKeyName);
 
-            tempEntry.BundleProviderKey = GetGuid(uninstallerKey, tempEntry);
+            tempEntry.BundleProviderKey = GetGuid(tempEntry);
 
             tempEntry.UninstallerKind = GetUninstallerType(uninstallerKey, tempEntry);
 

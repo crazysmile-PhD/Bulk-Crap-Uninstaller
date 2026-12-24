@@ -71,7 +71,7 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
             DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(manifest.Version),
             InstallDate = File.GetLastWriteTime(record),
             InstallLocation = app.FullName,
-            AboutUrl = manifest.Homepage,
+            WebsiteText = manifest.Homepage,
             SortedExecutables = executables.ToArray(),
             DisplayIcon = icon ?? (executables.Count == 0 ? null : executables[0]),
             UninstallerKind = UninstallerType.PowerShell,

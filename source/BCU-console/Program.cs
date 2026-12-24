@@ -180,17 +180,10 @@ Return codes:
                 return 0;
             }
 
-            var serializer = new ApplicationEntrySerializer(apps);
-
             Console.WriteLine($@"{"Display Name",-40}  {"Version",-20}  {"Source",-40}");
-            var sb = new StringBuilder(82);
-            for (var i = 0; i < 102; i++)
-            {
-                sb.Append('-');
-            }
-            Console.WriteLine(sb.ToString());
+            Console.WriteLine(new string('-', 104));
 
-            foreach (var entry in serializer.Items)
+            foreach (var entry in apps)
             {
                 var displayName = entry.DisplayNameTrimmed;
                 if (displayName.Length > 40)
@@ -204,7 +197,7 @@ Return codes:
                     version = version.Substring(0, 20);
                 }
 
-                var source = entry.AboutUrl ?? string.Empty;
+                var source = entry.WebsiteText ?? string.Empty;
                 if (source.Length > 40)
                 {
                     source = source.Substring(0, 40);

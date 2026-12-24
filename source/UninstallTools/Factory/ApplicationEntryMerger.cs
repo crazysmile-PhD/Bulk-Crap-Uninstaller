@@ -52,7 +52,7 @@ namespace UninstallTools.Factory
             if (Longer(source.Publisher, target.Publisher)) target.Publisher = source.Publisher;
             if (Longer(source.DisplayVersion, target.DisplayVersion)) target.DisplayVersion = source.DisplayVersion;
             if (string.IsNullOrEmpty(target.CustomNote)) target.CustomNote = source.CustomNote;
-            target.AboutUrl ??= source.AboutUrl;
+            target.WebsiteText ??= source.WebsiteText;
             target.IconBitmap ??= source.IconBitmap;
             target.SortedExecutables ??= source.SortedExecutables;
             if (target.DisplayIcon == null && source.DisplayIcon != null) target.DisplayIcon = source.DisplayIcon;
@@ -70,6 +70,7 @@ namespace UninstallTools.Factory
             if (target.RegistryPath == null && source.RegistryPath != null)
             {
                 target.RegistryPath = source.RegistryPath;
+                target.Registration = source.Registration;
                 target.RegistryKeyName = source.RegistryKeyName;
                 target.ParentKeyName = source.ParentKeyName;
                 target.IsRegistered = source.IsRegistered;

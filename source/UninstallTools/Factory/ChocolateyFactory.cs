@@ -65,7 +65,7 @@ internal sealed class ChocolateyFactory : LocalPackageFactory
                 CacheIdOverride = "Chocolatey:" + name,
                 RatingId = "Choco " + name,
                 Comment = Field("summary") ?? Field("description") ?? Field("tags"),
-                AboutUrl = Field("docsUrl") ?? Field("projectUrl") ?? Field("packageSourceUrl"),
+                WebsiteText = Field("docsUrl") ?? Field("projectUrl") ?? Field("packageSourceUrl"),
                 InstallDate = File.GetLastWriteTime(path),
                 Package = package,
                 UninstallString = package.DisplayCommand

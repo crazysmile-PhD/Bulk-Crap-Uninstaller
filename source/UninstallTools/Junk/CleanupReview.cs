@@ -133,9 +133,9 @@ public sealed class CleanupReview
     {
         if (app.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus) return false;
         if (app.IsRegistered && !app.IsRegistryKeyDefinitelyMissing()) return false;
-        var deletedKey = app.IsRegistered && _removed.Any(item => item.Application == app &&
+        var deletedKey = app.IsRegistered && app.RegistryPath is { } registryPath && _removed.Any(item => item.Application == app &&
             item is RegistryKeyJunk key and not RegistryValueJunk &&
-            string.Equals(key.FullRegKeyPath, RegistryKeyJunk.CanonicalPath(app.RegistryPath), StringComparison.OrdinalIgnoreCase));
+            string.Equals(key.FullRegKeyPath, RegistryKeyJunk.CanonicalPath(registryPath), StringComparison.OrdinalIgnoreCase));
         if (string.IsNullOrWhiteSpace(app.InstallLocation)) return deletedKey;
         var location = PathTools.NormalizeFilesystemPathForComparison(app.InstallLocation);
         if (location == null) return false;

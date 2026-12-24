@@ -68,7 +68,7 @@ public sealed class PackageDiscoveryTests
         Assert.AreEqual("Choco one.install", entry.RatingId);
         Assert.AreEqual("Product", entry.DisplayName);
         Assert.AreEqual("Desc", entry.Comment);
-        Assert.AreEqual("https://example.org/", entry.AboutUrl);
+        Assert.AreEqual("https://example.org/", entry.WebsiteText);
         entry.UninstallString = "choco.exe uninstall all";
         var start = entry.Package!.StartInfo(_root.FullName);
         Assert.AreEqual(Path.Combine(_root.FullName, "choco.exe"), start.FileName);
@@ -171,7 +171,8 @@ public sealed class PackageDiscoveryTests
         Assert.AreNotEqual(entries[0].GetCacheId(), entries[1].GetCacheId());
         foreach (var entry in entries)
         {
-            Assert.AreEqual("app.exe", Path.GetFileName(entry.SortedExecutables.Single()));
+            Assert.IsNotNull(entry.SortedExecutables);
+        Assert.AreEqual("app.exe", Path.GetFileName(entry.SortedExecutables.Single()));
             var start = entry.Package!.StartInfo(User, Global);
             var args = new List<string> { "-NoProfile", "-File", ScoopFactory.Shim(User), "uninstall", "editor" };
             if (entry == entries[1]) args.Add("--global");

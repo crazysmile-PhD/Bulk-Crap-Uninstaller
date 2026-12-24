@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
 using System.Linq;
 using System.Xml.Linq;
 using Klocman.Tools;
@@ -10,6 +13,64 @@ namespace BulkCrapUninstallerTests
     [TestClass]
     public sealed class ApplicationEntrySerializerTests
     {
+        [TestMethod]
+        public void StreamingJsonAndXmlPreserveMetadataWithoutPublishingPrivateFields()
+        {
+            var app = new ApplicationUninstallerEntry
+            {
+                DisplayName = "範例 👋", WebsiteText = "https://example.org/AppID",
+                InstallDate = new DateTime(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc),
+                CustomNote = "personal note", Publisher = "Publisher"
+            };
+            var entries = Enumerable.Repeat(app, 256);
+            var file = Path.GetTempFileName();
+            try
+            {
+                ApplicationEntrySerializer.SerializeApplicationEntriesToJson(file, entries);
+                var data = ApplicationEntrySerializer.SerializeApplicationEntriesToJson(entries);
+                Assert.AreEqual(data, File.ReadAllText(file));
+                using var json = JsonDocument.Parse(data);
+                Assert.AreEqual(256, json.RootElement.GetArrayLength());
+                var row = json.RootElement[255];
+                Assert.AreEqual(app.DisplayName, row.GetProperty("DisplayName").GetString());
+                Assert.AreEqual("2026-12-20", row.GetProperty("InstallDate").GetString());
+                Assert.AreEqual(JsonValueKind.Null, row.GetProperty("BundleProviderKey").ValueKind);
+                Assert.AreEqual(app.WebsiteText, row.GetProperty("AboutUrl").GetString());
+                Assert.IsFalse(row.TryGetProperty("CustomNote", out _));
+                var xml = ApplicationEntrySerializer.SerializeApplicationEntriesToXml([app]);
+                Assert.AreEqual(app.WebsiteText, XDocument.Parse(xml).Descendants("AboutUrl").Single().Value);
+                Assert.IsFalse(xml.Contains(app.CustomNote, StringComparison.Ordinal));
+            }
+            finally { File.Delete(file); }
+        }
+
+        [TestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void InterruptedExportDoesNotTruncateThePreviousList(bool json)
+        {
+            static IEnumerable<ApplicationUninstallerEntry> Broken()
+            {
+                yield return new ApplicationUninstallerEntry { DisplayName = "uncommitted" };
+                throw new IOException("Interrupted");
+            }
+
+            var directory = Directory.CreateTempSubdirectory("bcu-export-");
+            try
+            {
+                var file = Path.Combine(directory.FullName, "export");
+                File.WriteAllText(file, "previous");
+                Assert.Throws<IOException>(() =>
+                {
+                    if (json) ApplicationEntrySerializer.SerializeApplicationEntriesToJson(file, Broken());
+                    else ApplicationEntrySerializer.SerializeApplicationEntries(file, Broken());
+                });
+                Assert.AreEqual("previous", File.ReadAllText(file));
+                Assert.HasCount(1, directory.GetFiles());
+            }
+            finally { directory.Delete(true); }
+        }
+
         [TestMethod]
         public void SerializeApplicationEntriesInvalidXmlCharactersAreRemovedValidUnicodeIsPreserved()
         {

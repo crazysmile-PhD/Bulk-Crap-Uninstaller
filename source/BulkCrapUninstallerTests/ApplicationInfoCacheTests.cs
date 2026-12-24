@@ -179,7 +179,7 @@ namespace BulkCrapUninstallerTests
             reader.Read();
             var loaded = CreateEntry("icon");
             Assert.IsTrue(reader.TryApply(loaded));
-            using var restored = loaded.GetIcon();
+            using var restored = loaded.IconBitmap;
             Assert.IsNotNull(restored);
             using var pixels = restored.ToBitmap();
             Assert.AreEqual(new Size(32, 32), pixels.Size);

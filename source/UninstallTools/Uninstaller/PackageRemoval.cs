@@ -52,7 +52,7 @@ internal sealed class PackageRemoval
 
     // PowerShell is supplied by Windows 11. Never search PATH, load a profile or relax policy.
     private string Executable => _manifest.HasValue
-        ? Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe")
+        ? WindowsCommands.PowerShell
         : _manager.Path;
 
     internal string DisplayCommand => _manifest.HasValue

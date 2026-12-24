@@ -25,11 +25,11 @@ public sealed class ProjectLinkTests
     [TestMethod]
     public void AboutLinksAreWebOnlyAndPreservePathCase()
     {
-        var entry = new ApplicationUninstallerEntry { AboutUrl = "www.example.org/AppID?q=Case" };
+        var entry = new ApplicationUninstallerEntry { WebsiteText = "www.example.org/AppID?q=Case" };
         Assert.AreEqual("https://www.example.org/AppID?q=Case", entry.GetAboutUri()?.AbsoluteUri);
         foreach (var invalid in new[] { "file:///C:/apps/test.exe", @"C:\apps\test.exe", "shell:startup", "https://user@example.com", "javascript:void(0)" })
         {
-            entry.AboutUrl = invalid;
+            entry.WebsiteText = invalid;
             Assert.IsNull(entry.GetAboutUri(), invalid);
         }
     }

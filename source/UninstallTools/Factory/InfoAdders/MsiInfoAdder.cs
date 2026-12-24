@@ -44,7 +44,7 @@ namespace UninstallTools.Factory.InfoAdders
             (string.IsNullOrEmpty(entry.RawDisplayName) || string.IsNullOrEmpty(entry.DisplayVersion) ||
              string.IsNullOrEmpty(entry.Publisher) || string.IsNullOrEmpty(entry.InstallLocation) ||
              string.IsNullOrEmpty(entry.InstallSource) || string.IsNullOrEmpty(entry.UninstallerFullFilename) ||
-             string.IsNullOrEmpty(entry.DisplayIcon) || string.IsNullOrEmpty(entry.AboutUrl) || entry.InstallDate == default);
+             string.IsNullOrEmpty(entry.DisplayIcon) || string.IsNullOrEmpty(entry.WebsiteText) || entry.InstallDate == default);
 
         internal static void ApplyProperties(ApplicationUninstallerEntry entry, MsiProduct product)
         {
@@ -65,9 +65,9 @@ namespace UninstallTools.Factory.InfoAdders
                 entry.UninstallerFullFilename = package;
             if (string.IsNullOrEmpty(entry.DisplayIcon) && product.GetProperty("ProductIcon") is { } icon)
                 entry.DisplayIcon = icon;
-            if (string.IsNullOrEmpty(entry.AboutUrl) &&
+            if (string.IsNullOrEmpty(entry.WebsiteText) &&
                 (product.GetProperty("HelpLink") ?? product.GetProperty("URLUpdateInfo") ?? product.GetProperty("URLInfoAbout")) is { } url)
-                entry.AboutUrl = url;
+                entry.WebsiteText = url;
             if (entry.InstallDate == default && DateTime.TryParseExact(product.GetProperty("InstallDate"), "yyyyMMdd",
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out var installed))
                 entry.InstallDate = installed;

@@ -37,7 +37,7 @@ internal sealed class ApplicationProperty(string id, Func<string> label, Func<En
         new(nameof(Entry.InstallLocation), static () => Labels.InstallLocation, static entry => entry.InstallLocation),
         new(nameof(Entry.Is64Bit), static () => Labels.Is64Bit, static entry => entry.Is64Bit, ArchitectureChoices),
         new(nameof(Entry.UninstallerKind), static () => Labels.UninstallerKind, static entry => entry.UninstallerKind, UninstallerChoices),
-        new(nameof(Entry.AboutUrl), static () => Labels.AboutUrl, static entry => entry.AboutUrl),
+        new("AboutUrl", static () => Labels.AboutUrl, static entry => entry.WebsiteText),
         new(nameof(Entry.Comment), static () => Labels.Comment, static entry => entry.Comment, filterable: false),
         new(nameof(Entry.CustomNote), static () => Labels.CustomNote, static entry => entry.CustomNote, filterable: false),
         new(nameof(Entry.IsRegistered), static () => Labels.IsRegistered, static entry => entry.IsRegistered, filterable: false),

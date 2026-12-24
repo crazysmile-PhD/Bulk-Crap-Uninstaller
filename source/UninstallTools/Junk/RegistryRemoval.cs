@@ -2,9 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Globalization;
 using System.Linq;
-using Klocman.Extensions;
 using Klocman.Tools;
 using Klocman.WindowsInstaller;
 using UninstallTools.Factory;
@@ -79,12 +77,9 @@ internal static class RegistryRemoval
         if (!IsRegistration(item.FullRegKeyPath)) return;
         var app = item.Application;
         using var key = item.OpenRegKey();
-        if (!Allows(item) || app == null || key == null ||
-            RegistryFactory.GetProtectedFlag(key) ||
-            !string.Equals(key.GetStringSafe(RegistryFactory.RegistryNameDisplayName) ?? string.Empty,
-                app.RawDisplayName ?? string.Empty, StringComparison.Ordinal) ||
-            ((app.UninstallerKind == UninstallerType.Msiexec ||
-              Convert.ToInt32(key.GetValue(RegistryFactory.RegistryNameWindowsInstaller), CultureInfo.InvariantCulture) != 0) &&
+        if (!Allows(item) || app == null || !RegisteredAction.Matches(app, key) ||
+            app.Registration is not { Protected: false } registrationData ||
+            ((app.UninstallerKind == UninstallerType.Msiexec || registrationData.Installer) &&
              (app.BundleProviderKey == Guid.Empty || !MsiProduct.IsMissing(app.BundleProviderKey))))
             throw new IOException($"Cannot verify ownership of uninstall registration {item.FullRegKeyPath}.");
     }
