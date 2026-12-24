@@ -50,18 +50,20 @@ namespace UninstallTools
         private static ApplicationEntrySerializer CreateXmlExport(IEnumerable<ApplicationUninstallerEntry> items) =>
             new((items ?? []).Select(CloneAndSanitizeForXmlExport));
 
+        private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
+
         private sealed class Utf8StringWriter : StringWriter
         {
             public Utf8StringWriter() : base(CultureInfo.InvariantCulture)
             {
             }
 
-            public override Encoding Encoding => new UTF8Encoding(false);
+            public override Encoding Encoding => Utf8NoBom;
         }
 
         public static void SerializeApplicationEntriesToJson(string filename, IEnumerable<ApplicationUninstallerEntry> items)
         {
-            File.WriteAllText(filename, SerializeApplicationEntriesToJson(items), new UTF8Encoding(false));
+            File.WriteAllText(filename, SerializeApplicationEntriesToJson(items), Utf8NoBom);
         }
 
         public static string SerializeApplicationEntriesToJson(IEnumerable<ApplicationUninstallerEntry> items)

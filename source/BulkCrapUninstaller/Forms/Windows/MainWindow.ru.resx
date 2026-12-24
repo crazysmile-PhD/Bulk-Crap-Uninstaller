@@ -521,9 +521,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Запустить очистку диска</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Установить .NET v3.5 (доп. фича)</value>
-  </data>
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>

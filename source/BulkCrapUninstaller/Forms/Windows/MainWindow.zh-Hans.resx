@@ -482,9 +482,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>启动硬盘清理</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>安装.Net v3.5(添加功能)</value>
-  </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>创建新还原点</value>
   </data>

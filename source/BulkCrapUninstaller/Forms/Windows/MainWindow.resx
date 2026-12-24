@@ -1930,12 +1930,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Start Disk Cleanup</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>280, 22</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Install .NET v3.5 (add feature)</value>
-  </data>
   <data name="createRestorePointToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>280, 22</value>
   </data>
@@ -3170,12 +3164,6 @@
     <value>startDiskCleanupToolStripMenuItem</value>
   </data>
   <data name="&gt;&gt;startDiskCleanupToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;tryToInstallNETV35ToolStripMenuItem.Name" xml:space="preserve">
-    <value>tryToInstallNETV35ToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;tryToInstallNETV35ToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;createRestorePointToolStripMenuItem.Name" xml:space="preserve">

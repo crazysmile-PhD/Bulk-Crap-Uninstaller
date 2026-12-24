@@ -75,15 +75,12 @@ namespace BulkCrapUninstaller.Forms
 
             var windowHandle = Handle;
 
-            if (Environment.OSVersion.Version >= new Version(6, 0))
+            _settings.Subscribe((sender, args) =>
             {
-                _settings.Subscribe((sender, args) =>
-                {
-                    if (args.NewValue)
-                        SleepControls.PreventSleepOrShutdown(windowHandle, "Bulk uninstallation is in progress.");
-                    else SleepControls.AllowSleepOrShutdown(windowHandle);
-                }, settings => settings.UninstallPreventShutdown, this);
-            }
+                if (args.NewValue)
+                    SleepControls.PreventSleepOrShutdown(windowHandle, "Bulk uninstallation is in progress.");
+                else SleepControls.AllowSleepOrShutdown(windowHandle);
+            }, settings => settings.UninstallPreventShutdown, this);
 
             _settings.SendUpdates(this);
 

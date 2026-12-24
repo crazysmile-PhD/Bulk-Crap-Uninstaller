@@ -9,6 +9,8 @@
 	<ItemGroup>
 	  <Compile Remove="Sorters\ColumnSorter.cs" />
 	  <InternalsVisibleTo Include="UninstallTools" />
+	  <InternalsVisibleTo Include="BCUninstaller" />
+	  <InternalsVisibleTo Include="UniversalUninstaller" />
 	  <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
 	</ItemGroup>
 

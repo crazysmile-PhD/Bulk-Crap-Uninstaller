@@ -467,9 +467,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Disk Temizleme'yi Başlat</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>.NET v3.5'i yükleyin (özellik ekleyin)</value>
-  </data>
   <data name="openProgramsAndFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>"Programlar ve Özellikler" i açın</value>
   </data>

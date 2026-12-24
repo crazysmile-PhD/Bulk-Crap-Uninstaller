@@ -66,14 +66,6 @@ namespace BulkCrapUninstaller.Functions
                 Localisable.MessageBoxes_RatingErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
-        internal static CustomMessageBox.PressedButton AskToSubmitFeedback()
-        {
-            return CustomMessageBox.ShowDialog(DefaultOwner,
-                new CmbBasicSettings(Localisable.MessageBoxes_Title_Submit_feedback,
-                    Localisable.MessageBoxes_AskToSubmitFeedback_Message,
-                    Localisable.MessageBoxes_AskToSubmitFeedback_Details,
-                    SystemIcons.Question, Buttons.ButtonRate, Buttons.ButtonSubmit, Buttons.ButtonClose));
-        }
 
         internal static PressedButton BackupFailedQuestion(string exMessage, Form owner)
         {
@@ -93,8 +85,7 @@ namespace BulkCrapUninstaller.Functions
 
         internal static PressedButton BackupRegistryQuestion(Form owner)
         {
-            var check = new CmbCheckboxSettings(Localisable.MessageBoxes_RememberChoiceCheckbox)
-            { DisableRightButton = true };
+            var check = new CmbCheckboxSettings(Localisable.MessageBoxes_RememberChoiceCheckbox);
             switch (
                 CustomMessageBox.ShowDialog(owner ?? DefaultOwner,
                     new CmbBasicSettings(Localisable.MessageBoxes_Title_Leftover_removal,
@@ -130,14 +121,6 @@ namespace BulkCrapUninstaller.Functions
 
 
 
-        internal static CustomMessageBox CanWalkAwayInfo(Form owner)
-        {
-            return CustomMessageBox.Show(owner, new CmbBasicSettings(Localisable.MessageBoxes_CanWalkAwayInfo_Title,
-                Localisable.MessageBoxes_CanWalkAwayInfo_Message,
-                Localisable.MessageBoxes_CanWalkAwayInfo_Details,
-                SystemIcons.Information, Buttons.ButtonOk)
-            { StartPosition = FormStartPosition.CenterParent, AlwaysOnTop = true });
-        }
 
         internal static bool ConfirmLowConfidenceQuestion(Form owner)
         {
@@ -366,7 +349,6 @@ namespace BulkCrapUninstaller.Functions
 
             var check = new CmbCheckboxSettings(Localisable.MessageBoxes_RememberChoiceCheckbox)
             {
-                DisableRightButton = true,
                 DisableMiddleButton = true
             };
             var result =
@@ -478,10 +460,7 @@ namespace BulkCrapUninstaller.Functions
                     return PressedButton.No;
             }
 
-            var check = new CmbCheckboxSettings(Localisable.MessageBoxes_RememberChoiceCheckbox)
-            {
-                DisableRightButton = true
-            };
+            var check = new CmbCheckboxSettings(Localisable.MessageBoxes_RememberChoiceCheckbox);
             switch (
                 CustomMessageBox.ShowDialog(DefaultOwner,
                     new CmbBasicSettings(Localisable.MessageBoxes_Title_Create_restore_point,
@@ -531,12 +510,6 @@ namespace BulkCrapUninstaller.Functions
 
 
 
-        internal static CustomMessageBox TaskSkipCurrentKillTaskQuestion(Form parent)
-        {
-            return CustomMessageBox.Show(parent, new CmbBasicSettings(Localisable.MessageBoxes_TaskSkip_Title,
-                Localisable.MessageBoxes_TaskSkip_Message, Localisable.MessageBoxes_TaskSkip_Details,
-                SystemIcons.Question, Buttons.ButtonTerminate, Buttons.ButtonSkip, Buttons.ButtonCancel));
-        }
 
         internal static PressedButton TaskStopConfirmation(Form ownerForm)
         {
@@ -695,7 +668,7 @@ namespace BulkCrapUninstaller.Functions
                         Localisable.MessageBoxes_AskToSaveUninstallList_Details,
                         SystemIcons.Question, Buttons.ButtonYes, Buttons.ButtonNo, Buttons.ButtonCancel)))
             {
-                case CustomMessageBox.PressedButton.Right:
+                case CustomMessageBox.PressedButton.Left:
                     return PressedButton.Yes;
 
                 case CustomMessageBox.PressedButton.Middle:

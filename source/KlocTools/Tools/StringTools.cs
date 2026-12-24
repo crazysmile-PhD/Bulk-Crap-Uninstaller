@@ -92,7 +92,7 @@ namespace Klocman.Tools
 
         public static IEnumerable<char> InvalidPathChars => Path.GetInvalidPathChars();
 
-        public static IEnumerable<string> NewLineChars => new[] { Environment.NewLine, "\n", "\r" };
+        public static IReadOnlyList<string> NewLineChars { get; } = Array.AsReadOnly(new[] { "\r\n", "\n", "\r" });
 
 
 

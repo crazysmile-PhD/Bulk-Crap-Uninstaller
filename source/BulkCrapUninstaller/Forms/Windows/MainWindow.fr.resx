@@ -509,9 +509,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Lancer le Nettoyage de disque</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Installer .NET v3.5 (ajout de fonctionalité)</value>
-  </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>Fichiers XML|*.xml</value>
   </data>

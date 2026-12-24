@@ -527,9 +527,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Iniciar Limpeza de Disco</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Instalar .NET v3.5 (add recurso)</value>
-  </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Criar um novo ponto de restauração</value>
   </data>

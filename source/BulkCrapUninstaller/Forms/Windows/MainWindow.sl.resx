@@ -480,9 +480,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Začni čiščenje diska</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Namesti .NET v3.5 (dodaj funkcijo)</value>
-  </data>
   <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Izvozi v serijsko skripto za odstranitev...</value>
   </data>

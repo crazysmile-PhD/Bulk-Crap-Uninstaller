@@ -475,9 +475,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>디스크 정리를 시작</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>.NET v3.5을 설치 (기능을 추가)</value>
-  </data>
   <data name="openProgramsAndFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>"프로그램 및 기능"을 열기 (&amp;O)</value>
   </data>

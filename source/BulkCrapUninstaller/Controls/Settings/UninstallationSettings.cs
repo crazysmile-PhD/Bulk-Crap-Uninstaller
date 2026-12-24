@@ -28,10 +28,7 @@ namespace BulkCrapUninstaller.Controls
             var sb = Properties.Settings.Default.SettingBinder;
         
 
-            if (Environment.OSVersion.Version < new Version(6, 0))
-                checkBoxShutdown.Enabled = false;
-            else
-                sb.BindControl(checkBoxShutdown, settings => settings.UninstallPreventShutdown, this);
+            sb.BindControl(checkBoxShutdown, settings => settings.UninstallPreventShutdown, this);
         
             checkBoxRestorePoint.Enabled = SysRestore.SysRestoreAvailable();
             sb.Bind(x => checkBoxRestorePoint.Checked = x != YesNoAsk.No, () => checkBoxRestorePoint.Checked &&  sb.Settings.MessagesRestorePoints != YesNoAsk.No ? sb.Settings.MessagesRestorePoints : checkBoxRestorePoint.Checked ? YesNoAsk.Ask : YesNoAsk.No,

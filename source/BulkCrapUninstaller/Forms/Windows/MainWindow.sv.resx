@@ -476,9 +476,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Starta Diskrensning</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Installera .NET v3.5 (lägg till funktion)</value>
-  </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Skapa ny återställningspunkt</value>
   </data>

@@ -476,9 +476,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Chạy Disk Cleanup</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Cài đặt .NET v3.5 (và các tính năng đi kèm)</value>
-  </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Tạo một điểm khôi phục (restore point) mới</value>
   </data>

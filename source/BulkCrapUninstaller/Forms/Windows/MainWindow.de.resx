@@ -464,9 +464,6 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>Deinstalliere aus Ordner</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Installiere .NET v3.5 (für weitere Funktionen)</value>
-  </data>
   <data name="openSystemRestoreToolStripMenuItem.Text" xml:space="preserve">
     <value>Öffne "Systemwiederherstellung"</value>
   </data>

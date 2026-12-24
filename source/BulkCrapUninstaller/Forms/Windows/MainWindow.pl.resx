@@ -473,9 +473,6 @@
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Uruchom Oczyszczanie dysku</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Zainstaluj .NET v3.5 (dodaj funkcję)</value>
-  </data>
   <data name="toolStripButtonModify.Text" xml:space="preserve">
     <value>Modyfikuj</value>
   </data>

@@ -211,7 +211,6 @@ namespace BulkCrapUninstaller.Forms
             toolStripSeparator13 = new ToolStripSeparator();
             troubleshootUninstallProblemsToolStripMenuItem = new ToolStripMenuItem();
             startDiskCleanupToolStripMenuItem = new ToolStripMenuItem();
-            tryToInstallNETV35ToolStripMenuItem = new ToolStripMenuItem();
             createRestorePointToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator29 = new ToolStripSeparator();
             openProgramsAndFeaturesToolStripMenuItem = new ToolStripMenuItem();
@@ -1374,7 +1373,7 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openStartupManagerToolStripMenuItem, toolStripSeparator25, cleanUpProgramFilesToolStripMenuItem, targetMenuItem, uninstallFromDirectoryToolStripMenuItem, toolStripSeparator13, troubleshootUninstallProblemsToolStripMenuItem, startDiskCleanupToolStripMenuItem, tryToInstallNETV35ToolStripMenuItem, createRestorePointToolStripMenuItem, toolStripSeparator29, openProgramsAndFeaturesToolStripMenuItem, openSystemRestoreToolStripMenuItem, toolStripSeparator19, settingsToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openStartupManagerToolStripMenuItem, toolStripSeparator25, cleanUpProgramFilesToolStripMenuItem, targetMenuItem, uninstallFromDirectoryToolStripMenuItem, toolStripSeparator13, troubleshootUninstallProblemsToolStripMenuItem, startDiskCleanupToolStripMenuItem, createRestorePointToolStripMenuItem, toolStripSeparator29, openProgramsAndFeaturesToolStripMenuItem, openSystemRestoreToolStripMenuItem, toolStripSeparator19, settingsToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             resources.ApplyResources(toolsToolStripMenuItem, "toolsToolStripMenuItem");
             toolsToolStripMenuItem.DropDownOpening += toolsToolStripMenuItem_DropDownOpening;
@@ -1428,9 +1427,6 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            tryToInstallNETV35ToolStripMenuItem.Name = "tryToInstallNETV35ToolStripMenuItem";
-            resources.ApplyResources(tryToInstallNETV35ToolStripMenuItem, "tryToInstallNETV35ToolStripMenuItem");
-            tryToInstallNETV35ToolStripMenuItem.Click += tryToInstallNETV35ToolStripMenuItem_Click;
 
 
 
@@ -1784,7 +1780,6 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripMenuItem showTreemapToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator28;
         private ToolStripMenuItem viewUnregisteredToolStripMenuItem;
-        private ToolStripMenuItem tryToInstallNETV35ToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator29;
         private ToolStripMenuItem startDiskCleanupToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator30;

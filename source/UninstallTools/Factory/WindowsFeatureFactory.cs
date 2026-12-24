@@ -3,72 +3,67 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Threading;
-using Klocman.IO;
+using System.Management;
+using System.Threading.Tasks;
 using Klocman.Tools;
 using UninstallTools.Properties;
 
-namespace UninstallTools.Factory
+namespace UninstallTools.Factory;
+
+public sealed class WindowsFeatureFactory : IIndependantUninstallerFactory
 {
-    public class WindowsFeatureFactory : IIndependantUninstallerFactory
+    private static readonly string Dism = Path.Combine(Environment.SystemDirectory, "Dism.exe");
+    public static bool IsAvailable => File.Exists(Dism);
+
+    public string DisplayName => Localisation.Progress_AppStores_WinFeatures;
+
+    public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
+        ListGenerationProgress.ListGenerationCallback progressCallback)
     {
-        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
-            ListGenerationProgress.ListGenerationCallback progressCallback)
+        if (!IsAvailable) return [];
+        // A stalled WMI provider must not block shutdown or mutate a partial scan.
+        return Task.Run(QueryEnabledFeatures).WaitAsync(TimeSpan.FromSeconds(40)).GetAwaiter().GetResult();
+    }
+
+    private static List<ApplicationUninstallerEntry> QueryEnabledFeatures()
+    {
+        using var searcher = new ManagementObjectSearcher("SELECT Name, Caption FROM Win32_OptionalFeature WHERE InstallState = 1");
+        searcher.Options.Timeout = TimeSpan.FromSeconds(35);
+        searcher.Options.Rewindable = false;
+        using var features = searcher.Get();
+        var entries = new List<ApplicationUninstallerEntry>();
+        foreach (ManagementObject feature in features)
         {
-            var results = new List<ApplicationUninstallerEntry>();
-            if (Environment.OSVersion.Version < WindowsTools.Windows7) return results;
-
-            Exception error = null;
-            var t = new Thread(() =>
+            using (feature)
             {
-                try
-                {
-                    results.AddRange(WmiQueries.GetWindowsFeatures()
-                        .Where(x => x.Enabled)
-                        .Select(WindowsFeatureToUninstallerEntry));
-                }
-                catch (Exception ex)
-                {
-                    error = ex;
-                }
-            });
-            t.Start();
-
-            t.Join(TimeSpan.FromSeconds(40));
-
-            if (error != null)
-                throw new IOException("Error while collecting Windows Features. If Windows Update is running wait until it finishes and try again. If the error persists try restarting your computer. In case nothing helps, read the KB957310 article.", error);
-            if (t.IsAlive)
-            {
-
-                throw new TimeoutException("WMI query has hung while collecting Windows Features, try restarting your computer. If the error persists read the KB957310 article.");
+                if (CreateEntry(feature["Name"] as string, feature["Caption"] as string) is { } entry)
+                    entries.Add(entry);
             }
-
-            return results;
         }
+        return entries;
+    }
 
-        private static ApplicationUninstallerEntry WindowsFeatureToUninstallerEntry(WindowsFeatureInfo info)
+    internal static ApplicationUninstallerEntry? CreateEntry(string? name, string? caption)
+    {
+        // Only accept a single feature identifier. Captions are display data, never command text.
+        if (string.IsNullOrWhiteSpace(name) ||
+            name.AsSpan().ContainsAnyExcept("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.")) return null;
+
+        var target = $"/online /disable-feature /featurename=\"{name}\"";
+        return new ApplicationUninstallerEntry
         {
-            var displayName = !string.IsNullOrEmpty(info.DisplayName) ? info.DisplayName : info.FeatureName;
-
-            return new ApplicationUninstallerEntry
-            {
-                RawDisplayName = displayName,
-                Comment = info.Description,
-                UninstallString = DismTools.GetDismUninstallString(info.FeatureName, false),
-                QuietUninstallString = DismTools.GetDismUninstallString(info.FeatureName, true),
-                UninstallerKind = UninstallerType.WindowsFeature,
-                Publisher = "Microsoft Corporation",
-                IsValid = true,
-                Is64Bit = ProcessTools.Is64BitProcess ? MachineType.X64 : MachineType.X86,
-                RatingId = "WindowsFeature_" + info.FeatureName
-            };
-        }
-
-        public string DisplayName => Localisation.Progress_AppStores_WinFeatures;
+            RawDisplayName = string.IsNullOrWhiteSpace(caption) ? name : caption,
+            UninstallString = $"\"{Dism}\" /norestart {target}",
+            QuietUninstallString = $"\"{Dism}\" /norestart /quiet {target}",
+            UninstallerKind = UninstallerType.WindowsFeature,
+            Publisher = "Microsoft Corporation",
+            IsValid = true,
+            Is64Bit = Environment.Is64BitProcess ? MachineType.X64 : MachineType.X86,
+            RatingId = "WindowsFeature_" + name
+        };
     }
 }
