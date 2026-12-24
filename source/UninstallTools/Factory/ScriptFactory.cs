@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
@@ -22,8 +23,12 @@ namespace UninstallTools.Factory
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
-            if (!DiscoveryHelper.Script.TryQuery(out var records)) return [];
+            if (!DiscoveryHelper.Script.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
 
             foreach (var dataSet in records)

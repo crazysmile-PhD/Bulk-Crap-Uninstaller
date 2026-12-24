@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -60,9 +61,9 @@ namespace UninstallTools.Factory
                     return true;
                 }
             }
-            catch (SystemException ex)
+            catch (SystemException ex) when (ex is not OperationCanceledException)
             {
-                Trace.WriteLine("Failed to get Scoop info: " + ex);
+                throw new IOException("Failed to get Scoop info.", ex);
             }
 
             return false;
@@ -172,6 +173,10 @@ namespace UninstallTools.Factory
         }
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
             var results = new List<ApplicationUninstallerEntry>();
             if (!GetScoopInfo()) return results;
@@ -198,7 +203,7 @@ namespace UninstallTools.Factory
             results.Add(scoopEntry);
 
 
-            var result = RunScoopCommand("export");
+            var result = DiscoveryQuery.Read(MakeScoopCommand("export").ToProcessStartInfo(), Encoding.Default, cancellationToken);
             if (string.IsNullOrEmpty(result)) return results;
 
             var exeSearcher = new AppExecutablesSearcher();
@@ -391,24 +396,6 @@ namespace UninstallTools.Factory
         }
 
         public string DisplayName => Localisation.Progress_AppStores_Scoop;
-
-        private static string RunScoopCommand(string scoopArgs)
-        {
-            var startInfo = MakeScoopCommand(scoopArgs).ToProcessStartInfo();
-            startInfo.UseShellExecute = false;
-            startInfo.RedirectStandardOutput = true;
-            startInfo.RedirectStandardError = false;
-            startInfo.CreateNoWindow = true;
-            startInfo.StandardOutputEncoding = Encoding.Default;
-
-            using (var process = Process.Start(startInfo))
-            {
-                var sw = Stopwatch.StartNew();
-                var output = process?.StandardOutput.ReadToEnd();
-                Trace.WriteLine($"[Performance] Running command {startInfo.FileName} {startInfo.Arguments} took {sw.ElapsedMilliseconds}ms");
-                return output;
-            }
-        }
 
         private static ProcessStartCommand MakeScoopCommand(string scoopArgs)
         {

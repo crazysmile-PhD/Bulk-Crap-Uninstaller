@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Timers;
 using System.Windows.Forms;
 using Klocman.Extensions;
@@ -18,6 +19,7 @@ namespace Klocman.Forms
         internal LoadingDialogInterface(LoadingDialog dialog)
         {
             Dialog = dialog;
+            CancellationToken = _cancellation.Token;
             _updateTimer = new Timer
             {
                 AutoReset = true,
@@ -26,10 +28,12 @@ namespace Klocman.Forms
             };
             _updateTimer.Elapsed += UpdateTimerOnElapsed;
             _updateTimer.Start();
-            dialog.Disposed += (_, _) =>
+            dialog.Disposed += async (_, _) =>
             {
-                Abort = true;
                 _updateTimer.Dispose();
+                Cancel();
+                try { await _cancelTask.ConfigureAwait(false); }
+                finally { _cancellation.Dispose(); }
             };
         }
 
@@ -41,12 +45,13 @@ namespace Klocman.Forms
             p?.Invoke();
         }
 
-        private int _abort;
-        public bool Abort
-        {
-            get => Volatile.Read(ref _abort) != 0;
-            internal set => Volatile.Write(ref _abort, value ? 1 : 0);
-        }
+        private readonly CancellationTokenSource _cancellation = new();
+        private Task _cancelTask;
+        public CancellationToken CancellationToken { get; }
+        public bool Abort => CancellationToken.IsCancellationRequested;
+
+        // All close requests originate on the UI thread. Notify workers without blocking it.
+        internal void Cancel() => _cancelTask ??= _cancellation.CancelAsync();
 
         private LoadingDialog Dialog { get; }
 

@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Threading;
 using Klocman.Extensions;
 
 namespace UninstallTools.Factory
@@ -33,49 +34,33 @@ namespace UninstallTools.Factory
 
         // Keep "no output" distinct from a nonempty response containing no valid records.
         // Steam adds the client itself only when the list command produced output.
-        internal bool TryQuery(out IEnumerable<Dictionary<string, string>> records)
+        internal bool TryQuery(out IEnumerable<Dictionary<string, string>> records, CancellationToken cancellationToken = default)
         {
             records = [];
             if (!File.Exists(ExecutablePath)) return false;
-            var output = ReadOutput(Query);
-            if (string.IsNullOrEmpty(output) ||
-                (this == WindowsUpdate && output.TrimStart().StartsWith("Error", StringComparison.OrdinalIgnoreCase)))
-                return false;
+            var output = DiscoveryQuery.Read(new ProcessStartInfo(ExecutablePath, Query), Encoding.Unicode, cancellationToken);
+            if (string.IsNullOrEmpty(output)) return false;
 
             records = ParseRecords(output);
             return true;
         }
 
         // The location probe also fails when Steam is not installed. Listing games is a required query.
-        internal static string ProbeSteamLocation() =>
-            File.Exists(Steam.ExecutablePath) ? Steam.ReadOutput("steam", optionalProbe: true) : null;
-
-        private string ReadOutput(string args, bool optionalProbe = false)
-        {
-            var filename = ExecutablePath;
-            using (var process = Process.Start(new ProcessStartInfo(filename, args)
-            {
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = false,
-                CreateNoWindow = true,
-                StandardOutputEncoding = Encoding.Unicode
-            }))
-            {
-                var sw = Stopwatch.StartNew();
-                if (process == null) throw new IOException($"Could not start {Path.GetFileName(filename)}.");
-                var output = process.StandardOutput.ReadToEnd();
-                // Closing stdout can precede process exit. Drain it before waiting to avoid a full pipe.
-                process.WaitForExit();
-                Trace.WriteLine($"[Performance] Running command {filename} {args} took {sw.ElapsedMilliseconds}ms");
-                return CheckOutput(filename, process.ExitCode, output, optionalProbe);
-            }
-        }
+        internal static string ProbeSteamLocation(CancellationToken cancellationToken = default) =>
+            File.Exists(Steam.ExecutablePath)
+                ? DiscoveryQuery.Read(new ProcessStartInfo(Steam.ExecutablePath, "steam"), Encoding.Unicode, cancellationToken, optionalProbe: true)
+                : null;
 
         internal static string CheckOutput(string filename, int exitCode, string output, bool optionalProbe = false)
         {
-            if (exitCode == 0) return output;
-            if (optionalProbe) return null;
+            if (exitCode == 0)
+            {
+                if (string.Equals(Path.GetFileName(filename), WindowsUpdate.FileName, StringComparison.OrdinalIgnoreCase) &&
+                    output.TrimStart().StartsWith("Error", StringComparison.OrdinalIgnoreCase))
+                    throw new IOException($"{WindowsUpdate.FileName} reported a query failure.");
+                return output;
+            }
+            if (optionalProbe && exitCode == 59) return null; // SteamHelper: Steam is not installed.
             // The discovery coordinator reports this failure and continues with the other sources.
             throw new IOException($"{Path.GetFileName(filename)} exited with code 0x{exitCode:X8}.");
         }

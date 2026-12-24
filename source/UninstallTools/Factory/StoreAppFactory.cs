@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
@@ -43,8 +44,12 @@ namespace UninstallTools.Factory
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
-            if (!DiscoveryHelper.Store.TryQuery(out var records)) return [];
+            if (!DiscoveryHelper.Store.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
             var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
 

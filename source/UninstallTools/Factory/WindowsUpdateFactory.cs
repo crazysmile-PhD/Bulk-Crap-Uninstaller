@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Diagnostics;
 using System.Globalization;
 using Klocman.IO;
@@ -16,8 +17,12 @@ namespace UninstallTools.Factory
     public class WindowsUpdateFactory : IIndependantUninstallerFactory
     {
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
-            if (!DiscoveryHelper.WindowsUpdate.TryQuery(out var records)) return [];
+            if (!DiscoveryHelper.WindowsUpdate.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
 
             foreach (var group in records)

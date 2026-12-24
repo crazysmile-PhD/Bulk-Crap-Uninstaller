@@ -14,15 +14,17 @@ namespace UninstallTools.Factory
     internal sealed class ConcurrentApplicationFactory : IDisposable
     {
         private readonly Lock _progressLock = new();
-        private readonly CancellationTokenSource _stop = new();
+        private readonly CancellationTokenSource _stop;
         private readonly Task<List<ApplicationUninstallerEntry>> _scan;
         private ListGenerationProgress? _latest;
         private ListGenerationProgress.ListGenerationCallback? _forward;
 
         public ConcurrentApplicationFactory(
-            Func<ListGenerationProgress.ListGenerationCallback, CancellationToken, List<ApplicationUninstallerEntry>> scan)
+            Func<ListGenerationProgress.ListGenerationCallback, CancellationToken, List<ApplicationUninstallerEntry>> scan,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(scan);
+            _stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             var token = _stop.Token;
             _scan = Task.Run(() => scan(ReportProgress, token), token);
         }

@@ -1,6 +1,7 @@
 ﻿using Klocman.Tools;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -11,58 +12,25 @@ namespace UninstallTools.Factory
 {
     public sealed class ChocolateyFactory : IIndependantUninstallerFactory
     {
-        private static bool GetChocoInfo(out string chocoLocation)
-        {
-            chocoLocation = null;
-            try
-            {
-                var chocoPath = PathTools.GetFullPathOfExecutable("choco.exe");
-                if (string.IsNullOrEmpty(chocoPath)) return false;
-
-                var result = StartProcessAndReadOutput(chocoPath, string.Empty);
-                if (result.StartsWith("Chocolatey", StringComparison.Ordinal))
-                {
-                    chocoLocation = chocoPath;
-                    return true;
-                }
-            }
-            catch (SystemException ex)
-            {
-                Trace.WriteLine("Failed to get Choco info: " + ex);
-            }
-            return false;
-        }
-
         private static readonly string[] NewlineSeparators = StringTools.NewLineChars.ToArray();
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
             var results = new List<ApplicationUninstallerEntry>();
 
 
-            if (!GetChocoInfo(out var chocoFullFilename)) return results;
-            var versionResult = StartProcessAndReadOutput(chocoFullFilename, "--version");
-            if (string.IsNullOrEmpty(versionResult)) return results;
+            var chocoFullFilename = PathTools.GetFullPathOfExecutable("choco.exe");
+            if (string.IsNullOrEmpty(chocoFullFilename)) return results;
+            string Query(string args) => DiscoveryQuery.Read(new ProcessStartInfo(chocoFullFilename, args), Encoding.Default, cancellationToken);
+            var versionString = Query("--version").Trim();
+            if (!Version.TryParse(versionString, out var version))
+                throw new InvalidDataException("Failed to parse Chocolatey version: " + versionString);
 
-            var versionString = versionResult.Trim();
-            string result;
-            if (Version.TryParse(versionString, out var version))
-            {
-                if (version >= new Version(2, 0, 0))
-                {
-                    result = StartProcessAndReadOutput(chocoFullFilename, @"list -nocolor --detail");
-                }
-                else
-                {
-                    result = StartProcessAndReadOutput(chocoFullFilename, @"list -lo -nocolor --detail");
-                }
-            }
-            else
-            {
-                Trace.WriteLine("Failed to parse Chocolatey version: " + versionString);
-                return results;
-            }
-            
+            var result = Query(version.Major >= 2 ? "list -nocolor --detail" : "list -lo -nocolor --detail");
             if (string.IsNullOrEmpty(result)) return results;
 
             var re = new System.Text.RegularExpressions.Regex(@"\n\w.+\r\n Title:");
@@ -177,23 +145,5 @@ namespace UninstallTools.Factory
         }
 
         public string DisplayName => Localisation.Progress_AppStores_Chocolatey;
-
-        private static string StartProcessAndReadOutput(string filename, string args)
-        {
-            using (var process = Process.Start(new ProcessStartInfo(filename, args)
-            {
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = false,
-                CreateNoWindow = true,
-                StandardOutputEncoding = Encoding.Default
-            }))
-            {
-                var sw = Stopwatch.StartNew();
-                var output = process?.StandardOutput.ReadToEnd();
-                Trace.WriteLine($"[Performance] Running command {filename} {args} took {sw.ElapsedMilliseconds}ms");
-                return output;
-            }
-        }
     }
 }

@@ -25,13 +25,23 @@ namespace UninstallTools.Factory
     {
         public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
             ApplicationDiscoveryOptions options, Action<Exception> reportError)
-            => GetUninstallerEntries(callback, options, CreateDefaultIndependentFactories(options), reportError);
+            => GetUninstallerEntries(callback, options, reportError, CancellationToken.None);
+
+        public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
+            ApplicationDiscoveryOptions options, Action<Exception> reportError, CancellationToken cancellationToken)
+            => GetUninstallerEntries(callback, options, CreateDefaultIndependentFactories(options), reportError, cancellationToken);
 
 
         public static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
             ApplicationDiscoveryOptions options, IEnumerable<IIndependantUninstallerFactory> independentFactories,
             Action<Exception> reportError)
+            => GetUninstallerEntries(callback, options, independentFactories, reportError, CancellationToken.None);
+
+        internal static IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback,
+            ApplicationDiscoveryOptions options, IEnumerable<IIndependantUninstallerFactory> independentFactories,
+            Action<Exception> reportError, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (callback == null) throw new ArgumentNullException(nameof(callback));
             if (options == null) throw new ArgumentNullException(nameof(options));
             if (independentFactories == null) throw new ArgumentNullException(nameof(independentFactories));
@@ -42,7 +52,7 @@ namespace UninstallTools.Factory
             var customProgramFiles = options.CustomProgramFiles?.ToArray()
                 ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));
             var startupSources = options.StartupSources?.ToArray() ?? throw new ArgumentException("Startup sources are required", nameof(options));
-            var infoAdder = new InfoAdderManager(options.Automation);
+            var infoAdder = new InfoAdderManager(InfoAdderManager.CreateDefaultInfoAdders(options.Automation, cancellationToken));
             var drives = new PhysicalDriveMap();
             var appInfoCache = options.AppInfoCache;
             var notes = options.CustomNotes;
@@ -66,7 +76,7 @@ namespace UninstallTools.Factory
             }).ToList();
 
             using (var concurrentFactory = new ConcurrentApplicationFactory((progress, stop) =>
-                GetMiscUninstallerEntries(progress, independentFactories, reportError, recordNoteTransfer, stop)))
+                GetMiscUninstallerEntries(progress, independentFactories, reportError, recordNoteTransfer, stop), cancellationToken))
             {
                 IList<ApplicationUninstallerEntry> results;
                 if (options.ScanRegistry)
@@ -117,7 +127,7 @@ namespace UninstallTools.Factory
                     {
                         driveProgress.Inner = report;
                         callback(driveProgress);
-                    }, drives);
+                    }, drives, reportError);
                     Trace.WriteLine($"[Performance] Factory {nameof(DirectoryFactory)} took {sw.ElapsedMilliseconds}ms to finish");
                 }
                 else
@@ -323,7 +333,7 @@ namespace UninstallTools.Factory
                 try
                 {
                     var sw = Stopwatch.StartNew();
-                    var entries = factory.GetUninstallerEntries(ReportNestedProgress);
+                    var entries = factory.GetUninstallerEntries(ReportNestedProgress, cancellationToken);
                     progressFailure?.Throw();
                     cancellationToken.ThrowIfCancellationRequested();
                     ApplicationEntryMerger.MergeResults(otherResults, entries, null, recordNoteTransfer);

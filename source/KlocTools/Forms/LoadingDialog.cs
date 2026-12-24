@@ -159,7 +159,7 @@ namespace Klocman.Forms
         {
             if (_waitForWorkOnCancel && !_workFinished && e.CloseReason == CloseReason.UserClosing)
             {
-                _controller.Abort = true;
+                _controller.Cancel();
                 e.Cancel = true;
             }
             base.OnFormClosing(e);
@@ -167,7 +167,7 @@ namespace Klocman.Forms
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
-            _controller.Abort = true;
+            _controller.Cancel();
             base.OnFormClosed(e);
         }
 

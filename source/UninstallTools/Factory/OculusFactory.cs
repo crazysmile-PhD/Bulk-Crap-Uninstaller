@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.IO;
 using Klocman.Extensions;
 using Klocman.Tools;
@@ -16,8 +17,12 @@ namespace UninstallTools.Factory
     public class OculusFactory : IIndependantUninstallerFactory
     {
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
-            if (!DiscoveryHelper.Oculus.TryQuery(out var records)) return [];
+            if (!DiscoveryHelper.Oculus.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
 
             foreach (var data in records)

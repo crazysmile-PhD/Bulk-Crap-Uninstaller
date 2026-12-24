@@ -5,9 +5,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using Klocman.IO;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
@@ -43,11 +43,15 @@ namespace UninstallTools.Factory
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
+            => GetUninstallerEntries(progressCallback, CancellationToken.None);
+
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
+            CancellationToken cancellationToken)
         {
-            var steamLocation = ResolveSteamLocation(DiscoveryHelper.ProbeSteamLocation());
+            var steamLocation = ResolveSteamLocation(DiscoveryHelper.ProbeSteamLocation(cancellationToken));
             if (steamLocation == null) return [];
 
-            if (!DiscoveryHelper.Steam.TryQuery(out var records)) return [];
+            if (!DiscoveryHelper.Steam.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
 
             foreach (var data in records)
@@ -104,35 +108,29 @@ namespace UninstallTools.Factory
             if (target.UninstallerKind != UninstallerType.Steam ||
                 string.IsNullOrWhiteSpace(target.InstallLocation) || !Path.IsPathFullyQualified(target.InstallLocation) ||
                 !TryGetAppId(target.RatingId, out var appId))
-                return Enumerable.Empty<IJunkResult>();
+                yield break;
 
-            var results = new List<IJunkResult>();
-            try
+            var directory = new DirectoryInfo(target.InstallLocation);
+            if (!string.Equals(directory.Parent?.Name, "common", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(directory.Parent?.Parent?.Name, "steamapps", StringComparison.OrdinalIgnoreCase))
+                yield break;
+
+            var appIdStr = appId.ToString(CultureInfo.InvariantCulture);
+            foreach (var cacheFolderName in TempFolderNames)
             {
-                var d = new DirectoryInfo(target.InstallLocation);
-                if (string.Equals(d.Parent?.Name, "common", StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(d.Parent?.Parent?.Name, "steamapps", StringComparison.OrdinalIgnoreCase))
+                var subpath = Path.Combine(directory.Parent.Parent.FullName, cacheFolderName, appIdStr);
+                try
                 {
-                    var libraryDir = d.Parent.Parent.FullName;
-                    var appIdStr = appId.ToString(CultureInfo.InvariantCulture);
-                    foreach (var cacheFolderName in TempFolderNames)
-                    {
-                        var subpath = Path.Combine(libraryDir, cacheFolderName, appIdStr);
-                        if (Directory.Exists(subpath))
-                        {
-                            var junk = new FileSystemJunk(new DirectoryInfo(subpath), target, this);
-                            junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-                            junk.Confidence.Add(4);
-                            results.Add(junk);
-                        }
-                    }
+                    if ((File.GetAttributes(subpath) & FileAttributes.Directory) == 0) continue;
                 }
+                catch (FileNotFoundException) { continue; }
+                catch (DirectoryNotFoundException) { continue; }
+
+                var junk = new FileSystemJunk(new DirectoryInfo(subpath), target, this);
+                junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                junk.Confidence.Add(4);
+                yield return junk;
             }
-            catch (SystemException e)
-            {
-                Console.WriteLine(e);
-            }
-            return results;
         }
 
         public string CategoryName { get; } = Localisation.UninstallerType_Steam;

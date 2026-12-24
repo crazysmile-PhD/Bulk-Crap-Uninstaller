@@ -40,7 +40,7 @@ public class LoadingDialogCancellationTests
                     timer.Stop();
                     dialog.Close();
                     remainedVisible = dialog.Visible;
-                    cancelRequested = controller.Abort;
+                    cancelRequested = controller.Abort && controller.CancellationToken.IsCancellationRequested;
                     release.Set();
                 };
                 timer.Start();

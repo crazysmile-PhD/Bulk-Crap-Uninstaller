@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Klocman.Extensions;
 
 namespace UninstallTools.Factory.InfoAdders
@@ -26,6 +27,10 @@ namespace UninstallTools.Factory.InfoAdders
 
 
         public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(UninstallAutomationOptions automation)
+            => CreateDefaultInfoAdders(automation, CancellationToken.None);
+
+        internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(UninstallAutomationOptions automation,
+            CancellationToken cancellationToken)
         {
             if (automation == null) throw new ArgumentNullException(nameof(automation));
 
@@ -34,7 +39,7 @@ namespace UninstallTools.Factory.InfoAdders
                 () => new AppExecutablesSearcher(),
                 () => new BasicIconGetter(),
                 () => new ExecutableAttributeExtractor(),
-                () => new FastSizeGenerator(),
+                () => new FastSizeGenerator(cancellationToken),
                 () => new FileIconGetter(),
                 () => new GenerateSteamHelperStrings(automation.Enabled),
                 () => new InnoSetupQuietUninstallStringGenerator(automation.Enabled),

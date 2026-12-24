@@ -164,14 +164,16 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         // A cleanup prompt must wait for a new inventory while the outer operation keeps the UI locked.
         internal bool RefreshForCleanup()
         {
-            if (ListRefreshIsRunning || CheckIsAppDisposed()) return false;
-            RefreshInventory(true);
-            return Snapshot.CanClean && HasCurrentSources;
+            // Cancellation is already handled by the loading dialog. Do not warn twice on failure.
+            if (!RefreshInventory(true)) return false;
+            if (Snapshot.CanClean && HasCurrentSources) return true;
+            MessageBoxes.IncompleteScan(true, Snapshot.Warnings);
+            return false;
         }
 
-        private void RefreshInventory(bool waitForCompletion)
+        private bool RefreshInventory(bool waitForCompletion)
         {
-            if (ListRefreshIsRunning || CheckIsAppDisposed()) return;
+            if (ListRefreshIsRunning || CheckIsAppDisposed()) return false;
             Snapshot = InventorySnapshot.Empty;
             RefreshRequired = false;
             ListRefreshIsRunning = true;
@@ -228,7 +230,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 var error = LoadingDialog.ShowDialog(Form.ActiveForm ?? _reference,
                     Localisable.LoadingDialogTitlePopulatingList, Discover, waitForWorkOnCancel: true);
                 Finish(error);
-                return;
+                return error == null;
             }
 
             var dialog = LoadingDialog.Show(_reference, Localisable.LoadingDialogTitlePopulatingList,
@@ -240,6 +242,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 Finish(dialog.Error);
             };
             dialog.StartWork(waitForWorkOnCancel: true);
+            return true;
         }
 
         public void InvertSelectedItems(object sender, EventArgs e)
@@ -279,7 +282,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             var snapshot = InventorySnapshot.Discover(options, Program.AssemblyLocation.FullName, reportError =>
             {
-                var entries = ApplicationUninstallerFactory.GetUninstallerEntries(ReportProgress, options, reportError);
+                var entries = ApplicationUninstallerFactory.GetUninstallerEntries(ReportProgress, options, reportError, dialogInterface.CancellationToken);
                 if (!string.IsNullOrEmpty(Program.InstalledRegistryKeyName))
                     entries.RemoveAll(x => PathTools.PathsEqual(x.RegistryKeyName, Program.InstalledRegistryKeyName));
                 return entries;
