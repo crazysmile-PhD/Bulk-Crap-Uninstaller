@@ -45,10 +45,7 @@ internal sealed class RemovalLocations
         AddBelow(Environment.GetFolderPath(SpecialFolder.ProgramFiles), "WindowsApps", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.ProgramFilesX86), "WindowsApps", true);
         Add(Path.GetTempPath(), false);
-        var application = new DirectoryInfo(AppContext.BaseDirectory);
-        if (application.Name.StartsWith("win-x", StringComparison.OrdinalIgnoreCase) && application.Parent != null)
-            application = application.Parent;
-        Add(application.FullName, true);
+        Add(AppContext.BaseDirectory, true);
         if (programRoots != null)
             foreach (var root in programRoots) Add(root, false);
     }

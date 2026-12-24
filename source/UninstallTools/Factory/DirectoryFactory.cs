@@ -283,7 +283,7 @@ namespace UninstallTools.Factory
                 var entry = new ApplicationUninstallerEntry();
 
 
-                if (level > 0 && directory.Name.StartsWithAny(AppExecutablesSearcher.BinaryDirectoryNames, StringComparison.OrdinalIgnoreCase))
+                if (level > 0 && AppExecutablesSearcher.IsBinaryDirectory(directory.Name))
                 {
                     entry.InstallLocation = directory.Parent?.FullName;
                     entry.RawDisplayName = directory.Parent?.Name;

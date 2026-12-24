@@ -506,9 +506,6 @@
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Erzeuge eine PowerShell entfernungs script für Store Programme</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Beheben von Installationsproblemen</value>
-  </data>
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Starte Disk Cleanup</value>
   </data>

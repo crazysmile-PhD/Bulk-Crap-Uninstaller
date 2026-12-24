@@ -515,9 +515,6 @@
   <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
     <value>Взять ответственность на себя</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Решить проблемы удаления...</value>
-  </data>
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Запустить очистку диска</value>
   </data>

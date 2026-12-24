@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using Klocman.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
 
 namespace BulkCrapUninstallerTests;
 
@@ -44,6 +45,15 @@ internal sealed class PromptTests
         check.Checked = true;
         Assert.IsTrue(page.DefaultButton!.Enabled);
         Assert.IsTrue(page.AllowCancel);
+    }
+
+    [TestMethod]
+    public void BinariesAreRecognizedWithoutVersionTables()
+    {
+        foreach (var path in new[] { "Win11-ARM64", "Win99.x64", "BINARIES", "client64", "Application", "-aarch64", ".ia-32", "x86-64" })
+            Assert.IsTrue(AppExecutablesSearcher.IsBinaryDirectory(path), path);
+        foreach (var path in new[] { "", ".app", "data", "en-US", "user-x64", "docs" })
+            Assert.IsFalse(AppExecutablesSearcher.IsBinaryDirectory(path), path);
     }
 
     [TestMethod]

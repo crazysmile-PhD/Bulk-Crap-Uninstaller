@@ -470,9 +470,6 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>從目錄解除安裝</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>移除問題解答</value>
-  </data>
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>啟動硬碟清理</value>
   </data>

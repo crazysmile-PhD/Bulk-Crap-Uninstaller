@@ -521,9 +521,6 @@
   <data name="targetMenuItem.Text" xml:space="preserve">
     <value>Eltávolítás ablak, mappa vagy fájl segítségével...</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Eltávolítási problémák hibaelhárítása...</value>
-  </data>
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Lemezkarbantartó indítása</value>
   </data>

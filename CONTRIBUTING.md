@@ -36,13 +36,10 @@ The best way is to push any changes you wish to make to your fork of this reposi
 Try to limit the contents of your PRs to a single bug fix or a single feature (it's best to create a new branch for each bugfix or feature). This makes it much easier to review and verify, and makes merging easier.
 
 ### How to set up your environment
-Visual Studio 2026 version 18.12 or later and the .NET 11 SDK are required to compile the source. You need the `.NET desktop development` and `Desktop development with C++` workloads. Optionally get the `Class Designer` component if you wish to view/edit the included class diagrams.
+Use the .NET 11 SDK on Windows 11. If you use Visual Studio, install the .NET desktop development workload. The SDK builds all projects, including the native .NET app hosts.
 
-The source should compile from within VS without any extra work. If the compile fails the first time, try to Rebuild Solution.
+Run `dotnet test source/BulkCrapUninstallerTests/BulkCrapUninstallerTests.csproj -c Release`. CI also checks disposable Windows Installer packages, directory links, registry backups and installation on native x64 and ARM64 runners.
 
-Some of the tests require running as 64bit to pass, or some specific applications to be installed.
-
-### Overview of the codebase
 The codebase is split into the user interfaces (BCU-Console and BulkCrapUninstaller), libraries that do the actual work (UninstallTools), and small helper applications (SteamHelper, StoreAppHelper).
 
 The helpers adapt different kinds of applications into something that BCUninstaller can easily digest, and decouple highly specialized code from the main application. All of the helpers use CLI to talk with the UninstallTools library, and can be freely used by themselves in batch scripts and such.

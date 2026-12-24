@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Management;
@@ -279,58 +278,6 @@ namespace Klocman.Tools
             throw new FormatException(Localisation.Error_SeparateArgsFromCommand_NoDot + "\n" + fullCommand);
         }
 
-
-
-
-
-        public static void SetDefaultCulture(CultureInfo culture)
-        {
-            var type = typeof(CultureInfo);
-
-            if (Environment.Version.Major < 4)
-            {
-
-                try
-                {
-                    type.InvokeMember("m_userDefaultCulture",
-                        BindingFlags.SetField | BindingFlags.NonPublic | BindingFlags.Static,
-                        null,
-                        culture,
-                        new object[] { culture });
-
-                    type.InvokeMember("m_userDefaultUICulture",
-                        BindingFlags.SetField | BindingFlags.NonPublic | BindingFlags.Static,
-                        null,
-                        culture,
-                        new object[] { culture });
-
-                    return;
-                }
-                catch
-                {
-
-                }
-            }
-
-            try
-            {
-                type.InvokeMember("s_userDefaultCulture",
-                    BindingFlags.SetField | BindingFlags.NonPublic | BindingFlags.Static,
-                    null,
-                    culture,
-                    new object[] { culture });
-
-                type.InvokeMember("s_userDefaultUICulture",
-                    BindingFlags.SetField | BindingFlags.NonPublic | BindingFlags.Static,
-                    null,
-                    culture,
-                    new object[] { culture });
-            }
-            catch
-            {
-
-            }
-        }
 
 
 

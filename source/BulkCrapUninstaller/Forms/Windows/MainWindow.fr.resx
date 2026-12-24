@@ -503,9 +503,6 @@
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>Filtres &amp;Rapides</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Résoudre les problèmes de désinstallation...</value>
-  </data>
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Lancer le Nettoyage de disque</value>
   </data>

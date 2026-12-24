@@ -100,12 +100,7 @@ namespace BulkCrapUninstaller
             IsAfterUpgrade = false;
             try
             {
-                var dir = AssemblyLocation;
-
-                if (dir.Name.StartsWith("win-") && dir.Parent != null &&
-                    File.Exists(Path.Combine(dir.Parent.FullName, exeName + ".exe"))) dir = dir.Parent;
-
-                var settingsDir = dir.FullName;
+                var settingsDir = AssemblyLocation.FullName;
                 ConfigFileFullname = Path.Combine(settingsDir, exeName + ".settings");
 
                 PortableSettingsProvider.PortableSettingsProvider.AppSettingsPathOverride = settingsDir;

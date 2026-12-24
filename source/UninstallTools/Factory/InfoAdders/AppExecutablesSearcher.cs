@@ -14,21 +14,23 @@ namespace UninstallTools.Factory.InfoAdders
 {
     public class AppExecutablesSearcher : IMissingInfoAdder
     {
-        internal static readonly string[] BinaryDirectoryNames;
+        private static readonly string[] BinaryRoots = ["bin", "program", "client", "app", "win"];
+        private static readonly string[] Architectures =
+            ["arm64", "aarch64", "32", "64", "x32", "x64", "x86", "ia32", "ia64", "ia-32", "ia-64"];
 
-        static AppExecutablesSearcher()
+        // A root already covers all its suffixes, including version and architecture.
+        internal static bool IsBinaryDirectory(ReadOnlySpan<char> name)
         {
-            var postfixes = new List<string> {"arm64", "aarch64", "32", "64", "x32", "x64", "x86", "x86-64", "ia32", "ia64", "ia-32", "ia-64" };
-            var connectors = new[] { "-", "_", " ", "." };
-            postfixes.AddRange(connectors.SelectMany(c => postfixes.Select(p => c + p)).ToList());
-            var prefixes = new[] { "bin", "binaries", "program", "client", "app", "application", "win", "win7", "win8", "win81", "win10" };
+            if (name.IsEmpty) return false;
+            if (name[0] is '-' or '_' or ' ' or '.')
+                name = name[1..];
+            else
+                foreach (var root in BinaryRoots)
+                    if (name.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return true;
 
-            var names = new List<string>();
-            names.AddRange(prefixes);
-            names.AddRange(postfixes);
-            names.AddRange(prefixes.SelectMany(pr => postfixes.Select(po => pr + po)));
-
-            BinaryDirectoryNames = names.ToArray();
+            foreach (var architecture in Architectures)
+                if (name.StartsWith(architecture, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         public string[] CanProduceValueNames { get; } = {
@@ -86,7 +88,7 @@ namespace UninstallTools.Factory.InfoAdders
                 try
                 {
                     var subName = subdir.Name;
-                    if (subName.StartsWithAny(BinaryDirectoryNames, StringComparison.OrdinalIgnoreCase))
+                    if (IsBinaryDirectory(subName))
                     {
                         binSubdirs.Add(subdir);
                         results.AddRange(subdir.GetFiles("*.exe", SearchOption.TopDirectoryOnly));

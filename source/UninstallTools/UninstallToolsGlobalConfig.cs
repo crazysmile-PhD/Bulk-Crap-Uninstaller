@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using Klocman.Extensions;
 using Klocman;
 using Klocman.Tools;
@@ -14,15 +13,7 @@ namespace UninstallTools
     {
         static UninstallToolsGlobalConfig()
         {
-            AssemblyLocation = Assembly.GetExecutingAssembly().Location;
-            if (AssemblyLocation.ContainsAny(new[] { ".dll", ".exe" }, StringComparison.OrdinalIgnoreCase))
-                AssemblyLocation = PathTools.GetDirectory(AssemblyLocation);
-
-            var dir = new DirectoryInfo(AssemblyLocation);
-            if (dir.Name.StartsWith("win-x") && dir.Parent != null)
-                dir = dir.Parent;
-            AppLocation = dir.FullName;
-
+            AssemblyLocation = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
             UninstallerAutomatizerPath = Path.Combine(AssemblyLocation, @"UninstallerAutomatizer.exe");
             UninstallerAutomatizerExists = File.Exists(UninstallerAutomatizerPath);
 
@@ -52,7 +43,6 @@ namespace UninstallTools
 
 
         internal static string AssemblyLocation { get; }
-        internal static string AppLocation { get; }
 
 
 

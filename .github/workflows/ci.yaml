@@ -63,7 +63,7 @@ jobs:
       with:
         name: strict-managed-diagnostics_${{ github.sha }}
         path: diagnostics/*.log
-        if-no-files-found: warn
+        if-no-files-found: error
     - name: Report strict analysis results
       if: always() && (steps.strict-restore.outcome != 'success' || steps.fallback-restore.outcome == 'failure' || steps.collect.outcome != 'success' || steps.strict-tests.outcome != 'success' || steps.strict-managed.outcome != 'success')
       shell: pwsh
@@ -145,43 +145,32 @@ jobs:
     - name: Enforce strict project analysis
       run: msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
 
-  strict-native:
-    runs-on: windows-2025
-
-    steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
-    - name: Run strict native analysis
-      id: strict-native
-      continue-on-error: true
-      run: msbuild source\BCU-launcher\BCU-launcher.vcxproj /t:Rebuild /p:Configuration=Release /p:Platform=Win32 /p:StrictCI=true /warnaserror /m /verbosity:minimal
-    - name: Report strict native analysis results
-      if: steps.strict-native.outcome != 'success'
-      shell: pwsh
-      run: Write-Output '::warning::Strict native analysis reported issues; see the preceding step logs. This check is temporarily non-blocking.'
-
   build:
-    runs-on: windows-2025
+    name: Windows tests and package (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
 
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
     - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
       with:
         dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
 
-    - name: Restore
+    - name: Verify native runner and build tests
       shell: pwsh
       run: |
-        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-        exit $LASTEXITCODE
-
-    # Build and test before publishing; publish can leave referenced helper
-    # outputs without the runtimeconfig/deps files needed by the test project.
-    - name: Build tests
-      run: msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+        $arch = [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()
+        if ($arch -ne '${{ matrix.arch }}') { throw "Unexpected process architecture $arch" }
+        Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture
+        dotnet --info
+        dotnet build source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj -c Release
 
     - name: Test
       run: >
@@ -208,23 +197,47 @@ jobs:
       if: always()
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
-        name: windows-test-results_${{ github.sha }}
+        name: windows-test-results_${{ matrix.arch }}_${{ github.sha }}
         path: TestResults\*.trx
-        if-no-files-found: warn
+        if-no-files-found: error
 
-    - name: Build
-      run: >
-           msbuild source\BulkCrapUninstaller.sln /t:Publish /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
-           /p:filealignment=512 /p:DeployOnBuild=true /p:PublishSingleFile=False /p:SelfContained=False /p:PublishReadyToRun=false /p:PublishTrimmed=False
-           /p:PublishProtocol=FileSystem /p:PublishDir="${{ github.workspace }}\bin\publish"
+    - name: Publish native self-contained apps
+      run: dotnet msbuild publish.proj -p:Architecture=${{ matrix.arch }} -verbosity:minimal
 
-    - name: Build launcher
-      run: >
-           msbuild "source\BCU-launcher\BCU-launcher.vcxproj" /t:Build /p:Configuration=Release /p:Platform=Win32 /m /verbosity:minimal
+    - name: Build and verify installer
+      timeout-minutes: 8
+      shell: pwsh
+      run: |
+        $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+        & $compiler /Qp /DArchitecture=${{ matrix.arch }} installer\BcuSetup.iss
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $setup = Get-Item installer\Output\*_setup.exe -ErrorAction Stop
+        $destination = Join-Path $env:RUNNER_TEMP "BCU test $([guid]::NewGuid())"
+        $install = Start-Process $setup.FullName -ArgumentList @('/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES', '/NOICONS', "/DIR=`"$destination`"") -Wait -PassThru
+        if ($install.ExitCode -ne 0) { throw "Install failed with $($install.ExitCode)" }
+        $expected = Resolve-Path 'bin\publish\win-${{ matrix.arch }}'
+        foreach ($name in 'BCUninstaller.exe','BCUninstaller.dll','HelperTools.dll','coreclr.dll') {
+          $original = Get-FileHash (Join-Path $expected $name)
+          $installed = Get-FileHash (Join-Path $destination $name)
+          if ($original.Hash -ne $installed.Hash) { throw "Incorrect installed file $name" }
+        }
+        $sentinel = Join-Path $destination 'user.log'
+        Set-Content $sentinel 'User file'
+        $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES' -PassThru -Wait
+        if ($uninstall.ExitCode -ne 0 -or (Test-Path (Join-Path $destination 'BCUninstaller.exe'))) { throw 'Uninstall failed' }
+        if ((Get-Content $sentinel -Raw).Trim() -ne 'User file') { throw 'Uninstaller touched a user file' }
 
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
       with:
-        name: ${{ github.event.repository.name }}_${{ github.sha }}
-        path: bin\publish
-
-
+        name: BCU-${{ matrix.arch }}_${{ github.sha }}
+        path: bin\publish\win-${{ matrix.arch }}
+        retention-days: 5
+        if-no-files-found: error
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
+      with:
+        name: BCU-setup-${{ matrix.arch }}_${{ github.sha }}
+        path: installer\Output\*_setup.exe
+        retention-days: 5
+        if-no-files-found: error

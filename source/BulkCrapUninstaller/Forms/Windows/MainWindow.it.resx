@@ -509,9 +509,6 @@
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>Filtro &amp;rapido</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Risoluzione dei problemi di disinstallazione...</value>
-  </data>
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Avvia pulizia disco</value>
   </data>

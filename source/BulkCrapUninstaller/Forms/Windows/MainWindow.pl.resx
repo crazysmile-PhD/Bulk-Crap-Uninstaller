@@ -482,9 +482,6 @@
   <data name="includeToolStripMenuItem.Text" xml:space="preserve">
     <value>Załącz</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Rozwiązywanie problemów z odinstalowaniem...</value>
-  </data>
   <data name="advancedApplicationsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Domyślne filtry</value>
   </data>

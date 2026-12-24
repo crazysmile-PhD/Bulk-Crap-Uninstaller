@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Threading;
 
 namespace BulkCrapUninstaller
 {
@@ -203,10 +202,10 @@ namespace BulkCrapUninstaller
                 StringComparison.OrdinalIgnoreCase))
                 currentCulture = EnUsCulture;
 
-            ProcessTools.SetDefaultCulture(currentCulture);
-            var thread = Thread.CurrentThread;
-            thread.CurrentCulture = currentCulture;
-            thread.CurrentUICulture = currentCulture;
+            CultureInfo.DefaultThreadCurrentCulture = currentCulture;
+            CultureInfo.DefaultThreadCurrentUICulture = currentCulture;
+            CultureInfo.CurrentCulture = currentCulture;
+            CultureInfo.CurrentUICulture = currentCulture;
         }
     }
 }

@@ -506,9 +506,6 @@
   <data name="modifyToolStripMenuItem.Text" xml:space="preserve">
     <value>Wijzigen</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Foutopsporing de-installatie problemen</value>
-  </data>
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Start schijfopruiming</value>
   </data>

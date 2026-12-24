@@ -49,7 +49,7 @@ internal sealed class CleanupOwnership
         if (!file.CanReview) return false;
         var candidate = PathTools.NormalizeFilesystemPathForComparison(file.ReviewedPath);
         if (candidate == null || _files.HasOtherOwnerBelow(candidate, app) ||
-            PathTools.IsFilesystemPathInsideBasePath(file.ReviewedPath, UninstallToolsGlobalConfig.AppLocation, true))
+            PathTools.IsFilesystemPathInsideBasePath(file.ReviewedPath, UninstallToolsGlobalConfig.AssemblyLocation, true))
             return false;
 
         if (!_files.HasOtherOwnerAbove(candidate, app, out var host)) return true;

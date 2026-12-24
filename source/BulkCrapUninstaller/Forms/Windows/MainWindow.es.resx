@@ -524,9 +524,6 @@
   <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
     <value>Tomar posesión</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Solucionar problemas de desinstalación...</value>
-  </data>
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Redimensionar automáticamente todas las columnas</value>
   </data>

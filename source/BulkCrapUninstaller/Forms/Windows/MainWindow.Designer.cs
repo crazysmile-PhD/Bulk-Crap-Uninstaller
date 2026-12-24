@@ -209,7 +209,6 @@ namespace BulkCrapUninstaller.Forms
             targetMenuItem = new ToolStripMenuItem();
             uninstallFromDirectoryToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator13 = new ToolStripSeparator();
-            troubleshootUninstallProblemsToolStripMenuItem = new ToolStripMenuItem();
             startDiskCleanupToolStripMenuItem = new ToolStripMenuItem();
             createRestorePointToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator29 = new ToolStripSeparator();
@@ -1373,7 +1372,7 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openStartupManagerToolStripMenuItem, toolStripSeparator25, cleanUpProgramFilesToolStripMenuItem, targetMenuItem, uninstallFromDirectoryToolStripMenuItem, toolStripSeparator13, troubleshootUninstallProblemsToolStripMenuItem, startDiskCleanupToolStripMenuItem, createRestorePointToolStripMenuItem, toolStripSeparator29, openProgramsAndFeaturesToolStripMenuItem, openSystemRestoreToolStripMenuItem, toolStripSeparator19, settingsToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openStartupManagerToolStripMenuItem, toolStripSeparator25, cleanUpProgramFilesToolStripMenuItem, targetMenuItem, uninstallFromDirectoryToolStripMenuItem, toolStripSeparator13, startDiskCleanupToolStripMenuItem, createRestorePointToolStripMenuItem, toolStripSeparator29, openProgramsAndFeaturesToolStripMenuItem, openSystemRestoreToolStripMenuItem, toolStripSeparator19, settingsToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             resources.ApplyResources(toolsToolStripMenuItem, "toolsToolStripMenuItem");
             toolsToolStripMenuItem.DropDownOpening += toolsToolStripMenuItem_DropDownOpening;
@@ -1415,9 +1414,6 @@ namespace BulkCrapUninstaller.Forms
 
 
 
-            troubleshootUninstallProblemsToolStripMenuItem.Name = "troubleshootUninstallProblemsToolStripMenuItem";
-            resources.ApplyResources(troubleshootUninstallProblemsToolStripMenuItem, "troubleshootUninstallProblemsToolStripMenuItem");
-            troubleshootUninstallProblemsToolStripMenuItem.Click += troubleshootUninstallProblemsToolStripMenuItem_Click;
 
 
 
@@ -1785,7 +1781,6 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripSeparator toolStripSeparator30;
         private ToolStripMenuItem exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem;
         private ToolStripMenuItem exportToABatchUninstallScriptToolStripMenuItem;
-        private ToolStripMenuItem troubleshootUninstallProblemsToolStripMenuItem;
         private ToolStripMenuItem filteringToolStripMenuItem;
         private ToolStripMenuItem basicApplicationsToolStripMenuItem;
         private ToolStripMenuItem advancedApplicationsToolStripMenuItem;

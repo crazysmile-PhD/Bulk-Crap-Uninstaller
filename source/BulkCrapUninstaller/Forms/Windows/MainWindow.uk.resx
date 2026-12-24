@@ -527,9 +527,6 @@
   <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
     <value>Взяти права власника</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Вирішити проблеми видалення...</value>
-  </data>
   <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
     <value>Запустити очищення диска</value>
   </data>

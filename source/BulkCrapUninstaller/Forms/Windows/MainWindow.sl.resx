@@ -510,9 +510,6 @@
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Hitri filtri</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Odpravljanje težav pri odstranjevanju...</value>
-  </data>
   <metadata name="toolStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>628, 17</value>
   </metadata>

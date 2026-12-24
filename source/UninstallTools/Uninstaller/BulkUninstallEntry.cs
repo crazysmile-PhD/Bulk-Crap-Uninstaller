@@ -373,7 +373,7 @@ namespace UninstallTools.Uninstaller
                         {
 
                             if (!UninstallerEntry.QuietUninstallerIsCLI() && !UninstallerEntry.QuietUninstallString
-                                .Contains(UninstallToolsGlobalConfig.AppLocation, StringComparison.OrdinalIgnoreCase))
+                                .Contains(UninstallToolsGlobalConfig.AssemblyLocation, StringComparison.OrdinalIgnoreCase))
                             {
                                 var processIds = SafeGetProcessIds(watch.Processes).ToArray();
 

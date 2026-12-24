@@ -59,7 +59,7 @@ namespace UninstallTools.Junk.Finders.Misc
 
                     if (string.IsNullOrEmpty(target) ||
                         PathTools.SubPathIsInsideBasePath(syspath, target, true, true) ||
-                        PathTools.SubPathIsInsideBasePath(UninstallToolsGlobalConfig.AppLocation, target, true, true))
+                        PathTools.SubPathIsInsideBasePath(UninstallToolsGlobalConfig.AssemblyLocation, target, true, true))
                         continue;
 
                     results.Add(new Shortcut(linkFilename, target));
