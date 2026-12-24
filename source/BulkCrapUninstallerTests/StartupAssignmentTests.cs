@@ -157,7 +157,7 @@ namespace BulkCrapUninstallerTests
         {
             public FakeStartup(string name, string path) { ProgramNameTrimmed = name; CommandFilePath = path; }
             public override bool Disabled { get; set; }
-            public override void Delete() => throw new NotSupportedException();
+            internal override void DeleteCore() => throw new NotSupportedException();
             public override bool StillExists() => true;
             public override void CreateBackup(string backupPath) => throw new NotSupportedException();
         }

@@ -3,165 +3,76 @@
     Apache License Version 2.0
 */
 
+#nullable enable
+using System;
 using System.IO;
-using Klocman.Extensions;
-using Klocman.Resources;
+using Klocman;
 using Klocman.Tools;
+using Microsoft.Win32;
 
-namespace UninstallTools.Startup.Normal
+namespace UninstallTools.Startup.Normal;
+
+public sealed class StartupEntry : StartupEntryBase
 {
+    private bool _disabled;
 
-
-
-    public sealed class StartupEntry : StartupEntryBase
+    internal StartupEntry(StartupPointData point, string name, string value, RegistryValueKind kind, bool disabled,
+        FileSystemGuard.Identity? shortcut = null)
     {
-        internal bool AllUsersStore;
-        internal bool DisabledStore;
+        Point = point;
+        EntryLongName = name;
+        ParentShortName = point.Name;
+        ParentLongName = point.Path;
+        RawValue = value;
+        ValueKind = kind;
+        _disabled = disabled;
+        Shortcut = shortcut;
+        Command = kind == RegistryValueKind.ExpandString ? Environment.ExpandEnvironmentVariables(value) : value;
+        ProgramName = point.IsRegKey ? name : Path.GetFileNameWithoutExtension(name);
+        CommandFilePath = ProcessCommandString(Command);
+        if (!string.IsNullOrEmpty(CommandFilePath)) FillInformationFromFile(CommandFilePath);
+        if (string.IsNullOrEmpty(ProgramName)) ProgramName = ProgramNameTrimmed ?? name;
+        if (string.IsNullOrEmpty(ProgramNameTrimmed))
+            ProgramNameTrimmed = StringTools.StripStringFromVersionNumber(ProgramName);
+    }
 
-        internal StartupEntry(StartupPointData dataPoint, string fileName, string targetString)
+    internal StartupPointData Point { get; private set; }
+    internal string RawValue { get; }
+    internal RegistryValueKind ValueKind { get; }
+    internal FileSystemGuard.Identity? Shortcut { get; private set; }
+    public bool IsRegKey => Point.IsRegKey;
+    public bool IsRunOnce => Point.IsRunOnce;
+
+    public override bool Disabled
+    {
+        get => _disabled;
+        set
         {
-            AllUsersStore = dataPoint.AllUsers;
-            IsRegKey = dataPoint.IsRegKey;
-            IsRunOnce = dataPoint.IsRunOnce;
-            EntryLongName = fileName;
-            ParentShortName = dataPoint.Name;
-            ParentLongName = dataPoint.Path?.TrimEnd('\\');
-
-            Command = targetString ?? string.Empty;
-
-            if (!string.IsNullOrEmpty(EntryLongName))
-                ProgramName = IsRegKey ? EntryLongName : Path.GetFileNameWithoutExtension(EntryLongName);
-
-            if (!string.IsNullOrEmpty(targetString))
-            {
-                CommandFilePath = ProcessCommandString(Command);
-
-                if (CommandFilePath != null)
-                    FillInformationFromFile(CommandFilePath);
-
-                if (string.IsNullOrEmpty(ProgramName))
-                    ProgramName = ProgramNameTrimmed;
-            }
-
-            if (string.IsNullOrEmpty(ProgramName))
-                ProgramName = targetString ?? dataPoint.Name ?? CommonStrings.Unknown;
-            if (string.IsNullOrEmpty(ProgramNameTrimmed))
-                ProgramNameTrimmed = StringTools.StripStringFromVersionNumber(ProgramName);
-        }
-
-
-
-
-
-        public override bool Disabled
-        {
-            get { return DisabledStore; }
-            set
-            {
-                if (value != DisabledStore)
-                {
-                    if (value)
-                    {
-                        StartupEntryManager.Disable(this);
-                    }
-                    else
-                    {
-                        StartupEntryManager.Enable(this);
-                    }
-
-                    DisabledStore = value;
-                }
-            }
-        }
-
-
-
-
-        public bool AllUsers
-        {
-            get { return AllUsersStore; }
-            set
-            {
-                if (AllUsersStore != value)
-                {
-                    StartupEntryManager.SetAllUsers(this, value);
-                }
-            }
-        }
-
-
-
-
-        public bool IsRegKey { get; internal set; }
-
-
-
-
-        public bool IsRunOnce { get; internal set; }
-
-
-
-
-        public override string EntryLongName { get; protected set; }
-
-
-
-
-        internal string BackupPath { get; set; }
-
-
-
-
-        public override void Delete()
-        {
-            StartupEntryManager.Delete(this);
-        }
-
-
-
-
-
-        public override bool StillExists()
-        {
-            try
-            {
-                if (Disabled)
-                    return StartupEntryManager.DisableFunctions.StillExists(this);
-
-                if (!IsRegKey) return File.Exists(FullLongName);
-
-                using (var key = RegistryTools.OpenRegistryKey(ParentLongName))
-                    return key != null && !string.IsNullOrEmpty(key.GetStringSafe(EntryLongName));
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-
-        internal void SetParentFancyName(string newValue)
-        {
-            ParentShortName = newValue;
-        }
-
-
-        internal void SetParentLongName(string newValue)
-        {
-            ParentLongName = newValue;
-        }
-
-
-
-
-        public override string ToLongString()
-        {
-            return $"{ProgramName} | {Company} | {ParentLongName} | {Command}";
-        }
-
-        public override void CreateBackup(string backupPath)
-        {
-            StartupEntryManager.CreateBackup(this, backupPath);
+            if (value == _disabled) return;
+            StartupEntryManager.SetDisabled(this, value);
+            _disabled = value;
         }
     }
+
+    public bool AllUsers
+    {
+        get => Point.AllUsers;
+        set
+        {
+            if (Point.AllUsers != value) StartupEntryManager.SetAllUsers(this, value);
+        }
+    }
+
+    internal void Moved(StartupPointData point, FileSystemGuard.Identity? shortcut)
+    {
+        Point = point;
+        Shortcut = shortcut;
+        ParentLongName = point.Path;
+        ParentShortName = point.Name;
+    }
+
+    internal override void DeleteCore() => StartupEntryManager.Delete(this);
+    public override bool StillExists() => StartupEntryManager.Matches(this);
+    public override string ToLongString() => $"{ProgramName} | {Company} | {ParentLongName} | {Command}";
+    public override void CreateBackup(string backupPath) => StartupEntryManager.CreateBackup(this, backupPath);
 }

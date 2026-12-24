@@ -476,20 +476,30 @@ namespace Klocman.Tools
             }
         }
 
-        public static string ResolveShortcut(string filename)
+        public static string ResolveShortcut(string filename) => ReadShortcut(filename, false);
+
+        public static string ResolveShortcutCommand(string filename) => ReadShortcut(filename, true);
+
+        private static string ReadShortcut(string filename, bool includeArguments)
         {
             var link = new NativeMethods.ShellLink();
-            // ReSharper disable once SuspiciousTypeConversion.Global
-            ((NativeMethods.IPersistFile)link).Load(filename, NativeMethods.STGM_READ);
-            var sb = new StringBuilder(NativeMethods.MAX_PATH);
-            var data = new NativeMethods.WIN32_FIND_DATAW();
-            // ReSharper disable once SuspiciousTypeConversion.Global
-            ((NativeMethods.IShellLinkW)link).GetPath(sb, sb.Capacity, ref data, 0);
-            return sb.ToString();
+            try
+            {
+                ((NativeMethods.IPersistFile)link).Load(filename, NativeMethods.STGM_READ);
+                var shell = (NativeMethods.IShellLinkW)link;
+                var target = new StringBuilder(includeArguments ? 32768 : NativeMethods.MAX_PATH);
+                var data = new NativeMethods.WIN32_FIND_DATAW();
+                shell.GetPath(target, target.Capacity, ref data, 0);
+                if (!includeArguments || target.Length == 0) return target.ToString();
+                var arguments = new StringBuilder(32768);
+                shell.GetArguments(arguments, arguments.Capacity);
+                return new ProcessStartCommand(target.ToString(), arguments.ToString()).ToCommandLine();
+            }
+            finally
+            {
+                if (Marshal.IsComObject(link)) Marshal.ReleaseComObject(link);
+            }
         }
-
-
-
 
         public static bool FlashWindowEx(Form form)
         {

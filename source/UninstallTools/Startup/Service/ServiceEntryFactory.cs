@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
@@ -68,19 +69,23 @@ namespace UninstallTools.Startup.Service
             return service["StartMode"] as string != "Auto";
         }
 
-        public static void DeleteService(string serviceName)
+        internal static void DeleteService(string serviceName, string expectedCommand)
         {
-            try { EnableService(serviceName, false); }
-            catch (ManagementException) { }
-
             using var service = GetServiceObject(serviceName);
+            service.Get();
+            if (service["PathName"] is not string command ||
+                !string.Equals(command, expectedCommand, StringComparison.Ordinal) ||
+                service["ServiceType"] is not string type ||
+                !IsApplicationService(type, command, Environment.GetFolderPath(Environment.SpecialFolder.Windows)))
+                throw new IOException($"The service configuration changed: {serviceName}");
+
             using var result = service.InvokeMethod("Delete", null, new InvokeMethodOptions { Timeout = TimeSpan.FromMinutes(1) });
-            CheckReturnValue(result, 16);
+            CheckReturnValue(result);
         }
 
         private static void CheckReturnValue(ManagementBaseObject outParams, params UInt32[] ignoredCodes)
         {
-            if (outParams == null) return;
+            if (outParams == null) throw new ManagementException("The service operation did not return a status.");
 
             var exitCode = (UInt32)outParams["ReturnValue"];
             if (exitCode == 0 || ignoredCodes.Any(x => x == exitCode)) return;
@@ -94,6 +99,9 @@ namespace UninstallTools.Startup.Service
 
         private static ManagementObject GetServiceObject(string serviceName)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(serviceName);
+            if (serviceName.AsSpan().ContainsAny('\\', '/', '\''))
+                throw new ArgumentException("Invalid service name.", nameof(serviceName));
             return new ManagementObject("root\\CIMV2",
                 $"Win32_Service.Name='{serviceName}'", new ObjectGetOptions { Timeout = TimeSpan.FromMinutes(1) });
         }

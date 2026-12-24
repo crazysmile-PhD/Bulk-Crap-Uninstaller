@@ -22,19 +22,30 @@ namespace UninstallTools.Startup.Browser
             @"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\explorer\Browser Helper Objects"
         };
 
-        private static readonly string ClsidPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID";
+        private const string ClsidPath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID";
+
+        internal static bool Matches(BrowserHelperEntry entry)
+        {
+            if (!Array.Exists(RegistryStartupPoints, path => string.Equals(path, entry.ParentLongName, StringComparison.OrdinalIgnoreCase)) ||
+                !Guid.TryParseExact(entry.EntryLongName, "B", out _)) return false;
+            using var cls = RegistryTools.OpenRegistryKey(ClsidPath + "\\" + entry.EntryLongName);
+            using var server = cls?.OpenSubKey("InProcServer32") ?? cls?.OpenSubKey("InProcServer");
+            return server != null && string.Equals(server.GetStringSafe(null), entry.Command, StringComparison.Ordinal);
+        }
 
         public static IEnumerable<BrowserHelperEntry> GetBrowserHelpers()
         {
             using (var clsidKey = RegistryTools.OpenRegistryKey(ClsidPath))
             {
+                if (clsidKey == null) yield break;
                 foreach (var registryStartupPoint in RegistryStartupPoints)
                 {
                     RegistryKey mainKey;
 
                     try
                     {
-                        mainKey = RegistryTools.CreateSubKeyRecursively(registryStartupPoint);
+                        mainKey = RegistryTools.OpenRegistryKey(registryStartupPoint);
+                        if (mainKey == null) continue;
                     }
                     catch (UnauthorizedAccessException e)
                     {
@@ -67,6 +78,7 @@ namespace UninstallTools.Startup.Browser
         {
             foreach (var registryKey in workingKey.GetSubKeyNames())
             {
+                if (!Guid.TryParseExact(registryKey, "B", out _)) continue;
                 using (var classKey = clsidKey.OpenSubKey(registryKey))
                 {
                     var name = classKey?.GetStringSafe(null);
@@ -79,8 +91,9 @@ namespace UninstallTools.Startup.Browser
                         command = runKey?.GetStringSafe(null);
                     }
 
+                    if (string.IsNullOrWhiteSpace(command)) continue;
                     yield return new BrowserHelperEntry(name, command,
-                        registryStartupPoint, registryKey, disabled, workingKey.Name.Contains("Wow6432Node"));
+                        registryStartupPoint, registryKey, disabled, workingKey.Name.Contains("Wow6432Node", StringComparison.OrdinalIgnoreCase));
                 }
             }
         }

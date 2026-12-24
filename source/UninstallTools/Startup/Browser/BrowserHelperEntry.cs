@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+using System;
 using System.IO;
 using System.Linq;
 using Klocman.Tools;
@@ -61,16 +62,18 @@ namespace UninstallTools.Startup.Browser
                 : ParentLongName;
         }
 
-        public override void Delete()
+        internal override void DeleteCore()
         {
-            using (var key = RegistryTools.OpenRegistryKey(GetRealParentPath(), true))
-                key?.DeleteSubKey(EntryLongName);
+            if (!BrowserEntryFactory.Matches(this)) throw new IOException($"The browser registration changed: {EntryLongName}");
+            using var key = RegistryTools.OpenRegistryKey(GetRealParentPath(), true);
+            if (key == null) throw new IOException($"The browser registration is missing: {EntryLongName}");
+            key.DeleteSubKey(EntryLongName);
         }
 
         public override bool StillExists()
         {
             using (var key = RegistryTools.OpenRegistryKey(GetRealParentPath()))
-                return key != null && key.GetSubKeyNames().Contains(EntryLongName);
+                return BrowserEntryFactory.Matches(this) && key != null && key.GetSubKeyNames().Contains(EntryLongName, StringComparer.OrdinalIgnoreCase);
         }
 
         public override void CreateBackup(string backupPath)

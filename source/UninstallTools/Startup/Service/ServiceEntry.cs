@@ -55,9 +55,9 @@ namespace UninstallTools.Startup.Service
             set { ServiceEntryFactory.EnableService(ProgramName, !value); }
         }
 
-        public override void Delete()
+        internal override void DeleteCore()
         {
-            ServiceEntryFactory.DeleteService(ProgramName);
+            ServiceEntryFactory.DeleteService(ProgramName, Command);
         }
 
         public override bool StillExists()

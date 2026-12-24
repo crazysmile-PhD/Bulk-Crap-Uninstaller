@@ -172,29 +172,32 @@ namespace BulkCrapUninstaller.Forms
 
         private void DeleteSelected()
         {
+            var selected = Selection.ToArray();
+            if (selected.Length == 0) return;
+            var names = string.Join(Environment.NewLine, selected.Select(x => x.ProgramName));
             if (CustomMessageBox.ShowDialog(this, new CmbBasicSettings(
                 GetText(WindowText.StartupManager_Message_Delete_Title), GetText(WindowText.StartupManager_Message_Delete_Header),
-                GetText(WindowText.StartupManager_Message_Delete_Details),
+                GetText(WindowText.StartupManager_Message_Delete_Details) + Environment.NewLine + names,
                 SystemIcons.Question, Buttons.ButtonRemove, Buttons.ButtonCancel)) ==
                 CustomMessageBox.PressedButton.Middle)
             {
                 try
                 {
-                    foreach (var item in Selection)
+                    foreach (var item in selected)
                     {
                         try
                         {
-                            item.Delete();
+                            if (!Properties.Settings.Default.AdvancedSimulate) item.Delete();
                         }
                         catch (Exception ex)
                         {
-                            ShowSecurityOrGenericError(ex, "deleting service", $"Service name: {item.ProgramName}");
+                            ShowSecurityOrGenericError(ex, "removing startup item", $"Startup item: {item.ProgramName}");
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    ShowSecurityOrGenericError(ex, "deleting service");
+                    ShowSecurityOrGenericError(ex, "removing startup item");
                 }
             }
         }
