@@ -87,7 +87,9 @@ internal static class InstallerProbe
         sta.Join();
         if (workerProduct != id || uiProduct != id)
             throw new InvalidDataException($"Expected {id:B}, worker returned {workerProduct:B}, STA returned {uiProduct:B}.");
-        File.Copy(shortcut, Path.Combine(desktop, name + ".lnk"));
+        var copy = Path.Combine(desktop, name + ".lnk");
+        File.Copy(shortcut, copy);
+        var original = File.ReadAllBytes(copy);
 
         var entry = ReadRegistration(id);
         if (!entry.IsRegistered || entry.DisplayName != name || entry.BundleProviderKey != id ||
@@ -105,8 +107,27 @@ internal static class InstallerProbe
         if (exit != 0 || !entry.IsRegistryKeyDefinitelyMissing() || !MsiProduct.IsMissing(id) || File.Exists(file) || File.Exists(exe) || File.Exists(shortcut) ||
             MsiProduct.EnumerateProducts(CancellationToken.None).Contains(id))
             throw new InvalidOperationException($"The MSI fixture was not completely removed (exit {exit}).");
-        if (!policy.Allows(links.FindJunk(entry).Single()))
-            throw new InvalidDataException("The remaining link was not recognized without an installation path.");
+        if (!File.Exists(copy)) throw new InvalidDataException("Windows removed the copied shortcut.");
+        if (!File.ReadAllBytes(copy).AsSpan().SequenceEqual(original))
+            throw new InvalidDataException("Windows rewrote the copied shortcut.");
+        var remaining = links.FindJunk(entry).SingleOrDefault();
+        if (remaining == null || !policy.Allows(remaining))
+        {
+            var result = -1;
+            var linked = string.Empty;
+            var reader = new Thread(() =>
+            {
+                _ = System.Windows.Forms.Application.OleRequired();
+                Span<char> buffer = stackalloc char[39];
+                buffer.Clear();
+                result = Klocman.WindowsInstaller.NativeMethods.GetShortcutTarget(copy, buffer, 0, 0);
+                linked = buffer[..38].TrimEnd('\0').ToString();
+            });
+            reader.SetApartmentState(ApartmentState.STA);
+            reader.Start();
+            reader.Join();
+            throw new InvalidDataException($"Expected {id:B}. Link present: {remaining != null}, worker: {MsiProduct.ShortcutProduct(copy):B}, STA: {result} {linked}.");
+        }
         Console.WriteLine($"Verified protected folder and advertised shortcut for {id:B} before and after uninstall.");
     }
 
