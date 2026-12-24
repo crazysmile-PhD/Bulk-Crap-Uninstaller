@@ -136,6 +136,35 @@ public sealed class WindowsInstallerTests
     }
 
     [TestMethod]
+    public void LargePackagesKeepOneVerifiedMarkerPerDirectoryAndStopWhenCancelled()
+    {
+        var product = Guid.NewGuid().ToString("B");
+        var dirs = Enumerable.Range(0, 256).Select(_ => Guid.NewGuid().ToString("B")).ToArray();
+        var keys = dirs.SelectMany(dir => new[]
+        {
+            new MsiPackage.Component(Guid.NewGuid().ToString("B"), dir, false),
+            new MsiPackage.Component(dir, dir, false),
+            new MsiPackage.Component(dir, dir, false)
+        }).ToList();
+        var valid = dirs.ToHashSet(StringComparer.Ordinal);
+        var calls = 0;
+        var markers = MsiPackage.ResolveFiles(product, keys, (_, code) =>
+        {
+            Interlocked.Increment(ref calls);
+            return valid.Contains(code) ? $@"C:\Apps\{code}\file.txt" : null;
+        }, null, CancellationToken.None);
+        Assert.AreEqual(dirs.Length * 2, calls);
+        CollectionAssert.AreEqual(dirs.Select(dir => $@"C:\Apps\{dir}\file.txt").ToArray(), markers.ToArray());
+
+        using var stop = new CancellationTokenSource();
+        Assert.Throws<OperationCanceledException>(() => MsiPackage.ResolveFiles(product, keys, (_, _) =>
+        {
+            stop.Cancel();
+            return null;
+        }, null, stop.Token));
+    }
+
+    [TestMethod]
     public void ResolvesOnlyValidLocalFilesForTheRequestedProduct()
     {
         var product = Guid.NewGuid().ToString("B");

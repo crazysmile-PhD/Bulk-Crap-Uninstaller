@@ -32,6 +32,7 @@ function Test-Coverage([array] $Base, [array] $Other, [string] $Label) {
         elseif ($app.UninstallerKind -eq 'SimpleDelete' -and $app.InstallLocation) { $directories[$app.InstallLocation] = $true }
         else { $identities[(Get-Identity $app)] = $app }
     }
+    $narrower = $wider = 0
     $keys = $commands = $changed = $versions = $nonfolders = $folders = $shared = $parent = $msi = $inferred = 0
     foreach ($app in $Base) {
         if ($app.IsRegistered) {
@@ -46,6 +47,8 @@ function Test-Coverage([array] $Base, [array] $Other, [string] $Label) {
         } elseif ($app.UninstallerKind -eq 'SimpleDelete') {
             if (!$app.InstallLocation -or $directories.ContainsKey($app.InstallLocation)) { continue }
             $folders++
+            if (@($directories.Keys | Where-Object { Test-Child $_ $app.InstallLocation }).Count) { $narrower++ }
+            if (@($directories.Keys | Where-Object { Test-Child $app.InstallLocation $_ }).Count) { $wider++ }
             $cover = @($Other | Where-Object { $_.IsRegistered -and (Test-Child $_.InstallLocation $app.InstallLocation) })
             if ($cover.Count) { $shared++ }
             if ($cover.UninstallerKind -contains 'Msiexec') { $msi++ }
@@ -61,7 +64,7 @@ function Test-Coverage([array] $Base, [array] $Other, [string] $Label) {
         }
     }
     $sources = ($differences.Keys | Sort-Object | ForEach-Object { "$_=$($differences[$_])" }) -join ' '
-    Write-Host "Coverage $Label only: registry=$keys commands=$commands changedCommands=$changed provider=$nonfolders folders=$folders insideRegistered=$shared insideMsi=$msi containsRegistered=$parent hasExtraLocation=$inferred storeVersions=$versions $sources"
+    Write-Host "Coverage $Label only: registry=$keys commands=$commands changedCommands=$changed provider=$nonfolders folders=$folders narrower=$narrower wider=$wider insideRegistered=$shared insideMsi=$msi containsRegistered=$parent hasExtraLocation=$inferred storeVersions=$versions $sources"
     if ($keys -gt 0 -or ($Label -eq 'reference' -and $commands -gt 0)) { throw 'Registration coverage mismatch.' }
 }
 

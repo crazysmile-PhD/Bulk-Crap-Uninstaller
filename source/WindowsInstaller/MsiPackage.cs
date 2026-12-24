@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Diagnostics;
 using System.Threading;
+using System.Threading.Tasks;
+using System.Linq;
 
 namespace Klocman.WindowsInstaller;
 
@@ -143,39 +145,69 @@ internal static class MsiPackage
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var located = new HashSet<string>(StringComparer.Ordinal);
         var pending = new List<Component>();
-        var seen = timings == null ? null : new HashSet<string>(StringComparer.Ordinal);
-        // An installed executable already protects its directory. Check all
-        // executable keys first, even when a package lists its data files first.
+        // Finish reading the package on the thread that owns its MSI handles.
+        // An installed executable already protects its directory.
         foreach (var key in components)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (key.Executable) Resolve(key);
-            else if (!located.Contains(key.Directory)) pending.Add(key);
+            if (!key.Executable)
+            {
+                if (!located.Contains(key.Directory)) pending.Add(key);
+                continue;
+            }
+            if (Resolve(key, false) is not { } path) continue;
+            paths.Add(path);
+            located.Add(key.Directory);
         }
-        foreach (var key in pending)
+
+        var groups = pending.Where(key => !located.Contains(key.Directory))
+            .GroupBy(key => key.Directory, StringComparer.Ordinal).ToArray();
+        var markers = new string?[groups.Length];
+        // Directory lookups touch cold files. Bound simultaneous reads within
+        // large products and keep small packages on the calling thread.
+        if (groups.Length < 64)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!located.Contains(key.Directory)) Resolve(key);
+            for (var i = 0; i < groups.Length; i++) FindMarker(i);
         }
+        else
+        {
+            Parallel.For(0, groups.Length, new ParallelOptions
+            {
+                MaxDegreeOfParallelism = 4,
+                CancellationToken = cancellationToken
+            }, FindMarker);
+        }
+        foreach (var marker in markers)
+            if (marker != null) paths.Add(marker);
         return paths;
 
-        void Resolve(Component key)
+        void FindMarker(int index)
         {
-            var (component, directory, executable) = key;
-            if (!Guid.TryParseExact(component, "B", out var id) || id == Guid.Empty) return;
+            var retry = false;
+            foreach (var key in groups[index])
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (Resolve(key, retry) is { } path)
+                {
+                    markers[index] = path;
+                    break;
+                }
+                retry = true;
+            }
+        }
+
+        string? Resolve(Component key, bool retry)
+        {
+            if (!Guid.TryParseExact(key.Id, "B", out var id) || id == Guid.Empty) return null;
             var start = timings == null ? 0 : Stopwatch.GetTimestamp();
             // The same component can be used by many products. Ask Windows about this pair.
-            var path = getPath(product, component);
-            timings?.Add(start, executable, seen?.Add(directory) == false, path == null);
+            var path = getPath(product, key.Id);
+            timings?.Add(start, key.Executable, retry, path == null);
             // MSI also returns registry key paths (e.g. 02:\Software). They aren't files.
-            if (path is { Length: > 3 } && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
+            return path is { Length: > 3 } && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
                 Path.IsPathFullyQualified(path) && !path.AsSpan(2).Contains(':') &&
                 !Path.EndsInDirectorySeparator(path) &&
-                (!executable || path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)))
-            {
-                paths.Add(path);
-                located.Add(directory);
-            }
+                (!key.Executable || path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) ? path : null;
         }
     }
 

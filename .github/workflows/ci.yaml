@@ -239,6 +239,9 @@ jobs:
         } finally { Pop-Location }
         .\.github\scripts\Test-PublishedInventory.ps1 -Published 'inventory-reference\bin\publish\win-${{ matrix.arch }}' -Inventory ([ref]$reference)
         .\.github\scripts\Compare-Inventory.ps1 -Current $current -Reference $reference
+        Write-Host 'Warm second pass of the current inventory'
+        .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}'
+
 
     - name: Read installed Store packages with the published helper
       timeout-minutes: 2
