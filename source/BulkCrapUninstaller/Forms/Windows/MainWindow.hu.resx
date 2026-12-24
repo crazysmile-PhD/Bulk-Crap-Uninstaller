@@ -461,9 +461,6 @@
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Gyorsszűrők</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportálás egy kötegelt eltávolítási szkriptbe...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>PowerShell eltávolító szkript létrehozása a Microsoft Store alkalmazásokhoz...</value>
   </data>

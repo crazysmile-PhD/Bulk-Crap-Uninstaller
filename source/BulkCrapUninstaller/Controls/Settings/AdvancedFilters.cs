@@ -143,14 +143,35 @@ namespace BulkCrapUninstaller.Controls
             e.Cancel = !Save(saveUlDialog.FileName);
         }
 
+        // Export a separate snapshot. Neither changing nor saving the open
+        // editor is part of this operation.
+        internal void ExportSelection(IEnumerable<ApplicationUninstallerEntry> entries)
+        {
+            var list = UninstallList.FromSelection(entries);
+            if (list == null) return;
+            using var dialog = new SaveFileDialog
+            {
+                DefaultExt = "bcul",
+                Filter = saveUlDialog.Filter,
+                Title = saveUlDialog.Title,
+                RestoreDirectory = true
+            };
+            if (dialog.ShowDialog(this) == DialogResult.OK) WriteList(list, dialog.FileName);
+        }
+
         private bool Save(string path)
         {
-            if (CurrentList == null) return false;
+            if (CurrentList == null || !WriteList(CurrentList, path)) return false;
+            CurrentListFileName = path;
+            UnsavedChanges = false;
+            return true;
+        }
+
+        private static bool WriteList(UninstallList list, string path)
+        {
             try
             {
-                CurrentList.SaveToFile(path);
-                CurrentListFileName = path;
-                UnsavedChanges = false;
+                list.SaveToFile(path);
                 return true;
             }
             catch (Exception ex) when (Klocman.ExternalFailure.Path(ex) || ex is InvalidDataException or System.Xml.XmlException)

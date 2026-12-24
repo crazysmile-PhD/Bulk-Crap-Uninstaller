@@ -263,9 +263,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;選択したアンインストーラーのデータをエクスポート...</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>バッチアンインストールスクリプトにエクスポート...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>ストアアプリ用のPowerShell削除スクリプトを作成...</value>
   </data>

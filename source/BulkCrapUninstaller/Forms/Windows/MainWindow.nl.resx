@@ -458,9 +458,6 @@
   <data name="includeToolStripMenuItem.Text" xml:space="preserve">
     <value>Inbegrepen</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exporteren naar een batch de-installeer script...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Creëer een PowerShell verwijder script voor Store Apps...</value>
   </data>

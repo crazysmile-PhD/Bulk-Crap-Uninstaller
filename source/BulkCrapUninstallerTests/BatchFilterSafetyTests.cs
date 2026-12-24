@@ -17,6 +17,51 @@ public sealed class BatchFilterSafetyTests
         new(text, ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.DisplayName));
 
     [TestMethod]
+    public void ASelectionRoundTripsAsIdentityRulesInsteadOfRunningSavedCommandText()
+    {
+        var editor = new UninstallList([new Filter("custom", true, Name("Other"))]);
+        var first = App(@"C:\Apps\Foo");
+        first.RegistryPath = @"HKCU\Software\Vendor\Foo";
+        first.UninstallString = "first.exe & echo do-not-export";
+        first.QuietUninstallString = "second.exe & echo do-not-export";
+        editor.AddApplications([first], true);
+        var selection = UninstallList.FromSelection([first, first]);
+        Assert.IsNotNull(selection);
+        Assert.HasCount(1, selection.Filters);
+        Assert.AreEqual(false, editor.TestEntry(first));
+        var path = Path.GetTempFileName();
+        try
+        {
+            selection.SaveToFile(path);
+            Assert.DoesNotContain("do-not-export", File.ReadAllText(path));
+            var saved = UninstallList.ReadFromFile(path);
+            Assert.AreEqual(true, saved.TestEntry(first));
+            var other = App(@"C:\Apps\Foo");
+            other.RegistryPath = @"HKLM\Software\Vendor\Foo";
+            Assert.AreEqual(false, saved.TestEntry(other));
+            other.RegistryPath = first.RegistryPath;
+            other.InstallLocation = @"C:\Apps\FooBar";
+            Assert.AreEqual(false, saved.TestEntry(other));
+            Assert.HasCount(2, editor.Filters);
+            Assert.AreEqual(false, editor.TestEntry(first));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [TestMethod]
+    public void ExportStopsOnProtectedAndNameOnlyRowsWithoutSilentlyDroppingPartOfABatch()
+    {
+        var first = App(@"C:\Apps\Foo");
+        var second = App(@"C:\Tools\Foo");
+        second.IsProtected = true;
+        Assert.IsNull(UninstallList.FromSelection([]));
+        Assert.IsNull(UninstallList.FromSelection([first, App()]));
+        Assert.IsNull(UninstallList.FromSelection([first, second]));
+        second.IsProtected = false;
+        Assert.IsNotNull(UninstallList.FromSelection([first, second]));
+    }
+
+    [TestMethod]
     public void InvertingAnImpossibleBooleanDoesNotCreateAnImplicitIncludeAll()
     {
         var legacy = new FilterCondition("!", ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsOrphaned))

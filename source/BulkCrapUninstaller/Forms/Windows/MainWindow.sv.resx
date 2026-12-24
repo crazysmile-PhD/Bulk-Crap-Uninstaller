@@ -263,9 +263,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Exportera data för valda avinstallationer...</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportera till ett batch avinstallations-script</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Skapa PowerShell borttagningsscript för Store Appar...</value>
   </data>

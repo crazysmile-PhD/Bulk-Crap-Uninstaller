@@ -465,9 +465,6 @@
   <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Nastavitve shrambe sistema Windows</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Izvozi v serijsko skripto za odstranitev...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Ustvarite PowerShell skripto za shranjevanje aplikacij...</value>
   </data>

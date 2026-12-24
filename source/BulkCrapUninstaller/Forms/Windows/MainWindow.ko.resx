@@ -262,9 +262,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>선택한 ... 제거 프로그램의 데이터를 내보내기 (&amp;E)</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>일괄 제거 스크립트로 내보내기...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>스토어 앱용 파워쉘 제거 스크립트를 만들기...</value>
   </data>

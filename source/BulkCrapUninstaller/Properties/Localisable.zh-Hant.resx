@@ -709,4 +709,5 @@ The lists are separated by a single newline.</comment>
   <data name="ReportGitHub" xml:space="preserve"><value>BCU 會開啟已填好版本和錯誤類型的 GitHub 草稿，並在檔案總管選取 ZIP。請先檢查檔案，拖入頁面時 GitHub 就會收到附件。</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>BCU 發生嚴重錯誤，將在關閉此視窗後結束。</value></data>
   <data name="OpenReleasePage" xml:space="preserve"><value>要開啟 GitHub 發行頁面下載更新嗎？</value></data>
+  <data name="PowerShellFileFilter" xml:space="preserve"><value>PowerShell 指令碼|*.ps1</value></data>
 </root>

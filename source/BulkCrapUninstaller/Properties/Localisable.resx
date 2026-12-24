@@ -739,4 +739,5 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="ReportGitHub" xml:space="preserve"><value>BCU opens a draft with the versions and error type, then selects a ZIP in File Explorer. Check the file before attaching it. GitHub receives files when you add them to the issue.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>BCU encountered a fatal error and will close.</value></data>
   <data name="OpenReleasePage" xml:space="preserve"><value>Open the GitHub releases page to download the update?</value></data>
+  <data name="PowerShellFileFilter" xml:space="preserve"><value>PowerShell script|*.ps1</value></data>
 </root>

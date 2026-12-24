@@ -485,9 +485,6 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Tylko przeglądarki internetowe</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Eksportuj do skryptu dezinstalacyjnego (.bat)...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Utwórz skrypt PowerShell usuwający Store Apps...</value>
   </data>

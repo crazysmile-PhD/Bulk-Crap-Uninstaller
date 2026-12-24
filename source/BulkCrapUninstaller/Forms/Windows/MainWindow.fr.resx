@@ -461,9 +461,6 @@
   <data name="modifyToolStripMenuItem.Text" xml:space="preserve">
     <value>Modifier</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exporter vers un script de désinstallation batch...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Créer un script PowerShell de désinstallation pour les applications du Windows Store...</value>
   </data>

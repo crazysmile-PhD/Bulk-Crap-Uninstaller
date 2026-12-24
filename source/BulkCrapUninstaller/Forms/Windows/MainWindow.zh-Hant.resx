@@ -263,9 +263,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>匯出移除程式資料</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>匯出到批量解除安裝腳本</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>為商店應用程式創建PowerShell移除腳本</value>
   </data>

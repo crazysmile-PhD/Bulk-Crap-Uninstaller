@@ -464,9 +464,6 @@
   <data name="targetMenuItem.Text" xml:space="preserve">
     <value>Disinstalla da finestra, cartella o file...</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Esporta in uno script per disinstallazione a blocchi...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Crea uno script PowerShell di rimozione per applicazioni dello Store...</value>
   </data>

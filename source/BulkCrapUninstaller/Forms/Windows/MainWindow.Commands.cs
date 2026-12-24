@@ -22,7 +22,8 @@ internal sealed partial class MainWindow
         loadUninstallerListToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
         settingsToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.P;
         searchToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.F;
-        exitToolStripMenuItem.ShortcutKeyDisplayString = "Alt+F4";
+        var converter = new KeysConverter();
+        exitToolStripMenuItem.ShortcutKeyDisplayString = converter.ConvertToString(Keys.Alt | Keys.F4);
         _listShortcuts = new()
         {
             [Keys.Delete] = uninstallToolStripMenuItem,
@@ -33,7 +34,6 @@ internal sealed partial class MainWindow
             [Keys.Control | Keys.B] = createBackupToolStripMenuItem,
             [Keys.Control | Keys.R] = openKeyInRegeditToolStripMenuItem
         };
-        var converter = new KeysConverter();
         foreach (var (keys, command) in _listShortcuts)
             command.ShortcutKeyDisplayString = converter.ConvertToString(keys);
     }

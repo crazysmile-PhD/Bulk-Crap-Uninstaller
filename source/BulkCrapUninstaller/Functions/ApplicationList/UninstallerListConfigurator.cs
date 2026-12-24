@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -52,7 +53,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _settings.Subscribe((sender, args) => RatingManagerWrapper.InitializeRatings(), x => x.MiscUserRatings, this);
         }
 
-        public ITestEntry FilteringOverride { get; set; }
+        public ITestEntry? FilteringOverride { get; set; }
 
         public RatingManagerWrapper RatingManagerWrapper { get; }
 
@@ -61,7 +62,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _updateThrottleTimer.Dispose();
         }
 
-        public event EventHandler ViewChanged;
+        public event EventHandler? ViewChanged;
 
         public IEnumerable<Filter> GenerateEquivalentFilter()
         {

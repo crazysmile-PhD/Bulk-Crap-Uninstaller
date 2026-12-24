@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -130,7 +131,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                    || _reference.IsDisposed || _reference.Disposing;
         }
 
-        public void DeselectAllItems(object sender, EventArgs e)
+        public void DeselectAllItems(object? sender, EventArgs e)
         {
             ChangeSelection([]);
         }
@@ -230,7 +231,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             return true;
         }
 
-        public void InvertSelectedItems(object sender, EventArgs e)
+        public void InvertSelectedItems(object? sender, EventArgs e)
         {
             var selected = SelectedUninstallers;
             var inverted = FilteredUninstallers.Except<ApplicationUninstallerEntry>(selected, ReferenceEqualityComparer.Instance);
@@ -294,7 +295,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         }
 
-        public void SelectAllItems(object sender, EventArgs e)
+        public void SelectAllItems(object? sender, EventArgs e)
         {
             ChangeSelection(FilteredUninstallers);
         }

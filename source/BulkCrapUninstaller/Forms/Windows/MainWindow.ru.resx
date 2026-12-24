@@ -467,9 +467,6 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Создание новой точки восстановления</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Экспортировать в скрипт пакетного удаления</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Создать скрипт-деинсталлятор PowerShell для приложений магазина...  </value>
   </data>

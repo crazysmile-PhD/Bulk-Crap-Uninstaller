@@ -473,9 +473,6 @@
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Filtros rápidos</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportar para um script de desinstalação em lote...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Criar um script Powershell para remover Store Apps..</value>
   </data>

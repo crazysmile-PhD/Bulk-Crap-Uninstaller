@@ -49,6 +49,20 @@ public sealed class UninstallList : ITestEntry
 
     public static UninstallList ReadFromFile(string fileName) => UninstallListDocument.Read(fileName);
 
+    internal static bool CanExport(ApplicationUninstallerEntry item) =>
+        !item.IsProtected && !string.IsNullOrWhiteSpace(item.DisplayName) &&
+        (!string.IsNullOrWhiteSpace(item.RegistryPath) || !string.IsNullOrWhiteSpace(item.InstallLocation) ||
+         (item.UninstallerKind == UninstallerType.WindowsFeature && item.UninstallPossible));
+
+    internal static UninstallList? FromSelection(IEnumerable<ApplicationUninstallerEntry> entries)
+    {
+        var selection = entries.ToArray();
+        if (selection.Length == 0 || !Array.TrueForAll(selection, CanExport)) return null;
+        var list = new UninstallList();
+        list.AddApplications(selection, exclude: false);
+        return list.CanUninstall ? list : null;
+    }
+
     internal void AddApplications(IEnumerable<ApplicationUninstallerEntry> entries, bool exclude)
     {
         var byName = Filters.Where(static f => f.Enabled)

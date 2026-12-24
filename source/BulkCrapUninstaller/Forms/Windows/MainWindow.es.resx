@@ -464,9 +464,6 @@
   <data name="slantcoToolStripMenuItem.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportar a un script de desinstalación grupal...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Crear script de eliminación de PowerShell para Aplicaciones de la Tienda</value>
   </data>

@@ -482,9 +482,6 @@
   <data name="viewWindowsFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>Zeige Windows Eigenschaften</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportiere in einem Batch Uninstall script</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Erzeuge eine PowerShell entfernungs script für Store Programme</value>
   </data>

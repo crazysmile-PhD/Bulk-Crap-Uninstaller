@@ -1296,12 +1296,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Export data of selected uninstallers...</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>331, 22</value>
-  </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Export to a batch uninstall script...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>331, 22</value>
   </data>
@@ -2609,12 +2603,6 @@
     <value>exportSelectedToolStripMenuItem</value>
   </data>
   <data name="&gt;&gt;exportSelectedToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;exportToABatchUninstallScriptToolStripMenuItem.Name" xml:space="preserve">
-    <value>exportToABatchUninstallScriptToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;exportToABatchUninstallScriptToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Name" xml:space="preserve">

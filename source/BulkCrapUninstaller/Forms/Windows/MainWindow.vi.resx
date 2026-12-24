@@ -263,9 +263,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>Xuất dữ liệu của các trình gỡ cài đặt đã chọn... (&amp;E)</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Xuất thành script gỡ cài đặt hàng loạt (.bat)...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Tạo script PowerShell để xóa Store App...</value>
   </data>

@@ -260,9 +260,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Seçilen kaldırıcıların verilerini dışa aktar...</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Toplu kaldırma komut dosyasına aktar ...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Mağaza Uygulamaları için PowerShell kaldır komut dosyası oluştur ...</value>
   </data>
