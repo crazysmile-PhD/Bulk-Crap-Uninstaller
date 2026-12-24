@@ -193,9 +193,8 @@ jobs:
            --results-directory "${{ github.workspace }}\TestResults"
 
     - name: Verify Windows Installer discovery and removal on a disposable package
-      shell: powershell
       timeout-minutes: 4
-      run: .\.github\scripts\test-msi.ps1
+      run: dotnet source\BulkCrapUninstallerTests\bin\BulkCrapUninstallerTests.dll msi-fixture
 
     - name: Upload test results
       if: always()

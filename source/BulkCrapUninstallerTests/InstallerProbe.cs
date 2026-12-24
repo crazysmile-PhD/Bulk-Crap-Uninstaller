@@ -1,4 +1,8 @@
+#nullable enable
 using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -8,13 +12,48 @@ using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests;
 
-// Invoked only for the disposable, per-user package created by test-msi.ps1.
+// Invoked explicitly on a disposable GitHub-hosted Windows runner, outside VSTest.
 // Never accept a command line, package path or a product chosen by discovery.
 internal static class InstallerProbe
 {
-    internal static int Verify(Guid id)
+    internal static int Run()
     {
-        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" || id == Guid.Empty) return 2;
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+            Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted") return 2;
+
+        var id = Guid.NewGuid();
+        var directory = Directory.CreateTempSubdirectory("bcu-installer-");
+        var package = Path.Combine(directory.FullName, "test.msi");
+        var installed = false;
+        try
+        {
+            File.WriteAllText(Path.Combine(directory.FullName, "proof.txt"), id.ToString("D"));
+            CreatePackage(package, id);
+            var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe"))
+            {
+                ArgumentList = { "/i", package, "/qn", "/norestart" }
+            };
+            using var process = Process.Start(start) ?? throw new IOException("Could not launch the MSI fixture.");
+            process.WaitForExit();
+            if (process.ExitCode != 0) throw new Win32Exception(process.ExitCode);
+            installed = true;
+            Verify(id);
+            installed = false;
+            return 0;
+        }
+        finally
+        {
+            if (installed && !MsiProduct.IsMissing(id))
+            {
+                using var cleanup = Process.Start(MsiProduct.CreateCommand(id, modify: false, quiet: true));
+                cleanup?.WaitForExit();
+            }
+            directory.Delete(true);
+        }
+    }
+
+    private static void Verify(Guid id)
+    {
         var name = $"BCU-Fixture-{id:N}";
         var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), name, "proof.txt");
         var product = new MsiProduct(id);
@@ -30,6 +69,101 @@ internal static class InstallerProbe
         if (exit != 0 || !MsiProduct.IsMissing(id) || File.Exists(file) ||
             MsiProduct.EnumerateProducts(CancellationToken.None).Contains(id))
             throw new InvalidOperationException($"The MSI fixture was not completely removed (exit {exit}).");
-        return 0;
     }
+
+    // MSI write APIs belong only to this fixture. No custom action or elevated installation.
+    private static void CreatePackage(string path, Guid id)
+    {
+        var name = $"BCU-Fixture-{id:N}";
+        var code = id.ToString("B").ToUpperInvariant();
+        var component = Guid.NewGuid().ToString("B").ToUpperInvariant();
+        var statements = $"""
+            CREATE TABLE `Property` (`Property` CHAR(72) NOT NULL, `Value` CHAR(0) NOT NULL PRIMARY KEY `Property`)
+            INSERT INTO `Property` (`Property`,`Value`) VALUES ('ProductCode','{code}')
+            INSERT INTO `Property` (`Property`,`Value`) VALUES ('ProductName','{name}')
+            INSERT INTO `Property` (`Property`,`Value`) VALUES ('ProductVersion','1.2.3')
+            INSERT INTO `Property` (`Property`,`Value`) VALUES ('ProductLanguage','1033')
+            INSERT INTO `Property` (`Property`,`Value`) VALUES ('Manufacturer','BCU Tests')
+            CREATE TABLE `Directory` (`Directory` CHAR(72) NOT NULL, `Directory_Parent` CHAR(72), `DefaultDir` CHAR(255) NOT NULL PRIMARY KEY `Directory`)
+            INSERT INTO `Directory` (`Directory`,`DefaultDir`) VALUES ('TARGETDIR','SourceDir')
+            INSERT INTO `Directory` (`Directory`,`Directory_Parent`,`DefaultDir`) VALUES ('LocalAppDataFolder','TARGETDIR','.')
+            INSERT INTO `Directory` (`Directory`,`Directory_Parent`,`DefaultDir`) VALUES ('INSTALLDIR','LocalAppDataFolder','BCUTEST|{name}:.')
+            CREATE TABLE `Feature` (`Feature` CHAR(38) NOT NULL, `Feature_Parent` CHAR(38), `Title` CHAR(64), `Description` CHAR(255), `Display` SHORT, `Level` SHORT NOT NULL, `Directory_` CHAR(72), `Attributes` SHORT NOT NULL PRIMARY KEY `Feature`)
+            INSERT INTO `Feature` (`Feature`,`Level`,`Attributes`) VALUES ('Main',1,0)
+            CREATE TABLE `Component` (`Component` CHAR(72) NOT NULL, `ComponentId` CHAR(38), `Directory_` CHAR(72) NOT NULL, `Attributes` SHORT NOT NULL, `Condition` CHAR(255), `KeyPath` CHAR(72) PRIMARY KEY `Component`)
+            INSERT INTO `Component` (`Component`,`ComponentId`,`Directory_`,`Attributes`,`KeyPath`) VALUES ('TestFile','{component}','INSTALLDIR',0,'Proof')
+            CREATE TABLE `FeatureComponents` (`Feature_` CHAR(38) NOT NULL, `Component_` CHAR(72) NOT NULL PRIMARY KEY `Feature_`,`Component_`)
+            INSERT INTO `FeatureComponents` (`Feature_`,`Component_`) VALUES ('Main','TestFile')
+            CREATE TABLE `File` (`File` CHAR(72) NOT NULL, `Component_` CHAR(72) NOT NULL, `FileName` CHAR(255) NOT NULL, `FileSize` LONG NOT NULL, `Version` CHAR(72), `Language` CHAR(20), `Attributes` SHORT, `Sequence` SHORT NOT NULL PRIMARY KEY `File`)
+            INSERT INTO `File` (`File`,`Component_`,`FileName`,`FileSize`,`Attributes`,`Sequence`) VALUES ('Proof','TestFile','proof.txt',36,8192,1)
+            CREATE TABLE `Media` (`DiskId` SHORT NOT NULL, `LastSequence` SHORT NOT NULL, `DiskPrompt` CHAR(64), `Cabinet` CHAR(255), `VolumeLabel` CHAR(32), `Source` CHAR(72) PRIMARY KEY `DiskId`)
+            INSERT INTO `Media` (`DiskId`,`LastSequence`) VALUES (1,1)
+            CREATE TABLE `InstallExecuteSequence` (`Action` CHAR(72) NOT NULL, `Condition` CHAR(255), `Sequence` SHORT PRIMARY KEY `Action`)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('CostInitialize',800)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('FileCost',900)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('CostFinalize',1000)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('InstallValidate',1400)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('InstallInitialize',1500)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('ProcessComponents',1600)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('UnpublishFeatures',1800)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('RemoveFiles',3500)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('InstallFiles',4000)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('RegisterProduct',6100)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('PublishFeatures',6300)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('PublishProduct',6400)
+            INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES ('InstallFinalize',6600)
+            """;
+
+        const int create = 3;
+        Check(NativeMethods.OpenDatabase(path, create, out var database));
+        try
+        {
+            Check(MsiGetSummaryInformationW(database, 0, 7, out var summary));
+            try
+            {
+                SetText(summary, 2, "Installation Database");
+                SetText(summary, 3, name);
+                SetText(summary, 4, "BCU Tests");
+                SetText(summary, 7, "Intel;1033");
+                SetText(summary, 9, Guid.NewGuid().ToString("B").ToUpperInvariant());
+                Check(MsiSummaryInfoSetPropertyW(summary, 14, 3, 200, 0, null));
+                Check(MsiSummaryInfoSetPropertyW(summary, 15, 3, 0, 0, null));
+                Check(MsiSummaryInfoPersist(summary));
+            }
+            finally { _ = NativeMethods.CloseHandle(summary); }
+
+            foreach (var statement in statements.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                Check(NativeMethods.OpenView(database, statement, out var view), statement);
+                try { Check(NativeMethods.ExecuteView(view, 0), statement); }
+                finally { _ = NativeMethods.CloseHandle(view); }
+            }
+            Check(MsiDatabaseCommit(database));
+        }
+        finally { _ = NativeMethods.CloseHandle(database); }
+    }
+
+    private static void SetText(uint summary, int field, string value) =>
+        Check(MsiSummaryInfoSetPropertyW(summary, field, 30, 0, 0, value));
+
+    private static void Check(int result, string context = "Creating the MSI test database")
+    {
+        if (result != 0) throw new Win32Exception(result, $"{context} failed with MSI code {result}.");
+    }
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern int MsiGetSummaryInformationW(uint database, nint path, int updates, out uint summary);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("msi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int MsiSummaryInfoSetPropertyW(uint summary, int field, int type, int number, nint time, string? value);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern int MsiSummaryInfoPersist(uint summary);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern int MsiDatabaseCommit(uint database);
 }
