@@ -220,10 +220,25 @@ jobs:
           if ($console.ExitCode -ne 0 -or $help -notmatch 'BCU-console uninstall') { throw 'Console did not return valid help' }
         } finally { $console.Dispose() }
 
-    - name: Verify and time a read-only inventory from the published console
-      timeout-minutes: 8
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: 61b6ad917c4a383a83613df1d443b2e7b928af02
+        path: inventory-reference
+        persist-credentials: false
+
+    - name: Compare discovery coverage with the previous .NET 11 inventory on this runner
+      timeout-minutes: 13
       shell: pwsh
-      run: .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}'
+      run: |
+        $current = $reference = $null
+        .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}' -Inventory ([ref]$current)
+        Push-Location inventory-reference
+        try {
+          dotnet msbuild publish.proj -p:Architecture=${{ matrix.arch }} -verbosity:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally { Pop-Location }
+        .\.github\scripts\Test-PublishedInventory.ps1 -Published 'inventory-reference\bin\publish\win-${{ matrix.arch }}' -Inventory ([ref]$reference)
+        .\.github\scripts\Compare-Inventory.ps1 -Current $current -Reference $reference
 
     - name: Read installed Store packages with the published helper
       timeout-minutes: 2

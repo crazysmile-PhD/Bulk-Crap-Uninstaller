@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string] $Published)
+param([Parameter(Mandatory)][string] $Published, [ref] $Inventory)
 $ErrorActionPreference = 'Stop'
 
 # Never write the runner's inventory, command lines or diagnostics to a log or artifact.
@@ -48,6 +48,7 @@ try {
         if ($app.IsRegistered) { $registered++ }
     }
     if ($registered -lt 1) { throw 'The published inventory did not include any registered applications.' }
+    if ($PSBoundParameters.ContainsKey('Inventory')) { $Inventory.Value = $apps }
     Write-Host "Published inventory: $($apps.Count) records, $registered registered, $($watch.ElapsedMilliseconds)ms from launch through JSON output."
 } finally {
     [IO.Directory]::Delete($root, $true)
