@@ -11,6 +11,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
@@ -41,6 +42,7 @@ namespace BulkCrapUninstaller.Forms
 
         private StartupManagerWindow()
         {
+            ActivityHistory.Current.Record(ReportActivity.StartupManager);
             InitializeComponent();
 
             comboBoxFilter.SelectedIndex = 0;

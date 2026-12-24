@@ -11,6 +11,7 @@ using BulkCrapUninstaller.Functions.Tracking;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
 using Klocman.Events;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
@@ -694,6 +695,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void DeleteRegistryEntries(object sender, EventArgs eventArgs)
         {
+            ActivityHistory.Current.Record(ReportActivity.ReviewRegistrations);
             var snapshot = _listView.Snapshot;
             if (!snapshot.CanClean || !_listView.HasCurrentSources)
             {

@@ -36,7 +36,8 @@ internal sealed class DiagnosticReportTests
         var report = new DiagnosticReport(error, Version, _root.FullName);
         var draft = Uri.UnescapeDataString(report.Draft.AbsoluteUri);
         StringAssert.Contains(draft, nameof(IOException), StringComparison.Ordinal);
-        StringAssert.Contains(draft, "Steps to reproduce", StringComparison.Ordinal);
+        StringAssert.Contains(draft, "0x80131620", StringComparison.Ordinal);
+        Assert.DoesNotContain("Steps to reproduce", draft);
         Assert.DoesNotContain("Alice", draft);
         Assert.DoesNotContain("secret", draft);
         Assert.DoesNotContain("RegistryFactory", draft);
@@ -121,6 +122,7 @@ internal sealed class DiagnosticReportTests
         var profile = _root.CreateSubdirectory("Alice Smith");
         Assert.IsNull(report.Open(profile.FullName, requests.Add));
         Assert.HasCount(2, requests);
+        Assert.IsTrue(requests[0].UseShellExecute);
         var browser = requests.Single(x => x.UseShellExecute);
         var explorer = requests.Single(x => !x.UseShellExecute);
         var url = new Uri(browser.FileName);
@@ -161,5 +163,28 @@ internal sealed class DiagnosticReportTests
         });
         Assert.IsTrue(opened);
         StringAssert.Contains(failure, _root.GetFiles("*.zip", SearchOption.AllDirectories).Single().FullName, StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void IssueIsReadyToSubmitWithoutPromptsOrFreeFormBuildMetadata()
+    {
+        var history = new ActivityHistory();
+        history.Record(ReportActivity.Scan);
+        for (var i = 0; i < 10; i++) history.Record(ReportActivity.ReviewRegistrations);
+        var error = Assert.Throws<IOException>(() => FolderRemoval.Review("relative-private-path"));
+        var report = new DiagnosticReport(error, Version, _root.FullName, true,
+            "6.3+1234567890abcdef0123456789abcdef01234567", history);
+        var draft = Uri.UnescapeDataString(report.Draft.AbsoluteUri);
+        StringAssert.Contains(draft, "Application crash", StringComparison.Ordinal);
+        StringAssert.Contains(draft, "FolderRemoval.Review", StringComparison.Ordinal);
+        StringAssert.Contains(draft, "Build 1234567890ab", StringComparison.Ordinal);
+        StringAssert.Contains(draft, "Review uninstall registrations", StringComparison.Ordinal);
+        Assert.DoesNotContain("Scan applications", draft);
+        Assert.DoesNotContain("relative-private-path", draft);
+        Assert.DoesNotContain("Expected result", draft);
+        Assert.IsLessThan(1800, report.Draft.AbsoluteUri.Length);
+        var manual = new DiagnosticReport(null, Version, string.Empty, build: "6.3+secret", activity: history);
+        Assert.DoesNotContain("secret", manual.Draft.AbsoluteUri);
+        Assert.DoesNotContain("1. ", Uri.UnescapeDataString(manual.Draft.AbsoluteUri));
     }
 }

@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
+using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Properties;
@@ -18,6 +19,7 @@ internal static class GitHubIssue
 
     internal static void Install()
     {
+        ActivityHistory.Current.Record(ReportActivity.Launch);
         PremadeDialogs.ReportErrorAction = error => Show(error, false);
         Application.ThreadException += (_, e) => Fatal(e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Fatal(e.ExceptionObject as Exception);
@@ -68,7 +70,9 @@ internal static class GitHubIssue
                     != CustomMessageBox.PressedButton.Middle) return;
             }
 
-            var report = new DiagnosticReport(error, typeof(GitHubIssue).Assembly.GetName().Version!, AppContext.BaseDirectory);
+            var assembly = typeof(GitHubIssue).Assembly;
+            var report = new DiagnosticReport(error, assembly.GetName().Version!, AppContext.BaseDirectory, fatal,
+                assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
             var failure = report.Open(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 info => Process.Start(info)?.Dispose());
             if (failure != null)

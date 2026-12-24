@@ -6,6 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Runtime.InteropServices;
 
 namespace Klocman;
 
@@ -24,25 +25,53 @@ internal sealed class DiagnosticReport
     private string Contents { get; }
     private string FileName { get; }
 
-    internal DiagnosticReport(Exception? error, Version version, string logs)
+    internal DiagnosticReport(Exception? error, Version version, string logs, bool fatal = false,
+        string? build = null, ActivityHistory? activity = null)
     {
         var timestamp = DateTime.UtcNow.ToString(DateFormat, CultureInfo.InvariantCulture);
         FileName = $"{Prefix}{timestamp}-{Guid.NewGuid():N}.zip";
-        using var output = new StringWriter(CultureInfo.InvariantCulture);
-        output.WriteLine($"BCU {version}");
-        output.WriteLine($"Windows {Environment.OSVersion.Version} ({System.Runtime.InteropServices.RuntimeInformation.OSArchitecture})");
-        output.WriteLine($".NET {Environment.Version} ({System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture})");
-        var title = $"[BCU {version}] " + (error == null ? "Bug report" : ErrorKind(error));
-        if (error != null) output.WriteLine(FormattableString.Invariant($"{ErrorKind(error)} 0x{error.HResult:X8}"));
-        var body = "### What happened?\n\n\n### Steps to reproduce\n\n1. \n2. \n\n### Expected result\n\n\n" +
-                   "### Environment\n\n" + output.ToString().Replace(Environment.NewLine, "  \n", StringComparison.Ordinal) +
-                   "\n<!-- Review the ZIP before dragging it here. GitHub receives files when you attach them. This issue is public. -->";
-        Draft = new Uri(Issues + "/new?title=" + Uri.EscapeDataString(title) + "&body=" + Uri.EscapeDataString(body));
+        var history = (activity ?? ActivityHistory.Current).Describe();
+        var origin = fatal ? "Application crash" : error == null ? "Manual report" : "Application error";
+        var kind = error == null ? origin : ErrorKind(error);
+        using var stack = new StringWriter(CultureInfo.InvariantCulture);
+        var location = error == null ? null : WriteException(stack, error);
+        var context = location ?? history.LastOrDefault();
+        var title = $"[BCU {version}] {kind}" + (context == null ? "" : $" - {context}");
 
-        if (error != null) WriteException(output, error);
+        using var output = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
+        output.WriteLine($"### {origin}");
         output.WriteLine();
+        if (error != null)
+        {
+            output.WriteLine($"- Error {kind} (0x{error.HResult:X8})");
+            if (error is Win32Exception native) output.WriteLine($"- Windows error {native.NativeErrorCode}");
+            if (location != null) output.WriteLine($"- Location {location}");
+        }
+        if (history.Length > 0) output.WriteLine("- Recent actions " + string.Join(" → ", history));
+        output.WriteLine($"- BCU {version}");
+        if (Commit(build) is { } commit) output.WriteLine($"- Build {commit}");
+        output.WriteLine($"- Windows {Environment.OSVersion.Version} ({RuntimeInformation.OSArchitecture})");
+        output.WriteLine($"- .NET {Environment.Version} ({RuntimeInformation.ProcessArchitecture})");
+        output.WriteLine();
+        output.WriteLine("<!-- Drag the selected ZIP here, then submit. GitHub receives files when you attach them. This issue is public. -->");
+        Draft = new Uri(Issues + "/new?title=" + Uri.EscapeDataString(title) + "&body=" + Uri.EscapeDataString(output.ToString()));
+
+        output.WriteLine();
+        output.Write(stack);
         DiagnosticLog.WriteRecent(output, logs);
         Contents = output.ToString();
+    }
+
+    // Build metadata can be supplied by a local build system. Accept commit IDs only.
+    private static string? Commit(string? build)
+    {
+        if (string.IsNullOrEmpty(build)) return null;
+        var separator = build.IndexOf('+', StringComparison.Ordinal);
+        if (separator < 0 || build.Length - separator != 41) return null;
+        var sha = build.AsSpan(separator + 1);
+        foreach (var c in sha)
+            if (!char.IsAsciiHexDigit(c)) return null;
+        return sha[..12].ToString();
     }
 
     private void WriteZip(Stream destination)
@@ -59,8 +88,18 @@ internal sealed class DiagnosticReport
     // read-only profile must not prevent the user from opening the draft.
     internal string? Open(string localAppData, Action<ProcessStartInfo> start)
     {
+        // Open the browser first so Explorer can foreground the selected file.
         string? archive = null;
         string? failure = null;
+        try
+        {
+            start(new ProcessStartInfo(Draft.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (Recoverable(ex))
+        {
+            failure = string.Join(Environment.NewLine, failure, ex.Message, Issues + "/new");
+        }
+
         try
         {
             archive = Save(localAppData);
@@ -71,17 +110,9 @@ internal sealed class DiagnosticReport
         }
         catch (Exception ex) when (Recoverable(ex))
         {
-            failure = ex.Message + Environment.NewLine + archive;
+            failure = string.Join(Environment.NewLine, failure, ex.Message, archive);
         }
 
-        try
-        {
-            start(new ProcessStartInfo(Draft.AbsoluteUri) { UseShellExecute = true });
-        }
-        catch (Exception ex) when (Recoverable(ex))
-        {
-            failure = string.Join(Environment.NewLine, failure, ex.Message, Issues + "/new");
-        }
         return failure;
     }
 
@@ -131,8 +162,9 @@ internal sealed class DiagnosticReport
         "BCUninstaller" or "KlocTools" or "Klocman" or "UninstallTools" or "HelperTools" or "BCU.WindowsInstaller"
         or "SimpleTreeMap" or "NetSettingBinder" or "PortableSettingsProvider" or "ModelList";
 
-    private static void WriteException(TextWriter output, Exception error)
+    private static string? WriteException(TextWriter output, Exception error)
     {
+        string? location = null;
         Exception? current = error;
         for (var depth = 0; depth < 8 && current != null; depth++, current = current.InnerException)
         {
@@ -142,9 +174,15 @@ internal sealed class DiagnosticReport
             {
                 var method = stack.GetFrame(i)?.GetMethod();
                 if (method?.DeclaringType is { } type && IsBcu(type))
+                {
+                    var name = type.Name + "." + method.Name;
+                    if (name.Length <= 80 && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_'))
+                        location ??= name;
                     output.WriteLine($"{type.Namespace}.{type.Name}.{method.Name}");
+                }
             }
         }
+        return location;
     }
 
     private static void Trim(string folder, string keep)

@@ -18,7 +18,7 @@ User-selected application ratings are used to generate overall application ratin
 
 GitHub issue reporting
 
-Choose Report a problem on GitHub to open a public issue draft. The browser URL includes the BCU, Windows and .NET versions, architecture, error type and error code when available. These fields are sent to GitHub and may appear in your browser history.
+Choose Report a problem on GitHub to open a public issue draft. The browser URL includes the BCU, Windows and .NET versions, architecture, build ID, recent BCU action categories, error type, error code and BCU method name when available. These fields are sent to GitHub and may appear in your browser history.
 
 File Explorer selects a ZIP containing those fields, BCU method names and selected startup and scan timings from up to five recent BCU logs. It excludes raw log lines, exception messages, local paths, command lines and the generated user ID. Review the ZIP before dragging it into the issue. GitHub receives files as soon as you attach them, even before you submit. Issues and their attachments are public. BCU does not upload attachments or submit issues automatically.
 

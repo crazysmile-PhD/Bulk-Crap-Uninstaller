@@ -12,6 +12,7 @@ using BrightIdeasSoftware;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
@@ -173,6 +174,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         private bool RefreshInventory(bool waitForCompletion)
         {
+            ActivityHistory.Current.Record(ReportActivity.Scan);
             if (ListRefreshIsRunning || CheckIsAppDisposed()) return false;
             Snapshot = InventorySnapshot.Empty;
             RefreshRequired = false;
@@ -191,6 +193,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 try
                 {
                     Snapshot = InventorySnapshot.ForPublication(result, error, RefreshRequired);
+                    ActivityHistory.Current.Record(Snapshot.Complete ? ReportActivity.ScanComplete : ReportActivity.ScanIncomplete);
                     if (Snapshot != InventorySnapshot.Empty)
                     {
                         var previous = list.SmallImageList;

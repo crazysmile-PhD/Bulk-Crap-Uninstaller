@@ -158,6 +158,7 @@ namespace BulkCrapUninstaller.Functions
 
         public void RunUninstall(IEnumerable<ApplicationUninstallerEntry> selectedUninstallers, bool quiet)
         {
+            ActivityHistory.Current.Record(quiet ? ReportActivity.QuietUninstall : ReportActivity.Uninstall);
             if (!TryGetUninstallLock()) return;
 
             try
@@ -403,6 +404,7 @@ namespace BulkCrapUninstaller.Functions
         {
             var snapshot = _listView.Snapshot;
             if (!snapshot.CanClean || (!scanOrphans && targets.Count == 0)) return [];
+            ActivityHistory.Current.Record(ReportActivity.ReviewLeftovers);
             var inventory = (context ?? snapshot.Entries).ToList();
             var customDirectories = snapshot.CustomProgramFiles;
             CleanupReview review = null;
@@ -437,6 +439,7 @@ namespace BulkCrapUninstaller.Functions
                 var selectedJunk = junkWindow.SelectedJunk.ToList();
                 if (selectedJunk.Count == 0 || !CheckForRunningProcessesBeforeCleanup(selectedJunk)) return [];
                 if (!review.TryBeginRemoval(_listView.Snapshot, selectedJunk, _listView.InvalidateInventory)) return [];
+                ActivityHistory.Current.Record(ReportActivity.RemoveLeftovers);
 
                 var cleanupError = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
                 {
