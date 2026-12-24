@@ -435,7 +435,7 @@ namespace BulkCrapUninstaller.Forms
 
             try
             {
-                Process.Start(new ProcessStartInfo(folderBrowserDialog.SelectedPath) { UseShellExecute = true });
+                using var explorer = Process.Start(WindowsCommands.OpenDirectory(folderBrowserDialog.SelectedPath));
             }
             catch (Exception ex)
             {

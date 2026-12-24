@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,7 +12,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Klocman;
-using Klocman.Extensions;
 using Klocman.WindowsInstaller;
 using Klocman.Tools;
 using UninstallTools.Factory;
@@ -19,7 +19,7 @@ using UninstallTools.Properties;
 
 namespace UninstallTools.Uninstaller
 {
-    public class BulkUninstallEntry
+    public sealed class BulkUninstallEntry
     {
         private static readonly HashSet<string> NamesOfIgnoredProcesses =
             Factory.InfoAdders.WebBrowserMarker.Executables.Select(static file => Path.GetFileNameWithoutExtension(file))
@@ -28,12 +28,11 @@ namespace UninstallTools.Uninstaller
         private readonly object _operationLock = new();
 
         private bool _retry;
-        private volatile SkipCurrentLevel _skipLevel;
-        private Thread _worker;
+        private volatile bool _stopWaiting;
 
         // Signal only after releasing the entry lock. Dispatch takes the queue
         // lock first and must never race an inverted lock order.
-        internal event Action Changed;
+        internal event Action? Changed;
 
         public BulkUninstallEntry(ApplicationUninstallerEntry uninstallerEntry, bool isSilentPossible,
             UninstallStatus startingStatus)
@@ -43,7 +42,7 @@ namespace UninstallTools.Uninstaller
             UninstallerEntry = uninstallerEntry;
         }
 
-        public Exception CurrentError { get; private set; }
+        public Exception? CurrentError { get; private set; }
 
         // A temporary queue-wide pause must not undo an independent pause, skip or completion.
         private volatile UninstallStatus _status;
@@ -63,30 +62,11 @@ namespace UninstallTools.Uninstaller
 
         public int Id { get; internal set; }
 
-        public bool IsRunning
-        {
-            get
-            {
-                lock (_operationLock)
-                    return _worker != null;
-            }
-        }
+        public bool IsRunning => _status == UninstallStatus.Uninstalling;
 
         public bool IsSilentPossible { get; set; }
 
         public ApplicationUninstallerEntry UninstallerEntry { get; }
-
-        private static void StopLauncher(Process launcher)
-        {
-            // The other processes in the watch may be shared brokers or applications.
-            // The process handle returned by Start is the only one this operation owns.
-            try
-            {
-                if (!launcher.HasExited) launcher.Kill();
-            }
-            catch (InvalidOperationException) { }
-            catch (Win32Exception ex) { Trace.WriteLine(ex); }
-        }
 
         private void Reset()
         {
@@ -94,7 +74,7 @@ namespace UninstallTools.Uninstaller
             {
                 if (IsRunning) return;
                 CurrentError = null;
-                _skipLevel = SkipCurrentLevel.None;
+                _stopWaiting = false;
                 _retry = false;
                 Finished = false;
                 CurrentStatus = UninstallStatus.Waiting;
@@ -166,12 +146,10 @@ namespace UninstallTools.Uninstaller
 
                 try
                 {
-                    _worker = new Thread(UninstallThread) { Name = "RunBulkUninstall_Worker", IsBackground = false };
-                    _worker.Start(options);
+                    new Thread(() => UninstallThread(options)) { Name = "BCU uninstaller" }.Start();
                 }
                 catch
                 {
-                    _worker = null;
                     CurrentStatus = UninstallStatus.Failed;
                     Finished = true;
                     throw;
@@ -179,24 +157,24 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        public void SkipWaiting(bool terminate)
+        // A running installer owns its transaction, including rollback. Detach from non-MSI
+        // launchers only. Do not kill a process, retry it or infer success after detaching.
+        public bool CanSkip => CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Paused ||
+            (IsRunning &&
+             UninstallerEntry.UninstallerKind != UninstallerType.Msiexec && !_stopWaiting);
+
+        public void SkipWaiting()
         {
             lock (_operationLock)
             {
-                if (Finished)
-                    return;
-
-                if (!IsRunning)
+                if (Finished || !CanSkip) return;
+                if (IsRunning)
+                    _stopWaiting = true;
+                else
                 {
-                    if (CurrentStatus is not (UninstallStatus.Waiting or UninstallStatus.Paused)) return;
                     CurrentError = new OperationCanceledException(Localisation.ManagerError_Skipped);
                     CurrentStatus = UninstallStatus.Skipped;
                     Finished = true;
-                }
-                else
-                {
-                    if (UninstallerEntry.UninstallerKind == UninstallerType.Msiexec) return;
-                    _skipLevel = terminate ? SkipCurrentLevel.Terminate : SkipCurrentLevel.Skip;
                 }
             }
             Changed?.Invoke();
@@ -215,77 +193,45 @@ namespace UninstallTools.Uninstaller
             Changed?.Invoke();
         }
 
-        private void UninstallThread(object parameters)
+        private void UninstallThread(RunUninstallerOptions options)
         {
-            var options = parameters as RunUninstallerOptions;
-            Debug.Assert(options != null, "options != null");
-
-            Exception error = null;
+            Exception? error = null;
             int? exitCode = null;
-            var quiet = UseQuietCommand(options);
-            var isVendor = UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus;
             try
             {
-                if (_skipLevel != SkipCurrentLevel.None || options.Owner.Aborted)
-                    throw new OperationCanceledException();
-                var processSnapshot = UninstallProcessWatch.CaptureRunningIds();
+                if (options.Owner?.Aborted == true || _stopWaiting) return;
+                var vendor = UninstallerEntry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus;
+                var directory = UninstallerEntry.InstallLocation;
+                var existing = vendor || string.IsNullOrEmpty(directory) ? [] : UninstallProcessWatch.CaptureRunningIds();
+                if (options.Owner?.Aborted == true || _stopWaiting) return;
 
-                using (var uninstaller = UninstallerEntry.RunUninstaller(quiet, simulate: false))
+                using var launcher = UninstallerEntry.RunUninstaller(UseQuietCommand(options), simulate: false);
+                if (launcher == null) return;
+                using var watch = new UninstallProcessWatch(launcher, existing, NamesOfIgnoredProcesses);
+                while (!_stopWaiting && watch.Refresh(vendor, directory))
                 {
-                    if (uninstaller == null) return;
-
-                    if (quiet)
-                    {
-                        try
-                        {
-                            uninstaller.PriorityClass = ProcessPriorityClass.BelowNormal;
-                        }
-                        catch
-                        {
-
-                        }
-                    }
-
-                    using var watch = new UninstallProcessWatch(uninstaller, processSnapshot, NamesOfIgnoredProcesses);
-                    while (true)
-                    {
-                        if (_skipLevel == SkipCurrentLevel.Skip)
-                            break;
-
-                        if (!watch.Refresh(isVendor, UninstallerEntry.InstallLocation)) break;
-
-                        watch.WaitForLauncherExit(1000);
-
-                        if (_skipLevel == SkipCurrentLevel.Terminate)
-                        {
-                            // Never terminate system-wide MSI processes or unrelated applications.
-                            if (!watch.ObservationOnly && !isVendor) StopLauncher(uninstaller);
-                            break;
-                        }
-                    }
-
-                    if (_skipLevel == SkipCurrentLevel.None)
-                        exitCode = uninstaller.ExitCode;
+                    // Refresh descendants once a second. Wake immediately on process exit and
+                    // check for a user's request to detach between short kernel waits.
+                    for (var i = 0; i < 5 && !_stopWaiting; i++)
+                        if (watch.WaitForExit(200)) break;
                 }
+                if (!_stopWaiting && launcher.HasExited) exitCode = launcher.ExitCode;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ExternalFailure.Deployment(ex) ||
+                ex is NoWayToUninstallException or OperationCanceledException or FormatException or InvalidDataException)
             {
                 error = ex;
                 Trace.WriteLine(@$"Exception when uninstalling {UninstallerEntry.DisplayName}: {ex}");
             }
             finally
             {
-                try { CompleteAttempt(options, exitCode, error); }
-                finally
-                {
-                    lock (_operationLock) _worker = null;
-                    Changed?.Invoke();
-                }
+                CompleteAttempt(options, exitCode, error);
+                Changed?.Invoke();
             }
         }
 
-        internal void CompleteAttempt(RunUninstallerOptions options, int? exitCode, Exception error = null,
-            Func<bool> registrationMissing = null, Func<Guid, bool> productMissing = null)
+        internal void CompleteAttempt(RunUninstallerOptions options, int? exitCode, Exception? error = null,
+            Func<bool>? registrationMissing = null, Func<Guid, bool>? productMissing = null)
         {
             // Some launchers return zero when the user closes their UI without uninstalling.
             // Read outside the queue lock. Reboot-required results may defer removal of the key.
@@ -302,7 +248,7 @@ namespace UninstallTools.Uninstaller
                         UninstallerEntry.BundleProviderKey != Guid.Empty)
                         unverifiedRegistration = !(productMissing ?? MsiProduct.IsMissing)(UninstallerEntry.BundleProviderKey);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is InvalidDataException)
                 {
                     // A failed probe is not evidence of removal. Never authorize cleanup on it.
                     Trace.WriteLine(ex);
@@ -312,16 +258,22 @@ namespace UninstallTools.Uninstaller
             lock (_operationLock)
             {
                 var kind = UninstallerEntry.UninstallerKind;
-                var skipped = _skipLevel != SkipCurrentLevel.None || error is OperationCanceledException ||
+                var detached = _stopWaiting;
+                var skipped = error is OperationCanceledException ||
                     error is Win32Exception { NativeErrorCode: 1223 } or FormatException { InnerException: Win32Exception { NativeErrorCode: 1223 } } ||
                     exitCode is 1223 or -1073741510 ||
                     kind == UninstallerType.Msiexec && exitCode == 1602 ||
                     kind == UninstallerType.Nsis && exitCode is 1 or 2 ||
                     kind == UninstallerType.SimpleDelete && exitCode == 1;
-                _skipLevel = SkipCurrentLevel.None;
+                _stopWaiting = false;
 
                 UninstallStatus status;
-                if (skipped)
+                if (detached)
+                {
+                    status = UninstallStatus.Unconfirmed;
+                    error = null;
+                }
+                else if (skipped)
                 {
                     status = UninstallStatus.Skipped;
                     error = new OperationCanceledException(Localisation.ManagerError_Skipped);
@@ -371,14 +323,7 @@ namespace UninstallTools.Uninstaller
             PathTools.IsFilesystemPathInsideBasePath(directory, filename, false);
 
         internal sealed record RunUninstallerOptions(bool RetryFailedQuiet, bool PreferQuiet,
-            bool Simulate, BulkUninstallTask Owner);
-
-        internal enum SkipCurrentLevel
-        {
-            None = 0,
-            Terminate,
-            Skip
-        }
+            bool Simulate, BulkUninstallTask? Owner);
 
         public void Pause()
         {

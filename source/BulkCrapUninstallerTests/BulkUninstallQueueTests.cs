@@ -19,6 +19,21 @@ public sealed class BulkUninstallQueueTests
             new BulkUninstallConfiguration(false, true, false));
 
     [TestMethod]
+    public void AbortingCancelsPendingEntriesAndWaitsForTheActiveUninstaller()
+    {
+        var active = Entry(UninstallStatus.Uninstalling);
+        var pending = Entry();
+        using var task = Queue(active, pending);
+        task.Aborted = true;
+        Assert.IsTrue(task.AdvanceQueue());
+        Assert.IsTrue(active.IsRunning);
+        Assert.AreEqual(UninstallStatus.Skipped, pending.CurrentStatus);
+        active.CompleteAttempt(new(false, false, false, task), 0);
+        Assert.AreEqual(UninstallStatus.Completed, active.CurrentStatus);
+        Assert.IsFalse(task.AdvanceQueue());
+    }
+
+    [TestMethod]
     public void ReviewKeepsIndependentPausesAndDoesNotRestartProcessedEntries()
     {
         var done = Entry();
@@ -33,7 +48,7 @@ public sealed class BulkUninstallQueueTests
             Assert.AreEqual(UninstallStatus.Paused, waiting.CurrentStatus);
             Assert.IsFalse(task.WithQueuePaused(() => Assert.Fail()));
             done.ForceFinished();
-            skipped.SkipWaiting(false);
+            skipped.SkipWaiting();
             manuallyPaused.Pause();
             waiting.Resume();
             Assert.AreEqual(UninstallStatus.Paused, waiting.CurrentStatus);
@@ -147,7 +162,7 @@ public sealed class BulkUninstallQueueTests
             using var task = Queue(paused);
             task.Start();
             if (resume) paused.Resume();
-            else paused.SkipWaiting(false);
+            else paused.SkipWaiting();
             Assert.IsTrue(SpinWait.SpinUntil(() => task.Finished, TimeSpan.FromSeconds(5)));
             Assert.AreEqual(resume ? UninstallStatus.Completed : UninstallStatus.Skipped, paused.CurrentStatus);
         }

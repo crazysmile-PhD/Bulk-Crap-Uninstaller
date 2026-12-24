@@ -1,8 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Junk;
@@ -91,23 +89,12 @@ public sealed class UninstallScanContextTests
         var waiting = Registered("waiting", @"C:\Shared");
         var completedEntry = TaskEntry(complete, UninstallStatus.Completed);
         var incompleteEntry = TaskEntry(incomplete, UninstallStatus.Completed, false);
-        var runningEntry = TaskEntry(running, UninstallStatus.Completed);
+        var runningEntry = TaskEntry(running, UninstallStatus.Uninstalling);
         var waitingEntry = TaskEntry(waiting, UninstallStatus.Waiting);
         var task = new[] { completedEntry, incompleteEntry, runningEntry, waitingEntry };
-        using var started = new ManualResetEventSlim();
-        using var release = new ManualResetEventSlim();
-        var worker = new Thread(() => { started.Set(); release.Wait(); }) { IsBackground = true };
-        typeof(BulkUninstallEntry).GetField("_worker", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(runningEntry, worker);
-        try
-        {
-            worker.Start();
-            Assert.IsTrue(started.Wait(TimeSpan.FromSeconds(5)));
-            CollectionAssert.AreEqual(new[] { completedEntry }, task.Where(JunkManager.CanReviewCompleted).ToArray());
-        }
-        finally
-        {
-            release.Set();
-            worker.Join(TimeSpan.FromSeconds(5));
-        }
+        Assert.IsTrue(runningEntry.IsRunning);
+        runningEntry.ForceFinished();
+        Assert.IsTrue(runningEntry.IsRunning);
+        CollectionAssert.AreEqual(new[] { completedEntry }, task.Where(JunkManager.CanReviewCompleted).ToArray());
     }
 }

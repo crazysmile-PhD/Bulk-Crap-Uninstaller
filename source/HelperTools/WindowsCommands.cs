@@ -14,13 +14,38 @@ internal static class WindowsCommands
     internal static ProcessStartInfo SystemProtection() =>
         new(Path.Combine(Environment.SystemDirectory, "SystemPropertiesProtection.exe")) { UseShellExecute = false };
 
+    internal static bool IsDrivePath(string? path) =>
+        path is { Length: >= 3 } && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
+        path[2] is '\\' or '/' && !path.AsSpan(3).ContainsAny(':', '"', '\0');
+
+    // An inventory value is data, even when the user clicks Open folder. Never
+    // hand it to ShellExecute as a command, URI, file association or relative path.
+    internal static ProcessStartInfo OpenDirectory(string path)
+    {
+        var directory = ExplorerPath(path);
+        if (!Directory.Exists(directory)) throw new DirectoryNotFoundException(directory);
+        var start = Explorer();
+        start.ArgumentList.Add(directory);
+        return start;
+    }
+
     internal static ProcessStartInfo ShowInExplorer(string path)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (path.Contains('"', StringComparison.Ordinal)) throw new ArgumentException("Invalid path.", nameof(path));
+        var start = Explorer();
+        start.Arguments = $"/select,\"{ExplorerPath(path)}\"";
+        return start;
+    }
+
+    private static ProcessStartInfo Explorer()
+    {
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        if (!Path.IsPathFullyQualified(windows)) throw new DirectoryNotFoundException();
-        return new ProcessStartInfo(Path.Combine(windows, "explorer.exe"), $"/select,\"{Path.GetFullPath(path)}\"")
-            { UseShellExecute = false };
+        if (!IsDrivePath(windows)) throw new DirectoryNotFoundException();
+        return new ProcessStartInfo(Path.Combine(windows, "explorer.exe")) { UseShellExecute = false };
+    }
+
+    private static string ExplorerPath(string path)
+    {
+        if (!IsDrivePath(path)) throw new ArgumentException("Expected an absolute drive path.", nameof(path));
+        return Path.GetFullPath(path);
     }
 }

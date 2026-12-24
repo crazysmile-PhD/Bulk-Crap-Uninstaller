@@ -96,7 +96,7 @@ namespace UninstallTools.Uninstaller
                 };
             }
             if (!file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
-                file.Length < 4 || !char.IsAsciiLetter(file[0]) || file[1] != ':' || file.AsSpan(2).Contains(':') ||
+                !WindowsCommands.IsDrivePath(file) ||
                 PathTools.HasInvalidPathCharacters(file)) throw new NoWayToUninstallException();
             return new ProcessStartInfo(file, parsed.Arguments) { UseShellExecute = false };
         }

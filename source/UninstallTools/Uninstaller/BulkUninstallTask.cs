@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,16 +22,16 @@ namespace UninstallTools.Uninstaller
         private bool _aborted;
         private bool _disposed;
         private bool _queuePaused;
-        private Thread _workerThread;
+        private Thread? _workerThread;
 
         internal BulkUninstallTask(IReadOnlyList<BulkUninstallEntry> taskList, BulkUninstallConfiguration configuration)
         {
             Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
-            if (taskList == null) throw new ArgumentNullException(nameof(taskList));
+            ArgumentNullException.ThrowIfNull(taskList);
             if (taskList.Count < 1) throw new ArgumentException("Task list can't be empty");
 
-            AllUninstallersList = new List<BulkUninstallEntry>();
+            AllUninstallersList = new List<BulkUninstallEntry>(taskList.Count);
             for (var index = 0; index < taskList.Count; index++)
             {
                 var bulkUninstallEntry = taskList[index];
@@ -90,7 +91,7 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        public event EventHandler OnStatusChanged;
+        public event EventHandler? OnStatusChanged;
 
         // Synchronize with dispatch, including the decision that no pending work remains.
         // Never hold the scheduler lock while showing a dialog or running user code.
@@ -100,7 +101,7 @@ namespace UninstallTools.Uninstaller
             lock (_operationLock)
             {
                 if (_disposed || _aborted || _queuePaused ||
-                    AllUninstallersList.Any(x => x.IsRunning || x.CurrentStatus == UninstallStatus.Uninstalling))
+                    AllUninstallersList.Any(x => x.IsRunning))
                     return false;
 
                 _queuePaused = true;
@@ -118,7 +119,7 @@ namespace UninstallTools.Uninstaller
                 {
                     foreach (var entry in AllUninstallersList)
                     {
-                        if (_aborted || _disposed) entry.SkipWaiting(false);
+                        if (_aborted || _disposed) entry.SkipWaiting();
                         entry.QueuePaused = false;
                     }
                     _queuePaused = false;
@@ -154,11 +155,9 @@ namespace UninstallTools.Uninstaller
                     // Checking the queue and going to sleep share the same lock.
                     // A completion, resume or cancellation cannot be lost between them.
                     var state = AdvanceLocked();
-                    if (state == QueueState.Blocked)
-                    {
-                        Monitor.Wait(_operationLock);
-                        continue;
-                    }
+                    // Notify observers after a wake even if the next dispatch is blocked.
+                    // A completed entry must leave the UI immediately, including on abort.
+                    if (state == QueueState.Blocked) Monitor.Wait(_operationLock);
                     done = state == QueueState.Drained;
                     if (done) _finished = true;
                 }
@@ -182,7 +181,8 @@ namespace UninstallTools.Uninstaller
             if (_queuePaused) return QueueState.Blocked;
             if (_aborted || _disposed)
             {
-                foreach (var entry in AllUninstallersList) entry.SkipWaiting(false);
+                foreach (var entry in AllUninstallersList)
+                    if (!entry.IsRunning) entry.SkipWaiting();
                 return _disposed || !AllUninstallersList.Any(entry => entry.IsRunning)
                     ? QueueState.Drained : QueueState.Blocked;
             }

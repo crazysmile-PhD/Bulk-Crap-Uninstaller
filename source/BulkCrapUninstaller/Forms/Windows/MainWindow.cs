@@ -795,36 +795,13 @@ namespace BulkCrapUninstaller.Forms
         }
 
         private void OpenInstallationSource(object sender, EventArgs eventArgs) =>
-            OpenDirectories(_listView.SelectedUninstallers.Select(x => x.InstallSource).Where(x => x.IsNotEmpty()), OpenFolder);
+            InventoryFolders.Open(_listView.SelectedUninstallers.Select(x => x.InstallSource));
 
         private void OpenInstallLocation(object sender, EventArgs eventArgs) =>
-            OpenDirectories(_listView.SelectedUninstallers.Select(x => x.InstallLocation).Where(x => x.IsNotEmpty()), OpenFolder);
+            InventoryFolders.Open(_listView.SelectedUninstallers.Select(x => x.InstallLocation));
 
         private void OpenUninstallerLocation(object sender, EventArgs eventArgs) =>
-            OpenDirectories(_listView.SelectedUninstallers.Where(x => x.UninstallerFullFilename.IsNotEmpty()), item =>
-            {
-                if (File.Exists(item.UninstallerFullFilename))
-                    WindowsTools.OpenExplorerFocusedOnObject(item.UninstallerFullFilename);
-                else
-                    OpenFolder(item.UninstallerLocation);
-            });
-
-        private static void OpenFolder(string path) =>
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-
-        private static void OpenDirectories<T>(IEnumerable<T> entries, Action<T> open)
-        {
-            var targets = entries.ToList();
-            if (!MessageBoxes.OpenDirectoriesMessageBox(targets.Count)) return;
-            try
-            {
-                targets.ForEach(open);
-            }
-            catch (Exception ex)
-            {
-                MessageBoxes.OpenDirectoryError(ex);
-            }
-        }
+            InventoryFolders.Open(_listView.SelectedUninstallers.Select(x => x.UninstallerFullFilename), selectFile: true);
 
         private void openProgramsAndFeaturesToolStripMenuItem_Click(object sender, EventArgs e)
         {

@@ -37,7 +37,6 @@ namespace BulkCrapUninstaller.Forms
             olvColumnId = new ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry>();
             contextMenuStrip1 = new ContextMenuStrip(components);
             skipToolStripMenuItem = new ToolStripMenuItem();
-            terminateToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator3 = new ToolStripSeparator();
             runNowToolStripMenuItem = new ToolStripMenuItem();
             manualUninstallToolStripMenuItem = new ToolStripMenuItem();
@@ -49,7 +48,6 @@ namespace BulkCrapUninstaller.Forms
             toolStrip1 = new ToolStrip();
             toolStripButtonRun = new ToolStripButton();
             toolStripButtonSkip = new ToolStripButton();
-            toolStripButtonTerminate = new ToolStripButton();
             toolStripButtonManualUninstall = new ToolStripButton();
             toolStripSeparator2 = new ToolStripSeparator();
             toolStripButtonFolderOpen = new ToolStripButton();
@@ -62,7 +60,6 @@ namespace BulkCrapUninstaller.Forms
             panel1 = new Panel();
             pictureBox1 = new PictureBox();
             flowLayoutPanel1 = new FlowLayoutPanel();
-            forceUpdateTimer = new Timer(components);
             flowLayoutPanel2 = new FlowLayoutPanel();
             checkBoxFinishSleep = new CheckBox();
             sleepTimer = new Timer(components);
@@ -114,7 +111,7 @@ namespace BulkCrapUninstaller.Forms
 
             resources.ApplyResources(olvColumnId, "olvColumnId");
 
-            contextMenuStrip1.Items.AddRange(new ToolStripItem[] { skipToolStripMenuItem, terminateToolStripMenuItem, toolStripSeparator3, runNowToolStripMenuItem, manualUninstallToolStripMenuItem, toolStripSeparator4, openInstallDirectoryToolStripMenuItem, propertiesToolStripMenuItem });
+            contextMenuStrip1.Items.AddRange(new ToolStripItem[] { skipToolStripMenuItem, toolStripSeparator3, runNowToolStripMenuItem, manualUninstallToolStripMenuItem, toolStripSeparator4, openInstallDirectoryToolStripMenuItem, propertiesToolStripMenuItem });
             contextMenuStrip1.Name = "contextMenuStrip1";
             resources.ApplyResources(contextMenuStrip1, "contextMenuStrip1");
             contextMenuStrip1.Opening += contextMenuStrip1_Opening;
@@ -123,9 +120,6 @@ namespace BulkCrapUninstaller.Forms
             resources.ApplyResources(skipToolStripMenuItem, "skipToolStripMenuItem");
             skipToolStripMenuItem.Click += toolStripButtonSkip_Click;
 
-            terminateToolStripMenuItem.Name = "terminateToolStripMenuItem";
-            resources.ApplyResources(terminateToolStripMenuItem, "terminateToolStripMenuItem");
-            terminateToolStripMenuItem.Click += toolStripButtonTerminate_Click;
 
             toolStripSeparator3.Name = "toolStripSeparator3";
             resources.ApplyResources(toolStripSeparator3, "toolStripSeparator3");
@@ -160,7 +154,7 @@ namespace BulkCrapUninstaller.Forms
             groupBox1.TabStop = false;
 
             toolStrip1.GripStyle = ToolStripGripStyle.Hidden;
-            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButtonRun, toolStripButtonSkip, toolStripButtonTerminate, toolStripButtonManualUninstall, toolStripSeparator2, toolStripButtonFolderOpen, toolStripButtonProperties, toolStripSeparator1, toolStripButtonSettings, toolStripButtonHelp });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButtonRun, toolStripButtonSkip, toolStripButtonManualUninstall, toolStripSeparator2, toolStripButtonFolderOpen, toolStripButtonProperties, toolStripSeparator1, toolStripButtonSettings, toolStripButtonHelp });
             resources.ApplyResources(toolStrip1, "toolStrip1");
             toolStrip1.Name = "toolStrip1";
 
@@ -174,10 +168,6 @@ namespace BulkCrapUninstaller.Forms
             toolStripButtonSkip.Name = "toolStripButtonSkip";
             toolStripButtonSkip.Click += toolStripButtonSkip_Click;
 
-            resources.ApplyResources(toolStripButtonTerminate, "toolStripButtonTerminate");
-            toolStripButtonTerminate.Image = Properties.Resources.stop;
-            toolStripButtonTerminate.Name = "toolStripButtonTerminate";
-            toolStripButtonTerminate.Click += toolStripButtonTerminate_Click;
 
             toolStripButtonManualUninstall.DisplayStyle = ToolStripItemDisplayStyle.Image;
             toolStripButtonManualUninstall.Image = Properties.Resources.list;
@@ -236,7 +226,6 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1.Controls.Add(label3);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
 
-            forceUpdateTimer.Interval = 3500;
 
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Controls.Add(buttonClose);
@@ -299,14 +288,11 @@ namespace BulkCrapUninstaller.Forms
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripButton toolStripButtonProperties;
         private ModelList.ModelColumn<UninstallTools.Uninstaller.BulkUninstallEntry> olvColumnId;
-        private ToolStripButton toolStripButtonTerminate;
         private ToolStripButton toolStripButtonHelp;
-        private Timer forceUpdateTimer;
         private ToolStripButton toolStripButtonManualUninstall;
         private Panel panel1;
         private ContextMenuStrip contextMenuStrip1;
         private ToolStripMenuItem skipToolStripMenuItem;
-        private ToolStripMenuItem terminateToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator3;
         private ToolStripMenuItem runNowToolStripMenuItem;
         private ToolStripMenuItem manualUninstallToolStripMenuItem;

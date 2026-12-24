@@ -13,66 +13,65 @@ internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> exist
     HashSet<string> ignoredNames) : IDisposable
 {
     private readonly List<Process> _processes = [launcher];
-    internal bool ObservationOnly { get; private set; }
+    private readonly HashSet<int> _known = [launcher.Id];
 
     internal static HashSet<int> CaptureRunningIds() => [.. ProcessSnapshot.Capture().ProcessIds];
 
     internal bool Refresh(bool vendor, string? installLocation)
     {
-        if (!vendor)
+        var snapshot = vendor ? null : ProcessSnapshot.Capture();
+        if (snapshot != null)
         {
-            var snapshot = ProcessSnapshot.Capture();
             var count = _processes.Count;
-            var known = new HashSet<int>();
-            foreach (var tracked in _processes) known.Add(tracked.Id);
             for (var i = 0; i < count; i++)
-                _processes.AddRange(snapshot.ChildrenOf(_processes[i], known));
+                foreach (var child in snapshot.ChildrenOf(_processes[i], _known))
+                {
+                    _known.Add(child.Id);
+                    _processes.Add(child);
+                }
         }
 
-        var seen = new HashSet<int>();
-        _processes.RemoveAll(process =>
+        for (var i = _processes.Count - 1; i >= 0; i--)
         {
+            var process = _processes[i];
             try
             {
-                if (seen.Add(process.Id) && !existing.Contains(process.Id) &&
-                    !process.HasExited && !ignoredNames.Contains(process.ProcessName)) return false;
+                if (!existing.Contains(process.Id) && !process.HasExited &&
+                    !ignoredNames.Contains(process.ProcessName)) continue;
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { }
 
+            _known.Remove(process.Id);
+            _processes.RemoveAt(i);
             if (!ReferenceEquals(process, launcher)) process.Dispose();
-            return true;
-        });
+        }
         if (_processes.Count > 0) return true;
-        if (vendor || string.IsNullOrEmpty(installLocation)) return false;
+        if (snapshot == null || string.IsNullOrEmpty(installLocation)) return false;
 
-        // A directory match does not establish ownership. Neither automate nor
-        // terminate these processes, even if the same directory is shared.
-        ObservationOnly = true;
-        foreach (var process in Process.GetProcesses())
+        // Some uninstallers hand off to a separate process in the installation directory.
+        // Only inspect new IDs in this snapshot. A directory match is never proof of ownership.
+        foreach (var id in snapshot.ProcessIds)
         {
+            if (existing.Contains(id) || id == launcher.Id) continue;
+            Process? process = null;
             try
             {
-                if (!existing.Contains(process.Id) && !process.HasExited && !ignoredNames.Contains(process.ProcessName) &&
+                process = Process.GetProcessById(id);
+                if (!process.HasExited && !ignoredNames.Contains(process.ProcessName) &&
                     process.MainModule?.FileName is { } file && BulkUninstallEntry.IsInstalledExecutable(installLocation, file))
                 {
+                    _known.Add(id);
                     _processes.Add(process);
-                    continue;
+                    process = null;
                 }
             }
-            catch (SystemException) { /* Protected processes and processes that already exited. */ }
-            process.Dispose();
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or ArgumentException) { }
+            finally { process?.Dispose(); }
         }
         return _processes.Count > 0;
     }
 
-    internal bool WaitForLauncherExit(int milliseconds)
-    {
-        if (_processes.Count == 1 && ReferenceEquals(_processes[0], launcher))
-            return launcher.WaitForExit(milliseconds);
-
-        System.Threading.Thread.Sleep(milliseconds);
-        return false;
-    }
+    internal bool WaitForExit(int milliseconds) => _processes[0].WaitForExit(milliseconds);
 
     public void Dispose()
     {

@@ -87,9 +87,6 @@
   <data name="toolStripButtonSkip.Text" xml:space="preserve">
     <value>Atla</value>
   </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>Sonlandır</value>
-  </data>
   <data name="toolStripButtonManualUninstall.Text" xml:space="preserve">
     <value>Manuel kaldır</value>
   </data>
@@ -116,9 +113,6 @@
   </data>
   <data name="skipToolStripMenuItem.Text" xml:space="preserve">
     <value>Atla</value>
-  </data>
-  <data name="terminateToolStripMenuItem.Text" xml:space="preserve">
-    <value>Sonlandır</value>
   </data>
   <data name="runNowToolStripMenuItem.Text" xml:space="preserve">
     <value>Kaldırıcıyı şimdi çalıştırın</value>

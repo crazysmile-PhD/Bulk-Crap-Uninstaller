@@ -21,6 +21,31 @@ public sealed class BulkUninstallOutcomeTests
         new(retry, true, simulate, null);
 
     [TestMethod]
+    public void DetachingFromAnActiveLauncherNeverConfirmsCleanupOrQueuesASecondAttempt()
+    {
+        var active = Entry(UninstallerType.InnoSetup, true, UninstallStatus.Uninstalling);
+        Assert.IsTrue(active.CanSkip);
+        active.SkipWaiting();
+        Assert.IsFalse(active.CanSkip);
+        active.CompleteAttempt(Options(), 0);
+        Assert.AreEqual(UninstallStatus.Unconfirmed, active.CurrentStatus);
+        Assert.IsFalse(active.IsRunning);
+        Assert.IsFalse(active.TryQueueInteractive());
+        Assert.IsFalse(JunkManager.CanReviewCompleted(active));
+    }
+
+    [TestMethod]
+    public void ActiveMsiTransactionCannotBeDetachedOrCancelled()
+    {
+        var active = Entry(UninstallerType.Msiexec, true, UninstallStatus.Uninstalling);
+        Assert.IsFalse(active.CanSkip);
+        active.SkipWaiting();
+        Assert.IsTrue(active.IsRunning);
+        active.CompleteAttempt(Options(), 0);
+        Assert.AreEqual(UninstallStatus.Completed, active.CurrentStatus);
+    }
+
+    [TestMethod]
     public void ARegistrationMustBeKnownAndSuccessfullyReadToProveAbsence()
     {
         var app = new ApplicationUninstallerEntry { IsRegistered = true };
@@ -247,7 +272,7 @@ public sealed class BulkUninstallOutcomeTests
         var failed = Entry(UninstallerType.Unknown);
         failed.CompleteAttempt(Options(), 5);
         var skipped = Entry(UninstallerType.Unknown);
-        skipped.SkipWaiting(false);
+        skipped.SkipWaiting();
         foreach (var item in new[] { failed, skipped })
         {
             Assert.IsTrue(item.Finished);

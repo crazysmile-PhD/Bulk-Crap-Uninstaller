@@ -92,9 +92,6 @@
   <data name="toolStripButtonSkip.Text" xml:space="preserve">
     <value>Pomiń</value>
   </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>Zakończ</value>
-  </data>
   <data name="toolStripButtonFolderOpen.Text" xml:space="preserve">
     <value>Otwórz lokalizację instalacji</value>
   </data>

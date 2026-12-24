@@ -102,9 +102,8 @@ namespace BulkCrapUninstallerTests
             Assert.IsNotNull(process);
             using (var watch = new UninstallProcessWatch(process, [], []))
             {
-                Assert.IsTrue(watch.WaitForLauncherExit(10000));
+                Assert.IsTrue(watch.WaitForExit(10000));
                 Assert.IsFalse(watch.Refresh(true, null));
-                Assert.IsFalse(watch.ObservationOnly);
             }
             Assert.AreEqual(7, process.ExitCode);
         }

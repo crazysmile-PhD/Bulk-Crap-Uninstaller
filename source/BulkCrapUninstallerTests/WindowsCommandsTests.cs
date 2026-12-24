@@ -40,6 +40,32 @@ public sealed class WindowsCommandsTests
     }
 
     [TestMethod]
+    public void OpenFolderTargetsExplorerAndCannotRunAnExecutableFromTheInventory()
+    {
+        var start = WindowsCommands.OpenDirectory(Environment.SystemDirectory);
+        Assert.AreEqual(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), start.FileName);
+        Assert.IsFalse(start.UseShellExecute);
+        Assert.AreEqual(1, start.ArgumentList.Count);
+        Assert.AreEqual(Environment.SystemDirectory, start.ArgumentList[0]);
+        var file = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        Assert.ThrowsExactly<DirectoryNotFoundException>(() => WindowsCommands.OpenDirectory(file));
+    }
+
+    [TestMethod]
+    [DataRow("https://example.org")]
+    [DataRow(@"\\server\share\folder")]
+    [DataRow(@"\\?\C:\Windows")]
+    [DataRow(@"C:relative")]
+    [DataRow(@"..\Apps")]
+    [DataRow("C:\\Apps\\Demo\" /another")]
+    [DataRow(@"C:\Apps\Demo:stream")]
+    public void ExplorerRejectsNonDrivePathsBeforeReadingThem(string path)
+    {
+        Assert.ThrowsExactly<ArgumentException>(() => WindowsCommands.OpenDirectory(path));
+        Assert.ThrowsExactly<ArgumentException>(() => WindowsCommands.ShowInExplorer(path));
+    }
+
+    [TestMethod]
     public void TheApplicationHostAndThePEHeaderAgreeAboutArchitecture()
     {
         var arch = RuntimeInformation.ProcessArchitecture;

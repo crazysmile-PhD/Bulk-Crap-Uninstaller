@@ -80,9 +80,6 @@
   <data name="skipToolStripMenuItem.Text" xml:space="preserve">
     <value>Bỏ qua</value>
   </data>
-  <data name="terminateToolStripMenuItem.Text" xml:space="preserve">
-    <value>Buộc dừng (Terminate)</value>
-  </data>
   <data name="runNowToolStripMenuItem.Text" xml:space="preserve">
     <value>Gỡ ngay bây giờ</value>
   </data>
@@ -104,9 +101,6 @@ Nếu quá trình có vẻ bị treo, bạn có thể nhấp vào nút "Bỏ qua
   </data>
   <data name="toolStripButtonSkip.Text" xml:space="preserve">
     <value>Bỏ qua</value>
-  </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>Buộc dừng (Terminate)</value>
   </data>
   <data name="toolStripButtonManualUninstall.Text" xml:space="preserve">
     <value>Gỡ cài đặt thủ công</value>
