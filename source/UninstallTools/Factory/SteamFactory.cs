@@ -28,16 +28,24 @@ namespace UninstallTools.Factory
                    appId != 0;
         }
 
+        internal static string ResolveSteamLocation(string output)
+        {
+            // The probe reports failures via its exit code. "error" can be part of a valid directory name.
+            var path = output?.Trim();
+            if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) ||
+                path.AsSpan().ContainsAny('\r', '\n', '\0') || !Directory.Exists(path))
+                return null;
+
+            return Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        }
+
         #region IIndependantUninstallerFactory
 
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(
             ListGenerationProgress.ListGenerationCallback progressCallback)
         {
-            var location = DiscoveryHelper.ProbeSteamLocation();
-            if (string.IsNullOrEmpty(location) || location.Contains("error", StringComparison.InvariantCultureIgnoreCase))
-                return [];
-            var steamLocation = location.Trim().TrimEnd('\\', '/');
-            if (!Directory.Exists(steamLocation)) return [];
+            var steamLocation = ResolveSteamLocation(DiscoveryHelper.ProbeSteamLocation());
+            if (steamLocation == null) return [];
 
             if (!DiscoveryHelper.Steam.TryQuery(out var records)) return [];
             var results = new List<ApplicationUninstallerEntry>();

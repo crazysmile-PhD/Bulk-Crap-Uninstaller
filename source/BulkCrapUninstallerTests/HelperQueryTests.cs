@@ -80,6 +80,30 @@ public sealed class HelperQueryTests
     }
 
     [TestMethod]
+    public void SteamLocationAcceptsExistingDirectoriesContainingError()
+    {
+        var folder = Directory.CreateTempSubdirectory("BCU-TeRrOr Games-");
+        try
+        {
+            Assert.AreEqual(folder.FullName, SteamFactory.ResolveSteamLocation(folder.FullName + "\\\r\n"));
+            Assert.AreEqual(folder.Root.FullName, SteamFactory.ResolveSteamLocation(folder.Root.FullName));
+            Assert.IsNull(SteamFactory.ResolveSteamLocation(Path.Combine(folder.FullName, "Missing")));
+        }
+        finally
+        {
+            folder.Delete();
+        }
+    }
+
+    [TestMethod]
+    public void SteamLocationRejectsDiagnosticsAndRelativePaths()
+    {
+        foreach (var output in new[] { null, " \r\n", "Error: Steam not installed", ".", @"C:Steam",
+                     Environment.CurrentDirectory + "\r\nError: unexpected output" })
+            Assert.IsNull(SteamFactory.ResolveSteamLocation(output), output);
+    }
+
+    [TestMethod]
     public void FailedQueryReportsExitCodeAndDiscardsPartialOutputWithoutStoppingDiscovery()
     {
         var warnings = new List<Exception>();
