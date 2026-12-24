@@ -59,7 +59,7 @@ internal sealed class MsiProduct
         lock (_properties)
         {
             return _components ??= MsiPackage.FindComponents(Code, GetProperty("LocalPackage"),
-                MsiPackage.InstallationContext(GetProperty("AssignmentType")), cancellationToken, timings);
+                MsiPackage.InstallationContext(GetProperty("AssignmentType")), timings, cancellationToken);
         }
     }
 

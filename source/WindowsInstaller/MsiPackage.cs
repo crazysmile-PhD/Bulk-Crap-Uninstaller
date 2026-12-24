@@ -61,7 +61,7 @@ internal static class MsiPackage
     }
 
     internal static IReadOnlyCollection<string> FindComponents(string product, string? path, int context,
-        CancellationToken cancellationToken, LookupTimings? timings)
+        LookupTimings? timings, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (path == null || !IsCacheFile(path, Environment.GetFolderPath(Environment.SpecialFolder.Windows))
