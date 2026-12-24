@@ -266,6 +266,10 @@ internal sealed class PropertiesWindow : Form
             ++_revision;
             DetachTable();
             _menu.Dispose();
+            _grid.Dispose();
+            _applications.Dispose();
+            _copy.Dispose();
+            _save.Dispose();
             _bodyFont.Dispose();
         }
         base.Dispose(disposing);

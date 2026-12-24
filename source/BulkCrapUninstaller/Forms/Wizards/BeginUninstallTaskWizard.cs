@@ -181,11 +181,11 @@ internal sealed class BeginUninstallTaskWizard : Form
         var token = _lifetime.Token;
         try
         {
-            var candidates = await Task.Run(() => RelatedUninstallerAdder.Find(_selected, _all, token), token);
+            var candidates = await Task.Run(() => RelatedUninstallerAdder.Find(_selected, _all, token), token).ConfigureAwait(true);
             if (!token.IsCancellationRequested) _suggestions.LoadCandidates(candidates);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (SystemException error)
+        catch (Exception error) when (ExternalFailure.Deployment(error))
         {
             if (!token.IsCancellationRequested) PremadeDialogs.GenericError(error);
         }
@@ -237,7 +237,7 @@ internal sealed class BeginUninstallTaskWizard : Form
                 var apps = selected.Select(row => row.UninstallerEntry).ToArray();
                 var skipSteam = !selected.Any(row => row.IsSilentPossible);
                 UseWaitCursor = true;
-                var running = await Task.Run(() => RunningApplications.Find(apps, skipSteam, token), token);
+                var running = await Task.Run(() => RunningApplications.Find(apps, skipSteam, token), token).ConfigureAwait(true);
                 if (token.IsCancellationRequested || !Visible) return;
                 UseWaitCursor = false;
                 if (!RunningApplications.Confirm(this, running)) return;
@@ -248,7 +248,7 @@ internal sealed class BeginUninstallTaskWizard : Form
             DialogResult = DialogResult.OK;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (SystemException error)
+        catch (Exception error) when (ExternalFailure.Deployment(error))
         {
             if (!token.IsCancellationRequested) PremadeDialogs.GenericError(error);
         }
@@ -275,8 +275,20 @@ internal sealed class BeginUninstallTaskWizard : Form
     {
         if (disposing && !IsDisposed)
         {
+            _tabs.SelectedIndexChanged -= ChangeTab;
             _lifetime.Cancel();
             _lifetime.Dispose();
+            _suggestions?.Dispose();
+            _confirmation.Dispose();
+            _restore.Dispose();
+            _accept.Dispose();
+            _cancel.Dispose();
+            _details.Dispose();
+            _summary.Dispose();
+            _review.Dispose();
+            _related.Dispose();
+            _options.Dispose();
+            _tabs.Dispose();
             _titleFont.Dispose();
             _bodyFont.Dispose();
         }

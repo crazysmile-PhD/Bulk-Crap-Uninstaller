@@ -13,9 +13,6 @@
   <data name="checkBoxBatchSortQuiet.Text" xml:space="preserve">
     <value>Inteligentno razvrščanje odstranjevalca</value>
   </data>
-  <data name="checkBoxManualNoCollisionProtection.Text" xml:space="preserve">
-    <value>Onemogoči preprečevanje sporov, ko se  izvajajo ročna odstranjevanja.</value>
-  </data>
   <data name="checkBoxConcurrentOneLoud.Text" xml:space="preserve">
     <value>Samo en glasnen odstranjevalec naenkrat</value>
   </data>

@@ -116,9 +116,6 @@
     <Setting Name="UninstallConcurrentOneLoud" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
     </Setting>
-    <Setting Name="UninstallConcurrentDisableManualCollisionProtection" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">False</Value>
-    </Setting>
     <Setting Name="FilterShowStoreApps" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
     </Setting>
@@ -132,9 +129,6 @@
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="MessagesShowAllBadJunk" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">False</Value>
-    </Setting>
-    <Setting Name="MiscFeedbackNagNeverShow" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="ScanWinFeatures" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">

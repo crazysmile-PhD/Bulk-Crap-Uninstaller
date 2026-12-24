@@ -13,10 +13,6 @@
   <data name="checkBoxBatchSortQuiet.Text" xml:space="preserve">
     <value>Inteligentní třídění odinstalace </value>
   </data>
-  <data name="checkBoxManualNoCollisionProtection.Text" xml:space="preserve">
-    <value>Zakázat prevenci kolizí, při spuštění
-Odinstalovat ručně</value>
-  </data>
   <data name="checkBoxConcurrentOneLoud.Text" xml:space="preserve">
     <value>Pouze jedno spuštění odinstalace </value>
   </data>

@@ -4,9 +4,6 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="checkBoxManualNoCollisionProtection.Text" xml:space="preserve">
-    <value>Απενεργοποίηση αποτροπής διενέξεων κατά την χειροκίνητη εκτέλεση απεγκαταστατών</value>
-  </data>
   <data name="checkBoxConcurrentOneLoud.Text" xml:space="preserve">
     <value>Εκτέλεση μόνο ενός μη σιωπηρού απεγκαταστάτη τη φορά</value>
   </data>

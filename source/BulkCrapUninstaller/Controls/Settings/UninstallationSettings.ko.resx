@@ -4,9 +4,6 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="checkBoxManualNoCollisionProtection.Text" xml:space="preserve">
-    <value>수동으로 제거 프로그램들을 실행할 때 충돌 방지 기능을 사용 설정 안함</value>
-  </data>
   <data name="checkBoxConcurrentOneLoud.Text" xml:space="preserve">
     <value>시끄러운 제거 프로그램들은 한 번에 하나씩만</value>
   </data>

@@ -4,10 +4,6 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="checkBoxManualNoCollisionProtection.Text" xml:space="preserve">
-    <value>Ütközéselhárító kikapcsolása, amikor 
-kézzel indítja az eltávolítót</value>
-  </data>
   <data name="checkBoxConcurrentOneLoud.Text" xml:space="preserve">
     <value>Egyidejűleg csak egy beavatkozást kérő fusson</value>
   </data>

@@ -16,9 +16,6 @@
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Allgemeine Einstellungen</value>
   </data>
-  <data name="checkBoxManualNoCollisionProtection.Text" xml:space="preserve">
-    <value>Ausschalten der Kollisionsverhütung beim manuellen Deinstallieren</value>
-  </data>
   <data name="checkBoxConcurrentOneLoud.Text" xml:space="preserve">
     <value>Nur eine Instanz erlauben</value>
   </data>

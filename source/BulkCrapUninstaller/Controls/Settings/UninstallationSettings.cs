@@ -10,7 +10,6 @@ using System.Globalization;
 using System.Drawing;
 using System.Windows.Forms;
 using Klocman;
-using Klocman.Binding.Settings;
 using Klocman.IO;
 
 namespace BulkCrapUninstaller.Controls
@@ -18,22 +17,6 @@ namespace BulkCrapUninstaller.Controls
     internal sealed class UninstallationSettings : UserControl
     {
         private static readonly ComponentResourceManager Captions = new(typeof(UninstallationSettings));
-        private readonly CheckBox checkBoxShutdown = Option(nameof(checkBoxShutdown));
-        private readonly CheckBox checkBoxRestorePoint = Option(nameof(checkBoxRestorePoint));
-        private readonly CheckBox checkBoxBatchSortQuiet = Option(nameof(checkBoxBatchSortQuiet));
-        private readonly CheckBox checkBoxDiisableProtection = Option(nameof(checkBoxDiisableProtection));
-        private readonly CheckBox checkBoxSimulate = Option(nameof(checkBoxSimulate));
-        private readonly CheckBox checkBoxRetryQuiet = Option(nameof(checkBoxRetryQuiet));
-        private readonly CheckBox checkBoxGenerate = Option(nameof(checkBoxGenerate));
-        private readonly CheckBox checkBoxConcurrent = Option(nameof(checkBoxConcurrent));
-        private readonly CheckBox checkBoxConcurrentOneLoud = Option(nameof(checkBoxConcurrentOneLoud));
-        private readonly CheckBox checkBoxManualNoCollisionProtection = Option(nameof(checkBoxManualNoCollisionProtection));
-        private readonly NumericUpDown numericUpDownMaxConcurrent = new()
-        {
-            Minimum = 2, Maximum = 10, Value = 2, Width = 88, AccessibleName = Caption("label2")
-        };
-        private bool _bound;
-
         private static string Caption(string key) =>
             Captions.GetString(key + ".Text", CultureInfo.CurrentUICulture) ?? key;
 
@@ -65,15 +48,26 @@ namespace BulkCrapUninstaller.Controls
             SuspendLayout();
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96, 96);
+            var preventShutdown = Option("checkBoxShutdown");
+            var restore = Option("checkBoxRestorePoint");
+            var sort = Option("checkBoxBatchSortQuiet");
+            var disableProtection = Option("checkBoxDiisableProtection");
+            var simulate = Option("checkBoxSimulate");
+            var retry = Option("checkBoxRetryQuiet");
+            var generate = Option("checkBoxGenerate");
+            var concurrent = Option("checkBoxConcurrent");
+            var oneLoud = Option("checkBoxConcurrentOneLoud");
+            var count = new NumericUpDown
+            {
+                Minimum = 2, Maximum = 10, Value = 2, Width = 88, AccessibleName = Caption("label2")
+            };
             var limit = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, Dock = DockStyle.Top };
-            limit.Controls.Add(new Label { AutoSize = true, Text = Caption("label2"), Anchor = AnchorStyles.Left });
-            limit.Controls.Add(numericUpDownMaxConcurrent);
-            checkBoxRestorePoint.Visible = !reviewing;
-            var general = Group("groupBox2", checkBoxShutdown, checkBoxRestorePoint, checkBoxBatchSortQuiet,
-                checkBoxSimulate, checkBoxDiisableProtection);
-            var quiet = Group("groupBox1", checkBoxRetryQuiet, checkBoxGenerate);
-            var parallel = Group("groupBox3", checkBoxConcurrent, limit, checkBoxConcurrentOneLoud,
-                checkBoxManualNoCollisionProtection);
+            limit.Controls.Add(new Label { AutoSize = true, Text = count.AccessibleName, Anchor = AnchorStyles.Left });
+            limit.Controls.Add(count);
+            restore.Visible = !reviewing;
+            var general = Group("groupBox2", preventShutdown, restore, sort, simulate, disableProtection);
+            var quiet = Group("groupBox1", retry, generate);
+            var parallel = Group("groupBox3", concurrent, limit, oneLoud);
             general.TabIndex = 0;
             quiet.TabIndex = 1;
             parallel.TabIndex = 2;
@@ -81,62 +75,43 @@ namespace BulkCrapUninstaller.Controls
             Controls.Add(quiet);
             Controls.Add(general);
             ResumeLayout(true);
-        }
+            Load += BindSettings;
 
-        protected override void OnLoad(EventArgs e)
-        {
-            base.OnLoad(e);
-
-            if (DesignMode || _bound) return;
-            _bound = true;
-
-            var sb = Properties.Settings.Default.SettingBinder;
-
-            sb.BindControl(checkBoxShutdown, settings => settings.UninstallPreventShutdown, this);
-
-            checkBoxRestorePoint.Enabled = SysRestore.SysRestoreAvailable();
-            sb.Bind(x => checkBoxRestorePoint.Checked = x != YesNoAsk.No, () => checkBoxRestorePoint.Checked &&  sb.Settings.MessagesRestorePoints != YesNoAsk.No ? sb.Settings.MessagesRestorePoints : checkBoxRestorePoint.Checked ? YesNoAsk.Ask : YesNoAsk.No,
-                    eh => checkBoxRestorePoint.CheckedChanged += eh, eh => checkBoxRestorePoint.CheckedChanged -= eh,
-                    settings => settings.MessagesRestorePoints, this);
-
-            sb.BindControl(checkBoxConcurrent, settings => settings.UninstallConcurrency, this);
-
-            sb.Subscribe((_, args) =>
+            void BindSettings(object? sender, EventArgs args)
             {
-                numericUpDownMaxConcurrent.Enabled = args.NewValue;
-                checkBoxConcurrentOneLoud.Enabled = args.NewValue;
-                checkBoxManualNoCollisionProtection.Enabled = args.NewValue;
-            }, settings => settings.UninstallConcurrency, this);
+                Load -= BindSettings;
+                if (DesignMode) return;
+                var binder = Properties.Settings.Default.SettingBinder;
+                Disposed += (_, _) => binder.RemoveHandlers(this);
 
-            sb.BindControl(checkBoxConcurrentOneLoud, settings => settings.UninstallConcurrentOneLoud, this);
-            sb.BindControl(checkBoxManualNoCollisionProtection, settings => settings.UninstallConcurrentDisableManualCollisionProtection, this);
+                binder.BindControl(preventShutdown, x => x.UninstallPreventShutdown, this);
+                binder.BindControl(sort, x => x.AdvancedIntelligentUninstallerSorting, this);
+                binder.BindControl(disableProtection, x => x.AdvancedDisableProtection, this);
+                binder.BindControl(simulate, x => x.AdvancedSimulate, this);
+                binder.BindControl(retry, x => x.QuietRetryFailedOnce, this);
+                binder.BindControl(generate, x => x.GenerateQuietCommands, this);
+                binder.BindControl(concurrent, x => x.UninstallConcurrency, this);
+                binder.BindControl(oneLoud, x => x.UninstallConcurrentOneLoud, this);
 
-            sb.Subscribe(OnMaxCountChanged, settings => settings.UninstallConcurrentMaxCount, this);
-            numericUpDownMaxConcurrent.ValueChanged += NumericUpDownMaxConcurrentOnValueChanged;
+                if (!reviewing)
+                {
+                    restore.Enabled = SysRestore.SysRestoreAvailable();
+                    binder.Bind(value => restore.Checked = value != YesNoAsk.No,
+                        () => !restore.Checked ? YesNoAsk.No :
+                            binder.Settings.MessagesRestorePoints == YesNoAsk.Yes ? YesNoAsk.Yes : YesNoAsk.Ask,
+                        handler => restore.CheckedChanged += handler, handler => restore.CheckedChanged -= handler,
+                        x => x.MessagesRestorePoints, this);
+                }
 
-            sb.BindControl(checkBoxBatchSortQuiet, x => x.AdvancedIntelligentUninstallerSorting, this);
-            sb.BindControl(checkBoxDiisableProtection, x => x.AdvancedDisableProtection, this);
-            sb.BindControl(checkBoxSimulate, x => x.AdvancedSimulate, this);
-
-            sb.BindControl(checkBoxRetryQuiet, x => x.QuietRetryFailedOnce, this);
-            sb.BindControl(checkBoxGenerate, x => x.GenerateQuietCommands, this);
-
-            sb.Subscribe(
-                (x, y) => checkBoxSimulate.ForeColor = y.NewValue ? Color.OrangeRed : SystemColors.ControlText,
-                x => x.AdvancedSimulate, this);
-
-            sb.SendUpdates(this);
-            Disposed += (x, y) => sb.RemoveHandlers(this);
-        }
-
-        private void NumericUpDownMaxConcurrentOnValueChanged(object? sender, EventArgs eventArgs)
-        {
-            Properties.Settings.Default.UninstallConcurrentMaxCount = (int)numericUpDownMaxConcurrent.Value;
-        }
-
-        private void OnMaxCountChanged(object? sender, SettingChangedEventArgs<int> args)
-        {
-            numericUpDownMaxConcurrent.Value = Math.Clamp(args.NewValue, numericUpDownMaxConcurrent.Minimum, numericUpDownMaxConcurrent.Maximum);
+                binder.Subscribe((_, change) => oneLoud.Enabled = count.Enabled = change.NewValue,
+                    x => x.UninstallConcurrency, this);
+                binder.Bind(value => count.Value = Math.Clamp(value, count.Minimum, count.Maximum), () => (int)count.Value,
+                    handler => count.ValueChanged += handler, handler => count.ValueChanged -= handler,
+                    x => x.UninstallConcurrentMaxCount, this);
+                binder.Subscribe((_, change) => simulate.ForeColor = change.NewValue ? Color.OrangeRed : SystemColors.ControlText,
+                    x => x.AdvancedSimulate, this);
+                binder.SendUpdates(this);
+            }
         }
     }
 }

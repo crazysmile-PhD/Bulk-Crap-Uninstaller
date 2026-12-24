@@ -22,9 +22,6 @@
   <data name="checkBoxConcurrentOneLoud.Text" xml:space="preserve">
     <value>Seulement un désinstalleur causant à la fois</value>
   </data>
-  <data name="checkBoxManualNoCollisionProtection.Text" xml:space="preserve">
-    <value>Désactiver la prévention de collision en lançant manuellement les désinstalleurs</value>
-  </data>
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Réglages généraux</value>
   </data>

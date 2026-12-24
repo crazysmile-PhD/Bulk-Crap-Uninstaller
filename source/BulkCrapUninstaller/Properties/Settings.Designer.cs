@@ -560,20 +560,6 @@ namespace BulkCrapUninstaller.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Configuration.SettingsProviderAttribute(typeof(Klocman.Binding.Settings.PortableSettingsProvider))]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
-        public bool UninstallConcurrentDisableManualCollisionProtection {
-            get {
-                return ((bool)(this["UninstallConcurrentDisableManualCollisionProtection"]));
-            }
-            set {
-                this["UninstallConcurrentDisableManualCollisionProtection"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Configuration.SettingsProviderAttribute(typeof(Klocman.Binding.Settings.PortableSettingsProvider))]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
         [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
         public bool FilterShowStoreApps {
@@ -640,20 +626,6 @@ namespace BulkCrapUninstaller.Properties {
             }
             set {
                 this["MessagesShowAllBadJunk"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Configuration.SettingsProviderAttribute(typeof(Klocman.Binding.Settings.PortableSettingsProvider))]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
-        public bool MiscFeedbackNagNeverShow {
-            get {
-                return ((bool)(this["MiscFeedbackNagNeverShow"]));
-            }
-            set {
-                this["MiscFeedbackNagNeverShow"] = value;
             }
         }
         

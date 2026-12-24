@@ -50,6 +50,9 @@ internal sealed partial class ModelListView<T>
         {
             _menu?.Dispose();
             _choices?.Dispose();
+            // Hidden columns have no native owner, but still own resources.
+            foreach (var column in AllColumns) column.Dispose();
+            AllColumns.Clear();
             _empty.Dispose();
             _textFont.Dispose();
             _rowSpacing.Dispose();

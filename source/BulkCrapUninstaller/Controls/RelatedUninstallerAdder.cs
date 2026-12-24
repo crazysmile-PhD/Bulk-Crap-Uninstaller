@@ -27,10 +27,8 @@ internal sealed class RelatedUninstallerAdder : UserControl
     {
         _list.AccessibleName = Caption("olvColumnName");
         _list.EmptyListMsg = Caption("Empty");
-        _list.AllColumns.AddRange([
-            new() { Text = _list.AccessibleName, Width = LogicalToDeviceUnits(360), Value = row => row.Entry.DisplayName },
-            new() { Text = Caption("olvColumnRelatedApps"), FillsFreeSpace = true, Value = row => row.RelatedTo }
-        ]);
+        _list.AllColumns.Add(new() { Text = _list.AccessibleName, Width = LogicalToDeviceUnits(360), Value = row => row.Entry.DisplayName });
+        _list.AllColumns.Add(new() { Text = Caption("olvColumnRelatedApps"), FillsFreeSpace = true, Value = row => row.RelatedTo });
         _list.RebuildColumns();
         Controls.Add(_list);
         Controls.Add(new Label
@@ -61,5 +59,11 @@ internal sealed class RelatedUninstallerAdder : UserControl
         }
         result.Sort((a, b) => StringComparer.CurrentCultureIgnoreCase.Compare(a.Entry.DisplayName, b.Entry.DisplayName));
         return result;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _list.Dispose();
+        base.Dispose(disposing);
     }
 }

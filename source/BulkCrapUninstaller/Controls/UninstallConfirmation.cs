@@ -51,12 +51,11 @@ internal sealed class UninstallConfirmation : UserControl
             SetChecked = (row, value) => { row.Entry.IsSilentPossible = value; ChoicesChanged?.Invoke(this, EventArgs.Empty); }
         };
         _list.AccessibleName = Caption("olvColumnName");
-        _list.AllColumns.AddRange([
-            new() { Text = _list.AccessibleName, Width = LogicalToDeviceUnits(300), Value = row => row.Caption },
-            enabled, quiet,
-            new() { Text = Caption("olvColumnInstallLocation"), MinimumWidth = LogicalToDeviceUnits(180),
-                FillsFreeSpace = true, Value = row => row.Entry.UninstallerEntry.InstallLocation }
-        ]);
+        _list.AllColumns.Add(new() { Text = _list.AccessibleName, Width = LogicalToDeviceUnits(300), Value = row => row.Caption });
+        _list.AllColumns.Add(enabled);
+        _list.AllColumns.Add(quiet);
+        _list.AllColumns.Add(new() { Text = Caption("olvColumnInstallLocation"), MinimumWidth = LogicalToDeviceUnits(180),
+            FillsFreeSpace = true, Value = row => row.Entry.UninstallerEntry.InstallLocation });
         _list.RebuildColumns();
         _list.KeyDown += MoveSelection;
         var sort = new Button
@@ -122,5 +121,11 @@ internal sealed class UninstallConfirmation : UserControl
         _list.Rows.Move(selected, Math.Clamp(index + (args.KeyCode == Keys.Up ? -1 : 2), 0, Choices.Count));
         _list.Rebuild();
         args.SuppressKeyPress = true;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _list.Dispose();
+        base.Dispose(disposing);
     }
 }
