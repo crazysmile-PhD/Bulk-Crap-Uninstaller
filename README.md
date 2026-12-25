@@ -11,8 +11,13 @@ Open a successful [Windows build](https://github.com/crazysmile-PhD/Bulk-Crap-Un
 and find **Artifacts**. Sign in to GitHub to download a build. Select `x64`
 for Intel and AMD processors or `arm64` for Windows on Arm.
 
-- **Setup** — extract `BCU-setup-<architecture>_<commit>` and run the installer.
+- **Setup** — extract `BCU-setup-<architecture>_<commit>` and double-click the `.msi` file.
 - **Portable** — extract `BCU-<architecture>_<commit>` and open `BCUninstaller.exe`.
+
+Windows handles installation, repair and removal. The MSI installs for all users in
+Program Files and adds a Start menu shortcut. If you installed an older version
+using an EXE, uninstall it in **Settings → Apps → Installed apps** first. Keep
+your settings and personal files. Portable copies need no migration.
 
 Builds from a pull request contain the proposed changes. Check the branch
 and commit before installing. The included Help file is available offline in
@@ -51,10 +56,11 @@ and the [issue tracker for this fork](https://github.com/crazysmile-PhD/Bulk-Cra
 
 ## Build and contribute
 
-Use the .NET 11 SDK on Windows 11. Run `publish.bat` for both packages, or
+Use the .NET 11 SDK on Windows 11. Run `publish.bat` for both architectures and formats, or
 `dotnet msbuild publish.proj -p:Architecture=x64` for one architecture.
-Choose `arm64` for Windows on Arm. Build the matching installer with
-Inno Setup 6.7 using `ISCC /DArchitecture=x64 installer\BcuSetup.iss`.
+Choose `arm64` for Windows on Arm. Add `-t:Installer` to build the matching
+MSI in `bin/installer/win-<architecture>`. The build uses Windows Installer
+and MakeCab from Windows itself. No separate installer compiler is needed.
 
 See the [contribution guide](CONTRIBUTING.md), [architecture](doc/architecture.md),
 [interaction design](doc/interaction.md) and [cleanup rules](doc/cleanup.md).

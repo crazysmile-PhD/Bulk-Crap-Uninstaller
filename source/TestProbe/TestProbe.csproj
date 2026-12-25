@@ -10,6 +10,7 @@
     <ProjectReference Include="..\HelperTools\HelperTools.csproj" />
     <ProjectReference Include="..\KlocTools\KlocTools.csproj" />
     <ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+    <ProjectReference Include="..\PackageBuilder\PackageBuilder.csproj" />
     <ProjectReference Include="..\WindowsInstaller\WindowsInstaller.csproj" />
   </ItemGroup>
 </Project>

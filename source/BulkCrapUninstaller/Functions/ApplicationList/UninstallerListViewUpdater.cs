@@ -253,8 +253,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             var snapshot = InventorySnapshot.Discover(options, Program.AssemblyLocation.FullName, reportError =>
             {
                 var entries = ApplicationUninstallerFactory.GetUninstallerEntries(ReportProgress, options, reportError, dialogInterface.CancellationToken);
-                if (!string.IsNullOrEmpty(Program.InstalledRegistryKeyName))
-                    entries.RemoveAll(x => PathTools.PathsEqual(x.RegistryKeyName, Program.InstalledRegistryKeyName));
+                if (Program.IsInstalled)
+                    entries.RemoveAll(x => Guid.TryParse(x.RegistryKeyName, out var product) && product == Program.InstalledProduct);
                 return entries;
             });
             dialogInterface.Report(progressMax, progressMax, Localisable.Progress_Finishing,

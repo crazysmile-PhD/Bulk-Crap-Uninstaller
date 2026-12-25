@@ -23,4 +23,10 @@
     </ItemGroup>
     <Error Condition="!Exists('%(Required.Identity)')" Text="Missing packaged file %(Required.Identity)." />
   </Target>
+  <Target Name="Installer" DependsOnTargets="Publish">
+    <MSBuild Projects="source/PackageBuilder/PackageBuilder.csproj" Targets="Restore;Build"
+             Properties="Configuration=Release;Platform=AnyCPU" />
+    <Exec Command="dotnet bin/PackageBuilder/Release/AnyCPU/PackageBuilder.dll $(Architecture)"
+          WorkingDirectory="$(MSBuildThisFileDirectory)" />
+  </Target>
 </Project>

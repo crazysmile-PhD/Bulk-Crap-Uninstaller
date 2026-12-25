@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <IsPublishable>false</IsPublishable>
+    <UseWindowsForms>false</UseWindowsForms>
+    <ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WindowsInstaller\WindowsInstaller.csproj" />
+    <InternalsVisibleTo Include="TestProbe" />
+    <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+  </ItemGroup>
+</Project>

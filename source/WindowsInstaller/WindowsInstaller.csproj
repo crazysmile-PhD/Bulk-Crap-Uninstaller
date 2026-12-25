@@ -8,6 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="UninstallTools" />
+    <InternalsVisibleTo Include="BCUninstaller" />
+    <InternalsVisibleTo Include="PackageBuilder" />
     <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
     <InternalsVisibleTo Include="TestProbe" />
   </ItemGroup>
