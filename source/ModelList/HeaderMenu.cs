@@ -50,7 +50,6 @@ internal sealed partial class ModelListView<T>
         {
             _menu?.Dispose();
             _choices?.Dispose();
-            // Hidden columns have no native owner, but still own resources.
             foreach (var column in AllColumns) column.Dispose();
             AllColumns.Clear();
             _empty.Dispose();
@@ -76,8 +75,6 @@ internal sealed partial class ModelListView<T>
         if (active is { CanFilter: true } && Rows.Source.Count != 0)
         {
             var filter = new ToolStripMenuItem("▼  " + _captions.GetValueOrDefault(active, active.Text));
-            // A WinForms menu item needs a child before it can open. Delay
-            // collecting and sorting column values until the first expansion.
             var placeholder = new ToolStripMenuItem { Enabled = false };
             filter.DropDownItems.Add(placeholder);
             filter.DropDownOpening += LoadFilters;
@@ -144,7 +141,6 @@ internal sealed partial class ModelListView<T>
             finally { choices.EndUpdate(); }
         };
         menu.DropDownItems.Add(new ToolStripControlHost(choices));
-        // Keep the popup open for multi-select. Only commit on the explicit apply action.
         menu.DropDown.Closing += (_, e) =>
         {
             if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked && select.Selected) e.Cancel = true;

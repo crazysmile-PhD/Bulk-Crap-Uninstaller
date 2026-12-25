@@ -12,8 +12,6 @@ using UninstallTools.Junk.Finders.Misc;
 
 namespace UninstallTools.Junk;
 
-// A review belongs to a particular discovery pass. Never reuse it after a change,
-// including a failed or cancelled attempt that may have changed only some items.
 public sealed class CleanupReview
 {
     private readonly InventorySnapshot _source;
@@ -51,8 +49,6 @@ public sealed class CleanupReview
                 }
                 else if (item is FileSystemJunk { Path: DirectoryInfo } folder)
                 {
-                    // A null plan means one root will be recycled by Windows. Weak or
-                    // manually located candidates still need individual verification.
                     if (policy.IsWholeInstallation(folder))
                     {
                         folder.ValidateForRemoval();
@@ -60,8 +56,6 @@ public sealed class CleanupReview
                     }
                     else
                     {
-                        // A manual review may target an entry in this inventory. A previously
-                        // removed registration must never fall back to recursive removal.
                         if (folder.Source is InstallLocationScanner && folder.Application is { IsRegistered: true } app &&
                             !source.Entries.Contains(app))
                             throw new IOException($"Cannot confirm removal of the registered installation: {folder.ReviewedPath}");
@@ -89,7 +83,6 @@ public sealed class CleanupReview
     public bool CanDelete(InventorySnapshot current) =>
         _selection == null && Warnings.Count == 0 && ReferenceEquals(_source, current);
 
-    // Called on the UI thread after confirmation and before starting the deletion worker.
     public bool TryBeginRemoval(InventorySnapshot current, IReadOnlyList<IJunkResult> selected, Action invalidate)
     {
         ArgumentNullException.ThrowIfNull(current);
@@ -116,8 +109,6 @@ public sealed class CleanupReview
         if (_execution == null || _pending == null || !_pending.Remove(item, out var group))
             throw new InvalidOperationException("This item was not selected or was already attempted.");
 
-        // An attempted action can have side effects even when it throws. Unstarted items
-        // remain eligible for a fresh review if the user cancels the batch.
         foreach (var member in group)
         {
             if (!_execution.Allows(member)) throw new IOException($"This item is shared or protected: {member.GetDisplayName()}");
@@ -144,15 +135,12 @@ public sealed class CleanupReview
         _removed.UnionWith(group);
     }
 
-    // Each application needs a successful removal for every item selected for it.
     public IReadOnlyCollection<ApplicationUninstallerEntry> CompletedApplications(
         IReadOnlyCollection<ApplicationUninstallerEntry> targets) =>
         (_selection ?? []).GroupBy(x => x.Application)
             .Where(group => group.All(_removed.Contains))
             .Select(group => group.Key).OfType<ApplicationUninstallerEntry>().Where(targets.Contains).ToArray();
 
-    // A removed shortcut, cache or startup entry is not evidence that the product is gone.
-    // The operator must have removed an installation marker and no known marker may remain.
     public IReadOnlyCollection<ApplicationUninstallerEntry> VerifiedManualRemovals(
         IReadOnlyCollection<ApplicationUninstallerEntry> targets) =>
         CompletedApplications(targets).Where(HasRemovalEvidence).ToArray();
@@ -183,8 +171,6 @@ public sealed class CleanupReview
     }
 }
 
-// A cancelled batch must not repeat an attempted removal. Scanners can return
-// new candidates, but a manually supplied path remains the same across reviews.
 public sealed class BatchCleanupHistory
 {
     private readonly HashSet<IJunkResult> _items = new(ReferenceEqualityComparer.Instance);

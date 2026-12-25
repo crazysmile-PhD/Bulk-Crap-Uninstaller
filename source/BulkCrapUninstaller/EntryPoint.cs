@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Diagnostics;
@@ -39,8 +34,6 @@ internal static class EntryPoint
         }
 
         ApplicationConfiguration.Initialize();
-        // Existence of the handle denotes a running instance. No thread takes
-        // ownership, so a restart only needs to close it before starting the child.
         _instance = new Mutex(false, InstanceName, out var created);
         try
         {

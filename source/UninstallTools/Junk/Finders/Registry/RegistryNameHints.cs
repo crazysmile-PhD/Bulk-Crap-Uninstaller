@@ -10,8 +10,6 @@ using UninstallTools.Properties;
 
 namespace UninstallTools.Junk.Finders.Registry;
 
-// Optional post-uninstall review. Probe exact product keys and list only the
-// immediate children of known publisher keys. Never enumerate a software hive.
 internal sealed class RegistryNameHints(IReadOnlyCollection<ApplicationUninstallerEntry> batch,
     params string[] roots) : IJunkCreator
 {
@@ -23,8 +21,6 @@ internal sealed class RegistryNameHints(IReadOnlyCollection<ApplicationUninstall
     public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
     {
         _children.Clear();
-        // Removed siblings are absent from the refreshed inventory, but they
-        // can still make a shared abbreviation ambiguous within the batch.
         _owners = allUninstallers.Concat(batch).Distinct()
             .Select(app => (app, Normalize(app.DisplayName), Normalize(app.PublisherTrimmed))).ToArray();
     }
@@ -74,7 +70,6 @@ internal sealed class RegistryNameHints(IReadOnlyCollection<ApplicationUninstall
                 other.App != target && other.Product.Contains(normalized, StringComparison.OrdinalIgnoreCase))) return null;
 
             var hint = new RegistryKeyJunk(path, target, this);
-            // A match is a reason to show the key, never to preselect it.
             hint.Confidence.Add(new ConfidenceRecord(0) { Ambiguous = true });
             return hint;
         }

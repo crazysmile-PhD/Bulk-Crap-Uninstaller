@@ -7,8 +7,6 @@ using UninstallTools.Junk.Containers;
 
 namespace UninstallTools.Junk;
 
-// Index the full inventory once. Deleting a parent covers every product below it,
-// whereas deleting a child must also respect the product that owns its parent.
 internal sealed class CleanupOwnership
 {
     private readonly PathOwnershipIndex _files = new();
@@ -58,7 +56,6 @@ internal sealed class CleanupOwnership
             return false;
 
         if (!_files.HasOtherOwnerAbove(candidate, app, out var host)) return true;
-        // A nested installation owns its own tree. Steam also identifies per-ID caches.
         var target = PathTools.NormalizeFilesystemPathForComparison(app?.InstallLocation);
         return PathTools.ContainsNormalizedPath(host, target, false) &&
                (item.Source is SteamFactory || PathTools.ContainsNormalizedPath(target, candidate, true));
@@ -67,15 +64,13 @@ internal sealed class CleanupOwnership
     private static string RegistryPath(string path)
     {
         try { path = RegistryKeyJunk.CanonicalPath(path); }
-        catch (ArgumentException) { /* Preserve nonstandard inventory paths for comparison. */ }
+        catch (ArgumentException) { }
         return path;
     }
 }
 
-// Filesystem comparison keys use '/'. In the registry only a backslash is a separator.
 internal sealed class PathOwnershipIndex(char delimiter = '/')
 {
-    // Null means multiple distinct owners, including when the candidate has no application.
     private readonly Dictionary<string, ApplicationUninstallerEntry?> _exact = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, ApplicationUninstallerEntry?> _trees = new(StringComparer.OrdinalIgnoreCase);
 

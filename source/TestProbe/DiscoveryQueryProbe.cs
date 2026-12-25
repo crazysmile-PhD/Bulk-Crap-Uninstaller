@@ -9,7 +9,6 @@ using Microsoft.Win32.SafeHandles;
 
 namespace BulkCrapUninstallerTests;
 
-// Run a real, finite child process without depending on an installed scripting host.
 internal static class DiscoveryQueryProbe
 {
     internal static ProcessStartInfo Start(string mode) =>
@@ -38,7 +37,6 @@ internal static class DiscoveryQueryProbe
             case ["msi-fixture"]:
                 return InstallerProbe.Run();
             case ["pipes"]:
-                // Fill stderr first to catch readers that drain the two pipes sequentially.
                 using (var error = Console.OpenStandardError()) error.Write(new byte[131072]);
                 using (var output = Console.OpenStandardOutput())
                     output.Write(Encoding.Unicode.GetBytes(new string('A', 131072)));
@@ -47,9 +45,8 @@ internal static class DiscoveryQueryProbe
                 using (var output = Console.OpenStandardOutput()) output.Write("partial"u8);
                 return 7;
             case ["close-pipes"]:
-                // Close the actual pipe handles. Closing a TextWriter alone can leave them open.
-                ClosePipe(-11); // STD_OUTPUT_HANDLE
-                ClosePipe(-12); // STD_ERROR_HANDLE
+                ClosePipe(-11);
+                ClosePipe(-12);
                 break;
             case ["quiet"]:
                 var marker = Environment.GetEnvironmentVariable("BCU_QUERY_MARKER");

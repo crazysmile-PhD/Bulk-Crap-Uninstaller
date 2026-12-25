@@ -74,8 +74,6 @@ internal sealed class ModelTreeMap<T> : Control where T : class
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        // Build the palette once per paint. Avoid a native drawing call for every app
-        // even if adjacent entries all have different status colors.
         if (_regions.Count > 32) _regions.Clear();
         foreach (var region in _regions.Values) region.Clear();
         _labels.Clear();

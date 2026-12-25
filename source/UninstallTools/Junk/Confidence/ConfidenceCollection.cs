@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 
 namespace UninstallTools.Junk.Confidence
@@ -23,8 +18,6 @@ namespace UninstallTools.Junk.Confidence
         public int RawConfidence { get; private set; }
         internal bool HasDirectEvidence => _owns && !_ambiguous;
 
-        // Names and directory shape alone are leads for manual review.
-        // They must never become recommended just by accumulating bonuses.
         public ConfidenceLevel Level => RawConfidence switch
         {
             _ when _items.Count == 0 => ConfidenceLevel.Unknown,

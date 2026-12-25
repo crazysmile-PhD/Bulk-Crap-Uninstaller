@@ -3,8 +3,6 @@ using System.Threading;
 
 namespace Klocman.Forms;
 
-// One atomic snapshot per report. The UI samples only the most recent one,
-// even if a scanner reports thousands of files between paints.
 internal sealed class LoadingProgress(CancellationToken cancellationToken)
 {
     private readonly Lock _gate = new();

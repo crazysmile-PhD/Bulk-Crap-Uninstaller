@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -40,7 +35,6 @@ namespace StoreAppHelper
 
         internal static IEnumerable<App> QueryApps()
         {
-            // An empty SID is the current user. Never enumerate or remove other users' packages.
             var manager = new PackageManager();
             foreach (var package in manager.FindPackagesForUserWithPackageTypes(string.Empty, PackageTypes.Main))
             {
@@ -63,7 +57,6 @@ namespace StoreAppHelper
                 var protect = !CanRemove(fullName, fullName, package.SignatureKind,
                     package.IsFramework, package.IsBundle, package.IsResourcePackage, package.IsOptional);
 
-                // Windows resolves localized resources. Missing metadata must not hide an installed app.
                 var name = id.Name;
                 var publisher = string.Empty;
                 string? logo = null;

@@ -186,24 +186,19 @@
 
 Λεπτομέρειες σφάλματος:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Νέα έκδοση {0} είναι διαθέσιμη, θέλετε να γίνει αναβ΄θμιση τώρα ?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>Το BCUninstaller απεγκαθιστά {0) εφαρμογή/ες</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Σιγουρευτείτε ότι δεν έχετε συμπεριλάβει κανέναν από τους ακόλουθους χαρακτήρες:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_NothingToCopy_Message" xml:space="preserve">
     <value>Δεν υπάρχει τίποτα να αντιγραφεί στο πρόχειρο. Είτε ο επιλεγμένος απεγκαταστάτης έχει αυτό το κομμάτι πληροφοριών είτε δεν επιλέξατε κάτι.</value>
@@ -216,8 +211,6 @@
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Αυτή η ενέργεια θα ανοίξει {0} καταλόγους κατευθείαν, θέλετε σίγουρα να συνεχίσετε ?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Εύρεση στη γραμμή</value>
@@ -293,18 +286,15 @@
 {0}
 
 Για να τροποιήσετε αυτές τις καταχωρήσεις χρειάζεται να απενεργοποιήσετε την προστασία απεγκαταστάτη από τις ρυθμίσεις της πλαϊνής μπάρας. Μπορείτε να τις αφαιρέσετε από την εργασία και να συνεχίσετε με άλλα στοιχεία αν θέλετε.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Προστατευμένη καταχώρηση: {0}</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Τα ακόλουθα στοιχεία δεν έχουν σιωπηρό απεγκαταστάτη:
 {0}
 
 Θέλετε να χρησιμοποιήσετε τους "ηχηρούς" απεγκαταστάτες για αυτά τα στοιχεία, ή να αφαιρεθούν από την εργασία ?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Σιωπηρή απεγκατάσταση</value>
@@ -329,11 +319,9 @@
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Η εργασία ολοκληρώθηκε</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Απεγκατάσταση</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Απομνημόνευση της επιλογής</value>
@@ -376,24 +364,19 @@
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Έτοιμο</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} απεγκαταστάτες επιλέχθηκαν</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} απεγκαταστάτες σε σύνολο, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Η ακόλουθη εντολή απέτυχε να εκτελεστεί:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Προκαθορισμένη</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Κάποιες ρυθμίσεις δεν θα εφαρμοστούν μέχρι να επανεκκινηθεί η εφαρμογή.</value>
@@ -409,7 +392,6 @@
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Επεξεργασία των εντοπισμένων εφαρμογών, {0} απομένουν...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Κάποια άλλη εργασία απεγκατάστασης εκτελείται ήδη.Παρακαλώ περιμένετε να τελειώσει αυτή και μετά προσπαθήστε ξανά.</value>
@@ -422,10 +404,6 @@
 
 Αρνητικές:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Λεπτομέρειες βαθμολογίας</value>
@@ -438,14 +416,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Ανανέωση των πληροφοριών εκκίνησης...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Δεν υπάρχουν κατάλογοι για άνοιγμα</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Μη διαθέσιμη</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Μη διαθέσιμες βαθμολογίες</value>
@@ -458,7 +434,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} εφαρμογές</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Τα ακόλουθα προγράμματα απεγκατάστασης απέτυχαν να εκτελεστούν, πιθανότατα λόγω διένεξης. Περιμένετε να ολοκληρωθούν οι άλλοι απεγκαταστάτες και δοκιμάστε ξανά.</value>
@@ -582,15 +557,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Δεν κάνει τίποτα</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Ανοίγει τις ιδιότητες</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Απεγκαθιστά</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="MessageBoxes_CantRenameUninstallerKind_Title" xml:space="preserve">
     <value>Αδυναμία μετονομασίας του {0}</value>

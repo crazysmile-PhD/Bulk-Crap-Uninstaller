@@ -175,7 +175,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>Bovenliggende de-installer</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>Bedrijfsnamen komen niet overeen</value>
@@ -275,11 +274,9 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Windows functie</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>Bevat wat ... dan ook</value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Opstart opdrachten</value>
@@ -331,7 +328,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>Taak</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Waarde mag niet leeg of null zijn</value>
@@ -350,7 +346,6 @@
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>Is niet geregistreerd</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Eenvoudig verwijderen</value>
@@ -363,7 +358,6 @@
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>Alle eigenschappen</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="Progress_MSI" xml:space="preserve">
     <value>Scannen op geïnstalleerde MSI producten...</value>
@@ -466,6 +460,5 @@
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>Kan bij een andere app horen met een vergelijkbare naam</value>
-    <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
 </root>

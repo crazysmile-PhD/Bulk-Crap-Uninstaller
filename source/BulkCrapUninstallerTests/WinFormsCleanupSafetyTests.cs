@@ -471,7 +471,6 @@ public sealed class WinFormsCleanupSafetyTests
         internal override void Delete() => throw new OperationCanceledException();
     }
 
-    // Distinct candidates may compare equal. Only the exact objects reviewed are eligible.
     private class Candidate(FileInfo file, ApplicationUninstallerEntry? app, bool fail = false) : FileSystemJunk(file, app, null)
     {
         public override bool Equals(object? obj) => obj is Candidate;

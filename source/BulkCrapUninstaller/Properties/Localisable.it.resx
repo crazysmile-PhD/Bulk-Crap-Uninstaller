@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Portatile</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Backup del registro non riuscito. Vuoi continuare ugualmente?</value>
@@ -92,7 +91,6 @@
 
 Dettaglio errori:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Vuoi creare un backup del registro prima di continuare ?</value>
@@ -126,7 +124,6 @@ Potrai recuperarli da lì.</value>
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>È disponibile una nuova versione {0}. Vuoi aggiornare ora?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Disinstalla utilizzando Msi</value>
@@ -154,7 +151,6 @@ Potrai recuperarli da lì.</value>
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Rimozione oggetti residui</value>
@@ -187,7 +183,6 @@ Potrai recuperarli da lì.</value>
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller sta disinstallando {0} applicazione/i</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Rinomina disinstallatore</value>
@@ -198,7 +193,6 @@ Potrai recuperarli da lì.</value>
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Assicurati di non aver incluso nessuno dei seguenti caratteri:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Vuoi controllare le presenza nelle disinstallazioni effettuate di elementi rimanenti?</value>
@@ -223,8 +217,6 @@ Potrai recuperarli da lì.</value>
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Questa azione aprirà {0} cartelle alla volta. Sei sicuro di voler continuare?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Ricerca in internet</value>
@@ -300,20 +292,17 @@ Potrai recuperarli da lì.</value>
 {0}
 
 Per modificare queste voci devi disabilitare la protezione della disinstallazione dalla barra laterale di configurazione. Se preferisci puoi rimuoverle dall'attività e continuare con gli altri elementi.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Voci protette: {0}
 
 Per modificare queste voci devi disabilitare la protezione della disinstallazione dal pannello di configurazione.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>I seguenti elementi non hanno un disinstallatore silenzioso:
 {0}
 
 Vuoi utilizzare i disinstallatori guidati per questi elementi? O preferisci siano rimossi dall'attività?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Disinstallazione silenziosa</value>
@@ -338,15 +327,12 @@ Vuoi utilizzare i disinstallatori guidati per questi elementi? O preferisci sian
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Attività completata</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_TaskDoneNextStep" xml:space="preserve">
     <value>Attività completata. Chiudi questa finestra per continuare; BCU potrebbe chiedere di cercare residui.</value>
-    <comment>Shown on the status bar after uninstallers finish</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Disinstallazione</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Ricorda la scelta</value>
@@ -389,24 +375,19 @@ Vuoi utilizzare i disinstallatori guidati per questi elementi? O preferisci sian
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Pronto</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} disinstallatori selezionati</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} disinstallatori in totale, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Fallita esecuzione del seguente comando:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Predefinita</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Alcuni parametri non saranno attivi fino a quando l'applicazione non sarà riavviata.</value>
@@ -422,7 +403,6 @@ Vuoi utilizzare i disinstallatori guidati per questi elementi? O preferisci sian
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Elaborazione applicazioni rilevate. {0} mancanti...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Un altro processo di disinstallazione è già in corso. Attendi il completamento e quindi riprova.</value>
@@ -435,10 +415,6 @@ Positive:
 
 Negative:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Dettagli valutazione</value>
@@ -451,14 +427,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Aggiornamento informazioni avvio automatico...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Nessuna cartella da aprire</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Non disponibile</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Valutazioni non disponibili</value>
@@ -471,7 +445,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} applicazioni</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>I seguenti disinstallatori hanno fallito l'esecuzione, forse per una collisione. Attendi che gli altri disinstallatori finiscano e riprova.
@@ -598,15 +571,12 @@ Puoi provare a disabilitare la rilevazione delle collisioni nelle impostazioni, 
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Non fare nulla</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Apri proprietà</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Disinstalla</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="MessageBoxes_CantRenameUninstallerKind_Title" xml:space="preserve">
     <value>Impossibile rinominare {0}</value>

@@ -9,8 +9,6 @@ using Labels = UninstallTools.Properties.Localisation;
 
 namespace UninstallTools;
 
-// One explicit set of public values for properties, copy templates and filters.
-// Adding an implementation detail to an entry must not expose it in these surfaces.
 internal sealed class ApplicationProperty(string id, Func<string> label, Func<Entry, object?> read,
     string[]? choices = null, bool filterable = true, bool overview = true)
 {

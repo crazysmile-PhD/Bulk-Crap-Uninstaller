@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.IO;
@@ -78,8 +73,6 @@ namespace UninstallTools.Factory
             var folder = Path.GetFileName(other.InstallLocation);
             if (string.IsNullOrEmpty(folder)) return null;
             var name = entry.DisplayNameTrimmed;
-            // A bare release number is part of the product name. Only an anonymous folder
-            // with the very same publisher may omit it when comparing inventory metadata.
             if (folder.Length >= 5 && other.DisplayName.Length == 0 &&
                 !string.IsNullOrWhiteSpace(entry.Publisher) &&
                 string.Equals(entry.Publisher, other.Publisher, StringComparison.OrdinalIgnoreCase) &&

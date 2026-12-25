@@ -7,7 +7,6 @@ using Klocman;
 
 namespace BulkCrapUninstaller.Functions.Ratings;
 
-// Accessed by the UI thread. Save only on a deliberate edit, never on launch or exit.
 internal sealed class UninstallerRatingManager
 {
     private readonly string _path;

@@ -67,7 +67,6 @@
   </data>
   <data name="saveFileDialog1.Filter" xml:space="preserve">
     <value>Textdateien|*.txt</value>
-    <comment>keep the |*.txt</comment>
   </data>
   <data name="saveFileDialog1.Title" xml:space="preserve">
     <value>Daten in Datei speichern</value>

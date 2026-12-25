@@ -24,8 +24,6 @@ internal sealed partial class ModelListView<T>
 
     internal string SaveState()
     {
-        // Column positions refer to the visible headers. The sort key refers to all
-        // columns so hiding a preceding column never changes the sort target.
         var layout = new ColumnState[AllColumns.Count];
         for (var i = 0; i < layout.Length; i++)
         {
@@ -47,7 +45,6 @@ internal sealed partial class ModelListView<T>
         if (layout?.Columns == null || layout.Columns.Length != count ||
             layout.Sort < -1 || layout.Sort >= count || !Enum.IsDefined(layout.Direction)) return false;
 
-        // Reject partial or ambiguous layouts before changing any header.
         var visible = layout.Columns.Count(static c => c.Position >= 0);
         var positions = new bool[visible];
         var hasFill = false;
@@ -106,7 +103,6 @@ internal sealed partial class ModelListView<T>
 
     internal void SizeToContents()
     {
-        // The native auto-sizer cannot see offscreen virtual rows.
         foreach (ModelColumn<T> column in Columns)
         {
             var width = TextRenderer.MeasureText(column.Text, Font).Width + 26;

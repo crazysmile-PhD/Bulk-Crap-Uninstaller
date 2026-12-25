@@ -67,7 +67,6 @@
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>身障者模式</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>在應用程式清單雙擊</value>
@@ -184,7 +183,6 @@ BCU將等待目前執行的指令完成後再執行下一個指令</value>
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>掃描卸除式裝置</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>嘗試自動檢測自訂安裝資料夾</value>

@@ -10,7 +10,6 @@ using UninstallTools.Junk;
 
 namespace UninstallTools.Factory;
 
-// A cleanup decision always refers to the full, unfiltered results of a single discovery pass.
 public sealed class InventorySnapshot
 {
     public static readonly InventorySnapshot Empty = new([], false);
@@ -32,8 +31,6 @@ public sealed class InventorySnapshot
     public static InventorySnapshot ForPublication(InventorySnapshot? result, Exception? error, bool invalidated) =>
         error == null && !invalidated && result != null ? result : Empty;
 
-    // Scanners exclude the current entry by reference. Only rebind an explicit manual
-    // selection to a unique, stable identity. A shared directory alone identifies nothing.
     public ApplicationUninstallerEntry ResolveManualTarget(ApplicationUninstallerEntry selected)
     {
         if (Entries.Contains(selected)) return selected;
@@ -58,7 +55,6 @@ public sealed class InventorySnapshot
         return matches.Length == 1 ? matches[0] : selected;
     }
 
-    // Folder-only removal cannot rely on an installer to protect shared components.
     public bool CanRemoveFolders(IEnumerable<ApplicationUninstallerEntry> targets)
     {
         ArgumentNullException.ThrowIfNull(targets);
@@ -73,8 +69,6 @@ public sealed class InventorySnapshot
         return true;
     }
 
-    // Only the explicit picker may supply newly discovered applications. Include
-    // them alongside all registered owners for this review, never in the UI cache.
     internal InventorySnapshot IncludingPickedApplications(IEnumerable<ApplicationUninstallerEntry> picked) =>
         new(Entries.Concat(picked).Distinct(), CanClean) { Sources = Sources, Warnings = Warnings };
 
@@ -97,7 +91,6 @@ public sealed class InventorySnapshot
         var helpers = ApplicationUninstallerFactory.GetRequiredHelperFileNames(options).ToArray();
         var available = helpers.Where(file => File.Exists(Path.Combine(directory, file))).ToArray();
 
-        // Materialize before checking warnings. Independent sources can report concurrently.
         var entries = discover(warnings.Enqueue).ToArray();
         foreach (var file in helpers)
             if (!available.Contains(file) || !File.Exists(Path.Combine(directory, file)))

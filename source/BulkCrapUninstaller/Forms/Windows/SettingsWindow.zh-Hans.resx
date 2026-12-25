@@ -70,7 +70,6 @@
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>色盲模式</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="groupBoxMisc.Text" xml:space="preserve">
     <value>杂项</value>
@@ -181,7 +180,6 @@ BCU将等待当前运行的命令完成后再执行下一个命令。</value>
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>扫描可删除驱动</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>尝试自动检测自定义安装文件夹</value>

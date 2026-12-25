@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Diagnostics;
@@ -124,7 +119,6 @@ internal sealed class LoadingDialog : Form
         }
         _sub.Visible = false;
         _timer.Start();
-        // Return to the UI loop first. Closing before this callback must never start the action.
         BeginInvoke(() => { if (!_released && !_finished) _ = RunAsync(); });
     }
 
@@ -142,12 +136,8 @@ internal sealed class LoadingDialog : Form
     {
         _started = true;
         var worker = Task.Run(() => _work(_progress), _progress.CancellationToken);
-        // Observe and publish the original exception to the caller, including failures
-        // that race with a close request. The UI owns state and FormClosed sees the result.
         await worker.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         if (_released) return;
-        // Even a synchronously completed task must finish behind any close request the
-        // worker already posted to this same control. An await alone can run inline.
         BeginInvoke(() => CompleteWorker(worker));
     }
 

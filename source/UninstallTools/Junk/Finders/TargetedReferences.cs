@@ -16,8 +16,6 @@ using static System.Environment;
 
 namespace UninstallTools.Junk.Finders;
 
-// A name is a lookup hint, never authority. Ordinary cleanup follows direct
-// references to the selected installation. No hive, CLSID or desktop walk.
 internal sealed class TargetedReferences : IJunkCreator
 {
     private readonly string[] _software;
@@ -143,7 +141,6 @@ internal sealed class TargetedReferences : IJunkCreator
         }
         if (!direct) return false;
 
-        // An expansion under an exact match can still contain another product.
         var conflict = false;
         RegistryTree.Visit(key, child =>
         {

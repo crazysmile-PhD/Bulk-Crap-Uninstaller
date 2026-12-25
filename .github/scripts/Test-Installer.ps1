@@ -16,8 +16,6 @@ $shortcut = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'BCUninst
 function Invoke-WindowsInstaller([string] $Action, [string] $Package, [int] $Expected = 0, [switch] $DefaultLocation) {
     $start = [Diagnostics.ProcessStartInfo]::new((Join-Path ([Environment]::SystemDirectory) 'msiexec.exe'))
     $start.UseShellExecute = $false
-    # MSI requires PROPERTY="a path with spaces". An argument list quotes the
-    # entire assignment, which can open the Windows Installer help dialog.
     $start.Arguments = "$Action `"$Package`" /qn /norestart /l*v `"$log`""
     if ($Action -eq '/i' -and !$DefaultLocation) { $start.Arguments += " INSTALLDIR=`"$target`"" }
     Write-Host "Starting Windows Installer $Action (expected exit $Expected)."
@@ -31,8 +29,6 @@ function Invoke-WindowsInstaller([string] $Action, [string] $Package, [int] $Exp
         }
         Write-Host "Windows Installer $Action returned $($process.ExitCode)."
         if ($process.ExitCode -ne 0 -and (Test-Path -LiteralPath $log)) {
-            # Only report setup conditions, action names and errors. MSI logs also
-            # contain unrelated machine and user properties.
             Get-Content -LiteralPath $log |
                 Where-Object { $_ -match '^Action (start|ended)|^Product: BCUninstaller|^Property\(S\): (OsBuild|NativeCpu|PreviousSetup)|Error [0-9]{4}|BCUninstaller EXE installation|A newer version of BCUninstaller|requires Windows 11 24H2' } |
                 Select-Object -Last 24 | ForEach-Object { Write-Host $_ }
@@ -58,7 +54,6 @@ try {
     $blockedLegacy = Select-String -LiteralPath $log -SimpleMatch 'Remove the existing BCUninstaller' -Quiet
 } finally { Remove-Item -LiteralPath $legacy }
 
-# Check the path Windows chooses without supplying any directory override.
 $defaultPath = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'BCUninstaller'
 if (Test-Path -LiteralPath $defaultPath) { throw 'The default directory is already in use.' }
 Invoke-WindowsInstaller '/i' $msi -DefaultLocation
@@ -71,8 +66,6 @@ if ((Test-Path -LiteralPath $defaultPath) -or (Test-Path -LiteralPath $shortcut)
 }
 Write-Host 'Verified a clean install in native Program Files and complete removal.'
 
-# Exercise the real upgrade table using tiny per-machine fixtures. Only the
-# public MSI under test knows how to replace another product.
 $future = dotnet source\TestProbe\bin\TestProbe.dll newer-msi
 if ($LASTEXITCODE -ne 0) { throw 'Could not prepare a newer package.' }
 Invoke-WindowsInstaller '/i' $future

@@ -130,7 +130,6 @@
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
     <value>更新</value>
-    <comment>更新</comment>
   </data>
   <data name="Error_InvalidPath" xml:space="preserve">
     <value>無効なパス</value>

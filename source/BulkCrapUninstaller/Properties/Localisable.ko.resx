@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>이동식</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>레지스트리 백업에 실패했는데, 그래도 계속하겠습니까?</value>
@@ -93,7 +92,6 @@
  
 오류 세부 정보:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>계속하기 전에 레지스트리 백업을 만둘겠습니까?</value>
@@ -128,7 +126,6 @@
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>새로운 판번호 {0}이(가) 사용 가능합니다. 지금 업그레이드하겠습니까?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Msi를 사용하여 제거</value>
@@ -156,7 +153,6 @@
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>디버그</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>찌꺼기/잔여물 제거</value>
@@ -189,7 +185,6 @@
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller가 {0}개의 응용 프로그램을 제거하는 중입니다</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>제거 프로그램의 이름을 변경</value>
@@ -200,7 +195,6 @@
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>다음 문자 중 일부가 포함되어 있지 않은지 확인하십시오:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>수행된 제거 작업에서 찌꺼기 파일이 있는지 확인하겠습니까?</value>
@@ -225,8 +219,6 @@
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>이 작업은 {0}개의 디렉토리를 한 번에 엽니다. 계속하겠습니까?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>온라인에서 검색</value>
@@ -301,21 +293,18 @@
     <value>영향을 받는 항목: {0}
 
 이 항목들을 수정하려면 설정 사이드바에서 제거 프로그램 보호를 비활성화해야 합니다. 원하는 경우 작업에서 이 항목들을 제거하고 다른 항목을 계속 진행할 수 있습니다.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>보호된 항목: {0}
 
 이 항목을 수정하려면 설정 패널에서 제거 프로그램 보호를 비활성화해야 합니다.
 </value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>다음 항목들에 조용한 제거 프로그램이 누락되어 있습니다: {0}
 
 이 항목들에 대해 "일반" 제거 프로그램을 사용하겠습니까, 아니면 작업에서 제거하겠습니까?
 </value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>조용한 제거</value>
@@ -340,11 +329,9 @@
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>작업 완료됨</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>제거하고 있음</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>선택을 기억</value>
@@ -387,24 +374,19 @@
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>준비</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0}개의 제거 프로그램이 선택됨</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>총 {0}개의 제거 프로그램들, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>다음 명령 실행에 실패했습니다:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>기본값</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>일부 설정은 응용 프로그램을 다시 시작할 때까지 적용되지 않습니다.</value>
@@ -420,7 +402,6 @@
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>감지된 응용 프로그램을 처리하고 있음, {0}개 남음...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>다른 제거 작업이 이미 실행 중입니다. 완료될 때까지 기다린 후 다시 시도하십시오.</value>
@@ -431,10 +412,6 @@
 좋음: {1}
 
 나쁨: {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>평점 세부 정보</value>
@@ -447,14 +424,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>시작 프로그램 정보를 새로 고치는 중...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>열 디렉토리가 없습니다</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>사용 불가</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>평점을 사용할 수 없음</value>
@@ -467,7 +442,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0}개의 응용 프로그램들</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>충돌로 인해 다음 제거 프로그램들을 실행하지 못했습니다. 다른 제거 프로그램이 끝날 때까지 기다린 후 다시 시도하십시오. 
@@ -595,15 +569,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>아무것도 하지 않음</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>속성들을 열기</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>제거들</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="MessageBoxes_CantRenameUninstallerKind_Title" xml:space="preserve">
     <value>{0} 이름을 변경할 수 없습니다</value>

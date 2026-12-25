@@ -4,8 +4,6 @@ using System.Text.Json;
 
 namespace Klocman;
 
-// Discovery and the deletion guard must agree on ownership. Do not search the
-// working directory for executables, load profiles or run shims to locate packages.
 internal static class PackageLocations
 {
     internal static string Chocolatey => Root(Environment.GetEnvironmentVariable("ChocolateyInstall"),
@@ -21,8 +19,6 @@ internal static class PackageLocations
     internal static (string User, string Global) Scoop(string home, string common, string? configHome,
         string? userOverride, string? globalOverride)
     {
-        // Match Scoop's own precedence. Environment variables win over both config
-        // files. A portable installation reads its own config instead of XDG.
         var user = Root(userOverride, home, "scoop");
         var global = Root(globalOverride, common, "scoop");
         var config = Path.Combine(user, "config.json");

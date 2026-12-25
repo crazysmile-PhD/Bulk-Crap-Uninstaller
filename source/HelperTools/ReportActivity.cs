@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace Klocman;
 
-// Only these actions can enter an issue. Never use window titles, input values,
-// application names, command lines or exception messages as activity labels.
 internal enum ReportActivity
 {
     Launch,

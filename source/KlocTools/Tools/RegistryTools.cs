@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Diagnostics;
@@ -13,8 +8,6 @@ namespace Klocman.Tools;
 
 public static class RegistryTools
 {
-    // Registry separators are backslashes only. Forward slashes, dots and
-    // trailing spaces are valid data and must not become path instructions.
     private static (RegistryKey Hive, string Alias, string Child) Split(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);

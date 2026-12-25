@@ -1,6 +1,4 @@
 <Project>
-  <!-- Only neutral resources explicitly marked in a project get typed accessors.
-       The SDK still owns resource compilation, form designers and satellite assemblies. -->
   <UsingTask TaskName="WriteResourceAccessors" TaskFactory="RoslynCodeTaskFactory"
              AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <Task>
@@ -10,7 +8,6 @@
 
   <ItemGroup Condition="'@(EmbeddedResource->HasMetadata('Accessor'))' != ''">
     <_ResourceSource Include="$(IntermediateOutputPath)ResourceAccessors.g.cs" />
-    <!-- Design-time compilation can run without recording a normal build's file list. -->
     <Clean Include="@(_ResourceSource)" />
   </ItemGroup>
 

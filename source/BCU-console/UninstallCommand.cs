@@ -60,7 +60,6 @@ internal static class UninstallCommand
             return 13;
         }
 
-        // A preview never creates a worker or reaches an uninstall entry point.
         var targets = apps.Where(app => !app.IsProtected).ToList();
         if (targets.Count == 0) return 13;
         var result = targets.Count == apps.Count ? 0 : 13;

@@ -73,7 +73,6 @@
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
     <value>Tải lại</value>
-    <comment>更新</comment>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
     <value>Đóng</value>

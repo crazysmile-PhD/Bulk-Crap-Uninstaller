@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -79,7 +74,6 @@ namespace UninstallTools.Uninstaller
             return start;
         }
 
-        // Do not let the current directory, PATH, or file associations pick a program.
         internal static ProcessStartInfo ConfiguredCommand(string? command)
         {
             var start = ExecutableCommand(command, allowSystemAliases: false);

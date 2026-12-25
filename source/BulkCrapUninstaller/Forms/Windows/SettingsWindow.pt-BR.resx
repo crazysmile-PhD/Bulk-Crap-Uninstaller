@@ -196,7 +196,6 @@ Use caminhos de diretório completo, um caminho por linha. Caminhos inválidos e
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Modo para daltônicos</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Clique duplo na lista de aplicação</value>
@@ -206,7 +205,6 @@ Use caminhos de diretório completo, um caminho por linha. Caminhos inválidos e
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Escanear armazenamentos externos</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Inicializar</value>

@@ -3,7 +3,6 @@ using System.IO;
 
 namespace Klocman;
 
-// Publish a complete new file in one rename. A failed write leaves the old file intact.
 internal static class LocalFile
 {
     internal static void Replace(string path, Action<Stream> write)

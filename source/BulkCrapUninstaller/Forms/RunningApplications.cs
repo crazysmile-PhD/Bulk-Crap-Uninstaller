@@ -16,7 +16,6 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Forms;
 
-// This check is advisory. A loaded module is never authority to terminate a process.
 internal static class RunningApplications
 {
     private static readonly ComponentResourceManager Captions = new(typeof(RunningApplications));
@@ -36,7 +35,7 @@ internal static class RunningApplications
             }
             catch (ArgumentException) { return false; }
             catch (InvalidOperationException) { return false; }
-            catch (Win32Exception) { return true; } // Inaccessible is not the same as closed.
+            catch (Win32Exception) { return true; }
         }
     }
 
@@ -70,7 +69,6 @@ internal static class RunningApplications
                 }
                 catch (Exception ex) when (ExternalFailure.Deployment(ex))
                 {
-                    // Processes can exit or deny access during enumeration.
                 }
             }
         }

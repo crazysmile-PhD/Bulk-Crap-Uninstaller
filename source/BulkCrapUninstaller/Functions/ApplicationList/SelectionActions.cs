@@ -5,7 +5,6 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Functions.ApplicationList;
 
-// Context-menu availability only. The uninstall workflow still validates each target.
 internal sealed class SelectionActions
 {
     internal bool Uninstall { get; }
@@ -25,7 +24,6 @@ internal sealed class SelectionActions
     {
         foreach (var item in selected)
         {
-            // Validity and command availability must belong to the same row.
             if (item.IsValid && item.UninstallPossible) Uninstall = true;
             if (item.IsValid && item.QuietUninstallPossible) QuietUninstall = true;
             if (item.IsValid || item.IsRegistered) ManualUninstall = true;

@@ -100,7 +100,6 @@
   </data>
   <data name="ButtonSkip" xml:space="preserve">
     <value>Pomiń</value>
-    <comment>Used as "Skip waiting for process"</comment>
   </data>
   <data name="ButtonStop" xml:space="preserve">
     <value>Zatrzymaj</value>
@@ -110,7 +109,6 @@
   </data>
   <data name="ButtonTerminate" xml:space="preserve">
     <value>Zakończ</value>
-    <comment>Used as "Terminate process"</comment>
   </data>
   <data name="ButtonUninstall" xml:space="preserve">
     <value>Odinstaluj</value>

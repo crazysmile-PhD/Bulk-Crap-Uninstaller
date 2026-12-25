@@ -65,7 +65,6 @@ namespace UninstallTools.Factory
             {
                 foreach (var logicalDisk in group)
                 {
-                    // WMI supplies a reference ending in Win32_LogicalDisk.DeviceID="C:".
                     const string assignment = "=\"";
                     var separator = logicalDisk.LastIndexOf(assignment, StringComparison.Ordinal);
                     if (separator < 0) continue;

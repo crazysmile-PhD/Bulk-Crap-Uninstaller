@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Hordozható</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>A beállításjegyzék mentése nem sikerült, mégis folytatni szeretné?</value>
@@ -92,7 +91,6 @@
 
 Hiba részletei:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Szeretné elkészíteni a beállításjegyzék mentését a folytatás előtt?</value>
@@ -127,7 +125,6 @@ A fájlok és mappák a Lomtárba kerülnek, ahonnan visszaállíthatja azokat.<
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Új verzió {0} érhető el. Szeretne erre frissíteni most?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Eltávolítás az Msi használatával</value>
@@ -155,7 +152,6 @@ A fájlok és mappák a Lomtárba kerülnek, ahonnan visszaállíthatja azokat.<
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Feleslegesek/visszamaradtak törlése</value>
@@ -188,7 +184,6 @@ A fájlok és mappák a Lomtárba kerülnek, ahonnan visszaállíthatja azokat.<
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>A BCUninstaller eltávolított {0} alkalmazást</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Eltávolító átnevezése</value>
@@ -199,7 +194,6 @@ A fájlok és mappák a Lomtárba kerülnek, ahonnan visszaállíthatja azokat.<
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Győződjön meg róla, hogy ne legyenek benne a következő karakterek:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Szeretné felkutatni az eltávolítás után visszamaradt elemeket?</value>
@@ -224,8 +218,6 @@ A fájlok és mappák a Lomtárba kerülnek, ahonnan visszaállíthatja azokat.<
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Ezzel a művelettel, egyszerre {0} könyvtár fog megnyílni. Biztos benne, hogy folytatja?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Keresés az Interneten</value>
@@ -301,20 +293,17 @@ A fájlok és mappák a Lomtárba kerülnek, ahonnan visszaállíthatja azokat.<
 {0}
 
 Ezeknek a bejegyzéseknek módosításához ki kell kapcsolnia a beállításoknál, az eltávolító védelmet. Vagy el is távolíthatja azokat a feladatból, és más elemekkel folytathatja, ha akarja.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Védett bejegyzés: {0}
 
 A bejegyzés módosításához ki kell kapcsolnia a beállításoknál, az eltávolító védelmet.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>A következő elemeknek nincs csendes eltávolítójuk:
 {0}
 
 Szeretne normál eltávolítást ezekhez az elemekhez, vagy inkább eltávolítja azokat a feladatból?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Csendes eltávolítás</value>
@@ -339,11 +328,9 @@ Szeretne normál eltávolítást ezekhez az elemekhez, vagy inkább eltávolítj
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>A feladat befejeződött</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Eltávolítás</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Választás megjegyzése</value>
@@ -386,24 +373,19 @@ Szeretne normál eltávolítást ezekhez az elemekhez, vagy inkább eltávolítj
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Kész</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} eltávolító kijelölve</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} eltávolító, összesen {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>A következő parancs végrehajtása nem sikerült:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Alapérték</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Néhány beállítása nem lép életbe, amíg nem indítja újra a programot.</value>
@@ -419,7 +401,6 @@ Szeretne normál eltávolítást ezekhez az elemekhez, vagy inkább eltávolítj
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Eltávolítók feldolgozása ({0})</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Egy másik feladat már folyamatban van. Kérem, hogy várja meg amíg az befejeződik, majd próbálja meg újra.</value>
@@ -432,10 +413,6 @@ Pozitív:
 
 Negatív:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Értékelés részletei</value>
@@ -448,14 +425,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Indítópult információk frissítése...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Nincsenek megnyitandó könyvtárak</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Nem érhető el</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Az értékelés nem érhető el</value>
@@ -468,7 +443,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} program</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>A következő eltávolítók futtatása, feltehetően összeütközés miatt nem sikerült. Kérem várjon, amíg az egyéb eltávolítók végeznek, majd próbálja meg újra. 
@@ -595,15 +569,12 @@ A beállításoknál megpróbálhatja letiltani az összeütközések észlelés
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Nem csinál semmit</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Megnyitja a tulajdonságokat</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Eltávolít</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="ReportGitHub" xml:space="preserve"><value>A BCU megnyitja a GitHub-vázlatot a verziókkal és a hibatípussal, majd kijelöli a ZIP-et az Intézőben. Csatolás előtt ellenőrizze a fájlt.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>Súlyos hiba miatt a BCU bezárul.</value></data>

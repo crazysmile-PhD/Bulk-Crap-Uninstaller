@@ -4,9 +4,6 @@ using System.Threading;
 
 namespace BulkCrapUninstaller.Functions;
 
-// Modal WinForms loops can dispatch another command on the same UI thread.
-// A monitor alone allows that nested command. Reserve the operation before
-// waiting for the current certificate read, then exclude reads until it ends.
 internal sealed class UninstallGate
 {
     private int _busy;

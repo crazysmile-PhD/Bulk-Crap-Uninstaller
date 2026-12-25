@@ -8,7 +8,6 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Controls;
 
-// Resolve named fields once per edit. Never inspect unrelated metadata on every selected entry.
 internal static class ClipboardTemplate
 {
     internal static string Render(string pattern, IEnumerable<ApplicationUninstallerEntry> entries)

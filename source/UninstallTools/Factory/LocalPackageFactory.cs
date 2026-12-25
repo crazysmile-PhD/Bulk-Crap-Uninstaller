@@ -9,8 +9,6 @@ using Klocman;
 
 namespace UninstallTools.Factory;
 
-// Inventory reads metadata only. A malformed package leaves the rest visible,
-// but the incomplete inventory cannot authorize cleanup.
 internal abstract class LocalPackageFactory : IIndependantUninstallerFactory
 {
     public abstract string DisplayName { get; }

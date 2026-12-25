@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
@@ -10,8 +5,6 @@ using System.IO;
 
 namespace Klocman.Tools;
 
-// Windows uninstall strings and icon registrations can contain an unquoted path
-// with spaces. Split only the program, leaving the argument syntax to its owner.
 internal sealed class ProcessStartCommand(string fileName, string arguments)
 {
     private static readonly SearchValues<char> Delimiters = SearchValues.Create(" \t,;");

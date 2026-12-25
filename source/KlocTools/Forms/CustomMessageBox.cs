@@ -22,8 +22,6 @@ internal sealed class CmbCheckboxSettings(string text)
     internal bool? Result { get; set; }
 }
 
-// Use the system dialog for keyboard navigation, scaling, accessibility and text selection.
-// The caller always supplies Cancel, No, Skip or Close as the last choice.
 internal static class CustomMessageBox
 {
     internal enum PressedButton { None, Right, Middle, Left }

@@ -176,7 +176,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>母移除程式</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>公司不相同</value>
@@ -273,11 +272,9 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Windows特性</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>包含任一個</value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>啟動指令</value>
@@ -329,7 +326,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>任務</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>不能為空值或Null</value>
@@ -348,7 +344,6 @@
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>未註冊</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>簡單刪除</value>
@@ -361,7 +356,6 @@
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>所有屬性</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="Progress_MSI" xml:space="preserve">
     <value>掃瞄已安裝的MSI產品</value>
@@ -464,7 +458,6 @@
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>可能屬於名稱相似的其他應用程式</value>
-    <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
   <data name="FilterComparisonMethod_Regex" xml:space="preserve">
     <value>Regex</value>

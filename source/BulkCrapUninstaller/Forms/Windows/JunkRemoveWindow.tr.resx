@@ -106,11 +106,9 @@
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
     <value>Arta kalan listesini dışa aktar</value>
-    <comment>leftover=rimanenti</comment>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>Text dosyaları|*.txt</value>
-    <comment>keep the |*.txt</comment>
   </data>
   <data name="DirectCleanupIntro" xml:space="preserve">
     <value>Saklamak istediğiniz öğelerin işaretini kaldırın. Klasörler içeriğiyle birlikte silinir.</value>

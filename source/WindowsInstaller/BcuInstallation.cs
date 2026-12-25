@@ -4,8 +4,6 @@ using System.Runtime.InteropServices;
 
 namespace Klocman.WindowsInstaller;
 
-// The package gives its main executable a stable component ID for each native
-// architecture. Each upgrade can then have a fresh product code.
 internal static class BcuInstallation
 {
     internal const string Executable = "BCUninstaller.exe";
@@ -17,8 +15,6 @@ internal static class BcuInstallation
         _ => throw new PlatformNotSupportedException()
     };
 
-    // Two direct Windows Installer queries. A portable copy must never remove
-    // another installation, even when their names and versions are identical.
     internal static Guid Find(string directory)
     {
         var component = Component(RuntimeInformation.ProcessArchitecture);

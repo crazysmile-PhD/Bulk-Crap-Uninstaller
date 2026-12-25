@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Taşınabilir</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Kayıt defteri yedeği başarısız oldu, yine de devam etmek istiyor musunuz?</value>
@@ -89,7 +88,6 @@
   </data>
   <data name="MessageBoxes_Error_details" xml:space="preserve">
     <value>Hata detayları:</value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Devam etmeden önce bir kayıt defteri yedeği oluşturmak ister misiniz?</value>
@@ -120,7 +118,6 @@
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Yeni sürüm {0} kullanılabilir, şimdi yeni sürüme geçmek istiyor musunuz?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Msi kullanarak kaldır</value>
@@ -148,7 +145,6 @@
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Önemsiz / arta kalan Kaldırma</value>
@@ -181,7 +177,6 @@
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller, {0} uygulamasını kaldırıyor</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Kaldırıcıyı yeniden adlandır</value>
@@ -192,7 +187,6 @@
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Aşağıdaki karakterlerden hiçbirini içermediğinden emin olun:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Arta kalan kaldırma işlemlerinden kalanları aramak ister misiniz?</value>
@@ -217,8 +211,6 @@
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Bu işlem bir kerede {0} dizini açacak, devam etmek istediğinizden emin misiniz?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Çevrimiçi ara</value>
@@ -294,20 +286,17 @@
 {0}
 
 Bu girişleri değiştirmek için ayarların kenar çubuğundan kaldırıcı korumasını devre dışı bırakmanız gerekir. Bunları görevden kaldırabilir ve isterseniz diğer öğelere devam edebilirsiniz.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Korumalı giriş: {0}
 
 Bu girişi değiştirmek için, kurulum panelinden kaldırıcı korumasını devre dışı bırakmanız gerekir.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Aşağıdaki öğeler sessiz kaldırıcılar eksik:
 {0}
 
 Bu öğeler için "yüksek" kaldırıcıları mı kullanmak istiyorsunuz yoksa görevden çıkarılmaları mı gerekiyor?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Sessiz kaldırma</value>
@@ -332,11 +321,9 @@ Bu öğeler için "yüksek" kaldırıcıları mı kullanmak istiyorsunuz yoksa g
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Görev bitti</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Kaldırma</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Seçimi hatırla</value>
@@ -379,24 +366,19 @@ Bu öğeler için "yüksek" kaldırıcıları mı kullanmak istiyorsunuz yoksa g
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Hazır</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} kaldırıcı seçildi</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>Toplam {0} kaldırıcı, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Aşağıdaki komut çalıştırılamıyor:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Varsayılan</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Bazı ayarlar uygulama yeniden başlatılıncaya kadar geçerli olmaz.</value>
@@ -412,7 +394,6 @@ Bu öğeler için "yüksek" kaldırıcıları mı kullanmak istiyorsunuz yoksa g
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Kaldırma işlemlerini gerçekleştirme ({0})</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Başka bir kaldırma görevi zaten çalışıyor. Lütfen bitirmesini bekleyin ve tekrar deneyin.</value>
@@ -425,10 +406,6 @@ Pozitif:
 
 Negatif:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Derecelendirme detayları</value>
@@ -441,14 +418,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Yenileme başlangıç bilgileri ...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Açılacak dizin yok</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Müsait değil</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Puanlar mevcut değil</value>
@@ -461,7 +436,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} uygulamalar</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Yüklemelerin kaldırılması, muhtemelen bir çarpışma nedeniyle yürütülemedi. Lütfen diğer kaldırıcıların bitmesini bekleyin ve tekrar deneyin.
@@ -588,15 +562,12 @@ Ayarlarda çarpışma algılamayı devre dışı bırakmayı deneyebilirsiniz, a
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Bir şey yapmaz</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Özellikleri açar</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Yüklemeleri kaldırır</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="ReportGitHub" xml:space="preserve"><value>BCU sürümler ve hata türüyle GitHub taslağını açar ve Gezgin’de ZIP'i seçer. Eklemeden önce dosyayı inceleyin.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>Önemli bir hata nedeniyle BCU kapanacak.</value></data>

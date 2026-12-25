@@ -13,7 +13,6 @@ internal sealed class SleepControls
     private IntPtr _blockedWindow;
     private bool _holdingSleep;
 
-    // Both requests are scoped to the UI thread. Only release requests Windows accepted.
     internal void Prevent(IntPtr windowHandle, string reason)
     {
         if (_blockedWindow != IntPtr.Zero && _blockedWindow != windowHandle) Release();
@@ -41,7 +40,6 @@ internal sealed class SleepControls
         }
     }
 
-    // Honor the explicit sleep request. Do not force suspend or disable wake events.
     internal static bool PutToSleep() => Application.SetSuspendState(PowerState.Suspend, false, false);
 
     [DllImport("kernel32.dll", ExactSpelling = true)]

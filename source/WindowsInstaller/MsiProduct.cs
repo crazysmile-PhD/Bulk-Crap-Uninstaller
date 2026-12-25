@@ -10,8 +10,6 @@ using System.Collections.Concurrent;
 
 namespace Klocman.WindowsInstaller;
 
-// Read-only Windows Installer queries. A product represents one identifier, never a
-// guessed display-name match. Product state must be fresh before and after removal.
 internal sealed class MsiProduct
 {
     private readonly Func<string, string, string?> _query;
@@ -30,8 +28,6 @@ internal sealed class MsiProduct
     internal static bool IsMissing(Guid id) =>
         id != Guid.Empty && NativeMethods.QueryProductState(id.ToString("B").ToUpperInvariant()) == InstallState.Unknown;
 
-    // Read the advertised link while Windows Installer still knows the product.
-    // Do not resolve the feature, trigger a repair or open the cached package.
     internal static Guid ShortcutProduct(string path)
     {
         if (!Path.IsPathFullyQualified(path) || !char.IsAsciiLetter(path[0]) || path[1] != ':' ||
@@ -42,8 +38,6 @@ internal sealed class MsiProduct
         return read.GetAwaiter().GetResult();
     }
 
-    // Windows Installer returns ERROR_INSTALL_FAILURE for advertised shortcuts
-    // on MTA workers. Share one lazy STA for console and background scans.
     private static readonly Lazy<BlockingCollection<Task<Guid>>> ShortcutReads = new(() =>
     {
         var reads = new BlockingCollection<Task<Guid>>(32);
@@ -76,7 +70,6 @@ internal sealed class MsiProduct
         }
     }
 
-    // One instance per product and scan. A missing property is a result too.
     internal string? GetProperty(string name)
     {
         lock (_properties)
@@ -94,7 +87,6 @@ internal sealed class MsiProduct
         var result = NativeMethods.GetProductInfo(product, name, buffer, ref length);
         if (result == NativeMethods.MoreData && length is >= 512 and <= 32767)
         {
-            // ERROR_MORE_DATA excludes the terminator, input capacity includes it.
             buffer = new char[++length];
             result = NativeMethods.GetProductInfo(product, name, buffer, ref length);
         }
@@ -122,13 +114,11 @@ internal sealed class MsiProduct
     {
         if (!Path.IsPathFullyQualified(path) || !File.Exists(path)) return null;
         var length = 0;
-        // With flags=0 Windows can return a signer even if the file digest is invalid.
         const int invalidHashIsFatal = 1;
         var result = NativeMethods.GetSignature(path, invalidHashIsFatal, out var context, 0, ref length);
         if (context == 0) return null;
         try
         {
-            // The constructor duplicates the certificate context.
             return result == 0 ? new X509Certificate2(context) : null;
         }
         finally
@@ -154,8 +144,6 @@ internal sealed class MsiProduct
         return start;
     }
 
-    // Windows Installer stores GUIDs in the registry with the first three groups
-    // reversed and the final eight bytes nibble-swapped. The conversion is its own inverse.
     internal static Guid PackGuid(Guid value)
     {
         Span<char> digits = stackalloc char[32];

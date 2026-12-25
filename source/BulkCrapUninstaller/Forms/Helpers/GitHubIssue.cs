@@ -37,7 +37,6 @@ internal static class GitHubIssue
         if (Interlocked.Exchange(ref _showing, 1) != 0) return;
         try
         {
-            // A background failure can occur while the UI thread is blocking.
             if (fatal && Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
             {
                 var thread = new Thread(() => Display(error, true));
@@ -77,7 +76,6 @@ internal static class GitHubIssue
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not AccessViolationException)
         {
-            // This is also the last-resort crash handler. Never recurse into the regular error dialog.
             MessageBox.Show(ex.Message, Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }

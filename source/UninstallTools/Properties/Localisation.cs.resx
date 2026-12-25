@@ -175,7 +175,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>Nadřazený odinstalátoru</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>Název společnosti neodpovídá</value>
@@ -275,11 +274,9 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Vlastnosti Windows</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>Obsahující jakýkoli</value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Příkaz po spuštění</value>
@@ -328,7 +325,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>Úlohy</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Hodnota nemůže být null nebo prázdná</value>
@@ -338,11 +334,9 @@
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>Všechny vlastnosti</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>Neregistrovaný</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="Junk_Drive_GroupName" xml:space="preserve">
     <value>Soubory a adresáře</value>

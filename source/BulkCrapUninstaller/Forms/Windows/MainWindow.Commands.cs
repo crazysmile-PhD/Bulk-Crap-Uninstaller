@@ -14,8 +14,6 @@ namespace BulkCrapUninstaller.Forms;
 
 internal sealed partial class MainWindow
 {
-    // Form-wide commands use WinForms' built-in routing. Selection commands
-    // belong to the inventory only, never to an editor or search field.
     private void ConfigureShortcuts()
     {
         reloadUninstallersToolStripMenuItem.ShortcutKeys = Keys.F5;
@@ -85,7 +83,6 @@ internal sealed partial class MainWindow
 
     private void ConfigureInventoryCommands()
     {
-        // Apply a compact set of columns before loading the user's saved layout.
         var list = uninstallerObjectListView;
         ModelColumn<ApplicationUninstallerEntry>[] defaults =
         [

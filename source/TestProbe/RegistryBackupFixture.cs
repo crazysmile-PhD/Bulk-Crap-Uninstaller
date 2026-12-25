@@ -36,8 +36,6 @@ internal sealed class RegistryBackupFixture
         child.SetValue("Multiline", "a\r\nb");
     }
 
-    // Import is restricted to this process's generated, inert, disposable HKCU key
-    // on a GitHub-hosted Windows runner. Never import a user-provided .reg file.
     internal static int VerifyWindowsImport()
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||

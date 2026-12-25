@@ -29,7 +29,6 @@ internal sealed class UninstallSelection : Form
     private readonly string _target;
     private RemovalPlan? _plan;
 
-    // Closing the window or cancelling work never confirms an uninstall.
     internal int ExitCode { get; private set; } = 1;
 
     internal UninstallSelection(DirectoryInfo target)

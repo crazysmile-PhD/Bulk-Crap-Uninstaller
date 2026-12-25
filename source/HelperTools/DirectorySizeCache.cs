@@ -6,7 +6,6 @@ using System.Threading;
 
 namespace Klocman;
 
-// Shared by discovery and the folder picker. Never retain a size across scans.
 internal sealed class DirectorySizeCache(CancellationToken cancellationToken, ScanBudget? limit = null)
 {
     private readonly ScanBudget _budget = limit ?? ScanBudget.FileTree();
@@ -26,7 +25,6 @@ internal sealed class DirectorySizeCache(CancellationToken cancellationToken, Sc
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or OverflowException)
         {
-            // A partial total is not an estimate for the entire folder.
             return null;
         }
     }
@@ -36,8 +34,6 @@ internal sealed class DirectorySizeCache(CancellationToken cancellationToken, Sc
         cancellationToken.ThrowIfCancellationRequested();
         if (_budget.Exhausted || FileSystemGuard.HasLink(folder)) return null;
 
-        // The directory enumeration already provides file lengths. Avoid allocating
-        // a path, FileInfo and a separate metadata request for every file.
         var sizes = FileSystemGuard.Files(folder, true, _budget,
             static (ref FileSystemEntry file) => file.Length, cancellationToken);
         var bytes = 0L;

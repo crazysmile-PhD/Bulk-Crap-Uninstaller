@@ -13,8 +13,6 @@ internal static class CultureConfigurator
     private static readonly Lazy<IReadOnlyList<CultureInfo>> Languages = new(FindTranslations);
     internal static IReadOnlyList<CultureInfo> SupportedLanguages => Languages.Value;
 
-    // Only the language picker needs a directory listing. ResourceManager already understands
-    // regional fallbacks (for example zh-TW -> zh-Hant and pt-PT -> pt).
     private static List<CultureInfo> FindTranslations()
     {
         var languages = new List<CultureInfo> { CultureInfo.GetCultureInfo("en-US") };
@@ -28,7 +26,7 @@ internal static class CultureConfigurator
                     var culture = CultureInfo.GetCultureInfo(Path.GetFileName(directory), predefinedOnly: true);
                     if (culture.Name != "en-US") languages.Add(culture);
                 }
-                catch (CultureNotFoundException) { /* Ignore directories unrelated to a supported locale. */ }
+                catch (CultureNotFoundException) { }
             }
         }
         catch (Exception ex) when (ExternalFailure.Access(ex)) { System.Diagnostics.Trace.WriteLine(ex); }

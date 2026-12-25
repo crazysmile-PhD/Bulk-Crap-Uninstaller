@@ -23,8 +23,6 @@ public static class UninstallToolsGlobalConfig
         new[] { GetFolderPath(ProgramFiles), GetFolderPath(ProgramFilesX86) }
             .Where(Path.IsPathFullyQualified).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
-    // A program directory establishes location only. A Windows 11 ARM64 machine may
-    // have native and emulated executables in the same folder.
     internal static bool InProgramFiles(string? path) =>
         StockProgramFiles.Any(root => PathTools.IsFilesystemPathInsideBasePath(root, path, true));
 
@@ -70,8 +68,6 @@ public static class UninstallToolsGlobalConfig
                     throw new IOException("Expected an absolute program directory.");
                 var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
                 if (!seen.Add(fullPath)) return;
-                // DirectoryInfo.Exists also hides access errors. A partial inventory
-                // must be reported before it can be used for cleanup.
                 var attributes = File.GetAttributes(fullPath);
                 if ((attributes & FileAttributes.Directory) == 0)
                     throw new IOException($"Program files root is not a directory: {path}");

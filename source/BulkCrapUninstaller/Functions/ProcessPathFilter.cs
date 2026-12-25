@@ -6,8 +6,6 @@ using Klocman.Tools;
 
 namespace BulkCrapUninstaller.Functions;
 
-// A process can have hundreds of modules. Normalize each path once and probe
-// only its ancestors, regardless of the number of applications in the batch.
 internal sealed class ProcessPathFilter
 {
     private readonly HashSet<string> _paths = new(StringComparer.OrdinalIgnoreCase);
@@ -19,7 +17,6 @@ internal sealed class ProcessPathFilter
             if (filter == null) continue;
             var normalized = PathTools.NormalizeFilesystemPathForComparison(filter);
             if (normalized == null) continue;
-            // Check the original root syntax before the comparison key strips UNC separators.
             var fullPath = Path.GetFullPath(filter.Trim().Trim('"'));
             if (Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(fullPath)) != null)
                 _paths.Add(normalized);

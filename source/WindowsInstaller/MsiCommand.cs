@@ -3,8 +3,6 @@ using System.IO;
 
 namespace Klocman.WindowsInstaller;
 
-// Recognize only a direct Windows Installer invocation. Never search a vendor's
-// arguments, or infer a product from the name of a bootstrapper's cache folder.
 internal static class MsiCommand
 {
     private static readonly string SystemHost = Path.Combine(Environment.SystemDirectory, "msiexec.exe");
@@ -20,7 +18,6 @@ internal static class MsiCommand
                name.Equals("msiexec.exe", StringComparison.OrdinalIgnoreCase);
     }
 
-    // The same policy is used to offer a quiet operation and to launch it.
     internal static bool Targets(string? command, Guid expected)
     {
         if (expected == Guid.Empty || !TrySplitHost(command.AsSpan(), out var host, out var args) ||

@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -148,10 +143,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         public void InitiateListRefresh() => RefreshInventory(false);
 
-        // A cleanup prompt must wait for a new inventory while the outer operation keeps the UI locked.
         internal bool RefreshForCleanup()
         {
-            // Cancellation is already handled by the loading dialog. Do not warn twice on failure.
             if (!RefreshInventory(true)) return false;
             if (Snapshot.CanClean && HasCurrentSources) return true;
             MessageBoxes.IncompleteScan(true, Snapshot.Warnings);
@@ -186,7 +179,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                         if (previous != list.RowImages) previous?.Dispose();
                     }
 
-                    // A cancelled or failed refresh must also remove the old selection and filtered rows.
                     list.SetObjects(Snapshot.Entries);
                 }
                 catch
@@ -265,7 +257,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             }
             catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is System.Runtime.InteropServices.ExternalException)
             {
-                // An icon cache failure must not discard a completed inventory.
                 Console.WriteLine(ex);
             }
 

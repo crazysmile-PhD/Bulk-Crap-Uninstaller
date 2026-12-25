@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Buffers;
@@ -27,7 +22,6 @@ public sealed class WindowsFeatureFactory : IIndependantUninstallerFactory
         ListGenerationProgress.ListGenerationCallback progressCallback)
     {
         if (!IsAvailable) return [];
-        // A stalled WMI provider must not block shutdown or mutate a partial scan.
         return Task.Run(QueryEnabledFeatures).WaitAsync(TimeSpan.FromSeconds(40)).GetAwaiter().GetResult();
     }
 
@@ -53,7 +47,6 @@ public sealed class WindowsFeatureFactory : IIndependantUninstallerFactory
 
     internal static ApplicationUninstallerEntry? CreateEntry(string? name, string? caption)
     {
-        // Only accept a single feature identifier. Captions are display data, never command text.
         if (string.IsNullOrWhiteSpace(name) ||
             name.AsSpan().ContainsAnyExcept(FeatureCharacters)) return null;
 

@@ -13,8 +13,6 @@ using UninstallTools.Junk.Finders.Misc;
 
 namespace UninstallTools.Junk;
 
-// Scanners only nominate candidates. All entry points use this decision before
-// offering a row and again with current information before applying the selection.
 internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inventory, IEnumerable<string> programRoots)
 {
     private readonly CleanupOwnership _owners = new(inventory);
@@ -25,8 +23,6 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
         _locations.Allows(entry.ConfirmedInstallLocation, directory: true) && _owners.HasExclusiveFolder(entry) &&
         !UninstallToolsGlobalConfig.IsSystemDirectory(entry.ConfirmedInstallLocation);
 
-    // A registered product left its own entire directory behind. The review unit is
-    // the folder itself, never a list of executables or an inferred parent.
     internal bool IsWholeInstallation(FileSystemJunk folder) =>
         folder.Source is InstallLocationScanner && folder.Path is DirectoryInfo &&
         folder.Application is { } app && PathTools.PathsEqual(folder.ReviewedPath, app.ConfirmedInstallLocation) &&
@@ -40,8 +36,6 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
     internal bool Allows(IJunkResult item)
     {
         if (item.Application?.IsProtected == true || item.Application?.Package != null || !_owners.CanRemove(item)) return false;
-        // A guessed location never becomes a removal target via a second
-        // scanner that happened to find the same directory by product name.
         if (item is FileSystemJunk folder && item.Application is { ConfirmedInstallLocation: null, InstallLocation: { } guess } &&
             (PathTools.IsFilesystemPathInsideBasePath(guess, folder.ReviewedPath, true) ||
              PathTools.IsFilesystemPathInsideBasePath(folder.ReviewedPath, guess, true))) return false;

@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>免安裝</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>註冊表備份失敗， 還要繼續嗎？</value>
@@ -92,7 +91,6 @@
 
 錯誤詳細資訊：
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>要在繼續之前建立註冊表備份嗎？</value>
@@ -125,7 +123,6 @@
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>新版本{0}可用,現在更新嗎?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>使用MSI移除</value>
@@ -153,7 +150,6 @@
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>偵錯</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>垃圾/剩餘檔案刪除</value>
@@ -186,7 +182,6 @@
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller正在移除{0}個應用程式</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>重新命名移除程式</value>
@@ -197,7 +192,6 @@
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>確認未包含以下任何符號：
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>要檢查卸載後的殘留項目嗎？</value>
@@ -222,8 +216,6 @@
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>此操作將立即開啟{0}個目錄，確定要繼續嗎？</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>線上尋找</value>
@@ -389,19 +381,16 @@
 {0}
 
 要修改這些項目，你需要從設定側邊列中禁用移除程式保護。你可以從任務中刪除它們，如果需要可以繼續學則其他項目。</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>受保護的項目：{0}
 
 要修改此項目，你需要從設定面板中禁用移除程式保護。</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>以下項目缺少靜默卸載程式：
 {0}
 你是否想要為這些項目使用交互移除程式，或者從任務中刪除它們？</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>靜默卸載</value>
@@ -426,11 +415,9 @@
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>任務完成</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>移除</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>記住選擇</value>
@@ -473,24 +460,19 @@
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>準備</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>已選取 {0} 項</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>共 {0} 項，{1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>以下指令無法執行：
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>預設</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>在重新啟動應用程式之前，某些設定不會生效。</value>
@@ -506,7 +488,6 @@
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>正在處理檢測到的應用程式，剩下{0}個...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>另一個移除任務已在執行。請等待它完成，然後再試一次。</value>
@@ -519,10 +500,6 @@
 
 消極：
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>評分詳細訊息</value>
@@ -535,14 +512,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>重整開機啟動項資訊</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>沒有目錄可以開啟</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>不可用</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>評分不可用</value>
@@ -555,7 +530,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0}應用程式</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>在移除程式執行失敗後，可能是因為衝突。請等待其他移除程式完成後再試一次。
@@ -592,15 +566,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>不進行任何動作</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>開啟詳細內容</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>解除安裝</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="VendorCleanupReview" xml:space="preserve"><value>BCU 無法確認以下遊戲是否已在 Steam 或 Meta Quest Link 中解除安裝。請先在官方用戶端完成解除安裝。您是否已經完成並希望檢查可能的殘留？只有在您選取並確認後才會刪除檔案。&#10;&#10;{0}</value></data>
   <data name="CleanupInventoryIncomplete" xml:space="preserve"><value>應用程式清單不完整或為空，已停用清理。請確認已啟用登錄檔掃描，重新整理清單後再試。</value></data>

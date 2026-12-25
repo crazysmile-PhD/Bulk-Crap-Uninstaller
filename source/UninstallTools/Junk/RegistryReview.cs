@@ -12,8 +12,6 @@ using UninstallTools.Junk.Containers;
 
 namespace UninstallTools.Junk;
 
-// Recheck the reviewed key or value immediately before removal. A shared key can
-// legitimately change when another selected value in that same key is removed.
 internal sealed record RegistryReview(uint Kind, object Data)
 {
     private readonly record struct KeyStamp(string Name, uint Children, uint Values, long LastWriteTime);
@@ -29,7 +27,6 @@ internal sealed record RegistryReview(uint Kind, object Data)
             return new RegistryReview(kind, data);
         }
 
-        // A change to a grandchild need not update the parent's timestamp.
         var stamps = new List<KeyStamp>();
         RegistryTree.Visit(key, node =>
         {

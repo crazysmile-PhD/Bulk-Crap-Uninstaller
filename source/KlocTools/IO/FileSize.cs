@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -32,7 +27,6 @@ public record struct FileSize(long Kilobytes) : IXmlSerializable, IComparable<Fi
         long total = 0;
         foreach (var size in sizes)
         {
-            // Registry estimates are supplied by third parties and may contain absurd values.
             if (long.MaxValue - total < size.Kilobytes) return new(long.MaxValue);
             total += size.Kilobytes;
         }
@@ -55,7 +49,6 @@ public record struct FileSize(long Kilobytes) : IXmlSerializable, IComparable<Fi
     public readonly long GetKbSize(bool treatEmptyAsLargest = false) =>
         treatEmptyAsLargest && Kilobytes == 0 ? long.MaxValue : Kilobytes;
 
-    // The list groups rows by this exact unit. Keep the display and the group label in sync.
     public readonly long UnitKilobytes => Kilobytes switch
     {
         >= Terabyte => Terabyte,

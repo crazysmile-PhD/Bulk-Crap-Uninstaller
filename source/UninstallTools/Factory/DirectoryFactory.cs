@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Concurrent;
@@ -59,8 +54,6 @@ namespace UninstallTools.Factory
                 directory => directory.FullName, ScanFolder, progressCallback);
             foreach (var failure in failures) reportError?.Invoke(failure);
 
-            // Scan roots can overlap. Coalesce identical directories once across workers,
-            // never applications that merely share publisher, name or version metadata.
             return partitions.SelectMany(partition => partition)
                 .DistinctBy(app => app.InstallLocation, StringComparer.OrdinalIgnoreCase).ToList();
 
@@ -90,7 +83,6 @@ namespace UninstallTools.Factory
                     if (budget.Exhausted) break;
                     try
                     {
-                        // Do not probe a disconnected network drive for readiness.
                         var type = drive.DriveType;
                         if (type != DriveType.Fixed && !(_autoDetectScanRemovable && type == DriveType.Removable)) continue;
                         if (!drive.IsReady) continue;
@@ -145,7 +137,6 @@ namespace UninstallTools.Factory
             foreach (var root in pfDirectories)
             {
                 var path = PathTools.NormalizeFilesystemPathForComparison(root.FullName);
-                // A registered location must not exclude an entire configured scan root.
                 skipped.RemoveWhere(skip => PathTools.ContainsNormalizedPath(skip, path, true));
             }
             return skipped;
@@ -159,7 +150,6 @@ namespace UninstallTools.Factory
 
         internal static IEnumerable<DirectoryInfo> FindExtraPfDirectories(IEnumerable<ApplicationUninstallerEntry> entries)
         {
-            // Repeated registrations for one app are not evidence of a shared install root.
             var children = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var parents = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (var entry in entries)

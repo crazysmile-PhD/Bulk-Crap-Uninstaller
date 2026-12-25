@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.IO;
 using Klocman.Tools;
@@ -24,7 +19,6 @@ namespace UninstallTools.Junk.Containers
             throw new InvalidOperationException("A registry hive has no parent key.");
         public string RegKeyName => FullRegKeyPath[(FullRegKeyPath.LastIndexOf('\\', StringComparison.Ordinal) + 1)..];
 
-        // Forward slashes and trailing spaces are legal parts of a registry key name.
         internal static string? ParentOf(string path)
         {
             var index = path.LastIndexOf('\\', StringComparison.Ordinal);
@@ -64,8 +58,6 @@ namespace UninstallTools.Junk.Containers
             using (var key = RegistryTools.OpenRegistryKey(RegKeyParentPath, true))
             {
                 if (key == null) throw new IOException($"Registry key is no longer available: {RegKeyParentPath}");
-                // A name-only suggestion never authorizes a recursive delete, even if
-                // another process creates a child immediately after validation.
                 if (Source is Finders.Registry.RegistryNameHints) key.DeleteSubKey(RegKeyName);
                 else key.DeleteSubKeyTree(RegKeyName);
             }

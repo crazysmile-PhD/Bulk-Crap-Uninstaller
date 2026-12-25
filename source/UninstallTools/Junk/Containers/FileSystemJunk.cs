@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.IO;
 using Klocman;
@@ -57,8 +52,6 @@ namespace UninstallTools.Junk.Containers
 
         internal override void Delete()
         {
-            // VisualBasic FileIO falls back to permanent deletion when there is no
-            // interactive desktop, even when SendToRecycleBin was requested.
             if (!Environment.UserInteractive)
                 throw new InvalidOperationException("An interactive Windows session is required to recycle files.");
             if (Path is DirectoryInfo)

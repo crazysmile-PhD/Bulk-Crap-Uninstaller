@@ -1,35 +1,3 @@
-/*
-   Taken from https://www.pinvoke.net/default.aspx/Constants/WINERROR.html
-
-   It is documented that you should NOT use the pinvoke GetLastError() due to the fact that the runtime
-   makes it's own API calls without any notification to the application at all. And since most user-API calls
-   are made through a call setup with DllImportAttribute, the .NET framework has made available a method
-   that will record your call's ErrorCode until such time as you need to get it (although, most times, subsequent calls
-   to other API's that you make will overwrite the previous - read ahead to find out why). Use Marshal.GetLastWin32Error() to get the
-   last ErrorCode recorded by your most recent API call. You will also need to make sure you change SetLastError=true when you define
-   your Pinvoke signature, unless you purposely don't want it or don't care or need the lasterror preserved. If you have
-   questions on this remit to: http://www.paradisim.net in the FAQ forums or gabriel@paradisim.net.
-   With this said, you can still use the following code to identify the errorcode:
-*/
-
-/******************************************************************************/
-/*       _                                    */
-/*       \`*-.                                */
-/*    )  _`-.                                 */
-/*       .  : `. .                                */
-/*       : _   '  \                               */
-/*       ; *` _.   `*-._                              */
-/*       `-.-'      `-.                           */
-/*     ;       `       `.                         */
-/*     :.       .    \                        */
-/*     . \  .   :   .-'   .     NABU Project                  */
-/*     '  `+.;  ;  '      :     Microsoft.Win32.Interop Library       */
-/*     :  '  |    ;       ;-.   Copyright © 2005, adontz          */
-/*     ; '   : :`-:     _.`* ;                        */
-/*      .*' /  .*' ; .*`- +'  `*'                         */
-/*      `*-*   `*-*  `*-*'                            */
-/*                                        */
-/******************************************************************************/
 using System;
 using System.Runtime;
 using System.Runtime.InteropServices;
@@ -2065,10 +2033,6 @@ namespace Microsoft.Win32.Interop
 
 
         ERROR_NO_USER_SESSION_KEY = 1394,
-        /// <summary>
-        /// The service being accessed is licensed for a particular number of connections.
-        /// No more connections can be made to the service at this time because there are already as many connections as the service can accept.
-        /// </summary>
         ERROR_LICENSE_QUOTA_EXCEEDED = 1395,
 
 
@@ -4283,28 +4247,10 @@ namespace Microsoft.Win32.Interop
 
 
         ERROR_CTX_SHADOW_DISABLED = 7051,
-        /// <summary>
-        /// Your request to connect to this Terminal Server has been rejected. Your Terminal Server client license number is currently being used by another user.
-        /// Please call your system administrator to obtain a unique license number.
-        /// </summary>
         ERROR_CTX_CLIENT_LICENSE_IN_USE = 7052,
-        /// <summary>
-        /// Your request to connect to this Terminal Server has been rejected. Your Terminal Server client license number has not been entered for this copy of the Terminal Server client.
-        /// Please contact your system administrator.
-        /// </summary>
         ERROR_CTX_CLIENT_LICENSE_NOT_SET = 7053,
-        /// <summary>
-        /// The system has reached its licensed logon limit.
-        /// Please try again later.
-        /// </summary>
         ERROR_CTX_LICENSE_NOT_AVAILABLE = 7054,
-        /// <summary>
-        /// The client you are using is not licensed to use this system.  Your logon request is denied.
-        /// </summary>
         ERROR_CTX_LICENSE_CLIENT_INVALID = 7055,
-        /// <summary>
-        /// The system license has expired.  Your logon request is denied.
-        /// </summary>
         ERROR_CTX_LICENSE_EXPIRED = 7056,
 
 

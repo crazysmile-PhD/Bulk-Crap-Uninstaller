@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.IO;
 using System.Buffers.Binary;
@@ -70,8 +65,6 @@ namespace UninstallTools.Factory.InfoAdders
             return UninstallerType.Unknown;
         }
 
-        // Only the optional quiet-command rule needs an NSIS header. Inventory
-        // and cleanup can use the publisher's command without opening its file.
         internal static bool IsNsisUninstaller(string path)
         {
             if (!WindowsCommands.IsDrivePath(path) || !File.Exists(path)) return false;
@@ -85,8 +78,6 @@ namespace UninstallTools.Factory.InfoAdders
             catch (Exception ex) when (ExternalFailure.Access(ex)) { return false; }
         }
 
-        // NSIS writes firstheader at a 512-byte boundary. Search only the stub
-        // prefix and distinguish an uninstaller from a setup or plain text.
         internal static bool HasNsisUninstallerHeader(Stream input)
         {
             const int step = 512;

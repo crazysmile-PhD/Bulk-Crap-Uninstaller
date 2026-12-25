@@ -43,8 +43,6 @@ internal sealed partial class ModelListView<T>
             e.DrawDefault = true;
             return;
         }
-        // A focus rectangle is not a check. Make all and only the actual targets
-        // share the same highlight, including when focus moves to the command bar.
         var selected = RowChecks ? Rows.IsChecked(row) : e.Item.Selected && (Focused || !HideSelection);
         var highContrast = SystemInformation.HighContrast;
         var textColor = selected ? highContrast ? SystemColors.HighlightText : Color.FromArgb(12, 48, 87) : e.Item.ForeColor;

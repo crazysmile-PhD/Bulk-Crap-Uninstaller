@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -163,8 +158,6 @@ namespace UninstallTools.Factory
                     callback(mergeProgress);
                 }, recordNoteTransfer);
 
-                // A portable folder must be independent of every discovered source,
-                // including MSI components and stores loaded in parallel.
                 var independentFolders = DirectoryFactory.IndependentFolders(driveResults, results);
                 ApplicationEntryMerger.MergeResults(results, independentFolders, report =>
                 {
@@ -263,7 +256,6 @@ namespace UninstallTools.Factory
             return EnabledSources(options).Select(source => source.Create());
         }
 
-        // Use the same registration and switches for inventory and the desktop cleanup guard.
         public static IEnumerable<string> GetRequiredHelperFileNames(ApplicationDiscoveryOptions options)
         {
             ArgumentNullException.ThrowIfNull(options);
@@ -273,7 +265,6 @@ namespace UninstallTools.Factory
         private static IEnumerable<(Func<IIndependantUninstallerFactory> Create, DiscoveryHelper? Helper)>
             EnabledSources(ApplicationDiscoveryOptions options)
         {
-            // The merge order matters. Construct only enabled factories, and only during discovery.
             if (options.ScanChocolatey) yield return (static () => new ChocolateyFactory(), null);
             if (options.ScanOculus) yield return (static () => new OculusFactory(), DiscoveryHelper.Oculus);
             if (options.ScanScoop) yield return (static () => new ScoopFactory(), null);
@@ -339,7 +330,6 @@ namespace UninstallTools.Factory
                 }
                 catch (Exception ex)
                 {
-                    // Progress belongs to the caller, even when a source catches or wraps its failure.
                     progressFailure?.Throw();
                     if (ex is OperationCanceledException) throw;
                     cancellationToken.ThrowIfCancellationRequested();

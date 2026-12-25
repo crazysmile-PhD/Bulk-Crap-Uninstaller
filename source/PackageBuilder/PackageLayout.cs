@@ -11,8 +11,6 @@ internal static class PackageLayout
 
     internal static void Configure(InstallerDatabase db, string version, Architecture architecture)
     {
-        // AppSearch requires the Signature table even when all lookups
-        // read registry values and there are no file signatures to match.
         db.Schema("""
             CREATE TABLE `Icon` (`Name` CHAR(72) NOT NULL, `Data` OBJECT NOT NULL PRIMARY KEY `Name`)
             CREATE TABLE `Upgrade` (`UpgradeCode` CHAR(38) NOT NULL, `VersionMin` CHAR(20), `VersionMax` CHAR(20), `Language` CHAR(255), `Attributes` LONG NOT NULL, `Remove` CHAR(255), `ActionProperty` CHAR(72) NOT NULL PRIMARY KEY `UpgradeCode`,`VersionMin`,`VersionMax`,`Language`,`Attributes`)
@@ -33,14 +31,11 @@ internal static class PackageLayout
         db.Directory("ProgramMenuFolder", "TARGETDIR", ".");
         db.Directory("INSTALLDIR", "ProgramFiles64Folder", "BCU|BCUninstaller");
 
-        // A type 51 assignment sets a property in Windows Installer. No script or executable runs.
         db.Add("CustomAction", "Action,Type,Source,Target", "RecordLocation", 51, "ARPINSTALLLOCATION", "[INSTALLDIR]");
         db.Action("RecordLocation", 1100);
         db.Add("Shortcut", "Shortcut,Directory_,Name,Component_,Target,Icon_,WkDir",
             "Launch", "ProgramMenuFolder", "BCU|BCUninstaller", "Application", "Main", BcuInstallation.Executable, "INSTALLDIR");
 
-        // Replace older and same-version builds within the transaction. A failure
-        // after InstallInitialize rolls the previous installation back.
         const int includeMaximum = 0x200, detectOnly = 2;
         db.Add("Upgrade", "UpgradeCode,VersionMax,Attributes,ActionProperty", Family, version, includeMaximum, "BCU_OLD");
         db.Add("Upgrade", "UpgradeCode,VersionMin,Attributes,ActionProperty", Family, version, detectOnly, "BCU_NEWER");

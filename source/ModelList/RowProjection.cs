@@ -5,8 +5,6 @@ using System.Windows.Forms;
 
 namespace ModelList;
 
-// Only the visible projection can be acted on. Model equality can identify multiple
-// installations of the same package, so selection and checks always use object identity.
 internal sealed class RowProjection<T> where T : class
 {
     private readonly Dictionary<T, int> _positions = new(ReferenceEqualityComparer.Instance);
@@ -36,7 +34,6 @@ internal sealed class RowProjection<T> where T : class
 
         if (Primary is { } sort && Direction != SortOrder.None)
         {
-            // OrderBy caches the keys once per row, including expensive derived properties.
             var ordered = Direction == SortOrder.Descending
                 ? query.OrderByDescending(sort.SortValue)
                 : query.OrderBy(sort.SortValue);

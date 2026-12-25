@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -29,7 +24,6 @@ namespace UninstallTools.Factory.InfoAdders
             _infoAdders = infoAdders.OrderByDescending(x => x.Priority).ToArray();
         }
 
-        // Only instrument verbose scans. Total worker time can exceed elapsed time.
         private sealed class TimedRule(IMissingInfoAdder rule) : IMissingInfoAdder
         {
             private int _count;
@@ -84,8 +78,6 @@ namespace UninstallTools.Factory.InfoAdders
             Span<bool> completed = _infoAdders.Length <= 64 ? stackalloc bool[_infoAdders.Length] : new bool[_infoAdders.Length];
             completed.Clear();
 
-            // Each rule runs at most once. A change can enable a higher-priority rule
-            // (for example resolving a path can reveal an executable and its publisher).
             for (var i = 0; i < _infoAdders.Length; i++)
             {
                 var rule = _infoAdders[i];
@@ -97,8 +89,6 @@ namespace UninstallTools.Factory.InfoAdders
                 i = -1;
             }
 
-            // Only the final pass validates commands. Both the picker and full
-            // inventory must validate the command produced by the last rule.
             if (msiProducts != null)
                 target.IsValid = HasValidUninstaller(target, msiProducts);
         }

@@ -10,14 +10,11 @@ namespace Klocman;
 
 internal static class FileSystemGuard
 {
-    // Check ancestors first. A normal-looking child below a junction can be on a different volume.
     internal static bool HasLink(string path) => HasLink(path, File.GetAttributes);
 
     internal static bool HasLink(string path, Func<string, FileAttributes> getAttributes)
     {
         path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
-        // A deeply nested user path can reach the Windows path limit. Never
-        // recurse the stack or construct the whole ancestor chain up front.
         var end = Path.GetPathRoot(path.AsSpan()).Length;
         try
         {
@@ -41,7 +38,6 @@ internal static class FileSystemGuard
         IgnoreInaccessible = false
     };
 
-    // Count nonmatching names before materializing metadata for the few we need.
     internal static FileSystemEnumerable<DirectoryInfo> Directories(string directory, ScanBudget budget, bool includeLinks = false)
     {
         var options = ScanOptions(SearchOption.TopDirectoryOnly);
@@ -58,8 +54,6 @@ internal static class FileSystemGuard
         };
     }
 
-    // Count directories and nonmatching files too. Silently truncating recursion would
-    // turn a partial measurement into an apparently complete size.
     internal static FileSystemEnumerable<T> Files<T>(string directory, bool recursive, ScanBudget budget,
         FileSystemEnumerable<T>.FindTransform transform, CancellationToken token = default)
     {
@@ -85,7 +79,6 @@ internal static class FileSystemGuard
 
     internal readonly record struct Identity(uint Volume, ulong FileId, long Created, long Modified, ulong Size);
 
-    // Timestamps alone cannot distinguish a replaced directory from the one the user reviewed.
     internal static Identity? ReadIdentity(string path, bool directory)
     {
         using var handle = Open(path, 0);
@@ -104,7 +97,7 @@ internal static class FileSystemGuard
         if (handle.IsInvalid || !GetFileInformationByHandle(handle, out var info))
         {
             var error = Marshal.GetLastWin32Error();
-            if (error is 2 or 3) return null; // Missing file or directory.
+            if (error is 2 or 3) return null;
             throw new IOException($"Cannot verify cleanup path {path}.", new Win32Exception(error));
         }
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0 ||
@@ -113,8 +106,6 @@ internal static class FileSystemGuard
             info.Created, info.Modified, ((ulong)info.SizeHigh << 32) | info.SizeLow);
     }
 
-    // Some game libraries use a volume GUID. Resolve that one directory
-    // through its open handle without enumerating every volume on the PC.
     internal static string ResolveVolumePath(string path)
     {
         if (!path.StartsWith(@"\\?\Volume{", StringComparison.OrdinalIgnoreCase)) return path;
@@ -143,8 +134,6 @@ internal static class FileSystemGuard
                buffer.AsSpan(prefix.Length, path.Length).Equals(path, StringComparison.OrdinalIgnoreCase);
     }
 
-    // Check and delete through the same handle. Never follow a replacement link
-    // or switch back to a recursive path-based delete after review.
     internal static SafeFileHandle OpenReviewed(string path, bool directory, Identity expected, bool removing)
     {
         const uint delete = 0x00010000, readAttributes = 0x80;
@@ -164,8 +153,6 @@ internal static class FileSystemGuard
 
     internal static void DeleteReviewed(SafeFileHandle handle, string path)
     {
-        // Ignore the read-only attribute for this link only, without changing other
-        // hard links. Older file systems may support only FileDispositionInfo.
         const uint dispositionEx = 21, disposition = 4;
         uint flags = 0x01 | 0x10;
         if (SetFileInformationByHandle(handle, dispositionEx, ref flags, sizeof(uint))) return;

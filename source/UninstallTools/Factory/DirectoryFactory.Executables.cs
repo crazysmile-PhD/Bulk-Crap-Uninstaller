@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,8 +9,6 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory
 {
-    // Only for a requested search for unregistered applications. Registered
-    // applications have an identity already, regardless of their executable count.
     public sealed partial class DirectoryFactory
     {
         internal const int MaxOrphanExecutables = 40;
@@ -23,8 +16,6 @@ namespace UninstallTools.Factory
         private static readonly string[] Architectures =
             ["arm64", "aarch64", "32", "64", "x32", "x64", "x86", "ia32", "ia64", "ia-32", "ia-64"];
 
-        // Accept architecture and numeric suffixes without claiming unrelated applications
-        // such as Apple, Windows Terminal or WinMerge as the parent's binary folder.
         internal static bool IsBinaryDirectory(ReadOnlySpan<char> name)
         {
             if (name.IsEmpty) return false;
@@ -81,7 +72,6 @@ namespace UninstallTools.Factory
                 var subdir = (DirectoryInfo)item;
                 if (exclusions != null && PathTools.MatchesAnyAncestor(exclusions, subdir.FullName)) continue;
                 var name = subdir.Name;
-                // Never claim a parent just because it contains a bin or app folder.
                 if (name.Length != 5 || name[2] != '-') result.OtherSubdirs.Add(subdir);
             }
 

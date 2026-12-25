@@ -25,7 +25,6 @@ internal static class StoreCommands
         }
         catch (IOException ex) when (query || !oculus)
         {
-            // Store deployment errors are already reported by the deployment operation.
             if (query) logException(ex);
             return (int)HelperTools.ExtractHrefCode(ex);
         }

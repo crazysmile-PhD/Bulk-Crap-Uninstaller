@@ -9,7 +9,6 @@ using UninstallTools.Junk.Finders.Misc;
 
 namespace BulkCrapUninstallerTests;
 
-// The fixture is never launched and lives outside the start menu and desktop.
 internal static class ShortcutProbe
 {
     internal static void Verify(DirectoryInfo root)
@@ -51,9 +50,9 @@ internal static class ShortcutProbe
     [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
     private interface IShellLinkW
     {
-        void _VtblGap1_8(); // GetPath through GetArguments
+        void _VtblGap1_8();
         void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string arguments);
-        void _VtblGap2_8(); // GetHotkey through Resolve
+        void _VtblGap2_8();
         void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
     }
 }

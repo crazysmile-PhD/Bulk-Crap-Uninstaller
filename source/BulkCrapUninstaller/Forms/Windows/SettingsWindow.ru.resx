@@ -199,14 +199,12 @@ BCU будет ждать завершения одной команды для 
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Сканировать извлекаемые носители</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxScoop.Text" xml:space="preserve">
     <value>Scoop (консольный установщик)</value>
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Режим цветовой слепоты (для дальтоников)</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>

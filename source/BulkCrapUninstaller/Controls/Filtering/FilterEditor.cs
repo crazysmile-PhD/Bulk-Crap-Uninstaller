@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.ComponentModel;
 using System.Linq;
@@ -78,7 +73,6 @@ namespace BulkCrapUninstaller.Controls.Filtering
             }
             Enabled = true;
 
-            // The combo box sorts the translated labels. Its index is unrelated to the enum value.
             comboBoxCompareMethod.SelectedItem = FilteringOptions.First(option =>
                 option.Value == _targetFilterCondition.ComparisonMethod);
             comboBox1.SelectedItem = string.IsNullOrEmpty(_targetFilterCondition.TargetPropertyId)

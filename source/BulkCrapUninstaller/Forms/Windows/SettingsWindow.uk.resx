@@ -202,14 +202,12 @@ BCU чекатиме завершення поточної команди, пе�
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Сканувати знімні носії</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxScoop.Text" xml:space="preserve">
     <value>Scoop</value>
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Режим для дальтоніків</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>

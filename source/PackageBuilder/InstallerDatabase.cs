@@ -6,8 +6,6 @@ using System.Runtime.InteropServices;
 
 namespace Bcu.Packaging;
 
-// Used only by the build and the disposable integration fixture. The shipped
-// WindowsInstaller library never opens or writes a package database.
 internal sealed partial class InstallerDatabase : IDisposable
 {
     private uint _database;
@@ -101,7 +99,6 @@ internal sealed partial class InstallerDatabase : IDisposable
 
     internal readonly record struct Binary(string Path);
 
-    // Only schema identifiers enter SQL. Property values, paths and streams use bound parameters.
     internal void Add(string table, string columns, params ReadOnlySpan<object?> fields)
     {
         var record = MsiCreateRecord(fields.Length);

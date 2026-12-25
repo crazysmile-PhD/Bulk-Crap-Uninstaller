@@ -9,8 +9,6 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Klocman.Tools;
 
-// One system snapshot per polling interval, independent of the number of
-// launchers. A parent ID alone can belong to a newer, unrelated process.
 internal sealed class ProcessSnapshot
 {
     private readonly Dictionary<int, int> _parents = [];
@@ -61,7 +59,6 @@ internal sealed class ProcessSnapshot
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or Win32Exception)
         {
-            // Protected processes and processes that have exited cannot be attributed.
         }
         candidate?.Dispose();
         return null;

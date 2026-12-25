@@ -42,7 +42,6 @@
 		<ProjectReference Include="..\ModelList\ModelList.csproj" />
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
 		<ProjectReference Include="..\WindowsInstaller\WindowsInstaller.csproj" />
-		<!-- Publish the entire desktop distribution from one graph. -->
 		<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
 	</ItemGroup>
 

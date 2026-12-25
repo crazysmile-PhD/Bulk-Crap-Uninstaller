@@ -72,8 +72,6 @@ internal sealed class ChocolateyFactory : LocalPackageFactory
         }
     }
 
-    // Prefer the installed nuspec. Older packages may contain only a nupkg.
-    // Open a single top-level manifest and never descend into an archive entry.
     private static Dictionary<string, string> LoadMetadata(string path, string name, ScanBudget budget)
     {
         using var stream = File.OpenRead(path);
@@ -84,7 +82,6 @@ internal sealed class ChocolateyFactory : LocalPackageFactory
             return Parse(stream);
         }
 
-        // Bound the container before the ZIP reader can materialize its central directory.
         if (stream.Length > 8 * ManifestBytes) throw new InvalidDataException("Oversized package archive.");
         budget.Count(stream.Length);
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
@@ -103,7 +100,6 @@ internal sealed class ChocolateyFactory : LocalPackageFactory
 
         budget.Count(manifest.Length);
         using var contents = manifest.Open();
-        // Do not rely on lengths supplied by the ZIP header to limit the inflater.
         var data = new byte[(int)manifest.Length + 1];
         if (contents.ReadAtLeast(data, data.Length, throwOnEndOfStream: false) != data.Length - 1)
             throw new InvalidDataException("The manifest length differs from the ZIP header.");

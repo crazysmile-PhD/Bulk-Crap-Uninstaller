@@ -8,18 +8,15 @@ using Microsoft.Win32.SafeHandles;
 
 namespace UninstallTools.Startup.Service;
 
-// Native values from winsvc.h. Driver and per-user template types are not app services.
 internal enum ServiceHost { Own = 0x10, Shared = 0x20 }
 internal enum StartMode { Automatic = 2, Manual = 3, Disabled = 4 }
 
-// Enumerate once and reuse the configuration buffer across service handles.
-// The service database is authoritative, including changes not yet reflected in WMI.
 internal static class ServiceControlManager
 {
     private const int Connect = 1, Enumerate = 4;
     private const int QueryConfig = 1, ChangeConfig = 2, QueryStatus = 4, DeleteAccess = 0x10000;
     private const int Missing = 1060, MarkedForDelete = 1072, AccessDenied = 5;
-    private const int ConfigBytes = 8192; // QueryServiceConfigW maximum.
+    private const int ConfigBytes = 8192;
 
     internal static List<ServiceRegistration> ReadApplications(string windows)
     {
@@ -77,8 +74,6 @@ internal static class ServiceControlManager
             config.Start, Text(config.Account));
     }
 
-    // Never open a service by name again between comparing the reviewed configuration and
-    // the action. Only request mutation rights for that one user-approved operation.
     private static void WithReviewed(ServiceRegistration expected, int rights, Action<Handle>? action)
     {
         using var manager = OpenSCManagerW(null, null, Connect);

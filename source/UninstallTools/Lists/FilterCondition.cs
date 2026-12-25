@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Diagnostics.CodeAnalysis;
@@ -68,7 +63,6 @@ public sealed class FilterCondition : ITestEntry, ICloneable
         InvertResults = InvertResults
     };
 
-    // An invalid or timed-out pattern must never become a positive match via inversion or exclusion.
     internal bool IsValid
     {
         get

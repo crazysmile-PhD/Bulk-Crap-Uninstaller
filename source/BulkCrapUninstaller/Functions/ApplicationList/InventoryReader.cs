@@ -9,8 +9,6 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Functions.ApplicationList;
 
-// One low-priority reader per kind of work, with at most one replacement pending.
-// Only the latest request may update the view, even if a callback is already queued.
 internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDisposable
 {
     private const int BatchSize = 32;
@@ -70,8 +68,6 @@ internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDi
                     return;
                 }
                 previous = request = _current;
-                // Only the worker owns and disposes the source. The UI can
-                // cancel the active operation until the worker retires it.
                 _cancelActive = stop.Cancel;
             }
 
@@ -79,7 +75,6 @@ internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDi
             catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
-                // Surface unexpected errors through the same UI handler as foreground work.
                 post(ExceptionDispatchInfo.Capture(error).Throw);
             }
             finally { lock (_gate) _cancelActive = null; }

@@ -9,7 +9,6 @@ using UninstallTools.Startup.Task;
 
 namespace BulkCrapUninstallerTests;
 
-// Read the runner's own provider results. Log counts only, never names or commands.
 internal static class StartupProbe
 {
     internal static int Read()

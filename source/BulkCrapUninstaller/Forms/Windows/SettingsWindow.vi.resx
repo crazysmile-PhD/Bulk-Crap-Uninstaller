@@ -67,7 +67,6 @@
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Chế độ cho người mù màu</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Nhấp đúp vào danh sách ứng dụng</value>
@@ -184,7 +183,6 @@ BCU sẽ đợi cho đến khi lệnh hiện tại chạy xong rồi mới thự
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Quét các ổ đĩa di động (USB, ổ cứng ngoài)</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>Cố gắng tự động phát hiện các thư mục cài đặt tùy chỉnh</value>

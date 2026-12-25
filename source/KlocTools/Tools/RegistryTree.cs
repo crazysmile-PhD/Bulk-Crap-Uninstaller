@@ -5,8 +5,6 @@ using Microsoft.Win32;
 
 namespace Klocman.Tools;
 
-// Recursive removal covers the whole tree, including branches which cannot
-// nominate a cleanup result. Keep at most the root and one child open.
 internal static class RegistryTree
 {
     internal static void Visit(RegistryKey root, Action<RegistryKey> inspect)
@@ -27,7 +25,6 @@ internal static class RegistryTree
                 throw new IOException($"Registry tree exceeds the review limit: {key.Name}");
             inspect(key);
             var names = key.GetSubKeyNames();
-            // Enumeration order is unspecified. Review and validation need a stable order.
             Array.Sort(names, StringComparer.Ordinal);
             foreach (var name in names)
             {

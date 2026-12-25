@@ -24,11 +24,8 @@ internal static class WindowImage
             window.Refresh();
             Application.DoEvents();
             using var image = new Bitmap(window.Width, window.Height);
-            // Capture only this synthetic window. The desktop may contain other applications.
             using (var canvas = Graphics.FromImage(image))
             {
-                // DWM can return a black client area on hosted Windows desktops.
-                // Retry through WM_PRINT without capturing the desktop.
                 foreach (var flags in new uint[] { 2, 0 })
                 {
                     var dc = canvas.GetHdc();
@@ -37,7 +34,6 @@ internal static class WindowImage
                     if (HasContent(image)) break;
                 }
             }
-            // Some window managers paint only the frame and the empty client background.
             if (!HasContent(image)) window.DrawToBitmap(image, new Rectangle(Point.Empty, image.Size));
             Assert.IsTrue(HasContent(image), filename);
             image.Save(Path.Combine(output, filename), ImageFormat.Png);

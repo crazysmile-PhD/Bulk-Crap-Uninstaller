@@ -67,7 +67,6 @@
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>색맹 모드</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>응용 프로그램 목록에서 두 번 클릭</value>
@@ -184,7 +183,6 @@ BCU는 현재 실행 중인 명령어가 완료될 때까지 다음 명령어를
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>이동식 드라이브를 검사</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>사용자 지정 설치 폴더를 자동으로 감지 시도</value>

@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using Klocman.Tools;
 using System.Collections.Generic;
@@ -48,7 +43,6 @@ namespace SteamHelper
                 {
                     if (!VdfText.TryReadPair(line, out var key, out var value)) continue;
 
-                    // Older libraryfolders.vdf files used numeric keys for paths.
                     if (key.Equals("path", StringComparison.OrdinalIgnoreCase) || uint.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out _))
                     {
                         if (Path.IsPathFullyQualified(value))
@@ -60,7 +54,6 @@ namespace SteamHelper
             return libraryLocations.Distinct(StringComparer.OrdinalIgnoreCase).Where(path => Exists(path, directory: true));
         }
 
-        // Missing libraries are optional. File.Exists and Directory.Exists also hide access and IO errors.
         private static bool Exists(string path, bool directory)
         {
             FileAttributes attributes;
@@ -76,9 +69,6 @@ namespace SteamHelper
         {
             command = command.Trim();
 
-            // Unquoted paths can contain the punctuation used to delimit arguments.
-            // For this Steam-specific registry value, prefer an existing steam.exe
-            // candidate and use the shared parser for other commands.
             if (command.Length == 0 || command[0] != '"')
             {
                 const string executableName = "steam.exe";

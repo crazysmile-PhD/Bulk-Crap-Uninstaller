@@ -6,8 +6,6 @@ using System.Text.Json.Serialization;
 
 namespace UninstallTools.Factory.Json;
 
-// Scoop accepts a single path, a list of paths, or rows [path, alias, options].
-// An alias or an argument must never be interpreted as another executable.
 internal sealed class DynamicStringArrayConverter : JsonConverter<string[]>
 {
     public override string[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

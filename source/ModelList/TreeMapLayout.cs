@@ -4,8 +4,6 @@ using System.Drawing;
 
 namespace ModelList;
 
-// Sort once. Each resize partitions the same array by cumulative size. No lists
-// of descendants are built or copied while splitting a rectangle.
 internal sealed class TreeMapLayout<T> where T : class
 {
     private readonly List<Item> _items = [];
@@ -56,7 +54,6 @@ internal sealed class TreeMapLayout<T> where T : class
         if (area.Width < 2 || area.Height < 2) return;
         if (end == start + 1)
         {
-            // The gap is neither painted nor clickable.
             _tiles.Add(new Tile(_items[start].Model, area with { Width = area.Width - 1, Height = area.Height - 1 }));
             return;
         }

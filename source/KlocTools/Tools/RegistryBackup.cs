@@ -11,8 +11,6 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Klocman.Tools;
 
-// Registry Editor v5 represents raw data as hex(type). Reading the bytes directly
-// preserves environment variables, embedded NULs and empty multi-string elements.
 public static class RegistryBackup
 {
     public static void Export(string destination, IEnumerable<string?> paths, bool overwrite = false)

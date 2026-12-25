@@ -6,8 +6,6 @@ using System.Runtime.InteropServices;
 
 namespace Klocman.IO;
 
-// Leave Windows' protection settings and restore-point frequency alone. In particular,
-// an empty list of older restore points says nothing about whether a first point can be made.
 internal static class SysRestore
 {
     private const int BeginSystemChange = 100;

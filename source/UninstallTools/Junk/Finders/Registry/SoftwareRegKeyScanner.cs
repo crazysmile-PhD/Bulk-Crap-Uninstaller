@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -91,7 +86,6 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         });
     }
 
-    // Dispose each key before descending. Retain only the fields used for matching.
     private void Read(string path, int depth, List<Entry> entries, Action<Exception> reportError)
     {
         _progress(path);
@@ -103,8 +97,6 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             children = key.GetSubKeyNames();
             if (depth >= 0)
             {
-                // Only inspect out-of-scope branches if a candidate would remove them.
-                // Cache their evidence across the batch, but never nominate them directly.
                 var skipped = depth == 2 ? children : children.Where(Excluded.Contains).ToArray();
                 var extra = skipped.Length == 0 ? null : new Lazy<string[]>(() => ReadCoveredLocations(path, skipped));
                 entries.Add(new Entry(path, path[(path.LastIndexOf('\\', StringComparison.Ordinal) + 1)..],
@@ -140,7 +132,6 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         return locations.ToArray();
     }
 
-    // A malformed location field must not qualify a key as pathless.
     internal static bool HasLocationField(RegistryKey key) =>
         key.GetValueNames().Any(name => DirectoryValues.Contains(name) || ExecutableValues.Contains(name) ||
             name.Equals("InstallLocation", StringComparison.OrdinalIgnoreCase) ||
@@ -170,7 +161,6 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
     {
         var path = target.ConfirmedInstallLocation;
         var location = PathTools.NormalizeFilesystemPathForComparison(path);
-        // A drive, a shared programs directory or its parent could match every product below it.
         if (location == null || path == null) return null;
         path = Path.GetFullPath(path.Trim().Trim('"'));
         if (Path.GetDirectoryName(path) == null || UninstallToolsGlobalConfig.IsKnownFolder(path) ||
@@ -190,8 +180,6 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         bool MatchesTarget(string path) => location != null &&
             (path.Equals(location, StringComparison.OrdinalIgnoreCase) || path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 
-        // Each hive must supply its own evidence. A matching path in HKCU does not
-        // establish ownership of the same relative key in another registry view.
         var entries = _entries.Value;
         for (var i = 0; i < entries.Count; i++)
         {
@@ -201,8 +189,6 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             var direct = entry.Locations.Length != 0 && entry.Locations.Any(MatchesTarget);
             if (score < 0 && !direct) continue;
 
-            // The snapshot is in pre-order. A child can veto deletion of its ancestors,
-            // but evidence for the child alone must never nominate an entire vendor key.
             var foreignOwner = false;
             var conflictingLocation = false;
             for (var j = i; j < entries.Count && (j == i || entries[j].Depth > entry.Depth); j++)

@@ -148,7 +148,6 @@ Soronként egy teljes elérési útvonalat adjon meg. Az érvénytelen útvonala
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Színvak mód</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Dupla kattintás az alkalmazáslistán</value>
@@ -203,7 +202,6 @@ Soronként egy teljes elérési útvonalat adjon meg. Az érvénytelen útvonala
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Cserélhető meghajtók ellenőrzése</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>Egyéni telepítési mappák automatikus felismerése</value>

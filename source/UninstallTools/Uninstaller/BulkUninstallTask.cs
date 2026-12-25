@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -93,8 +88,6 @@ namespace UninstallTools.Uninstaller
 
         public event EventHandler? OnStatusChanged;
 
-        // Synchronize with dispatch, including the decision that no pending work remains.
-        // Never hold the scheduler lock while showing a dialog or running user code.
         public bool WithQueuePaused(Action review)
         {
             ArgumentNullException.ThrowIfNull(review);
@@ -130,8 +123,6 @@ namespace UninstallTools.Uninstaller
 
         public void Start() => Start(wait: false);
 
-        // Console callers own the queue loop on their current thread. The UI
-        // runs the same loop in the background and observes status changes.
         public void RunToCompletion() => Start(wait: true);
 
         private void Start(bool wait)
@@ -160,11 +151,7 @@ namespace UninstallTools.Uninstaller
                 bool done;
                 lock (_operationLock)
                 {
-                    // Checking the queue and going to sleep share the same lock.
-                    // A completion, resume or cancellation cannot be lost between them.
                     var state = AdvanceLocked();
-                    // Notify observers after a wake even if the next dispatch is blocked.
-                    // A completed entry must leave the UI immediately, including on abort.
                     if (state == QueueState.Blocked) Monitor.Wait(_operationLock);
                     done = state == QueueState.Drained;
                     if (done) _finished = true;
@@ -214,8 +201,6 @@ namespace UninstallTools.Uninstaller
             return pending ? QueueState.Blocked : QueueState.Drained;
         }
 
-        // Use the same exclusion group in both directions. Windows Installer
-        // itself arbitrates external clients and reports busy (1618) at launch.
         private static UninstallerType Group(UninstallerType type) => type switch
         {
             UninstallerType.InnoSetup or UninstallerType.Steam or UninstallerType.Nsis or

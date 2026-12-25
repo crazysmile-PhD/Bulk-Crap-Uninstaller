@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -24,7 +19,6 @@ namespace UninstallTools.Factory
             ArgumentNullException.ThrowIfNull(fullName);
             if (string.IsNullOrWhiteSpace(fullName))
                 throw new ArgumentException("A package full name is required.", nameof(fullName));
-            // PowerShell treats these typographic characters as single quotes too.
             var quotedName = fullName.Replace("'", "''", StringComparison.Ordinal)
                 .Replace("\u2018", "\u2018\u2018", StringComparison.Ordinal)
                 .Replace("\u2019", "\u2019\u2019", StringComparison.Ordinal)

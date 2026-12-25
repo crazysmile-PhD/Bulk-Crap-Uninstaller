@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> محمول</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>فشل النسخ الاحتياطي للسجل، هل تريد المتابعة رغم ذلك؟</value>
@@ -92,7 +91,6 @@
 
 تفاصيل الخطأ:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>هل تريد إنشاء نسخة احتياطية من السجل قبل المتابعة؟</value>
@@ -127,7 +125,6 @@
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>يتوفر إصدار جديد {0}، هل تريد الترقية الآن؟</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>إلغاء التثبيت باستخدام Msi</value>
@@ -155,7 +152,6 @@
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>إزالة الملفات الزائدة/المتبقية</value>
@@ -188,7 +184,6 @@
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>يقوم BCUninstaller بإلغاء تثبيت {0} تطبيق(ات)</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>إعادة تسمية برنامج إلغاء التثبيت</value>
@@ -199,7 +194,6 @@
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>تأكد من عدم تضمين أي من الأحرف التالية:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>هل تريد البحث عن الملفات المتبقية من عمليات إلغاء التثبيت التي تمت؟</value>
@@ -224,8 +218,6 @@
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>سيؤدي هذا الإجراء إلى فتح {0} مجلدًا دفعة واحدة، هل أنت متأكد أنك تريد المتابعة؟</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>البحث عبر الإنترنت</value>
@@ -301,20 +293,17 @@
 {0}
 
 لتعديل هذه العناصر، يجب عليك تعطيل حماية برامج إلغاء التثبيت من الشريط الجانبي للإعدادات. يمكنك إزالتها من المهمة والمتابعة مع العناصر الأخرى إذا أردت.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>عنصر محمي: {0}
 
 لتعديل هذا العنصر، يجب عليك تعطيل حماية برامج إلغاء التثبيت من لوحة الإعدادات.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>العناصر التالية لا تملك برامج إلغاء تثبيت صامتة:
 {0}
 
 هل تريد استخدام برامج إلغاء التثبيت "العادية" (غير الصامتة) لهذه العناصر، أم يجب إزالتها من المهمة؟</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>إلغاء تثبيت صامت</value>
@@ -339,15 +328,12 @@
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>اكتملت المهمة</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_TaskDoneNextStep" xml:space="preserve">
     <value>اكتملت المهمة. أغلق هذه النافذة للمتابعة؛ قد يطلب منك BCU البحث عن الملفات المتبقية.</value>
-    <comment>Shown on the status bar after uninstallers finish</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>جارٍ إلغاء التثبيت</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>تذكّر هذا الاختيار</value>
@@ -390,24 +376,19 @@
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>جاهز</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>تم تحديد {0} من برامج إلغاء التثبيت</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>إجمالي {0} برنامج إلغاء تثبيت، {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>فشل تنفيذ الأمر التالي:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>افتراضي</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>بعض الإعدادات لن تُطبَّق إلا بعد إعادة تشغيل التطبيق.</value>
@@ -423,7 +404,6 @@
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>جارٍ معالجة التطبيقات المكتشفة، تبقّى {0}...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>توجد مهمة إلغاء تثبيت أخرى قيد التشغيل بالفعل. يرجى الانتظار حتى تنتهي ثم المحاولة مرة أخرى.</value>
@@ -436,10 +416,6 @@
 
 السلبيات:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>تفاصيل التقييم</value>
@@ -452,14 +428,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>جارٍ تحديث معلومات بدء التشغيل...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>لا توجد مجلدات لفتحها</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>غير متاح</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>التقييمات غير متاحة</value>
@@ -472,7 +446,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} تطبيق(ات)</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>فشل تنفيذ برامج إلغاء التثبيت التالية، على الأرجح بسبب تعارض. يرجى الانتظار حتى تنتهي برامج إلغاء التثبيت الأخرى ثم المحاولة مرة أخرى. 
@@ -599,15 +572,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>لا يقوم بأي شيء</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>يفتح الخصائص</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>يقوم بإلغاء التثبيت</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="MessageBoxes_CantRenameUninstallerKind_Title" xml:space="preserve">
     <value>لا يمكن إعادة تسمية {0}</value>

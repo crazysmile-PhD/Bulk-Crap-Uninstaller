@@ -76,7 +76,6 @@ public sealed class UninstallerRatingManagerTests
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                // A locked replacement can yield sharing violation or access denied.
                 Assert.IsTrue(locked.CanRead);
             }
         }

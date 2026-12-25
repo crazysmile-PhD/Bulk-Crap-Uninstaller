@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.IO;
@@ -83,8 +78,6 @@ public static class StartupEntryManager
         Move(entry, StartupEntryFactory.RunLocations.First(point => point.IsRegKey == entry.IsRegKey &&
             point.IsRunOnce == entry.IsRunOnce && point.AllUsers == allUsers && !point.IsWow));
 
-    // A failed operation must leave a usable source. Never overwrite an existing
-    // value or shortcut. Delete the original only after verifying the destination.
     internal static void Move(StartupEntry entry, StartupPointData target)
     {
         if (string.IsNullOrWhiteSpace(entry.RawValue) || !Matches(entry)) throw Changed(entry);

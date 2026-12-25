@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -41,8 +36,6 @@ internal sealed record ShortcutTarget(string Filename, string Destination, Guid 
         return ShortcutJunk.PointsToLocation(Destination, owner.ConfirmedInstallLocation, false);
     }
 
-    // Windows can stop decoding the advertised link when its MSI is removed.
-    // Preserve just its file identity and digest for this uninstall attempt.
     private sealed record LinkState(FileSystemGuard.Identity Identity, string Digest);
     private LinkState? State { get; init; }
 
@@ -76,7 +69,6 @@ internal sealed record ShortcutTarget(string Filename, string Destination, Guid 
 
     internal static ShortcutTarget? FromCommand(string filename, string command)
     {
-        // A launcher plus arguments can select a different program, document or profile.
         if (!filename.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ||
             !ProcessStartCommand.TryParse(command, out var program) || program.Arguments.Length != 0)
             return null;
@@ -119,7 +111,6 @@ public sealed class ShortcutJunk : IJunkCreator
                 foreach (var filename in files)
                 {
                     if (filename == null) continue;
-                    // Startup shortcuts have separate move, disable and backup semantics.
                     if (!visited.Add(filename) || PathTools.IsFilesystemPathInsideBasePath(excluded, filename, false)) continue;
                     try
                     {
@@ -127,7 +118,6 @@ public sealed class ShortcutJunk : IJunkCreator
                     }
                     catch (Exception ex) when (ExternalFailure.Deployment(ex))
                     {
-                        // An unreadable link provides no evidence and must stay untouched.
                         Trace.WriteLine(ex.GetType().Name);
                     }
                 }

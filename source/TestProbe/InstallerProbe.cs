@@ -19,8 +19,6 @@ using UninstallTools.Junk.Containers;
 
 namespace BulkCrapUninstallerTests;
 
-// Invoked explicitly on a disposable GitHub-hosted Windows runner, outside VSTest.
-// Never accept a command line, package path or a product chosen by discovery.
 internal static class InstallerProbe
 {
     private static bool IsDisposableRunner => Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" &&
@@ -120,7 +118,7 @@ internal static class InstallerProbe
             evidence.Verify(remaining);
             throw new InvalidOperationException("The stale link passed the final check.");
         }
-        catch (IOException) { /* A changed link must be rejected. */ }
+        catch (IOException) { }
         Console.WriteLine($"Verified protected folder and advertised shortcut for {id:B} before and after uninstall.");
     }
 
@@ -135,8 +133,6 @@ internal static class InstallerProbe
         throw new InvalidDataException("Windows did not publish the test product's uninstall registration.");
     }
 
-    // Only on disposable runners, simulate another version of this product
-    // with two small markers. Neither fixture can uninstall another product.
     internal static int RelatedPackage(bool newer)
     {
         if (!IsDisposableRunner) return 2;
@@ -152,7 +148,6 @@ internal static class InstallerProbe
     {
         var source = Path.GetDirectoryName(path)!;
         File.WriteAllText(Path.Combine(source, "proof.txt"), id.ToString("D"));
-        // Target of the advertised shortcut. The marker is never executed.
         File.WriteAllText(Path.Combine(source, "proof.exe"), id.ToString("D"));
         var name = $"BCU-Fixture-{id:N}";
         using var package = new InstallerDatabase(path);

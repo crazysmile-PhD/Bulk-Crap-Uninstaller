@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Portable</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Registry backup failed, do you want to continue anyway?</value>
@@ -92,7 +91,6 @@
 
 Error details:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Do you want to create a registry backup before continuing?</value>
@@ -127,7 +125,6 @@ Files and directories will be moved to the recycle bin, you can restore them fro
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>New version {0} is available, do you want to upgrade now?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Uninstall using Msi</value>
@@ -155,7 +152,6 @@ Files and directories will be moved to the recycle bin, you can restore them fro
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Junk/Leftover removal</value>
@@ -188,7 +184,6 @@ Files and directories will be moved to the recycle bin, you can restore them fro
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller is uninstalling {0} application(s)</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Rename uninstaller</value>
@@ -199,7 +194,6 @@ Files and directories will be moved to the recycle bin, you can restore them fro
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Make sure you have not included any of the following characters:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Check for leftovers after uninstalling?</value>
@@ -224,8 +218,6 @@ Files and directories will be moved to the recycle bin, you can restore them fro
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>This action will open {0} directories at once, are you sure you want to continue?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Search on line</value>
@@ -301,20 +293,17 @@ Files and directories will be moved to the recycle bin, you can restore them fro
 {0}
 
 To modify these entries you need to disable uninstaller protection from the settings sidebar.You can remove them from the task and continue with other items if you want.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Protected entry: {0}
 
 To modify this entry you need to disable uninstaller protection from the settings panel.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Following items are missing quiet uninstallers:
 {0}
 
 Do you want to use "loud" uninstallers for those items, or should they be removed them from the task?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Quiet uninstall</value>
@@ -339,15 +328,12 @@ Do you want to use "loud" uninstallers for those items, or should they be remove
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Task finished</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_TaskDoneNextStep" xml:space="preserve">
     <value>Task finished. Close this window to continue; BCU may ask to scan for leftovers.</value>
-    <comment>Shown on the status bar after uninstallers finish</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Uninstalling</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Remember choice</value>
@@ -390,24 +376,19 @@ Do you want to use "loud" uninstallers for those items, or should they be remove
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Ready</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} uninstallers selected</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} uninstallers in total, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Following command failed to execute:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Default</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Some settings will not take effect until the application is restarted.</value>
@@ -423,7 +404,6 @@ Do you want to use "loud" uninstallers for those items, or should they be remove
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Processing detected applications, {0} left...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Another uninstall task is already running. Please wait for it to finish and then try again.</value>
@@ -436,10 +416,6 @@ Positives:
 
 Negatives:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Rating details</value>
@@ -452,14 +428,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Refreshing startup information...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>No directories to open</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Not available</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Ratings not available</value>
@@ -472,7 +446,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} applications</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Following  uninstallers failed to execute, likely because of a collision. Please wait for other uninstallers to finish and try again. 
@@ -599,15 +572,12 @@ You can try disabling collision detection in the settings, but it is not recomme
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Does nothing</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Opens properties</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Uninstalls</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="MessageBoxes_CantRenameUninstallerKind_Title" xml:space="preserve">
     <value>Cannot rename {0}</value>

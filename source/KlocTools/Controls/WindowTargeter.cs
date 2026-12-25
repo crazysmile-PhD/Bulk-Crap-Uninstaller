@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Diagnostics;
@@ -78,10 +73,8 @@ internal sealed partial class WindowTargeter : UserControl
         label2.Text = _helpText;
     }
 
-    private static nint WindowUnderCursor() => GetAncestor(WindowFromPoint(Cursor.Position), 2); // GA_ROOT
+    private static nint WindowUnderCursor() => GetAncestor(WindowFromPoint(Cursor.Position), 2);
 
-    // GetWindowText reads the caption maintained by Windows for another process.
-    // Never send a synchronous WM_GETTEXT to an unresponsive application.
     private static string Title(nint handle)
     {
         var buffer = new char[512];
@@ -115,8 +108,6 @@ internal sealed partial class WindowTargeter : UserControl
     private static extern bool GetWindowRect(nint handle, out Rect rect);
 }
 
-// Both window handles and PIDs can be reused. Recheck the process lifetime and
-// the image at release instead of silently selecting a different installation.
 internal readonly record struct WindowIdentity(nint Handle, int ProcessId, DateTime Started, string FileName)
 {
     internal static WindowIdentity? Read(nint handle)

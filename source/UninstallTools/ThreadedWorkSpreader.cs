@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2018 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -33,7 +28,6 @@ namespace UninstallTools
                 if (count == 0) continue;
                 totalCount = checked(totalCount + count);
 
-                // Directory results are merged per worker, so the partition boundaries are significant.
                 var workerCount = Math.Min(MaxWorkersPerBucket, count / 10 + 1);
                 var partitionSize = count / workerCount + 1;
                 for (var worker = 0; worker < workerCount; worker++)
@@ -67,8 +61,6 @@ namespace UninstallTools
                 return partition.State;
             }));
 
-            // WhenAll drains every in-flight worker, then rethrows the original
-            // failure. The shared stop flag prevents new work after a rejection.
             return Task.WhenAll(tasks).GetAwaiter().GetResult();
 
             bool ReportItem(TData item)
@@ -83,7 +75,6 @@ namespace UninstallTools
                     }
                     catch
                     {
-                        // Publish a rejected item before another worker enters the callback.
                         Volatile.Write(ref failed, true);
                         throw;
                     }

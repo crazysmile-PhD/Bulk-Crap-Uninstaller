@@ -11,8 +11,6 @@ using UninstallTools.Startup;
 
 namespace BulkCrapUninstaller.Forms;
 
-// The entire snapshot is assembled on one background thread. Only the form owns
-// the ImageList after publication. An application name is not a unique image key.
 internal sealed class StartupListData : IDisposable
 {
     private readonly Dictionary<string, (int Index, string? Publisher)> _details = new(StringComparer.OrdinalIgnoreCase);

@@ -5,8 +5,6 @@ using Klocman.Tools;
 
 namespace UninstallTools.Junk.Finders;
 
-// Both registry entries and shell links point at files. Sort once after
-// discovery, then visit only the files below each application's directory.
 internal sealed class TargetFileIndex<T>
 {
     private readonly List<(string File, T Record)> _entries = [];

@@ -56,8 +56,6 @@ namespace UninstallTools.Startup
                 else if (owners.Shared[^1] != app) owners.Shared.Add(app);
             }
 
-            // Walk only the parents of each executable. The first exact directory wins.
-            // Display metadata can be missing, stale or shared between unrelated products.
             var index = directories.GetAlternateLookup<ReadOnlySpan<char>>();
             foreach (var startup in allStartupEntries)
             {

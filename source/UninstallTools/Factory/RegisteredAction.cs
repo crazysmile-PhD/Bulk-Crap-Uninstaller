@@ -10,8 +10,6 @@ using static UninstallTools.Factory.RegistryFactory;
 
 namespace UninstallTools.Factory;
 
-// Capture the publisher's values before any inventory enrichment. Comparing a generated
-// quiet command or a guessed path with the registration would reject legitimate actions.
 internal sealed record RegisteredAction(string Path, string? Name, string? Publisher, string? Version,
     string? InstallLocation, string? Command, string? QuietCommand, string? ModifyCommand, string? Product,
     bool Protected, bool NoModify, bool Installer)

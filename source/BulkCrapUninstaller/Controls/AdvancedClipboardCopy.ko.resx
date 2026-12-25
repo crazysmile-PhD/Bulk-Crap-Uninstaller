@@ -61,7 +61,6 @@
   </resheader>
   <data name="comboBoxInsert.Items" xml:space="preserve" id="b0ed18d5-c893-43fb-b6dc-89815c0996e8">
     <value>...을 끼워넣기</value>
-    <comment>...</comment>
   </data>
   <data name="checkBoxUnescape.Text" xml:space="preserve" id="7a8c9bbf-7718-490e-8794-6425ebfa193d">
     <value>이스케이프 해제</value>

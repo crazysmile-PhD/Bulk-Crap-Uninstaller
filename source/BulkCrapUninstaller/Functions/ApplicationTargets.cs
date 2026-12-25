@@ -13,8 +13,6 @@ using UninstallTools.Factory.InfoAdders;
 
 namespace BulkCrapUninstaller.Functions;
 
-// File, shortcut, window and directory pickers all enter here. A user-picked
-// location can identify a single installation, never a batch by substring.
 internal static class ApplicationTargets
 {
     internal static List<DirectoryInfo> Directories(IEnumerable<string> files, Func<string, string?>? shortcut = null)
@@ -87,10 +85,7 @@ internal static class ApplicationTargets
                 owner = candidate.App;
                 length = candidate.Path.Length;
             }
-            // Do not turn a shared host (e.g. an entire library) into a target.
             if (ambiguous || containsOthers) return [];
-            // A random child of a vendor or game library does not identify its
-            // parent. Accept only the registered directory or a known binary folder.
             if (owner != null && length != path.Length &&
                 owner.SortedExecutables?.Any(exe => PathTools.PathsEqual(folder.FullName, Path.GetDirectoryName(exe))) != true)
                 return [];

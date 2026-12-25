@@ -106,11 +106,9 @@
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
     <value>Eksportuj listę pozostałości</value>
-    <comment>leftover=rimanenti</comment>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>Pliki tekstowe|*.txt</value>
-    <comment>keep the |*.txt</comment>
   </data>
   <data name="DirectCleanupIntro" xml:space="preserve">
     <value>Odznacz elementy, które chcesz zachować. Usunięcie folderu obejmuje całą jego zawartość.</value>

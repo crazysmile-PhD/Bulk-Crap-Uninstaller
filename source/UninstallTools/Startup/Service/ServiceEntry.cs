@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System.IO;
 using Klocman;
 using Klocman.Tools;
@@ -25,7 +20,6 @@ public sealed class ServiceEntry : StartupEntryBase
         CommandFilePath = ProcessCommandString(Command);
     }
 
-    // A shared host can implement several services. Leave it to the Services console.
     internal override bool CanRemove(RemovalLocations locations) => _registration.Exclusive && base.CanRemove(locations);
 
     public override bool Disabled

@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -68,8 +63,6 @@ internal sealed partial class StartupManagerWindow : Form
 
     internal static StartupManagerWindow ShowManagerWindow() => new();
 
-    // Keep the previous snapshot until the next one is complete. Closing the window
-    // while a source is busy cannot publish a partially scanned set of startup entries.
     private async void ReloadItems(object? sender, EventArgs e)
     {
         if (_loading || IsDisposed) return;

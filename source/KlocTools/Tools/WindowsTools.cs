@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Frozen;
 using System.Diagnostics;
@@ -17,7 +12,6 @@ namespace Klocman.Tools;
 
 internal static class WindowsTools
 {
-    // These extensions affect an icon and the confidence of orphan candidates, never execution.
     private static readonly FrozenSet<string> ExecutableExtensions = new string[]
     {
         ".0xe", ".73k", ".89k", ".a6p", ".ac", ".acc", ".acr", ".actm", ".ahk", ".air",
@@ -54,8 +48,6 @@ internal static class WindowsTools
 
     private static string ReadShortcut(string filename, bool includeArguments)
     {
-        // IPersistFile.Load must surface a failing HRESULT. Never call Resolve: it may search
-        // for a replacement file or invoke Windows Installer without the user's approval.
         var link = new ShellLink();
         try
         {
@@ -99,7 +91,7 @@ internal static class WindowsTools
         var info = new FlashInfo
         {
             Size = (uint)Marshal.SizeOf<FlashInfo>(), Handle = form.Handle,
-            Flags = 2, // FLASHW_TRAY
+            Flags = 2,
             Count = 3
         };
         FlashWindowEx(ref info);

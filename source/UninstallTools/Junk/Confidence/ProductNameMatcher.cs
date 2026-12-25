@@ -4,7 +4,6 @@ using Klocman.Tools;
 
 namespace UninstallTools.Junk.Confidence;
 
-// Scoped to one target. Trimming versions and publisher suffixes is expensive in directory loops.
 internal readonly struct ProductNameMatcher
 {
     private readonly string _product;
@@ -19,8 +18,6 @@ internal readonly struct ProductNameMatcher
             : null;
     }
 
-    // A truncated registry name also needs the publisher branch. Do not
-    // apply the general search's edit distance or arbitrary substring match.
     internal bool MatchesPrefix(string name)
     {
         if (name.Length <= 4) return false;

@@ -7,8 +7,6 @@ using Klocman.Tools;
 
 namespace UninstallTools.Uninstaller;
 
-// The launcher belongs to the caller. Dispose every other Process handle when it
-// leaves the watch, including duplicate child processes returned by later polls.
 internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> existing,
     HashSet<string> ignoredNames) : IDisposable
 {
@@ -48,8 +46,6 @@ internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> exist
         if (_processes.Count > 0) return true;
         if (snapshot == null || string.IsNullOrEmpty(installLocation)) return false;
 
-        // Some uninstallers hand off to a separate process in the installation directory.
-        // Only inspect new IDs in this snapshot. A directory match is never proof of ownership.
         foreach (var id in snapshot.ProcessIds)
         {
             if (existing.Contains(id) || id == launcher.Id) continue;

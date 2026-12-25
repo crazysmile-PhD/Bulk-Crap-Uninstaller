@@ -106,7 +106,6 @@
   </data>
   <data name="ButtonSkip" xml:space="preserve">
     <value>Bỏ qua</value>
-    <comment>Used as "Skip waiting for process"</comment>
   </data>
   <data name="ButtonStop" xml:space="preserve">
     <value>Dừng</value>
@@ -116,7 +115,6 @@
   </data>
   <data name="ButtonTerminate" xml:space="preserve">
     <value>Chấm dứt</value>
-    <comment>Used as "Terminate process"</comment>
   </data>
   <data name="ButtonUninstall" xml:space="preserve">
     <value>Gỡ cài đặt</value>

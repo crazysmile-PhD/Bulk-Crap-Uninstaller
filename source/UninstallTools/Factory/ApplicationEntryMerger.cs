@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +40,6 @@ namespace UninstallTools.Factory
         internal static void CopyMissingInformation(ApplicationUninstallerEntry target, ApplicationUninstallerEntry source,
             Action<string?, string?>? recordNoteTransfer = null)
         {
-            // Prefer richer descriptions, never a longer command or registry key.
             if (Longer(source.RawDisplayName, target.RawDisplayName)) target.RawDisplayName = source.RawDisplayName;
             else if (target.DisplayName.Length == 0) target.DisplayName = source.DisplayName;
             if (Longer(source.Comment, target.Comment)) target.Comment = source.Comment;
@@ -80,7 +74,6 @@ namespace UninstallTools.Factory
             target.IsProtected |= source.IsProtected;
             target.SystemComponent |= source.SystemComponent;
 
-            // Adopt all command fields together. Never leave an unrelated quiet command behind.
             if ((!target.UninstallPossible || target.UninstallerKind == UninstallerType.SimpleDelete) &&
                 source.UninstallPossible && source.UninstallerKind != UninstallerType.SimpleDelete)
             {
@@ -99,7 +92,6 @@ namespace UninstallTools.Factory
             }
 
 
-            // Cache IDs can depend on both name and path. Transfer only to the finished entry.
             recordNoteTransfer?.Invoke(source.GetCacheId(), target.GetCacheId());
         }
 

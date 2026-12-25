@@ -8,8 +8,6 @@ namespace UninstallTools.Startup.Task;
 
 internal sealed record TaskRegistration(string Name, string Xml, bool Enabled)
 {
-    // The inventory is deliberately limited to visible, top-level application tasks.
-    // Never pass a path, an alias or an XML-supplied task name to a mutation.
     internal static bool IsRootTask(string name, string path) =>
         !string.IsNullOrWhiteSpace(name) && name is not ("." or "..") &&
         !name.AsSpan().ContainsAny('\\', '/', '\0') &&
@@ -21,8 +19,6 @@ internal sealed record TaskRegistration(string Name, string Xml, bool Enabled)
     }
 }
 
-// Only the built-in local Task Scheduler is used. No scheduled task is created,
-// launched or re-registered. Do not retain COM objects in list rows or across threads.
 internal static class ScheduledTasks
 {
     internal static List<TaskRegistration> Read() => WithRoot(folder =>
@@ -39,7 +35,6 @@ internal static class ScheduledTasks
             }
             catch (Exception ex) when (ex is FileNotFoundException or UnauthorizedAccessException)
             {
-                // A task can disappear during enumeration. Inaccessible tasks have no actions.
                 System.Diagnostics.Trace.WriteLine(ex);
             }
         }
@@ -97,8 +92,6 @@ internal static class ScheduledTasks
         public void Dispose() => Marshal.ReleaseComObject(Value);
     }
 
-    // Local projection of the dual interfaces in the Windows SDK's taskschd.h.
-    // Interop gaps preserve the SDK's method slots without exposing unused operations.
     [ComImport, Guid("0f87369f-a4e5-4cfc-bd3e-73e6154572dd")]
     private class Scheduler { }
 
@@ -106,14 +99,14 @@ internal static class ScheduledTasks
     private interface ITaskService
     {
         ITaskFolder GetFolder(string path);
-        void _VtblGap1_2(); // GetRunningTasks, NewTask
+        void _VtblGap1_2();
         void Connect(object? server, object? user, object? domain, object? password);
     }
 
     [ComImport, Guid("8cfac062-a080-4c15-9a88-aa7c2af80dfc"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
     private interface ITaskFolder
     {
-        void _VtblGap1_6(); // Name through DeleteFolder
+        void _VtblGap1_6();
         IRegisteredTask GetTask(string path);
         IRegisteredTaskCollection GetTasks(int flags);
         void DeleteTask(string name, int flags);
@@ -137,7 +130,7 @@ internal static class ScheduledTasks
             [return: MarshalAs(UnmanagedType.VariantBool)] get;
             [param: MarshalAs(UnmanagedType.VariantBool)] set;
         }
-        void _VtblGap1_8(); // Run through Definition
+        void _VtblGap1_8();
         string Xml { get; }
     }
 }

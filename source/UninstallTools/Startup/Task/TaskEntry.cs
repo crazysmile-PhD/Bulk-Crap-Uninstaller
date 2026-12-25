@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.IO;
@@ -46,7 +41,6 @@ public sealed class TaskEntry : StartupEntryBase
         var name = PathTools.SanitizeFileName(ParentShortName + " - " + EntryLongName) + ".xml";
         LocalFile.Replace(Path.Combine(backupPath, name), stream =>
         {
-            // IRegisteredTask.Xml declares UTF-16.
             using var output = new StreamWriter(stream, Encoding.Unicode, leaveOpen: true);
             output.Write(_registration.Xml);
         });

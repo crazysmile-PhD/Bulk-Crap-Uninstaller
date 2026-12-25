@@ -10,8 +10,6 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Controls.Filtering;
 
-// ImageList's key lookup scans the list. Resolve each entry to a numeric image
-// index once per inventory, even when two installations have the same name.
 internal sealed class UninstallerIconGetter : IDisposable
 {
     private Dictionary<ApplicationUninstallerEntry, int> _icons = new(ReferenceEqualityComparer.Instance);
@@ -42,8 +40,8 @@ internal sealed class UninstallerIconGetter : IDisposable
                     map.Add(entry, index);
                     if (!string.IsNullOrEmpty(entry.DisplayName)) names.TryAdd(entry.DisplayName, index);
                 }
-                catch (ArgumentException) { /* An unusable application icon gets a system fallback. */ }
-                catch (Win32Exception) { /* An icon resource may vanish during a refresh. */ }
+                catch (ArgumentException) { }
+                catch (Win32Exception) { }
             }
             foreach (var entry in entries)
             {

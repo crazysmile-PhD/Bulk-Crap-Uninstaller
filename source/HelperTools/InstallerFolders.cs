@@ -7,9 +7,6 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Klocman;
 
-// Windows Installer registers directory names as values. A matching registration
-// can veto a folder action, never authorize one. Look up only the proposed path,
-// without listing the key, reading its value data or opening installation media.
 internal static class InstallerFolders
 {
     private const string Machine = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\Folders";

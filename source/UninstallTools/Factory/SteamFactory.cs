@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -31,7 +26,6 @@ namespace UninstallTools.Factory
 
         internal static string? ResolveSteamLocation(string? output)
         {
-            // The probe reports failures via its exit code. "error" can be part of a valid directory name.
             var path = output?.Trim();
             if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) ||
                 path.AsSpan().ContainsAny('\r', '\n', '\0') || !Directory.Exists(path))

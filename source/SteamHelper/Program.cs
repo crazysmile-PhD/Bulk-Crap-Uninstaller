@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -78,7 +73,6 @@ namespace SteamHelper
             }
             catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or InvalidDataException or FormatException)
             {
-                // RunCommand maps general exceptions to 59, reserved here for a missing client.
                 error.WriteLine(ex.Message);
                 return (int)ResultWin32.ERROR_READ_FAULT;
             }
