@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.ComponentModel;
-using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using Bcu.Packaging;
 using Klocman;
@@ -23,10 +23,12 @@ namespace BulkCrapUninstallerTests;
 // Never accept a command line, package path or a product chosen by discovery.
 internal static class InstallerProbe
 {
+    private static bool IsDisposableRunner => Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true" &&
+        Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") == "github-hosted";
+
     internal static int Run()
     {
-        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
-            Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted") return 2;
+        if (!IsDisposableRunner) return 2;
 
         var id = Guid.NewGuid();
         var directory = Directory.CreateTempSubdirectory("bcu-installer-");
@@ -34,9 +36,6 @@ internal static class InstallerProbe
         var installed = false;
         try
         {
-            File.WriteAllText(Path.Combine(directory.FullName, "proof.txt"), id.ToString("D"));
-            // Target of the advertised shortcut. Never execute it.
-            File.WriteAllText(Path.Combine(directory.FullName, "proof.exe"), id.ToString("D"));
             CreatePackage(package, id);
             var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe"))
             {
@@ -136,14 +135,37 @@ internal static class InstallerProbe
         throw new InvalidDataException("Windows did not publish the test product's uninstall registration.");
     }
 
-    // This package is uncompressed and per-user. It never targets a real application.
-    private static void CreatePackage(string path, Guid id)
+    // Only on disposable runners, simulate another version of this product
+    // with two small markers. Neither fixture can uninstall another product.
+    internal static int RelatedPackage(bool newer)
     {
+        if (!IsDisposableRunner) return 2;
+        var id = Guid.NewGuid();
+        var directory = Directory.CreateTempSubdirectory("bcu-upgrade-");
+        var path = Path.Combine(directory.FullName, $"{id:B}.msi");
+        CreatePackage(path, id, newer ? "255.255.65535" : "1.0.0");
+        Console.WriteLine(path);
+        return 0;
+    }
+
+    private static void CreatePackage(string path, Guid id, string? relatedVersion = null)
+    {
+        var source = Path.GetDirectoryName(path)!;
+        File.WriteAllText(Path.Combine(source, "proof.txt"), id.ToString("D"));
+        // Target of the advertised shortcut. The marker is never executed.
+        File.WriteAllText(Path.Combine(source, "proof.exe"), id.ToString("D"));
         var name = $"BCU-Fixture-{id:N}";
         using var package = new InstallerDatabase(path);
-        package.Initialize(name, "BCU Tests", "1.2.3", id, RuntimeInformation.ProcessArchitecture, compressed: false);
-        package.Directory("LocalAppDataFolder", "TARGETDIR", ".");
-        package.Directory("INSTALLDIR", "LocalAppDataFolder", $"BCUTEST|{name}:.");
+        package.Initialize(name, "BCU Tests", relatedVersion ?? "1.2.3", id, RuntimeInformation.ProcessArchitecture, compressed: false);
+        var root = "LocalAppDataFolder";
+        if (relatedVersion != null)
+        {
+            package.Property("ALLUSERS", "1");
+            package.Property("UpgradeCode", PackageLayout.Family);
+            root = "ProgramFiles64Folder";
+        }
+        package.Directory(root, "TARGETDIR", ".");
+        package.Directory("INSTALLDIR", root, $"BCUTEST|{name}:.");
         package.File("Proof", "INSTALLDIR", Guid.NewGuid(), "proof.txt", 36, 1, compressed: false);
         package.File("Exe", "INSTALLDIR", Guid.NewGuid(), "proof.exe", 36, 2, compressed: false);
         package.Add("Media", "DiskId,LastSequence", 1, 2);

@@ -34,7 +34,7 @@ function Invoke-WindowsInstaller([string] $Action, [string] $Package, [int] $Exp
             # Only report setup conditions, action names and errors. MSI logs also
             # contain unrelated machine and user properties.
             Get-Content -LiteralPath $log |
-                Where-Object { $_ -match '^Action (start|ended)|^Product: BCUninstaller|^Property\(S\): (OsBuild|NativeCpu|PreviousSetup)|Error [0-9]{4}|Note: 1: [23][0-9]{3}' } |
+                Where-Object { $_ -match '^Action (start|ended)|^Product: BCUninstaller|^Property\(S\): (OsBuild|NativeCpu|PreviousSetup)|Error [0-9]{4}|BCUninstaller EXE installation|A newer version of BCUninstaller|requires Windows 11 24H2' } |
                 Select-Object -Last 24 | ForEach-Object { Write-Host $_ }
         }
         if ($process.ExitCode -ne $Expected) {
@@ -58,7 +58,32 @@ try {
     $blockedLegacy = Select-String -LiteralPath $log -SimpleMatch 'Remove the existing BCUninstaller' -Quiet
 } finally { Remove-Item -LiteralPath $legacy }
 
+# Exercise the real upgrade table using tiny per-machine fixtures. Only the
+# public MSI under test knows how to replace another product.
+$future = dotnet source\TestProbe\bin\TestProbe.dll newer-msi
+if ($LASTEXITCODE -ne 0) { throw 'Could not prepare a newer package.' }
+Invoke-WindowsInstaller '/i' $future
+try {
+    Invoke-WindowsInstaller '/i' $msi 1603
+    if (!(Test-Path -LiteralPath (Join-Path $target 'proof.txt')) -or
+        !(Select-String -LiteralPath $log -SimpleMatch 'A newer version of BCUninstaller' -Quiet)) {
+        throw 'Downgrade protection failed.'
+    }
+} finally { Invoke-WindowsInstaller '/x' ([IO.Path]::GetFileNameWithoutExtension($future)) }
+
+$prior = dotnet source\TestProbe\bin\TestProbe.dll older-msi
+if ($LASTEXITCODE -ne 0) { throw 'Could not prepare an older package.' }
+Invoke-WindowsInstaller '/i' $prior
+$oldProduct = [IO.Path]::GetFileNameWithoutExtension($prior)
+if (!(Test-Path -LiteralPath "$arp\$oldProduct") -or !(Test-Path -LiteralPath (Join-Path $target 'proof.txt'))) {
+    throw 'Missing older installation.'
+}
+$sentinel = Join-Path $target 'user.log'
+Set-Content -LiteralPath $sentinel -Value 'User file'
 Invoke-WindowsInstaller '/i' $msi
+if ((Test-Path -LiteralPath "$arp\$oldProduct") -or (Test-Path -LiteralPath (Join-Path $target 'proof.txt')) -or
+    (Get-Content -LiteralPath $sentinel -Raw).Trim() -ne 'User file') { throw 'Upgrade left the old product or lost user data.' }
+Write-Host 'Verified downgrade protection and replacement of an earlier MSI while retaining user data.'
 $product = Get-InstalledCopy $target
 if ([guid]$product -eq [guid]::Empty) { throw 'BCU failed to recognize the installed product.' }
 try {
@@ -67,7 +92,7 @@ try {
         !(Test-Path -LiteralPath $shortcut)) { throw 'Incomplete MSI registration or shortcut.' }
     if ([guid](Get-InstalledCopy $published) -ne [guid]::Empty) { throw 'Portable BCU claimed the installed product.' }
     $expected = @(Get-ChildItem -LiteralPath $published -Recurse -File)
-    if (@(Get-ChildItem -LiteralPath $target -Recurse -File).Count -ne $expected.Count) { throw 'Unexpected installed file count.' }
+    if (@(Get-ChildItem -LiteralPath $target -Recurse -File).Count -ne ($expected.Count + 1)) { throw 'Unexpected installed file count.' }
     foreach ($file in $expected) {
         $relative = [IO.Path]::GetRelativePath($published, $file.FullName)
         $installed = Join-Path $target $relative
@@ -76,8 +101,6 @@ try {
         }
     }
     Write-Host "Verified $($expected.Count) published files, native registration, portable isolation and Start menu link."
-    $sentinel = Join-Path $target 'user.log'
-    Set-Content -LiteralPath $sentinel -Value 'User file'
     $manual = Join-Path $target 'BCU_manual.html'
     Remove-Item -LiteralPath $manual
     Invoke-WindowsInstaller '/fp' $msi

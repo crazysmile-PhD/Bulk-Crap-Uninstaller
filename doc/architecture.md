@@ -10,6 +10,26 @@ The supported desktop is Windows 11 build 26100 or newer on x64 and ARM64.
 Discovery and cleanup use Windows APIs, registry data, COM, `System.Drawing`, and
 shared utilities in `KlocTools`, which itself includes Windows UI components.
 
+## How BCU itself is installed
+
+The `Installer` target in `publish.proj` packages the same directory as the
+portable build. `PackageBuilder` runs only during development. Windows MakeCab
+compresses its file list and Windows Installer stores the cabinet in one MSI.
+`InstallerDatabase` owns the MSI schema and bound records. `PackageLayout`
+owns install conditions, upgrades and the Start menu shortcut. Its only custom
+action is a [type 51 property assignment](https://learn.microsoft.com/windows/win32/msi/custom-action-type-51)
+for the registered install location. Windows handles setup, repair and removal.
+
+Each package build has a new product code. Components keep their identity for
+the same architecture and destination path. The upgrade family stays fixed.
+Windows Installer compares the first three version fields. Same-version builds
+can replace each other. Installations from the old EXE must be removed first.
+
+`BcuInstallation` uses the main executable's component ID to look up the
+product and its machine-wide key path. The desktop app compares the full path
+to its running copy and rechecks the product before requesting removal. The
+other application discovery rules do not participate in self-removal.
+
 ## Settings, discovery and enrichment
 
 The desktop application translates its current settings into an
