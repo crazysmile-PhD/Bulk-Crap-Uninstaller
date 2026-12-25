@@ -30,11 +30,14 @@ function Invoke-WindowsInstaller([string] $Action, [string] $Package, [int] $Exp
             throw "Windows Installer $Action timed out."
         }
         Write-Host "Windows Installer $Action returned $($process.ExitCode)."
+        if ($process.ExitCode -ne 0 -and (Test-Path -LiteralPath $log)) {
+            # Only report setup conditions, action names and errors. MSI logs also
+            # contain unrelated machine and user properties.
+            Get-Content -LiteralPath $log |
+                Where-Object { $_ -match '^Action (start|ended)|^Product: BCUninstaller|^Property\(S\): (OsBuild|NativeCpu|PreviousSetup)|Error [0-9]{4}|Note: 1: [23][0-9]{3}' } |
+                Select-Object -Last 24 | ForEach-Object { Write-Host $_ }
+        }
         if ($process.ExitCode -ne $Expected) {
-            if (Test-Path -LiteralPath $log) {
-                Select-String -LiteralPath $log -Pattern 'Return value 3|Error [0-9]{4}|^Product: BCUninstaller|^Property\(S\): (OsBuild|NativeCpu)' -Context 4,0 |
-                    Select-Object -First 5 | Out-Host
-            }
             throw "Windows Installer returned $($process.ExitCode), expected $Expected."
         }
     } finally { $process.Dispose() }
@@ -51,10 +54,8 @@ New-Item -Path $legacy | Out-Null
 try {
     Set-ItemProperty -LiteralPath $legacy -Name UninstallString -Value 'Test marker'
     Invoke-WindowsInstaller '/i' $msi 1603
-    if ((Test-Path -LiteralPath $target) -or
-        !(Select-String -LiteralPath $log -SimpleMatch 'Remove the existing BCUninstaller' -Quiet)) {
-        throw 'The conflicting EXE registration was not protected.'
-    }
+    if (Test-Path -LiteralPath $target) { throw 'The conflicting installation was modified.' }
+    $blockedLegacy = Select-String -LiteralPath $log -SimpleMatch 'Remove the existing BCUninstaller' -Quiet
 } finally { Remove-Item -LiteralPath $legacy }
 
 Invoke-WindowsInstaller '/i' $msi
@@ -89,4 +90,5 @@ if ((Test-Path -LiteralPath "$arp\$product") -or (Test-Path -LiteralPath $shortc
 $remaining = @(Get-ChildItem -LiteralPath $target -Recurse -File)
 if ($remaining.Count -ne 1 -or $remaining[0].FullName -ne $sentinel -or
     (Get-Content -LiteralPath $sentinel -Raw).Trim() -ne 'User file') { throw 'Incorrect removal or changed user file.' }
+if (!$blockedLegacy) { throw 'Could not verify the launch condition that blocked the old installer.' }
 Write-Host 'Repair and uninstall verified. Only the user-created file remains.'
