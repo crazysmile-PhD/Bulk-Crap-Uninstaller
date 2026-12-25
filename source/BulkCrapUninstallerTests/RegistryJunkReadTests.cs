@@ -20,6 +20,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class RegistryJunkReadTests
 {
+    private readonly ReinstalledProduct _registration = new();
     private string? _path;
     private const string InstallDirectory = @"C:\Apps\Editor";
     private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", InstallLocation = InstallDirectory };
@@ -27,6 +28,7 @@ public sealed class RegistryJunkReadTests
     [TestCleanup]
     public void Cleanup()
     {
+        _registration.Cleanup();
         if (_path != null) Registry.CurrentUser.DeleteSubKeyTree(_path, false);
     }
 
@@ -34,6 +36,124 @@ public sealed class RegistryJunkReadTests
     {
         _path ??= $@"Software\BCU.RegistryCleanup.{Guid.NewGuid():N}";
         return Registry.CurrentUser.CreateSubKey(_path + "\\" + subkey, true, RegistryOptions.Volatile);
+    }
+
+    private RegistryNameHints NameHints(params ApplicationUninstallerEntry[] batch)
+    {
+        _app.IsRegistered = true;
+        _app.RegistryPath = _registration.FullName;
+        _app.Publisher = "Northwind Inc.";
+        var hints = new RegistryNameHints([_app, ..batch], @"HKCU\" + _path);
+        hints.Setup([]);
+        return hints;
+    }
+
+    [TestMethod]
+    public void OnlyAdvancedRegistryReviewOffersAPathlessPublisherPrefix()
+    {
+        using var key = Create("BCUExampleEd");
+        key.SetValue("Theme", "Dark");
+        NameHints();
+        _app.Publisher = _path!.Split('\\')[1];
+        _app.DisplayName = "BCUExampleEditor " + Guid.NewGuid().ToString("N");
+        var other = new ApplicationUninstallerEntry { DisplayName = "Another program" };
+        var snapshot = new InventorySnapshot([other], true);
+        CleanupReview Scan(JunkSearchMode mode) => new(snapshot, report =>
+            JunkManager.FindJunk([_app], [other], _ => { }, [], report, mode));
+
+        Assert.IsEmpty(Scan(JunkSearchMode.Targeted).Candidates);
+        var review = Scan(JunkSearchMode.IncludeRegistryNames);
+        Assert.IsTrue(review.ShouldPreview(false));
+        var hint = Assert.IsInstanceOfType<RegistryKeyJunk>(review.Candidates.Single());
+        Assert.AreEqual(key.Name, hint.FullRegKeyPath, true);
+        Assert.IsFalse(hint.Confidence.HasDirectEvidence);
+        Assert.AreEqual(ConfidenceLevel.Questionable, hint.Confidence.Level);
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [], () => { }));
+        Assert.AreEqual("Dark", key.GetValue("Theme"));
+    }
+
+    [TestMethod]
+    public void RegistrySuggestionsRequireAProductNameAndOnlyAcceptPrefixesUnderThePublisher()
+    {
+        using var exact = Create("ExampleEditor");
+        using var partial = Create(@"Northwind\ExampleEd");
+        using var otherVendor = Create(@"Another\ExampleEd");
+        using var arbitrary = Create(@"Northwind\Unknown");
+        using var shortName = Create(@"Northwind\Exam");
+        using var suffix = Create(@"Northwind\Editor");
+        using var rootPrefix = Create("ExampleEd");
+        using var subtree = Create(@"Northwind\ExampleEdit\Settings");
+        using var path = Create(@"Northwind\ExampleEdi");
+        path.SetValue("InstallDir", @"D:\Unrelated");
+        using var malformed = Create(@"Northwind\ExampleEditor");
+        malformed.SetValue("ExePath", "missing");
+        var hints = NameHints();
+        CollectionAssert.AreEquivalent(new[] { exact.Name, partial.Name },
+            hints.FindJunk(_app).Select(candidate => candidate.GetDisplayName()).ToArray());
+    }
+
+    [TestMethod]
+    public void InstalledAndRemovedSiblingsBothVetoAmbiguousRegistryNames()
+    {
+        using var key = Create(@"Northwind\ExampleEd");
+        var sibling = new ApplicationUninstallerEntry { DisplayName = "ExampleEditor Pro" };
+        var hints = NameHints();
+        Assert.HasCount(1, hints.FindJunk(_app));
+        hints.Setup([sibling]);
+        Assert.IsEmpty(hints.FindJunk(_app));
+        Assert.IsEmpty(NameHints(sibling).FindJunk(_app));
+        hints.Setup([new ApplicationUninstallerEntry { Publisher = "ExampleEd" }]);
+        Assert.IsEmpty(hints.FindJunk(_app));
+    }
+
+    [TestMethod]
+    public void APortableAppOrAnUnconfirmedRemovalGetsNoNameSuggestions()
+    {
+        using var key = Create("ExampleEditor");
+        var hints = NameHints();
+        _app.IsRegistered = false;
+        Assert.IsEmpty(hints.FindJunk(_app));
+        _app.IsRegistered = true;
+        _app.UninstallerKind = UninstallerType.Steam;
+        Assert.IsEmpty(hints.FindJunk(_app));
+        _app.UninstallerKind = UninstallerType.Msiexec;
+        Assert.IsEmpty(hints.FindJunk(_app));
+    }
+
+    [TestMethod]
+    public void OnlyTheExplicitlyChosenRegistryLeafIsDeleted()
+    {
+        using var first = Create("ExampleEditor");
+        using var second = Create(@"Northwind\ExampleEd");
+        second.SetValue("Keep", 123);
+        var hints = NameHints();
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => hints.FindJunk(_app));
+        Assert.HasCount(2, review.Candidates);
+        var chosen = review.Candidates.OfType<RegistryKeyJunk>().Single(item => item.FullRegKeyPath == first.Name);
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, [chosen], () => { }));
+        review.Process(chosen);
+        Assert.IsFalse(chosen.RegKeyExists());
+        Assert.AreEqual(123, second.GetValue("Keep"));
+    }
+
+    [TestMethod]
+    [DataRow("child")]
+    [DataRow("location")]
+    [DataRow("reinstalled")]
+    public void ChangedRegistrySuggestionIsPreserved(string change)
+    {
+        using var leaf = Create(@"Northwind\ExampleEd");
+        var hints = NameHints();
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => hints.FindJunk(_app));
+        var item = review.Candidates.Single();
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, [item], () => { }));
+        if (change == "child") Create(@"Northwind\ExampleEd\NewChild").Dispose();
+        else if (change == "location") leaf.SetValue("InstallPath", @"C:\Other");
+        else _registration.Register();
+        Assert.Throws<IOException>(() => review.Process(item));
+        Assert.IsTrue(((RegistryKeyJunk)item).RegKeyExists());
     }
 
     private TargetedReferences Targeted(params ApplicationUninstallerEntry[] inventory)

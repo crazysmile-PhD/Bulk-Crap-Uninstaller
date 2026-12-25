@@ -64,7 +64,10 @@ namespace UninstallTools.Junk.Containers
             using (var key = RegistryTools.OpenRegistryKey(RegKeyParentPath, true))
             {
                 if (key == null) throw new IOException($"Registry key is no longer available: {RegKeyParentPath}");
-                key.DeleteSubKeyTree(RegKeyName);
+                // A name-only suggestion never authorizes a recursive delete, even if
+                // another process creates a child immediately after validation.
+                if (Source is Finders.Registry.RegistryNameHints) key.DeleteSubKey(RegKeyName);
+                else key.DeleteSubKeyTree(RegKeyName);
             }
         }
 

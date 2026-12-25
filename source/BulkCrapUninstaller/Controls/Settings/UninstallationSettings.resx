@@ -43,4 +43,7 @@
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Quiet uninstallation</value>
   </data>
+  <data name="checkBoxRegistryReview.Text" xml:space="preserve">
+    <value>Advanced registry review after uninstall</value>
+  </data>
 </root>

@@ -74,6 +74,14 @@ internal static class RegistryRemoval
 
     internal static void VerifyRegistration(RegistryKeyJunk item)
     {
+        if (item.Source is RegistryNameHints)
+        {
+            using var leaf = item.OpenRegKey();
+            if (item.Application == null || !RemovalPolicy.RegistrationRemoved(item.Application) ||
+                !RegistryNameHints.IsPathlessLeaf(leaf))
+                throw new IOException($"Registry suggestion changed: {item.FullRegKeyPath}");
+            return;
+        }
         if (item.Source is FileRegistration registration) registration.Verify(item);
         if (item.Source is TargetedReferences)
         {

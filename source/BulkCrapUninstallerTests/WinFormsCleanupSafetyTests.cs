@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using ModelList;
+using UninstallTools.Junk.Finders.Registry;
 using System.Globalization;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Forms;
@@ -383,6 +386,41 @@ public sealed class WinFormsCleanupSafetyTests
             Assert.AreEqual("項目類型", list.Columns[1].Text);
             Assert.IsTrue(window.Controls.Find("buttonAccept", true)[0].Height >= window.LogicalToDeviceUnits(40));
             WindowImage.Capture(window, "Leftovers-zh-Hant.png");
+        }
+        finally { CultureInfo.CurrentUICulture = original; }
+    }
+
+    [STATestMethod]
+    public void PathlessRegistrySuggestionsAreVisibleButRequireAnExplicitCheck()
+    {
+        var original = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hant");
+            var app = new ApplicationUninstallerEntry { DisplayName = "Audio Studio Pro" };
+            var direct = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Northwind\Audio Studio Pro", app,
+                new UninstallTools.Junk.Finders.TargetedReferences());
+            direct.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            var hint = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Northwind\Audio Studio", app,
+                new RegistryNameHints([app]));
+            hint.Confidence.Add(0);
+
+            using var window = new JunkRemoveWindow([direct, hint], true, targeted: true);
+            window.Show();
+            Application.DoEvents();
+            var list = (ModelListView<IJunkResult>)window.Controls.Find("objectListViewMain", true).Single();
+            Assert.HasCount(2, list.FilteredObjects);
+            Assert.AreSame(direct, window.SelectedJunk.Single());
+            Assert.IsFalse(list.CheckOnRowClick);
+            Assert.IsTrue(list.Items.Cast<ListViewItem>().Any(item => item.SubItems[1].Text == "僅名稱相符"));
+            Assert.AreSame(window.CancelButton, window.AcceptButton);
+            WindowImage.Capture(window, "Registry-review-zh-Hant.png");
+            list.SetChecks([hint]);
+            Assert.AreSame(hint, window.SelectedJunk.Single());
+
+            using var onlyHint = new JunkRemoveWindow([hint], true, targeted: true);
+            Assert.IsEmpty(onlyHint.SelectedJunk);
+            Assert.IsFalse(onlyHint.Controls.Find("buttonAccept", true).Single().Enabled);
         }
         finally { CultureInfo.CurrentUICulture = original; }
     }

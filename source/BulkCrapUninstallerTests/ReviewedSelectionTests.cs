@@ -9,7 +9,6 @@ using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Drive;
-using Microsoft.Win32;
 using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests;
@@ -17,12 +16,17 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class ReviewedSelectionTests
 {
+    private readonly ReinstalledProduct _registration = new();
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-checked-");
     private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "Alpha" };
     private const string Key = @"HKEY_LOCAL_MACHINE\Software\Example\Demo";
 
     [TestCleanup]
-    public void Cleanup() => _root.Delete(true);
+    public void Cleanup()
+    {
+        _registration.Cleanup();
+        _root.Delete(true);
+    }
 
     private static CleanupReview Begin(InventorySnapshot snapshot, params IJunkResult[] selected)
     {
@@ -39,7 +43,7 @@ public sealed class ReviewedSelectionTests
         // A full tree review would hit the depth limit and fail, even if all files were empty.
         var sub = _root;
         for (var i = 0; i < 34; i++) sub = sub.CreateSubdirectory("d");
-        var item = RemovedInstallation(out _);
+        var item = RemovedInstallation();
         var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
         var review = Begin(snapshot, item);
         review.Process(item);
@@ -49,7 +53,7 @@ public sealed class ReviewedSelectionTests
     [TestMethod]
     public void EmptyProgramRootsStillUseTheNormalApplicationScanners()
     {
-        _ = RemovedInstallation(out _);
+        _ = RemovedInstallation();
         _app.DisplayName = "BCU-" + Guid.NewGuid().ToString("N");
         var other = new ApplicationUninstallerEntry { DisplayName = "Other" };
         var result = JunkManager.FindJunk([_app], [other], _ => { }, [], error => Assert.Fail(error.Message));
@@ -59,40 +63,31 @@ public sealed class ReviewedSelectionTests
     [TestMethod]
     public void AProductReinstalledBeforeReviewCannotFallBackToFileByFileRemoval()
     {
-        var item = RemovedInstallation(out var key);
+        var item = RemovedInstallation();
         var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
-        using (Registry.CurrentUser.CreateSubKey(key, true, RegistryOptions.Volatile)) { }
-        try
-        {
-            var review = new CleanupReview(snapshot, _ => [item]);
-            Assert.IsFalse(review.CanDelete(snapshot));
-            Assert.IsFalse(review.TryBeginRemoval(snapshot, [item], () => Assert.Fail()));
-            Assert.AreEqual(0, item.Calls);
-        }
-        finally { Registry.CurrentUser.DeleteSubKey(key); }
+        _registration.Register();
+        var review = new CleanupReview(snapshot, _ => [item]);
+        Assert.IsFalse(review.CanDelete(snapshot));
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [item], () => Assert.Fail()));
+        Assert.AreEqual(0, item.Calls);
     }
 
     [TestMethod]
     public void AReinstalledProductProtectsItsRemainingFolder()
     {
-        var item = RemovedInstallation(out var key);
+        var item = RemovedInstallation();
         var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
         var review = Begin(snapshot, item);
-        using (Registry.CurrentUser.CreateSubKey(key, true, RegistryOptions.Volatile)) { }
-        try
-        {
-            Assert.Throws<IOException>(() => review.Process(item));
-            Assert.AreEqual(0, item.Calls);
-        }
-        finally { Registry.CurrentUser.DeleteSubKey(key); }
+        _registration.Register();
+        Assert.Throws<IOException>(() => review.Process(item));
+        Assert.AreEqual(0, item.Calls);
     }
 
-    private Folder RemovedInstallation(out string key)
+    private Folder RemovedInstallation()
     {
-        key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BCUTest-" + Guid.NewGuid().ToString("N");
         _app.IsRegistered = true;
         _app.InstallLocation = _root.FullName;
-        _app.RegistryPath = @"HKEY_CURRENT_USER\" + key;
+        _app.RegistryPath = _registration.FullName;
         return new Folder(_root, _app, new InstallLocationScanner([]));
     }
 

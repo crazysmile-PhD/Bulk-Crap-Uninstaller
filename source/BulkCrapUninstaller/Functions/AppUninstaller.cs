@@ -214,7 +214,8 @@ namespace BulkCrapUninstaller.Functions
             if (vendorEntries.Count > 0 && MessageBoxes.ConfirmVendorCleanup(vendorEntries))
                 targets.AddRange(vendorEntries);
             if (targets.Count > 0 && CanScan(true))
-                ReviewJunk(targets.Select(item => item.UninstallerEntry).ToArray(), attempted: attempted);
+                ReviewJunk(targets.Select(item => item.UninstallerEntry).ToArray(), attempted: attempted,
+                    mode: _settings.AdvancedRegistryReview ? JunkSearchMode.IncludeRegistryNames : JunkSearchMode.Targeted);
         }
 
         private void ReviewDuringUninstall(BulkUninstallTask task, IReadOnlyCollection<BulkUninstallEntry> selected,
@@ -279,7 +280,7 @@ namespace BulkCrapUninstaller.Functions
                 _lockApplication(true);
                 var selected = selectedUninstallers.ToArray();
                 if (selected.Length == 0 || !CanScan(false)) return;
-                ReviewJunk(selected, excludeSelected ? _listView.AllUninstallers.Except(selected) : null, extended: true);
+                ReviewJunk(selected, excludeSelected ? _listView.AllUninstallers.Except(selected) : null, mode: JunkSearchMode.Extended);
             }
             finally { FinishOperation(); }
         }
@@ -299,7 +300,7 @@ namespace BulkCrapUninstaller.Functions
 
         private IReadOnlyCollection<ApplicationUninstallerEntry> ReviewJunk(ApplicationUninstallerEntry[] targets,
             IEnumerable<ApplicationUninstallerEntry>? context = null, bool scanOrphans = false,
-            BatchCleanupHistory? attempted = null, bool extended = false)
+            BatchCleanupHistory? attempted = null, JunkSearchMode mode = JunkSearchMode.Targeted)
         {
             var snapshot = _listView.Snapshot;
             if (!snapshot.CanClean || (!scanOrphans && targets.Length == 0)) return [];
@@ -314,7 +315,7 @@ namespace BulkCrapUninstaller.Functions
                         ? JunkManager.FindProgramFilesJunk(inventory, customDirectories, reportError,
                             _ => controller.CancellationToken.ThrowIfCancellationRequested())
                         : JunkManager.FindJunk(targets, inventory, x => ReportJunkProgress(controller, x),
-                            UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError, extended), attempted);
+                            UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError, mode), attempted);
                     controller.CancellationToken.ThrowIfCancellationRequested();
                 });
 
@@ -333,7 +334,7 @@ namespace BulkCrapUninstaller.Functions
             }
 
             using (var junkWindow = new JunkRemoveWindow(review.Candidates, complete && !_settings.AdvancedSimulate,
-                targeted: !extended && !scanOrphans))
+                targeted: mode != JunkSearchMode.Extended && !scanOrphans))
             {
                 if (junkWindow.ShowDialog() != DialogResult.OK || _settings.AdvancedSimulate ||
                     !_listView.HasCurrentSources || !review.CanDelete(_listView.Snapshot)) return [];

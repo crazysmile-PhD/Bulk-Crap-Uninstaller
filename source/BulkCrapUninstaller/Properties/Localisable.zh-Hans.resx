@@ -204,10 +204,10 @@
     <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
-    <value>是否要查找已执行卸载的残余内容?</value>
+    <value>要检查卸载后的残留项目吗？</value>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Details" xml:space="preserve">
-    <value>请注意，此功能仅适用于了解其工作原理的高级用户。不需要删除这些文件，它们不会以任何有意义的方式影响系统性能。</value>
+    <value>你可以先查看文件和注册表项，再决定要删除哪些项目。取消清理将保留列表中的所有项目。</value>
   </data>
   <data name="MessageBoxes_NoJunkFoundInfo_Message" xml:space="preserve">
     <value>没有找到残余</value>
