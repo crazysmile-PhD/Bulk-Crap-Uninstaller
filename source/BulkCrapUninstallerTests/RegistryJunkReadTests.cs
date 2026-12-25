@@ -20,6 +20,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class RegistryJunkReadTests
 {
+    private readonly ReinstalledProduct _registration = new();
     private string? _path;
     private const string InstallDirectory = @"C:\Apps\Editor";
     private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", InstallLocation = InstallDirectory };
@@ -27,6 +28,7 @@ public sealed class RegistryJunkReadTests
     [TestCleanup]
     public void Cleanup()
     {
+        _registration.Cleanup();
         if (_path != null) Registry.CurrentUser.DeleteSubKeyTree(_path, false);
     }
 
@@ -39,7 +41,7 @@ public sealed class RegistryJunkReadTests
     private RegistryNameHints NameHints(params ApplicationUninstallerEntry[] batch)
     {
         _app.IsRegistered = true;
-        _app.RegistryPath = $@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\BCU.Test.{Guid.NewGuid():N}";
+        _app.RegistryPath = _registration.FullName;
         _app.Publisher = "Northwind Inc.";
         var hints = new RegistryNameHints([_app, ..batch], @"HKCU\" + _path);
         hints.Setup([]);
@@ -149,17 +151,9 @@ public sealed class RegistryJunkReadTests
         Assert.IsTrue(review.TryBeginRemoval(snapshot, [item], () => { }));
         if (change == "child") Create(@"Northwind\ExampleEd\NewChild").Dispose();
         else if (change == "location") leaf.SetValue("InstallPath", @"C:\Other");
-        var registration = _app.RegistryPath!["HKEY_CURRENT_USER\\".Length..];
-        if (change == "reinstalled") Registry.CurrentUser.CreateSubKey(registration, true, RegistryOptions.Volatile).Dispose();
-        try
-        {
-            Assert.Throws<IOException>(() => review.Process(item));
-            Assert.IsTrue(((RegistryKeyJunk)item).RegKeyExists());
-        }
-        finally
-        {
-            if (change == "reinstalled") Registry.CurrentUser.DeleteSubKey(registration);
-        }
+        else _registration.Register();
+        Assert.Throws<IOException>(() => review.Process(item));
+        Assert.IsTrue(((RegistryKeyJunk)item).RegKeyExists());
     }
 
     private TargetedReferences Targeted(params ApplicationUninstallerEntry[] inventory)
