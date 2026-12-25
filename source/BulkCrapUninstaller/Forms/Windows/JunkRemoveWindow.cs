@@ -101,8 +101,7 @@ namespace BulkCrapUninstaller.Forms
             if (selected.Count == 0) return;
             if (CleanupSelection.FindConflict(_candidates, selected) is { } conflict)
             {
-                MessageBox.Show(this, Localisable.ResourceManager.GetString("CleanupSelectionConflict",
-                    CultureInfo.CurrentUICulture) + Environment.NewLine + Environment.NewLine +
+                MessageBox.Show(this, Localisable.CleanupSelectionConflict + Environment.NewLine + Environment.NewLine +
                     "☑ " + conflict.Parent.GetDisplayName() + Environment.NewLine +
                     "☐ " + conflict.Unchecked.GetDisplayName(), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

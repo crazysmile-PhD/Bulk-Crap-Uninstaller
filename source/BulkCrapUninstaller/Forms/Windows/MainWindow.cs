@@ -1259,7 +1259,7 @@ namespace BulkCrapUninstaller.Forms
             using var dialog = new SaveFileDialog
             {
                 DefaultExt = "ps1",
-                Filter = Localisable.ResourceManager.GetString("PowerShellFileFilter", CultureInfo.CurrentUICulture),
+                Filter = Localisable.PowerShellFileFilter,
                 Title = exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text,
                 RestoreDirectory = true
             };

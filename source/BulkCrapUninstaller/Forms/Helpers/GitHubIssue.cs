@@ -2,7 +2,6 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
-using System.Globalization;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -60,10 +59,8 @@ internal static class GitHubIssue
         {
             if (error != null || fatal)
             {
-                var heading = fatal ? Localisable.ResourceManager.GetString("ReportCrash", CultureInfo.CurrentUICulture)
-                                    : error?.GetType().Name;
-                var details = error?.Message + Environment.NewLine + Environment.NewLine +
-                              Localisable.ResourceManager.GetString("ReportGitHub", CultureInfo.CurrentUICulture);
+                var heading = fatal ? Localisable.ReportCrash : error?.GetType().Name;
+                var details = error?.Message + Environment.NewLine + Environment.NewLine + Localisable.ReportGitHub;
                 var settings = new CmbBasicSettings(Application.ProductName, heading, details,
                     SystemIcons.Error, "GitHub", Buttons.ButtonClose);
                 if (CustomMessageBox.ShowDialog(fatal ? null : PremadeDialogs.DefaultOwner, settings)

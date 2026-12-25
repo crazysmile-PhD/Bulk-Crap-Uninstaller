@@ -1,0 +1,22 @@
+<Project>
+  <!-- Only neutral resources explicitly marked in a project get typed accessors.
+       The SDK still owns resource compilation, form designers and satellite assemblies. -->
+  <UsingTask TaskName="WriteResourceAccessors" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)WriteResourceAccessors.cs" />
+    </Task>
+  </UsingTask>
+
+  <Target Name="GenerateResourceAccessors" BeforeTargets="CoreCompile" DependsOnTargets="PrepareResourceNames"
+          Condition="'@(EmbeddedResource->HasMetadata('Accessor'))' != ''"
+          Inputs="@(EmbeddedResource->HasMetadata('Accessor'));$(MSBuildAllProjects);$(MSBuildThisFileDirectory)WriteResourceAccessors.cs"
+          Outputs="$(IntermediateOutputPath)ResourceAccessors.g.cs">
+    <WriteResourceAccessors Resources="@(EmbeddedResource->HasMetadata('Accessor'))"
+                            OutputFile="$(IntermediateOutputPath)ResourceAccessors.g.cs" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)ResourceAccessors.g.cs" />
+      <FileWrites Include="$(IntermediateOutputPath)ResourceAccessors.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>
