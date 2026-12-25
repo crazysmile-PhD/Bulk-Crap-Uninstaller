@@ -13,17 +13,27 @@ $arp = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
 $legacy = "$arp\{f4fef76c-1aa9-441c-af7e-d27f58d898d1}_is1"
 $shortcut = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'BCUninstaller.lnk'
 
-function Invoke-WindowsInstaller([string[]] $Options, [int] $Expected = 0) {
+function Invoke-WindowsInstaller([string] $Action, [string] $Package, [int] $Expected = 0) {
     $start = [Diagnostics.ProcessStartInfo]::new((Join-Path ([Environment]::SystemDirectory) 'msiexec.exe'))
     $start.UseShellExecute = $false
-    foreach ($option in $Options + @('/qn','/norestart','/l*v',$log)) { $start.ArgumentList.Add($option) }
+    # MSI requires PROPERTY="a path with spaces". An argument list quotes the
+    # entire assignment, which can open the Windows Installer help dialog.
+    $start.Arguments = "$Action `"$Package`" /qn /norestart /l*v `"$log`""
+    if ($Action -eq '/i') { $start.Arguments += " INSTALLDIR=`"$target`"" }
+    Write-Host "Starting Windows Installer $Action (expected exit $Expected)."
     $process = [Diagnostics.Process]::Start($start)
     try {
-        $process.WaitForExit()
+        if (!$process.WaitForExit(100000)) {
+            if (Test-Path -LiteralPath $log) {
+                Select-String -LiteralPath $log -Pattern '^Action (start|ended)' | Select-Object -Last 5 | Out-Host
+            }
+            throw "Windows Installer $Action timed out."
+        }
+        Write-Host "Windows Installer $Action returned $($process.ExitCode)."
         if ($process.ExitCode -ne $Expected) {
             if (Test-Path -LiteralPath $log) {
-                Select-String -LiteralPath $log -Pattern 'Return value 3|Error [0-9]{4}|^Product: BCUninstaller' -Context 4,0 |
-                    Select-Object -First 4 | Out-Host
+                Select-String -LiteralPath $log -Pattern 'Return value 3|Error [0-9]{4}|^Product: BCUninstaller|^Property\(S\): (OsBuild|NativeCpu)' -Context 4,0 |
+                    Select-Object -First 5 | Out-Host
             }
             throw "Windows Installer returned $($process.ExitCode), expected $Expected."
         }
@@ -40,15 +50,14 @@ if ((Test-Path -LiteralPath $legacy) -or (Test-Path -LiteralPath $shortcut)) { t
 New-Item -Path $legacy | Out-Null
 try {
     Set-ItemProperty -LiteralPath $legacy -Name UninstallString -Value 'Test marker'
-    Invoke-WindowsInstaller @('/i', $msi, "INSTALLDIR=$target") 1603
+    Invoke-WindowsInstaller '/i' $msi 1603
     if ((Test-Path -LiteralPath $target) -or
         !(Select-String -LiteralPath $log -SimpleMatch 'Remove the existing BCUninstaller' -Quiet)) {
         throw 'The conflicting EXE registration was not protected.'
     }
 } finally { Remove-Item -LiteralPath $legacy }
 
-$install = @('/i', $msi, "INSTALLDIR=$target")
-Invoke-WindowsInstaller $install
+Invoke-WindowsInstaller '/i' $msi
 $product = Get-InstalledCopy $target
 if ([guid]$product -eq [guid]::Empty) { throw 'BCU failed to recognize the installed product.' }
 try {
@@ -70,10 +79,10 @@ try {
     Set-Content -LiteralPath $sentinel -Value 'User file'
     $manual = Join-Path $target 'BCU_manual.html'
     Remove-Item -LiteralPath $manual
-    Invoke-WindowsInstaller @('/fp', $msi)
+    Invoke-WindowsInstaller '/fp' $msi
     if (!(Test-Path -LiteralPath $manual)) { throw 'Repair did not restore the missing manual.' }
 } finally {
-    Invoke-WindowsInstaller @('/x', $product)
+    Invoke-WindowsInstaller '/x' $product
 }
 if ((Test-Path -LiteralPath "$arp\$product") -or (Test-Path -LiteralPath $shortcut) -or
     [guid](Get-InstalledCopy $target) -ne [guid]::Empty) { throw 'The removed installation is still registered.' }
