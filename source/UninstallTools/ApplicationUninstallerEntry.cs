@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Globalization;
 using Klocman;
@@ -28,8 +23,6 @@ namespace UninstallTools
 {
     public sealed class ApplicationUninstallerEntry
     {
-        // The effective name can change through RawDisplayName or its registry fallback.
-        // Publish the input and derived value together for concurrent readers.
         private sealed record CachedName(string Original, string Trimmed);
         private volatile CachedName? _cachedName;
 
@@ -77,8 +70,6 @@ namespace UninstallTools
         [MemberNotNullWhen(true, nameof(UninstallString))]
         public bool UninstallPossible => !string.IsNullOrWhiteSpace(UninstallString);
 
-        // Keep the publisher's original metadata for display/export. Only the parsed
-        // HTTP(S) URI returned by GetAboutUri can be opened in a browser.
         [XmlElement("AboutUrl")]
         public string? WebsiteText { get; set; }
 
@@ -111,8 +102,6 @@ namespace UninstallTools
             }
         }
 
-        // Display and matching may use an inferred directory. Deletion and
-        // assignment of exclusive ownership require independent evidence.
         private bool _locationInferred;
         internal string? ConfirmedInstallLocation => _locationInferred ? null : InstallLocation;
 
@@ -223,7 +212,6 @@ namespace UninstallTools
             return !programFileRoots.Any(x => PathTools.PathsEqual(x, InstallLocation));
         }
 
-        // The result belongs to this scan only. An application ID cannot identify a file's current contents.
         internal X509Certificate2? GetCertificate()
         {
             var signature = Volatile.Read(ref _signature) ??
@@ -266,7 +254,6 @@ namespace UninstallTools
 
         public bool RegKeyStillExists() => ReadRegistration(OpenRegKey) == true;
 
-        // An absent registration, an unreadable registration and a missing path are distinct.
         public bool IsRegistryKeyDefinitelyMissing() => IsRegistered && ReadRegistration(OpenRegKey) == false;
 
         internal bool? ReadRegistration(Func<RegistryKey?> openKey)

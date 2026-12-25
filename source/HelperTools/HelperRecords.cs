@@ -6,7 +6,6 @@ using System.Text;
 
 namespace Klocman;
 
-// The command-line format is public. Only named fields belong on the wire.
 internal interface IHelperRecord
 {
     static abstract int FieldWidth { get; }
@@ -27,12 +26,10 @@ internal sealed class HelperRecordWriter
         {
             writer._buffer.Clear();
             record.WriteFields(writer);
-            // One blank line between records, including after the last one.
             output.WriteLine(writer._buffer);
         }
     }
 
-    // Steam's single-app info command has a different, human-readable format.
     internal static void WriteDetails<T>(TextWriter output, T record) where T : IHelperRecord
     {
         var writer = new HelperRecordWriter(0);
@@ -56,7 +53,6 @@ internal sealed class HelperRecordWriter
     internal void Field(string name, string? value)
     {
         StartField(name);
-        // Never allow a manifest value to inject another field or record.
         var text = (value ?? (_width == 0 ? "N/A" : null)).AsSpan();
         int end;
         while ((end = text.IndexOfAny('\r', '\n')) >= 0)
@@ -74,7 +70,6 @@ internal static class HelperRecordReader
     internal static IEnumerable<Dictionary<string, string>> Read(string output)
     {
         Dictionary<string, string>? fields = null;
-        // Retain field names only for this query. Values and the line array need no temporary strings.
         var names = new HashSet<string>(StringComparer.Ordinal);
         for (var start = 0; start < output.Length;)
         {
@@ -89,7 +84,6 @@ internal static class HelperRecordReader
             }
             else
             {
-                // Keep malformed rows visible to the provider's validation. Reject duplicate keys.
                 fields ??= new Dictionary<string, string>(7, StringComparer.Ordinal);
                 AddField(fields, names, output.AsSpan(start, length));
             }

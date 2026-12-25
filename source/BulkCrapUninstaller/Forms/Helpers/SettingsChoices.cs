@@ -30,7 +30,7 @@ internal static class SettingsChoices
                     parent = parent.Parent;
                 }
             }
-            catch (CultureNotFoundException) { /* Default to the Windows language. */ }
+            catch (CultureNotFoundException) { }
         }
         if (match == null)
             box.SelectedIndex = 0;

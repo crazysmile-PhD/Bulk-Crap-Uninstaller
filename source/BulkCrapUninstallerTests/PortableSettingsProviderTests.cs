@@ -125,7 +125,6 @@ namespace BulkCrapUninstallerTests
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    // The file system can report either a sharing violation or access denied.
                     Assert.IsTrue((ex.HResult & 0xffff) is 5 or 32 or 33, ex.Message);
                 }
             }

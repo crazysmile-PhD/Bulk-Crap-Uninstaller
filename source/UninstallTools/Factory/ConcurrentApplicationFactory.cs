@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2018 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -41,7 +36,6 @@ namespace UninstallTools.Factory
             }
         }
 
-        // Sources can reuse their progress objects as soon as their callback returns.
         private static ListGenerationProgress Snapshot(ListGenerationProgress report)
         {
             var copy = new ListGenerationProgress(report.CurrentCount, report.TotalCount, report.Message);
@@ -82,8 +76,6 @@ namespace UninstallTools.Factory
             _stop.Dispose();
         }
 
-        // GetResults propagates worker failures. Cleanup must also drain the scan
-        // when the owner is already unwinding a different exception.
         private static void WaitForCleanup(Task task) =>
             task.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing).GetAwaiter().GetResult();
     }

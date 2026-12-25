@@ -175,7 +175,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>Trình gỡ cài đặt gốc</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>Tên công ty không trùng khớp</value>
@@ -275,11 +274,9 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Windows Feature</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>Chứa bất kỳ từ khoá nào</value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Các lệnh khởi động</value>
@@ -331,7 +328,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>Tác vụ lịch trình (Task)</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Giá trị không được để trống hoặc mang giá trị null</value>
@@ -350,7 +346,6 @@
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>Chưa đăng ký</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Xóa đơn thuần</value>
@@ -363,7 +358,6 @@
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>Tất cả thuộc tính</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="Progress_MSI" xml:space="preserve">
     <value>Đang quét các sản phẩm MSI đã cài đặt...</value>
@@ -466,7 +460,6 @@
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>Có thể thuộc về một ứng dụng khác có tên gần giống</value>
-    <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
   <data name="Confidence_DirectlyInsideKnownFolder" xml:space="preserve">
     <value>Nằm trực tiếp bên trong một Thư mục Hệ thống (Known Folder)</value>

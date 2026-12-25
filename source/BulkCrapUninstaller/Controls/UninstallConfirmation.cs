@@ -85,7 +85,6 @@ internal sealed class UninstallConfirmation : UserControl
         var rows = new List<Choice>(pending.Count);
         if (!initialize)
         {
-            // Switching tabs must never select a row again or discard a manually chosen order.
             foreach (var previous in Choices)
             {
                 var app = previous.Entry.UninstallerEntry;

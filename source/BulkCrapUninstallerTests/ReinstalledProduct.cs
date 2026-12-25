@@ -11,8 +11,6 @@ internal sealed class ReinstalledProduct
 
     internal void Register()
     {
-        // A clean Windows profile may not have Uninstall yet. Creating the
-        // full path as volatile would also make the shared parent volatile.
         using var parent = Registry.CurrentUser.CreateSubKey(Parent);
         using var registration = parent.CreateSubKey(_name, true, RegistryOptions.Volatile);
     }

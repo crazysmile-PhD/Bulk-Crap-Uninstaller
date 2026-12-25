@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -101,8 +96,7 @@ namespace BulkCrapUninstaller.Forms
             if (selected.Count == 0) return;
             if (CleanupSelection.FindConflict(_candidates, selected) is { } conflict)
             {
-                MessageBox.Show(this, Localisable.ResourceManager.GetString("CleanupSelectionConflict",
-                    CultureInfo.CurrentUICulture) + Environment.NewLine + Environment.NewLine +
+                MessageBox.Show(this, Localisable.CleanupSelectionConflict + Environment.NewLine + Environment.NewLine +
                     "☑ " + conflict.Parent.GetDisplayName() + Environment.NewLine +
                     "☐ " + conflict.Unchecked.GetDisplayName(), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -386,7 +380,6 @@ namespace BulkCrapUninstaller.Forms
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = false;
 
-            // Keep the advanced search's confidence controls out of the normal review.
             groupBox1.Visible = panel1.Visible = detailsToolStripMenuItem.Visible = false;
             _headingFont = new Font(Font.FontFamily, 15f, FontStyle.Bold);
             headerConfTitle.Font = _headingFont;
@@ -413,7 +406,6 @@ namespace BulkCrapUninstaller.Forms
             olvColumnPath.MinimumWidth = LogicalToDeviceUnits(210);
             olvColumnPath.FillsFreeSpace = true;
             objectListViewMain.AccessibleName = Text;
-            // Double-clicking a path to inspect it must not opt in to removal.
             objectListViewMain.CheckOnRowClick = !hasNameHints;
             objectListViewMain.GridLines = false;
             objectListViewMain.RebuildColumns();

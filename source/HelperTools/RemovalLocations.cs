@@ -9,8 +9,6 @@ using SpecialFolder = System.Environment.SpecialFolder;
 
 namespace Klocman;
 
-// A root protects itself and its ancestors. A protected tree also blocks descendants.
-// Application folders inside Program Files are legitimate. Files inside Windows are not.
 internal sealed class RemovalLocations
 {
     internal static string? LocalLow { get; } = KnownFolder(new Guid("a520a1a4-1780-4ff6-bd18-167343c5af16"));
@@ -33,14 +31,13 @@ internal sealed class RemovalLocations
             Add(Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify),
                 folder is SpecialFolder.Windows or SpecialFolder.System or SpecialFolder.SystemX86);
 
-        // .NET's SpecialFolder lacks these redirectable shell locations.
         Add(LocalLow, false);
-        Add(KnownFolder(new Guid("374de290-123f-4565-9164-39c4925e467b")), true); // Downloads
-        Add(KnownFolder(new Guid("3d644c9b-1fb8-4f30-9b45-f670235f79c0")), true); // Public Downloads
-        Add(KnownFolder(new Guid("dfdf76a2-c82a-4d63-906a-5644ac457385")), false); // Public
-        Add(KnownFolder(new Guid("4c5c32ff-bb9d-43b0-bf7d-1c2b59bbb10b")), false); // Saved games
-        Add(KnownFolder(new Guid("1b3ea5dc-b587-4786-b4ef-bd1dc332aeae")), false); // Libraries
-        Add(KnownFolder(new Guid("a52bba46-e9e1-435f-b3d9-28daa648c0f6")), false); // OneDrive
+        Add(KnownFolder(new Guid("374de290-123f-4565-9164-39c4925e467b")), true);
+        Add(KnownFolder(new Guid("3d644c9b-1fb8-4f30-9b45-f670235f79c0")), true);
+        Add(KnownFolder(new Guid("dfdf76a2-c82a-4d63-906a-5644ac457385")), false);
+        Add(KnownFolder(new Guid("4c5c32ff-bb9d-43b0-bf7d-1c2b59bbb10b")), false);
+        Add(KnownFolder(new Guid("1b3ea5dc-b587-4786-b4ef-bd1dc332aeae")), false);
+        Add(KnownFolder(new Guid("a52bba46-e9e1-435f-b3d9-28daa648c0f6")), false);
         AddBelow(Environment.GetEnvironmentVariable("PUBLIC"), "Favorites", false);
         AddBelow(Environment.GetFolderPath(SpecialFolder.UserProfile), "Downloads", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.LocalApplicationData), "Programs", false);
@@ -48,10 +45,8 @@ internal sealed class RemovalLocations
         AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), "Programs", false);
         AddBelow(Environment.GetFolderPath(SpecialFolder.ProgramFiles), "WindowsApps", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.ProgramFilesX86), "WindowsApps", true);
-        // App names in Windows Error Reporting are neither unique nor reliable ownership evidence.
         AddBelow(Environment.GetFolderPath(SpecialFolder.LocalApplicationData), @"Microsoft\Windows\WER", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), @"Microsoft\Windows\WER", true);
-        // Package managers own these trees, including shims, shared caches and user data.
         AddBelow(Environment.GetFolderPath(SpecialFolder.UserProfile), "scoop", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), "scoop", true);
         AddBelow(Environment.GetFolderPath(SpecialFolder.CommonApplicationData), "chocolatey", true);

@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>便携</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>注册表备份失败，还要继续吗?</value>
@@ -92,7 +91,6 @@
 
 错误详细信息:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>要在继续之前创建注册表备份吗？</value>
@@ -116,7 +114,6 @@
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>默认</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>当前版本为最新</value>
@@ -129,7 +126,6 @@
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>新版本{0}可用,现在更新吗?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>使用Msi卸载</value>
@@ -157,7 +153,6 @@
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>调试</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>垃圾/残余删除</value>
@@ -190,7 +185,6 @@
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller正在卸载{0}个应用程序</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>重命名卸载程序</value>
@@ -201,7 +195,6 @@
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>确保未包含以下任何字符:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>要检查卸载后的残留项目吗？</value>
@@ -226,8 +219,6 @@
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>此操作将立即打开{0}个目录，确定要继续吗?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>联机搜索</value>
@@ -303,13 +294,11 @@
 {0}
 
 要修改这些条目，你需要从设置侧边栏中禁用卸载程序保护。你可以从任务中删除它们，如果需要可以继续选择其他项目。</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>受保护的条目: {0}
 
 要修改此条目，你需要从设置面板中禁用卸载程序保护。</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="PropertiesWindow_Table_Error" xml:space="preserve">
     <value>错误</value>
@@ -334,11 +323,9 @@
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>准备</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>已选中{0}个卸载程序</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="JunkRemove_Details_Message" xml:space="preserve">
     <value>评分: {0}
@@ -348,10 +335,6 @@
 
 消极:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>评分详细信息</value>
@@ -361,7 +344,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>不可用</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>评分不可用</value>
@@ -374,7 +356,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0}应用程序</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Title" xml:space="preserve">
     <value>强制卸载</value>
@@ -405,7 +386,6 @@ The lists are separated by a single newline.</comment>
 {0}
 
 你是否想要为这些项目使用交互卸载程序，或者从任务中删除它们?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>静默卸载</value>
@@ -430,11 +410,9 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>任务完成</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>卸载</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>记住选择</value>
@@ -456,12 +434,10 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>共{0}卸载程序，{1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>以下命令无法执行:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>在重新启动应用程序之前，某些设置不会生效。</value>
@@ -477,7 +453,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>正在处理检测到的应用程序，剩余{0}个...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>另一个卸载任务已在运行。请等待它完成，然后再试一次。</value>
@@ -490,7 +465,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>刷新开机启动项信息...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>在卸载程序执行失败后，可能是因为冲突。请等待其他卸载程序完成并再试一次。
@@ -593,19 +567,15 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>无</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>打开属性</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>卸载</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallProgressWindow_TaskDoneNextStep" xml:space="preserve">
     <value>任务已完成。关闭此窗口以继续；BCU可能会询问是否扫描残留项。</value>
-    <comment>Shown on the status bar after uninstallers finish</comment>
   </data>
   <data name="MessageBoxes_CantRenameUninstallerKind_Title" xml:space="preserve">
     <value>无法重命名“{0}”</value>

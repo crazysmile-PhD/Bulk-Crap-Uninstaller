@@ -7,8 +7,6 @@ namespace Bcu.CommandLine;
 internal enum Command { Help, List, Export, Uninstall }
 internal enum OutputFormat { Default, Json, Xml }
 
-// Parse the whole invocation before discovering anything. In particular, silently
-// ignoring a misspelled --dry-run would turn a preview into a real uninstall.
 internal sealed record Options(Command Action, string? File = null, OutputFormat Format = OutputFormat.Default,
     bool Quiet = false, bool Unattended = false, bool Verbose = false, bool MeasureSizes = false,
     bool DryRun = false, bool ReviewLeftovers = false, ConfidenceLevel? MinimumConfidence = null)
@@ -75,8 +73,6 @@ internal sealed record Options(Command Action, string? File = null, OutputFormat
         }
 
         if (action != Command.List && file == null) return null;
-        // A real cleanup needs a second interactive review. Never discover that
-        // the caller cannot confirm it after already removing applications.
         if (uninstall && !preview && ((redirected && !unattended) || (review && unattended))) return null;
         return new(action.Value, file, format, quiet, unattended, verbose, sizes, preview, review, minimum);
     }

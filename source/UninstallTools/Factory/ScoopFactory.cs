@@ -44,7 +44,6 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
 
     private static ApplicationUninstallerEntry? ReadPackage(DirectoryInfo app, ScanBudget budget, FileSnapshot manager, bool global)
     {
-        // "scoop uninstall scoop" removes *every* app in the selected scope.
         if (app.Name.Equals("scoop", StringComparison.OrdinalIgnoreCase) || InstallRecord(app, budget) is not { } record)
             return null;
 
@@ -110,7 +109,6 @@ internal sealed partial class ScoopFactory : LocalPackageFactory
         }
         if (current.Exists) return Record(current);
 
-        // With no_junction Scoop selects the most recently installed version.
         FileInfo? latest = null;
         budget ??= NewCatalog();
         foreach (var version in app.EnumerateDirectories())

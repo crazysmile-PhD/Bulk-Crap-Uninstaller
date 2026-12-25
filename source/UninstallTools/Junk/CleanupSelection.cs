@@ -6,7 +6,6 @@ using UninstallTools.Junk.Containers;
 
 namespace UninstallTools.Junk;
 
-// Both clients must respect unchecked rows, including rows hidden by a confidence filter.
 public static class CleanupSelection
 {
     public static bool HasConflict(IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected) =>
@@ -21,8 +20,6 @@ public static class CleanupSelection
         return conflict;
     }
 
-    // A parent deletion also removes its descendants. Run the outermost checked action
-    // once, credit its entire group on success, and reject it if it covers an unchecked row.
     internal static Dictionary<IJunkResult, List<IJunkResult>>? Group(
         IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected) =>
         Group(candidates, selected, out _);

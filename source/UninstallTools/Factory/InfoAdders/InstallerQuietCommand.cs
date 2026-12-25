@@ -4,8 +4,6 @@ using System.IO;
 
 namespace UninstallTools.Factory.InfoAdders;
 
-// Only add documented switches to a bare, fully qualified installer. Existing
-// arguments can select an installation, profile or language and must survive.
 internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
 {
     public void AddMissingInformation(ApplicationUninstallerEntry target)

@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Properties;
 using Klocman.Forms.Tools;
@@ -143,8 +138,6 @@ namespace BulkCrapUninstaller.Controls
             e.Cancel = !Save(saveUlDialog.FileName);
         }
 
-        // Export a separate snapshot. Neither changing nor saving the open
-        // editor is part of this operation.
         internal void ExportSelection(IEnumerable<ApplicationUninstallerEntry> entries)
         {
             var list = UninstallList.FromSelection(entries);

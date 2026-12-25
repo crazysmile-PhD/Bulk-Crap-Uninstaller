@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -16,12 +11,10 @@ internal sealed class LogWriter : IDisposable
 {
     private static readonly object Gate = new();
     private static LogWriter? _active;
-    // Console streams are borrowed. The session owns only its new file and listener.
     private readonly (TextWriter Output, TextWriter Error) _original = (Console.Out, Console.Error);
     private readonly TimestampWriter _file;
     private readonly TextWriterTraceListener _listener;
 
-    // The entry assembly owns the log, even when a library reports the error.
     private static string LogPath => Path.Combine(AppContext.BaseDirectory,
         (Assembly.GetEntryAssembly()?.GetName().Name ?? AppDomain.CurrentDomain.FriendlyName) + ".log");
 
@@ -64,7 +57,6 @@ internal sealed class LogWriter : IDisposable
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Standard output belongs to the helper query protocol.
                 (_active?._original.Error ?? Console.Error).WriteLine(ex);
             }
         }

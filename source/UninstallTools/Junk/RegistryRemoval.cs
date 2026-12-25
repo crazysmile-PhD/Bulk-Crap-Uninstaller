@@ -12,7 +12,6 @@ using UninstallTools.Junk.Finders.Registry;
 
 namespace UninstallTools.Junk;
 
-// Registry names can contain slashes and trailing spaces. Never parse them as file paths.
 internal static class RegistryRemoval
 {
     private const StringComparison IgnoreCase = StringComparison.OrdinalIgnoreCase;
@@ -55,7 +54,6 @@ internal static class RegistryRemoval
                        string.Equals(item.RegKeyName, app.RegistryKeyName, IgnoreCase);
         }
 
-        // Protect both the Windows-managed records and ancestor keys that contain them.
         var key = RegistryTools.StripKeyRoot(path);
         var normalized = key.Replace(@"SOFTWARE\Wow6432Node\", @"SOFTWARE\", IgnoreCase);
         foreach (var root in WindowsOwned)
@@ -101,8 +99,6 @@ internal static class RegistryRemoval
             throw new IOException($"Cannot verify ownership of uninstall registration {item.FullRegKeyPath}.");
     }
 
-    // The dedicated UI can only request an exact uninstall key from the current
-    // inventory. All other cleanup paths still require a scanner nomination.
     internal static IEnumerable<IJunkResult> Registrations(InventorySnapshot source,
         IReadOnlyList<ApplicationUninstallerEntry> targets)
     {

@@ -175,7 +175,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>Desinstalador semelhante</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>O nome da empresa não coincide</value>
@@ -275,11 +274,9 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Funcionalidade Windows</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>Contém tudo </value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Comandos de inicialização</value>
@@ -328,7 +325,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>Tarefa</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>O valor não pode ser nulo ou estar vazio</value>
@@ -347,14 +343,12 @@
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>Encontra-se não registada</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Excluir simplesmente</value>
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>Todas as propriedades</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="Junk_Drive_GroupName" xml:space="preserve">
     <value>Arquivos e Directórios</value>

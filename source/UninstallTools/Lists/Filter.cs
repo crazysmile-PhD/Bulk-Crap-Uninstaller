@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using UninstallTools.Properties;
@@ -99,7 +94,6 @@ namespace UninstallTools.Lists
             foreach (var condition in ComparisonEntries)
             {
                 if (!condition.Enabled) continue;
-                // All enabled conditions must match. Missing metadata cannot weaken an include.
                 if (condition.TestEntry(input) != true) return false;
                 active = true;
             }

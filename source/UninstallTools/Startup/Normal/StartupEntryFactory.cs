@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -33,8 +28,6 @@ public static class StartupEntryFactory
         return Read(RunLocations, reportError);
     }
 
-    // Discovery is read-only. Open the approval key once per location, even when
-    // there are hundreds of values. A missing optional key is an empty collection.
     internal static List<StartupEntry> Read(IEnumerable<StartupPointData> points, Action<Exception> reportError)
     {
         var results = new List<StartupEntry>();

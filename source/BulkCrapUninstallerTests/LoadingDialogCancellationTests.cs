@@ -100,7 +100,6 @@ public sealed class LoadingDialogCancellationTests
         LoadingDialog? dialog = null;
         dialog = LoadingDialog.Show(null, "Test", _ =>
         {
-            // Queue user cancellation just ahead of the worker's own close.
             if (requestClose)
             {
                 Assert.IsNotNull(dialog);

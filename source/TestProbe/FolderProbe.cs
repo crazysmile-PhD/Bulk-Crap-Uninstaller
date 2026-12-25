@@ -46,8 +46,6 @@ internal static class FolderProbe
         finally { Directory.Delete(current); }
     }
 
-    // Make a directory listing impossible during discovery and review. Windows
-    // still needs normal access for the actual move to the Recycle Bin.
     private static void CheckRegisteredFolder(DirectoryInfo target, DirectoryInfo sibling)
     {
         var name = "BCU-" + Guid.NewGuid().ToString("N");
@@ -103,7 +101,6 @@ internal static class FolderProbe
         Console.WriteLine($"Windows completed the whole-folder removal of {name}.");
     }
 
-    // Run separately on a disposable runner with permission to create directory links.
     internal static int VerifyLinkBoundary()
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||

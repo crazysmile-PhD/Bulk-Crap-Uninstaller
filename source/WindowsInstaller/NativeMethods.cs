@@ -13,7 +13,6 @@ internal enum InstallState
     Installed = 5
 }
 
-// Only published product metadata. Listing never opens an MSI database or walks components.
 internal static partial class NativeMethods
 {
     private const string Msi = "msi.dll";

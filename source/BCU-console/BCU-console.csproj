@@ -11,14 +11,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<EmbeddedResource Update="Messages.resx">
-			<StronglyTypedLanguage>C#</StronglyTypedLanguage>
-			<StronglyTypedNamespace>Bcu.CommandLine</StronglyTypedNamespace>
-			<StronglyTypedClassName>Messages</StronglyTypedClassName>
-		</EmbeddedResource>
+		<EmbeddedResource Update="Messages.resx" Generator="" Accessor="internal" />
 		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
-		<!-- The console and desktop both start these tools out of process. -->
 		<ProjectReference Include="..\OculusHelper\OculusHelper.csproj" />
 		<ProjectReference Include="..\SteamHelper\SteamHelper.csproj" />
 		<ProjectReference Include="..\StoreAppHelper\StoreAppHelper.csproj" />

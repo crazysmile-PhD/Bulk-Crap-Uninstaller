@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> Portabel</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Back-up van register is mislukt. Wilt u toch doorgaan?</value>
@@ -94,7 +93,6 @@ Fout details:
 
 Fout details:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Wilt u een back-up van het register maken, voordat u verder gaat?</value>
@@ -127,7 +125,6 @@ Bestanden en mappen worden verplaatst naar de prullenbak, van waaruit u deze kun
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller de-installeert {0} programma('s)</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>De-installer hernoemen</value>
@@ -185,24 +182,19 @@ Bestanden en mappen worden verplaatst naar de prullenbak, van waaruit u deze kun
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Voltooid</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} De-installer(s) geselecteerd</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} de-installer(s) in totaal, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>De volgende opdracht kon niet worden uitgevoerd:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Voorinstelling</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Sommige instellingen worden pas na een herstart van het programma effectief.</value>
@@ -218,7 +210,6 @@ Bestanden en mappen worden verplaatst naar de prullenbak, van waaruit u deze kun
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Verwerking van de de-installers ({0})</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Er wordt al een andere de-installatie taak uitgevoerd. Even geduld tot deze is voltooid en probeer het daarna opnieuw.</value>
@@ -231,10 +222,6 @@ Positief:
 
 Negatief:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="PropertiesWindow_Table_ErrorMissingRegistry" xml:space="preserve">
     <value>Dit programma heeft geen geldige register ingang</value>
@@ -244,14 +231,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Verversen opstart informatie...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Geen mappen om te openen</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Niet beschikbaar</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Waarderingen niet beschikbaar</value>
@@ -264,7 +249,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} programma's</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Title" xml:space="preserve">
     <value>Forceer de-installatie</value>
@@ -361,7 +345,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Een nieuwe versie {0} is beschikbaar, wilt u nu upgraden?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Message" xml:space="preserve">
     <value>De geselecteerde registratie kan niet met de MsiEx-Installer worden gede-installeerd.</value>
@@ -386,7 +369,6 @@ U kunt proberen de detectie van conflicten in de instellingen uit te schakelen, 
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Afval/Programma restanten verwijderen</value>
@@ -417,7 +399,6 @@ U kunt proberen de detectie van conflicten in de instellingen uit te schakelen, 
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Controleer of u niet een van de volgende tekens heeft gebruikt:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Wilt na uitvoering van de-installatie(s) zoeken naar restanten?</value>
@@ -433,8 +414,6 @@ U kunt proberen de detectie van conflicten in de instellingen uit te schakelen, 
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Deze bewerking opent {0} mappen tegelijk. Weet u zeker dat u verder wilt gaan?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Stille de-installatie</value>
@@ -459,15 +438,12 @@ U kunt proberen de detectie van conflicten in de instellingen uit te schakelen, 
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Taak voltooid</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_TaskDoneNextStep" xml:space="preserve">
     <value>Taak voltooid. Sluit dit venster om door te gaan; BCU kan vragen om naar restanten te zoeken.</value>
-    <comment>Shown on the status bar after uninstallers finish</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>De-installatie</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Keuze onthouden</value>
@@ -550,21 +526,18 @@ De lopende de-installer wordt niet gestopt, deze taak wacht op zijn voltooiing.<
 Getroffen registraties: {0}
 
 Om deze registraties te wijzigen, moet u uit de instellingen in de zijbalk lijst de beveiliging van de de-installer uitschakelen. U kunt deze uit de taak verwijderen en met de andere onderdelen doorgaan.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>
 Beveilgde registratie: {0}
 
 Om deze registratie te wijzigen, moet u de beveiliging van de de-installer in het instellingen venster uitschakelen.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>
 De volgende onderdelen hebben geen onzichtbare de-installer(s): {0}
 
 Wilt u voor deze onderdelen de standaard de-installer gebruiken of moeten de registraties uit de taak worden verwijderd?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="TargetWindow_NoFilesSelected_Title" xml:space="preserve">
     <value>Zoeken naar programma</value>
@@ -599,15 +572,12 @@ Het kan noodzakelijk zijn om te de-installeren en het dan opnieuw te installeren
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Niets</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Eigenschappen openen</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>De-installeert</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>PC in slaapstand zetten in {0}s. Verwijder het vinkje uit het slaapvakje om te annuleren.</value>

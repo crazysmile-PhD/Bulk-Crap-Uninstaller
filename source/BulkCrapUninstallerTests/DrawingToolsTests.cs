@@ -11,7 +11,6 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void CreateOwnedIconFromHandleReturnsUsableClone()
         {
-            // GetHicon transfers ownership. SystemIcons.Application.Handle is shared.
             using var source = new Bitmap(32, 32);
             using (var graphics = Graphics.FromImage(source)) graphics.Clear(Color.Turquoise);
             using var ownedIcon = DrawingTools.CreateOwnedIconFromHandle(source.GetHicon());

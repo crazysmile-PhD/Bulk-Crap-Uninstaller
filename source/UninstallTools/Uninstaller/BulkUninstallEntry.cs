@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -31,8 +26,6 @@ namespace UninstallTools.Uninstaller
         private bool _retry;
         private volatile bool _stopWaiting;
 
-        // Signal only after releasing the entry lock. Dispatch takes the queue
-        // lock first and must never race an inverted lock order.
         internal event Action? Changed;
 
         public BulkUninstallEntry(ApplicationUninstallerEntry uninstallerEntry, bool isSilentPossible,
@@ -45,7 +38,6 @@ namespace UninstallTools.Uninstaller
 
         public Exception? CurrentError { get; private set; }
 
-        // A temporary queue-wide pause must not undo an independent pause, skip or completion.
         private volatile UninstallStatus _status;
         internal volatile bool QueuePaused;
 
@@ -101,7 +93,6 @@ namespace UninstallTools.Uninstaller
             options.PreferQuiet && IsSilentPossible && UninstallerEntry.QuietUninstallPossible &&
             UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus);
 
-        // Detection can disappear before dispatch, but no uninstaller returned a success code.
         internal bool FinishIfAlreadyMissing(RunUninstallerOptions options, bool registrationMissing,
             Func<Guid, bool> msiMissing)
         {
@@ -158,8 +149,6 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        // A running installer owns its transaction, including rollback. Detach from non-MSI
-        // launchers only. Do not kill a process, retry it or infer success after detaching.
         public bool CanSkip => CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Paused ||
             (IsRunning &&
              UninstallerEntry.UninstallerKind != UninstallerType.Msiexec && !_stopWaiting);
@@ -216,8 +205,6 @@ namespace UninstallTools.Uninstaller
                 using var watch = new UninstallProcessWatch(launcher, existing, NamesOfIgnoredProcesses);
                 while (!_stopWaiting && watch.Refresh(vendor, directory))
                 {
-                    // Refresh descendants once a second. Wake immediately on process exit and
-                    // check for a user's request to detach between short kernel waits.
                     for (var i = 0; i < 5 && !_stopWaiting; i++)
                         if (watch.WaitForExit(200)) break;
                 }
@@ -239,8 +226,6 @@ namespace UninstallTools.Uninstaller
         internal void CompleteAttempt(RunUninstallerOptions options, int? exitCode, Exception? error = null,
             Func<bool>? registrationMissing = null, Func<Guid, bool>? productMissing = null)
         {
-            // Some launchers return zero when the user closes their UI without uninstalling.
-            // Read outside the queue lock. Reboot-required results may defer removal of the key.
             var unverifiedRegistration = false;
             if (!options.Simulate && error == null && exitCode == 0)
             {
@@ -256,7 +241,6 @@ namespace UninstallTools.Uninstaller
                 }
                 catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is InvalidDataException)
                 {
-                    // A failed probe is not evidence of removal. Never authorize cleanup on it.
                     Trace.WriteLine(ex);
                     unverifiedRegistration = true;
                 }

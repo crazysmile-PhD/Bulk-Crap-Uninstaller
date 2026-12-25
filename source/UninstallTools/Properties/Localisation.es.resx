@@ -163,7 +163,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>Desinstalador padre</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>El nombre de la empresa no coincide</value>
@@ -248,11 +247,9 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Característica de Windows</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>Contiene cualquier</value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Comandos de inicio</value>
@@ -274,7 +271,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>Tarea</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallerType_StoreApp" xml:space="preserve">
     <value>App de Windows Store</value>
@@ -347,14 +343,12 @@
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>Is no registrado</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Borrado simple</value>
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>Todas las propiedades</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="Junk_Drive_GroupName" xml:space="preserve">
     <value>Archivos y directorios</value>
@@ -466,6 +460,5 @@
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>Podría pertenecer a una aplicación diferente con un nombre similar</value>
-    <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
 </root>

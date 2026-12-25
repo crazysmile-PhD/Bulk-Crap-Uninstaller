@@ -4,8 +4,6 @@ using System.Globalization;
 
 namespace Klocman;
 
-// Main package identities have five fields. This validates the transport format only.
-// The deployment API must still confirm the current user's installed identity.
 internal static class StorePackage
 {
     internal static bool IsFullName([NotNullWhen(true)] string? value)

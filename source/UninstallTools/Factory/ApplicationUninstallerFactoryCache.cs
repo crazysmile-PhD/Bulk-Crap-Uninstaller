@@ -13,8 +13,6 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory;
 
-// No cached value can supply a command, product code, path or ownership decision.
-// Location and version are identity checks only. Both must match the fresh inventory.
 internal readonly record struct CacheKey(string Id, string? Location, string? Version)
 {
     internal static CacheKey? For(ApplicationUninstallerEntry entry) =>
@@ -75,7 +73,6 @@ public sealed class ApplicationUninstallerFactoryCache(string filename) : IAppli
             }
             catch (JsonException ex)
             {
-                // The next inventory can repopulate the cache.
                 Trace.WriteLine(ex);
             }
         }
@@ -91,8 +88,6 @@ public sealed class ApplicationUninstallerFactoryCache(string filename) : IAppli
         }
     }
 
-    // Merge into the current snapshot, never replay an old inventory. A clear
-    // retires the instance and a refresh cancels its outstanding measurements.
     internal void SaveMeasuredSizes(Dictionary<CacheKey, long> sizes, CancellationToken token)
     {
         if (sizes.Count == 0) return;

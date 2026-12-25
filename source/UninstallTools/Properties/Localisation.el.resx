@@ -175,7 +175,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>Γονικός απεγκαταστάτης</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>Το όνομα της εταιρίας δεν ταιριάζει</value>
@@ -275,11 +274,9 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Δυνατότητα των Windows</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>Περιέχει οτιδήποτε από</value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Εντολές εκκίνησης</value>
@@ -331,7 +328,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>Εργασία</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Η τιμή δε μπορεί να είναι κενή ή μηδενική</value>
@@ -350,7 +346,6 @@
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>Είναι ακαταχώρητο</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Απλή διαγραφή</value>
@@ -363,7 +358,6 @@
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>Όλες οι ιδιότητες</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="Progress_MSI" xml:space="preserve">
     <value>Σάρωση των εγκατεστημένων προϊόντων MSI...</value>
@@ -466,7 +460,6 @@
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>Ενδέχεται να ανήκει σε διαφορετική εφαρμογή με παρόμοιο όνομα</value>
-    <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
   <data name="Confidence_DirectlyInsideKnownFolder" xml:space="preserve">
     <value>Εντοπίστηκε κατευθείαν μέσα σε Γνωστό Φάκελο</value>

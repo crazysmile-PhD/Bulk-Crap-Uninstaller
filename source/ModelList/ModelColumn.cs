@@ -5,7 +5,6 @@ using System.Windows.Forms;
 
 namespace ModelList;
 
-// Bind the actual member at compile time. Formatting does not change the value used to sort.
 internal sealed class ModelColumn<T> : ColumnHeader where T : class
 {
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

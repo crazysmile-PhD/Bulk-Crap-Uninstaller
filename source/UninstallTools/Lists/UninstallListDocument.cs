@@ -8,8 +8,6 @@ using Klocman;
 
 namespace UninstallTools.Lists;
 
-// Missing fields such as Exclude, TargetPropertyId or Enabled change which programs get removed.
-// Require every field exactly once before allowing any condition to participate in matching.
 internal static class UninstallListDocument
 {
     private static readonly XmlReaderSettings Settings = new()

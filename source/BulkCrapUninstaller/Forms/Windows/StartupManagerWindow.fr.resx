@@ -70,7 +70,6 @@
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
     <value>Rafraîchir</value>
-    <comment>更新</comment>
   </data>
   <data name="buttonCancel.Text" xml:space="preserve">
     <value>Fermer</value>

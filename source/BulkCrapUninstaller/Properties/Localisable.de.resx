@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Portabel</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Sicherung der Registry ist fehlgeschlagen. Trotzdem fortfahren?</value>
@@ -92,7 +91,6 @@
 
 Fehlerdetails:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Möchten Sie eine Sicherung der Registry erstellen, bevor Sie fortfahren?</value>
@@ -125,7 +123,6 @@ Dateien und Verzeichnisse werden in den Papierkorb veschoben, von wo Sie sie wie
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Neue Version {0} ist verfügbar, möchten sie jetzt aktualisieren?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Deinstallation mit Msi</value>
@@ -154,7 +151,6 @@ Laufender Uninstaller wird nicht gestoppt, der Task wartet auf seinen Abschluss.
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Müll/Programmreste entfernen</value>
@@ -187,7 +183,6 @@ Laufender Uninstaller wird nicht gestoppt, der Task wartet auf seinen Abschluss.
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller deinstalliert {0} Anwendung(en)</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Uninstaller umbenennen</value>
@@ -198,7 +193,6 @@ Laufender Uninstaller wird nicht gestoppt, der Task wartet auf seinen Abschluss.
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Stellen Sie sicher, dass Sie keines der folgenden Zeichen verwendet haben:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Nach durchgeführter Deinstallation nach Programmresten suchen?</value>
@@ -223,8 +217,6 @@ Laufender Uninstaller wird nicht gestoppt, der Task wartet auf seinen Abschluss.
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Diese Aktion öffnet {0} Verzeichnisse auf einmal. Sind Sie sicher, dass Sie fortfahren möchten?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Online-Suche</value>
@@ -300,20 +292,17 @@ Laufender Uninstaller wird nicht gestoppt, der Task wartet auf seinen Abschluss.
 {0}
 
 Um diese Einträge zu ändern, müssen Sie aus der Einstellungen Seitenleiste den Schutz der Uninstaller deaktivieren. Sie können sie aus dem Task entfernen und mit anderen fortfahren</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Geschützter Eintrag: {0}
 
 Um diesen Eintrage zu ändern, müssen Sie aus dem Bedienfeld Einstellungen den Schutz der Uninstaller deaktivieren.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Folgene Elemente haben keine 'stillen' Uninstaller:
 {0}
 
 Möchten Sie für diese Elemente die Standard Uninstaller verwenden oder sollen die Einträge aus dem Task entfernt werden?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Stille Deinstallation</value>
@@ -338,15 +327,12 @@ Möchten Sie für diese Elemente die Standard Uninstaller verwenden oder sollen 
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Task abgeschlossen</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_TaskDoneNextStep" xml:space="preserve">
     <value>Task abgeschlossen. Schließen Sie dieses Fenster, um fortzufahren; BCU fragt möglicherweise, ob nach Überresten gesucht werden soll.</value>
-    <comment>Shown on the status bar after uninstallers finish</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Deinstallation</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Auswahl merken</value>
@@ -389,24 +375,19 @@ Möchten Sie für diese Elemente die Standard Uninstaller verwenden oder sollen 
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Fertig</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} Uninstaller gewählt</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} Uninstaller gesamt, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Folgender Befehl konnte nicht ausgeführt werden:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Voreinstellung</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Einige Einstellungen werden erst nach einem Neustart der Anwendung wirksam.</value>
@@ -422,7 +403,6 @@ Möchten Sie für diese Elemente die Standard Uninstaller verwenden oder sollen 
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Verarbeitung der Uninstaller ({0})</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Ein anderer Uninstall-Task läuft bereits. Warten Sie auf dessen Beendung und versuchen Sie es erneut.</value>
@@ -435,10 +415,6 @@ Positive:
 
 Negative:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Bewertungs-Details</value>
@@ -451,18 +427,15 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Startinformationen aktualisieren...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Keine Verzeichnsse zu öffnen</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Nicht verfügbar</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} Anwendungen</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Bewertung nicht verfügbar</value>
@@ -598,15 +571,12 @@ Möglicherweise muss eine Deinstallation durchgeführt werden und eine Neuinstal
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Macht nichts</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Öffnet Eigenschaften</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Deinstalliert</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="ReportGitHub" xml:space="preserve"><value>BCU öffnet einen GitHub-Entwurf mit Versionen und Fehlertyp und markiert die ZIP-Datei im Explorer. Prüfen Sie die Datei vor dem Anhängen.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>BCU wird wegen eines schwerwiegenden Fehlers beendet.</value></data>

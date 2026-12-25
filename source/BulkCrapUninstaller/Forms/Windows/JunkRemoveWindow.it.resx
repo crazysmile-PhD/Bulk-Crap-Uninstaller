@@ -106,11 +106,9 @@
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
     <value>Esporta elenco oggetti residui</value>
-    <comment>leftover=rimanenti</comment>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>File testo|*.txt</value>
-    <comment>keep the |*.txt</comment>
   </data>
   <data name="DirectCleanupIntro" xml:space="preserve">
     <value>Deseleziona gli elementi da conservare. Le cartelle verranno eliminate insieme al loro contenuto.</value>

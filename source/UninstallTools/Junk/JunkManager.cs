@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -25,8 +20,6 @@ namespace UninstallTools.Junk
 
     public static class JunkManager
     {
-        // Use the fresh inventory for ownership. Never subtract items from a stale
-        // inventory just because a process returned zero or a registration is unreadable.
         public static bool CanReviewCompleted(BulkUninstallEntry entry)
         {
             ArgumentNullException.ThrowIfNull(entry);
@@ -54,7 +47,6 @@ namespace UninstallTools.Junk
 
         private static IEnumerable<IJunkResult> RemoveDuplicates(IEnumerable<IJunkResult> input)
         {
-            // Equal display labels can still refer to distinct registry values.
             static string Identity(IJunkResult item) => item switch
             {
                 RegistryValueJunk value => "value\0" + value.FullRegKeyPath + '\0' + value.ValueName,
@@ -106,15 +98,12 @@ namespace UninstallTools.Junk
             ];
         }
 
-        // Only an explicit advanced search inspects unrelated branches for weaker matches.
         internal static IEnumerable<IJunkCreator> CreateExtendedJunkScanners(IReadOnlyCollection<string> programFileRoots)
         {
             ArgumentNullException.ThrowIfNull(programFileRoots);
             var roots = programFileRoots.ToArray();
             var searchRoots = UninstallToolsGlobalConfig.JunkSearchDirs.Concat(roots).ToArray();
 
-            // Only look for app-owned data. Windows policy, diagnostics, usage history
-            // and per-user compatibility preferences do not belong to an installation.
             return
             [
                 new FileRegistrationScanner(SoftwareRegKeyScanner.KeyLm, SoftwareRegKeyScanner.KeyCu),

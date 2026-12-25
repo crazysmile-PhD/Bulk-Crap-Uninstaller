@@ -1,4 +1,3 @@
-/* Copyright (c) 2017 Marcin Szeniak. Apache License Version 2.0. */
 using System;
 using System.Diagnostics;
 using System.Globalization;

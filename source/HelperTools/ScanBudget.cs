@@ -4,11 +4,8 @@ using System.Threading;
 
 namespace Klocman;
 
-// Give all workers and roots in one pass a common ceiling. A per-file limit alone
-// does not bound a wide tree or a collection of small compressed manifests.
 internal sealed class ScanBudget(int maxItems, long maxBytes = long.MaxValue)
 {
-    // Path storage and open directories have different costs from file count.
     internal const int MaxDepth = 32;
     internal static ScanBudget FileTree() => new(100_000, 32L * 1024 * 1024);
     private int _directories = 2048;

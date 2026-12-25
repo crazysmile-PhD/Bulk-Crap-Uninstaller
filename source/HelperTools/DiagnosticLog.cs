@@ -44,8 +44,6 @@ internal static class DiagnosticLog
         }
     }
 
-    // Reconstruct a small vocabulary of events. Copying arbitrary lines and trying
-    // to redact secrets afterwards would still expose paths and command arguments.
     private static void WriteEvent(TextWriter output, ReadOnlySpan<char> line)
     {
         if (line.Length >= 11 && line.Slice(8, 3) is " - ") line = line[11..];

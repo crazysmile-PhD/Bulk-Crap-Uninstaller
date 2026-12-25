@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -65,8 +60,6 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
     private static bool IsBlocked(DirectoryInfo directory) =>
         (File.GetAttributes(directory.FullName) & (FileAttributes.ReparsePoint | FileAttributes.System)) != 0;
 
-    // A publisher directory can contain both a live product and an abandoned sibling.
-    // Never nominate a container of a live product or open the live product to count files.
     private void InspectProduct(DirectoryInfo directory, List<FileSystemJunk> results, Action<DirectoryInfo>? beforeRead)
     {
         try
@@ -87,8 +80,6 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
                 return;
             }
 
-            // Determine whether to show the publisher or individual products without
-            // walking either tree twice. A failed or linked branch always vetoes the parent.
             var start = results.Count;
             var showChildren = occupied;
             foreach (var child in children)
@@ -135,8 +126,6 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
 
     private readonly record struct Entry(DirectoryInfo? Directory, bool Blocked, bool Executable);
 
-    // The working set grows with pending folders, never with the number of files.
-    // Include reparse points in enumeration so even a deeply nested one vetoes removal.
     private static bool Read(DirectoryInfo directory, List<DirectoryInfo> pending, ref Contents contents,
         Action<DirectoryInfo>? beforeRead)
     {

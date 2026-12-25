@@ -70,7 +70,6 @@
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Renk körü modu</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="groupBoxMisc.Text" xml:space="preserve">
     <value>Çeşitli</value>
@@ -190,7 +189,6 @@ BCU, o sırada çalışan komutun bir sonraki çalıştırılmadan önce tamamla
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Çıkarılabilir sürücüleri tara</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>Özel yükleme klasörlerini otomatik olarak algılamaya çalışın</value>

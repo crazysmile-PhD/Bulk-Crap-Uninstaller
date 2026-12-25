@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Buffers;
@@ -50,8 +45,6 @@ public sealed class ApplicationEntrySerializer
         return output.ToString();
     }
 
-    // Filter only the text actually written to XML. Export must never write values
-    // back through the application's setters or copy private handles and caches.
     private sealed class CleanTextWriter(TextWriter output) : XmlTextWriter(output)
     {
         public override void WriteString(string? text) => base.WriteString(SerializationTools.SanitizeInvalidXmlCharacters(text));
@@ -88,8 +81,6 @@ public sealed class ApplicationEntrySerializer
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
-    // The export format is explicit. Adding a property to the internal application
-    // model must not publish it, including internal registry and package metadata.
     private static void WriteJson(Utf8JsonWriter writer, IEnumerable<ApplicationUninstallerEntry> items)
     {
         writer.WriteStartArray();

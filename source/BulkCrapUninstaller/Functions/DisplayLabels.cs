@@ -19,7 +19,6 @@ internal sealed class Choice<T>(T value, Func<T, string> label)
     public override string ToString() => label(Value);
 }
 
-// Use the active UI culture on every read, even for previously created combo box items.
 internal static class DisplayLabels
 {
     internal static string GetLocalisedName(this MachineType value) => value switch

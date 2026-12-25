@@ -22,7 +22,6 @@ internal sealed class ListFilterPreset
 
     internal void ApplyTo(Settings settings)
     {
-        // Each assignment can notify bound controls. Preserve the original order.
         settings.AdvancedDisplayOrphans = Orphans;
         settings.FilterHideMicrosoft = HideMicrosoft;
         settings.FilterShowSystemComponents = SystemItems;

@@ -27,7 +27,6 @@ internal static class Payload
             .Set CompressionMemory=21
             """);
         var index = 0;
-        // Both the cabinet and the File table must follow the same sequence.
         foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Order(StringComparer.OrdinalIgnoreCase))
         {
             var path = Path.GetRelativePath(root, file);
@@ -61,13 +60,11 @@ internal static class Payload
         }
     }
 
-    // Paths become quoted makecab input, never shell arguments or directives.
     internal static bool IsSafeSource(string source) => !string.IsNullOrEmpty(source) &&
         source.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '\\' or '_' or '-' or '+' or ' ');
 
     internal static Guid ComponentId(Architecture architecture, string relativePath)
     {
-        // A file keeps its MSI identity across builds even when its sequence number changes.
         var name = $"BCUninstaller/{architecture}/{relativePath.ToUpperInvariant()}";
         return new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(name)).AsSpan(0, 16));
     }
@@ -80,7 +77,6 @@ internal static class Payload
         using var reader = new PEReader(input);
         var machine = reader.PEHeaders.CoffHeader.Machine;
         var expected = architecture == Architecture.Arm64 ? Machine.Arm64 : Machine.Amd64;
-        // Platform-neutral managed libraries also use a PE32 header.
         if (machine != expected &&
             !(machine == Machine.I386 && file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) &&
               reader.PEHeaders.CorHeader is { Flags: var flags } &&

@@ -20,7 +20,6 @@ internal static class UpdateGrabber
         Timeout = TimeSpan.FromSeconds(10)
     };
 
-    // Only inspect GitHub's redirect. Never follow a URL supplied by the response.
     internal static async Task<Version> CheckLatestVersionAsync()
     {
         using var request = new HttpRequestMessage(HttpMethod.Head, ProjectLinks.LatestRelease);

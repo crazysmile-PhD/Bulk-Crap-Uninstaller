@@ -23,8 +23,6 @@
     <PackageReference Include="MSTest.TestFramework" Version="4.4.0" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
-  <!-- The test SDK defaults to an executable. VSTest loads this library.
-       Only TestProbe runs as a separate process. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <UseAppHost>false</UseAppHost>

@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Přenosná</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Zálohování registru selhalo, chcete přesto pokračovat?</value>
@@ -92,7 +91,6 @@
 
 Podrobnosti o chybě:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Chcete vytvořit zálohu registru před pokračováním?</value>
@@ -125,7 +123,6 @@ Soubory a adresáře budou přesunuty do koše, můžete je obnovit tam.</value>
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Nová verze {0} je k dispozici, chcete upgradovat teď?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Odinstalace pomocí Msi</value>
@@ -153,7 +150,6 @@ Soubory a adresáře budou přesunuty do koše, můžete je obnovit tam.</value>
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Nevyžádané/Zbylé odstranění</value>
@@ -186,7 +182,6 @@ Soubory a adresáře budou přesunuty do koše, můžete je obnovit tam.</value>
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller odinstaluje aplikace {0}</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Přejmenovat odinstalátor</value>
@@ -197,7 +192,6 @@ Soubory a adresáře budou přesunuty do koše, můžete je obnovit tam.</value>
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Ujistěte se, že jste nezahrnuli některý z následujících znaků:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Chcete se podívat na zbytky z provedených odinstalaci ?</value>
@@ -222,8 +216,6 @@ Soubory a adresáře budou přesunuty do koše, můžete je obnovit tam.</value>
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Tato akce otevře {0} adresářů okamžitě, jsou si jisti, že chcete pokračovat?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Hledání Online</value>
@@ -299,20 +291,17 @@ Soubory a adresáře budou přesunuty do koše, můžete je obnovit tam.</value>
 {0}
 
 Chcete-li změnit tyto položky, potřebujete vypnout ochranu odinstalátoru z postranního panelu nastavení. Můžete je odstranit z úkolu, a pokračovat s dalšími položkami, pokud chcete.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Chráněná položka: {0}
 
 Chcete-li změnit tuto položku, potřebujete vypnout ochranu odinstalátoru z panelu nastavení.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Následující položky nemají tichou odinstalaci:
 {0}
 
 Ponechat je v úloze a použijte "hlasité" odinstalace nebo zcela odstranit z úkolu?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Tichá odinstalace</value>
@@ -337,11 +326,9 @@ Ponechat je v úloze a použijte "hlasité" odinstalace nebo zcela odstranit z �
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Úlohá dokončena</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Odinstalace</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Pamatovat si výběr</value>
@@ -384,24 +371,19 @@ Ponechat je v úloze a použijte "hlasité" odinstalace nebo zcela odstranit z �
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Připraven</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} odinstalace vybraných</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>Celkem {0} odinstalováno, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Provedení následujícího příkazu se nezdařilo:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Výchozí</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Některá nastavení se projeví až po restartu aplikace.</value>
@@ -417,7 +399,6 @@ Ponechat je v úloze a použijte "hlasité" odinstalace nebo zcela odstranit z �
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Zpracování odinstalace ({0})</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Další odinstalace probíhá. Prosím, vyčkejte na dokončení procesu a zkuste to znovu.</value>
@@ -430,10 +411,6 @@ Pozitivní:
 
 Negativní:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Podrobnosti o hodnocení</value>
@@ -446,18 +423,15 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Aktualizace startup informací ...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Žádné adresáře pro otevření</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Není dostupný</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} aplikací</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Hodnocení není k dispozici.</value>

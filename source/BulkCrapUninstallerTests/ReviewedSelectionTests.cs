@@ -40,7 +40,6 @@ public sealed class ReviewedSelectionTests
     {
         using var held = new FileStream(Path.Combine(_root.FullName, "locked.exe"), FileMode.CreateNew,
             FileAccess.ReadWrite, FileShare.None);
-        // A full tree review would hit the depth limit and fail, even if all files were empty.
         var sub = _root;
         for (var i = 0; i < 34; i++) sub = sub.CreateSubdirectory("d");
         var item = RemovedInstallation();

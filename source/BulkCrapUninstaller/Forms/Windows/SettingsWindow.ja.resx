@@ -68,7 +68,6 @@
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>バリアフリーカラーモード
 (色盲の方に配慮した色に切り替えます)</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>アプリケーションリストでのダブルクリック</value>
@@ -185,7 +184,6 @@
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>リムーバブルドライブをスキャン</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>カスタムインストールフォルダーを自動的に検出しようとします。</value>

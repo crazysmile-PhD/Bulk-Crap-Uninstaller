@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-using System;
+﻿using System;
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Drawing;
@@ -31,7 +26,6 @@ namespace Klocman.Tools
             }
         }
 
-        /// <summary>Clone an owned HICON and release it. Never pass shared handles such as SystemIcons.</summary>
         public static Icon CreateOwnedIconFromHandle(IntPtr handle)
         {
             if (handle == IntPtr.Zero)
@@ -64,13 +58,10 @@ namespace Klocman.Tools
                 icon.Save(stream);
                 if (!IsSingleBitmapFrame(stream)) return stream.ToArray();
             }
-            catch (COMException error) when (error.HResult == unchecked((int)0x80030009)) // STG_E_INVALIDPOINTER
+            catch (COMException error) when (error.HResult == unchecked((int)0x80030009))
             {
-                // Some OLE implementations cannot save a handle-backed icon at all.
             }
 
-            // Windows OLE can silently reduce HICONs to a 16-colour bitmap. Encode the
-            // original pixels instead, keeping multi-frame and PNG-backed ICOs unchanged.
             stream.SetLength(0);
             using var bitmap = icon.ToBitmap();
             WritePngIcon(bitmap, stream);
@@ -80,10 +71,8 @@ namespace Klocman.Tools
         private static bool IsSingleBitmapFrame(MemoryStream stream)
         {
             var ico = stream.GetBuffer().AsSpan(0, checked((int)stream.Length));
-            // ICONDIR (6 bytes), followed by a 16-byte ICONDIRENTRY per frame.
             if (ico.Length < 22 || BinaryPrimitives.ReadUInt16LittleEndian(ico[4..]) != 1) return false;
             var offset = BinaryPrimitives.ReadInt32LittleEndian(ico[18..]);
-            // PNG frames start with 0x89. The first DWORD of a bitmap is its DIB header size.
             return offset >= 22 && offset < ico.Length && ico[offset] != 0x89;
         }
 
@@ -99,15 +88,14 @@ namespace Klocman.Tools
         {
             using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
             writer.Write((ushort)0);
-            writer.Write((ushort)1); // ICO
-            writer.Write((ushort)1); // one image
+            writer.Write((ushort)1);
+            writer.Write((ushort)1);
 
-            // A zero dimension in an ICO directory entry represents 256 pixels.
             writer.Write((byte)(image.Width >= 256 ? 0 : image.Width));
             writer.Write((byte)(image.Height >= 256 ? 0 : image.Height));
-            writer.Write((ushort)0); // palette size and reserved byte
-            writer.Write((ushort)0); // planes
-            writer.Write((ushort)0); // bit depth is encoded in the PNG
+            writer.Write((ushort)0);
+            writer.Write((ushort)0);
+            writer.Write((ushort)0);
             var sizeOffset = stream.Position;
             writer.Write(0);
             var imageOffset = checked((int)stream.Position + sizeof(int));

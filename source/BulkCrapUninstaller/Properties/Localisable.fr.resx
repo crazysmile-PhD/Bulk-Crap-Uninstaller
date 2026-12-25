@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> Portable</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Échec en sauvegarde du registre, voulez-vous continuer tout de même ?</value>
@@ -92,7 +91,6 @@
 
 Détails de l'erreur :
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Voulez-vous créer une sauvegarde du registre avant de continuer ?</value>
@@ -125,7 +123,6 @@ Fichiers et dossiers seront déplacés dans la corbeille, vous pouvez les restau
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Nouvelle version {0} disponible, voulez-vous mettre à jour maintenant ?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Désinstaller en utilisant Msi</value>
@@ -153,7 +150,6 @@ Fichiers et dossiers seront déplacés dans la corbeille, vous pouvez les restau
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Suppression des déchets/vestiges</value>
@@ -186,7 +182,6 @@ Fichiers et dossiers seront déplacés dans la corbeille, vous pouvez les restau
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller désinstalle {0} application(s)</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Renommer le désinstalleur</value>
@@ -197,7 +192,6 @@ Fichiers et dossiers seront déplacés dans la corbeille, vous pouvez les restau
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Vérifiez que vous n'avez inclus aucun des caractères suivants :
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Voulez-vous voir les vestiges des désinstallations réalisées ?</value>
@@ -222,8 +216,6 @@ Fichiers et dossiers seront déplacés dans la corbeille, vous pouvez les restau
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Cette action ouvrira {0} dossiers d'un coup, êtes-vous sûr de vouloir continuer ?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Rechercher en ligne</value>
@@ -299,20 +291,17 @@ Fichiers et dossiers seront déplacés dans la corbeille, vous pouvez les restau
 {0}
 
 Pour modifier ces entrées vous devez désactiver la protection du désinstalleur dans la barre latérale des réglages. Vous pouvez les supprimer de la tâche et continuer avec les autres éléments si vous voulez.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Entrée protégée : {0}
 
 Pour modifier cette entrée vous devez désactiver la protection du désinstalleur dans le panneau de réglages.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Les éléments suivants ne comportent pas de désinstalleur silencieux :
 {0}
 
 Voulez-vous utiliser les désinstalleurs "causants" pour ces éléments, ou doivent-ils être supprimés de la tâche ?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Désinstallation silencieuse</value>
@@ -337,15 +326,12 @@ Voulez-vous utiliser les désinstalleurs "causants" pour ces éléments, ou doiv
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Tâche terminée</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_TaskDoneNextStep" xml:space="preserve">
     <value>Tâche terminée. Fermez cette fenêtre pour continuer ; BCU peut vous proposer de rechercher les résidus.</value>
-    <comment>Shown on the status bar after uninstallers finish</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Désinstallation</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Se rappeler le choix</value>
@@ -379,24 +365,19 @@ Voulez-vous utiliser les désinstalleurs "causants" pour ces éléments, ou doiv
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Prêt </value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} désinstalleur(s) sélectionné(s)</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} désinstalleur(s) au total, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>La commande suivante a échoué à l'exécution:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Par défaut</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="Error_FileNotFound" xml:space="preserve">
     <value>Fichier non trouvé.</value>
@@ -421,7 +402,6 @@ Voulez-vous utiliser les désinstalleurs "causants" pour ces éléments, ou doiv
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Traitement des applications détectées, ({0}) restantes...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Une autre tâche de désinstallation est déjà en cours. Merci d'attendre qu'elle ait fini puis réessayer.</value>
@@ -434,10 +414,6 @@ Positives :
 
 Négatives :
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Détails de la note</value>
@@ -450,14 +426,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Rafraîchissement des informations de démarrage...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Aucun dossier à ouvrir</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Indisponible</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Notes non disponibles</value>
@@ -470,7 +444,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} applications</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Les désinstalleurs suivants ont échoué à l'exécution, sûrement en raison d'une collision. Veuillez attendre que les autres désinstalleurs aient fini et réessayer.
@@ -597,15 +570,12 @@ Vous pouver tenter de désactiver la prévention de collision dans les réglages
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Ne fait rien</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Ouvre les propriétés</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Désinstalle</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="MessageBoxes_CantRenameUninstallerKind_Title" xml:space="preserve">
     <value>Ne peut renommer {0}</value>

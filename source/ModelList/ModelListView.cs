@@ -38,8 +38,6 @@ internal sealed partial class ModelListView<T> : ListView where T : class
         Controls.Add(_empty);
     }
 
-    // The native list takes its row height from its small image list. Keep that
-    // spacing independent from real icons so even rows with no icon have a full target.
     private void SetRowHeight() => _rowSpacing.ImageSize =
         new Size(1, Math.Min(256, Math.Max(Pixels(CheckTarget), Font.Height + Pixels(10))));
 
@@ -132,7 +130,6 @@ internal sealed partial class ModelListView<T> : ListView where T : class
             Groups.Clear();
             _cache.Clear();
             Rows.Rebuild();
-            // Windows does not support groups in owner-data mode.
             VirtualMode = Virtualize && !ShowGroups;
             if (VirtualMode) VirtualListSize = Rows.Visible.Count;
             else PopulateItems();
@@ -269,7 +266,6 @@ internal sealed partial class ModelListView<T> : ListView where T : class
         if (!_updating) NotifySelection();
     }
 
-    // Native multi-select can send one notification per row. Update the rest of the UI once.
     private void NotifySelection()
     {
         if (!IsHandleCreated || _pendingSelection || Disposing || IsDisposed) return;

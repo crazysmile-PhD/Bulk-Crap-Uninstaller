@@ -106,11 +106,9 @@
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
     <value>Exportar lista de restos</value>
-    <comment>leftover=rimanenti</comment>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>Archivos de texto|*.text</value>
-    <comment>keep the |*.txt</comment>
   </data>
   <data name="DirectCleanupIntro" xml:space="preserve">
     <value>Desmarca lo que quieras conservar. Al eliminar una carpeta también se borra su contenido.</value>

@@ -8,7 +8,6 @@ using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests;
 
-// Inject completed attempts. No registry reads, native processes or live uninstallers.
 [TestClass]
 public sealed class BulkUninstallOutcomeTests
 {
@@ -175,7 +174,7 @@ public sealed class BulkUninstallOutcomeTests
     public void UnreadableRegistrationCannotConfirmSuccessAndDeferredOrSimulatedRemovalsSkipTheRead()
     {
         var item = Entry(UninstallerType.Unknown);
-        item.UninstallerEntry.IsRegistered = true; // No readable key path.
+        item.UninstallerEntry.IsRegistered = true;
         item.CompleteAttempt(Options(), 0);
         Assert.AreEqual(UninstallStatus.Unconfirmed, item.CurrentStatus);
         foreach (var (code, simulate) in new[] { (0, true), (3010, false), (1641, false) })

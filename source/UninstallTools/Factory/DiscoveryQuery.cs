@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 
 namespace UninstallTools.Factory;
 
-// Only for disposable queries that we start ourselves. Never run uninstallers through this path.
 internal static class DiscoveryQuery
 {
     internal static string? Read(ProcessStartInfo start, Encoding encoding, CancellationToken cancellationToken,
@@ -27,7 +26,6 @@ internal static class DiscoveryQuery
         using var stderr = process.StandardError;
         try
         {
-            // Drain both pipes concurrently. EOF and process exit can occur in either order.
             var output = stdout.ReadToEndAsync();
             var completed = Task.WhenAll(output, stderr.BaseStream.CopyToAsync(Stream.Null), process.WaitForExitAsync());
             completed.WaitAsync(TimeSpan.FromSeconds(timeoutSeconds), cancellationToken).GetAwaiter().GetResult();

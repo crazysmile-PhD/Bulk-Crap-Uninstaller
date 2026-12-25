@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +18,6 @@ public sealed class UninstallList : ITestEntry
 
     internal List<Filter> Filters { get; } = [];
 
-    // An exclusion-only list is useful for browsing, never for starting a batch uninstall.
     public bool CanUninstall => Enabled && Filters.Exists(static filter => filter.Enabled && !filter.Exclude)
         && Filters.TrueForAll(static filter => !filter.Enabled || filter.IsValid);
 

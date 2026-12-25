@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Prenosni</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Varnostna kopija registra ni uspela. Ali želite, kljub temu nadaljevati?</value>
@@ -92,7 +91,6 @@
 
 Podrobnosti o napaki:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Ali želite pred nadaljevanjem, narediti varnostno kopijo registra?</value>
@@ -125,7 +123,6 @@ Datoteke in imeniki bodo premaknjeni v Koš. Od tam jih lahko obnovite.</value>
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Na voljo je nova različica {0}. Ali jo želita zdaj nadgraditi?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Odstrani z Msi</value>
@@ -153,7 +150,6 @@ Datoteke in imeniki bodo premaknjeni v Koš. Od tam jih lahko obnovite.</value>
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Odstranitev neuporabnih/ostankov</value>
@@ -186,7 +182,6 @@ Datoteke in imeniki bodo premaknjeni v Koš. Od tam jih lahko obnovite.</value>
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller odstranjuje {0} aplikacij</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Preimenuj odstranjevalca</value>
@@ -197,7 +192,6 @@ Datoteke in imeniki bodo premaknjeni v Koš. Od tam jih lahko obnovite.</value>
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Prepričajte se, da niso vključeni kateri koli naslednji znaki:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Ali želite pogledati ostanke opravljenih odstranitev?</value>
@@ -222,8 +216,6 @@ Datoteke in imeniki bodo premaknjeni v Koš. Od tam jih lahko obnovite.</value>
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>To opravilo bo naenkrat odprlo {0} imenikov. Ali res želite nadaljevati?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Poišči na spletu</value>
@@ -299,20 +291,17 @@ Datoteke in imeniki bodo premaknjeni v Koš. Od tam jih lahko obnovite.</value>
 {0}
 
 Za spreminjanje teh vnosov morate onemogočiti zaščito odstranjevalca iz stranske vrstice z nastavitvami. Lahko jih odstranite iz opravila in nadaljujete z drugimi vnosi, če to želite.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Zaščiten vnos: {0}
 
 Za spreminjanje vnosa morate onemogočiti zaščito odstranjevalca iz plošče z nastavitvami.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Naslednji vnosi manjkajo v tihih odstranjevalcih:
 {0}
 
 Ali želite za te vnose uporabiti "glasne" odstranjevalce, ali morajo ti biti odstranjeni iz opravila.</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Tiho odstrani</value>
@@ -337,11 +326,9 @@ Ali želite za te vnose uporabiti "glasne" odstranjevalce, ali morajo ti biti od
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Opravilo je končano</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Odstranjevanje</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Zapomni izbiro</value>
@@ -384,24 +371,19 @@ Ali želite za te vnose uporabiti "glasne" odstranjevalce, ali morajo ti biti od
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Pripravljen</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} izbranih odstranjevalcev</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} odstranjevalcev skupaj {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Naslednji ukaz ni bil izveden:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Privzeto</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Nekatere nastavitve ne bodo uveljavljene, dokler aplikacija ne bo ponovno zagnana.</value>
@@ -417,7 +399,6 @@ Ali želite za te vnose uporabiti "glasne" odstranjevalce, ali morajo ti biti od
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Obdelava odstranjevalcev ({0})</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Izvaja se že drugo odstranjevanje. Počakajte na njen konec, nato poskusite znova.</value>
@@ -430,10 +411,6 @@ Pozitivnih:
 
 Negativnih:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Podrobne ocene</value>
@@ -446,14 +423,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Osveževanje zagonskih informacij...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Ni map za odpiranje</value>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} aplikacij</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Ocene niso na voljo</value>
@@ -478,7 +453,6 @@ Lahko poskusite onemogočiti zaznavanje sporov v Nastavitvah, toda to ni priporo
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Ni na voljo</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Nekateri odstranjevalci niso bili uspešni</value>

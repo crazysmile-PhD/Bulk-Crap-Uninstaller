@@ -61,7 +61,6 @@
   </resheader>
   <data name="comboBoxInsert.Items" xml:space="preserve">
     <value>Infoga...</value>
-    <comment>...</comment>
   </data>
   <data name="checkBoxUnescape.Text" xml:space="preserve">
     <value>Avkoda tecken</value>

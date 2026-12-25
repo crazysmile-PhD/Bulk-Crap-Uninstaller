@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -168,7 +163,6 @@ namespace BulkCrapUninstaller.Forms
 
         private void currentTargetStatus_OnCurrentTaskChanged(object? sender, EventArgs e)
         {
-            // Status can be raised on several worker threads. Publish one batch per UI turn.
             if (!IsHandleCreated || IsDisposed || Disposing || Interlocked.Exchange(ref _refreshQueued, 1) != 0) return;
             try
             {

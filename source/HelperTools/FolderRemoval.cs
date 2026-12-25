@@ -8,8 +8,6 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Klocman;
 
-// The same policy is used when generating a command, dispatching it and opening
-// the standalone helper. The helper does not trust the caller's validation.
 internal static class FolderRemoval
 {
     internal const string Executable = "UniversalUninstaller.exe";
@@ -38,8 +36,6 @@ internal static class FolderRemoval
     }
 }
 
-// Capture the complete tree once. The UI creates controls only for expanded nodes
-// and uses these same entries to calculate folder totals and the deletion plan.
 internal sealed class RemovalPlan
 {
     private readonly List<RemovalItem> _items = [];
@@ -78,8 +74,6 @@ internal sealed class RemovalPlan
     internal RemovalItem Root { get; }
     internal bool HasSelection => Root.SelectedCount != 0;
 
-    // A nested file can change without changing any ancestor timestamp. The
-    // recycle-bin client must compare every identity before moving the tree.
     internal void ValidateContents()
     {
         foreach (var item in _items)
@@ -91,16 +85,12 @@ internal sealed class RemovalPlan
     internal int DeleteSelected(CancellationToken cancellationToken = default)
     {
         if (!HasSelection) return 1;
-        // Validate the entire selection before deleting even one file. Also verify
-        // directories containing a selected child when their own check box is off.
         if (!new RemovalLocations().Allows(Root.Info.FullName, directory: true) ||
             FileSystemGuard.HasLink(Root.Info.FullName) || !FileSystemGuard.IsCanonicalPath(Root.Info.FullName))
             throw new IOException("The reviewed directory changed.");
         var directories = new Dictionary<RemovalItem, SafeFileHandle>();
         try
         {
-            // Open parents before children and deny renames until the operation finishes.
-            // Directory timestamps legitimately change as their children are removed.
             foreach (var item in _items)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -169,8 +159,6 @@ internal sealed class RemovalItem
 
     internal void Select(bool selected)
     {
-        // Count directories once as items. Their bytes already belong to their files.
-        // Clearing one child retains all its ancestors until explicitly reselected.
         var countDelta = (selected ? Count : 0) - SelectedCount;
         if (countDelta == 0) return;
         var byteDelta = (selected ? Bytes : 0) - SelectedBytes;

@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -204,7 +199,6 @@ internal sealed class PropertiesWindow : Form
         UseWaitCursor = true;
         try
         {
-            // Only the requested page may replace the table, even if a certificate takes longer to verify.
             var table = await Task.Run(() => AppPropertiesGatherer.GetInfo(app.Value, page)).ConfigureAwait(true);
             if (IsDisposed || Disposing || !Visible || revision != _revision)
             {

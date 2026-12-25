@@ -106,7 +106,6 @@
   </data>
   <data name="ButtonSkip" xml:space="preserve">
     <value>スキップ</value>
-    <comment>Used as "Skip waiting for process"</comment>
   </data>
   <data name="ButtonStop" xml:space="preserve">
     <value>停止</value>
@@ -116,7 +115,6 @@
   </data>
   <data name="ButtonTerminate" xml:space="preserve">
     <value>終了する</value>
-    <comment>Used as "Terminate process"</comment>
   </data>
   <data name="ButtonUninstall" xml:space="preserve">
     <value>アンインストール</value>

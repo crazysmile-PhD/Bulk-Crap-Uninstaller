@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.IO;
@@ -19,8 +14,6 @@ internal static class CertificateGetter
     {
         if (!entry.IsValid) return null;
 
-        // Do not display the signature of the OS installer, a store helper or a script
-        // interpreter as the publisher of the application that it manages.
         var files = entry.SortedExecutables;
         for (var i = 0; files != null && i < files.Length && i < 2; i++)
             if (ReadFile(files[i]) is { } signature) return signature;

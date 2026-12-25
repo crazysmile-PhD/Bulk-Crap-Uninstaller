@@ -1,15 +1,9 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Text;
 
 #nullable enable
 namespace SteamHelper
 {
-    // Steam's manifests and library configuration both use quoted VDF pairs.
     internal static class VdfText
     {
         internal static bool TryReadPair(string line, out string key, out string value)

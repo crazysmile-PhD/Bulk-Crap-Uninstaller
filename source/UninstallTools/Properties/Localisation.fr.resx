@@ -172,7 +172,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>Désinstalleur parent</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>Le nom de compagnie ne correspondait pas</value>
@@ -275,11 +274,9 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Fonctionnalité Windows</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>Contient tout</value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Commandes de démarrage</value>
@@ -328,7 +325,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>Tâche</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>La valeur ne peut être nulle ou vide</value>
@@ -341,7 +337,6 @@
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>Est non enregistré</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="UninstallerType_StoreApp" xml:space="preserve">
     <value>Appli Windows Store</value>
@@ -354,7 +349,6 @@
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>Toutes propriétés</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="Junk_Drive_GroupName" xml:space="preserve">
     <value>Fichiers et dossiers</value>
@@ -466,7 +460,6 @@
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>Peut appartenir à une autre appli avec un nom similaire</value>
-    <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
   <data name="Confidence_DirectlyInsideKnownFolder" xml:space="preserve">
     <value>Situé directement à l'intérieur d'un Dossier Connu</value>

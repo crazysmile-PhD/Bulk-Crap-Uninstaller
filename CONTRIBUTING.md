@@ -28,4 +28,6 @@ Use the .NET 11 SDK on Windows 11. If you use Visual Studio, install the .NET de
 
 Run `dotnet test source/BulkCrapUninstallerTests/BulkCrapUninstallerTests.csproj -c Release`. CI also checks disposable Windows Installer packages, directory links, registry backups and installation on native x64 and ARM64 runners.
 
+Add shared messages and images to the neutral `.resx` file. For resources marked `Accessor="internal"` or `Accessor="public"` in the project, the build generates static properties in `obj`. Use a C# identifier for each key. Dots in image keys become underscores in property names. Keep translations in the language-specific `.resx` files.
+
 Start with the [architecture guide](doc/architecture.md) for shared discovery and the [cleanup rules](doc/cleanup.md) for removal decisions. Keep the desktop and console on the same policy. Use disposable fixtures for tests that change files, applications or registry keys. Follow the [interaction checklist](doc/interaction.md) for UI changes.

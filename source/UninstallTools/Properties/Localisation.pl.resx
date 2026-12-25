@@ -175,7 +175,6 @@
   </data>
   <data name="ParentKeyName" xml:space="preserve">
     <value>Deinstalator nadrzędny</value>
-    <comment>Most of the time used to show parent application of an update</comment>
   </data>
   <data name="ConfidencePart_CompanyNameDidNotMatch" xml:space="preserve">
     <value>Nazwa firmy nie pasuje</value>
@@ -230,7 +229,6 @@
   </data>
   <data name="UninstallerType_WindowsFeature" xml:space="preserve">
     <value>Funkcja Windows</value>
-    <comment>Used to mark windows features on the uninstaller list</comment>
   </data>
   <data name="UninstallerType_Msiexec" xml:space="preserve">
     <value>Windows Installer</value>
@@ -279,7 +277,6 @@
   </data>
   <data name="FilterComparisonMethod_Any" xml:space="preserve">
     <value>Zawiera dowolny</value>
-    <comment>As in "matches any word from this string"</comment>
   </data>
   <data name="StartupEntries" xml:space="preserve">
     <value>Komendy autostartu</value>
@@ -328,7 +325,6 @@
   </data>
   <data name="Startup_ShortName_Task" xml:space="preserve">
     <value>Zadanie</value>
-    <comment>Fom Task Scheduler</comment>
   </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Wartość nie może być zerowa lub pusta</value>
@@ -344,7 +340,6 @@
   </data>
   <data name="IsOrphaned" xml:space="preserve">
     <value>Jest niezarejestrowany</value>
-    <comment>Present on the HDD but is not properly reported anywhere</comment>
   </data>
   <data name="UninstallerType_StoreApp" xml:space="preserve">
     <value>Aplikacja Windows Store</value>
@@ -360,7 +355,6 @@
   </data>
   <data name="ComparisonTargetInfo_AllProperties" xml:space="preserve">
     <value>Wszystkie właściwości</value>
-    <comment>Used in the search box to specify what's being compared</comment>
   </data>
   <data name="Junk_Drive_GroupName" xml:space="preserve">
     <value>Pliki i katalogi</value>
@@ -466,6 +460,5 @@
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>Może należeć do innej aplikacji o podobnej nazwie</value>
-    <comment>For example `AppX Extended` matching `AppX` when it belongs to the AppX application</comment>
   </data>
 </root>

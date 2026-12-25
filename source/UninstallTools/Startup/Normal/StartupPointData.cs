@@ -1,7 +1,6 @@
 #nullable enable
 namespace UninstallTools.Startup.Normal;
 
-// The Run value (or shortcut) and its StartupApproved value always move as a pair.
 internal sealed record StartupPointData(bool AllUsers, bool IsRegKey, bool IsRunOnce, bool IsWow,
     string Name, string Path, string ApprovalPath)
 {

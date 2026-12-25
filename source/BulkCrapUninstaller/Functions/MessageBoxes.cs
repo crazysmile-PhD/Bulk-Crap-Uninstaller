@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -34,8 +29,7 @@ namespace BulkCrapUninstaller.Functions
 
         internal static void IncompleteScan(bool inventory, IEnumerable<Exception> warnings)
         {
-            var key = inventory ? "CleanupInventoryIncomplete" : "CleanupScanIncomplete";
-            var message = Localisable.ResourceManager.GetString(key, CultureInfo.CurrentUICulture);
+            var message = inventory ? Localisable.CleanupInventoryIncomplete : Localisable.CleanupScanIncomplete;
             var details = warnings.Select(x => x.Message).Distinct().Take(5).ToArray();
             if (details.Length > 0)
                 message += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, details);
@@ -46,7 +40,7 @@ namespace BulkCrapUninstaller.Functions
         internal static bool ConfirmVendorCleanup(IEnumerable<BulkUninstallEntry> entries)
         {
             var names = string.Join(Environment.NewLine, entries.Select(item => "• " + item.UninstallerEntry.DisplayName));
-            var template = Localisable.ResourceManager.GetString("VendorCleanupReview", CultureInfo.CurrentUICulture);
+            var template = Localisable.VendorCleanupReview;
             if (string.IsNullOrEmpty(template)) return false;
             var message = UiText.Format(template, names);
             return MessageBox.Show(DefaultOwner, message, Localisable.MessageBoxes_Title_Junk_Leftover_removal,
@@ -487,7 +481,7 @@ namespace BulkCrapUninstaller.Functions
                 new CmbBasicSettings(Localisable.MessageBoxes_Title_Search_for_updates,
                     UiText.Format(Localisable.MessageBoxes_UpdateAskToDownload_Message, latestVersion),
 
-                    Localisable.ResourceManager.GetString("OpenReleasePage", CultureInfo.CurrentUICulture) ?? string.Empty,
+                    Localisable.OpenReleasePage,
                     SystemIcons.Information, Buttons.ButtonYes, Buttons.ButtonNo)) == CustomMessageBox.PressedButton.Middle;
         }
 

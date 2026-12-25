@@ -96,8 +96,6 @@ namespace BulkCrapUninstallerTests
             {
                 (List<ApplicationUninstallerEntry> Existing, List<ApplicationUninstallerEntry> Incoming) Fixture()
                 {
-                    // Cycle through explicit missing-field and collision patterns so failures
-                    // reproduce across runtime updates, independent of the Random algorithm.
                     ApplicationUninstallerEntry Entry(int index)
                     {
                         var pattern = (seed * 21 + index) % 32;

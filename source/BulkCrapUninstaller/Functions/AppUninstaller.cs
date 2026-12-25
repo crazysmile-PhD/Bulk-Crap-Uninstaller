@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -148,7 +143,6 @@ namespace BulkCrapUninstaller.Functions
                         : 1;
                     status.Start();
 
-                    // A target can carry precomputed Chocolatey or Scoop items into several reviews.
                     var attempted = new BatchCleanupHistory();
                     UninstallProgressWindow.ShowUninstallDialog(status, entries =>
                     {

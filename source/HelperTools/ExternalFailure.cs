@@ -6,8 +6,6 @@ using System.Security;
 
 namespace Klocman;
 
-// Files, registry keys and installed packages may disappear or become inaccessible during a scan.
-// Keep these filters narrow. Cancellation and programming errors must reach the caller.
 internal static class ExternalFailure
 {
     internal static bool Access(Exception error) =>

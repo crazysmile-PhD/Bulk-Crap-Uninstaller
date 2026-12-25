@@ -10,8 +10,6 @@ using System.Runtime.InteropServices;
 
 namespace Klocman;
 
-// Build a GitHub issue draft from non-identifying fields. The browser URL is
-// independent of the machine name, user ID, logs, file paths and exception messages.
 internal sealed class DiagnosticReport
 {
     internal const string Issues = ProjectLinks.Repository + "/issues";
@@ -62,7 +60,6 @@ internal sealed class DiagnosticReport
         Contents = output.ToString();
     }
 
-    // Build metadata can be supplied by a local build system. Accept commit IDs only.
     private static string? Commit(string? build)
     {
         if (string.IsNullOrEmpty(build)) return null;
@@ -84,11 +81,8 @@ internal sealed class DiagnosticReport
         file.WriteTo(destination);
     }
 
-    // Try both destinations. A missing browser must not hide the ZIP, and a
-    // read-only profile must not prevent the user from opening the draft.
     internal string? Open(string localAppData, Action<ProcessStartInfo> start)
     {
-        // Open the browser first so Explorer can foreground the selected file.
         string? archive = null;
         string? failure = null;
         try
@@ -142,7 +136,6 @@ internal sealed class DiagnosticReport
             try { Trim(folder, name); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // A previous report can still be in use by the browser.
             }
             return name;
         }
@@ -184,8 +177,6 @@ internal sealed class DiagnosticReport
 
     private static void Trim(string folder, string keep)
     {
-        // Even if a third party copied files here, only our exact timestamp/GUID
-        // format is eligible. Never remove the just-created file after a clock change.
         foreach (var file in new DirectoryInfo(folder).EnumerateFiles(Prefix + "*.zip")
                      .Where(f => !string.Equals(f.FullName, keep, StringComparison.OrdinalIgnoreCase) &&
                                  IsReport(f.Name) && (f.Attributes & FileAttributes.ReparsePoint) == 0)

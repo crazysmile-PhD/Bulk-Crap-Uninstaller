@@ -6,3 +6,22 @@ For issues with this fork, please use https://github.com/crazysmile-PhD/Bulk-Cra
 
 If you wish to contribute, donate or otherwise help the project, please read the CONTRIBUTING file.
 https://github.com/Klocman/Bulk-Crap-Uninstaller/blob/master/CONTRIBUTING.md
+
+Source notices
+
+This fork modifies the upstream source files and translations. It consolidates the original file header notices here. The Apache License Version 2.0 is in Licence.txt.
+
+Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
+Copyright (c) 2018 Marcin Szeniak (https://github.com/Klocman/)
+Copyright (c) 2026 Marcin Szeniak (https://github.com/Klocman/)
+
+source/HelperTools/ResultWin32.cs
+NABU Project, Microsoft.Win32.Interop Library
+Copyright © 2005, adontz
+Source https://www.pinvoke.net/default.aspx/Constants/WINERROR.html
+
+source/NetSettingBinder/PortableSettingsProvider.cs
+The Code Project Open License (CPOL) 1.02
+18 Oct 2007 - CodeChimp - Public VB release
+Mar 26, 2016 - HakanL - Converted project to C#, cleanup
+2010-2018 - Marcin Szeniak - Bugfixes, cleanup, improvements

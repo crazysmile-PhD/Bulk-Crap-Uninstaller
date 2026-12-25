@@ -282,7 +282,6 @@ public sealed class RegistryJunkReadTests
         Assert.AreEqual("Exact", item.ValueName);
         Assert.IsTrue(RegistryRemoval.Allows(item));
         RegistryRemoval.VerifyRegistration(item);
-        // The registration value itself is unchanged. Its external open command is not.
         open.SetValue(null, @"C:\Apps\Other\Editor.exe");
         Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(item));
         scanner.Setup([_app]);

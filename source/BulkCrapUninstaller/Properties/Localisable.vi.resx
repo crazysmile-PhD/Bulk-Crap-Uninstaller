@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Bản không cần cài đặt (Portable)</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Quá trình sao lưu Registry đã thất bại, bạn có muốn tiếp tục không?</value>
@@ -92,7 +91,6 @@
 
 Chi tiết lỗi:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Bạn có muốn tạo một bản sao lưu Registry trước khi tiếp tục không?</value>
@@ -125,7 +123,6 @@ Các tệp tin và thư mục tàn dư sẽ được chuyển vào Thùng rác (
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Đã có phiên bản mới {0}, bạn có muốn nâng cấp ngay bây giờ không?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Gỡ cài đặt bằng MSI</value>
@@ -153,7 +150,6 @@ Các tệp tin và thư mục tàn dư sẽ được chuyển vào Thùng rác (
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value> GỠ LỖI (DEBUG)</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Xoá bỏ rác/tàn dư</value>
@@ -186,7 +182,6 @@ Các tệp tin và thư mục tàn dư sẽ được chuyển vào Thùng rác (
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller đang tiến hành gỡ cài đặt {0} ứng dụng</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Đổi tên trình gỡ cài đặt</value>
@@ -197,7 +192,6 @@ Các tệp tin và thư mục tàn dư sẽ được chuyển vào Thùng rác (
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Hãy đảm bảo rằng nó không chứa bất kỳ ký tự nào sau đây:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Bạn có muốn tìm kiếm tàn dư/rác còn sót lại của (các) ứng dụng vừa gỡ cài đặt không?</value>
@@ -222,8 +216,6 @@ Các tệp tin và thư mục tàn dư sẽ được chuyển vào Thùng rác (
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Thao tác này sẽ mở {0} thư mục cùng một lúc, bạn có chắc là muốn tiếp tục không?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Tìm kiếm trực tuyến</value>
@@ -299,20 +291,17 @@ Các tệp tin và thư mục tàn dư sẽ được chuyển vào Thùng rác (
 {0}
 
 Để sửa đổi các mục này, bạn cần phải tắt tính năng bảo vệ trình gỡ cài đặt từ thanh cài đặt ở thanh bên. Bạn có thể xóa những mục này khỏi tác vụ và tiếp tục với các mục khác nếu muốn.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Mục được bảo vệ: {0}
 
 Để sửa đổi mục này, bạn cần phải tắt tính năng bảo vệ trình gỡ cài đặt trong bảng cài đặt.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Các mục sau đây thiếu trình gỡ cài đặt yên lặng:
 {0}
 
 Bạn có muốn sử dụng trình gỡ cài đặt gốc cho những mục này, hay bạn muốn loại bỏ chúng khỏi tác vụ?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Gỡ cài đặt yên lặng (Quiet)</value>
@@ -337,11 +326,9 @@ Bạn có muốn sử dụng trình gỡ cài đặt gốc cho những mục nà
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Tác vụ đã hoàn thành</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Đang gỡ cài đặt</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Ghi nhớ lựa chọn</value>
@@ -384,24 +371,19 @@ Bạn có muốn sử dụng trình gỡ cài đặt gốc cho những mục nà
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Sẵn sàng</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>Đã chọn {0} trình gỡ cài đặt</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>Tổng cộng có {0} trình gỡ cài đặt, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Lệnh sau đây đã gặp lỗi và không thể thực hiện:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Mặc định</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Một số cài đặt sẽ không có hiệu lực cho đến khi ứng dụng được khởi động lại hoàn toàn.</value>
@@ -417,7 +399,6 @@ Bạn có muốn sử dụng trình gỡ cài đặt gốc cho những mục nà
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Đang xử lý các ứng dụng được phát hiện, còn lại {0}...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Một tác vụ gỡ cài đặt khác hiện đang được thực thi. Vui lòng chờ cho tác vụ đó hoàn tất và thử lại sau.</value>
@@ -430,10 +411,6 @@ Tích cực:
 
 Tiêu cực:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Chi tiết đánh giá</value>
@@ -446,14 +423,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Đang làm mới thông tin khởi động...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Không có thư mục nào để mở</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Không khả dụng</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Đánh giá không có sẵn</value>
@@ -466,7 +441,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} ứng dụng</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Các bộ gỡ cài đặt sau đây không thể thực thi, rất có thể là do xung đột tiến trình chồng chéo. Vui lòng chờ các bộ gỡ cài đặt khác chạy xong rồi thử lại.
@@ -548,15 +522,12 @@ Bạn có thể thử tắt tính năng phát hiện xung đột trong phần c�
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Không làm gì cả</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Mở thuộc tính</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Gỡ cài đặt</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="LocalizedX509Certificate2_Archived" xml:space="preserve">
     <value>Đã lưu trữ (Archived)</value>

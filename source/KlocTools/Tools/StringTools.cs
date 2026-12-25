@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 
 namespace Klocman.Tools;
@@ -12,8 +7,6 @@ internal static class StringTools
 {
     private static readonly string[] CompanySuffixes = ["corp", "corporation", "limited", "inc", "incorporated"];
 
-    // Names are a hint for matching. Never reduce two different editions, product numbers
-    // or publisher names to one simply because they share a prefix.
     internal static string StripStringFromVersionNumber(string? input)
     {
         if (string.IsNullOrWhiteSpace(input)) return string.Empty;

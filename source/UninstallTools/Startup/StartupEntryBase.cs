@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using Klocman;
@@ -18,7 +13,6 @@ namespace UninstallTools.Startup
 
         public virtual string? CommandFilePath { get; protected set; }
 
-        // Display ties in the inventory but do not change a shared startup through one app.
         internal string? ExclusiveDirectory { get; set; }
 
         internal bool BelongsTo(ApplicationUninstallerEntry app) =>
@@ -40,8 +34,6 @@ namespace UninstallTools.Startup
             ? Path.Combine(ParentLongName, EntryLongName)
             : null;
 
-        // Both the startup manager and leftover cleanup enter here. Each provider
-        // must compare its live registration with the snapshot before modifying it.
         public void Delete()
         {
             if (!CanModify)

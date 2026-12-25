@@ -13,8 +13,6 @@ using UninstallTools.Properties;
 
 namespace UninstallTools.Junk.Finders.Registry;
 
-// Keep the physical registry view, the exact leaf/value and the file it points to
-// together. A matching CLSID, ProgID, extension or product name is never sufficient.
 internal sealed record FileRegistration(string Key, string File, string? Value, string? Client) : IJunkSource
 {
     public string CategoryName => Value == null ? Localisation.Junk_Clsid_GroupName : Localisation.Junk_Registry_GroupName;
@@ -50,8 +48,6 @@ internal sealed record FileRegistration(string Key, string File, string? Value, 
                  !(program.FileName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
                    program.FileName.EndsWith(".ocx", StringComparison.OrdinalIgnoreCase))) return null;
 
-        // Keep MSI advertisements, versioned servers, alternate executables and other
-        // compound registrations intact. The only optional value we understand is ThreadingModel.
         if (key.SubKeyCount != 0 || key.GetValueNames().Any(name => name.Length != 0 &&
                 (local || !name.Equals("ThreadingModel", StringComparison.OrdinalIgnoreCase)))) return null;
         return new FileRegistration(key.Name, program.FileName, null, null);
@@ -59,8 +55,6 @@ internal sealed record FileRegistration(string Key, string File, string? Value, 
 
     internal static FileRegistration? ReadClient(RegistryKey key, string value)
     {
-        // Only conventional desktop client registrations expose a matching open command.
-        // Never follow a value to a package, another hive or an arbitrary owner subtree.
         if (value.Length == 0 || key.GetStringSafe(value) is not { } path) return null;
         var parts = path.Split('\\');
         if (parts.Length != 5 || !parts[0].Equals("Software", StringComparison.OrdinalIgnoreCase) ||

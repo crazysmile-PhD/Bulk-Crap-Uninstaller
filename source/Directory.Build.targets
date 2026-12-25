@@ -1,0 +1,25 @@
+<Project>
+  <UsingTask TaskName="WriteResourceAccessors" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)WriteResourceAccessors.cs" />
+    </Task>
+  </UsingTask>
+
+  <ItemGroup Condition="'@(EmbeddedResource->HasMetadata('Accessor'))' != ''">
+    <_ResourceSource Include="$(IntermediateOutputPath)ResourceAccessors.g.cs" />
+    <Clean Include="@(_ResourceSource)" />
+  </ItemGroup>
+
+  <Target Name="GenerateResourceAccessors" BeforeTargets="CoreCompile" DependsOnTargets="PrepareResourceNames"
+          Condition="'@(_ResourceSource)' != ''"
+          Inputs="@(EmbeddedResource->HasMetadata('Accessor'));$(MSBuildAllProjects);$(MSBuildThisFileDirectory)WriteResourceAccessors.cs"
+          Outputs="@(_ResourceSource)">
+    <WriteResourceAccessors Resources="@(EmbeddedResource->HasMetadata('Accessor'))"
+                            OutputFile="@(_ResourceSource)" />
+    <ItemGroup>
+      <Compile Include="@(_ResourceSource)" />
+      <FileWrites Include="@(_ResourceSource)" />
+    </ItemGroup>
+  </Target>
+</Project>

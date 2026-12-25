@@ -109,8 +109,6 @@ internal sealed class TargetList : UserControl
     private void EnlargeCheckTarget(object? sender, TreeNodeMouseClickEventArgs e)
     {
         if (e.Button != MouseButtons.Left || e.Node?.Tag is not RemovalItem) return;
-        // Windows toggles the native checkbox and handles Space. The adjacent file
-        // icon and padding are also safe targets, separate from the expand glyph.
         var region = _tree.HitTest(e.Location).Location;
         if (region == TreeViewHitTestLocations.Image ||
             (region == TreeViewHitTestLocations.Indent && e.X >= e.Node.Bounds.Left - LogicalToDeviceUnits(40)))
@@ -224,8 +222,6 @@ internal sealed class TargetList : UserControl
         SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    // Only visit realized nodes in the changed branch. A click on one file
-    // never walks all its siblings or materializes collapsed directories.
     private static void Synchronize(TreeNode node)
     {
         if (node.Tag is not RemovalItem item) return;

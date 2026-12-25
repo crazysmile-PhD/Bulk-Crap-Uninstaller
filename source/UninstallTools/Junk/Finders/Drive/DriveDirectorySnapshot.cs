@@ -5,8 +5,6 @@ using Klocman;
 
 namespace UninstallTools.Junk.Finders.Drive;
 
-// Only directory metadata is shared between targets. Never reuse a removal identity,
-// confidence score or application association from another target or scan.
 internal sealed class DriveDirectorySnapshot(DirectoryInfo directory)
 {
     internal DirectoryInfo Directory { get; } = directory;
@@ -68,7 +66,6 @@ internal sealed class DriveDirectorySnapshot(DirectoryInfo directory)
             return;
         }
 
-        // A skipped system directory or junction must prevent the empty/fully matched bonus.
         AllChildrenScanned = count == Children.Count;
         if (depth < 2)
             foreach (var child in Children)

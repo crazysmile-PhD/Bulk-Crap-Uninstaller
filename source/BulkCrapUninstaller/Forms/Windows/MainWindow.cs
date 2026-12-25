@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using ModelList;
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Functions.ApplicationList;
@@ -184,7 +179,6 @@ namespace BulkCrapUninstaller.Forms
         {
             if (_listView.CheckIsAppDisposed() || _listView.Snapshot == InventorySnapshot.Empty) return;
             var rows = uninstallerObjectListView.Rows;
-            // Keep targets stationary while estimates arrive. Resort or rebuild the map once.
             if (remaining == 0 && (rows.Primary == olvColumnSize || rows.Secondary == olvColumnSize))
                 uninstallerObjectListView.Rebuild();
             else if (changed.Count != 0)
@@ -942,7 +936,6 @@ namespace BulkCrapUninstaller.Forms
                     RunLoudUninstall(sender, e);
                     break;
                 default:
-                    // A damaged setting must never trigger an uninstall.
                     return;
             }
 
@@ -1047,7 +1040,6 @@ namespace BulkCrapUninstaller.Forms
                 _listLegendWindow.UpdatePosition(uninstallerObjectListView);
                 _listLegendWindow.Visible = _setMan.Selected.Settings.UninstallerListShowLegend;
 
-                // Only use the network after the user has opted in.
                 if (!_setMan.Selected.Settings.MiscFirstRun && _setMan.Selected.Settings.MiscCheckForUpdates)
                     _ = CheckForUpdatesAsync(false);
                 _setMan.Selected.Settings.MiscFirstRun = false;
@@ -1259,7 +1251,7 @@ namespace BulkCrapUninstaller.Forms
             using var dialog = new SaveFileDialog
             {
                 DefaultExt = "ps1",
-                Filter = Localisable.ResourceManager.GetString("PowerShellFileFilter", CultureInfo.CurrentUICulture),
+                Filter = Localisable.PowerShellFileFilter,
                 Title = exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text,
                 RestoreDirectory = true
             };

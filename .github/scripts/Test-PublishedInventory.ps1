@@ -1,8 +1,6 @@
 param([Parameter(Mandatory)][string] $Published)
 $ErrorActionPreference = 'Stop'
 
-# Never write the runner's inventory, command lines or diagnostics to a log or artifact.
-# A private copy also keeps lock files and local notes out of the release directory.
 $root = [IO.Directory]::CreateTempSubdirectory('bcu-list-').FullName
 try {
     Copy-Item -Path (Join-Path $Published '*') -Destination $root -Recurse
@@ -31,7 +29,6 @@ try {
             Write-Host $line
         }
     }
-    # Only the console's own control messages belong on stderr. Count discovery errors by type.
     $issues = [regex]::Matches($diagnostics, '(?m)^[\w.]+Exception(?=[:\r\n ])')
     if ($issues.Count) {
         $types = ($issues.Value | Sort-Object -Unique) -join ', '

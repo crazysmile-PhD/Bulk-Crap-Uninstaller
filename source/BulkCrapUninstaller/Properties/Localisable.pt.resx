@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> Portátil</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>A cópia do registo falhou, quer continuar mesmo assim?</value>
@@ -91,7 +90,6 @@
     <value>
 Pormenores do erro:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Deseja criar umam cópia de segurança antes de continuar?</value>
@@ -124,7 +122,6 @@ Os arquivos e os diretórios serão movidos para o cesto do lixo. Poderá restau
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Está disponível uma nova versão {0}, quer actualizar agora?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Desinstalar usando o Msi</value>
@@ -152,7 +149,6 @@ Os arquivos e os diretórios serão movidos para o cesto do lixo. Poderá restau
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEPURAÇÃO</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Remoção de Lixo/Vestígios residuais</value>
@@ -185,7 +181,6 @@ Os arquivos e os diretórios serão movidos para o cesto do lixo. Poderá restau
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>O BCUninstaller está a desinstalar {0} aplicação(ões)</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Renomear o desinstalador</value>
@@ -196,7 +191,6 @@ Os arquivos e os diretórios serão movidos para o cesto do lixo. Poderá restau
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Assegure-se de que não incluiu nenhum dos seguintes caracteres:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Deseja procurar vestígios residuais deixados pelas desinstalações realizadas?</value>
@@ -221,8 +215,6 @@ Os arquivos e os diretórios serão movidos para o cesto do lixo. Poderá restau
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Esta acção abrirá {0} directórios de uma só vez. Tem a certeza de que quer continuar?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Procurar on line</value>
@@ -299,20 +291,17 @@ Para desinstalar aplicações terá primeiro de de as seleccionar na lista respe
 {0}
 
 Para editar estas entradas terá de desactivar a proteção do desinstalador nas configurações da barra lateral. Se quiser, pode removê-las e continuar com os outros itens.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Entradas protegidas: {0}
 
 Para editar esta entrada terá de desactivar a proteção do desinstalador no painel das configurações.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Os seguintes itens estão em falta nos desinstaladores de segundo plano:
 {0}
 
 Quer usar desinstaladores "de primeiro plano" para esses itens ou quer que sejam removidos da tarefa?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Desinstalação em segundo plano</value>
@@ -337,11 +326,9 @@ Quer usar desinstaladores "de primeiro plano" para esses itens ou quer que sejam
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Tarefa terminada</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Desinstalando</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Lembre-se da escolha feita</value>
@@ -384,24 +371,19 @@ Quer usar desinstaladores "de primeiro plano" para esses itens ou quer que sejam
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Pronto</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} desinstaladores seleccionados</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} desinstaladores no total, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>O comando seguinte falhou a sua execução:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Padrão</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Alguns parâmetros só surtirão efeito após a reiniciação da aplicação.</value>
@@ -417,7 +399,6 @@ Quer usar desinstaladores "de primeiro plano" para esses itens ou quer que sejam
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Desinstaladores em curso ({0})</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Já está a decorrer outra tarefa de desinstalação. Por favor, espere pela sua conclusão e depois tente de novo.</value>
@@ -430,10 +411,6 @@ Positivo:
 
 Negativo:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Pormenores da avaliação</value>
@@ -447,14 +424,12 @@ The lists are separated by a single newline.</comment>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>
 Actualizando informações de inicialização...</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Não há directorias para abrir</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Indisponível</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Avaliações indisponíveis</value>
@@ -467,7 +442,6 @@ Actualizando informações de inicialização...</value>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} aplicações</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Os seguintes desinstaladores falharam a execução, ao que parece por causa de conflito. Por favor espere que outros desinstaladores  terminem a sua tarefa e tente de novo. 

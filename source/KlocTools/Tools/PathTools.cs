@@ -1,9 +1,4 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Buffers;
 using System.IO;
@@ -19,8 +14,6 @@ internal static class PathTools
 
     internal static bool HasInvalidPathCharacters(string path) => path.AsSpan().ContainsAny(InvalidPath);
 
-    // Windows preserves combining characters in filenames. Unicode normalization,
-    // culture-sensitive comparison and trimming leading slashes can conflate files.
     public static bool PathsEqual(string? left, string? right) =>
         !string.IsNullOrEmpty(left) && !string.IsNullOrEmpty(right) &&
         Trim(left).Equals(Trim(right), StringComparison.OrdinalIgnoreCase);
@@ -50,8 +43,6 @@ internal static class PathTools
         return output.ToString();
     }
 
-    // Resolve absolute paths once at scan time. The shared index uses '/' as
-    // its component boundary and keeps the double slash of a network share.
     public static string? NormalizeFilesystemPathForComparison(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return null;
@@ -64,8 +55,6 @@ internal static class PathTools
         catch (Exception ex) when (ExternalFailure.Path(ex)) { return null; }
     }
 
-    // Probe whole components of a normalized path. Never treat a prefix such as
-    // "Editor" as the owner of its sibling "Editor Plus".
     internal static bool MatchesAnyAncestor(HashSet<string> paths, string? filename)
     {
         if (paths.Count == 0) return false;

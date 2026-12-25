@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2018 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -57,7 +52,6 @@ namespace OculusHelper
 
         private static string FormatInstructions(string name, string path, string? displayName)
         {
-            // The display name comes from game metadata; avoid control characters in a dialog.
             var label = new string((displayName ?? string.Empty).Where(c => !char.IsControl(c) &&
                 CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.Format).Take(256).ToArray()).Trim();
             if (label.Length == 0) label = name;

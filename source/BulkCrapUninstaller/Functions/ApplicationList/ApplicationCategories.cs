@@ -3,7 +3,6 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Functions.ApplicationList;
 
-// The sidebar and legend describe the full inventory, even while a search hides rows.
 internal readonly struct ApplicationCategories
 {
     internal bool StoreApps { get; }

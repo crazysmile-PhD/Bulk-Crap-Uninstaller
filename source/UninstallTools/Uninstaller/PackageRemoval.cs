@@ -7,8 +7,6 @@ using UninstallTools.Factory;
 
 namespace UninstallTools.Uninstaller;
 
-// Display strings, cached properties and package descriptions are never executed.
-// A new installation with the same name must be reviewed again.
 internal sealed class PackageRemoval
 {
     internal readonly record struct FileSnapshot
@@ -50,7 +48,6 @@ internal sealed class PackageRemoval
             throw new InvalidDataException("The package manager cannot remove itself.");
     }
 
-    // PowerShell is supplied by Windows 11. Never search PATH, load a profile or relax policy.
     private string Executable => _manifest.HasValue
         ? WindowsCommands.PowerShell
         : _manager.Path;

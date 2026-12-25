@@ -67,7 +67,6 @@
   </data>
   <data name="saveFileDialog1.Filter" xml:space="preserve">
     <value>Besedilne datoteke|*.txt</value>
-    <comment>keep the |*.txt</comment>
   </data>
   <data name="saveFileDialog1.Title" xml:space="preserve">
     <value>Shrani podatke v datoteko</value>

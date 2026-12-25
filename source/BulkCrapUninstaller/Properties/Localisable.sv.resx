@@ -76,7 +76,6 @@
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> Portable</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Säkerhetskopiering av registret misslyckades, vill du fortsätta ändå?</value>
@@ -92,7 +91,6 @@
 
 Feldetaljer:
 </value>
-    <comment>Add space or newline afterwards and two newlines before</comment>
   </data>
   <data name="MessageBoxes_BackupRegistryQuestion_Message" xml:space="preserve">
     <value>Vill du skapa en säkerhetskopia av registret innan du fortsätter?</value>
@@ -125,7 +123,6 @@ Filer och kataloger kommer att flyttas till papperskorgen, du kan återställa d
   </data>
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Ny version {0} är tillgänglig, vill du uppgradera nu?</value>
-    <comment>0 is version number</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Avinstallera med Msi</value>
@@ -153,7 +150,6 @@ Filer och kataloger kommer att flyttas till papperskorgen, du kan återställa d
   </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEBUG</value>
-    <comment>keep space in front</comment>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Borttagning av skräp/efterlämnade filer</value>
@@ -186,7 +182,6 @@ Filer och kataloger kommer att flyttas till papperskorgen, du kan återställa d
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
     <value>BCUninstaller avinstallerar {0} app(ar)</value>
-    <comment>0 is the uninstaller count</comment>
   </data>
   <data name="MessageBoxes_Title_Rename_uninstaller" xml:space="preserve">
     <value>Döp om avinstallationsprogram</value>
@@ -197,7 +192,6 @@ Filer och kataloger kommer att flyttas till papperskorgen, du kan återställa d
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Kontrollera att du inte har inkluderat något av följande tecken:
 {0}</value>
-    <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
     <value>Vill du leta efter kvarlämnade filer från utförda avinstallation(er)?</value>
@@ -222,8 +216,6 @@ Filer och kataloger kommer att flyttas till papperskorgen, du kan återställa d
   </data>
   <data name="MessageBoxes_OpenDirectoriesMessageBox_OpenMultiple" xml:space="preserve">
     <value>Denna åtgärd kommer att öppna {0} kataloger samtidigt, är du säker på att du vill fortsätta?</value>
-    <comment>0 is number of directories to open
-</comment>
   </data>
   <data name="MessageBoxes_Title_Search_online" xml:space="preserve">
     <value>Sök online</value>
@@ -299,20 +291,17 @@ Filer och kataloger kommer att flyttas till papperskorgen, du kan återställa d
 {0}
 
 För att ändra dessa poster behöver du inaktivera avinstalleringsskyddet från inställningssidofältet. Du kan ta bort dem från uppgiften och fortsätta med andra objekt om du vill.</value>
-    <comment>0 names of protected uninstallers</comment>
   </data>
   <data name="MessageBoxes_ProtectedItemError_Details" xml:space="preserve">
     <value>Skyddad post: {0}
 
 För att ändra denna post behöver du inaktivera avinstalleringsskyddet från inställningspanelen.</value>
-    <comment>0 name of protected uninstaller</comment>
   </data>
   <data name="MessageBoxes_QuietUninstallersNotAvailableQuestion_Details" xml:space="preserve">
     <value>Följande objekt saknar tysta avinstallationsprogram:
 {0}
 
 Vill du använda synliga avinstallationsprogram för dessa objekt, eller ska de tas bort från uppgiften?</value>
-    <comment>0 is names of non-quiet uninstallers</comment>
   </data>
   <data name="MessageBoxes_Title_Quiet_uninstall" xml:space="preserve">
     <value>Tyst avinstallation</value>
@@ -337,11 +326,9 @@ Vill du använda synliga avinstallationsprogram för dessa objekt, eller ska de 
   </data>
   <data name="UninstallProgressWindow_TaskDone" xml:space="preserve">
     <value>Uppgiften avslutad</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="UninstallProgressWindow_Uninstalling" xml:space="preserve">
     <value>Avinstallerar</value>
-    <comment>Shown on the status bar</comment>
   </data>
   <data name="MessageBoxes_RememberChoiceCheckbox" xml:space="preserve">
     <value>Kom ihåg val</value>
@@ -384,24 +371,19 @@ Vill du använda synliga avinstallationsprogram för dessa objekt, eller ska de 
   </data>
   <data name="MainWindow_Statusbar_StatusReady" xml:space="preserve">
     <value>Klar</value>
-    <comment>Shows up when nothing else is displayed on the status bar.</comment>
   </data>
   <data name="MainWindow_Statusbar_StatusSelection" xml:space="preserve">
     <value>{0} avinstallerare valda</value>
-    <comment>{0} is a number of selected uninstallers</comment>
   </data>
   <data name="MainWindow_Statusbar_Total" xml:space="preserve">
     <value>{0} avinstallerare totalt, {1}</value>
-    <comment>{0} is a number of all uninstallers, {1} is a long file size (123 Megabytes)</comment>
   </data>
   <data name="MessageBoxes_ExternalCommandFailed_Message" xml:space="preserve">
     <value>Följande kommando misslyckades med att utföras:
 {0}</value>
-    <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Standard</value>
-    <comment>Used in language select box when you want to use the system language</comment>
   </data>
   <data name="MessageBoxes_RestartNeededForSettingChangeQuestion_Details" xml:space="preserve">
     <value>Vissa inställningar kommer inte att träda i kraft förrän appen har startats om.</value>
@@ -417,7 +399,6 @@ Vill du använda synliga avinstallationsprogram för dessa objekt, eller ska de 
   </data>
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Bearbetar upptäckta appar, {0} kvar...</value>
-    <comment>{1} = how many application uninstallers still need to be processed</comment>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>En annan avinstallation är redan igång. Vänligen vänta tills den är klar och försök sedan igen.</value>
@@ -430,10 +411,6 @@ Positiva:
 
 Negativa:
 {2}</value>
-    <comment>{0} - Rating as a string
-{1} - List of strings of positive parts of the rating
-{2} - List of strings of negative parts of the rating
-The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemove_Details_Title" xml:space="preserve">
     <value>Betygdetaljer</value>
@@ -446,14 +423,12 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Uppdaterar startinformation…</value>
-    <comment>Shown when refreshing autostart information of the uninstallers</comment>
   </data>
   <data name="MessageBoxes_OpenDirectories_NoDirsToOpen" xml:space="preserve">
     <value>Inga kataloger att öppna</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Inte tillgängligt</value>
-    <comment>Used on application list when value is not available</comment>
   </data>
   <data name="MessageBoxes_RatingErrorTitle" xml:space="preserve">
     <value>Betyg är inte tillgängligt</value>
@@ -466,7 +441,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="RateTitle_Counted" xml:space="preserve">
     <value>{0} appar</value>
-    <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Följande avinstallationer misslyckades att köras, troligen på grund av en kollision. Vänligen vänta tills andra avinstallationsprogram har slutförts och försök igen.
@@ -593,15 +567,12 @@ Du kan försöka inaktivera kollisionsdetektering i inställningarna, men det re
   </data>
   <data name="UninstallerListDoubleClickAction_DoNothing" xml:space="preserve">
     <value>Gör ingenting</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Properties" xml:space="preserve">
     <value>Öppnar egenskaper</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="UninstallerListDoubleClickAction_Uninstall" xml:space="preserve">
     <value>Avinstallationer</value>
-    <comment>Option for "Double clicking in application list..."</comment>
   </data>
   <data name="ReportGitHub" xml:space="preserve"><value>BCU öppnar ett utkast på GitHub med versioner och feltyp och markerar ZIP-filen i Utforskaren. Kontrollera filen innan du bifogar den.</value></data>
   <data name="ReportCrash" xml:space="preserve"><value>BCU stängs på grund av ett allvarligt fel.</value></data>

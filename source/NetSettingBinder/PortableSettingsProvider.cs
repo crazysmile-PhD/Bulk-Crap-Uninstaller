@@ -9,12 +9,6 @@ using System.Xml;
 #nullable enable
 namespace Klocman.Binding.Settings
 {
-    /// <summary>
-    /// License: The Code Project Open License (CPOL) 1.02
-    /// 18 Oct 2007 - CodeChimp - Public VB release
-    /// Mar 26, 2016 - HakanL - Converted project to C#, cleanup
-    /// 2010-2018 - Marcin Szeniak - Bugfixes, cleanup, improvements
-    /// </summary>
     public class PortableSettingsProvider : SettingsProvider
     {
 
@@ -70,7 +64,6 @@ namespace Klocman.Binding.Settings
             }
             catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
             {
-                // A missing file is normal at first launch.
             }
             catch (Exception ex) when (!forSave && ex is IOException or UnauthorizedAccessException or XmlException)
             {
@@ -116,8 +109,6 @@ namespace Klocman.Binding.Settings
                     GetOrCreateChild(parent, value.Name).InnerText = serialized.ToString() ?? string.Empty;
                 }
 
-                // Publish only a complete document. A locked file or a malformed input
-                // is reported to the caller and must never be deleted on startup.
                 LocalFile.Replace(filename, stream =>
                 {
                     using var writer = XmlWriter.Create(stream, new XmlWriterSettings

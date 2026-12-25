@@ -61,7 +61,6 @@
   </resheader>
   <data name="Unknown" xml:space="preserve">
     <value>Ismeretlen</value>
-    <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
   <data name="SelectAll" xml:space="preserve">
     <value>Mindet kijelöl</value>

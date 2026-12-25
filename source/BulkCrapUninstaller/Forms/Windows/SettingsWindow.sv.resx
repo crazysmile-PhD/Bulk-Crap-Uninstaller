@@ -67,7 +67,6 @@
   </data>
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Färgblind läge</value>
-    <comment>Switches colors to be better for color-blind people</comment>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Dubbelklicka i applistan</value>
@@ -184,7 +183,6 @@ BCU kommer att vänta tills det aktuella kommandot är klart innan det kör näs
   </data>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Skanna flyttbara enheter</value>
-    <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
   </data>
   <data name="checkBoxAutoInstallFolderDetect.Text" xml:space="preserve">
     <value>Försök att automatiskt upptäcka anpassade installationsmappar</value>

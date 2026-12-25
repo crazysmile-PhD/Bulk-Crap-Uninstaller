@@ -7,8 +7,6 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory;
 
-// An exact match outranks every combination of metadata scores. Keep the original
-// inventory order for ties, including ties between different kinds of exact match.
 internal sealed class EntryMatchIndex
 {
     private readonly Dictionary<string, SortedSet<int>> _locations = new(StringComparer.OrdinalIgnoreCase);
@@ -28,7 +26,6 @@ internal sealed class EntryMatchIndex
 
     internal int Find(ApplicationUninstallerEntry entry)
     {
-        // Package actions are intentionally never imported into another entry.
         if (entry.Package != null) return -1;
         var first = int.MaxValue;
         if (!string.IsNullOrEmpty(entry.InstallLocation))
@@ -40,8 +37,6 @@ internal sealed class EntryMatchIndex
         if (!string.IsNullOrEmpty(entry.UninstallString))
             Probe(_commands, PathTools.NormalizePath(entry.UninstallString));
         if (first != int.MaxValue) return first;
-        // An orphan with an explicit location is never an alias of an unrelated
-        // installation with a similar name. Avoid the full fuzzy search on misses.
         if (entry.IsOrphaned && !string.IsNullOrEmpty(entry.InstallLocation)) return -1;
 
         var best = -1;
@@ -69,8 +64,6 @@ internal sealed class EntryMatchIndex
         }
     }
 
-    // A common folder is not evidence that two uninstallers own each other's files.
-    // Keep conflicting targets visible to the ownership check, even on an exact path hit.
     private static bool CanCombine(ApplicationUninstallerEntry left, ApplicationUninstallerEntry right, bool exactMatch)
     {
         if (left.Package != null || right.Package != null) return false;
@@ -86,12 +79,10 @@ internal sealed class EntryMatchIndex
         if (left.UninstallPossible && right.UninstallPossible)
             return string.Equals(left.UninstallString, right.UninstallString, StringComparison.Ordinal);
 
-        // Metadata similarity alone must not import executable actions or cleanup targets.
         return exactMatch || (!left.UninstallPossible && !right.UninstallPossible &&
             !left.IsRegistered && !right.IsRegistered);
     }
 
-    // A merge can replace the location or command. Remove old keys before the copy.
     internal void Update(int index, bool add)
     {
         var entry = _entries[index];
@@ -112,12 +103,9 @@ internal sealed class EntryMatchIndex
         }
     }
 
-    // A command-line argument or a sibling with a common prefix is not an installation.
     internal static IEnumerable<string> UninstallerParents(ApplicationUninstallerEntry entry)
     {
         var path = DirectoryKey(entry.UninstallerLocation);
-        // A UNC share root need not end in a separator. Neither it nor a drive
-        // root can identify an individual installation.
         while (path != null && Path.GetDirectoryName(path) is { } parent)
         {
             yield return path;

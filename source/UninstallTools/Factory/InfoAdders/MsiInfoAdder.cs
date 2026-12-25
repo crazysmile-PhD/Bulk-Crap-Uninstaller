@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Concurrent;
@@ -43,7 +38,6 @@ namespace UninstallTools.Factory.InfoAdders
 
         internal static void ApplyProperties(ApplicationUninstallerEntry entry, MsiProduct product)
         {
-            // MSI fallbacks are ordered. Never replace a usable version string with the packed integer.
             if (string.IsNullOrEmpty(entry.RawDisplayName) &&
                 (product.GetProperty("InstalledProductName") ?? product.GetProperty("ProductName")) is { } name)
                 entry.RawDisplayName = name;

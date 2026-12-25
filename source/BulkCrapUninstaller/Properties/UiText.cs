@@ -6,8 +6,6 @@ using System.Text;
 
 namespace BulkCrapUninstaller.Properties;
 
-// Only resource templates belong in this cache. Keying on the translated
-// template lets the UI switch languages without reusing an old translation.
 internal static class UiText
 {
     private static readonly ConcurrentDictionary<string, CompositeFormat> Formats = new(StringComparer.Ordinal);

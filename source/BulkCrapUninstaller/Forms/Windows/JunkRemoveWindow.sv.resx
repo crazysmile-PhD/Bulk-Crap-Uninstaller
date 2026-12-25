@@ -106,11 +106,9 @@
   </data>
   <data name="exportDialog.Title" xml:space="preserve">
     <value>Exportera lista av rester</value>
-    <comment>leftover=rimanenti</comment>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>Text filer|*.txt</value>
-    <comment>keep the |*.txt</comment>
   </data>
   <data name="DirectCleanupIntro" xml:space="preserve">
     <value>Avmarkera det du vill behålla. Mappar raderas tillsammans med innehållet.</value>

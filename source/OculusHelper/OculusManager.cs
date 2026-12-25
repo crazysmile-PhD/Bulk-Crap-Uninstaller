@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2018 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -142,7 +137,6 @@ namespace OculusHelper
 
         private static string? ReadManifestValue(JsonElement json, string name)
         {
-            // XElement.Element previously selected the first matching child.
             foreach (var property in json.EnumerateObject())
             {
                 if (!property.NameEquals(name)) continue;
@@ -160,8 +154,6 @@ namespace OculusHelper
         internal static bool IsSingleDirectoryName([NotNullWhen(true)] string? name) =>
             GameClient.IsSingleDirectoryName(name);
 
-        // This is lexical validation for metadata discovery, not proof of physical
-        // identity and not authority to delete or move the returned object.
         internal static string? ResolveContainedLaunchPath(string? installLocation, string? launchFile)
         {
             if (string.IsNullOrWhiteSpace(installLocation) || !Path.IsPathFullyQualified(installLocation) ||

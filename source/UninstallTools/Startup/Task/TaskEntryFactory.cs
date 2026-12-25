@@ -1,8 +1,3 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -23,8 +18,6 @@ public static class TaskEntryFactory
                 yield return new TaskEntry(task, command);
     }
 
-    // Deleting a task deletes every action. A match for a single executable in
-    // a multi-action task must never claim ownership of the rest.
     internal static ProcessStartCommand? SingleAction(string xml)
     {
         using var input = new StringReader(xml);
