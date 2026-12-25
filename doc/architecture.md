@@ -127,10 +127,11 @@ Scheduler. Names alone cannot authorize removing a startup entry.
 `JunkManager.CreateDefaultJunkScanners` follows the selected application's
 known locations, registrations, startup entries, shortcuts and vendor IDs.
 The [evidence map](cleanup.md) describes the lookups, exclusions and work
-limits. When enabled, `RegistryNameHints` adds unchecked, nonrecursive registry
-suggestions after uninstall. It lists each publisher's immediate subkeys
-once per batch. Only the separate manual search builds a wider index of
-directories, shell registrations and software keys. `FindProgramFilesJunk` is a separate
+limits. The desktop deep scan adds unchecked, nonrecursive registry name
+suggestions, product data folders, shell registrations and an index of
+shortcuts. It checks named paths in app data roots without indexing
+unrelated folders. The separate manual search builds a wider index of
+directories and software keys. `FindProgramFilesJunk` is a separate
 orphan search. Scanners propose candidates. `RemovalPolicy` checks protected
 paths and the current inventory before showing or executing them.
 
@@ -159,6 +160,12 @@ pre-existing processes and releases duplicate handles between polls.
 Processes found only by installation directory are observation-only. The
 worker can wake on the launcher's exit when it is the only watched process.
 No timer or CPU sample triggers automatic termination.
+
+The desktop's separate preflight uses process paths and Windows Restart
+Manager to identify potential file owners. Closing an eligible process
+requires explicit selection. The process handle, start time, name, owner,
+session and critical status are checked before termination. This action
+does not change the uninstall worker's process tracking.
 
 ## Notes, identity and persistence
 

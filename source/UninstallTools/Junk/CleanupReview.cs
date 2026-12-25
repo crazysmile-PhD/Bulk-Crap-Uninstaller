@@ -15,6 +15,7 @@ namespace UninstallTools.Junk;
 public sealed class CleanupReview
 {
     private readonly InventorySnapshot _source;
+    private readonly bool _afterUninstall;
     private RemovalPolicy? _execution;
     private readonly Dictionary<FileSystemJunk, RemovalPlan?> _directories = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<RegistryKeyJunk, RegistryReview?> _registry = new(ReferenceEqualityComparer.Instance);
@@ -22,21 +23,24 @@ public sealed class CleanupReview
     private IJunkResult[]? _selection;
     private Dictionary<IJunkResult, List<IJunkResult>>? _pending;
     public IReadOnlyList<IJunkResult> Actions { get; private set; } = [];
+    internal int RemovedCount => _removed.Count;
     private readonly HashSet<IJunkResult> _removed = new(ReferenceEqualityComparer.Instance);
 
     public CleanupReview(InventorySnapshot source, Func<Action<Exception>, IEnumerable<IJunkResult>> scan,
-        BatchCleanupHistory? attempted = null)
+        BatchCleanupHistory? attempted = null, bool afterUninstall = false)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(scan);
         if (!source.CanClean) throw new InvalidOperationException("Cleanup requires a complete, nonempty inventory.");
         _source = source;
         _attempted = attempted;
+        _afterUninstall = afterUninstall;
         var warnings = new List<Exception>();
-        Candidates = scan(warnings.Add).Where(x => attempted?.Contains(x) != true).ToList();
-        var policy = new RemovalPolicy(source.Entries, source.CustomProgramFiles);
+        var candidates = scan(warnings.Add).Where(x => attempted?.Contains(x) != true).ToList();
+        var policy = new RemovalPolicy(source.Entries, source.CustomProgramFiles, afterUninstall);
         var budget = ScanBudget.FileTree();
-        foreach (var item in Candidates)
+        var dataBudget = ScanBudget.FileTree();
+        foreach (var item in candidates)
         {
             try
             {
@@ -49,7 +53,18 @@ public sealed class CleanupReview
                 }
                 else if (item is FileSystemJunk { Path: DirectoryInfo } folder)
                 {
-                    if (policy.IsWholeInstallation(folder))
+                    if (folder.Source is ApplicationDataHints)
+                    {
+                        try
+                        {
+                            _directories.Add(folder, FolderRemoval.Review(folder.ReviewedPath, budget: dataBudget));
+                        }
+                        catch (Exception ex) when (ExternalFailure.Path(ex))
+                        {
+                            System.Diagnostics.Trace.WriteLine(ex);
+                        }
+                    }
+                    else if (policy.IsWholeInstallation(folder))
                     {
                         folder.ValidateForRemoval();
                         _directories.Add(folder, null);
@@ -65,6 +80,9 @@ public sealed class CleanupReview
             }
             catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }
         }
+        candidates.RemoveAll(item => item is FileSystemJunk { Source: ApplicationDataHints } data &&
+            !_directories.ContainsKey(data));
+        Candidates = candidates;
         Warnings = warnings;
     }
 
@@ -93,7 +111,7 @@ public sealed class CleanupReview
         if (!selected.All(available.Remove)) return false;
         var selection = CleanupSelection.Group(Candidates, selected);
         if (selection == null) return false;
-        var execution = new RemovalPolicy(current.Entries, current.CustomProgramFiles);
+        var execution = new RemovalPolicy(current.Entries, current.CustomProgramFiles, _afterUninstall);
         if (!selected.All(execution.Allows)) return false;
         _execution = execution;
         _selection = selected.ToArray();

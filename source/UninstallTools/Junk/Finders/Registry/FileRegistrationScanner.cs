@@ -75,6 +75,7 @@ internal sealed record FileRegistration(string Key, string File, string? Value, 
 internal sealed class FileRegistrationScanner(params string[] roots) : IReportingJunkCreator
 {
     private readonly TargetFileIndex<FileRegistration> _records = new();
+    internal bool SkipInaccessibleRecords { get; init; }
 
     public string CategoryName => Localisation.Junk_Registry_GroupName;
 
@@ -117,6 +118,10 @@ internal sealed class FileRegistrationScanner(params string[] roots) : IReportin
                             AddServer(key, name + @"\InprocServer32");
                             AddServer(key, name + @"\LocalServer32");
                         }
+                    }
+                    catch (Exception error) when (SkipInaccessibleRecords && error is UnauthorizedAccessException or System.Security.SecurityException)
+                    {
+                        System.Diagnostics.Trace.WriteLine(error);
                     }
                     catch (Exception error) when (ExternalFailure.Path(error) || error is InvalidDataException) { reportError(error); }
                 }

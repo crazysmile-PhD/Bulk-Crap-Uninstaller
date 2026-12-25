@@ -43,7 +43,7 @@
   <data name="groupBox1.Text" xml:space="preserve">
     <value>静默卸载</value>
   </data>
-  <data name="checkBoxRegistryReview.Text" xml:space="preserve">
-    <value>卸载后高级匹配可能残留的注册表项</value>
+  <data name="checkBoxDeepCleanup.Text" xml:space="preserve">
+    <value>卸载后深度扫描残留文件夹和注册表项</value>
   </data>
 </root>

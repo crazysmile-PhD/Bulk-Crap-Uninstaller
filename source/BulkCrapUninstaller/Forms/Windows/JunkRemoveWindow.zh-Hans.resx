@@ -120,6 +120,6 @@
     <value>仅名称匹配</value>
   </data>
   <data name="RegistryReviewIntro" xml:space="preserve">
-    <value>“仅名称匹配”的注册表项缺少安装路径。请只勾选你确认要移除的项目。</value>
+    <value>“仅名称匹配”的项目可能含有个人数据或属于其他软件，请确认后再勾选。</value>
   </data>
 </root>

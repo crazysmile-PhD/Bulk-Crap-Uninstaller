@@ -120,6 +120,6 @@
     <value>僅名稱相符</value>
   </data>
   <data name="RegistryReviewIntro" xml:space="preserve">
-    <value>「僅名稱相符」的登錄機碼缺少安裝路徑。請只勾選你確認要移除的項目。</value>
+    <value>「僅名稱相符」的項目可能含有個人資料或屬於其他軟體，請確認後再勾選。</value>
   </data>
 </root>

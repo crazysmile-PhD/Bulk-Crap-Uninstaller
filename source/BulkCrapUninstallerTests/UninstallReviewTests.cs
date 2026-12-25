@@ -152,11 +152,11 @@ public sealed class UninstallReviewTests
             WindowImage.Capture(window, "Review-zh-Hant.png");
 
             tabs.SelectedIndex = 2;
-            var option = window.Controls.Find("checkBoxRegistryReview", true).OfType<CheckBox>().Single();
+            var option = window.Controls.Find("checkBoxDeepCleanup", true).OfType<CheckBox>().Single();
             Assert.IsTrue(option.Visible);
             Assert.Contains("登錄機碼", option.Text);
-            Assert.AreEqual("False", BulkCrapUninstaller.Properties.Settings.Default.Properties["AdvancedRegistryReview"]!.DefaultValue);
-            WindowImage.Capture(window, "Registry-option-zh-Hant.png");
+            Assert.AreEqual("True", BulkCrapUninstaller.Properties.Settings.Default.Properties["DeepCleanup"]!.DefaultValue);
+            WindowImage.Capture(window, "Deep-cleanup-option-zh-Hant.png");
             start.PerformClick();
             Assert.AreEqual(0, tabs.SelectedIndex);
             Assert.IsEmpty(window.Results);

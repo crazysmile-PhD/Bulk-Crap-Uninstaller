@@ -355,6 +355,7 @@ namespace BulkCrapUninstaller.Forms
             this.SafeInvoke(() =>
             {
                 Visible = val;
+                if (val) RefreshSelectionSummary();
                 if (_listLegendWindow != null)
                 {
                     if (val)

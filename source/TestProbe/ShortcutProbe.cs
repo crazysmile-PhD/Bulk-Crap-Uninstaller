@@ -31,7 +31,7 @@ internal static class ShortcutProbe
         throw new InvalidDataException("A changed shortcut was accepted for cleanup.");
     }
 
-    private static void Write(string path, string exe, string arguments)
+    internal static void Write(string path, string exe, string arguments)
     {
         var link = new ShellLink();
         try

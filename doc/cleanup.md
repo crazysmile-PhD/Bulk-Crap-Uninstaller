@@ -2,8 +2,8 @@
 
 Choose the application once. Its registered uninstaller handles the installed
 components. After a confirmed uninstall, BCU refreshes the inventory, then
-offers directly related leftovers together. Clear any item you want to keep.
-Cancelling the cleanup leaves the remaining items in place.
+offers verified leftovers and optional data in a single review. Clear any
+item you want to keep. Cancelling leaves the remaining items in place.
 
 ## What connects an item to an application?
 
@@ -16,17 +16,29 @@ Cancelling the cleanup leaves the remaining items in place.
 | Installation directory | Compare the recorded folder with the current application's location and all remaining owners. Check protected locations, file identity and Windows Installer folder registrations. | A guessed folder, a shared root, a junction in the path or a matching name alone cannot establish ownership. |
 | Settings and startup entries | Probe exact software keys, registered clients and existing startup references. Confirm the referenced path belongs to the selected installation. Recheck the specific value or object before acting. | A sibling program from the same vendor can keep its settings. Indirect or ambiguous references stay out of normal cleanup. |
 
-The product name, publisher and folder name are lookup hints. The normal
-path tries specific key and shortcut names in known locations. A renamed
-shortcut or data in an unrelated directory can be missed. The optional
-advanced search covers more locations and can show uncertain matches.
+## Default desktop deep scan
 
-## Optional registry review after uninstall
+The uninstall wizard's **Settings** tab has **Deep scan for leftover data
+folders and registry keys after uninstall** on by default. Turn it off for
+the narrower direct checks. An existing preference to skip leftover searches
+still takes precedence. The console, separate manual search and simulation
+do not silently opt in to additional deletions.
 
-In the uninstall wizard, open **Settings** and enable **Advanced registry review
-after uninstall**. This desktop preference is off by default. It takes effect
-when you agree to look for leftovers after removing a registered application.
-The console and the separate manual search keep their existing behavior.
+In addition to the direct checks, BCU looks for renamed Start menu or
+desktop shortcuts and shell registrations pointing inside a confirmed
+installation. When the original registration is gone, it also looks for
+exact product folder names directly under Roaming, Local, LocalLow and
+ProgramData or one level below a known publisher. It checks the registered
+name and its version-trimmed form. Conflicting products, generic folders,
+links and overlapping installations are excluded. A match may contain
+settings, saves or personal files. **Name match only** folders start
+unchecked. Before recycling, BCU rechecks the missing registration and
+the reviewed contents. The deep scan skips inaccessible individual shell
+records and omits optional data folders it cannot fully review within the
+file-tree limits. This search does not cover all products with
+unrelated data folder names or data under other users' profiles.
+
+### Registry suggestions
 
 For example, after removing Northwind's ExampleEditor, BCU can show
 `HKCU\Software\ExampleEditor` or `HKCU\Software\Northwind\ExampleEd` even
@@ -34,7 +46,7 @@ if neither key records an install path. Under the user and machine software
 roots, including their 32-bit views, BCU probes exact product names. Only
 inside a known publisher branch does it list immediate children and consider
 product prefixes of at least five characters. It reads each publisher's list
-once per batch. This option never starts a drive or registry-wide search.
+once per batch. This lookup stays within the software roots and the publisher branches.
 
 A name match cannot establish ownership. Keys with subkeys, recognized
 location fields or conflicting product names stay out of these suggestions.
@@ -65,6 +77,35 @@ On the disposable Windows Installer fixture, Windows returned error 1627
 was removed. BCU accepts only a successful product lookup before uninstall.
 After removal it rechecks the file identity and contents and the missing
 product. A changed shortcut stays in place.
+
+## Running programs and files in use
+
+Before uninstalling, before an interactive retry after a batch ends and
+before removing selected files, BCU checks for running programs. It can
+ask Windows Restart Manager which processes hold files that could not be
+opened for deletion. The read-only check looks at up to 4,096 entries,
+4 MiB of path text and 256 locked files per pass. It may miss other
+locks, including inaccessible files and locks acquired after the check.
+
+Save your work and exit the programs normally when possible. The separate
+force-close dialog starts with nothing selected. It only offers eligible
+processes in the current user's session. BCU rechecks the creation time
+and process identity before terminating each selection. It never closes
+a process tree or an arbitrary file handle. System processes, services
+and the desktop shell are excluded. If a process cannot be ended, close it
+manually and retry. Changes to reviewed data can require a fresh scan.
+
+## Reproduce the Windows Installer comparison
+
+Build the Release tests on Windows and run
+`dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll deep-cleanup-fixture`
+from the repository root in an interactive desktop session. This explicitly
+installs and removes a unique per-user MSI. The probe adds a renamed shortcut,
+a roaming data folder and an HKCU key, runs Windows Installer removal, compares
+the two scans and explicitly selects only the three verified test items.
+It checks the neighboring folder and key remain intact. In a noninteractive
+service session the probe reports when Windows recycling cannot be tested.
+The fixture measures known leftovers and cannot predict results for every app.
 
 ## Limits on optional work
 

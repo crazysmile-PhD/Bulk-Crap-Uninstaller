@@ -609,4 +609,10 @@
   <data name="ReportCrash" xml:space="preserve"><value>BCU 遇到严重错误，即将关闭。</value></data>
   <data name="OpenReleasePage" xml:space="preserve"><value>要打开 GitHub 发布页面下载更新吗？</value></data>
   <data name="PowerShellFileFilter" xml:space="preserve"><value>PowerShell 脚本|*.ps1</value></data>
+  <data name="CheckingFileLocks" xml:space="preserve">
+    <value>正在检查哪些程序占用所选文件</value>
+  </data>
+  <data name="DeepCleanupResult" xml:space="preserve">
+    <value>上次深度扫描找到 {0} 项，已移除 {1} 项</value>
+  </data>
 </root>

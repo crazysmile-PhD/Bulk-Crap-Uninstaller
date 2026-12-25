@@ -43,7 +43,7 @@
   <data name="groupBox1.Text" xml:space="preserve">
     <value>靜默卸載</value>
   </data>
-  <data name="checkBoxRegistryReview.Text" xml:space="preserve">
-    <value>進階比對卸載後可能殘留的登錄機碼</value>
+  <data name="checkBoxDeepCleanup.Text" xml:space="preserve">
+    <value>解除安裝後深度掃描殘留資料夾與登錄機碼</value>
   </data>
 </root>

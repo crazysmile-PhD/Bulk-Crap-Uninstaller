@@ -391,7 +391,7 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [STATestMethod]
-    public void PathlessRegistrySuggestionsAreVisibleButRequireAnExplicitCheck()
+    public void DataAndRegistrySuggestionsAreVisibleButRequireAnExplicitCheck()
     {
         var original = CultureInfo.CurrentUICulture;
         try
@@ -405,20 +405,23 @@ public sealed class WinFormsCleanupSafetyTests
                 new RegistryNameHints([app]));
             hint.Confidence.Add(0);
 
-            using var window = new JunkRemoveWindow([direct, hint], true, targeted: true);
+            var data = new FileSystemJunk(_folder, app,
+                new UninstallTools.Junk.Finders.Drive.ApplicationDataHints([app], []));
+            data.Confidence.Add(new ConfidenceRecord(0) { Ambiguous = true });
+            using var window = new JunkRemoveWindow([direct, hint, data], true, targeted: true);
             window.Show();
             Application.DoEvents();
             var list = (ModelListView<IJunkResult>)window.Controls.Find("objectListViewMain", true).Single();
-            Assert.HasCount(2, list.FilteredObjects);
+            Assert.HasCount(3, list.FilteredObjects);
             Assert.AreSame(direct, window.SelectedJunk.Single());
             Assert.IsFalse(list.CheckOnRowClick);
-            Assert.IsTrue(list.Items.Cast<ListViewItem>().Any(item => item.SubItems[1].Text == "僅名稱相符"));
+            Assert.AreEqual(2, list.Items.Cast<ListViewItem>().Count(item => item.SubItems[1].Text == "僅名稱相符"));
             Assert.AreSame(window.CancelButton, window.AcceptButton);
             WindowImage.Capture(window, "Registry-review-zh-Hant.png");
             list.SetChecks([hint]);
             Assert.AreSame(hint, window.SelectedJunk.Single());
 
-            using var onlyHint = new JunkRemoveWindow([hint], true, targeted: true);
+            using var onlyHint = new JunkRemoveWindow([data], true, targeted: true);
             Assert.IsEmpty(onlyHint.SelectedJunk);
             Assert.IsFalse(onlyHint.Controls.Find("buttonAccept", true).Single().Enabled);
         }

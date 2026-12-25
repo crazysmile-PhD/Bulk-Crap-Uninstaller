@@ -72,14 +72,14 @@
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Configuration.SettingsProviderAttribute(typeof(Klocman.Binding.Settings.PortableSettingsProvider))]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
-        public bool AdvancedRegistryReview {
+        public bool DeepCleanup {
             get {
-                return ((bool)(this["AdvancedRegistryReview"]));
+                return ((bool)(this["DeepCleanup"]));
             }
             set {
-                this["AdvancedRegistryReview"] = value;
+                this["DeepCleanup"] = value;
             }
         }
         

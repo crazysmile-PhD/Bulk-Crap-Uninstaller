@@ -29,9 +29,17 @@ English and Traditional Chinese.
    count after changing a filter. Hidden applications lose their checks.
 2. Choose **Uninstall**. Review the applications and actions, then start the
    batch. Follow any prompts from Windows or the publisher.
-3. After a confirmed removal, BCU checks for [directly related leftovers](doc/cleanup.md).
-   Clear anything you want to keep. **A checked folder includes all its files,
-   including personal settings and saves.** Cancel to leave the leftovers in place.
+3. If an app or file is in use, save your work and close the listed programs.
+   For an unresponsive program, choose **Choose processes to end…**, verify
+   the names and process IDs, and check only the processes you intend to end.
+   **Force closing can lose unsaved work.** BCU continues when they exit.
+4. After a confirmed removal the desktop app runs a [deep scan](doc/cleanup.md)
+   by default. It checks for leftover app data, registry entries, broken
+   shortcuts and startup references. **Name match only** suggestions start
+   unchecked. Check them only after inspecting the paths. A checked folder
+   includes everything inside it, including personal settings and saves.
+   Cancel to leave the leftovers in place. The toolbar shows the last deep
+   scan's item counts when no applications are selected.
 
 A confirmed installation directory can be reviewed as one item without a
 list of its executables. Portable discovery, measuring missing sizes and

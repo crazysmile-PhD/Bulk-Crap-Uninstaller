@@ -122,7 +122,7 @@ internal static class InstallerProbe
         Console.WriteLine($"Verified protected folder and advertised shortcut for {id:B} before and after uninstall.");
     }
 
-    private static ApplicationUninstallerEntry ReadRegistration(Guid id)
+    internal static ApplicationUninstallerEntry ReadRegistration(Guid id)
     {
         var factory = new RegistryFactory([id]);
         foreach (var root in RegistryFactory.GetUninstallRoots())
@@ -144,7 +144,7 @@ internal static class InstallerProbe
         return 0;
     }
 
-    private static void CreatePackage(string path, Guid id, string? relatedVersion = null)
+    internal static void CreatePackage(string path, Guid id, string? relatedVersion = null)
     {
         var source = Path.GetDirectoryName(path)!;
         File.WriteAllText(Path.Combine(source, "proof.txt"), id.ToString("D"));

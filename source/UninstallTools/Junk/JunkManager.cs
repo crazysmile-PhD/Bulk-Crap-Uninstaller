@@ -16,7 +16,7 @@ using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Junk
 {
-    public enum JunkSearchMode { Targeted, IncludeRegistryNames, Extended }
+    public enum JunkSearchMode { Targeted, IncludeRegistryNames, Extended, Deep }
 
     public static class JunkManager
     {
@@ -77,7 +77,17 @@ namespace UninstallTools.Junk
             var scanners = mode == JunkSearchMode.Extended
                 ? CreateExtendedJunkScanners(programFileRoots)
                 : CreateDefaultJunkScanners(programFileRoots);
-            if (mode == JunkSearchMode.IncludeRegistryNames)
+            if (mode == JunkSearchMode.Deep)
+            {
+                scanners = scanners.Append(new ApplicationDataHints(batch, UninstallToolsGlobalConfig.ApplicationDataDirs));
+                if (batch.Any(app => app.ConfirmedInstallLocation != null && !app.IsProtected && app.Package == null))
+                    scanners = scanners.Append(new ShortcutJunk())
+                        .Append(new FileRegistrationScanner(SoftwareRegKeyScanner.KeyLm, SoftwareRegKeyScanner.KeyCu)
+                        {
+                            SkipInaccessibleRecords = true
+                        });
+            }
+            if (mode is JunkSearchMode.IncludeRegistryNames or JunkSearchMode.Deep)
                 scanners = scanners.Append(new RegistryNameHints(batch, SoftwareRegKeyScanner.DefaultRoots().ToArray()));
 
             return ScanWith(batch, allUninstallers, progressCallback, scanners, reportError, programFileRoots)
@@ -85,7 +95,9 @@ namespace UninstallTools.Junk
         }
 
         internal static bool IsTargetedResult(IJunkResult item) =>
-            item.Confidence.HasDirectEvidence || item.Source is RegistryNameHints;
+            item.Confidence.HasDirectEvidence || IsNameHint(item);
+
+        internal static bool IsNameHint(IJunkResult item) => item.Source is RegistryNameHints or ApplicationDataHints;
 
 
         public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners(IReadOnlyCollection<string> programFileRoots)

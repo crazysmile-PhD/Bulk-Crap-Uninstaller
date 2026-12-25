@@ -18,7 +18,6 @@ using Klocman.Tools;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
-using UninstallTools.Junk.Finders.Registry;
 
 namespace BulkCrapUninstaller.Forms
 {
@@ -385,7 +384,7 @@ namespace BulkCrapUninstaller.Forms
             headerConfTitle.Font = _headingFont;
             headerConfTitle.Padding = new Padding(0, 0, 0, 8);
             headerIntro.Text = labels.GetString("DirectCleanupIntro", CultureInfo.CurrentUICulture);
-            var hasNameHints = _candidates.Any(item => item.Source is RegistryNameHints);
+            var hasNameHints = _candidates.Any(JunkManager.IsNameHint);
             if (hasNameHints)
                 headerIntro.Text += Environment.NewLine + labels.GetString("RegistryReviewIntro", CultureInfo.CurrentUICulture);
             headerIntro.Padding = new Padding(0, 0, 0, 12);
@@ -398,7 +397,7 @@ namespace BulkCrapUninstaller.Forms
             }
 
             var nameMatch = labels.GetString("RegistryNameMatch", CultureInfo.CurrentUICulture);
-            olvColumnSafety.Value = item => item.Source is RegistryNameHints ? nameMatch : item.Source?.CategoryName ?? CommonStrings.Unknown;
+            olvColumnSafety.Value = item => JunkManager.IsNameHint(item) ? nameMatch : item.Source?.CategoryName ?? CommonStrings.Unknown;
             olvColumnSafety.Text = labels.GetString("DirectCleanupType", CultureInfo.CurrentUICulture);
             olvColumnSafety.Width = LogicalToDeviceUnits(154);
             olvColumnUninstallerName.Text = UninstallTools.Properties.Localisation.DisplayName;

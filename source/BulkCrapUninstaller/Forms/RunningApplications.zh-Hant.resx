@@ -7,4 +7,9 @@
   <data name="Heading" xml:space="preserve"><value>請先關閉這些程式</value></data>
   <data name="Continue" xml:space="preserve"><value>仍要繼續</value></data>
   <data name="Details" xml:space="preserve"><value>請儲存工作並關閉下列程式，BCU 會自動繼續。直接繼續可能讓檔案無法移除，或使未儲存的資料遺失。</value></data>
+  <data name="Choose" xml:space="preserve"><value>選擇要結束的行程…</value></data>
+  <data name="Warning" xml:space="preserve"><value>請只勾選要結束的行程。強制結束會讓未儲存的資料立即遺失，也可能中斷其他應用程式。受保護的行程已排除。</value></data>
+  <data name="Force" xml:space="preserve"><value>強制結束所選行程</value></data>
+  <data name="Closing" xml:space="preserve"><value>正在結束所選行程</value></data>
+  <data name="Failed" xml:space="preserve"><value>BCU 無法結束此行程。請儲存工作並手動關閉程式後再試一次。</value></data>
 </root>

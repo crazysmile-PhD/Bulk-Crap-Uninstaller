@@ -13,7 +13,8 @@ using UninstallTools.Junk.Finders.Misc;
 
 namespace UninstallTools.Junk;
 
-internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inventory, IEnumerable<string> programRoots)
+internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inventory, IEnumerable<string> programRoots,
+    bool afterUninstall = false)
 {
     private readonly CleanupOwnership _owners = new(inventory);
     private readonly RemovalLocations _locations = new(programRoots);
@@ -28,6 +29,11 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
         folder.Application is { } app && PathTools.PathsEqual(folder.ReviewedPath, app.ConfirmedInstallLocation) &&
         _owners.HasExclusiveFolder(app) && RegistrationRemoved(app);
 
+    internal static bool CanSuggestByName(ApplicationUninstallerEntry target) =>
+        !target.IsProtected && target.Package == null &&
+        target.UninstallerKind is not (UninstallerType.WindowsFeature or UninstallerType.StoreApp or UninstallerType.Steam or UninstallerType.Oculus) &&
+        RegistrationRemoved(target);
+
     internal static bool RegistrationRemoved(ApplicationUninstallerEntry app) =>
         app is { IsRegistered: true, RegistryPath: { Length: > 0 } key } &&
         RegistryRemoval.IsRegistration(RegistryKeyJunk.CanonicalPath(key)) && app.IsRegistryKeyDefinitelyMissing() &&
@@ -36,6 +42,11 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
     internal bool Allows(IJunkResult item)
     {
         if (item.Application?.IsProtected == true || item.Application?.Package != null || !_owners.CanRemove(item)) return false;
+        if (afterUninstall && item.Application is { IsRegistered: true } removed &&
+            removed.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus) && !RegistrationRemoved(removed))
+            return false;
+        if (item.Source is ApplicationDataHints && (item.Application == null || !CanSuggestByName(item.Application)))
+            return false;
         if (item is FileSystemJunk folder && item.Application is { ConfirmedInstallLocation: null, InstallLocation: { } guess } &&
             (PathTools.IsFilesystemPathInsideBasePath(guess, folder.ReviewedPath, true) ||
              PathTools.IsFilesystemPathInsideBasePath(folder.ReviewedPath, guess, true))) return false;

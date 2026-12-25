@@ -592,6 +592,6 @@
     <value>Name match only</value>
   </data>
   <data name="RegistryReviewIntro" xml:space="preserve">
-    <value>Keys matched by name have no verified install path. Check only the ones you recognize.</value>
+    <value>Name matches may include personal data or belong to another app. Inspect them before checking.</value>
   </data>
 </root>

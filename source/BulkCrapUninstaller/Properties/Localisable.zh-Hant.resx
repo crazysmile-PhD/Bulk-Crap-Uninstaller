@@ -581,4 +581,10 @@
   <data name="ReportCrash" xml:space="preserve"><value>BCU 發生嚴重錯誤，將在關閉此視窗後結束。</value></data>
   <data name="OpenReleasePage" xml:space="preserve"><value>要開啟 GitHub 發行頁面下載更新嗎？</value></data>
   <data name="PowerShellFileFilter" xml:space="preserve"><value>PowerShell 指令碼|*.ps1</value></data>
+  <data name="CheckingFileLocks" xml:space="preserve">
+    <value>正在檢查哪些程式占用所選檔案</value>
+  </data>
+  <data name="DeepCleanupResult" xml:space="preserve">
+    <value>上次深度掃描找到 {0} 項，已移除 {1} 項</value>
+  </data>
 </root>

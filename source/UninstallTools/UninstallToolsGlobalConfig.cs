@@ -28,12 +28,17 @@ public static class UninstallToolsGlobalConfig
 
     internal static IEnumerable<string> JunkSearchDirs => JunkFolders.Paths;
 
+    internal static IEnumerable<string> ApplicationDataDirs => JunkFolders.Data;
+
     private static class JunkFolders
     {
+        internal static readonly string[] Data =
+            new[] { GetFolderPath(ApplicationData), GetFolderPath(CommonApplicationData),
+                    GetFolderPath(LocalApplicationData), RemovalLocations.LocalLow }
+                .OfType<string>().Where(WindowsCommands.IsDrivePath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         internal static readonly string[] Paths =
-            new[] { GetFolderPath(Programs), GetFolderPath(CommonPrograms), GetFolderPath(ApplicationData),
-                    GetFolderPath(CommonApplicationData), GetFolderPath(LocalApplicationData), RemovalLocations.LocalLow }
-                .OfType<string>().Where(Path.IsPathFullyQualified).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            new[] { GetFolderPath(Programs), GetFolderPath(CommonPrograms) }.Concat(Data)
+                .Where(Path.IsPathFullyQualified).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     public static IReadOnlyList<string> CaptureProgramFileRoots(IEnumerable<string> customProgramFiles)

@@ -27,9 +27,7 @@ internal sealed class RegistryNameHints(IReadOnlyCollection<ApplicationUninstall
 
     public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
     {
-        if (target.IsProtected || target.Package != null ||
-            target.UninstallerKind is UninstallerType.WindowsFeature or UninstallerType.StoreApp or UninstallerType.Steam or UninstallerType.Oculus ||
-            !RemovalPolicy.RegistrationRemoved(target)) yield break;
+        if (!RemovalPolicy.CanSuggestByName(target)) yield break;
 
         var products = TargetedReferences.ProductNames(target, null);
         if (products.Count == 0) yield break;

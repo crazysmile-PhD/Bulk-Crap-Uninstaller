@@ -36,11 +36,12 @@ Windows 11 24H2+ · x64 / ARM64 · .NET 11
 <li>Choose <strong>Uninstall</strong>. On the review screen, press <kbd>Space</kbd> to include or exclude an application, <kbd>Shift+Space</kbd> to toggle quiet mode when available, and <kbd>Alt+↑</kbd> or <kbd>Alt+↓</kbd> to change the order. Review the count and actions. Cancel has initial focus.</li>
 <li>Start the batch and follow any prompts from Windows or the publisher. Quiet mode can still require confirmation. If the result is unconfirmed, check the official client or refresh the list before trying again.</li>
 </ol>
+<p>If a program is in use, save your work and close it. For a stuck program, select <strong>Choose processes to end…</strong>, verify the names and process IDs, check the ones you want to end and choose <strong>Force close selected processes</strong>. Unsaved work can be lost. BCU continues once the programs close. System and protected processes are excluded.</p>
 <h3>Review leftovers</h3>
 <p>After a confirmed uninstall, BCU refreshes the list and checks for directly related items. Clear a check to keep an item. Choose <strong>Cancel</strong> to leave all leftovers in place. Cancelling cleanup cannot undo an uninstall.</p>
 <aside><strong>A checked folder includes everything inside it.</strong> This includes saves, personal files and changes made while you review the list. Clear the folder to keep those files. A registry backup covers registry data only.</aside>
 <p>BCU can offer an exclusively owned, confirmed installation folder as one item without listing its executables. Windows handles recycling and may ask for confirmation. Shared or uncertain locations can be omitted. An incomplete scan blocks cleanup. Manual searches can include weaker matches. Review their paths carefully.</p>
-<p>To look for registry settings without a recorded install path, open <strong>Settings</strong> on the uninstall review screen and enable <strong>Advanced registry review after uninstall</strong>. Agree to look for leftovers. <strong>Name match only</strong> rows start unchecked. Double-click a path to inspect the key. Check it only if you want to remove that key and its values.</p>
+<p>Deep scanning is on by default. It also checks app data folders, registry keys and renamed shortcuts. <strong>Name match only</strong> rows start unchecked. Double-click a path to inspect it before checking it. Turn off <strong>Deep scan for leftover data folders and registry keys after uninstall</strong> in the uninstall settings for a narrower scan. The toolbar shows the last scan's counts when no apps are selected.</p>
 <h3>Find missing applications or sizes</h3>
 <p>Open <strong>Settings → Detection</strong> with <kbd>Ctrl+P</kbd>. Enable <strong>Drives (detects unregistered apps)</strong> only if you need to find unregistered programs. This search reads directory contents. The Windows Update link opens Windows Settings.</p>
 <p>A missing size means the application did not supply an estimate. Select the applications and choose <strong>Calculate missing sizes for selected apps</strong> under More. Measuring folders can take time.</p>
@@ -64,11 +65,12 @@ Windows 11 24H2+ · x64 / ARM64 · .NET 11
 <li>選擇「解除安裝」，確認項目數量及操作。按 <kbd>空白鍵</kbd> 切換是否包含該程式。如果程式支援靜默卸載，按 <kbd>Shift+空白鍵</kbd> 即可切換。按 <kbd>Alt+↑</kbd> 或 <kbd>Alt+↓</kbd> 調整順序。視窗開啟時，焦點預設停在「取消」。</li>
 <li>開始後依照 Windows 或原廠的提示操作。即使啟用靜默卸載，也可能需要確認。如果無法驗證結果，請先到原廠用戶端查看，或重新整理清單。</li>
 </ol>
+<p>若有程式正在執行或占用檔案，請先儲存工作並關閉程式。程式無回應時，按「<strong>選擇要結束的行程…</strong>」，核對名稱與行程識別碼（PID），勾選後按「<strong>強制結束所選行程</strong>」。強制結束可能造成未儲存的內容遺失。程式結束後，BCU 會繼續。系統及受保護的行程不開放強制結束。</p>
 <h3>清理殘留項目</h3>
 <p>確認移除後，BCU 會重新整理程式清單，列出與程式直接相關的殘留項目。取消勾選就能保留該項目。按「取消」會保留所有殘留項目，已移除的程式則無法透過這個按鈕復原。</p>
 <aside><strong>勾選資料夾會一併移除裡面的所有檔案。</strong>這包括遊戲存檔、個人文件和確認期間新增的檔案。想保留這些資料，請取消勾選該資料夾。登錄備份只涵蓋登錄資料。</aside>
 <p>如果能確認安裝資料夾由這個程式獨用，BCU 就能把整個資料夾列為一項，無須逐一列出執行檔。Windows 負責資源回收筒的操作，可能會另行詢問。共用或歸屬不明的路徑可能不會列出。掃描不完整時會停止清理。手動搜尋可能列出關聯較弱的項目，移除前請確認路徑。</p>
-<p>若要找出缺少安裝路徑的登錄設定，在確認卸載時開啟「卸載設定」，勾選「<strong>進階比對卸載後可能殘留的登錄機碼</strong>」，卸載後同意搜尋殘留項目。「<strong>僅名稱相符</strong>」的機碼預設不勾選。按兩下路徑可檢視機碼。確定要移除該機碼及其所有值時才勾選。</p>
+<p>預設會深度掃描應用程式資料夾、登錄機碼及重新命名的捷徑。「<strong>僅名稱相符</strong>」的項目預設不勾選，請按兩下路徑檢查內容後再決定。若只要基本掃描，可在「卸載設定」中取消勾選「<strong>解除安裝後深度掃描殘留資料夾與登錄機碼</strong>」。未選取任何程式時，工具列會顯示上次深度掃描找到及移除的項目數。</p>
 <h3>找不到程式或看不到大小</h3>
 <p>按 <kbd>Ctrl+P</kbd> 開啟「設定」，切換到「掃描」。需要尋找未登錄程式時，再開啟「磁碟機（尋找未登錄的應用程式）」。這項搜尋會讀取資料夾內容。Windows Update 連結會開啟 Windows 設定。</p>
 <p>如果程式未提供大小估計值，請選取該程式，使用「更多操作」中的「計算所選程式缺少的大小資訊」。測量資料夾可能需要一些時間。</p>

@@ -230,7 +230,7 @@ internal sealed class BeginUninstallTaskWizard : Form
                 var apps = selected.Select(row => row.UninstallerEntry).ToArray();
                 var skipSteam = !selected.Any(row => row.IsSilentPossible);
                 UseWaitCursor = true;
-                var running = await Task.Run(() => RunningApplications.Find(apps, skipSteam, token), token).ConfigureAwait(true);
+                var running = await Task.Run(() => RunningApplications.Find(apps, _all, skipSteam, token), token).ConfigureAwait(true);
                 if (token.IsCancellationRequested || !Visible) return;
                 UseWaitCursor = false;
                 if (!RunningApplications.Confirm(this, running)) return;
