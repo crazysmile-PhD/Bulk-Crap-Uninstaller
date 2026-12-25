@@ -3,233 +3,79 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using Klocman.Extensions;
 
-namespace Klocman.Tools
+namespace Klocman.Tools;
+
+internal static class StringTools
 {
-    public static class StringTools
+    private static readonly string[] CompanySuffixes = ["corp", "corporation", "limited", "inc", "incorporated"];
+
+    // Names are a hint for matching. Never reduce two different editions, product numbers
+    // or publisher names to one simply because they share a prefix.
+    internal static string StripStringFromVersionNumber(string? input)
     {
-
-
-
-
-        public static int TryExtractPercentage(string toParse)
+        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+        var name = input.AsSpan().Trim();
+        var end = name.Length;
+        if (name[^1] == ')')
         {
-            var index = toParse.IndexOf('%');
-            if (index <= 0)
-                return -1;
-
-            var numIndex = -1;
-            for (var i = index - 1; i >= 0; i--)
+            int opening = name.LastIndexOf('(');
+            if (opening > 0)
             {
-                if (toParse[i] >= '0' && toParse[i] <= '9')
-                    numIndex = i;
-                else
-                    break;
+                var candidate = name[(opening + 1)..^1].Trim();
+                if (IsVersion(candidate)) end = opening;
             }
-
-            if (numIndex < index && numIndex >= 0)
-            {
-                var number = toParse.Substring(numIndex, index - numIndex);
-                int resultInt;
-                if (int.TryParse(number, out resultInt))
-                    return resultInt;
-            }
-
-            return -1;
         }
-
-
-
-
-
-        public static int CompareSimilarity(string s, string t)
+        else
         {
-            if (string.IsNullOrEmpty(s))
-            {
-                if (string.IsNullOrEmpty(t))
-                    return 0;
-                return t.Length;
-            }
-
-            if (string.IsNullOrEmpty(t))
-            {
-                return s.Length;
-            }
-
-            var n = s.Length;
-            var m = t.Length;
-            var d = new int[n + 1, m + 1];
-
-
-            for (var i = 0; i <= n; d[i, 0] = i++)
-            {
-            }
-            for (var j = 1; j <= m; d[0, j] = j++)
-            {
-            }
-
-            for (var i = 1; i <= n; i++)
-            {
-                for (var j = 1; j <= m; j++)
-                {
-                    var cost = t[j - 1] == s[i - 1] ? 0 : 1;
-                    var min1 = d[i - 1, j] + 1;
-                    var min2 = d[i, j - 1] + 1;
-                    var min3 = d[i - 1, j - 1] + cost;
-                    d[i, j] = Math.Min(Math.Min(min1, min2), min3);
-                }
-            }
-            return d[n, m];
+            var split = name.LastIndexOf(' ');
+            if (split > 0 && IsVersion(name[(split + 1)..])) end = split;
         }
-
-        public static IEnumerable<char> InvalidFileNameChars => Path.GetInvalidFileNameChars();
-
-        public static IEnumerable<char> InvalidPathChars => Path.GetInvalidPathChars();
-
-        public static IEnumerable<string> NewLineChars => new[] { Environment.NewLine, "\n", "\r" };
-
-
-
-
-
-
-
-
-
-
-
-        public static string GetUniqueName(string baseName, IEnumerable<string> otherItems)
+        if (end < name.Length)
         {
-            if (baseName == null)
-                throw new ArgumentNullException(nameof(baseName));
+            var prefix = name[..end].TrimEnd();
+            if (prefix.EndsWith(" version", StringComparison.OrdinalIgnoreCase))
+                prefix = prefix[..^8].TrimEnd();
+            if (!prefix.IsEmpty) name = prefix;
+        }
+        return name.Length == input.Length ? input : name.ToString();
+    }
 
-            baseName = baseName.Trim().SafeNormalize();
+    private static bool IsVersion(ReadOnlySpan<char> value)
+    {
+        var labeled = value.StartsWith("v", StringComparison.OrdinalIgnoreCase);
+        if (labeled) value = value[1..];
+        if (value.IsEmpty || !char.IsAsciiDigit(value[0]) || !char.IsAsciiDigit(value[^1])) return false;
+        var separator = false;
+        for (var i = 1; i < value.Length; i++)
+        {
+            if (char.IsAsciiDigit(value[i])) continue;
+            if (value[i] != '.' || !char.IsAsciiDigit(value[i - 1])) return false;
+            separator = true;
+        }
+        return labeled || separator;
+    }
 
-            if (otherItems == null)
-                return baseName;
-
-            var baseNameCounted = baseName;
-            var otherItemList = otherItems.Select(x => x.ToLower()).ToList();
-
-            for (var i = 0; i < int.MaxValue; i++)
+    internal static string PublisherName(string? publisher)
+    {
+        if (string.IsNullOrWhiteSpace(publisher)) return string.Empty;
+        var original = publisher.Replace("(R)", string.Empty, StringComparison.Ordinal);
+        var name = original.AsSpan().Trim().Trim(",. ");
+        while (!name.IsEmpty)
+        {
+            var previous = name;
+            foreach (var suffix in CompanySuffixes)
             {
-                if (i != 0)
-                    baseNameCounted = $"{baseName} ({i})";
-
-                if (!otherItemList.Contains(baseNameCounted.ToLower()))
-                    return baseNameCounted;
+                var boundary = name.Length - suffix.Length;
+                if (boundary <= 0 || name[boundary - 1] is not (' ' or ',') ||
+                    !name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) continue;
+                name = name[..boundary].TrimEnd(",. ");
+                break;
             }
-            throw new ArgumentOutOfRangeException(nameof(otherItems), @"Unique name reached int.MaxValue");
+            if (previous.Length == name.Length) break;
         }
-
-        public static bool StringContainsFilter(string input, string filter)
-        {
-            input = input.StripAccents();
-            var filters = filter.StripAccents().Split(' ');
-            return filters.All(str => input.IndexOf(str, StringComparison.OrdinalIgnoreCase) != -1);
-        }
-
-
-
-
-
-
-
-        public static string StripStringFromVersionNumber(string input)
-        {
-            if (input == null)
-                return string.Empty;
-
-            int previousLen;
-            do
-            {
-                previousLen = input.Length;
-
-                input = input.Trim();
-
-                if (input.Length == 0)
-                    return string.Empty;
-
-                if (input.EndsWith(")", StringComparison.Ordinal))
-                {
-                    var bracketLocation = input.LastIndexOf('(');
-                    if (bracketLocation > 4)
-                    {
-                        input = input.Substring(0, bracketLocation).TrimEnd();
-                    }
-                }
-
-                input = input.ExtendedTrimEndAny(
-                    new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", ",", "-", "_" },
-                    StringComparison.InvariantCultureIgnoreCase).TrimEnd();
-
-                if (input.EndsWith(" v", StringComparison.InvariantCultureIgnoreCase))
-                    input = input.Substring(0, input.Length - 2);
-
-                input = input.ExtendedTrimEndAny(new[] { "Application", "Helper", " v", " CE" },
-                    StringComparison.InvariantCultureIgnoreCase);
-
-                input = input.TrimEnd();
-            } while (previousLen != input.Length);
-
-            return input;
-        }
-
-        public static string ReplaceNonCharacters(string input, char replacement)
-        {
-            var sb = new StringBuilder(input.Length);
-            for (var i = 0; i < input.Length; i++)
-            {
-                if (char.IsSurrogatePair(input, i))
-                {
-                    int c = char.ConvertToUtf32(input, i);
-                    i++;
-                    if (IsValidCodePoint(c))
-                        sb.Append(char.ConvertFromUtf32(c));
-                    else
-                        sb.Append(replacement);
-                }
-                else
-                {
-                    char c = input[i];
-                    if (IsValidCodePoint(c))
-                        sb.Append(c);
-                    else
-                        sb.Append(replacement);
-                }
-            }
-            return sb.ToString();
-        }
-
-        private static bool IsValidCodePoint(int point)
-        {
-            return point < 0xfdd0 || point >= 0xfdf0 && (point & 0xffff) != 0xffff && (point & 0xfffe) != 0xfffe && point <= 0x10ffff;
-        }
-
-        public static string Replace(this string str, string oldValue, string newValue, StringComparison comparison)
-        {
-            var sb = new StringBuilder();
-
-            var previousIndex = 0;
-            var index = str.IndexOf(oldValue, comparison);
-            while (index != -1)
-            {
-                sb.Append(str.Substring(previousIndex, index - previousIndex));
-                sb.Append(newValue);
-                index += oldValue.Length;
-
-                previousIndex = index;
-                index = str.IndexOf(oldValue, index, comparison);
-            }
-            sb.Append(str.Substring(previousIndex));
-
-            return sb.ToString();
-        }
+        return name.Length == original.Length ? original : name.ToString();
     }
 }

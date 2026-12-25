@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -12,7 +13,7 @@ using Klocman.Extensions;
 
 namespace BulkCrapUninstaller.Forms
 {
-    public partial class ListLegendWindow : Form
+    internal partial class ListLegendWindow : Form
     {
         private const double OpacityChangeAmount = .12;
 
@@ -23,7 +24,7 @@ namespace BulkCrapUninstaller.Forms
             listLegend1.CloseRequested += (sender, args) =>
             {
                 Visible = false;
-                Owner.Focus();
+                Owner?.Focus();
             };
 
             foreach (var control in this.GetAllChildren())
@@ -35,7 +36,7 @@ namespace BulkCrapUninstaller.Forms
 
         public void UpdatePosition(Control owner)
         {
-            if (owner == null) throw new ArgumentNullException(nameof(owner));
+            ArgumentNullException.ThrowIfNull(owner);
             if (!owner.Visible || owner.IsDisposed || owner.Disposing) return;
 
             var local = new Point(owner.Width - Width - 30, owner.Height - Height - 30);
@@ -82,7 +83,7 @@ namespace BulkCrapUninstaller.Forms
                 : Math.Min(target, Opacity + OpacityChangeAmount);
         }
 
-        private void ControlOnMouseEvent(object sender, EventArgs eventArgs)
+        private void ControlOnMouseEvent(object? sender, EventArgs eventArgs)
         {
             opacityResetTimer.Start();
         }

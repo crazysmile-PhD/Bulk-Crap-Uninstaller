@@ -63,9 +63,6 @@
     <value>缓存可以大大减少搜索时间，但如果修改了应用程序，BCU可能不会注意到更改。 （例如大小）
 注意：要使设置生效，可能需要重启BCU。</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>缓存应用程序证书扫描结果</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>缓存收集的丢失信息</value>
   </data>

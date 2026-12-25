@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>اسال</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>لا يمكن ان يكون اسم الملف فارغا.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>انهاء علامة اقتباس مفقود.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>يجب ان يحتوي اسم الملف على ملحق مفصول بنقطه.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>غيغابايت</value>
   </data>
@@ -143,15 +134,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>خطا غير متوقع</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>قد تفقد ايه بيانات غير محفوظه. لمنع فقدان البيانات اغلق التطبيقات يدويا.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>هل تريد بالتاكيد انهاء كافة العمليات ؟</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>انهاء عمليات التشغيل</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>صالح .reg لا يشير المسار إلى ملف </value>
   </data>
@@ -166,13 +148,6 @@
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>تفاصيل الخطا:</value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>بالرغم من ان هذا الخطا لا يتطلب ايقاف تشغيل التطبيق ، فقد تتوقف بعض الوظائف عن العمل. يمكن تجاهل معظم الاخطاء المتعلقة بالملفات بامان.
-
-{0} :رسالة الخطا
-
-يمكنك نسخ معلومات مفصله حول هذا الخطا الى الحافظة بالنقر فوق الزر "نسخ". الرجاء النظر في ارسال معلومات الخطا هذه الى المطور.</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>وقت الانشاء</value>

@@ -101,9 +101,6 @@
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>"NoRemove" 꼬리표가 붙은 보호된 항목들은 만든이가 제거하지 않기를 권장한다는 뜻입니다.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>조정 사항들을 표시</value>
-  </data>
   <data name="checkBoxShowUpdates.Text" xml:space="preserve">
     <value>업데이트들을 표시</value>
   </data>

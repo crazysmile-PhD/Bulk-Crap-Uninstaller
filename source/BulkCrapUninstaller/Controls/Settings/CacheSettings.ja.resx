@@ -63,9 +63,6 @@
     <value>キャッシュは検索時間を大幅に短縮できますが、アプリケーションが変更された場合、BCUが変更に気づかないことがあります。（例: サイズ）
 注：これらの設定を反映するには、BCUの再起動が必要な場合があります。</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>アプリケーション証明書のスキャン結果をキャッシュする</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>収集された不足情報をキャッシュする</value>
   </data>

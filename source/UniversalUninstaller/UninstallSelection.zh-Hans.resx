@@ -59,7 +59,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="labelMessage.Text" xml:space="preserve">
+  <data name="ReviewMessage" xml:space="preserve">
     <value>请选择要删除的文件。你可以双击项目以在资源管理器中查看它。要查看完整路径，请将鼠标悬停在项目上。警告：只删除你知道不需要的文件。</value>
   </data>
 </root>

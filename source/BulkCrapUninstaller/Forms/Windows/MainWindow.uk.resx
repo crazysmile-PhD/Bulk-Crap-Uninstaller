@@ -122,12 +122,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Оновити список</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Вибрати все</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Скасувати вибір</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Інвертувати вибір</value>
   </data>
@@ -211,9 +205,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Розташування джерела</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Відкрити в &amp;провіднику...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Відкрити &amp;веб-сторінку</value>
@@ -380,14 +371,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Відкрити &amp;довідку</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Запустити майстер налаштування</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Перевірити оновлення</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Залишити відгук...</value>
+    <value>Повідомити про проблему на GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Скинути налаштування за замовчуванням</value>
@@ -400,9 +388,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Довідка</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Відкрити вікно &amp;налагодження</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Файли реєстру|*.reg</value>
@@ -494,9 +479,6 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Створення нової точки відновлення</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Експортувати у скрипт пакетного видалення</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Створити сценарій видалення PowerShell для програм Магазину...  </value>
   </data>
@@ -518,23 +500,11 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Лише веб-браузери</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Показати твіки</value>
-  </data>
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Швидка фільтрація</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Взяти права власника</value>
-  </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Вирішити проблеми видалення...</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Запустити очищення диска</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Встановити .NET v3.5 (додатковий компонент)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Параметри сховища Windows</value>
   </data>
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
@@ -563,13 +533,31 @@
   <metadata name="toolTip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>738, 17</value>
   </metadata>
-  <metadata name="usageTracker.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>835, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
-  <metadata name="globalHotkeys1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>1074, 17</value>
-  </metadata>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Програми</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Пошук програм або видавців</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Фільтри</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Більше</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Очистити пошук</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Стовпці</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Обчислити відсутні розміри вибраних програм</value>
+  </data>
 </root>

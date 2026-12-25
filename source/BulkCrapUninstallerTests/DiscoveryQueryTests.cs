@@ -19,6 +19,7 @@ public sealed class DiscoveryQueryTests
     {
         var success = DiscoveryQueryProbe.Start("pipes");
         var output = DiscoveryQuery.Read(success, Encoding.Unicode, CancellationToken.None);
+        Assert.IsNotNull(output);
         Assert.AreEqual(131072, output.Length);
         Assert.AreEqual(new string('A', 131072), output);
         var failure = Assert.Throws<IOException>(() =>

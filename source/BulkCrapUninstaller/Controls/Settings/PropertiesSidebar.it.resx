@@ -131,9 +131,6 @@ Attenzione: verifica attentamente prima di rimuovere queste applicazioni, potreb
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>Gli elementi protetti sono marcati con l'attributo "NoRemove" che indica che il produttore non vuole che vengano rimossi.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Visualizza trucchi</value>
-  </data>
   <data name="checkBoxHighlightSpecial.Text" xml:space="preserve">
     <value>Evidenzia disinstallatori speciali</value>
   </data>

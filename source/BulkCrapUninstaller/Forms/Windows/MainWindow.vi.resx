@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Tải lại danh sách</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Chọn tất cả</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Bỏ chọn tất cả</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Đảo ngược vùng chọn</value>
   </data>
@@ -221,9 +215,6 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Thư mục nguồn (&amp;S)</value>
   </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Mở trong &amp;Explorer...</value>
-  </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Mở Trang &amp;web</value>
   </data>
@@ -272,9 +263,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>Xuất dữ liệu của các trình gỡ cài đặt đã chọn... (&amp;E)</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Xuất thành script gỡ cài đặt hàng loạt (.bat)...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Tạo script PowerShell để xóa Store App...</value>
   </data>
@@ -322,9 +310,6 @@
   </data>
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Chỉ những trình duyệt web</value>
-  </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Xem các tinh chỉnh (Tweaks)</value>
   </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>Xem ứng dụng không có thông tin đăng ký</value>
@@ -452,9 +437,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>Mở trong Regedit (&amp;O)</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chiếm quyền sở hữu (Take ownership)</value>
-  </data>
   <data name="advancedOperationsToolStripMenuItem.Text" xml:space="preserve">
     <value>Thao tác nâng cao (&amp;A)</value>
   </data>
@@ -470,14 +452,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>Gỡ cài đặt từ thư mục...</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Khắc phục sự cố gỡ cài đặt...</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chạy Disk Cleanup</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Cài đặt .NET v3.5 (và các tính năng đi kèm)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Cài đặt lưu trữ của Windows</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Tạo một điểm khôi phục (restore point) mới</value>
@@ -497,14 +473,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Mở tài liệu hướng dẫn (&amp;H)</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chạy "Setup Wizard"</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Kiểm tra cập nhật</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Gửi phản hồi...</value>
+    <value>Báo lỗi trên GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Thiết đặt lại cài đặt gốc</value>
@@ -518,9 +491,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>Trợ giúp (&amp;H)</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Mở cửa sổ sửa lỗi (&amp;Debug)</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Tệp registry|*.reg</value>
   </data>
@@ -532,5 +502,29 @@
   </data>
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Tự động căn chỉnh kích thước các cột</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Ứng dụng</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Tìm ứng dụng hoặc nhà phát hành</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Bộ lọc</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Làm mới</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Thêm</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Xóa tìm kiếm</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Cột</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Tính kích thước còn thiếu của ứng dụng đã chọn</value>
   </data>
 </root>

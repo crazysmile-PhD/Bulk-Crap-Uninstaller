@@ -7,10 +7,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using Klocman.Native;
+using Klocman;
 using Klocman.Tools;
 using UninstallTools.Properties;
 
@@ -18,6 +17,8 @@ namespace UninstallTools.Factory
 {
     public class StoreAppFactory : IIndependantUninstallerFactory
     {
+        internal bool LoadIcons { get; init; } = true;
+
         public static string GetPowerShellRemoveCommand(string fullName)
         {
             ArgumentNullException.ThrowIfNull(fullName);
@@ -32,13 +33,11 @@ namespace UninstallTools.Factory
             return $"Remove-AppxPackage -package '{quotedName}' -confirm:$false";
         }
 
-
-
-
         public static string[] ToPowerShellRemoveCommands(IEnumerable<ApplicationUninstallerEntry> appEntries)
         {
-            return appEntries.Where(x => x.UninstallerKind == UninstallerType.StoreApp)
-                .Select(x => GetPowerShellRemoveCommand(x.Comment))
+            return appEntries.Where(x => x.UninstallerKind == UninstallerType.StoreApp && !x.IsProtected && !x.SystemComponent &&
+                    StorePackage.IsFullName(x.CacheIdOverride))
+                .Select(x => GetPowerShellRemoveCommand(x.CacheIdOverride!))
                 .ToArray();
         }
 
@@ -51,29 +50,30 @@ namespace UninstallTools.Factory
         {
             if (!DiscoveryHelper.Store.TryQuery(out var records, cancellationToken)) return [];
             var results = new List<ApplicationUninstallerEntry>();
-            var windowsPath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_WINDOWS);
+            var windowsPath = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
             foreach (var data in records)
             {
-                if (!data.ContainsKey("InstalledLocation") || !Directory.Exists(data["InstalledLocation"])) continue;
+                if (!data.TryGetValue("InstalledLocation", out var location) || !Directory.Exists(location)) continue;
 
                 var fullName = data["FullName"];
-                var separatorIndex = fullName.IndexOf("_", StringComparison.Ordinal);
+                if (!StorePackage.IsFullName(fullName)) throw new InvalidDataException("Invalid package identity.");
+                var separatorIndex = fullName.IndexOf('_', StringComparison.Ordinal);
                 var uninstallStr = $"\"{DiscoveryHelper.Store.ExecutablePath}\" /uninstall \"{fullName}\"";
-                var isProtected = data.ContainsKey("IsProtected") && Convert.ToBoolean(data["IsProtected"], CultureInfo.InvariantCulture);
+                var isProtected = !data.TryGetValue("IsProtected", out var flag) || !bool.TryParse(flag, out var protect) || protect;
                 var result = new ApplicationUninstallerEntry
                 {
                     Comment = fullName,
                     CacheIdOverride = fullName,
-                    RatingId = separatorIndex >= 0 ? fullName.Substring(0, separatorIndex) : fullName,
+                    RatingId = fullName[..separatorIndex],
                     UninstallString = uninstallStr,
                     QuietUninstallString = uninstallStr,
                     RawDisplayName = string.IsNullOrEmpty(data["DisplayName"]) ? fullName : data["DisplayName"],
                     Publisher = data["PublisherDisplayName"],
                     IsValid = true,
                     UninstallerKind = UninstallerType.StoreApp,
-                    InstallLocation = data["InstalledLocation"],
-                    InstallDate = Directory.GetCreationTime(data["InstalledLocation"]),
+                    InstallLocation = location,
+                    InstallDate = Directory.GetCreationTime(location),
                     IsProtected = isProtected,
                     SystemComponent = isProtected
                 };
@@ -83,16 +83,20 @@ namespace UninstallTools.Factory
                     try
                     {
                         result.DisplayIcon = data["Logo"];
-                        result.IconBitmap = DrawingTools.IconFromImage(new Bitmap(data["Logo"]));
+                        if (LoadIcons)
+                        {
+                            using var logo = new Bitmap(data["Logo"]);
+                            result.IconBitmap = DrawingTools.IconFromImage(logo);
+                        }
                     }
-                    catch
+                    catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or System.Runtime.InteropServices.ExternalException)
                     {
                         result.DisplayIcon = null;
                         result.IconBitmap = null;
                     }
                 }
 
-                if (result.InstallLocation.StartsWith(windowsPath, StringComparison.InvariantCultureIgnoreCase))
+                if (result.InstallLocation.StartsWith(windowsPath, StringComparison.OrdinalIgnoreCase))
                 {
                     result.SystemComponent = true;
 

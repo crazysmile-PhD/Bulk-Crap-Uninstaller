@@ -3,129 +3,91 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Security;
-using Klocman.Extensions;
-using Klocman.Native;
+using Klocman;
 using Klocman.Tools;
+using Microsoft.Win32;
 
-namespace UninstallTools.Startup.Normal
+namespace UninstallTools.Startup.Normal;
+
+public static class StartupEntryFactory
 {
-    public static class StartupEntryFactory
+    internal static readonly IReadOnlyList<StartupPointData> RunLocations =
+    [
+        StartupPointData.Registry(true, wow: true),
+        StartupPointData.Registry(true, once: true, wow: true),
+        StartupPointData.Registry(true),
+        StartupPointData.Registry(false),
+        StartupPointData.Registry(true, once: true),
+        StartupPointData.Registry(false, once: true),
+        StartupPointData.Folder(false, Environment.GetFolderPath(Environment.SpecialFolder.Startup)),
+        StartupPointData.Folder(true, Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup))
+    ];
+
+    public static IEnumerable<StartupEntry> GetStartupItems(Action<Exception> reportError)
     {
+        ArgumentNullException.ThrowIfNull(reportError);
+        return Read(RunLocations, reportError);
+    }
 
-
-
-        internal static readonly IEnumerable<StartupPointData> RunLocations = new[]
+    // Discovery is read-only. Open the approval key once per location, even when
+    // there are hundreds of values. A missing optional key is an empty collection.
+    internal static List<StartupEntry> Read(IEnumerable<StartupPointData> points, Action<Exception> reportError)
+    {
+        var results = new List<StartupEntry>();
+        foreach (var point in points)
         {
+            try { ReadPoint(point); }
+            catch (Exception ex) when (StartupManager.IsAccessFailure(ex)) { reportError(ex); }
+        }
+        return results;
 
-
-
-
-
-
-            new StartupPointData(true, true, false, true, @"HKLM\Wow\Run",
-                @"HKEY_LOCAL_MACHINE\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run"),
-            new StartupPointData(true, true, true, true, @"HKLM\Wow\RunOnce",
-                @"HKEY_LOCAL_MACHINE\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\RunOnce"),
-            new StartupPointData(true, true, false, false, @"HKLM\Run",
-                @"HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run"),
-            new StartupPointData(false, true, false, false, @"HKCU\Run",
-                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run"),
-            new StartupPointData(true, true, true, false, @"HKLM\RunOnce)",
-                @"HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\RunOnce"),
-            new StartupPointData(false, true, true, false, @"HKCU\RunOnce)",
-                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce"),
-            new StartupPointData(false, false, false, false, @"User\Startup",
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_STARTUP)),
-            new StartupPointData(true, false, false, false, @"Common\Startup",
-                WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_STARTUP))
-        }.AsEnumerable();
-        
-
-
-
-        public static IEnumerable<StartupEntry> GetStartupItems(Action<Exception> reportError)
+        void ReadPoint(StartupPointData point)
         {
-            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
-            var results = new List<StartupEntry>();
-            foreach (var point in RunLocations)
-            {
-                results.AddRange(point.IsRegKey ? GetRegStartupItems(point, reportError) : GetDriveStartupItems(point, reportError));
-            }
-            return StartupEntryManager.DisableFunctions.AddDisableInfo(results);
+            using var approval = RegistryTools.OpenRegistryKey(point.ApprovalPath);
+            if (point.IsRegKey) ReadRegistry(point, approval);
+            else ReadDirectory(point, approval);
         }
 
-
-
-
-        private static IEnumerable<StartupEntry> GetDriveStartupItems(StartupPointData point, Action<Exception> reportError)
+        void ReadRegistry(StartupPointData point, RegistryKey? approval)
         {
-            if (!Directory.Exists(point.Path))
-                yield break;
-
-            foreach (var name in Directory.GetFiles(point.Path)
-                .Where(name => ".lnk".Equals(Path.GetExtension(name), StringComparison.CurrentCultureIgnoreCase)))
+            using var run = RegistryTools.OpenRegistryKey(point.Path);
+            if (run == null) return;
+            foreach (var name in run.GetValueNames())
             {
-                StartupEntry result;
+                if (name.Length == 0) continue;
                 try
                 {
-                    result = new StartupEntry(point, Path.GetFileName(name), WindowsTools.ResolveShortcut(name));
+                    if (run.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not string { Length: > 0 } value)
+                        continue;
+                    results.Add(new StartupEntry(point, name, value, run.GetValueKind(name), ReadState(approval, name)));
                 }
-                catch (Exception ex)
-                {
-                    reportError(ex);
-                    continue;
-                }
-                yield return result;
+                catch (Exception ex) when (StartupManager.IsAccessFailure(ex)) { reportError(ex); }
             }
         }
 
-
-
-
-        private static IEnumerable<StartupEntry> GetRegStartupItems(StartupPointData point, Action<Exception> reportError)
+        void ReadDirectory(StartupPointData point, RegistryKey? approval)
         {
-            var results = new List<StartupEntry>();
-            try
+            if (!Directory.Exists(point.Path) || FileSystemGuard.HasLink(point.Path)) return;
+            foreach (var file in Directory.EnumerateFiles(point.Path, "*.lnk", FileSystemGuard.ScanOptions(SearchOption.TopDirectoryOnly)))
             {
-                using (var rKey = RegistryTools.OpenRegistryKey(point.Path))
+                try
                 {
-                    if (rKey != null)
-                    {
-                        foreach (var name in rKey.GetValueNames())
-                        {
-                            var result = rKey.GetStringSafe(name);
-                            if (string.IsNullOrEmpty(result))
-                                continue;
-
-                            try
-                            {
-                                results.Add(new StartupEntry(point, name, result));
-                            }
-                            catch (Exception ex)
-                            {
-                                reportError(ex);
-                            }
-                        }
-                    }
+                    var name = Path.GetFileName(file);
+                    var identity = FileSystemGuard.ReadIdentity(file, false);
+                    var command = WindowsTools.ResolveShortcutCommand(file);
+                    if (identity == null || identity != FileSystemGuard.ReadIdentity(file, false))
+                        throw new IOException($"Startup shortcut changed: {file}");
+                    results.Add(new StartupEntry(point, name, command, RegistryValueKind.String, ReadState(approval, name), identity));
                 }
+                catch (Exception ex) when (StartupManager.IsAccessFailure(ex)) { reportError(ex); }
             }
-            catch (ArgumentException)
-            {
-
-                RegistryTools.CreateSubKeyRecursively(point.Path)?.Close();
-            }
-            catch (SecurityException ex)
-            {
-                Trace.WriteLine(@"Failed to process startup entries: " + ex);
-            }
-
-            return results;
         }
     }
+
+    private static bool ReadState(RegistryKey? key, string name) =>
+        key?.GetValue(name) is byte[] { Length: > 0 } state && (state[0] & 1) != 0;
 }

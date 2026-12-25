@@ -71,11 +71,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Cerca aggiornamenti all'avvio</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Invia statistiche d'uso anonime</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Abilita valutazioni utente delle applicazioni</value>
+    <value>Salva i miei voti su questo PC</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Lingua applicazione:</value>
@@ -91,9 +88,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Chiedi di rimuovere i disinstallatori guidati da una procedura silenziosa</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Non chiedere mai per aiuto o feedback</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Dopo la disinstallazione cerca i residui</value>
@@ -174,9 +168,6 @@ I percorsi non validi e non esistenti saranno ignorati.</value>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Dischi (rilevamento applicazioni non registrate)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Basato su regole predefinite</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Cerca applicazioni in...</value>
   </data>
@@ -214,9 +205,6 @@ I percorsi non validi e non esistenti saranno ignorati.</value>
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Scansiona dischi rimovibili</value>
     <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
-  </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Abilita ridimensionamento interfaccia sensibile ai DPI</value>
   </data>
   <data name="checkBoxScoop.Text" xml:space="preserve">
     <value>Scoop</value>

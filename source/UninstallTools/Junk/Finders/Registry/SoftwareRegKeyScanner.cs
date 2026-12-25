@@ -22,7 +22,6 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 {
     internal const string KeyCu = @"HKEY_CURRENT_USER\SOFTWARE";
     internal const string KeyLm = @"HKEY_LOCAL_MACHINE\SOFTWARE";
-    private const string VirtualStore = @"\Classes\VirtualStore\MACHINE\SOFTWARE";
     private const string Wow = @"\Wow6432Node";
 
     private static readonly HashSet<string> Excluded = new(StringComparer.OrdinalIgnoreCase)
@@ -62,10 +61,11 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         _programRoots = (programRoots ?? UninstallToolsGlobalConfig.StockProgramFiles).ToArray();
     }
 
-    private static IEnumerable<string> DefaultRoots()
+    internal static bool IsExcluded(string name) => Excluded.Contains(name);
+
+    internal static IEnumerable<string> DefaultRoots()
     {
-        string[] roots = [KeyLm, KeyCu, KeyCu + VirtualStore, KeyLm + VirtualStore];
-        return ProcessTools.Is64BitProcess ? roots.Concat(roots.Select(path => path + Wow)) : roots;
+        return [KeyLm, KeyCu, KeyLm + Wow, KeyCu + Wow];
     }
 
     public override string CategoryName => Localisation.Junk_Registry_GroupName;
@@ -140,7 +140,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         return locations.ToArray();
     }
 
-    private static IEnumerable<string> ReadLocations(RegistryKey key)
+    internal static IEnumerable<string> ReadLocations(RegistryKey key)
     {
         foreach (var name in key.GetValueNames())
         {
@@ -160,10 +160,10 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 
     private string? GetProductDirectory(ApplicationUninstallerEntry target)
     {
-        var path = target.InstallLocation;
+        var path = target.ConfirmedInstallLocation;
         var location = PathTools.NormalizeFilesystemPathForComparison(path);
         // A drive, a shared programs directory or its parent could match every product below it.
-        if (location == null) return null;
+        if (location == null || path == null) return null;
         path = Path.GetFullPath(path.Trim().Trim('"'));
         if (Path.GetDirectoryName(path) == null || UninstallToolsGlobalConfig.IsKnownFolder(path) ||
             PathTools.IsFilesystemPathInsideBasePath(UninstallToolsGlobalConfig.WindowsDirectory, path, true) ||
@@ -183,7 +183,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             (path.Equals(location, StringComparison.OrdinalIgnoreCase) || path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 
         // Each hive must supply its own evidence. A matching path in HKCU does not
-        // establish ownership of the same relative key in HKLM or VirtualStore.
+        // establish ownership of the same relative key in another registry view.
         var entries = _entries.Value;
         for (var i = 0; i < entries.Count; i++)
         {
@@ -204,7 +204,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
                     var matches = MatchesTarget(path);
                     if (!matches) conflictingLocation = true;
                     if (_installations.HasOtherOwnerAbove(path, target, out var host) &&
-                        !(matches && PathTools.SubPathIsInsideBasePath(host, location, false, false)))
+                        !(matches && PathTools.ContainsNormalizedPath(host, location, false)))
                         foreignOwner = true;
                 }
                 if (foreignOwner) break;

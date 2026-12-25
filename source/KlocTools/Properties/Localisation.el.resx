@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Ερώτηση</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Το όνομα αρχείου δε μπορεί να είναι κενό.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Λείπει το τελικό εισαγωγικό.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Το όνομα αρχείου πρέπει να περιλαμβάνει μία επέκταση χωρισμένη με τελεία.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabytes</value>
   </data>
@@ -143,15 +134,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Μη αναμενόμενο σφάλμα</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Μπορεί να χάσετε όλα τα μη αποθηκευμένα δεδομένα. Για να αποφύγετε την απώλεια δεδομένων κλείστε τις εφαρμογές χειροκίνητα.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Θέλετε σίγουρα να τερματίσετε όλες τις διεργασίες ?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Τερματισμός εκτελούμενων διεργασιών</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Η διαδρομή δεν δείχνει ένα έγκυρο αρχείο .reg</value>
   </data>
@@ -166,13 +148,6 @@
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Λεπτομέρειες σφάλματος:</value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Ενόσω αυτό το σφάλμα δεν απαιτεί τερματισμό της εφαρμογής, κάποιες λειτουργίες μπορεί να σταματήσουν. Τα περισσότερα σφάλματα σχετικά με το σύστημα αρχείων μπορούν να αγνοηθούν με ασφάλεια.
-
-Μήνυμα σφάλματος: {0}
-
-Μπορείτε να αντιγράψετε λεπτομερείς πληροφορίες σχετικά με αυτό το σφάλμα στο πρόχειρο κλικάροντας το κουμπί "Αντιγραφή". Παρακαλώ εξετάστε το ενδεχόμενο να στείλετε αυτές τις πληροφορίες σφάλματος στον προγραμματιστή.</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Ώρα δημιουργίας</value>

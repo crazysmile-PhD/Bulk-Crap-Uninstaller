@@ -87,7 +87,7 @@
     <value>설치 원본</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>64비트 응용 프로그램 여부</value>
+    <value>아키텍처</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>보호됨 여부</value>
@@ -333,9 +333,6 @@
     <value>작업들</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>브라우저 도우미 오브젝트들</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>값은 null이거나 비어 있어서는 안 됩니다.</value>
   </data>
@@ -354,9 +351,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>미등록 여부</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>스토어 응용 프로그램 데이터 삭제에 문제가 있습니다.</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>단순 삭제</value>
@@ -422,23 +416,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>누락된 정보 ....를 생성하고 있음</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>방화벽 규칙</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>사용자 지원</value>
-  </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>윈도우즈 오류 보고 보고서들</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>불필요한 파일 검사기를 설정하는 중...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>...을 마무리하고 있음</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>응용 프로그램 호환성</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID 클래스들</value>
@@ -446,20 +428,8 @@
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>제거 프로그램 참조</value>
   </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>제거 프로그램 위치</value>
-  </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>바로 가기</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>오디오 정책 구성</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>이벤트 로그들</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>추적 정보</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>설치된 폴더들의 목록</value>
@@ -472,10 +442,6 @@
   </data>
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Chocolatey 꾸러미들을 검색하고 있음</value>
-  </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Chocolatey에서 제거</value>
-    <comment>Shown in junk results window</comment>
   </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>자동으로 시작 가능</value>
@@ -494,9 +460,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>파워쉘 스크립트</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>디버그 추적 및 로깅 구성</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Scoop 꾸러미들을 검색하고 있음</value>

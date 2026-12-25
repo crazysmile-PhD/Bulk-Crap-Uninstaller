@@ -68,11 +68,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Zoeken naar updates tijdens het starten</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Anonieme gebruikers statistieken sturen</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Inschakelen gebruikers waarderingen van programma's</value>
+    <value>Mijn beoordelingen op deze pc opslaan</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Taal:</value>
@@ -89,9 +86,6 @@
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Vragen of normale de-installers uit de lijst
  met stille de-installers moet worden verwijderd</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Vraag nooit om feedback of hulp</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Na de-installatie zoeken naar programma restanten</value>
@@ -172,9 +166,6 @@ Gebruik volledige map paden, één pad per regel. Ongeldige paden en niet bestaa
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Schijven (detecteert niet geregistreerde apps)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Gebasseerd op vooraf gedefinieerde regels</value>
-  </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Zoeken naar programma's in...</value>
   </data>
@@ -218,9 +209,6 @@ Gebruik volledige map paden, één pad per regel. Ongeldige paden en niet bestaa
   <data name="checkBoxRemovable.Text" xml:space="preserve">
     <value>Scan verwijderbare schijven</value>
     <comment>Scan pendrives, USB hard drives, SD Cards, etc.</comment>
-  </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>DPI-bewuste interface-schaling inschakelen</value>
   </data>
   <data name="groupBox2.Text" xml:space="preserve">
     <value>Opstart</value>

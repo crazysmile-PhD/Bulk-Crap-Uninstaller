@@ -10,17 +10,9 @@ using System.Reflection;
 namespace Klocman.Binding.Settings
 {
 
-
-
-
-
     public partial class SettingBinder<TSettingClass> where TSettingClass : ApplicationSettingsBase
     {
         private readonly LockedList<KeyValuePair<string, ISettingChangedHandlerEntry>> _eventEntries;
-
-
-
-
 
         public SettingBinder(TSettingClass settingSet)
         {
@@ -29,21 +21,7 @@ namespace Klocman.Binding.Settings
             Settings.PropertyChanged += PropertyChangedCallback;
         }
 
-
-
-
         public TSettingClass Settings { get; }
-
-
-
-
-
-
-
-
-
-
-
 
         public void BindProperty<TProperty, TPropertyClass>(TPropertyClass targetClass,
             Expression<Func<TPropertyClass, TProperty>> targetProperty,
@@ -63,16 +41,6 @@ namespace Klocman.Binding.Settings
                 handler => eventInfo.AddEventHandler(targetClass, handler),
                 handler => eventInfo.RemoveEventHandler(targetClass, handler), selectedSetting, tag);
         }
-
-
-
-
-
-
-
-
-
-
 
         public void BindProperty<TProperty, TPropertyClass>(TPropertyClass targetClass,
             Expression<Func<TPropertyClass, TProperty>> targetProperty,
@@ -106,16 +74,6 @@ namespace Klocman.Binding.Settings
                 tag);
         }
 
-
-
-
-
-
-
-
-
-
-
         public void Bind<T>(Action<T> setter, Func<T> getter,
             Action<EventHandler> registerEvent, Action<EventHandler> unregisterEvent,
             Expression<Func<TSettingClass, T>> targetSetting, object tag)
@@ -131,7 +89,7 @@ namespace Klocman.Binding.Settings
 
             registerEvent(CheckedChanged);
 
-            void SettingChanged(object x, SettingChangedEventArgs<T> y)
+            void SettingChanged(object? x, SettingChangedEventArgs<T> y)
             {
                 var remoteValue = getter();
                 if ((remoteValue != null && !remoteValue.Equals(y.NewValue)) || (remoteValue == null && y.NewValue != null))
@@ -145,19 +103,6 @@ namespace Klocman.Binding.Settings
             Subscribe(SettingChanged, targetSetting, tag);
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
         public void Subscribe<TProperty, TPropertyClass>(TPropertyClass targetClass,
             Expression<Func<TPropertyClass, TProperty>> targetProperty,
             Expression<Func<TSettingClass, TProperty>> selectedSetting, object tag)
@@ -167,14 +112,7 @@ namespace Klocman.Binding.Settings
             Subscribe((sender, args) => property.SetValue(targetClass, args.NewValue, null), selectedSetting, tag);
         }
 
-
-
-
-
-
-
-
-        public void Subscribe<TProperty>(SettingChangedEventHandler<TProperty> handler,
+        public void Subscribe<TProperty>(EventHandler<SettingChangedEventArgs<TProperty>> handler,
             Expression<Func<TSettingClass, TProperty>> selectedSetting, object tag)
         {
             var name = ReflectionTools.GetPropertyName(selectedSetting);
@@ -182,20 +120,10 @@ namespace Klocman.Binding.Settings
                 new SettingChangedHandlerEntry<TProperty>(handler, tag)));
         }
 
-
-
-
-
         public void RemoveHandlers(object groupTag)
         {
             _eventEntries.RemoveAll(pair => Equals(pair.Value.Tag, groupTag));
         }
-
-
-
-
-
-
 
         public void SendUpdates()
         {
@@ -204,12 +132,6 @@ namespace Klocman.Binding.Settings
                 entry.Value.SendEvent(Settings[entry.Key]);
             }
         }
-
-
-
-
-
-
 
         public void SendUpdates(object groupTag)
         {
@@ -221,9 +143,6 @@ namespace Klocman.Binding.Settings
                 }
             }
         }
-
-
-
 
         private void PropertyChangedCallback(object? sender, PropertyChangedEventArgs e)
         {

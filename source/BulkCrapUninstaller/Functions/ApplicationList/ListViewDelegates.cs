@@ -3,9 +3,11 @@
     Apache License Version 2.0
 */
 
+#nullable enable annotations
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using BulkCrapUninstaller.Properties;
 using Klocman.Extensions;
 using Klocman.IO;
@@ -17,12 +19,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 {
     internal static class ListViewDelegates
     {
-        internal static string AspectToStringConverter(object x)
+        internal static string AspectToStringConverter(object? x)
         {
             return x is long l ? new FileSize(l).ToString() : string.Empty;
         }
 
-        internal static string BoolToYesNoAspectConverter(object rowObject)
+        internal static string BoolToYesNoAspectConverter(object? rowObject)
         {
             var result = rowObject as bool?;
             return result.ToYesNo();
@@ -88,16 +90,22 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         }
 
 
-        internal static object GetFirstCharGroupKeyGetter(object rowobject)
+        internal static string GetFirstCharGroupKeyGetter(ApplicationUninstallerEntry entry)
         {
-            var entry = rowobject as ApplicationUninstallerEntry;
-            if (entry?.DisplayName == null)
-                return Localisable.Empty;
-
-            var character = entry.DisplayName.StripAccents().FirstOrDefault(x => !char.IsWhiteSpace(x));
-
-            return character.IsDefault() ? Localisable.Empty : char.ToUpperInvariant(character).ToString();
+            var name = entry.DisplayName.AsSpan().TrimStart();
+            if (name.IsEmpty) return Localisable.Empty;
+            if (char.IsAscii(name[0])) return AsciiGroups[name[0]];
+            var runes = name.EnumerateRunes();
+            if (!runes.MoveNext()) return Localisable.Empty;
+            var rune = runes.Current;
+            var first = Rune.ToUpperInvariant(rune).ToString();
+            if (!Rune.IsLetter(rune)) return first;
+            var decomposed = first.Normalize(NormalizationForm.FormD);
+            return char.IsAsciiLetter(decomposed[0]) ? AsciiGroups[decomposed[0]] : first;
         }
+
+        private static readonly string[] AsciiGroups = Enumerable.Range(0, 128)
+            .Select(static i => char.ToUpperInvariant((char)i).ToString()).ToArray();
 
         internal static object DisplayVersionGroupKeyGetter(object rowObject)
         {
@@ -105,59 +113,34 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             if (string.IsNullOrEmpty(entry?.DisplayVersion))
                 return CommonStrings.Unknown;
 
-            var dotIndex = entry.DisplayVersion.IndexOf('.');
-            return dotIndex > 0 ? entry.DisplayVersion.Substring(0, dotIndex) + ".x" : entry.DisplayVersion;
+            var dotIndex = entry.DisplayVersion.IndexOf('.', StringComparison.Ordinal);
+            return dotIndex > 0 ? string.Concat(entry.DisplayVersion.AsSpan(0, dotIndex), ".x") : entry.DisplayVersion;
         }
 
         internal static object ColumnSizeGroupKeyGetter(object rowObject)
         {
-            return rowObject is not ApplicationUninstallerEntry entry ? 0L : entry.EstimatedSize.GetRoundedKbSize();
+            return rowObject is not ApplicationUninstallerEntry entry ? 0L : entry.EstimatedSize.UnitKilobytes;
         }
 
 
 
 
-        private static string GetFuzzyDirectory(string fullCommand)
+        private static string GetFuzzyDirectory(string? fullCommand)
         {
-            if (string.IsNullOrEmpty(fullCommand)) return Localisable.Empty;
-
-            if (fullCommand.StartsWith("msiexec", StringComparison.OrdinalIgnoreCase)
-                || fullCommand.Contains("msiexec.exe", StringComparison.OrdinalIgnoreCase))
-                return "MsiExec";
-
-            try
-            {
-                if (fullCommand.Contains('\\'))
-                {
-                    string strOut;
-                    try
-                    {
-                        strOut = ProcessTools.SeparateArgsFromCommand(fullCommand).FileName;
-                    }
-                    catch
-                    {
-                        strOut = fullCommand;
-                    }
-
-                    strOut = Path.GetDirectoryName(strOut);
-
-                    strOut = PathTools.GetPathUpToLevel(strOut, 1, false);
-                    if (strOut.IsNotEmpty())
-                    {
-                        return PathTools.PathToNormalCase(strOut);
-                    }
-                }
-            }
-            catch
-            {
-
-            }
-            return Localisable.Empty;
+            if (string.IsNullOrWhiteSpace(fullCommand)) return Localisable.Empty;
+            var file = ProcessStartCommand.TryParse(fullCommand, out var command) ? command.FileName : fullCommand;
+            if (Path.GetFileNameWithoutExtension(file).Equals("msiexec", StringComparison.OrdinalIgnoreCase)) return "MsiExec";
+            if (!Path.IsPathFullyQualified(file) || Path.GetDirectoryName(file) is not { } parent) return Localisable.Empty;
+            var root = Path.GetPathRoot(parent);
+            if (root == null) return Localisable.Empty;
+            var end = parent.AsSpan(root.Length).IndexOfAny('\\', '/');
+            return end < 0 ? Path.EndsInDirectorySeparator(parent) ? parent : parent + Path.DirectorySeparatorChar
+                : parent[..(root.Length + end + 1)];
         }
 
         private static readonly string UninstallStringTrimString = '"' + Program.AssemblyLocation.FullName + '\\';
 
-        private static object CleanupUninstallString(string uninstallString)
+        private static string CleanupUninstallString(string? uninstallString)
         {
             if (uninstallString == null)
                 return string.Empty;
@@ -165,7 +148,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             if (uninstallString.StartsWith(UninstallStringTrimString, StringComparison.OrdinalIgnoreCase))
             {
                 var trimmed = uninstallString.Substring(UninstallStringTrimString.Length);
-                var closingQuote = trimmed.IndexOf('"');
+                var closingQuote = trimmed.IndexOf('"', StringComparison.Ordinal);
                 if (closingQuote >= 0)
                 {
                     trimmed = trimmed.Remove(closingQuote, 1);

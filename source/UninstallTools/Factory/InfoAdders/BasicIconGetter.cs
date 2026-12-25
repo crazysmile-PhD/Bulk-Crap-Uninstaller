@@ -8,58 +8,21 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class BasicIconGetter :IMissingInfoAdder
+    internal sealed class BasicIconGetter : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
-            if (entry.IconBitmap != null)
-                return;
-
-
-            if (!string.IsNullOrEmpty(entry.DisplayIcon) &&
-                !ApplicationEntryTools.PathPointsToMsiExec(entry.DisplayIcon))
-            {
-                string resultFilename = null;
-
-                if (File.Exists(entry.DisplayIcon))
-                    resultFilename = entry.DisplayIcon;
-
-                if (resultFilename == null)
-                {
-                    try
-                    {
-                        var fName = ProcessTools.SeparateArgsFromCommand(entry.DisplayIcon).FileName;
-                        if (fName != null && File.Exists(fName))
-                        {
-                            resultFilename = fName;
-                        }
-                    }
-                    catch
-                    {
-
-                    }
-                }
-
-                var icon = DrawingTools.TryExtractAssociatedIcon(resultFilename);
-                if (icon != null)
-                {
-                    entry.DisplayIcon = resultFilename;
-                    entry.IconBitmap = icon;
-                }
-            }
+            if (entry.IconBitmap != null || string.IsNullOrEmpty(entry.DisplayIcon) ||
+                ApplicationEntryTools.PathPointsToMsiExec(entry.DisplayIcon)) return;
+            var path = File.Exists(entry.DisplayIcon) ? entry.DisplayIcon : ApplicationEntryTools.ExtractFullFilename(entry.DisplayIcon);
+            if (DrawingTools.TryExtractAssociatedIcon(path) is not { } icon) return;
+            entry.DisplayIcon = path;
+            entry.IconBitmap = icon;
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.DisplayIcon)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
 
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
-
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.DisplayIcon),
-            nameof(ApplicationUninstallerEntry.IconBitmap)
-        };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunFirst;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.IconBitmap == null && !string.IsNullOrEmpty(entry.DisplayIcon);
     }
 }

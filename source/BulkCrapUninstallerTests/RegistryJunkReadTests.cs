@@ -5,11 +5,13 @@ using System.Linq;
 using System.Security;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32;
+using Klocman;
 using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders;
 using UninstallTools.Junk.Finders.Registry;
 
 #nullable enable annotations
@@ -19,7 +21,8 @@ namespace BulkCrapUninstallerTests;
 public sealed class RegistryJunkReadTests
 {
     private string? _path;
-    private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", InstallLocation = @"C:\Apps\Editor" };
+    private const string InstallDirectory = @"C:\Apps\Editor";
+    private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", InstallLocation = InstallDirectory };
 
     [TestCleanup]
     public void Cleanup()
@@ -33,30 +36,184 @@ public sealed class RegistryJunkReadTests
         return Registry.CurrentUser.CreateSubKey(_path + "\\" + subkey, true, RegistryOptions.Volatile);
     }
 
+    private TargetedReferences Targeted(params ApplicationUninstallerEntry[] inventory)
+    {
+        var scanner = new TargetedReferences([@"HKCU\" + _path], [], []);
+        scanner.Setup(inventory);
+        return scanner;
+    }
+
+    [TestMethod]
+    public void TargetedCleanupRequiresAProductPathAndRechecksItBeforeRemoval()
+    {
+        using var key = Create(_app.DisplayName);
+        using var sibling = Create("Editor");
+        sibling.SetValue("InstallDir", @"C:\Apps\EditorPlus");
+        using var unrelated = Create(@"Unrelated\Other");
+        unrelated.SetValue("InstallDir", InstallDirectory);
+        var scanner = Targeted(_app);
+        Assert.IsEmpty(scanner.FindJunk(_app));
+
+        key.SetValue("InstallDir", InstallDirectory);
+        var item = (RegistryKeyJunk)scanner.FindJunk(_app).Single();
+        Assert.AreEqual(key.Name, item.FullRegKeyPath);
+        Assert.IsTrue(new RemovalPolicy([_app], []).Allows(item));
+        RegistryRemoval.VerifyRegistration(item);
+        key.SetValue("InstallDir", @"D:\Other");
+        Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(item));
+        Assert.IsEmpty(scanner.FindJunk(_app));
+    }
+
+    [TestMethod]
+    public void ASharedDirectoryOrAnotherProductsNestedKeyBlocksTargetedCleanup()
+    {
+        _app.Publisher = "Company";
+        using var product = Create("Company\\" + _app.DisplayName);
+        product.SetValue("InstallDir", InstallDirectory);
+        var scanner = Targeted(_app);
+        Assert.AreEqual(product.Name, scanner.FindJunk(_app).Single().GetDisplayName());
+        var other = new ApplicationUninstallerEntry
+        {
+            DisplayName = "Another application", InstallLocation = InstallDirectory + @"\Other"
+        };
+        Assert.IsEmpty(Targeted(_app, other).FindJunk(_app));
+        using var nested = product.CreateSubKey("Other", true, RegistryOptions.Volatile);
+        nested.SetValue("InstallDir", @"D:\Other");
+        Assert.IsEmpty(scanner.FindJunk(_app));
+    }
+
+    [TestMethod]
+    public void TargetedCleanupNeverFollowsProductNamesAsPathsOrUsesGuessedLocations()
+    {
+        using var key = Create(@"Publisher\Outside");
+        key.SetValue("InstallDir", InstallDirectory);
+        _app.DisplayName = @"Publisher\Outside";
+        var scanner = Targeted(_app);
+        Assert.IsEmpty(scanner.FindJunk(_app));
+        _app.DisplayName = "Outside";
+        _app.Publisher = "Publisher";
+        _app.InferInstallLocation(InstallDirectory);
+        Assert.IsEmpty(scanner.FindJunk(_app));
+    }
+
+    [TestMethod]
+    public void ComServerIsLimitedToOnePhysicalLeafAndIsRecheckedAfterReview()
+    {
+        var clsid = Guid.NewGuid().ToString("B");
+        using var owned = Create($@"First\Classes\CLSID\{clsid}\InprocServer32");
+        owned.SetValue(null, @"C:\Apps\Editor\Shell\editor.dll");
+        owned.SetValue("ThreadingModel", "Both");
+        using var other = Create($@"Second\Classes\CLSID\{clsid}\InprocServer32");
+        other.SetValue(null, @"D:\Apps\Editor\editor.dll");
+        using var sibling = Create($@"First\Classes\WOW6432Node\CLSID\{clsid}\LocalServer32");
+        sibling.SetValue(null, @"C:\Apps\EditorPlus\editor.exe");
+        using var progId = Create($@"First\Classes\CLSID\{clsid}\ProgID");
+        progId.SetValue(null, "Shared.File");
+        using var association = Create(@"First\Classes\Shared.File");
+        using var metadata = Create($@"First\Classes\TypeLib\{clsid}");
+
+        var scanner = new FileRegistrationScanner(@"HKCU\" + _path + @"\First", @"HKCU\" + _path + @"\Second");
+        scanner.Setup([_app]);
+        var item = (RegistryKeyJunk)scanner.FindJunk(_app).Single();
+        Assert.AreEqual(owned.Name, item.FullRegKeyPath);
+        Assert.IsTrue(new RemovalPolicy([_app], []).Allows(item));
+        RegistryRemoval.VerifyRegistration(item);
+
+        var shared = new ApplicationUninstallerEntry { InstallLocation = @"C:\Apps\Editor\Other" };
+        Assert.IsFalse(new RemovalPolicy([_app, shared], []).Allows(item));
+        owned.SetValue(null, @"D:\SomebodyElse\Shell.dll");
+        Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(item));
+        scanner.Setup([_app]);
+        Assert.IsFalse(scanner.FindJunk(_app).Any());
+    }
+
+    [TestMethod]
+    public void ComServerWithAdditionalOwnersOrDataIsLeftAlone()
+    {
+        using var versioned = Create($@"Classes\CLSID\{Guid.NewGuid():B}\InprocServer32");
+        versioned.SetValue(null, @"C:\Apps\Editor\editor.dll");
+        using var version = versioned.CreateSubKey("2.0", true, RegistryOptions.Volatile);
+        using var advertised = Create($@"Classes\CLSID\{Guid.NewGuid():B}\InprocServer32");
+        advertised.SetValue(null, @"C:\Apps\Editor\editor.dll");
+        advertised.SetValue("InprocServer32", "Installer registration");
+        using var alternate = Create($@"Classes\CLSID\{Guid.NewGuid():B}\LocalServer32");
+        alternate.SetValue(null, @"C:\Apps\Editor\editor.exe");
+        alternate.SetValue("ServerExecutable", @"D:\Other.exe");
+        using var malformed = Create(@"Classes\CLSID\NotAnId\InprocServer32");
+        malformed.SetValue(null, @"C:\Apps\Editor\editor.dll");
+        var scanner = new FileRegistrationScanner(@"HKCU\" + _path);
+        scanner.Setup([_app]);
+        Assert.IsFalse(scanner.FindJunk(_app).Any());
+    }
+
+    [TestMethod]
+    public void OnlyTheRegistrationValueWithAConfirmedClientCommandCanBeReviewed()
+    {
+        using var apps = Create("RegisteredApplications");
+        apps.SetValue("ExampleEditor", @"Software\AnotherApp\Capabilities");
+        apps.SetValue("Exact", @"Software\Clients\Media\Editor\Capabilities");
+        apps.SetValue("AppX", @"Software\Classes\Local Settings\Packages\Editor\Capabilities");
+        using var open = Create(@"Clients\Media\Editor\shell\open\command");
+        open.SetValue(null, "\"C:\\Apps\\Editor\\Editor.exe\" \"%1\"");
+        var scanner = new FileRegistrationScanner(@"HKCU\" + _path);
+        scanner.Setup([_app]);
+        var item = (RegistryValueJunk)scanner.FindJunk(_app).Single();
+        Assert.AreEqual(apps.Name, item.FullRegKeyPath);
+        Assert.AreEqual("Exact", item.ValueName);
+        Assert.IsTrue(RegistryRemoval.Allows(item));
+        RegistryRemoval.VerifyRegistration(item);
+        // The registration value itself is unchanged. Its external open command is not.
+        open.SetValue(null, @"C:\Apps\Other\Editor.exe");
+        Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(item));
+        scanner.Setup([_app]);
+        Assert.IsFalse(scanner.FindJunk(_app).Any());
+    }
+
+    [TestMethod]
+    [DataRow(@"HKLM\Software\Classes\CLSID")]
+    [DataRow(@"HKLM\Software\Wow6432Node\Classes\CLSID")]
+    [DataRow(@"HKCR\.txt")]
+    [DataRow(@"HKCU\Software\RegisteredApplications")]
+    [DataRow(@"HKCU\Software\Clients\StartMenuInternet\Web")]
+    public void UnverifiedAssociationsCannotBeDeletedDirectly(string path)
+    {
+        Assert.IsFalse(RegistryRemoval.Allows(new RegistryKeyJunk(path, _app, null)));
+        Assert.IsFalse(RegistryRemoval.Allows(new RegistryValueJunk(path, "Editor", _app, null)));
+    }
+
     [TestMethod]
     public void MissingOptionalKeyDoesNotReusePreviousResults()
     {
-        var present = true;
-        var scanner = new HeapLeakDetectionScanner(() => present ? ["fixture.exe", "FIXTURE.EXE"] : null);
-        var app = new ApplicationUninstallerEntry { SortedExecutables = [@"C:\Fixture\Fixture.exe"] };
-        scanner.Setup([app]);
-        Assert.AreEqual(1, scanner.FindJunk(app).Count());
+        using (var key = Create(@"Optional\Settings"))
+            key.SetValue("InstallDir", InstallDirectory);
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path + @"\Optional"]);
+        scanner.Setup([_app]);
+        Assert.AreEqual(1, scanner.FindJunk(_app).Count());
 
-        present = false;
-        scanner.Setup([app]);
-        Assert.AreEqual(0, scanner.FindJunk(app).Count());
+        Registry.CurrentUser.DeleteSubKeyTree(_path + @"\Optional");
+        scanner.Setup([_app]);
+        Assert.AreEqual(0, scanner.FindJunk(_app).Count());
+    }
+
+    private sealed class UnavailableRegistrySource(Exception failure) : IJunkCreator
+    {
+        public string CategoryName => "Unavailable";
+        public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) => throw failure;
+        public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target) =>
+            throw new AssertFailedException("A failed scanner was reused.");
     }
 
     [TestMethod]
     public void RegistryReadFailuresReachCleanupReviewAndOtherScannersContinue()
     {
-        var app = new ApplicationUninstallerEntry { SortedExecutables = [@"C:\Fixture\Fixture.exe"] };
+        using var key = Create(@"Optional\Settings");
+        key.SetValue("InstallDir", InstallDirectory);
         var errors = new List<Exception>();
         Exception[] failures = [new UnauthorizedAccessException(), new IOException(), new SecurityException()];
-        var scanners = failures.Select(error => new HeapLeakDetectionScanner(() => throw error))
-            .Append(new HeapLeakDetectionScanner(() => ["fixture.exe"]));
+        var scanners = failures.Select<Exception, IJunkCreator>(error => new UnavailableRegistrySource(error))
+            .Append(new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path + @"\Optional"]));
 
-        var results = JunkManager.FindJunk([app], new[] { app }, _ => { }, scanners, errors.Add).ToList();
+        var results = JunkManager.ScanWith([_app], new[] { _app }, _ => { }, scanners, errors.Add).ToList();
 
         CollectionAssert.AreEqual(failures, errors);
         Assert.HasCount(1, results);
@@ -65,11 +222,40 @@ public sealed class RegistryJunkReadTests
     [TestMethod]
     public void CancellationDuringRegistryEnumerationIsNotAReadFailure()
     {
-        var scanner = new HeapLeakDetectionScanner(() => throw new OperationCanceledException());
+        var scanner = new UnavailableRegistrySource(new OperationCanceledException());
         var errors = new List<Exception>();
         Assert.Throws<OperationCanceledException>(() =>
-            JunkManager.FindJunk([], Array.Empty<ApplicationUninstallerEntry>(), _ => { }, new[] { scanner }, errors.Add).ToList());
+            JunkManager.ScanWith([], Array.Empty<ApplicationUninstallerEntry>(), _ => { }, new[] { scanner }, errors.Add).ToList());
         Assert.HasCount(0, errors);
+    }
+
+    [TestMethod]
+    [DataRow(@"HKLM\SOFTWARE\Microsoft\RADAR\HeapLeakDetection\DiagnosedApplications\Editor.exe")]
+    [DataRow(@"HKLM\SOFTWARE\Wow6432Node\Microsoft\RADAR")]
+    [DataRow(@"HKCU\Software\Microsoft\Windows\Windows Error Reporting\LocalDumps\Editor.exe")]
+    [DataRow(@"HKLM\SOFTWARE\Microsoft\Tracing\Editor_RASAPI32")]
+    [DataRow(@"HKCU\Software\Microsoft\Internet Explorer\LowRegistry\Audio\PolicyConfig\PropertyStore\Editor")]
+    [DataRow(@"HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers")]
+    [DataRow(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\Count")]
+    [DataRow(@"HKLM\System\CurrentControlSet\Services\EventLog\Application\Editor")]
+    [DataRow(@"HKLM\System\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules")]
+    [DataRow(@"HKCU\Software\Policies\Editor")]
+    public void IndirectCandidatesCannotDeleteWindowsOwnedState(string path)
+    {
+        Assert.IsFalse(RegistryRemoval.Allows(new RegistryKeyJunk(path, _app, null)));
+        Assert.IsFalse(RegistryRemoval.Allows(new RegistryValueJunk(path, "Editor", _app, null)));
+    }
+
+    [TestMethod]
+    public void WindowsReportsCannotBelongToAnAppByExecutableNameAlone()
+    {
+        foreach (var type in new[] { Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolder.CommonApplicationData })
+        {
+            var root = Environment.GetFolderPath(type);
+            var report = Path.Combine(root, @"Microsoft\Windows\WER\ReportQueue\AppCrash_Editor_123");
+            Assert.IsFalse(RemovalLocations.Default.Allows(report, true));
+            Assert.IsFalse(RemovalLocations.Default.Allows(Path.Combine(report, "Report.wer"), false));
+        }
     }
 
     [TestMethod]
@@ -92,7 +278,7 @@ public sealed class RegistryJunkReadTests
     {
         using var first = Create(@"First\Settings");
         using var second = Create(@"Second\Settings");
-        first.SetValue("InstallDir", _app.InstallLocation);
+        first.SetValue("InstallDir", InstallDirectory);
         second.SetValue("InstallDir", _app.InstallLocation + "Plus");
         var other = new ApplicationUninstallerEntry { DisplayName = "BrowserSuite", InstallLocation = _app.InstallLocation + "Plus" };
         var root = @"HKEY_CURRENT_USER\" + _path;
@@ -116,9 +302,9 @@ public sealed class RegistryJunkReadTests
         using var plugin = Create(@"ExampleEditor\Components\Plugin");
         using var preferences = Create(@"ExampleEditor\Preferences");
         var other = new ApplicationUninstallerEntry { DisplayName = "BrowserSuite", InstallLocation = _app.InstallLocation + @"\Browser" };
-        parent.SetValue("InstallDir", _app.InstallLocation);
+        parent.SetValue("InstallDir", InstallDirectory);
         plugin.SetValue("ExePath", other.InstallLocation + @"\Browser.exe");
-        preferences.SetValue("InstallDir", _app.InstallLocation);
+        preferences.SetValue("InstallDir", InstallDirectory);
         var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
         scanner.Setup([_app, other]);
         Assert.AreEqual(preferences.Name, scanner.FindJunk(_app).Single().GetDisplayName());
@@ -136,11 +322,11 @@ public sealed class RegistryJunkReadTests
         using var ignored = Create(@"ExampleEditor\Preferences\Classes\Registration");
         using var safe = Create(@"ExampleEditor\Backups");
         using var safeChild = Create(@"ExampleEditor\Backups\Subfolder\Versions");
-        parent.SetValue("InstallDir", _app.InstallLocation);
-        components.SetValue("InstallDir", _app.InstallLocation);
-        sibling.SetValue("InstallDir", _app.InstallLocation);
-        safe.SetValue("InstallDir", _app.InstallLocation);
-        safeChild.SetValue("InstallDir", _app.InstallLocation);
+        parent.SetValue("InstallDir", InstallDirectory);
+        components.SetValue("InstallDir", InstallDirectory);
+        sibling.SetValue("InstallDir", InstallDirectory);
+        safe.SetValue("InstallDir", InstallDirectory);
+        safeChild.SetValue("InstallDir", InstallDirectory);
         deep.SetValue("InstallDir", other.InstallLocation);
         ignored.SetValue("InstallDir", other.InstallLocation);
         var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
@@ -185,13 +371,13 @@ public sealed class RegistryJunkReadTests
     {
         using var parent = Create("ExampleEditor");
         using var child = Create(@"ExampleEditor\Integration");
-        parent.SetValue("InstallDir", _app.InstallLocation);
+        parent.SetValue("InstallDir", InstallDirectory);
         child.SetValue("InstallDir", @"C:\Different\Programs");
         var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
         scanner.Setup([_app]);
         var candidate = scanner.FindJunk(_app).Single();
         Assert.AreEqual(parent.Name, candidate.GetDisplayName());
-        Assert.IsTrue(candidate.Confidence.GetConfidence() < ConfidenceLevel.Good);
+        Assert.IsTrue(candidate.Confidence.Level < ConfidenceLevel.Good);
     }
 
     [TestMethod]
@@ -245,7 +431,7 @@ public sealed class RegistryJunkReadTests
     {
         using var key = Create("Settings");
         key.SetValue("Data", new byte[] { 1, 2, 3 });
-        key.SetValue("Names", new[] { "example", "other" });
+        key.SetValue("Names", (string[])["example", "other"]);
         key.SetValue("Keep", "safe");
         var data = new RegistryValueJunk(key.Name, "Data", _app, null);
         var names = new RegistryValueJunk(key.Name, "Names", _app, null);
@@ -253,6 +439,6 @@ public sealed class RegistryJunkReadTests
         var review = new CleanupReview(snapshot, _ => [data, names]);
         Assert.IsTrue(review.TryBeginRemoval(snapshot, review.Candidates, () => { }));
         foreach (var item in review.Actions) review.Process(item);
-        CollectionAssert.AreEqual(new[] { "Keep" }, key.GetValueNames());
+        CollectionAssert.AreEqual((string[])["Keep"], key.GetValueNames());
     }
 }

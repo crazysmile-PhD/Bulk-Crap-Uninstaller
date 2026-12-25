@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Wachten op het beëindigen van de processen...</value></data>
+  <data name="Continue" xml:space="preserve"><value>Negeren</value></data>
+  <data name="Details" xml:space="preserve"><value>De volgende processen gebruiken mogelijk bestanden, die nu gede-installeerd moeten worden.
+Sluit deze eerst voordat u verder gaat. Als u ervoor kiest deze niet te sluiten, kan de de-installatie mislukken of problemen veroorzaken. Daardoor verliest u ook alle niet opgeslagen gegevens, die door deze toepasssing(en) geopend zijn.</value></data>
+</root>

@@ -68,9 +68,6 @@
   <data name="comboBoxFilter.Items2" xml:space="preserve">
     <value>Prikaži opravila</value>
   </data>
-  <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Prikaži razširitve brskalnika</value>
-  </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
     <value>Osveži</value>
   </data>
@@ -101,9 +98,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>Odpri mesto povezave</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>Zaženi &amp;ukaz</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Kopiraj v odložišče</value>
   </data>
@@ -115,9 +109,6 @@
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Zaženi za vse uporabnike</value>
-  </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Omogočen</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Izbriši</value>
@@ -137,21 +128,9 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Upravitelj zagona</value>
   </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
+  <data name="comboBoxFilter.Items3" xml:space="preserve">
     <value>Prikaži storitve</value>
   </data>
-  <metadata name="contextMenuStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>12, 17</value>
-  </metadata>
-  <metadata name="exportDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>157, 17</value>
-  </metadata>
-  <metadata name="folderBrowserDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>279, 17</value>
-  </metadata>
-  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
-    <value>True</value>
-  </metadata>
   <data name="Error_InvalidPath" xml:space="preserve">
     <value>Neveljavna pot</value>
   </data>
@@ -166,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Upravitelj zagona</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Omogoči</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Onemogoči</value>
   </data>
 </root>

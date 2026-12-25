@@ -69,9 +69,6 @@
     <value>Λειτουργία αχρωματοψίας χρωμάτων</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Ενεργοποίηση κλιμάκωσης DPI</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Διπλό κλικ στην λίστα εφαρμογών</value>
   </data>
@@ -82,13 +79,10 @@
     <value>Αυτόματη φόρτωση λίστας Απεγκατάστασης με όνομα "Default.bcul" κατά την εκκίνηση</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Ενεργοποίηση των βαθμολογιών χρήστη</value>
+    <value>Αποθήκευση αξιολογήσεων σε αυτόν τον υπολογιστή</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Έλεγχος για ενημερώσεις κατά την εκκίνηση</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Αποστολή ανώνυμων στατιστικών χρήσης</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Γλώσσα εφαρμογής</value>
@@ -113,9 +107,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Ερώτηση για διαγραφή υπολειμμάτων από μία σιωπηρή εργασία</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Ποτέ ερώτηση για σχόλια ή βοήθεια</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Αναζήτηση για υπολείμματα μετά την απεγκατάσταση</value>
@@ -181,9 +172,6 @@
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Δίσκοι (ανιχνεύει μη καταχωρημένες εφαρμογές)</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Βασίζεται σε προκαθορισμένους κανόνες</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Αναζήτηση για εφαρμογές σε...</value>

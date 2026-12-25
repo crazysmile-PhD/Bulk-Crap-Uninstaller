@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -11,7 +12,7 @@ namespace UninstallTools.Factory;
 // Only for disposable queries that we start ourselves. Never run uninstallers through this path.
 internal static class DiscoveryQuery
 {
-    internal static string Read(ProcessStartInfo start, Encoding encoding, CancellationToken cancellationToken,
+    internal static string? Read(ProcessStartInfo start, Encoding encoding, CancellationToken cancellationToken,
         bool optionalProbe = false, int timeoutSeconds = 120)
     {
         cancellationToken.ThrowIfCancellationRequested();

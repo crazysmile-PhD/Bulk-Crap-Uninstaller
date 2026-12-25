@@ -1,116 +1,72 @@
-﻿/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Linq;
+using System.IO;
 using System.Windows.Forms;
-using Klocman.Extensions;
-
 using Klocman.Tools;
 using UninstallTools;
 
-namespace BulkCrapUninstaller.Controls.Filtering
+namespace BulkCrapUninstaller.Controls.Filtering;
+
+// ImageList's key lookup scans the list. Resolve each entry to a numeric image
+// index once per inventory, even when two installations have the same name.
+internal sealed class UninstallerIconGetter : IDisposable
 {
-    public class UninstallerIconGetter : Component
+    private Dictionary<ApplicationUninstallerEntry, int> _icons = new(ReferenceEqualityComparer.Instance);
+    internal ImageList? IconList { get; private set; }
+
+    internal int ColumnImageGetter(ApplicationUninstallerEntry entry) => _icons.GetValueOrDefault(entry, -1);
+
+    internal void UpdateIconList(IReadOnlyList<ApplicationUninstallerEntry> entries)
     {
-        private static readonly string ApplicationIconKey = "applicationIcon";
-        private static readonly string InvalidIconKey = "invalidIcon";
-        private static readonly string MsiexecIconKey = "msiexecIcon";
-        private static readonly string UpdateIconKey = "updateIcon";
-
-        private static readonly string WindowsIconKey = "OperatingSystem";
-
-        public UninstallerIconGetter()
+        var images = new ImageList { ColorDepth = ColorDepth.Depth32Bit };
+        try
         {
-            Disposed += DisposeHandler;
-        }
-
-        public ImageList IconList { get; private set; }
-
-        public object ColumnImageGetter(object rowObj)
-        {
-            if (rowObj is not ApplicationUninstallerEntry entry || IconList == null)
-                return null;
-
-            if (IconListContainsKey(entry.DisplayName))
-                return entry.DisplayName;
-
-            if (entry.ParentKeyName.IsNotEmpty())
+            var map = new Dictionary<ApplicationUninstallerEntry, int>(entries.Count, ReferenceEqualityComparer.Instance);
+            var names = new Dictionary<string, int>(StringComparer.Ordinal);
+            images.Images.Add(SystemIcons.Application);
+            images.Images.Add(SystemIcons.Exclamation);
+            images.Images.Add(SystemIcons.Shield);
+            using var installer = DrawingTools.TryExtractAssociatedIcon(Path.Combine(Environment.SystemDirectory, "msiexec.exe"));
+            images.Images.Add(installer ?? SystemIcons.Application);
+            foreach (var entry in entries)
             {
-                if (entry.ParentKeyName.Equals(WindowsIconKey))
-                    return WindowsIconKey;
-
-                if (IconListContainsKey(entry.ParentKeyName))
-                    return entry.ParentKeyName;
-            }
-
-            if (entry.IsUpdate || entry.UninstallerKind == UninstallerType.WindowsFeature)
-                return UpdateIconKey;
-
-            if (entry.UninstallerKind == UninstallerType.Msiexec || entry.UninstallerKind == UninstallerType.SdbInst)
-                return MsiexecIconKey;
-
-            if (entry.IsValid)
-                return ApplicationIconKey;
-
-            return InvalidIconKey;
-        }
-
-
-        public void UpdateIconList(IEnumerable<ApplicationUninstallerEntry> objList)
-        {
-            IconList = new ImageList();
-            var windowsPath = Environment.GetFolderPath(Environment.SpecialFolder.System);
-            IconList.Images.Add(ApplicationIconKey, SystemIcons.Application);
-            IconList.Images.Add(InvalidIconKey, SystemIcons.Exclamation);
-            IconList.Images.Add(WindowsIconKey, SystemIcons.Shield);
-            IconList.Images.Add(UpdateIconKey, SystemIcons.Shield);
-            var msiIcon = DrawingTools.TryExtractAssociatedIcon(windowsPath + @"\msiexec.exe");
-            IconList.Images.Add(MsiexecIconKey, msiIcon ?? SystemIcons.Application);
-
-            foreach (var obj in objList)
-            {
-                if (IconListContainsKey(obj.DisplayName))
-                    continue;
-
+                var icon = entry.IconBitmap;
+                if (icon == null) continue;
                 try
                 {
-                    var image = obj.GetIcon();
-                    if (image != null)
-                    {
-                        IconList.Images.Add(obj.DisplayName, image);
-                    }
+                    var index = images.Images.Count;
+                    images.Images.Add(icon);
+                    map.Add(entry, index);
+                    if (!string.IsNullOrEmpty(entry.DisplayName)) names.TryAdd(entry.DisplayName, index);
                 }
-                catch
-                {
-
-                }
+                catch (ArgumentException) { /* An unusable application icon gets a system fallback. */ }
+                catch (Win32Exception) { /* An icon resource may vanish during a refresh. */ }
             }
-        }
-
-        private void DisposeHandler(object x, EventArgs y)
-        {
-            if (IconList != null)
+            foreach (var entry in entries)
             {
-                IconList.Dispose();
-                IconList = null;
+                if (map.ContainsKey(entry)) continue;
+                map[entry] = entry.ParentKeyName is { Length: > 0 } parent && names.TryGetValue(parent, out var inherited)
+                    ? inherited
+                    : entry.ParentKeyName == "OperatingSystem" || entry.IsUpdate || entry.UninstallerKind == UninstallerType.WindowsFeature
+                        ? 2 : entry.UninstallerKind is UninstallerType.Msiexec or UninstallerType.SdbInst ? 3 : entry.IsValid ? 0 : 1;
             }
+            _icons = map;
+            IconList = images;
         }
-
-        private bool IconListContainsKey(string key)
+        catch
         {
-            if (string.IsNullOrEmpty(key))
-                return false;
-
-            if (IconList == null)
-                throw new InvalidOperationException("IconListContainsKey called when IconList is null");
-
-            return IconList.Images.Keys.Cast<string>().Any(x => x.Equals(key));
+            images.Dispose();
+            throw;
         }
+    }
+
+    public void Dispose()
+    {
+        IconList?.Dispose();
+        IconList = null;
+        _icons.Clear();
     }
 }

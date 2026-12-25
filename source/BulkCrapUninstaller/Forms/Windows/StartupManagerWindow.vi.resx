@@ -69,9 +69,6 @@
     <value>Hiển thị các tác vụ lịch trình (Tasks)</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Hiển thị các tiện ích mở rộng trình duyệt (Extensions)</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Hiển thị các dịch vụ hệ thống (Services)</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
@@ -105,9 +102,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>Mở vị trí liên kết (Shortcut)</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>Chạy lệnh này (&amp;R)</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>Sao chép vào bảng nhớ tạm (&amp;C)</value>
   </data>
@@ -119,9 +113,6 @@
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Chạy cho tất cả người dùng</value>
-  </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kích hoạt (&amp;E)</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>Xoá (&amp;D)</value>
@@ -155,5 +146,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Trình quản lý hởi động (Startup Manager)</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Bật</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Tắt</value>
   </data>
 </root>

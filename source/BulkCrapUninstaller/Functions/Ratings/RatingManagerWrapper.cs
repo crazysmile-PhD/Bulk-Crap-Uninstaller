@@ -1,192 +1,91 @@
-/*
-    Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
-    Apache License Version 2.0
-*/
-
+#nullable enable
 using System;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Linq;
-using System.Threading;
-using System.Windows.Forms;
-using BrightIdeasSoftware;
+using System.Text.Json;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
-using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
 using Klocman.Resources;
-using Klocman.Tools;
+using ModelList;
 using UninstallTools;
 
-namespace BulkCrapUninstaller.Functions.Ratings
+namespace BulkCrapUninstaller.Functions.Ratings;
+
+internal sealed class RatingManagerWrapper
 {
-    internal class RatingManagerWrapper
+    private UninstallerRatingManager? _ratings;
+    private ModelListView<ApplicationUninstallerEntry>? _list;
+
+    internal void InitializeRatings()
     {
-        private readonly UninstallerRatingManager _ratingManager = new(Settings.Default.MiscUserId, () => Program.HomeServerClient);
-
-
-        private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
-        
-
-
-
-        public void ProcessGatheredRatings()
+        if (!Settings.Default.MiscUserRatings)
         {
-            if (_settings.Settings.MiscUserRatings)
-            {
-                new Thread(() =>
-                {
-                    try
-                    {
-                        _ratingManager.UploadRatings();
-                    }
-                    catch
-                    {
-
-                    }
-                    try
-                    {
-                        _ratingManager.SerializeCache(Program.AssemblyLocation);
-                    }
-                    catch
-                    {
-                        FlushRatings();
-                    }
-                })
-                { IsBackground = false, Name = "ProcessRatingDispose_Thread" }.Start();
-            }
-            else
-            {
-                FlushRatings();
-            }
+            _ratings = null;
+            return;
         }
-
-        public void InitializeRatingColumn(OLVColumn olvColumnRating, ObjectListView uninstallerObjectListView)
+        try
         {
-            olvColumnRating.AspectGetter = x =>
-            {
-                var entry = x as ApplicationUninstallerEntry;
-                return string.IsNullOrEmpty(entry?.RatingId)
-                    ? RatingEntry.NotAvailable
-                    : _ratingManager.GetRating(entry.RatingId);
-            };
-
-            olvColumnRating.Renderer = new RatingRenderer();
-
-            olvColumnRating.GroupKeyGetter = x =>
-            {
-                var model = x as ApplicationUninstallerEntry;
-
-                if (!_settings.Settings.MiscUserRatings
-                    || string.IsNullOrEmpty(model?.RatingId)
-                    || _ratingManager.RemoteRatingCount <= 0)
-                    return Localisable.NotAvailable;
-
-                var rating = _ratingManager.GetRating(model.RatingId);
-                if (rating.MyRating.HasValue)
-                    return string.Format("Your rating: {0}", RatingEntry.ToRating(rating.MyRating.Value));
-                else if (rating.AverageRating.HasValue)
-                    return string.Format("Average rating: {0}", RatingEntry.ToRating(rating.AverageRating.Value));
-                else
-                    return CommonStrings.Unknown;
-            };
-
-            uninstallerObjectListView.CellClick += (x, y) =>
-            {
-                if (y.Column == null || (y.ModifierKeys != Keys.None) || !y.Column.Equals(olvColumnRating))
-                    return;
-
-                if (y.Model is not ApplicationUninstallerEntry model)
-                    return;
-
-                RateEntries(new[] { model }, uninstallerObjectListView.PointToScreen(y.Location));
-            };
+            _ratings ??= new UninstallerRatingManager(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BCUninstaller"));
         }
-
-        public void RateEntries(ApplicationUninstallerEntry[] entries, Point location)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
         {
-            if (!_settings.Settings.MiscUserRatings)
-            {
-                MessageBoxes.RatingsDisabled();
-            }
-            else if (!entries.Any() || entries.All(x => string.IsNullOrEmpty(x.RatingId)))
-            {
-                MessageBoxes.RatingUnavailable();
-            }
-            else
-            {
-                var title = entries.Length == 1
-                    ? entries[0].DisplayName
-                    : string.Format(CultureInfo.CurrentCulture, Localisable.RateTitle_Counted, entries.Length);
-
-                var result = RatingPopup.ShowRateDialog(MessageBoxes.DefaultOwner, title, location);
-
-                if (result == UninstallerRating.Unknown)
-                    return;
-
-                foreach (var entry in entries.Where(x => !string.IsNullOrEmpty(x.RatingId)))
-                {
-                    _ratingManager.SetMyRating(entry.RatingId, result);
-                }
-            }
+            PremadeDialogs.GenericError(error);
         }
+    }
 
-        public void InitializeRatings()
+    private UninstallerRating? Read(ApplicationUninstallerEntry entry) =>
+        string.IsNullOrEmpty(entry.RatingId) ? null : _ratings?.GetRating(entry.RatingId);
+
+    private static string Title(object? value) => value switch
+    {
+        UninstallerRating.Good => "★★★",
+        UninstallerRating.Neutral => "★★",
+        UninstallerRating.Bad => "★",
+        UninstallerRating.Unknown => CommonStrings.Unknown,
+        _ => Localisable.NotAvailable
+    };
+
+    internal void InitializeRatingColumn(ModelColumn<ApplicationUninstallerEntry> column, ModelListView<ApplicationUninstallerEntry> list)
+    {
+        _list = list;
+        column.Value = entry => Read(entry);
+        column.Format = Title;
+        column.GroupTitle = Title;
+        list.CellClick += (_, cell) =>
         {
-            if (_settings.Settings.MiscUserRatings)
-            {
-                new Thread(() =>
-                {
-                    try
-                    {
-                        _ratingManager.DeserializeCache(Program.AssemblyLocation);
-                    }
-                    catch (Exception ex)
-                    {
-                        FlushRatings();
-                        PremadeDialogs.GenericError(ex);
-                    }
+            if (cell.Column == column) RateEntries([cell.Model], list.PointToScreen(cell.Location));
+        };
+    }
 
-
-
-                    if (_ratingManager.RemoteRatingCount > 0 &&
-                        (DateTime.Now - _settings.Settings.MiscRatingCacheDate).Duration() < _settings.Settings._CacheUpdateRate)
-                        return;
-
-                    if (!WindowsTools.IsNetworkAvailable())
-                        return;
-
-                    try
-                    {
-                        _ratingManager.FetchRatings();
-                        _settings.Settings.MiscRatingCacheDate = DateTime.Now;
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine(ex);
-                    }
-                })
-                { IsBackground = false, Name = "ProcessRatingInit_Thread" }.Start();
-            }
-            else
-            {
-                FlushRatings();
-            }
+    internal void RateEntries(ApplicationUninstallerEntry[] entries, Point location)
+    {
+        if (!Settings.Default.MiscUserRatings)
+        {
+            MessageBoxes.RatingsDisabled();
+            return;
         }
-
-        private void FlushRatings()
+        var targets = entries.Where(entry => !string.IsNullOrEmpty(entry.RatingId)).ToArray();
+        if (targets.Length == 0 || _ratings == null)
         {
-            try
-            {
-                _ratingManager.ClearRatings();
-                UninstallerRatingManager.DeleteCache(Program.AssemblyLocation);
-            }
-            catch
-            {
-
-            }
-
-            _settings.Settings.MiscRatingCacheDate = DateTime.MinValue;
+            MessageBoxes.RatingUnavailable();
+            return;
+        }
+        var title = targets.Length == 1 ? targets[0].DisplayName :
+            UiText.Format(Localisable.RateTitle_Counted, targets.Length);
+        var result = RatingPopup.ShowRateDialog(MessageBoxes.DefaultOwner, title, location);
+        if (result == UninstallerRating.Unknown) return;
+        try
+        {
+            _ratings.SetRatings(targets.Select(entry => entry.RatingId).OfType<string>(), result);
+            _list?.RefreshObjects(targets);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            PremadeDialogs.GenericError(error);
         }
     }
 }

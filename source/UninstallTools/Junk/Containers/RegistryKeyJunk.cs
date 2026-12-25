@@ -15,9 +15,9 @@ namespace UninstallTools.Junk.Containers
     {
         public string FullRegKeyPath { get; }
 
-        public RegistryKey OpenRegKey(bool writable = false)
+        internal RegistryKey? OpenRegKey()
         {
-            return RegistryTools.OpenRegistryKey(FullRegKeyPath, writable);
+            return RegistryTools.OpenRegistryKey(FullRegKeyPath, false);
         }
 
         public string RegKeyParentPath => ParentOf(FullRegKeyPath) ??
@@ -56,10 +56,10 @@ namespace UninstallTools.Junk.Containers
         {
             var fileName = PathTools.SanitizeFileName(FullRegKeyPath.TrimStart('\\')) + ".reg";
             var path = Path.Combine(CreateBackupDirectory(backupDirectory), fileName);
-            RegistryTools.ExportRegistry(path, new[] { FullRegKeyPath });
+            RegistryBackup.Export(path, [FullRegKeyPath]);
         }
 
-        public override void Delete()
+        internal override void Delete()
         {
             using (var key = RegistryTools.OpenRegistryKey(RegKeyParentPath, true))
             {

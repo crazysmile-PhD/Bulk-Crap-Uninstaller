@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,7 +16,22 @@ public sealed class BulkUninstallQueueTests
 
     private static BulkUninstallTask Queue(params BulkUninstallEntry[] entries) =>
         UninstallManager.CreateBulkUninstallTask(entries,
-            new BulkUninstallConfiguration(false, false, true, false, false, new AutomationDaemonOptions()));
+            new BulkUninstallConfiguration(false, true, false));
+
+    [TestMethod]
+    public void AbortingCancelsPendingEntriesAndWaitsForTheActiveUninstaller()
+    {
+        var active = Entry(UninstallStatus.Uninstalling);
+        var pending = Entry();
+        using var task = Queue(active, pending);
+        task.Aborted = true;
+        Assert.IsTrue(task.AdvanceQueue());
+        Assert.IsTrue(active.IsRunning);
+        Assert.AreEqual(UninstallStatus.Skipped, pending.CurrentStatus);
+        active.CompleteAttempt(new(false, false, false, task), 0);
+        Assert.AreEqual(UninstallStatus.Completed, active.CurrentStatus);
+        Assert.IsFalse(task.AdvanceQueue());
+    }
 
     [TestMethod]
     public void ReviewKeepsIndependentPausesAndDoesNotRestartProcessedEntries()
@@ -32,7 +48,7 @@ public sealed class BulkUninstallQueueTests
             Assert.AreEqual(UninstallStatus.Paused, waiting.CurrentStatus);
             Assert.IsFalse(task.WithQueuePaused(() => Assert.Fail()));
             done.ForceFinished();
-            skipped.SkipWaiting(false);
+            skipped.SkipWaiting();
             manuallyPaused.Pause();
             waiting.Resume();
             Assert.AreEqual(UninstallStatus.Paused, waiting.CurrentStatus);
@@ -55,7 +71,7 @@ public sealed class BulkUninstallQueueTests
             var tick = Task.Run(task.AdvanceQueue);
             Assert.IsTrue(tick.Wait(TimeSpan.FromSeconds(5)), "Review held the scheduler lock");
             Assert.IsTrue(tick.Result);
-            entry.Reset();
+            Assert.IsTrue(entry.TryQueueInteractive());
             Assert.AreEqual(UninstallStatus.Paused, entry.CurrentStatus);
             Assert.IsTrue(task.AdvanceQueue());
             Assert.IsFalse(entry.IsRunning);
@@ -125,5 +141,45 @@ public sealed class BulkUninstallQueueTests
         task.Aborted = true;
         Assert.IsFalse(task.AdvanceQueue());
         Assert.AreEqual(UninstallStatus.Skipped, paused.CurrentStatus);
+    }
+
+    [TestMethod]
+    public void SimulationDrainsABatchWithoutPerEntryDelaysOrExternalProcesses()
+    {
+        var items = Enumerable.Range(0, 50).Select(_ => Entry()).ToArray();
+        using var task = Queue(items);
+        task.Start();
+        Assert.IsTrue(SpinWait.SpinUntil(() => task.Finished, TimeSpan.FromSeconds(10)));
+        Assert.IsTrue(items.All(item => item.Finished && !item.IsRunning && item.CurrentStatus == UninstallStatus.Completed));
+    }
+
+    [TestMethod]
+    public void ResumingOrSkippingAPausedEntryWakesTheScheduler()
+    {
+        foreach (var resume in new[] { false, true })
+        {
+            var paused = Entry(UninstallStatus.Paused);
+            using var task = Queue(paused);
+            task.Start();
+            if (resume) paused.Resume();
+            else paused.SkipWaiting();
+            Assert.IsTrue(SpinWait.SpinUntil(() => task.Finished, TimeSpan.FromSeconds(5)));
+            Assert.AreEqual(resume ? UninstallStatus.Completed : UninstallStatus.Skipped, paused.CurrentStatus);
+        }
+    }
+
+    [TestMethod]
+    public void QueueConflictsUseWholeDirectoriesAndSymmetricInstallerGroups()
+    {
+        var first = new ApplicationUninstallerEntry { InstallLocation = @"C:\App", UninstallerKind = UninstallerType.Msiexec };
+        var other = new ApplicationUninstallerEntry { InstallLocation = @"C:\AppTwo", UninstallerKind = UninstallerType.Nsis };
+        Assert.IsFalse(BulkUninstallTask.Collide(first, other));
+        other.InstallLocation = @"C:\App\tools";
+        Assert.IsTrue(BulkUninstallTask.Collide(first, other));
+        Assert.IsTrue(BulkUninstallTask.Collide(other, first));
+        other.InstallLocation = @"C:\Other";
+        other.UninstallerKind = UninstallerType.PowerShell;
+        Assert.IsTrue(BulkUninstallTask.Collide(first, other));
+        Assert.IsTrue(BulkUninstallTask.Collide(other, first));
     }
 }

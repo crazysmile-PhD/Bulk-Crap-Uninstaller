@@ -68,9 +68,6 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Chercher des mises à jour au démarrage</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Envoyer des statistiques anonymes d'utilisation</value>
-  </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Langage de l'application :</value>
   </data>
@@ -136,13 +133,10 @@ Utilisez des chemins complets de dossiers, un chemin par ligne. Les chemins inva
     <value>Charger automatiquement la liste de désinstalleurs "Default.bcul" au démarrage</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Activer les notes utilisateurs des applications</value>
+    <value>Conserver mes notes sur ce PC</value>
   </data>
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Toujours montrer les résidus avec faible confiance</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Ne jamais demander les retours ou de l'aide</value>
   </data>
   <data name="checkBoxScanSteam.Text" xml:space="preserve">
     <value>Steam</value>
@@ -152,9 +146,6 @@ Utilisez des chemins complets de dossiers, un chemin par ligne. Les chemins inva
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Lecteurs (détecte les applis non enregistrées)</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Basé sur des règles pré-définies</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Chercher des applications dans...</value>
@@ -214,9 +205,6 @@ Utilisez des chemins complets de dossiers, un chemin par ligne. Les chemins inva
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Mode daltonien</value>
     <comment>Switches colors to be better for color-blind people</comment>
-  </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Activer la mise à l'échelle de l'interface compatible DPI</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Double-cliquer dans la liste d'applications</value>

@@ -1,412 +1,174 @@
-﻿using System;
+﻿#nullable enable
+using System;
 using System.Collections.Generic;
-using System.Threading;
-using System.Diagnostics;
-using System.Drawing;
 using System.IO;
-using System.Linq;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Klocman.Native;
-using Klocman.Tools;
-using UninstallTools.Factory.InfoAdders;
+using System.Text.Json.Serialization.Metadata;
+using System.Threading;
+using Klocman;
 using UninstallTools.Factory.Json;
-using UninstallTools.Junk.Confidence;
-using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
+using UninstallTools.Uninstaller;
+using FileSnapshot = UninstallTools.Uninstaller.PackageRemoval.FileSnapshot;
 
-namespace UninstallTools.Factory
+namespace UninstallTools.Factory;
+
+internal sealed partial class ScoopFactory : LocalPackageFactory
 {
-    public sealed partial class ScoopFactory : IIndependantUninstallerFactory
+    public override string DisplayName => Localisation.Progress_AppStores_Scoop;
+
+    internal override List<ApplicationUninstallerEntry> Scan(Action<Exception>? report, CancellationToken token)
     {
-        private static string _scoopUserPath;
-        private static string _scoopGlobalPath;
-        private static string _scriptPath;
-        private static string _powershellPath;
-        private static readonly JsonContext _jsonContext;
-
-        static ScoopFactory()
-        {
-            JsonSerializerOptions jsonOptions = new(JsonSerializerDefaults.Web);
-            jsonOptions.Converters.Add(new PowerShellDateTimeOffsetConverter());
-            _jsonContext = new JsonContext(jsonOptions);
-        }
-
-        private static bool GetScoopInfo()
-        {
-            try
-            {
-                var userProfilePath = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_PROFILE);
-                _scoopUserPath = Environment.GetEnvironmentVariable("SCOOP");
-                if (string.IsNullOrEmpty(_scoopUserPath))
-                    _scoopUserPath = Path.Combine(userProfilePath, "scoop");
-
-                _scoopGlobalPath = Environment.GetEnvironmentVariable("SCOOP_GLOBAL");
-                if (string.IsNullOrEmpty(_scoopGlobalPath))
-                    _scoopGlobalPath = Path.Combine(WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_COMMON_APPDATA), "scoop");
-
-                if (TrySetScoopRootFromShim())
-                    Trace.WriteLine($"[Factory] Detected Scoop shim under {_scoopUserPath}");
-
-                TryApplyScoopConfigOverrides(userProfilePath);
-                UpdateScoopScriptPath();
-
-                if (File.Exists(_scriptPath))
-                {
-                    _powershellPath = PathTools.GetFullPathOfExecutable("powershell.exe");
-                    if (!File.Exists(_powershellPath))
-                        throw new InvalidOperationException(@"Detected Scoop program installer, but failed to detect PowerShell");
-
-                    return true;
-                }
-            }
-            catch (SystemException ex) when (ex is not OperationCanceledException)
-            {
-                throw new IOException("Failed to get Scoop info.", ex);
-            }
-
-            return false;
-        }
-
-        private static void UpdateScoopScriptPath()
-        {
-            _scriptPath = string.IsNullOrWhiteSpace(_scoopUserPath)
-                ? null
-                : Path.Combine(_scoopUserPath, "shims\\scoop.ps1");
-        }
-
-        private static bool TrySetScoopRootFromShim()
-        {
-            foreach (var executableName in new[] { "scoop.cmd", "scoop.ps1" })
-            {
-                var commandPath = PathTools.GetFullPathOfExecutable(executableName);
-                if (string.IsNullOrWhiteSpace(commandPath))
-                    continue;
-
-                var shimsDirectory = Path.GetDirectoryName(commandPath);
-                if (string.IsNullOrWhiteSpace(shimsDirectory))
-                    continue;
-
-                var rootDirectory = Path.GetDirectoryName(shimsDirectory);
-                if (string.IsNullOrWhiteSpace(rootDirectory))
-                    continue;
-
-                var scriptPath = executableName.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase)
-                    ? commandPath
-                    : Path.Combine(rootDirectory, "shims\\scoop.ps1");
-
-                if (!File.Exists(scriptPath))
-                    continue;
-
-                _scoopUserPath = rootDirectory;
-                _scriptPath = scriptPath;
-                return true;
-            }
-
-            return false;
-        }
-
-        private static void TryApplyScoopConfigOverrides(string userProfilePath)
-        {
-            foreach (var configPath in GetScoopConfigCandidates(userProfilePath).Distinct(StringComparer.OrdinalIgnoreCase))
-            {
-                if (!File.Exists(configPath))
-                    continue;
-
-                try
-                {
-                    var config = JsonSerializer.Deserialize<ScoopConfig>(File.ReadAllText(configPath));
-                    if (!string.IsNullOrWhiteSpace(config?.RootPath))
-                        _scoopUserPath = Path.GetFullPath(Environment.ExpandEnvironmentVariables(config.RootPath));
-                    if (!string.IsNullOrWhiteSpace(config?.GlobalPath))
-                        _scoopGlobalPath = Path.GetFullPath(Environment.ExpandEnvironmentVariables(config.GlobalPath));
-
-                    Trace.WriteLine($"[Factory] Loaded Scoop config overrides from {configPath}");
-                    return;
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
-                {
-                    Trace.WriteLine($"[Factory] Failed to parse Scoop config {configPath}: {ex.Message}");
-                }
-            }
-        }
-
-        private static IEnumerable<string> GetScoopConfigCandidates(string userProfilePath)
-        {
-            if (!string.IsNullOrWhiteSpace(_scoopUserPath))
-                yield return Path.Combine(_scoopUserPath, "config.json");
-
-            if (!string.IsNullOrWhiteSpace(userProfilePath))
-                yield return Path.Combine(userProfilePath, ".config\\scoop\\config.json");
-        }
-
-        private sealed class ExportInfo
-        {
-
-            public ExportAppEntry[] Apps { get; set; }
-        }
-        private sealed class ScoopConfig
-        {
-            [JsonPropertyName("root_path")]
-            public string RootPath { get; set; }
-
-            [JsonPropertyName("global_path")]
-            public string GlobalPath { get; set; }
-        }
-
-
-
-
-
-
-
-        private sealed class ExportAppEntry
-        {
-            public string Name { get; set; }
-            public string Version { get; set; }
-            public string Source { get; set; }
-            public DateTimeOffset Updated { get; set; }
-            public string Info { get; set; }
-
-            [JsonIgnore] public bool IsPublic => Info?.Contains("Global install", StringComparison.InvariantCultureIgnoreCase) == true;
-        }
-
-        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback)
-            => GetUninstallerEntries(progressCallback, CancellationToken.None);
-
-        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback progressCallback,
-            CancellationToken cancellationToken)
-        {
-            var results = new List<ApplicationUninstallerEntry>();
-            if (!GetScoopInfo()) return results;
-
-
-            var scoopEntry = new ApplicationUninstallerEntry
-            {
-                RawDisplayName = "Scoop",
-                Comment = "Automated program installer",
-                AboutUrl = "https://github.com/ScoopInstaller/Scoop",
-                InstallLocation = _scoopUserPath,
-                IsOrphaned = false,
-                RatingId = "Scoop"
-            };
-
-
-            var junk = new FileSystemJunk(new DirectoryInfo(_scoopGlobalPath), scoopEntry, null);
-            junk.Confidence.Add(ConfidenceRecords.ExplicitConnection);
-            junk.Confidence.Add(4);
-            scoopEntry.AdditionalJunk.Add(junk);
-
-            scoopEntry.UninstallString = MakeScoopCommand("uninstall scoop").ToString();
-            scoopEntry.UninstallerKind = UninstallerType.PowerShell;
-            results.Add(scoopEntry);
-
-
-            var result = DiscoveryQuery.Read(MakeScoopCommand("export").ToProcessStartInfo(), Encoding.Default, cancellationToken);
-            if (string.IsNullOrEmpty(result)) return results;
-
-            var exeSearcher = new AppExecutablesSearcher();
-
-
-            try
-            {
-                var export = JsonSerializer.Deserialize(result, _jsonContext.ExportInfo);
-                foreach (var app in export.Apps)
-                {
-                    var entry = CreateUninstallerEntry(
-                        app.Name, app.Version, app.IsPublic, exeSearcher);
-
-                    entry.InstallDate = app.Updated.LocalDateTime;
-
-                    results.Add(entry);
-                }
-            }
-
-            catch (JsonException e)
-            {
-                var appEntries = result.Split(StringTools.NewLineChars.ToArray(), StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim());
-                foreach (var str in appEntries)
-                {
-
-
-
-                    string name;
-                    string version = null;
-                    bool isGlobal = false;
-                    var spaceIndex = str.IndexOf(" ", StringComparison.Ordinal);
-                    if (spaceIndex > 0)
-                    {
-                        name = str.Substring(0, spaceIndex);
-
-                        var startIndex = str.IndexOf("(v:", StringComparison.Ordinal);
-                        if (startIndex > 0)
-                        {
-                            var verEndIndex = str.IndexOf(')', startIndex);
-                            version = str.Substring(Math.Min(startIndex + 3, str.Length - 1), Math.Max(verEndIndex - startIndex - 3, 0));
-                            if (version.Length == 0) version = null;
-                        }
-                        isGlobal = str.Substring(spaceIndex).Contains("*global*");
-                    }
-                    else
-                    {
-                        name = str;
-                    }
-
-
-                    if (string.Equals(name, "\"apps\":", StringComparison.Ordinal) ||
-                        string.Equals(name, "\"buckets\":", StringComparison.Ordinal))
-                        throw new InvalidDataException("Scoop export is in unkown or invalid format! Try updating Scoop and try again.\n\nContents:\n" + result, e);
-
-                    var entry = CreateUninstallerEntry(name, version, isGlobal, exeSearcher);
-
-                    results.Add(entry);
-                }
-            }
-
-            return results;
-        }
-
-        private sealed class AppInstall
-        {
-            public string Bucket { get; set; }
-            public string Architecture { get; set; }
-        }
-        private sealed class AppManifest
-        {
-            public string Homepage { get; set; }
-            [JsonPropertyName("env_add_path"), JsonConverter(typeof(DynamicStringArrayConverter))]
-            public string[] EnvAddPath { get; set; }
-            [JsonConverter(typeof(DynamicStringArrayConverter))]
-            public string[] Bin { get; set; }
-            public string[][] Shortcuts { get; set; }
-            public IDictionary<string, AppManifestArchitecture> Architecture { get; set; }
-        }
-        private sealed class AppManifestArchitecture
-        {
-            public string[] EnvAddPath { get; set; }
-            [JsonConverter(typeof(DynamicStringArrayConverter))]
-            public string[] Bin { get; set; }
-            public string[][] Shortcuts { get; set; }
-        }
-
-        public static ApplicationUninstallerEntry CreateUninstallerEntry(
-            string name,
-            string version,
-            bool isGlobal,
-            AppExecutablesSearcher searcher)
-        {
-            var entry = new ApplicationUninstallerEntry
-            {
-                RawDisplayName = name,
-                DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(version),
-                RatingId = "Scoop " + name
-            };
-
-            var installDir = Path.Combine(isGlobal ? _scoopGlobalPath : _scoopUserPath, "apps\\" + name);
-            if (Directory.Exists(installDir))
-            {
-                List<string> executables = new();
-                var currentDir = Path.Combine(installDir, "current");
-
-                try
-                {
-                    var install = JsonSerializer.Deserialize(
-                        File.ReadAllText(Path.Combine(currentDir, "install.json")),
-                        _jsonContext.AppInstall);
-
-                    var manifest = JsonSerializer.Deserialize(
-                        File.ReadAllText(Path.Combine(currentDir, "manifest.json")),
-                        _jsonContext.AppManifest);
-
-                    entry.AboutUrl = manifest.Homepage;
-
-                    var shortcuts = manifest.Architecture?[install.Architecture]?.Shortcuts ?? manifest.Shortcuts;
-                    if (shortcuts != null)
-                    {
-                        var files = shortcuts.Select(x => Path.Combine(currentDir, x[0]))
-                                             .Where(File.Exists)
-                                             .Select(Path.GetFullPath)
-                                             .Distinct(StringComparer.OrdinalIgnoreCase)
-                                             .ToList();
-
-                        executables.AddRange(files.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).Concat(files.Where(x => x.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))));
-
-                        var potentialIcons = files.Where(x => x.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)).Concat(files.Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))).ToList();
-                        foreach (var potentialIcon in potentialIcons)
-                        {
-                            try
-                            {
-                                var icon = potentialIcon.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) ? new Icon(potentialIcon) : DrawingTools.ExtractAssociatedIcon(potentialIcon);
-                                if (icon == null || icon.Size == Size.Empty) continue;
-                                entry.IconBitmap = icon;
-                                break;
-                            }
-                            catch (Exception ex)
-                            {
-                                Console.WriteLine($@"Failed to get icon for [{name}] from [{potentialIcon}] - {ex}");
-                            }
-                        }
-                    }
-
-                    var bin = manifest.Architecture?[install.Architecture]?.Bin ?? manifest.Bin;
-                    if (bin != null)
-                    {
-                        var filteredBins = bin.Select(x => Path.Combine(installDir, "current", x))
-                                              .Where(File.Exists)
-                                              .Select(Path.GetFullPath)
-                                              .Except(executables, StringComparer.OrdinalIgnoreCase)
-                                              .Where(x => x.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || x.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))
-                                              .ToList();
-                        executables.AddRange(filteredBins);
-                    }
-
-                    var env = manifest.Architecture?[install.Architecture]?.EnvAddPath ?? manifest.EnvAddPath;
-                    if (env is { Length: > 0 })
-                    {
-                        currentDir = Path.Combine(currentDir, env[0]);
-                    }
-                }
-                catch (IOException)
-                { }
-                catch (UnauthorizedAccessException)
-                { }
-                catch (JsonException)
-                { }
-
-                if (executables.Any())
-                {
-
-                    entry.SortedExecutables = executables.ToArray();
-                }
-                else
-                {
-
-                    entry.InstallLocation = currentDir;
-                    searcher.AddMissingInformation(entry);
-                }
-
-                entry.InstallLocation = installDir;
-            }
-
-            entry.UninstallerKind = UninstallerType.PowerShell;
-            entry.UninstallString = MakeScoopCommand("uninstall " + name + (isGlobal ? " --global" : "")).ToString();
-
-            return entry;
-        }
-
-        public string DisplayName => Localisation.Progress_AppStores_Scoop;
-
-        private static ProcessStartCommand MakeScoopCommand(string scoopArgs)
-        {
-            return new ProcessStartCommand(_powershellPath, $"-NoProfile -ex unrestricted \"{_scriptPath}\" {scoopArgs}");
-        }
-
-
-        [JsonSerializable(typeof(ExportInfo))]
-        [JsonSerializable(typeof(AppInstall))]
-        [JsonSerializable(typeof(AppManifest))]
-        private sealed partial class JsonContext : JsonSerializerContext
-        { }
+        var (user, global) = PackageLocations.Scoop();
+        return Read(user, global, report, token);
     }
+
+    internal static string Shim(string root) => Path.Combine(root, "shims", "scoop.ps1");
+
+    internal static List<ApplicationUninstallerEntry> Read(string user, string global,
+        Action<Exception>? report, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!File.Exists(Shim(user))) return [];
+        if (string.Equals(user, global, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Scoop user and global directories must be distinct.");
+
+        var manager = new FileSnapshot(Shim(user));
+        var budget = NewCatalog();
+        var results = new List<ApplicationUninstallerEntry>();
+        ReadDirectory(budget, Path.Combine(user, "apps"), f => ReadPackage(f, budget, manager, false), results, report, token);
+        ReadDirectory(budget, Path.Combine(global, "apps"), f => ReadPackage(f, budget, manager, true), results, report, token);
+        return results;
+    }
+
+    private static ApplicationUninstallerEntry? ReadPackage(DirectoryInfo app, ScanBudget budget, FileSnapshot manager, bool global)
+    {
+        // "scoop uninstall scoop" removes *every* app in the selected scope.
+        if (app.Name.Equals("scoop", StringComparison.OrdinalIgnoreCase) || InstallRecord(app, budget) is not { } record)
+            return null;
+
+        var manifestFile = new FileSnapshot(Manifest(record));
+        var package = new PackageRemoval(app, manager, new FileSnapshot(record), manifestFile, global);
+        var install = Load(record, budget, JsonContext.Default.Install);
+        var manifest = Load(manifestFile.Path, budget, JsonContext.Default.ManifestData);
+        var directory = Path.GetDirectoryName(record)!;
+        if (string.IsNullOrWhiteSpace(manifest.Version) || manifest.Version is "." or ".." ||
+            manifest.Version.AsSpan().ContainsAny(Path.GetInvalidFileNameChars()))
+            throw new InvalidDataException("Expected a valid Scoop version.");
+
+        Binaries? binaries = null;
+        if (install.Architecture != null)
+            manifest.Architecture?.TryGetValue(install.Architecture, out binaries);
+        var executables = new List<string>();
+        string? icon = null;
+        AddFiles(binaries?.Bin ?? manifest.Bin);
+        AddFiles(binaries?.Shortcuts ?? manifest.Shortcuts);
+        return new ApplicationUninstallerEntry
+        {
+            RawDisplayName = global ? app.Name + " (Scoop --global)" : app.Name,
+            RatingId = "Scoop " + app.Name,
+            CacheIdOverride = (global ? "Scoop:global:" : "Scoop:user:") + app.Name,
+            DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(manifest.Version),
+            InstallDate = File.GetLastWriteTime(record),
+            InstallLocation = app.FullName,
+            WebsiteText = manifest.Homepage,
+            SortedExecutables = executables.ToArray(),
+            DisplayIcon = icon ?? (executables.Count == 0 ? null : executables[0]),
+            UninstallerKind = UninstallerType.PowerShell,
+            Package = package,
+            UninstallString = package.DisplayCommand
+        };
+
+        void AddFiles(string[]? files)
+        {
+            if (files == null) return;
+            foreach (var file in files)
+            {
+                budget.Count();
+                if (Path.IsPathRooted(file) || file.AsSpan().Contains(':')) continue;
+                var path = Path.GetFullPath(file, directory);
+                if (!path.StartsWith(directory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+                    FileSystemGuard.HasLink(path) || !File.Exists(path)) continue;
+                if (path.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)) icon ??= path;
+                else if (path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !executables.Contains(path))
+                    executables.Add(path);
+            }
+        }
+    }
+
+    internal static string? InstallRecord(DirectoryInfo app, ScanBudget? budget = null)
+    {
+        var current = new DirectoryInfo(Path.Combine(app.FullName, "current"));
+        if (current.LinkTarget != null)
+        {
+            if (current.ResolveLinkTarget(false) is not DirectoryInfo target ||
+                !string.Equals(target.Parent?.FullName, app.FullName, StringComparison.OrdinalIgnoreCase) ||
+                FileSystemGuard.HasLink(target.FullName))
+                throw new IOException("The current Scoop version redirects outside its package.");
+            return Record(target);
+        }
+        if (current.Exists) return Record(current);
+
+        // With no_junction Scoop selects the most recently installed version.
+        FileInfo? latest = null;
+        budget ??= NewCatalog();
+        foreach (var version in app.EnumerateDirectories())
+        {
+            budget.Count();
+            if ((version.Attributes & FileAttributes.ReparsePoint) != 0 ||
+                (version.Name[0] == '_' && version.Name.Contains(".old", StringComparison.OrdinalIgnoreCase)))
+                continue;
+            if (Record(version) is not { } path) continue;
+            var file = new FileInfo(path);
+            if (latest == null || latest.LastWriteTimeUtc < file.LastWriteTimeUtc) latest = file;
+        }
+        return latest?.FullName;
+
+        static string? Record(DirectoryInfo directory)
+        {
+            var record = Path.Combine(directory.FullName, "scoop-install.json");
+            if (File.Exists(record)) return record;
+            record = Path.Combine(directory.FullName, "install.json");
+            return File.Exists(record) ? record : null;
+        }
+    }
+
+    internal static string Manifest(string record)
+    {
+        var directory = Path.GetDirectoryName(record)!;
+        var path = Path.Combine(directory, "scoop-manifest.json");
+        return File.Exists(path) ? path : Path.Combine(directory, "manifest.json");
+    }
+
+    private static T Load<T>(string path, ScanBudget budget, JsonTypeInfo<T> type) where T : class
+    {
+        using var stream = File.OpenRead(path);
+        if (stream.Length > ManifestBytes) throw new InvalidDataException("Scoop manifest is too large.");
+        budget.Count(stream.Length);
+        return JsonSerializer.Deserialize(stream, type) ?? throw new InvalidDataException("Invalid Scoop manifest.");
+    }
+
+    private sealed record Install(string? Architecture);
+
+    private class Binaries
+    {
+        [JsonConverter(typeof(DynamicStringArrayConverter))]
+        public string[]? Bin { get; init; }
+
+        [JsonConverter(typeof(DynamicStringArrayConverter))]
+        public string[]? Shortcuts { get; init; }
+    }
+
+    private sealed class ManifestData : Binaries
+    {
+        public string? Version { get; init; }
+        public string? Homepage { get; init; }
+        public Dictionary<string, Binaries>? Architecture { get; init; }
+    }
+
+    [JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true, MaxDepth = 16)]
+    [JsonSerializable(typeof(Install))]
+    [JsonSerializable(typeof(ManifestData))]
+    private sealed partial class JsonContext : JsonSerializerContext;
 }

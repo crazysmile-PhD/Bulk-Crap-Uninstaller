@@ -143,7 +143,4 @@ Le groupage de la plupart des colonnes utilise un tri intelligent.</value>
   <data name="checkBoxHighlightSpecial.ToolTip" xml:space="preserve">
     <value>Utiliser des couleurs pour différencier les applications spéciales, par exemple les applis du Store et les Fonctionnalités Windows.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Afficher les perfectionnements</value>
-  </data>
 </root>

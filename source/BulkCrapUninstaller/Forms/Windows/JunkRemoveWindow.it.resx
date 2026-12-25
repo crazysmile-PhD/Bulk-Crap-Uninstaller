@@ -112,4 +112,10 @@
     <value>File testo|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Deseleziona gli elementi da conservare. Le cartelle verranno eliminate insieme al loro contenuto.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Tipo di elemento</value>
+  </data>
 </root>

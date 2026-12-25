@@ -1,132 +1,123 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
 
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
 
-#nullable enable annotations
+namespace Klocman;
 
-namespace Klocman
+internal sealed class LogWriter : IDisposable
 {
-    internal sealed class LogWriter(string path) : StreamWriter(path, true, Encoding.UTF8)
+    private static readonly object Gate = new();
+    private static LogWriter? _active;
+    // Console streams are borrowed. The session owns only its new file and listener.
+    private readonly (TextWriter Output, TextWriter Error) _original = (Console.Out, Console.Error);
+    private readonly TimestampWriter _file;
+    private readonly TextWriterTraceListener _listener;
+
+    // The entry assembly owns the log, even when a library reports the error.
+    private static string LogPath => Path.Combine(AppContext.BaseDirectory,
+        (Assembly.GetEntryAssembly()?.GetName().Name ?? AppDomain.CurrentDomain.FriendlyName) + ".log");
+
+    private LogWriter(string path)
     {
-        private static LogWriter? _currentLogger;
-
-        public static void WriteExceptionToLog(Exception ex)
+        var file = new FileInfo(path);
+        if (file.Exists && file.Length > 100 * 1024) file.Delete();
+        _file = new TimestampWriter(path);
+        var writer = TextWriter.Synchronized(_file);
+        _listener = new TextWriterTraceListener(writer);
+        try
         {
-            if (ex == null) throw new ArgumentNullException(nameof(ex));
-            WriteMessageToLog(ex.ToString());
+            _file.WriteLine("Application startup");
+            Trace.Listeners.Add(_listener);
+            Console.SetOut(writer);
+            Console.SetError(writer);
         }
-
-
-
-
-        public static void WriteMessageToLog(string message)
+        catch
         {
-            if (message == null) throw new ArgumentNullException(nameof(message));
-
-            try
-            {
-                var location = CreateLogFilenameForAssembly(Assembly.GetCallingAssembly());
-                var currentWriter = _currentLogger;
-                using var temporaryWriter = currentWriter == null || !currentWriter.BaseStream.CanWrite
-                    ? new StreamWriter(location, true)
-                    : null;
-                var writer = temporaryWriter ?? currentWriter!;
-                writer.Write(DateTime.UtcNow.ToLongTimeString());
-                writer.Write(" - ");
-                writer.WriteLine(message);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(@"Failed to write to log file:\n" + ex);
-            }
+            Restore();
+            throw;
         }
+    }
 
-        private static string CreateLogFilenameForAssembly(Assembly assembly)
-        {
-            var location = assembly.Location;
-            if (location.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || location.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
-                location = location.Remove(location.Length - 4);
-            location += ".log";
-            return location;
-        }
+    internal static void WriteExceptionToLog(Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        WriteMessageToLog(exception.ToString());
+    }
 
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
-            if (disposing)
-                Disposed = true;
-        }
-
-        private bool Disposed { get; set; }
-
-
-
-
-
-
-        public static LogWriter? StartLogging()
-        {
-            _currentLogger?.Dispose();
-
-            var location = CreateLogFilenameForAssembly(Assembly.GetCallingAssembly());
-            return _currentLogger = StartLogging(location);
-        }
-
-
-
-
-
-        private static LogWriter? StartLogging(string logPath)
+    internal static void WriteMessageToLog(string message)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        lock (Gate)
         {
             try
             {
-
-                var fileInfo = new FileInfo(logPath);
-                if (fileInfo.Exists && fileInfo.Length > 1024 * 100)
-                    fileInfo.Delete();
-
-
-                var logWriter = new LogWriter(logPath);
-
-
-                logWriter.WriteSeparator();
-                logWriter.WriteLine("Application startup");
-                logWriter.Flush();
-
-                Console.SetOut(logWriter);
-                Console.SetError(logWriter);
-
-                Trace.Listeners.Add(new TextWriterTraceListener(logWriter));
-
-                return logWriter;
+                if (_active != null) _active._listener.WriteLine(message);
+                else File.AppendAllText(LogPath, Timestamp() + message + Environment.NewLine);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                // Standard output belongs to the helper query protocol.
+                (_active?._original.Error ?? Console.Error).WriteLine(ex);
+            }
+        }
+    }
 
-                Console.WriteLine(ex);
+    internal static LogWriter? StartLogging() => StartLogging(LogPath);
+
+    internal static LogWriter? StartLogging(string path)
+    {
+        lock (Gate)
+        {
+            _active?.Dispose();
+            try
+            {
+                return _active = new LogWriter(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Console.Error.WriteLine(ex);
                 return null;
             }
         }
+    }
 
-        public void WriteSeparator()
+    public void Dispose()
+    {
+        lock (Gate)
         {
-            if (Disposed) return;
-            base.WriteLine("--------------------------------------------------");
+            if (!ReferenceEquals(_active, this)) return;
+            _active = null;
+            Restore();
         }
+    }
 
+    private void Restore()
+    {
+        if (ReferenceEquals(Console.Out, _listener.Writer)) Console.SetOut(_original.Output);
+        if (ReferenceEquals(Console.Error, _listener.Writer)) Console.SetError(_original.Error);
+        Trace.Listeners.Remove(_listener);
+        _listener.Writer = null;
+        _listener.Dispose();
+        _file.Dispose();
+    }
+
+    private static string Timestamp() => DateTime.UtcNow.ToString("HH:mm:ss - ", CultureInfo.InvariantCulture);
+
+    private sealed class TimestampWriter(string path) : StreamWriter(path, true, Encoding.UTF8)
+    {
         public override void WriteLine(string? value)
         {
-            if (Disposed) return;
-            value = DateTime.UtcNow.ToLongTimeString() + " - " + value;
+            base.Write(Timestamp());
             base.WriteLine(value);
-            base.Flush();
+            Flush();
         }
     }
 }

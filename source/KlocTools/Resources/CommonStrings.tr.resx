@@ -63,4 +63,13 @@
     <value>Bilinmiyor</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Tümünü seç</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Tüm seçilenleri temizle</value>
+  </data>
+  <data name="OpenInExplorer" xml:space="preserve">
+    <value>&amp;Dosya yöneticisinde aç</value>
+  </data>
 </root>

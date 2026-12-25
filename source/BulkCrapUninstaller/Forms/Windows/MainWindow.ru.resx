@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Обновить список</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Выбрать всё</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Отменить выбор</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Обратить выбор</value>
   </data>
@@ -205,9 +199,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Локацию установщика</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Открыть в &amp;проводнике...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Сайт программы</value>
@@ -371,14 +362,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Открыть &amp;справку</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Мастер настройки</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Проверить обновления</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Обратная связь...</value>
+    <value>Сообщить о проблеме на GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Сбросить настройки по умолчанию</value>
@@ -391,9 +379,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Справка</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Открыть окно &amp;отладки</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Reg файл|*.reg</value>
@@ -482,9 +467,6 @@
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Создание новой точки восстановления</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Экспортировать в скрипт пакетного удаления</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Создать скрипт-деинсталлятор PowerShell для приложений магазина...  </value>
   </data>
@@ -506,23 +488,11 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Только веб-браузеры</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Показать твики</value>
-  </data>
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Быстрая фильтрация</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Взять ответственность на себя</value>
-  </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Решить проблемы удаления...</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Запустить очистку диска</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Установить .NET v3.5 (доп. фича)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Параметры хранилища Windows</value>
   </data>
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
@@ -551,13 +521,31 @@
   <metadata name="toolTip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>738, 17</value>
   </metadata>
-  <metadata name="usageTracker.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>835, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
-  <metadata name="globalHotkeys1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>1074, 17</value>
-  </metadata>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Приложения</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Поиск приложений или издателей</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Фильтры</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Ещё</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Очистить поиск</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Столбцы</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Рассчитать недостающие размеры выбранных приложений</value>
+  </data>
 </root>

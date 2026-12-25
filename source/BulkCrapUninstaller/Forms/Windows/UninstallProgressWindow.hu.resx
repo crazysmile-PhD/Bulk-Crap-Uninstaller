@@ -87,9 +87,6 @@ Ha úgy tűnik, hogy egy folyamat beragadt kattintson a "Kihagyás" gombra, hogy
   <data name="toolStripButtonSkip.Text" xml:space="preserve">
     <value>Kihagyás</value>
   </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>Leállítás</value>
-  </data>
   <data name="toolStripButtonFolderOpen.Text" xml:space="preserve">
     <value>Telepítési hely megnyitása</value>
   </data>
@@ -113,9 +110,6 @@ Ha úgy tűnik, hogy egy folyamat beragadt kattintson a "Kihagyás" gombra, hogy
   </data>
   <data name="skipToolStripMenuItem.Text" xml:space="preserve">
     <value>Kihagyás</value>
-  </data>
-  <data name="terminateToolStripMenuItem.Text" xml:space="preserve">
-    <value>Leállítás</value>
   </data>
   <data name="runNowToolStripMenuItem.Text" xml:space="preserve">
     <value>Eltávolító futtatása most</value>

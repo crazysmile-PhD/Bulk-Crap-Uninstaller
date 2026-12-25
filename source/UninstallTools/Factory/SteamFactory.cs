@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -20,15 +21,15 @@ namespace UninstallTools.Factory
     {
         internal const string RatingPrefix = "Steam App ";
 
-        internal static bool TryGetAppId(string ratingId, out uint appId)
+        internal static bool TryGetAppId(string? ratingId, out uint appId)
         {
             appId = 0;
             return ratingId != null && ratingId.StartsWith(RatingPrefix, StringComparison.OrdinalIgnoreCase) &&
                    uint.TryParse(ratingId.AsSpan(RatingPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out appId) &&
-                   appId != 0;
+                   appId is > 0 and <= int.MaxValue;
         }
 
-        internal static string ResolveSteamLocation(string output)
+        internal static string? ResolveSteamLocation(string? output)
         {
             // The probe reports failures via its exit code. "error" can be part of a valid directory name.
             var path = output?.Trim();
@@ -53,7 +54,7 @@ namespace UninstallTools.Factory
                     ? records : throw new FileNotFoundException(DiscoveryHelper.Steam.FileName));
         }
 
-        internal static IList<ApplicationUninstallerEntry> ReadEntries(string probe, Func<IEnumerable<Dictionary<string, string>>> query)
+        internal static IList<ApplicationUninstallerEntry> ReadEntries(string? probe, Func<IEnumerable<Dictionary<string, string>>> query)
         {
             if (probe == null) return [];
             var steamLocation = ResolveSteamLocation(probe) ??
@@ -77,7 +78,7 @@ namespace UninstallTools.Factory
                     UninstallerKind = UninstallerType.Steam,
                     IsValid = true,
                     IsOrphaned = true,
-                    RatingId = RatingPrefix + appId.ToString("G")
+                    RatingId = RatingPrefix + appId.ToString(CultureInfo.InvariantCulture)
                 };
 
                 if (long.TryParse(data["SizeOnDisk"], out var bytes))
@@ -88,7 +89,7 @@ namespace UninstallTools.Factory
 
             results.Add(new ApplicationUninstallerEntry
             {
-                AboutUrl = @"http://steampowered.com/",
+                WebsiteText = @"http://steampowered.com/",
                 InstallLocation = steamLocation,
                 DisplayIcon = Path.Combine(steamLocation, "Steam.exe"),
                 DisplayName = "Steam",
@@ -116,20 +117,22 @@ namespace UninstallTools.Factory
         public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) { }
         public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
         {
+            ArgumentNullException.ThrowIfNull(target);
             if (target.UninstallerKind != UninstallerType.Steam ||
                 string.IsNullOrWhiteSpace(target.InstallLocation) || !Path.IsPathFullyQualified(target.InstallLocation) ||
                 !TryGetAppId(target.RatingId, out var appId))
                 yield break;
 
             var directory = new DirectoryInfo(target.InstallLocation);
-            if (!string.Equals(directory.Parent?.Name, "common", StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(directory.Parent?.Parent?.Name, "steamapps", StringComparison.OrdinalIgnoreCase))
+            if (directory.Parent is not { Parent: { } steamApps } common ||
+                !string.Equals(common.Name, "common", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(steamApps.Name, "steamapps", StringComparison.OrdinalIgnoreCase))
                 yield break;
 
             var appIdStr = appId.ToString(CultureInfo.InvariantCulture);
             foreach (var cacheFolderName in TempFolderNames)
             {
-                var subpath = Path.Combine(directory.Parent.Parent.FullName, cacheFolderName, appIdStr);
+                var subpath = Path.Combine(steamApps.FullName, cacheFolderName, appIdStr);
                 try
                 {
                     if ((File.GetAttributes(subpath) & FileAttributes.Directory) == 0) continue;

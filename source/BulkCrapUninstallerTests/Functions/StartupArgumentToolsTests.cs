@@ -6,10 +6,10 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BulkCrapUninstallerTests.Functions
 {
     [TestClass]
-    public class StartupArgumentToolsTests
+    public sealed class StartupArgumentToolsTests
     {
         [TestMethod]
-        public void GetStartupUninstallListPath_ReturnsNullWhenThereAreNoArguments()
+        public void GetStartupUninstallListPathReturnsNullWhenThereAreNoArguments()
         {
             var result = StartupArgumentTools.GetStartupUninstallListPath([]);
 
@@ -17,7 +17,7 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetStartupUninstallListPath_ReturnsNullForNonBculArgument()
+        public void GetStartupUninstallListPathReturnsNullForNonBculArgument()
         {
             var result = StartupArgumentTools.GetStartupUninstallListPath(["BCUninstaller.exe", "/setup"]);
 
@@ -25,7 +25,7 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetStartupUninstallListPath_ReturnsNullForMissingBculFile()
+        public void GetStartupUninstallListPathReturnsNullForMissingBculFile()
         {
             var result = StartupArgumentTools.GetStartupUninstallListPath(["BCUninstaller.exe", @"C:\missing\Default.bcul"]);
 
@@ -33,7 +33,7 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetStartupUninstallListPath_ReturnsExistingBculPath()
+        public void GetStartupUninstallListPathReturnsExistingBculPath()
         {
             var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".bcul");
 

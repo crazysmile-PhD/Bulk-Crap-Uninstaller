@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,11 +23,11 @@ public static class CleanupSelection
 
     // A parent deletion also removes its descendants. Run the outermost checked action
     // once, credit its entire group on success, and reject it if it covers an unchecked row.
-    internal static Dictionary<IJunkResult, List<IJunkResult>> Group(
+    internal static Dictionary<IJunkResult, List<IJunkResult>>? Group(
         IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected) =>
         Group(candidates, selected, out _);
 
-    private static Dictionary<IJunkResult, List<IJunkResult>> Group(
+    private static Dictionary<IJunkResult, List<IJunkResult>>? Group(
         IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected,
         out (IJunkResult Parent, IJunkResult Unchecked)? conflict)
     {
@@ -60,9 +61,9 @@ public static class CleanupSelection
         }
         return groups;
 
-        IJunkResult Owner(IJunkResult item)
+        IJunkResult? Owner(IJunkResult item)
         {
-            IJunkResult owner = checkedItems.Contains(item) ? item : null;
+            IJunkResult? owner = checkedItems.Contains(item) ? item : null;
             if (item is FileSystemJunk file)
             {
                 for (var path = Path.TrimEndingDirectorySeparator(file.ReviewedPath); !string.IsNullOrEmpty(path); path = Path.GetDirectoryName(path))

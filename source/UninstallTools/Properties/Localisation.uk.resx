@@ -87,7 +87,7 @@
     <value>Джерело встановлення</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Це 64-бітна програма</value>
+    <value>Архітектура</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Захищено</value>
@@ -330,9 +330,6 @@
     <value>Завдання</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Об'єкт допомоги браузера</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Значення не може бути порожнім</value>
   </data>
@@ -351,9 +348,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>Незареєстровано</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Видалення даних програми зі Store є проблематичним</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Просте видалення</value>
@@ -422,23 +416,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Створення відсутньої інформації...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Правило брандмауера</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Допомога користувачу</value>
-  </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Звіти Windows Error Reporting</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Налаштування сканерів сміття...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Завершення...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Сумісність програм</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Класи CLSID</value>
@@ -446,20 +428,8 @@
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>Посилання на деінсталятор</value>
   </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>Розташування деінсталятора</value>
-  </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Ярлик</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Конфігурація аудіополітики</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Журнали подій</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Інформація трасування</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Список встановлених тек</value>
@@ -478,10 +448,6 @@
   </data>
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Пошук пакетів Chocolatey</value>
-  </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Видалити в Chocolatey</value>
-    <comment>Shown in junk results window</comment>
   </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Може запускатися автоматично</value>

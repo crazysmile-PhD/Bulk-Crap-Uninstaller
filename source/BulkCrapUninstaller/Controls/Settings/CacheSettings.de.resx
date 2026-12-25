@@ -62,9 +62,6 @@
   <data name="label1.Text" xml:space="preserve">
     <value>Die Benutzung des Cache kann die Suchgeschwindigkeit stark verkürzen. Wenn ein Programm aber verändert wurde, kann BCU diese Änderung nicht finden. (z.B. Größe) Bemerkung: Um diese Änderung zu aktivieren muss BCU neu gestartet werden.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Scan Ergebnisse der Cache Anwendung zertifizieren.</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Cache sammelt verlorene Informationen</value>
   </data>

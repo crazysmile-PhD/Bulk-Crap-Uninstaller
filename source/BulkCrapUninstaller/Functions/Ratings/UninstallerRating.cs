@@ -5,7 +5,7 @@
 
 namespace BulkCrapUninstaller.Functions.Ratings
 {
-    public enum UninstallerRating
+    internal enum UninstallerRating
     {
         Unknown = 127,
         Neutral = 0,

@@ -76,13 +76,10 @@
     <value>Çeşitli</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Uygulamaların kullanıcı derecelendirmelerini etkinleştir</value>
+    <value>Puanlarımı bu bilgisayara kaydet</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Başlangıçta güncellemeleri denetle</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Anonim kullanım istatistikleri gönder</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Uygulama dili:</value>
@@ -110,9 +107,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Kaldırmak için sessiz modu veya normal modu seçin</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Geribildirim veya yardım için asla sorma</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Kaldırdıktan sonra kalıntıları tara</value>
@@ -191,9 +185,6 @@ BCU, o sırada çalışan komutun bir sonraki çalıştırılmadan önce tamamla
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Sürücüler (kayıtsız uygulamaları algılar)</value>
   </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Önceden belirlenmiş kurallara göre</value>
-  </data>
   <data name="groupBoxProgramFolders.Text" xml:space="preserve">
     <value>Program yükleme klasörleri</value>
   </data>
@@ -209,9 +200,6 @@ BCU, o sırada çalışan komutun bir sonraki çalıştırılmadan önce tamamla
   </data>
   <data name="$this.Text" xml:space="preserve">
     <value>Toplu Düzeltme Kaldırıcı Ayarları</value>
-  </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>DPI farkındalı arayüz ölçeklendirmeyi etkinleştirin</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Uygulama listesinde çift tıklama</value>

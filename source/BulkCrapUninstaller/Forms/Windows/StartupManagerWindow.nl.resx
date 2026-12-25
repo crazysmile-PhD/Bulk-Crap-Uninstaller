@@ -69,9 +69,6 @@
     <value>Taken weergeven</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Browser extensies wergeven</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Services weergeven</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
@@ -104,9 +101,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>Link opslag locatie openen</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Opdracht uitvoeren</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Kopieer naar klembord</value>
   </data>
@@ -118,9 +112,6 @@
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Voor alle gebruikers uitvoeren</value>
-  </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Ingeschakeld</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Verwijderen</value>
@@ -154,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Opstartmanager</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Inschakelen</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Uitschakelen</value>
   </data>
 </root>

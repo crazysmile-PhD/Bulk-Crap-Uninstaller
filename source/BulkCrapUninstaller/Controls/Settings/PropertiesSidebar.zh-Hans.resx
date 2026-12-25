@@ -101,9 +101,6 @@
   <data name="checkBoxListProtected.ToolTip" xml:space="preserve">
     <value>受保护项目被标记为"不要删除"标签，表示发布者不希望你删除它们。</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>显示调整</value>
-  </data>
   <data name="checkBoxShowUpdates.Text" xml:space="preserve">
     <value>显示更新</value>
   </data>

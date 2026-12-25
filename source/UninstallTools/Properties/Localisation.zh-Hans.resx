@@ -87,7 +87,7 @@
     <value>安装源</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>是否64位应用程序</value>
+    <value>处理器架构</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>是否受保护</value>
@@ -333,9 +333,6 @@
     <value>任务</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>浏览器辅助对象(BHO)</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>值不能为null或empty</value>
   </data>
@@ -354,9 +351,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>未注册</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>删除应用商店数据时有问题</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>简单删除</value>
@@ -422,23 +416,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>正在生成丢失的信息...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>防火墙规则</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>用户助手</value>
-  </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows错误报告</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>正在设置垃圾扫描器...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>正在完成...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>应用程序兼容性</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID类</value>
@@ -446,20 +428,8 @@
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>卸载程序引用</value>
   </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>卸载程序未知</value>
-  </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>快捷方式</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>音频策略配置</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>事件日志</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>跟踪信息</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>安装文件夹列表</value>
@@ -472,10 +442,6 @@
   </data>
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>正在搜索Chocolatey包</value>
-  </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>在Chocolatey中卸载</value>
-    <comment>Shown in junk results window</comment>
   </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>是否能自动启动</value>
@@ -494,9 +460,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell脚本</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>调试跟踪/日志配置</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>正在搜索Scoop包</value>

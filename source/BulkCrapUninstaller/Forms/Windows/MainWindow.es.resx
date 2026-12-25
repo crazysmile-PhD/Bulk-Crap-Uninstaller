@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Actualizar desinstaladores</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Seleccionar todo</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Deseleccionar todo</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Invertir selección</value>
   </data>
@@ -205,9 +199,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Ubicación de la fuente</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Abrir en el &amp;explorador...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Abrir &amp;página web</value>
@@ -371,14 +362,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Abrir &amp;ayuda</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Asistente de configuración de inicio</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Comprobar actualizaciones</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Enviar comentario...</value>
+    <value>Informar de un problema en GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Restaurar configuración</value>
@@ -391,9 +379,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Ayuda</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Abrir &amp;ventana de depuración</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Archivos de registro|*.reg</value>
@@ -464,11 +449,8 @@
   <data name="modifyToolStripMenuItem.Text" xml:space="preserve">
     <value>Modificar</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Instalar .NET v3.5 (Añadir característica)</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Iniciar limpieza del disco</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Configuración de almacenamiento de Windows</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Crear un nuevo punto de restauración</value>
@@ -481,9 +463,6 @@
   </data>
   <data name="slantcoToolStripMenuItem.Text" xml:space="preserve">
     <value>Slant.co</value>
-  </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportar a un script de desinstalación grupal...</value>
   </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Crear script de eliminación de PowerShell para Aplicaciones de la Tienda</value>
@@ -509,9 +488,6 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Solo navegadores web</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ver Retoques</value>
-  </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>Ver No Registradas</value>
   </data>
@@ -524,13 +500,31 @@
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Tomar posesión</value>
-  </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Solucionar problemas de desinstalación...</value>
-  </data>
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Redimensionar automáticamente todas las columnas</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Aplicaciones</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Buscar aplicaciones o editores</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Más</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Borrar búsqueda</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Columnas</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Calcular tamaños pendientes de las aplicaciones seleccionadas</value>
   </data>
 </root>

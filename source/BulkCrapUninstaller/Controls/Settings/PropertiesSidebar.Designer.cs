@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Windows.Forms;
-using BulkCrapUninstaller.Functions.Tracking;
 using Klocman.Controls;
 
 namespace BulkCrapUninstaller.Controls
@@ -43,7 +42,6 @@ namespace BulkCrapUninstaller.Controls
             checkBoxListHideMicrosoft = new CheckBox();
             checkBoxListSysComp = new CheckBox();
             checkBoxListProtected = new CheckBox();
-            checkBoxTweaks = new CheckBox();
             checkBoxShowUpdates = new CheckBox();
             checkBoxWinFeature = new CheckBox();
             checkBoxShowStoreApps = new CheckBox();
@@ -53,7 +51,6 @@ namespace BulkCrapUninstaller.Controls
             checkBoxViewGroups = new CheckBox();
             checkBoxHighlightSpecial = new CheckBox();
             toolTip1 = new ToolTip(components);
-            usageTracker1 = new UsageTracker();
             groupBox2.SuspendLayout();
             flowLayoutPanel2.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -95,7 +92,6 @@ namespace BulkCrapUninstaller.Controls
             flowLayoutPanel2.Controls.Add(checkBoxOrphans);
             flowLayoutPanel2.Controls.Add(checkBoxListSysComp);
             flowLayoutPanel2.Controls.Add(checkBoxListProtected);
-            flowLayoutPanel2.Controls.Add(checkBoxTweaks);
             flowLayoutPanel2.Controls.Add(checkBoxShowUpdates);
             flowLayoutPanel2.Controls.Add(checkBoxWinFeature);
             flowLayoutPanel2.Controls.Add(checkBoxShowStoreApps);
@@ -124,9 +120,6 @@ namespace BulkCrapUninstaller.Controls
 
 
 
-            resources.ApplyResources(checkBoxTweaks, "checkBoxTweaks");
-            checkBoxTweaks.Name = "checkBoxTweaks";
-            checkBoxTweaks.UseVisualStyleBackColor = true;
 
 
 
@@ -187,7 +180,6 @@ namespace BulkCrapUninstaller.Controls
 
 
 
-            usageTracker1.ContainerControl = this;
 
 
 
@@ -221,13 +213,11 @@ namespace BulkCrapUninstaller.Controls
         private CheckBox checkBoxViewCheckboxes;
         private CheckBox checkBoxViewGroups;
         private ToolTip toolTip1;
-        private UsageTracker usageTracker1;
         private CheckBox checkBoxCertTest;
         private CheckBox checkBoxInvalidTest;
         private CheckBox checkBoxOrphans;
         private CheckBox checkBoxShowStoreApps;
         private CheckBox checkBoxWinFeature;
         private CheckBox checkBoxHighlightSpecial;
-        private CheckBox checkBoxTweaks;
     }
 }

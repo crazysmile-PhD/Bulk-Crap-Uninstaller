@@ -122,12 +122,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Επαναφόρτωση απεγκαταστατών</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Επιλογή όλων</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Αποεπιλογή όλων</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Αντιστροφή επιλογής</value>
   </data>
@@ -226,5 +220,32 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Τοποθεσία πηγής</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Εφαρμογές</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Αναζήτηση εφαρμογών ή εκδοτών</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Φίλτρα</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Ανανέωση</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Περισσότερα</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Εκκαθάριση αναζήτησης</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Στήλες</value>
+  </data>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Ρυθμίσεις χώρου αποθήκευσης των Windows</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Υπολογισμός μεγεθών που λείπουν για τις επιλεγμένες εφαρμογές</value>
   </data>
 </root>

@@ -3,42 +3,30 @@
     Apache License Version 2.0
 */
 
+#nullable enable
+using System;
 using System.Diagnostics;
-using System.Linq;
+using Klocman;
 using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class ExecutableAttributeExtractor : IMissingInfoAdder
+    internal sealed class ExecutableAttributeExtractor : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
-            if (target.SortedExecutables == null || !target.SortedExecutables.Any())
+            if (target.SortedExecutables is not { Length: > 0 })
                 return;
 
             FillInformationFromFileAttribs(target, target.SortedExecutables[0], true);
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.SortedExecutables)
-        };
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.RawDisplayName),
-            nameof(ApplicationUninstallerEntry.DisplayVersion),
-            nameof(ApplicationUninstallerEntry.Publisher)
-
-        };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
-
-
-
-
-
-
-
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.SortedExecutables is { Length: > 0 } &&
+            (string.IsNullOrEmpty(entry.RawDisplayName) || string.IsNullOrEmpty(entry.DisplayVersion) ||
+             string.IsNullOrEmpty(entry.Publisher));
 
         internal static void FillInformationFromFileAttribs(ApplicationUninstallerEntry targetEntry, string infoSourceFilename, bool onlyUnpopulated)
         {
@@ -47,14 +35,12 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 verInfo = FileVersionInfo.GetVersionInfo(infoSourceFilename);
             }
-            catch
+            catch (Exception ex) when (ExternalFailure.Deployment(ex))
             {
                 return;
             }
 
-#nullable enable annotations
             bool CanFill(string? value) => !onlyUnpopulated || string.IsNullOrWhiteSpace(value);
-#nullable restore annotations
 
             var companyName = verInfo.CompanyName?.Trim();
             if (CanFill(targetEntry.Publisher) && !string.IsNullOrEmpty(companyName))

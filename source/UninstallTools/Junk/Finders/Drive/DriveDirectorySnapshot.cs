@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Klocman;
 
 namespace UninstallTools.Junk.Finders.Drive;
 
@@ -17,16 +18,18 @@ internal sealed class DriveDirectorySnapshot(DirectoryInfo directory)
     internal static IEnumerable<DriveDirectorySnapshot> Read(IEnumerable<string> roots,
         Action<Exception> reportError, Action<string> reportProgress)
     {
+        var budget = ScanBudget.FileTree();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var path in roots)
         {
+            if (budget.Exhausted) yield break;
             if (string.IsNullOrWhiteSpace(path)) continue;
             DriveDirectorySnapshot root;
             try
             {
                 var directory = new DirectoryInfo(path);
                 var fullPath = Path.TrimEndingDirectorySeparator(directory.FullName);
-                if (!seen.Add(fullPath) || JunkPath.HasLink(fullPath)) continue;
+                if (!seen.Add(fullPath) || FileSystemGuard.HasLink(fullPath)) continue;
                 if ((File.GetAttributes(fullPath) & FileAttributes.Directory) == 0)
                     throw new IOException($"Junk scan root is not a directory: {path}");
                 root = new DriveDirectorySnapshot(directory);
@@ -38,20 +41,20 @@ internal sealed class DriveDirectorySnapshot(DirectoryInfo directory)
                 continue;
             }
 
-            root.ReadChildren(0, reportError, reportProgress);
+            root.ReadChildren(0, budget, reportError, reportProgress);
             yield return root;
         }
     }
 
-    private void ReadChildren(int depth, Action<Exception> reportError, Action<string> reportProgress)
+    private void ReadChildren(int depth, ScanBudget budget, Action<Exception> reportError, Action<string> reportProgress)
     {
         reportProgress(Directory.FullName);
-        DirectoryInfo[] directories;
+        var count = 0;
         try
         {
-            directories = Directory.GetDirectories();
-            foreach (var child in directories)
+            foreach (var child in FileSystemGuard.Directories(Directory.FullName, budget, includeLinks: true))
             {
+                count++;
                 var attributes = child.Attributes;
                 if ((attributes & FileAttributes.ReparsePoint) != 0 ||
                     UninstallToolsGlobalConfig.IsSystemDirectory(child, attributes)) continue;
@@ -66,9 +69,12 @@ internal sealed class DriveDirectorySnapshot(DirectoryInfo directory)
         }
 
         // A skipped system directory or junction must prevent the empty/fully matched bonus.
-        AllChildrenScanned = directories.Length == Children.Count;
+        AllChildrenScanned = count == Children.Count;
         if (depth < 2)
             foreach (var child in Children)
-                child.ReadChildren(depth + 1, reportError, reportProgress);
+            {
+                if (budget.Exhausted) break;
+                child.ReadChildren(depth + 1, budget, reportError, reportProgress);
+            }
     }
 }

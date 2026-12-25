@@ -8,6 +8,8 @@ using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Drive;
+using Microsoft.Win32;
 using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests;
@@ -27,6 +29,71 @@ public sealed class ReviewedSelectionTests
         var review = new CleanupReview(snapshot, _ => selected);
         Assert.IsTrue(review.TryBeginRemoval(snapshot, selected, () => { }));
         return review;
+    }
+
+    [TestMethod]
+    public void ARemovedRegisteredProductRecyclesItsWholeFolderWithoutReadingChildren()
+    {
+        using var held = new FileStream(Path.Combine(_root.FullName, "locked.exe"), FileMode.CreateNew,
+            FileAccess.ReadWrite, FileShare.None);
+        // A full tree review would hit the depth limit and fail, even if all files were empty.
+        var sub = _root;
+        for (var i = 0; i < 34; i++) sub = sub.CreateSubdirectory("d");
+        var item = RemovedInstallation(out _);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = Begin(snapshot, item);
+        review.Process(item);
+        Assert.AreEqual(1, item.Calls);
+    }
+
+    [TestMethod]
+    public void EmptyProgramRootsStillUseTheNormalApplicationScanners()
+    {
+        _ = RemovedInstallation(out _);
+        _app.DisplayName = "BCU-" + Guid.NewGuid().ToString("N");
+        var other = new ApplicationUninstallerEntry { DisplayName = "Other" };
+        var result = JunkManager.FindJunk([_app], [other], _ => { }, [], error => Assert.Fail(error.Message));
+        Assert.AreEqual(_root.FullName, result.Single().GetDisplayName());
+    }
+
+    [TestMethod]
+    public void AProductReinstalledBeforeReviewCannotFallBackToFileByFileRemoval()
+    {
+        var item = RemovedInstallation(out var key);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        using (Registry.CurrentUser.CreateSubKey(key, true, RegistryOptions.Volatile)) { }
+        try
+        {
+            var review = new CleanupReview(snapshot, _ => [item]);
+            Assert.IsFalse(review.CanDelete(snapshot));
+            Assert.IsFalse(review.TryBeginRemoval(snapshot, [item], () => Assert.Fail()));
+            Assert.AreEqual(0, item.Calls);
+        }
+        finally { Registry.CurrentUser.DeleteSubKey(key); }
+    }
+
+    [TestMethod]
+    public void AReinstalledProductProtectsItsRemainingFolder()
+    {
+        var item = RemovedInstallation(out var key);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = Begin(snapshot, item);
+        using (Registry.CurrentUser.CreateSubKey(key, true, RegistryOptions.Volatile)) { }
+        try
+        {
+            Assert.Throws<IOException>(() => review.Process(item));
+            Assert.AreEqual(0, item.Calls);
+        }
+        finally { Registry.CurrentUser.DeleteSubKey(key); }
+    }
+
+    private Folder RemovedInstallation(out string key)
+    {
+        key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BCUTest-" + Guid.NewGuid().ToString("N");
+        _app.IsRegistered = true;
+        _app.InstallLocation = _root.FullName;
+        _app.RegistryPath = @"HKEY_CURRENT_USER\" + key;
+        return new Folder(_root, _app, new InstallLocationScanner([]));
     }
 
     [TestMethod]
@@ -100,11 +167,12 @@ public sealed class ReviewedSelectionTests
         var replacement = new ApplicationUninstallerEntry { DisplayName = "Beta", RegistryPath = Key };
         var snapshot = new InventorySnapshot([replacement], true);
         Assert.AreSame(_app, snapshot.ResolveManualTarget(_app));
-        _app.AdditionalJunk.Add(new RegistryKeyJunk(Key, _app, null));
-        _app.AdditionalJunk.Add(new RegistryKeyJunk(Key + @"\Child", _app, null));
-        _app.AdditionalJunk.Add(new RegistryKeyJunk(@"HKEY_LOCAL_MACHINE\Software\Example", _app, null));
-        _app.AdditionalJunk.Add(new RegistryKeyJunk(Key + "Plus", _app, null));
-        var result = JunkManager.FindJunk([_app], [replacement], _ => { }, Array.Empty<IJunkCreator>(),
+        var scanner = new CandidateScanner();
+        scanner.Items.Add(new RegistryKeyJunk(Key, _app, null));
+        scanner.Items.Add(new RegistryKeyJunk(Key + @"\Child", _app, null));
+        scanner.Items.Add(new RegistryKeyJunk(@"HKEY_LOCAL_MACHINE\Software\Example", _app, null));
+        scanner.Items.Add(new RegistryKeyJunk(Key + "Plus", _app, null));
+        var result = JunkManager.ScanWith([_app], [replacement], _ => { }, [scanner],
             ex => Assert.Fail(ex.Message)).Single();
         Assert.AreEqual(Key + "Plus", result.GetDisplayName());
     }
@@ -140,35 +208,27 @@ public sealed class ReviewedSelectionTests
     }
 
     [TestMethod]
-    public void FailedMergedPackageActionBelongsToTheSelectedApplication()
+    public void UnrecognizedRemovalActionsAreBlockedBeforeReview()
     {
-        var package = new ApplicationUninstallerEntry { DisplayName = "Beta" };
-        var command = new FailedCommand(package);
-        package.AdditionalJunk.Add(command);
-        ApplicationEntryMerger.CopyMissingInformation(_app, package);
-        var merged = _app.AdditionalJunk.Single();
-        Assert.AreSame(_app, merged.Application);
-        Assert.AreSame(package, command.Application);
         var snapshot = new InventorySnapshot([_app], true);
-        var folder = new Folder(_root, _app);
-        var review = Begin(snapshot, folder, merged);
-        Assert.Throws<IOException>(() => review.Process(merged));
-        review.Process(folder);
-        Assert.IsEmpty(review.CompletedApplications(snapshot.Entries));
+        var item = new UnrecognizedItem(_app);
+        var review = new CleanupReview(snapshot, _ => [item]);
+        Assert.HasCount(1, review.Warnings);
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [item], () => Assert.Fail()));
     }
 
     [TestMethod]
     public void SkipsWithoutAnIdentifiedMissingRegistrationNeverTriggerCleanup()
     {
         foreach (var status in new[] { UninstallStatus.Invalid, UninstallStatus.Skipped, UninstallStatus.Unconfirmed })
-            Assert.IsFalse(AppUninstaller.CanReviewWithoutVendorConfirmation(new BulkUninstallEntry(_app, false, status)));
+            Assert.IsFalse(JunkManager.CanReviewCompleted(new BulkUninstallEntry(_app, false, status)));
     }
 
     [TestMethod]
     public void ConsoleExitStatusNeverReportsFailureOrCancellationAsSuccess()
     {
         int Code(params UninstallStatus[] statuses) =>
-            BCU_console.Program.UninstallResult(statuses.Select(status => new BulkUninstallEntry(_app, false, status)));
+            Bcu.CommandLine.Program.UninstallResult(statuses.Select(status => new BulkUninstallEntry(_app, false, status)));
         Assert.AreEqual(0, Code(UninstallStatus.Completed));
         Assert.AreEqual(1223, Code(UninstallStatus.Completed, UninstallStatus.Skipped));
         Assert.AreEqual(14, Code(UninstallStatus.Unconfirmed));
@@ -218,14 +278,18 @@ public sealed class ReviewedSelectionTests
         Assert.IsFalse(BulkUninstallEntry.IsInstalledExecutable(@"C:\", @"C:\Other\run.exe"));
     }
 
-    private sealed class Folder(DirectoryInfo folder, ApplicationUninstallerEntry app) : FileSystemJunk(folder, app, null)
+    private sealed class Folder(DirectoryInfo folder, ApplicationUninstallerEntry app, IJunkSource? source = null)
+        : FileSystemJunk(folder, app, source)
     {
         public int Calls { get; private set; }
-        public override void Delete() => Calls++;
+        internal override void Delete() => Calls++;
     }
 
-    private sealed class FailedCommand(ApplicationUninstallerEntry app) : RunProcessJunk(app, null, null, "Test")
+    private sealed class UnrecognizedItem(ApplicationUninstallerEntry app) : JunkResultBase(app, null)
     {
-        public override void Delete() => throw new IOException("Fixture failure");
+        public override string GetDisplayName() => "Unknown";
+        public override void Backup(string backupDirectory) => Assert.Fail();
+        public override void Open() => Assert.Fail();
+        internal override void Delete() => Assert.Fail();
     }
 }

@@ -3,173 +3,132 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
+using System.Buffers;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Xml;
 using System.Xml.Serialization;
+using Klocman;
 using Klocman.Tools;
 
-namespace UninstallTools
+namespace UninstallTools;
+
+public sealed class ApplicationEntrySerializer
 {
-    public sealed class ApplicationEntrySerializer
+    private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
+    private static readonly JsonWriterOptions JsonOptions = new() { Indented = true };
+
+    public Collection<ApplicationUninstallerEntry> Items { get; } = [];
+
+    public ApplicationEntrySerializer() { }
+
+    private ApplicationEntrySerializer(IEnumerable<ApplicationUninstallerEntry> entries) =>
+        Items = new Collection<ApplicationUninstallerEntry>(entries.ToList());
+
+    public static void SerializeApplicationEntries(string filename, IEnumerable<ApplicationUninstallerEntry> items) =>
+        LocalFile.Replace(filename, stream => WriteXml(stream, items));
+
+    public static void WriteXml(Stream output, IEnumerable<ApplicationUninstallerEntry> items)
     {
-        private static readonly PropertyInfo[] SanitizableProperties = typeof(ApplicationUninstallerEntry)
-            .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-            .Where(x => x.CanRead && x.CanWrite && x.GetIndexParameters().Length == 0 &&
-                        !x.IsDefined(typeof(XmlIgnoreAttribute), true) &&
-                        (x.PropertyType == typeof(string) || x.PropertyType == typeof(string[])))
-            .ToArray();
-        private static readonly MethodInfo MemberwiseCloneMethod = typeof(object)
-            .GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(items);
+        using var writer = new StreamWriter(output, Utf8NoBom, leaveOpen: true);
+        WriteXml(writer, items);
+    }
 
-        private static readonly FieldInfo[] SanitizableFields = typeof(ApplicationUninstallerEntry)
-            .GetFields(BindingFlags.Instance | BindingFlags.Public)
-            .Where(x => x.FieldType == typeof(string) || x.FieldType == typeof(string[]))
-            .ToArray();
+    public static string SerializeApplicationEntriesToXml(IEnumerable<ApplicationUninstallerEntry> items)
+    {
+        using var output = new Utf8StringWriter();
+        WriteXml(output, items);
+        return output.ToString();
+    }
 
-        public static void SerializeApplicationEntries(string filename, IEnumerable<ApplicationUninstallerEntry> items)
+    // Filter only the text actually written to XML. Export must never write values
+    // back through the application's setters or copy private handles and caches.
+    private sealed class CleanTextWriter(TextWriter output) : XmlTextWriter(output)
+    {
+        public override void WriteString(string? text) => base.WriteString(SerializationTools.SanitizeInvalidXmlCharacters(text));
+    }
+
+    private sealed class Utf8StringWriter() : StringWriter(CultureInfo.InvariantCulture)
+    {
+        public override Encoding Encoding => Utf8NoBom;
+    }
+
+    private static void WriteXml(TextWriter output, IEnumerable<ApplicationUninstallerEntry> entries)
+    {
+        using var writer = new CleanTextWriter(output) { Formatting = Formatting.Indented };
+        new XmlSerializer(typeof(ApplicationEntrySerializer)).Serialize(writer, new ApplicationEntrySerializer(entries));
+    }
+
+    public static void SerializeApplicationEntriesToJson(string filename, IEnumerable<ApplicationUninstallerEntry> items) =>
+        LocalFile.Replace(filename, stream => WriteJson(stream, items));
+
+    public static void WriteJson(Stream stream, IEnumerable<ApplicationUninstallerEntry> items)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentNullException.ThrowIfNull(items);
+        using var writer = new Utf8JsonWriter(stream, JsonOptions);
+        WriteJson(writer, items);
+    }
+
+    public static string SerializeApplicationEntriesToJson(IEnumerable<ApplicationUninstallerEntry> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var buffer = new ArrayBufferWriter<byte>();
+        using var writer = new Utf8JsonWriter(buffer, JsonOptions);
+        WriteJson(writer, items);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    // The export format is explicit. Adding a property to the internal application
+    // model must not publish it, including internal registry and package metadata.
+    private static void WriteJson(Utf8JsonWriter writer, IEnumerable<ApplicationUninstallerEntry> items)
+    {
+        writer.WriteStartArray();
+        foreach (var app in items)
         {
-            SerializationTools.SerializeToXml(filename, CreateXmlExport(items));
+            writer.WriteStartObject();
+            writer.WriteString(nameof(app.DisplayName), app.DisplayName);
+            writer.WriteString(nameof(app.DisplayVersion), app.DisplayVersion);
+            writer.WriteString(nameof(app.Publisher), app.Publisher);
+            writer.WriteString(nameof(app.Comment), app.Comment);
+            writer.WriteString("AboutUrl", app.WebsiteText);
+            writer.WriteString(nameof(app.InstallLocation), app.InstallLocation);
+            writer.WriteString(nameof(app.InstallSource), app.InstallSource);
+            writer.WriteString(nameof(app.InstallDate), app.InstallDate == default ? null :
+                app.InstallDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            writer.WriteNumber("EstimatedSizeKb", app.EstimatedSize.GetKbSize());
+            writer.WriteString(nameof(app.UninstallString), app.UninstallString);
+            writer.WriteString(nameof(app.QuietUninstallString), app.QuietUninstallString);
+            writer.WriteString(nameof(app.UninstallerKind), app.UninstallerKind.ToString());
+            writer.WriteString(nameof(app.UninstallerLocation), app.UninstallerLocation);
+            writer.WriteString(nameof(app.Is64Bit), app.Is64Bit.ToString());
+            writer.WriteBoolean(nameof(app.IsProtected), app.IsProtected);
+            writer.WriteBoolean(nameof(app.IsRegistered), app.IsRegistered);
+            writer.WriteBoolean(nameof(app.IsOrphaned), app.IsOrphaned);
+            writer.WriteBoolean(nameof(app.IsUpdate), app.IsUpdate);
+            writer.WriteBoolean(nameof(app.IsValid), app.IsValid);
+            writer.WriteBoolean(nameof(app.IsWebBrowser), app.IsWebBrowser);
+            writer.WriteBoolean(nameof(app.SystemComponent), app.SystemComponent);
+            writer.WriteString(nameof(app.RegistryKeyName), app.RegistryKeyName);
+            writer.WriteString(nameof(app.RegistryPath), app.RegistryPath);
+            writer.WriteString(nameof(app.ParentKeyName), app.ParentKeyName);
+            if (app.BundleProviderKey == Guid.Empty) writer.WriteNull(nameof(app.BundleProviderKey));
+            else writer.WriteString(nameof(app.BundleProviderKey), app.BundleProviderKey);
+            writer.WriteBoolean(nameof(app.QuietUninstallPossible), app.QuietUninstallPossible);
+            writer.WriteBoolean(nameof(app.UninstallPossible), app.UninstallPossible);
+            writer.WriteEndObject();
+            if (writer.BytesPending >= 64 * 1024) writer.Flush();
         }
-
-        public static string SerializeApplicationEntriesToXml(IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            var serializer = new XmlSerializer(typeof(ApplicationEntrySerializer));
-            using (var writer = new Utf8StringWriter())
-            {
-                serializer.Serialize(writer, CreateXmlExport(items));
-                return writer.ToString();
-            }
-        }
-
-        private static ApplicationEntrySerializer CreateXmlExport(IEnumerable<ApplicationUninstallerEntry> items) =>
-            new((items ?? []).Select(CloneAndSanitizeForXmlExport));
-
-        private sealed class Utf8StringWriter : StringWriter
-        {
-            public Utf8StringWriter() : base(CultureInfo.InvariantCulture)
-            {
-            }
-
-            public override Encoding Encoding => new UTF8Encoding(false);
-        }
-
-        public static void SerializeApplicationEntriesToJson(string filename, IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            File.WriteAllText(filename, SerializeApplicationEntriesToJson(items), new UTF8Encoding(false));
-        }
-
-        public static string SerializeApplicationEntriesToJson(IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            var entries = (items ?? Enumerable.Empty<ApplicationUninstallerEntry>()).Select(x => new
-            {
-                x.DisplayName,
-                x.DisplayVersion,
-                x.Publisher,
-                x.Comment,
-                x.AboutUrl,
-                x.InstallLocation,
-                x.InstallSource,
-                InstallDate = x.InstallDate == default ? null : x.InstallDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                EstimatedSizeKb = x.EstimatedSize.GetKbSize(),
-                x.UninstallString,
-                x.QuietUninstallString,
-                UninstallerKind = x.UninstallerKind.ToString(),
-                x.UninstallerLocation,
-                Is64Bit = x.Is64Bit.ToString(),
-                x.IsProtected,
-                x.IsRegistered,
-                x.IsOrphaned,
-                x.IsUpdate,
-                x.IsValid,
-                x.IsWebBrowser,
-                x.SystemComponent,
-                x.RegistryKeyName,
-                x.RegistryPath,
-                x.ParentKeyName,
-                BundleProviderKey = x.BundleProviderKey == Guid.Empty ? null : x.BundleProviderKey.ToString(),
-                x.QuietUninstallPossible,
-                x.UninstallPossible,
-            });
-            return JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true });
-        }
-
-        public ApplicationEntrySerializer(IEnumerable<ApplicationUninstallerEntry> items)
-        {
-            Items = items.ToList();
-        }
-
-
-        public ApplicationEntrySerializer()
-        {
-        }
-
-        public List<ApplicationUninstallerEntry> Items { get; set; }
-
-        private static ApplicationUninstallerEntry CloneAndSanitizeForXmlExport(ApplicationUninstallerEntry item)
-        {
-            if (item == null)
-                return null;
-
-            var clone = (ApplicationUninstallerEntry)MemberwiseCloneMethod.Invoke(item, null);
-            SanitizeForXmlExport(clone);
-            return clone;
-        }
-
-        private static void SanitizeForXmlExport(ApplicationUninstallerEntry item)
-        {
-            foreach (var property in SanitizableProperties)
-            {
-                if (property.PropertyType == typeof(string))
-                {
-                    var currentValue = property.GetValue(item) as string;
-                    var sanitizedValue = SerializationTools.SanitizeInvalidXmlCharacters(currentValue);
-                    if (!string.Equals(currentValue, sanitizedValue, System.StringComparison.Ordinal))
-                        property.SetValue(item, sanitizedValue);
-                }
-                else if (property.PropertyType == typeof(string[]))
-                {
-                    var currentValue = property.GetValue(item) as string[];
-                    if (currentValue == null)
-                        continue;
-
-                    var sanitizedValue = currentValue
-                        .Select(SerializationTools.SanitizeInvalidXmlCharacters)
-                        .ToArray();
-
-                    if (!currentValue.SequenceEqual(sanitizedValue, System.StringComparer.Ordinal))
-                        property.SetValue(item, sanitizedValue);
-                }
-            }
-
-            foreach (var field in SanitizableFields)
-            {
-                if (field.FieldType == typeof(string))
-                {
-                    var currentValue = field.GetValue(item) as string;
-                    var sanitizedValue = SerializationTools.SanitizeInvalidXmlCharacters(currentValue);
-                    if (!string.Equals(currentValue, sanitizedValue, System.StringComparison.Ordinal))
-                        field.SetValue(item, sanitizedValue);
-                }
-                else if (field.FieldType == typeof(string[]))
-                {
-                    var currentValue = field.GetValue(item) as string[];
-                    if (currentValue == null)
-                        continue;
-
-                    var sanitizedValue = currentValue
-                        .Select(SerializationTools.SanitizeInvalidXmlCharacters)
-                        .ToArray();
-
-                    if (!currentValue.SequenceEqual(sanitizedValue, System.StringComparer.Ordinal))
-                        field.SetValue(item, sanitizedValue);
-                }
-            }
-        }
+        writer.WriteEndArray();
+        writer.Flush();
     }
 }

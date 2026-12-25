@@ -3,196 +3,144 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.IO;
 using System.Linq;
-using System.Text;
+using Klocman;
 using Klocman.Tools;
 using Microsoft.Win32;
 
-namespace UninstallTools.Startup.Normal
+namespace UninstallTools.Startup.Normal;
+
+public static class StartupEntryManager
 {
-    public static class StartupEntryManager
+    internal static bool Matches(StartupEntry entry)
     {
-        private static IStartupDisable _disableFunctions;
-
-
-        internal static IStartupDisable DisableFunctions => _disableFunctions ??= Environment.OSVersion.Version < WindowsTools.Windows8
-                                                                                  ? new OldStartupDisable()
-                                                                                  : new NewStartupDisable();
-
-
-
-
-
-
-
-
-        public static void Delete(StartupEntry startupEntry)
+        if (!entry.IsRegKey)
         {
-            if (startupEntry.Disabled)
-                DisableFunctions.Enable(startupEntry);
-
-            if (startupEntry.IsRegKey)
-                RegistryTools.RemoveRegistryValue(startupEntry.ParentLongName, startupEntry.EntryLongName);
-            else
-                File.Delete(startupEntry.FullLongName);
+            var path = ShortcutPath(entry.Point, entry.EntryLongName);
+            return entry.Shortcut is { } snapshot && !FileSystemGuard.HasLink(path) &&
+                   FileSystemGuard.ReadIdentity(path, false) == snapshot;
         }
 
-        public static void MoveToRegistry(StartupEntry startupEntry)
+        using var key = RegistryTools.OpenRegistryKey(entry.Point.Path);
+        return Matches(key, entry);
+    }
+
+    private static bool Matches(RegistryKey? key, StartupEntry entry) =>
+        key?.GetValue(entry.EntryLongName, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is string value &&
+        string.Equals(value, entry.RawValue, StringComparison.Ordinal) && key.GetValueKind(entry.EntryLongName) == entry.ValueKind;
+
+    private static string ShortcutPath(StartupPointData point, string name)
+    {
+        if (point.IsRegKey || !Path.IsPathFullyQualified(point.Path) ||
+            !string.Equals(Path.GetFileName(name), name, StringComparison.Ordinal) ||
+            !string.Equals(Path.GetExtension(name), ".lnk", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains(':', StringComparison.Ordinal) || FileSystemGuard.HasLink(point.Path))
+            throw new IOException("Cannot verify the startup shortcut location.");
+        return Path.Combine(point.Path, name);
+    }
+
+    internal static void Delete(StartupEntry entry)
+    {
+        if (entry.IsRegKey)
         {
-            if (startupEntry.IsRegKey)
-                return;
+            using var key = RegistryTools.OpenRegistryKey(entry.Point.Path, true);
+            if (key == null || !Matches(key, entry)) throw Changed(entry);
+            key.DeleteValue(entry.EntryLongName);
+        }
+        else
+        {
+            var path = ShortcutPath(entry.Point, entry.EntryLongName);
+            using var handle = FileSystemGuard.OpenReviewed(path, false, entry.Shortcut ?? throw Changed(entry), true);
+            FileSystemGuard.DeleteReviewed(handle, path);
+        }
+    }
 
+    internal static void SetDisabled(StartupEntry entry, bool disabled)
+    {
+        if (!Matches(entry)) throw Changed(entry);
+        SetState(entry.Point, entry.EntryLongName, disabled);
+    }
 
-            var wasDisabled = startupEntry.Disabled;
-            if (wasDisabled)
-                Enable(startupEntry);
+    private static void SetState(StartupPointData point, string name, bool disabled)
+    {
+        using var key = RegistryTools.CreateSubKeyRecursively(point.ApprovalPath);
+        var state = new byte[12];
+        state[0] = disabled ? (byte)3 : (byte)2;
+        key.SetValue(name, state, RegistryValueKind.Binary);
+    }
 
+    public static void MoveToRegistry(StartupEntry startupEntry)
+    {
+        ArgumentNullException.ThrowIfNull(startupEntry);
+        if (!startupEntry.IsRegKey)
+            Move(startupEntry, StartupPointData.Registry(startupEntry.AllUsers));
+    }
 
-            startupEntry.Delete();
+    internal static void SetAllUsers(StartupEntry entry, bool allUsers) =>
+        Move(entry, StartupEntryFactory.RunLocations.First(point => point.IsRegKey == entry.IsRegKey &&
+            point.IsRunOnce == entry.IsRunOnce && point.AllUsers == allUsers && !point.IsWow));
 
-
-            startupEntry.IsRegKey = true;
-
-            var newPoint =
-                StartupEntryFactory.RunLocations.First(x => x.IsRegKey && (x.AllUsers == startupEntry.AllUsers)
-                                                            && !x.IsRunOnce && !x.IsWow);
-
-            startupEntry.SetParentLongName(newPoint.Path);
-            startupEntry.SetParentFancyName(newPoint.Name);
-
-
-            CreateRegValue(startupEntry);
-
-
-            if (wasDisabled)
-                Disable(startupEntry);
+    // A failed operation must leave a usable source. Never overwrite an existing
+    // value or shortcut. Delete the original only after verifying the destination.
+    internal static void Move(StartupEntry entry, StartupPointData target)
+    {
+        if (string.IsNullOrWhiteSpace(entry.RawValue) || !Matches(entry)) throw Changed(entry);
+        var name = entry.EntryLongName;
+        FileSystemGuard.Identity? shortcut = null;
+        if (target.IsRegKey)
+        {
+            using var run = RegistryTools.CreateSubKeyRecursively(target.Path);
+            if (run.GetValueNames().Contains(name, StringComparer.OrdinalIgnoreCase)) throw Conflict(name);
+            PrepareState(target, entry);
+            if (run.GetValueNames().Contains(name, StringComparer.OrdinalIgnoreCase)) throw Conflict(name);
+            run.SetValue(name, entry.RawValue, entry.ValueKind);
+            if (!Matches(run, entry)) throw Changed(entry);
+        }
+        else
+        {
+            var from = ShortcutPath(entry.Point, name);
+            var to = ShortcutPath(target, name);
+            if (File.Exists(to) || Directory.Exists(to)) throw Conflict(name);
+            PrepareState(target, entry);
+            using (FileSystemGuard.OpenReviewed(from, false, entry.Shortcut ?? throw Changed(entry), false))
+                File.Copy(from, to, overwrite: false);
+            shortcut = FileSystemGuard.ReadIdentity(to, false);
+            if (shortcut == null || shortcut.Value.Size != entry.Shortcut.Value.Size ||
+                !string.Equals(WindowsTools.ResolveShortcutCommand(to), entry.RawValue, StringComparison.Ordinal))
+                throw Changed(entry);
         }
 
+        Delete(entry);
+        entry.Moved(target, shortcut);
+    }
 
-
-
-
-        public static void Disable(StartupEntry startupEntry)
+    private static void PrepareState(StartupPointData target, StartupEntry entry)
+    {
+        using var approval = RegistryTools.OpenRegistryKey(target.ApprovalPath);
+        if (approval?.GetValue(entry.EntryLongName) is byte[] { Length: > 0 } existing)
         {
-            if (startupEntry.DisabledStore)
-                return;
+            if (((existing[0] & 1) != 0) != entry.Disabled) throw Conflict(entry.EntryLongName);
+        }
+        else if (entry.Disabled) SetState(target, entry.EntryLongName, true);
+    }
 
-            DisableFunctions.Disable(startupEntry);
+    private static IOException Changed(StartupEntry entry) =>
+        new($"The startup item is missing or changed: {entry.EntryLongName}");
+    private static IOException Conflict(string name) => new($"A startup item already exists at the destination: {name}");
+
+    internal static void CreateBackup(StartupEntry entry, string backupPath)
+    {
+        if (!Matches(entry)) throw Changed(entry);
+        var path = Path.Combine(backupPath, "Startup - " + PathTools.SanitizeFileName(entry.EntryLongName));
+        if (!entry.IsRegKey)
+        {
+            File.Copy(ShortcutPath(entry.Point, entry.EntryLongName), path, overwrite: false);
+            return;
         }
 
-
-
-
-
-        public static void Enable(StartupEntry startupEntry)
-        {
-            if (!startupEntry.DisabledStore)
-                return;
-
-            DisableFunctions.Enable(startupEntry);
-        }
-
-
-
-
-        public static void SetAllUsers(StartupEntry startupEntry, bool allUsers)
-        {
-
-            var target = StartupEntryFactory.RunLocations.First(x => (x.IsRegKey == startupEntry.IsRegKey)
-                                                                     && (x.IsRunOnce == startupEntry.IsRunOnce) &&
-                                                                     (x.AllUsers == allUsers) && !x.IsWow);
-
-
-            var wasDisabled = startupEntry.Disabled;
-            if (wasDisabled)
-                Enable(startupEntry);
-
-
-            if (startupEntry.IsRegKey)
-            {
-                try
-                {
-
-                    startupEntry.Delete();
-                }
-                catch
-                {
-
-                }
-            }
-            else
-            {
-                if (File.Exists(startupEntry.FullLongName))
-                {
-                    var newPath = Path.Combine(target.Path, startupEntry.EntryLongName);
-                    File.Delete(newPath);
-                    File.Move(startupEntry.FullLongName, newPath);
-                }
-            }
-
-
-            startupEntry.SetParentLongName(target.Path);
-            startupEntry.AllUsersStore = allUsers;
-
-
-            if (startupEntry.IsRegKey)
-                CreateRegValue(startupEntry);
-
-
-            if (wasDisabled)
-                Disable(startupEntry);
-        }
-
-
-
-
-
-        internal static void CreateRegValue(StartupEntry startupEntry)
-        {
-            if (string.IsNullOrEmpty(startupEntry.Command))
-                return;
-
-            using (var runKey = RegistryTools.CreateSubKeyRecursively(startupEntry.ParentLongName))
-            {
-                runKey.SetValue(startupEntry.EntryLongName, startupEntry.Command, RegistryValueKind.String);
-            }
-        }
-
-
-
-
-        public static void CreateBackup(StartupEntry startupEntry, string backupPath)
-        {
-            var newPath = Path.Combine(backupPath, "Startup - " + startupEntry.EntryLongName);
-            if (startupEntry.IsRegKey)
-            {
-                var sb = new StringBuilder();
-                sb.AppendLine("Windows Registry Editor Version 5.00");
-                sb.AppendLine();
-                sb.AppendLine($@"[{startupEntry.ParentLongName}]");
-                sb.AppendLine(
-                    $"\"{startupEntry.EntryLongName}\"=\"{startupEntry.Command.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"");
-                File.WriteAllText(newPath + ".reg", sb.ToString());
-            }
-            else
-            {
-                if (!File.Exists(newPath))
-                    File.Delete(newPath);
-
-                if (startupEntry.Disabled)
-                {
-                    var disabledFile = DisableFunctions.GetDisabledEntryPath(startupEntry);
-                    if (File.Exists(disabledFile))
-                        File.Copy(disabledFile, newPath);
-                }
-                else
-                {
-                    if (File.Exists(startupEntry.FullLongName))
-                        File.Copy(startupEntry.FullLongName, newPath);
-                }
-            }
-        }
+        RegistryBackup.ExportValue(path + ".reg", entry.Point.Path, entry.EntryLongName);
     }
 }

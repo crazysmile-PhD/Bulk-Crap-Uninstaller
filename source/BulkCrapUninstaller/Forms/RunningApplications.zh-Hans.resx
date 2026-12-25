@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>请先关闭这些程序</value></data>
+  <data name="Continue" xml:space="preserve"><value>仍要继续</value></data>
+  <data name="Details" xml:space="preserve"><value>请保存工作并关闭下列程序，BCU 会自动继续。直接继续可能导致文件无法移除，或使未保存的数据丢失。</value></data>
+</root>

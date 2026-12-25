@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Fråga</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Filnamn kan inte vara tomt.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Avslutande citationstecken saknas.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Filnamnet måste innehålla en filändelse separerad med en punkt.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabytes</value>
   </data>
@@ -143,15 +134,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Oväntat fel</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Du kan förlora eventuella osparade data. För att förhindra förlust av data, stäng apparna manuellt.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Är du säker på att du vill avsluta alla processer?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Avsluta körande processer</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Sökvägen pekar inte på en giltig .reg-fil</value>
   </data>
@@ -166,13 +148,6 @@
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Feldetaljer:</value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Medan detta fel inte kräver att programmet stängs av, kan viss funktionalitet sluta fungera. De flesta fel relaterade till filsystemet kan ignoreras utan risk.
-
-Felmeddelande: {0}
-
-Du kan kopiera detaljerad information om detta fel till urklipp genom att klicka på “Kopiera”-knappen. Överväg att skicka denna felinformation till utvecklaren.</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Skapelse Tid</value>

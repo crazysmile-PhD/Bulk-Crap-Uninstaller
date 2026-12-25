@@ -1,215 +1,296 @@
-﻿using System;
+#nullable enable
+using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Globalization;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
+using BulkCrapUninstaller.Controls;
 using BulkCrapUninstaller.Functions;
-using BulkCrapUninstaller.Functions.Tools;
 using BulkCrapUninstaller.Properties;
 using Klocman;
-using Klocman.Extensions;
+using Klocman.Forms;
+using Klocman.Forms.Tools;
 using Klocman.IO;
-using Klocman.Localising;
 using UninstallTools;
-using UninstallTools.Factory;
 using UninstallTools.Uninstaller;
 
-namespace BulkCrapUninstaller.Forms
+namespace BulkCrapUninstaller.Forms;
+
+internal sealed class BeginUninstallTaskWizard : Form
 {
-    public partial class BeginUninstallTaskWizard : Form
+    private static readonly ComponentResourceManager Captions = new(typeof(BeginUninstallTaskWizard));
+    private static readonly ComponentResourceManager OptionLabels = new(typeof(UninstallationSettings));
+    private readonly bool _restoreAvailable = SysRestore.SysRestoreAvailable();
+    private readonly CancellationTokenSource _lifetime = new();
+    private readonly Font _bodyFont = new(SystemFonts.MessageBoxFont!.FontFamily, 10.5f);
+    private readonly Font _titleFont = new(SystemFonts.MessageBoxFont!.FontFamily, 15f, FontStyle.Bold);
+    private readonly TabControl _tabs = new() { Dock = DockStyle.Fill, TabIndex = 0 };
+    private readonly TabPage _review = Page("tabPage2");
+    private readonly TabPage _related = Page("tabPage1");
+    private readonly TabPage _options = Page("tabPage4");
+    private readonly Label _summary = new() { AutoSize = true, UseMnemonic = false, Anchor = AnchorStyles.Left };
+    private readonly Label _details = new() { AutoSize = true, UseMnemonic = false, Anchor = AnchorStyles.Left };
+    private readonly CheckBox _restore = new() { AutoSize = true, Anchor = AnchorStyles.Left, Text = Caption("label13") };
+    private readonly Button _accept = ActionButton("button2");
+    private readonly Button _cancel = ActionButton("buttonExit");
+    private readonly UninstallConfirmation _confirmation = new() { Dock = DockStyle.Fill };
+    private RelatedUninstallerAdder? _suggestions;
+    private IReadOnlyList<ApplicationUninstallerEntry> _selected = [];
+    private IReadOnlyList<ApplicationUninstallerEntry> _all = [];
+    private bool _quiet;
+    private bool _checking;
+    private YesNoAsk _restoreSetting;
+
+    private static string Caption(string key) =>
+        Captions.GetString(key + ".Text", CultureInfo.CurrentUICulture) ?? key;
+    private static string Option(string key) =>
+        OptionLabels.GetString(key + ".Text", CultureInfo.CurrentUICulture) ?? key;
+    private static TabPage Page(string key) => new(Caption(key)) { Padding = new Padding(10), UseVisualStyleBackColor = true };
+    private static Button ActionButton(string key) => new()
     {
-        private bool _anyRelatedUninstallers;
-        private List<ApplicationUninstallerEntry> _otherUninstallers;
-        private int _previousPageNumber;
-        private bool _quiet;
-        private ICollection<ApplicationUninstallerEntry> _selectedUninstallers;
+        Name = key, Text = Caption(key), AutoSize = true, UseVisualStyleBackColor = true, Padding = new Padding(12, 4, 12, 4),
+        MinimumSize = new Size(112, 44), Anchor = AnchorStyles.Right
+    };
 
-        public BeginUninstallTaskWizard()
+    internal BeginUninstallTaskWizard()
+    {
+        SuspendLayout();
+        Text = Caption("$this");
+        Font = _bodyFont;
+        Icon = Resources.Icon_Logo;
+        AutoScaleDimensions = new SizeF(96, 96);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        StartPosition = FormStartPosition.CenterParent;
+        ShowInTaskbar = false;
+        MinimizeBox = false;
+        MinimumSize = new Size(670, 420);
+        ClientSize = new Size(916, 548);
+        BackColor = SystemColors.Window;
+        Padding = new Padding(16, 12, 16, 12);
+
+        _tabs.Padding = new Point(20, 12);
+        _tabs.TabPages.AddRange([_review, _related, _options]);
+        _review.Controls.Add(_confirmation);
+        _tabs.SelectedIndexChanged += ChangeTab;
+        _confirmation.ChoicesChanged += (_, _) => UpdateSummary();
+
+        _cancel.DialogResult = DialogResult.Cancel;
+        _cancel.TabIndex = 2;
+        CancelButton = _cancel;
+        _accept.Click += Confirm;
+        _accept.TabIndex = 1;
+        DialogLayout.Primary(_accept);
+        _restore.Padding = new Padding(0, 10, 4, 10);
+        var footer = new TableLayoutPanel
         {
-            InitializeComponent();
+            AutoSize = true, Dock = DockStyle.Bottom, ColumnCount = 3, RowCount = 1,
+            Padding = new Padding(0, 8, 0, 0), TabIndex = 1
+        };
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        footer.Controls.Add(_restore, 0, 0);
+        footer.Controls.Add(_accept, 1, 0);
+        footer.Controls.Add(_cancel, 2, 0);
 
-            Icon = MessageBoxes.DefaultOwner.Icon;
-            DialogResult = DialogResult.Cancel;
+        var header = new TableLayoutPanel
+        {
+            AutoSize = true, Dock = DockStyle.Top, ColumnCount = 1, RowCount = 2,
+            Padding = new Padding(0, 0, 0, 10), TabStop = false
+        };
+        _summary.Font = _titleFont;
+        header.Controls.Add(_summary);
+        header.Controls.Add(_details);
+        Controls.Add(_tabs);
+        Controls.Add(footer);
+        Controls.Add(header);
+        ResumeLayout(true);
+        ActiveControl = _cancel;
+    }
 
-            tabControl1.TabIndex = 0;
+    internal IReadOnlyList<BulkUninstallEntry> Results { get; private set; } = [];
+    internal UninstallOptions Options { get; private set; }
+
+    internal void Initialize(IReadOnlyList<ApplicationUninstallerEntry> selected,
+        IReadOnlyList<ApplicationUninstallerEntry> inventory, bool quiet)
+    {
+        _quiet = quiet;
+        _selected = selected;
+        _all = inventory;
+        _restoreSetting = Settings.Default.MessagesRestorePoints;
+        _restore.Checked = _restoreAvailable && _restoreSetting != YesNoAsk.No;
+        RefreshChoices(true);
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        UpdateSummary();
+        base.OnShown(e);
+        var area = Screen.FromControl(this).WorkingArea;
+        if (Bounds.Width > area.Width || Bounds.Height > area.Height)
+        {
+            MinimumSize = new Size(Math.Min(MinimumSize.Width, area.Width), Math.Min(MinimumSize.Height, area.Height));
+            Bounds = Rectangle.Intersect(Bounds, area);
+        }
+        _cancel.Focus();
+    }
+
+    private void RefreshChoices(bool initialize)
+    {
+        var settings = Settings.Default;
+        if (_restoreSetting != settings.MessagesRestorePoints)
+        {
+            _restoreSetting = settings.MessagesRestorePoints;
+            _restore.Checked = _restoreAvailable && _restoreSetting != YesNoAsk.No;
+        }
+        _confirmation.SetEntries(_selected.Concat(_suggestions?.Selected ?? []), _quiet,
+            settings.AdvancedDisableProtection, initialize, settings.AdvancedIntelligentUninstallerSorting);
+    }
+
+    private async void ChangeTab(object? sender, EventArgs args)
+    {
+        if (_tabs.SelectedTab == _review)
+        {
+            RefreshChoices(false);
+            _cancel.Focus();
+            return;
         }
 
-        private int PageNumber
+        UpdateSummary();
+        if (_tabs.SelectedTab == _options && _options.Controls.Count == 0)
         {
-            get { return tabControl1.SelectedIndex; }
-            set
-            {
-                tabControl1.SelectedIndex = value;
-                UpdateState();
-            }
+            _options.AutoScroll = true;
+            _options.Controls.Add(new UninstallationSettings(true) { Dock = DockStyle.Top, AutoSize = true });
         }
+        if (_tabs.SelectedTab != _related || _suggestions != null) return;
 
-        public IReadOnlyList<BulkUninstallEntry> Results { get; private set; }
-
-        private void button2_Click(object sender, EventArgs e)
+        _suggestions = new RelatedUninstallerAdder { Dock = DockStyle.Fill };
+        _related.Controls.Add(_suggestions);
+        _related.UseWaitCursor = true;
+        var token = _lifetime.Token;
+        try
         {
-            Results = uninstallConfirmation1.GetResults().ToArray();
-
-            DialogResult = DialogResult.OK;
-            Close();
+            var candidates = await Task.Run(() => RelatedUninstallerAdder.Find(_selected, _all, token), token).ConfigureAwait(true);
+            if (!token.IsCancellationRequested) _suggestions.LoadCandidates(candidates);
         }
-
-        private void buttonNext_Click(object sender, EventArgs e)
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) when (ExternalFailure.Deployment(error))
         {
-            PageNumber = Math.Min(tabControl1.TabCount - 1, PageNumber + 1);
+            if (!token.IsCancellationRequested) PremadeDialogs.GenericError(error);
         }
-
-        private void buttonPrev_Click(object sender, EventArgs e)
+        finally
         {
-            PageNumber = Math.Max(0, PageNumber - 1);
-        }
-
-        private List<BulkUninstallEntry> ConvertToTaskEntries(IEnumerable<ApplicationUninstallerEntry> targets)
-        {
-            var targetList = new List<BulkUninstallEntry>();
-
-            foreach (var target in targets)
-            {
-                var tempStatus = UninstallStatus.Waiting;
-                if (!target.IsValid)
-                    tempStatus = UninstallStatus.Invalid;
-                else if (!Settings.Default.AdvancedDisableProtection && target.IsProtected)
-                    tempStatus = UninstallStatus.Protected;
-
-                var silentPossible = _quiet && target.QuietUninstallPossible;
-
-                targetList.Add(new BulkUninstallEntry(target, silentPossible, tempStatus));
-            }
-
-            return targetList;
-        }
-
-        private static IEnumerable<ApplicationUninstallerEntry> GetRelatedUninstallers(
-            ApplicationUninstallerEntry thisUninstaller, IEnumerable<ApplicationUninstallerEntry> other)
-        {
-            return other.Where(y => ApplicationEntryTools.AreEntriesRelated(thisUninstaller, y, -3));
-        }
-
-        public void Initialize(ICollection<ApplicationUninstallerEntry> selectedUninstallers,
-            ICollection<ApplicationUninstallerEntry> allUninstallers, bool quiet)
-        {
-            _quiet = quiet;
-            _selectedUninstallers = selectedUninstallers;
-
-            _otherUninstallers = allUninstallers
-                .Except(_selectedUninstallers)
-                .Where(x => !x.SystemComponent && !x.IsProtected)
-                .ToList();
-
-            var relatedUninstallers = _otherUninstallers.Select(
-                x => new { Entry = x, Related = GetRelatedUninstallers(x, _selectedUninstallers).ToList() })
-                .Where(x => x.Related.Any()).ToList();
-
-            relatedUninstallerAdder1.SetRelatedApps(relatedUninstallers
-                .Select(x => new RelatedUninstallerAdder.RelatedApplicationEntry(x.Entry, x.Related)));
-
-            _anyRelatedUninstallers = relatedUninstallers.Any();
-            if (!_anyRelatedUninstallers)
-                PageNumber = 1;
-        }
-
-        private void processWaiterControl1_AllProcessesClosed(object sender, EventArgs e)
-        {
-
-
-
-        }
-
-        private static List<BulkUninstallEntry> SortTaskEntryList(List<BulkUninstallEntry> taskEntries)
-        {
-            return Settings.Default.AdvancedIntelligentUninstallerSorting
-                ? AppUninstaller.SortIntelligently(taskEntries).ToList()
-                : taskEntries.OrderBy(x => x.UninstallerEntry.DisplayName).ToList();
-        }
-
-        private void UpdateState()
-        {
-            UseWaitCursor = true;
-            Application.DoEvents();
-
-            switch (PageNumber)
-            {
-                case 0:
-                    break;
-
-                case 1:
-                    {
-                        processWaiterControl1.StopUpdating();
-
-                        var additionals = relatedUninstallerAdder1.GetResults();
-                        var taskEntries = ConvertToTaskEntries(_selectedUninstallers.Concat(additionals));
-                        taskEntries = SortTaskEntryList(taskEntries);
-                        uninstallConfirmation1.SetRelatedApps(taskEntries);
-                    }
-                    break;
-
-                case 2:
-                    {
-
-
-                        var selectedTaskEntries = uninstallConfirmation1.GetResults().ToList();
-
-                        if (!selectedTaskEntries.Any())
-                        {
-                            MessageBoxes.NoUninstallersSelectedInfo();
-
-                            PageNumber = 1;
-                            return;
-                        }
-
-                        var relatedPids = AppUninstaller.GetRelatedProcessIds(
-                            selectedTaskEntries.Select(x => x.UninstallerEntry), !_quiet);
-
-                        if (relatedPids.Length == 0)
-                        {
-                            PageNumber = _previousPageNumber < 2 ? 3 : 1;
-                            return;
-                        }
-
-                        processWaiterControl1.Initialize(relatedPids, !_quiet);
-                        processWaiterControl1.StartUpdating();
-                    }
-                    break;
-
-                case 3:
-                    processWaiterControl1.StopUpdating();
-                    break;
-
-                case 4:
-                    {
-                        var taskEntries = uninstallConfirmation1.GetResults().ToList();
-
-                        labelApps.Text = string.Join(", ",
-                            taskEntries.Select(x => x.UninstallerEntry.DisplayName).OrderBy(x => x).ToArray());
-                        labelTotalSize.Text = FileSize.SumFileSizes(taskEntries.Select(x => x.UninstallerEntry.EstimatedSize)).ToString();
-
-                        labelConcurrentEnabled.Text = Settings.Default.UninstallConcurrency.ToYesNo();
-                        labelFilesStillUsed.Text = processWaiterControl1.ProcessesStillRunning.ToYesNo();
-                        labelRestorePointCreated.Text = (SysRestore.SysRestoreAvailable() ? Settings.Default.MessagesRestorePoints : YesNoAsk.No).GetLocalisedName();
-                        labelWillBeSilent.Text = _quiet.ToYesNo();
-
-                        labelOther.Text = Settings.Default.AdvancedSimulate ? "Simulating" : "-";
-                    }
-                    break;
-            }
-
-            labelProgress.Text = PageNumber + 1 + " / " + tabControl1.TabCount;
-            buttonPrev.Enabled = PageNumber > 0 && (PageNumber != 1 || _anyRelatedUninstallers);
-            buttonNext.Enabled = PageNumber + 1 < tabControl1.TabCount;
-
-            UseWaitCursor = false;
-
-            _previousPageNumber = PageNumber;
-        }
-
-        private void BeginUninstallTaskWizard_FormClosed(object sender, FormClosedEventArgs e)
-        {
-            if (DialogResult != DialogResult.OK)
-                SystemRestore.CancelSysRestore();
+            if (!token.IsCancellationRequested) _related.UseWaitCursor = false;
         }
     }
+
+    private void UpdateSummary()
+    {
+        var review = _tabs.SelectedIndex <= 0;
+        var settings = Settings.Default;
+        var selected = _confirmation.Selected.ToList();
+        var quiet = selected.Count(row => row.IsSilentPossible);
+        var size = FileSize.SumFileSizes(selected.Select(row => row.UninstallerEntry.EstimatedSize));
+        var simulate = settings.AdvancedSimulate;
+        _summary.Text = $"{Caption("label7")}  {selected.Count}     ·     {Caption("label9")}  {size}";
+        _details.Text = $"{UninstallConfirmation.Caption("olvColumnQuiet")}  {quiet} / {selected.Count}     ·     " +
+            $"{Caption("label17")}  {(settings.UninstallConcurrency ? settings.UninstallConcurrentMaxCount : 1)}";
+        _restore.Enabled = review && !simulate && _restoreAvailable && !_checking;
+        _restore.Visible = review && !simulate;
+        _accept.Text = !review ? Caption("tabPage2") : simulate ? Option("checkBoxSimulate") : Caption("button2");
+        _accept.Enabled = !_checking && (!review || selected.Count > 0);
+    }
+
+    private async void Confirm(object? sender, EventArgs args)
+    {
+        if (_checking) return;
+        if (_tabs.SelectedTab != _review)
+        {
+            _tabs.SelectedTab = _review;
+            return;
+        }
+        var selected = _confirmation.Selected.ToArray();
+        if (selected.Length == 0) return;
+
+        var settings = Settings.Default;
+        var options = new UninstallOptions(settings.AdvancedSimulate, _restore.Enabled && _restore.Checked, settings.ExternalEnable);
+        var token = _lifetime.Token;
+        _checking = true;
+        _tabs.Enabled = false;
+        _accept.Enabled = false;
+        _restore.Enabled = false;
+        try
+        {
+            if (!options.Simulate)
+            {
+                var apps = selected.Select(row => row.UninstallerEntry).ToArray();
+                var skipSteam = !selected.Any(row => row.IsSilentPossible);
+                UseWaitCursor = true;
+                var running = await Task.Run(() => RunningApplications.Find(apps, skipSteam, token), token).ConfigureAwait(true);
+                if (token.IsCancellationRequested || !Visible) return;
+                UseWaitCursor = false;
+                if (!RunningApplications.Confirm(this, running)) return;
+            }
+            if (token.IsCancellationRequested || !Visible) return;
+            Results = selected;
+            Options = options;
+            DialogResult = DialogResult.OK;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) when (ExternalFailure.Deployment(error))
+        {
+            if (!token.IsCancellationRequested) PremadeDialogs.GenericError(error);
+        }
+        finally
+        {
+            _checking = false;
+            if (!token.IsCancellationRequested && DialogResult != DialogResult.OK)
+            {
+                UseWaitCursor = false;
+                _tabs.Enabled = true;
+                _cancel.Focus();
+                UpdateSummary();
+            }
+        }
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _lifetime.Cancel();
+        base.OnFormClosed(e);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !IsDisposed)
+        {
+            _tabs.SelectedIndexChanged -= ChangeTab;
+            _lifetime.Cancel();
+            _lifetime.Dispose();
+            _suggestions?.Dispose();
+            _confirmation.Dispose();
+            _restore.Dispose();
+            _accept.Dispose();
+            _cancel.Dispose();
+            _details.Dispose();
+            _summary.Dispose();
+            _review.Dispose();
+            _related.Dispose();
+            _options.Dispose();
+            _tabs.Dispose();
+            _titleFont.Dispose();
+            _bodyFont.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}
+
+internal readonly record struct UninstallOptions(bool Simulate, bool RestoreRequested, bool ExternalEnabled)
+{
+    internal bool RunCommands => !Simulate && ExternalEnabled;
+    internal bool CanBegin(Func<bool> createRestorePoint) => Simulate || !RestoreRequested || createRestorePoint();
 }

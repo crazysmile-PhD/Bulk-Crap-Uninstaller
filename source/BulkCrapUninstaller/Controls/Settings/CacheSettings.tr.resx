@@ -62,9 +62,6 @@
   <data name="label1.Text" xml:space="preserve">
     <value>Önbelleğe alma, arama sürelerini büyük ölçüde azaltabilir, ancak bir uygulama değiştirilirse BCU, değişiklikleri fark etmeyebilir. (ör. boyut) NOT: Bu ayarların yürürlüğe girmesi için BCU'nun yeniden başlatılması gerekebilir.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Önbellek uygulama sertifikası tarama sonuçları</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Önbellek eksik bilgi topladı</value>
   </data>

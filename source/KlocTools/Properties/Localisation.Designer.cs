@@ -72,29 +72,14 @@ namespace Klocman.Properties {
 
 
 
-        public static string Error_SeparateArgsFromCommand_Empty {
-            get {
-                return ResourceManager.GetString("Error_SeparateArgsFromCommand_Empty", resourceCulture);
-            }
-        }
         
 
 
 
-        public static string Error_SeparateArgsFromCommand_MissingQuotationMark {
-            get {
-                return ResourceManager.GetString("Error_SeparateArgsFromCommand_MissingQuotationMark", resourceCulture);
-            }
-        }
         
 
 
 
-        public static string Error_SeparateArgsFromCommand_NoDot {
-            get {
-                return ResourceManager.GetString("Error_SeparateArgsFromCommand_NoDot", resourceCulture);
-            }
-        }
         
 
 
@@ -373,11 +358,6 @@ namespace Klocman.Properties {
 
 
 
-        public static string PremadeDialogs_GenericError_Details {
-            get {
-                return ResourceManager.GetString("PremadeDialogs_GenericError_Details", resourceCulture);
-            }
-        }
         
 
 
@@ -412,33 +392,6 @@ namespace Klocman.Properties {
         public static string PremadeDialogs_GenericErrorExtendedSafe_Heading {
             get {
                 return ResourceManager.GetString("PremadeDialogs_GenericErrorExtendedSafe_Heading", resourceCulture);
-            }
-        }
-        
-
-
-
-        public static string PremadeDialogs_KillRunningProcessesQuestion_Details {
-            get {
-                return ResourceManager.GetString("PremadeDialogs_KillRunningProcessesQuestion_Details", resourceCulture);
-            }
-        }
-        
-
-
-
-        public static string PremadeDialogs_KillRunningProcessesQuestion_Message {
-            get {
-                return ResourceManager.GetString("PremadeDialogs_KillRunningProcessesQuestion_Message", resourceCulture);
-            }
-        }
-        
-
-
-
-        public static string PremadeDialogs_KillRunningProcessesQuestion_Title {
-            get {
-                return ResourceManager.GetString("PremadeDialogs_KillRunningProcessesQuestion_Title", resourceCulture);
             }
         }
         

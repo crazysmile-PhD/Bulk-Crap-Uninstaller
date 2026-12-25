@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>اعاده تحميل التثبيت</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>تحديد الكل</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>الغاء تحديد الكل</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>عكس التحديد</value>
   </data>
@@ -214,9 +208,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;موقع المصدر</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>فتح في&amp;المستكشف...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>فتح &amp;صفحه ويب</value>
@@ -431,14 +422,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>فتح &amp;التعليمات</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>بدء تشغيل معالج الاعداد</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>التحقق من وجود تحديثات</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>ارسال الملاحظات...</value>
+    <value>الإبلاغ عن مشكلة على GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>اعاده تعيين الاعدادات</value>
@@ -451,9 +439,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;التعليمات</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>فتح نافذه &amp;التصحيح</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>ملفات مكتب التسجيل|*.reg</value>
@@ -481,5 +466,32 @@
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>انشاء نقطه استعاده جديده</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>التطبيقات</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>ابحث عن تطبيق أو ناشر</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>عوامل التصفية</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>المزيد</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>مسح البحث</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>الأعمدة</value>
+  </data>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>إعدادات التخزين في Windows</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>حساب الأحجام المفقودة للتطبيقات المحددة</value>
   </data>
 </root>

@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Удаление остатков...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Поиск обновлений...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Нет элементов, соответствующих критериям поиска.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller экспорт
-Издатель | Версия | Дата | Размер | Реестр | Тип деинсталлятора | Команда удаления | Команда тихого удаления | Комментарии</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Портативная</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Не удалось вызвать API</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Бэкап реестра не удался, всё равно продолжить?</value>
@@ -124,33 +114,8 @@
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Поиск обновлений</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Открыть он-лайн контент</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Не могу подключиться к интернету, нет доступных сетей.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Убедитесь, что сетевой кабель подключён. Если Вы используете Wi-Fi, убедитесь, что сигнал достаточен.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Отправить отзыв</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Хотите отправить отзыв о BCU?</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Это займёт меньше минуты, но сильно поможет развитию! Все отзывы высоко ценятся, будь то сообщение об ошибке, запрос новой фичи, или простое "спасибо"!
-
-Вы можете отправить его позже через меню (Справка-&gt; Обратная связь).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>Текущая версия актуальна</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Обновления не найдены, у вас последняя версия.
-
-Хотите, чтобы добавились новые возможности или была исправлена ошибка? Пожалуйста, присылайте мне Ваши отзывы с помощью меню "Справка-&gt; Обратная связь".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Ошибка при проверке наличия обновлений</value>
@@ -163,15 +128,6 @@
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Новая версия {0} доступна, желаете обновить сейчас?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller загрузит обновление и применит его после перезагрузки программы. Имейте в виду, Вы можете потерять свои настройки в процессе обновления.
-
-Изменения:
-- {0}
-
-Внимание: Во время обновления папка "Update" и файл "Update.zip" внутри BCU каталога будут удалены.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Удалить с помощью Msi</value>
@@ -197,22 +153,9 @@
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Не удалось создать точку восстановления</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value>x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value>Отладка</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Прогресс деинсталляции</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Вы можете оставить компьютер, процесс автоматический</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Остальные деинсталляторы должны закончить работу без вмешательства пользователя. Проверяйте процесс время от времени на случай сбоя какого-либо из деинсталляторов.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Мусор/Остатки удаления</value>
@@ -295,16 +238,6 @@
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Вы уверены, что хотите удалить BCUninstaller?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Мне жаль видеть, что вы уходите! Если у Вас есть минута или две, пожалуйста, напишите на моём сайте несколько слов о том, почему был удалён BCU (http://klocmansoftware.weebly.com/). Я сделаю всё возможное, чтобы исправить любые существенные проблемы.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Вы хотите создать точку восстановления прежде, чем продолжить?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Если при удалении приложения Вы не уверены, является ли оно важными или обязательным для стабильности системы, рекомендуется создать точку восстановления. 
- Если возникнут проблемы после удаления, Вы сможете воспользоваться восстановлением системы для отката изменений.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Произошла ошибка при открытии страницы поиска</value>
@@ -468,9 +401,6 @@
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Внешняя команда не выполнена</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>По умолчанию</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -490,17 +420,6 @@
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Процесс деинсталляции ({0})</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>При выборе "Прервать" процесс удаления немедленно прекратится, это может привести к неполному удалению. Обычно можно запустить деинсталлятор снова, чтобы завершить удаление программы.
-
-В качестве альтернативы Вы можете пропустить ожидание для этого процесса. Пропуск позволит деинсталлятору продолжать работать, а заданию — перейти к следующему пункту. Имейте в виду, что некоторые деинсталляторы могут не заработать, пока не завершится предыдущий процесс.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Пропустить ожидание завершения текущей деинсталляции?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Пропустить текущее ожидание</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Уже выполняется другая задача удаления. Дождитесь её окончания и повторите попытку.</value>
@@ -527,9 +446,6 @@ The lists are separated by a single newline.</comment>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Это приложение не имеет валидного деинсталлятора</value>
   </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Загрузка компонентов Windows...</value>
-  </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Обновление информации автозапуска...</value>
     <comment>Shown when refreshing autostart information of the uninstallers</comment>
@@ -554,9 +470,6 @@ The lists are separated by a single newline.</comment>
     <value>{0} приложений</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Средний рейтинг: {0}; Мой рейтинг: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Следующие деинсталляторы не удалось выполнить, скорее всего, из-за конфликтов. Дождитесь окончания текущих деинсталляций и попробуйте снова.
 {0}
@@ -568,15 +481,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Не все деинсталляторы удалось запустить</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>.NET Framework v4.0 не найден</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>.NET Framework v4.0 не найден, некоторые функции будут отключены</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>.NET Framework v4.0 является необязательным, но рекомендуется. Функции, которые зависят от .NET, будут отключены, пока Вы не установите его.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Некоторые деинсталляторы дали сбой</value>
@@ -599,14 +503,8 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Убедитесь, что Вы выбрали правильный каталог и исполняемые файлы программ присутствуют.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Найден деинсталлятор для {0}</value>
-  </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Details" xml:space="preserve">
     <value>Следующие деинсталляторы будут перезапущены "громко":</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Запустить этот деинсталлятор?</value>
   </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Отправитель</value>
@@ -631,12 +529,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>Не ранее</value>
-  </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Приватный ключ</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Имеет Приватный ключ</value>
   </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Публичный ключ</value>
@@ -674,12 +566,6 @@ The lists are separated by a single newline.</comment>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>Не выбраны действительные файлы или каталоги. Убедитесь, что у Вас есть доступ к ним и они не помечены как системные.</value>
   </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Показать приложения</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>Приложения в {0} не найдены</value>
-  </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Изменить приложение</value>
   </data>
@@ -704,13 +590,9 @@ The lists are separated by a single newline.</comment>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Выберите, где сохранить резервную копию. Будет создан новый каталог.</value>
   </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU обновлён до v{0}!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Добро пожаловать в BCU версии {0}!</value>
-  </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Перевод компьютера в спящий режим через {0}s. Уберите флажок спящего режима для отмены. </value>
   </data>
+  <data name="ReportGitHub" xml:space="preserve"><value>BCU откроет черновик на GitHub с версиями и типом ошибки и выделит ZIP в Проводнике. Проверьте файл перед прикреплением.</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>Из-за критической ошибки BCU будет закрыт.</value></data>
 </root>

@@ -97,9 +97,6 @@ Dies kann passieren, wenn der Uninstaller abstürzt oder einen neuen Prozess sta
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>Starte Uninstaller</value>
   </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>Abbruch</value>
-  </data>
   <data name="toolStripButtonManualUninstall.Text" xml:space="preserve">
     <value>Manuelles Deinstallieren</value>
   </data>
@@ -117,9 +114,6 @@ Dies kann passieren, wenn der Uninstaller abstürzt oder einen neuen Prozess sta
   </data>
   <data name="skipToolStripMenuItem.Text" xml:space="preserve">
     <value>Überspringen</value>
-  </data>
-  <data name="terminateToolStripMenuItem.Text" xml:space="preserve">
-    <value>Beenden Sie</value>
   </data>
   <data name="runNowToolStripMenuItem.Text" xml:space="preserve">
     <value>Deinstallationsprogramm jetzt ausführen</value>
@@ -141,8 +135,5 @@ Dies kann passieren, wenn der Uninstaller abstürzt oder einen neuen Prozess sta
   </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
-  </metadata>
-  <metadata name="usageTracker1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 17</value>
   </metadata>
 </root>

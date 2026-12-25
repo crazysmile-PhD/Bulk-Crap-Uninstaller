@@ -119,12 +119,6 @@
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Otwórz listy dezinstalatorów...</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Zaznacz wszystko</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Odznacz wszystko</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Odwróć zaznaczenie</value>
   </data>
@@ -190,9 +184,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Źródło &amp;instalacji</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Otwórz w &amp;explorerze...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Otwórz stronę &amp;Web</value>
@@ -347,14 +338,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Otwórz &amp;pomoc</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Uruchom kreator konfiguracji</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Sprawdź uaktualnienia</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Wyślij feedback...</value>
+    <value>Zgłoś problem w serwisie GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Resetuj ustawienia</value>
@@ -367,9 +355,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>Po&amp;moc</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Otwórz okno &amp;debugowania</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Pliki rejestru|*.reg</value>
@@ -470,11 +455,8 @@
   <data name="modifyToolStripMenuItem.Text" xml:space="preserve">
     <value>Modyfikuj</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Uruchom Oczyszczanie dysku</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Zainstaluj .NET v3.5 (dodaj funkcję)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Ustawienia pamięci systemu Windows</value>
   </data>
   <data name="toolStripButtonModify.Text" xml:space="preserve">
     <value>Modyfikuj</value>
@@ -484,9 +466,6 @@
   </data>
   <data name="includeToolStripMenuItem.Text" xml:space="preserve">
     <value>Załącz</value>
-  </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Rozwiązywanie problemów z odinstalowaniem...</value>
   </data>
   <data name="advancedApplicationsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Domyślne filtry</value>
@@ -506,19 +485,37 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Tylko przeglądarki internetowe</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Eksportuj do skryptu dezinstalacyjnego (.bat)...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Utwórz skrypt PowerShell usuwający Store Apps...</value>
   </data>
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Szybkie filtry</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Pokaż usprawnienia</value>
-  </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Utwórz nowy punkt przywracania</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Aplikacje</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Szukaj aplikacji lub wydawców</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtry</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Więcej</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Wyczyść wyszukiwanie</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Kolumny</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Oblicz brakujące rozmiary wybranych aplikacji</value>
   </data>
 </root>

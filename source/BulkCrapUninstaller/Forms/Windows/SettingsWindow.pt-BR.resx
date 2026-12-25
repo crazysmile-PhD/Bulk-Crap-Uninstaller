@@ -69,13 +69,10 @@
     <value>Carregue automaticamente a Lista de desinstalação chamada "Default.bcul" no início</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Habilitar classificações de usuários de aplicativos</value>
+    <value>Salvar minhas avaliações neste computador</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Procure por atualizações na inicialização</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Enviar estatísticas anônimas de uso</value>
   </data>
   <data name="groupBoxMisc.Text" xml:space="preserve">
     <value>Diversos</value>
@@ -103,9 +100,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Perguntar para remover desinstaladores fortes de uma tarefa silenciosa</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Nunca pedir comentários ou ajuda</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Procurar sobras após a desinstalação</value>
@@ -147,9 +141,6 @@ O BCU aguardará até que o comando em execução seja finalizado antes de execu
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Drives (detecta aplicativos não registrados)</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Com base em regras pré-definidas</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Procurar aplicativos em...</value>
@@ -206,9 +197,6 @@ Use caminhos de diretório completo, um caminho por linha. Caminhos inválidos e
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Modo para daltônicos</value>
     <comment>Switches colors to be better for color-blind people</comment>
-  </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Habilitar escalonamento de interface com DPI</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Clique duplo na lista de aplicação</value>

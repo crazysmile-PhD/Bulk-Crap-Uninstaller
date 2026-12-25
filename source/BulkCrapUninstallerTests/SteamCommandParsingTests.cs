@@ -1,13 +1,12 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
+using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SteamHelper;
 
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class SteamCommandParsingTests
+    public sealed class SteamCommandParsingTests
     {
         private static readonly string[] UninstallArguments = { "UNINSTALL", "/SILENT", "42" };
         private static readonly string[] ListArguments = { "list", "/info" };
@@ -20,13 +19,13 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void ParsesQuotedAndUnquotedPathsWithArguments()
         {
-            var quoted = Misc.SeparateArgsFromCommand("\"C:\\Program Files\\Steam\\steam.exe\" -applaunch 42");
-            Assert.AreEqual(@"C:\Program Files\Steam\steam.exe", quoted.Key);
-            Assert.AreEqual("-applaunch 42", quoted.Value);
+            var quoted = ProcessStartCommand.Parse("\"C:\\Program Files\\Steam\\steam.exe\" -applaunch 42");
+            Assert.AreEqual(@"C:\Program Files\Steam\steam.exe", quoted.FileName);
+            Assert.AreEqual("-applaunch 42", quoted.Arguments);
 
-            var unquoted = Misc.SeparateArgsFromCommand(@"C:\Steam\steam.exe,-applaunch 42");
-            Assert.AreEqual(@"C:\Steam\steam.exe", unquoted.Key);
-            Assert.AreEqual(",-applaunch 42", unquoted.Value);
+            var unquoted = ProcessStartCommand.Parse(@"C:\Steam\steam.exe,-applaunch 42");
+            Assert.AreEqual(@"C:\Steam\steam.exe", unquoted.FileName);
+            Assert.AreEqual(",-applaunch 42", unquoted.Arguments);
         }
 
         [TestMethod]
@@ -40,9 +39,9 @@ namespace BulkCrapUninstallerTests
         [DataRow(@"C:\Steam\steam.exe", @",-config=relative\file.cfg", @",-config=relative\file.cfg")]
         public void DirectoryPunctuationDoesNotSplitTheExecutable(string executable, string suffix, string arguments)
         {
-            var parsed = Misc.SeparateArgsFromCommand(executable + suffix);
-            Assert.AreEqual(executable, parsed.Key);
-            Assert.AreEqual(arguments, parsed.Value);
+            var parsed = ProcessStartCommand.Parse(executable + suffix);
+            Assert.AreEqual(executable, parsed.FileName);
+            Assert.AreEqual(arguments, parsed.Arguments);
             Assert.AreEqual(executable, SteamInstallation.GetExecutableFromCommand(executable + suffix));
         }
 
@@ -92,13 +91,31 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void FindsTheEarliestDelimiterRegardlessOfCharacterOrder()
+        [DataRow(@"C:\Demo 2.0 Beta\Uninstall.exe /S", @"C:\Demo 2.0 Beta\Uninstall.exe", "/S")]
+        [DataRow(@"C:\Steam.Library,SSD\steam.exe -flag test", @"C:\Steam.Library,SSD\steam.exe", "-flag test")]
+        [DataRow(@"rundll32.exe ""C:\My App\setup.dll"",EntryPoint", "rundll32.exe", @"""C:\My App\setup.dll"",EntryPoint")]
+        [DataRow(@"""C:\Files\Demo.dll"",-10", @"C:\Files\Demo.dll", ",-10")]
+        [DataRow(@"C:\Files\Demo.exe,0", @"C:\Files\Demo.exe", ",0")]
+        [DataRow(@"msiexec /x {product}", "msiexec", "/x {product}")]
+        public void SharedParserKeepsProgramAndArgumentsSeparate(string command, string file, string arguments)
         {
-            Assert.AreEqual(3, Misc.IndexOfAny("exe,-argument tail", " ,:;?-=", 0));
-            Assert.AreEqual(-1, Misc.IndexOfAny("steam", " ,", 0));
-            Assert.Throws<ArgumentNullException>(() => Misc.IndexOfAny(null!, " ", 0));
-            Assert.Throws<ArgumentNullException>(() => Misc.IndexOfAny("steam", null!, 0));
-            Assert.Throws<ArgumentException>(() => Misc.SeparateArgsFromCommand("   "));
+            var result = ProcessStartCommand.Parse(command);
+            Assert.AreEqual(file, result.FileName);
+            Assert.AreEqual(arguments, result.Arguments);
+        }
+
+        [TestMethod]
+        [DataRow(null)]
+        [DataRow("  ")]
+        [DataRow("\"unterminated.exe")]
+        [DataRow("\"\" --flag")]
+        [DataRow("\"file.exe\"second.exe")]
+        [DataRow("file.exe\0other.exe")]
+        [DataRow("file.exe\nother.exe")]
+        public void MalformedCommandsCannotBeLaunched(string? command)
+        {
+            Assert.IsFalse(ProcessStartCommand.TryParse(command, out var result));
+            Assert.IsNull(result);
         }
     }
 }

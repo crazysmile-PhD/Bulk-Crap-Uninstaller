@@ -112,4 +112,10 @@
     <value>Archivos de texto|*.text</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Desmarca lo que quieras conservar. Al eliminar una carpeta también se borra su contenido.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Tipo de elemento</value>
+  </data>
 </root>

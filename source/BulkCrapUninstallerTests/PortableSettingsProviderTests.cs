@@ -1,21 +1,18 @@
 #nullable enable
 using System;
 using System.Configuration;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PortableSettingsProvider;
-using Provider = PortableSettingsProvider.PortableSettingsProvider;
+using Provider = Klocman.Binding.Settings.PortableSettingsProvider;
 
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
     [DoNotParallelize]
-    public class PortableSettingsProviderTests
+    public sealed class PortableSettingsProviderTests
     {
         private const string Filename = "test.settings";
         private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("bcu-settings-");
@@ -25,13 +22,26 @@ namespace BulkCrapUninstallerTests
         public void DeleteSettingsFolder() => _folder.Delete(true);
 
         [TestMethod]
-        public void NewUserIdIsNotTheUninitializedSettingsValue()
+        public void OnlyAnExactInstallLocationIdentifiesAnInstalledCopy()
         {
-            Assert.AreNotEqual(0UL, BulkCrapUninstaller.Program.CreateUserId());
+            const string directory = @"C:\Program Files\BCUninstaller";
+            Assert.IsTrue(BulkCrapUninstaller.Program.MatchesInstallLocation(@"c:\PROGRAM files\bcuninstaller\", directory));
+            Assert.IsFalse(BulkCrapUninstaller.Program.MatchesInstallLocation(@"C:\Program Files", directory));
+            Assert.IsFalse(BulkCrapUninstaller.Program.MatchesInstallLocation(directory, directory + @"\Portable"));
+            Assert.IsFalse(BulkCrapUninstaller.Program.MatchesInstallLocation(directory + ".old", directory));
         }
 
         [TestMethod]
-        public void InvalidSettingsRootIsReplacedAndValuesRoundTrip()
+        public void ApplicationSettingsDoNotGenerateAnIdentityOrEnableTelemetry()
+        {
+            var properties = BulkCrapUninstaller.Properties.Settings.Default.Properties;
+            Assert.IsNull(properties["MiscUserId"]);
+            Assert.IsNull(properties["MiscSendStatistics"]);
+            Assert.IsNull(properties["MiscRatingCacheDate"]);
+        }
+
+        [TestMethod]
+        public void MachineAndRoamingValuesRoundTrip()
         {
             var oldPath = Provider.AppSettingsPathOverride;
             var oldName = Provider.ApplicationNameOverride;
@@ -39,7 +49,6 @@ namespace BulkCrapUninstallerTests
             {
                 Provider.AppSettingsPathOverride = _folder.FullName;
                 Provider.ApplicationNameOverride = "test";
-                File.WriteAllText(SettingsFile, "<WrongRoot />");
 
                 var local = new SettingsProperty("Local") { PropertyType = typeof(string), SerializeAs = SettingsSerializeAs.String, DefaultValue = "default" };
                 var roaming = new SettingsProperty("Roaming") { PropertyType = typeof(string), SerializeAs = SettingsSerializeAs.String, DefaultValue = "default" };
@@ -68,21 +77,28 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void U3ProviderFallsBackWhenEnvironmentVariableIsMissing()
+        [DataRow("<WrongRoot />")]
+        [DataRow("<Settings xmlns='urn:other' />")]
+        [DataRow("<Settings><Theme>broken")]
+        public void BrokenSettingsAreNotDeletedOnLoadOrOverwrittenByAnAutomaticSave(string invalid)
         {
-            var oldPath = Provider.AppSettingsPathOverride;
-            var oldEnvironment = Environment.GetEnvironmentVariable("U3_APP_DATA_PATH");
-            try
-            {
-                Provider.AppSettingsPathOverride = _folder.FullName;
-                Environment.SetEnvironmentVariable("U3_APP_DATA_PATH", null);
-                Assert.AreEqual(_folder.FullName, new U3SettingsProvider().GetAppSettingsPath());
-            }
-            finally
-            {
-                Environment.SetEnvironmentVariable("U3_APP_DATA_PATH", oldEnvironment);
-                Provider.AppSettingsPathOverride = oldPath;
-            }
+            var provider = new FolderSettingsProvider(_folder.FullName);
+            var theme = new SettingsProperty("Theme") { PropertyType = typeof(string), DefaultValue = "light" };
+            File.WriteAllText(SettingsFile, invalid);
+            Assert.AreEqual("light", provider.Read(theme));
+            Assert.Throws<XmlException>(() => provider.Save(theme, "new"));
+            Assert.AreEqual(invalid, File.ReadAllText(SettingsFile));
+        }
+
+        [TestMethod]
+        public void SettingsDoNotUseExternalDocumentDefinitions()
+        {
+            var provider = new FolderSettingsProvider(_folder.FullName);
+            var theme = new SettingsProperty("Theme") { PropertyType = typeof(string), DefaultValue = "light" };
+            theme.Attributes.Add(typeof(SettingsManageabilityAttribute), new SettingsManageabilityAttribute(SettingsManageability.Roaming));
+            File.WriteAllText(SettingsFile, "<!DOCTYPE Settings [<!ENTITY value 'hidden'>]><Settings><Theme>&value;</Theme></Settings>");
+            Assert.AreEqual("light", provider.Read(theme));
+            Assert.Throws<XmlException>(() => provider.Save(theme, "new"));
         }
 
         [TestMethod]
@@ -93,11 +109,22 @@ namespace BulkCrapUninstallerTests
 
             provider.Save(theme, "dark");
             var original = File.ReadAllBytes(SettingsFile);
-            provider.Save(theme, "invalid\uD800");
+            Assert.Throws<ArgumentException>(() => provider.Save(theme, "invalid\uD800"));
             CollectionAssert.AreEqual(original, File.ReadAllBytes(SettingsFile));
 
             using (File.Open(SettingsFile, FileMode.Open, FileAccess.Read, FileShare.Read))
-                provider.Save(theme, "blocked");
+            {
+                try
+                {
+                    provider.Save(theme, "blocked");
+                    Assert.Fail("Replacing a file opened without delete sharing should fail.");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // The file system can report either a sharing violation or access denied.
+                    Assert.IsTrue((ex.HResult & 0xffff) is 5 or 32 or 33, ex.Message);
+                }
+            }
             CollectionAssert.AreEqual(original, File.ReadAllBytes(SettingsFile));
             Assert.HasCount(1, _folder.GetFiles());
             Assert.AreEqual("dark", provider.Read(theme));

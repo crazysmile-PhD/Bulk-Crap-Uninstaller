@@ -13,7 +13,7 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class CustomNotesStorageTests
+    public sealed class CustomNotesStorageTests
     {
         [TestMethod]
         public void EntriesHoldNotesWithoutReadingOrWritingAStore()
@@ -24,14 +24,14 @@ namespace BulkCrapUninstallerTests
         }
 
         [TestMethod]
-        public void MergeCapturesTheOldIntermediateIdAndDefersPersistence()
+        public void MergeTransfersToTheFinalIdentityAndDefersPersistence()
         {
             var folder = Directory.CreateTempSubdirectory("bcu-notes-");
             var filename = Path.Combine(folder.FullName, "notes.xml");
             try
             {
                 var store = new CustomNotesManager(filename);
-                var source = new ApplicationUninstallerEntry { DisplayName = "Longer product name", InstallLocation = @"C:\A much longer location" };
+                var source = new ApplicationUninstallerEntry { DisplayName = "Longer product name", InstallLocation = @"C:\A much longer location", CacheIdOverride = "source" };
                 var target = new ApplicationUninstallerEntry { DisplayName = "Short", InstallLocation = @"C:\Old" };
                 var sourceId = source.GetCacheId() ?? throw new InvalidOperationException("The fixture requires an ID");
                 var intermediateId = source.DisplayName + target.InstallLocation;
@@ -47,10 +47,12 @@ namespace BulkCrapUninstallerTests
                 });
 
                 CollectionAssert.AreEqual(before, File.ReadAllBytes(filename));
-                Assert.AreEqual((sourceId, intermediateId), transfers.Single());
-                Assert.AreNotEqual(intermediateId, target.GetCacheId());
+                var finalId = target.GetCacheId() ?? throw new InvalidOperationException("The merged entry requires an ID");
+                Assert.AreEqual((sourceId, finalId), transfers.Single());
+                Assert.AreNotEqual(intermediateId, finalId);
                 var notes = session.Commit();
-                Assert.AreEqual("source note", notes[intermediateId]);
+                Assert.IsFalse(notes.ContainsKey(intermediateId));
+                Assert.AreEqual("source note", notes[finalId]);
                 Assert.AreEqual("source note", notes[sourceId]);
             }
             finally
@@ -68,9 +70,9 @@ namespace BulkCrapUninstallerTests
             try
             {
                 var store = new CustomNotesManager(filename);
-                store.SetNotes(new[] { "a" }, "a long note");
-                store.SetNotes(new[] { "b" }, "old");
-                store.SetNotes(new[] { "d" }, "an even longer note");
+                store.SetNotes(["a"], "a long note");
+                store.SetNotes(["b"], "old");
+                store.SetNotes(["d"], "an even longer note");
                 var session = store.BeginTransferSession();
                 foreach (var (source, target) in new[] { ("a", "b"), ("b", "c"), ("c", "d"), ("missing", "e"), ("a", (string?)null) })
                     session.Record(source, target);
@@ -95,8 +97,8 @@ namespace BulkCrapUninstallerTests
             try
             {
                 var store = new CustomNotesManager(filename);
-                store.SetNotes(new[] { "source" }, "abcd");
-                store.SetNotes(new[] { "target" }, "wxyz");
+                store.SetNotes(["source"], "abcd");
+                store.SetNotes(["target"], "wxyz");
                 var session = store.BeginTransferSession();
                 session.Record("source", "target");
                 Assert.AreEqual("wxyz", session.Commit()["target"]);
@@ -121,7 +123,7 @@ namespace BulkCrapUninstallerTests
                     "<CacheId>legacy-id</CacheId><Note>existing note</Note></NoteEntry></ArrayOfNoteEntry>");
                 var store = new CustomNotesManager(filename);
                 Assert.AreEqual("existing note", store.Load()["legacy-id"]);
-                store.SetNotes(new[] { "new-id" }, "new note");
+                store.SetNotes(["new-id"], "new note");
                 var loaded = store.Load();
                 Assert.AreEqual("existing note", loaded["legacy-id"]);
                 Assert.AreEqual("new note", loaded["new-id"]);
@@ -141,17 +143,17 @@ namespace BulkCrapUninstallerTests
             try
             {
                 var store = new CustomNotesManager(filename);
-                store.SetNotes(new[] { "source" }, "long source note");
-                store.SetNotes(new[] { "edited", "deleted" }, "old");
+                store.SetNotes(["source"], "long source note");
+                store.SetNotes(["edited", "deleted"], "old");
                 var session = store.BeginTransferSession();
                 session.Record("source", "edited");
                 session.Record("source", "deleted");
                 session.Record("source", "new");
 
                 var otherProcess = new CustomNotesManager(filename);
-                otherProcess.SetNotes(new[] { "edited" }, "new");
-                otherProcess.SetNotes(new[] { "deleted" }, null);
-                otherProcess.SetNotes(new[] { "unrelated" }, "keep");
+                otherProcess.SetNotes(["edited"], "new");
+                otherProcess.SetNotes(["deleted"], null);
+                otherProcess.SetNotes(["unrelated"], "keep");
                 var result = session.Commit();
 
                 Assert.AreEqual("new", result["edited"]);
@@ -174,12 +176,12 @@ namespace BulkCrapUninstallerTests
             try
             {
                 var store = new CustomNotesManager(filename);
-                store.SetNotes(new[] { "a" }, "long source note");
-                store.SetNotes(new[] { "b" }, "old");
+                store.SetNotes(["a"], "long source note");
+                store.SetNotes(["b"], "old");
                 var session = store.BeginTransferSession();
                 session.Record("a", "b");
                 session.Record("b", "c");
-                new CustomNotesManager(filename).SetNotes(new[] { "a" }, null);
+                new CustomNotesManager(filename).SetNotes(["a"], null);
                 var result = session.Commit();
                 Assert.IsFalse(result.ContainsKey("a"));
                 Assert.AreEqual("old", result["b"]);
@@ -215,7 +217,14 @@ namespace BulkCrapUninstallerTests
         {
             var target = new ApplicationUninstallerEntry { CacheIdOverride = "id" };
             var cached = new ApplicationUninstallerEntry { CacheIdOverride = "id", CustomNote = "stale" };
-            ApplicationEntryMerger.CopyMissingInformation(target, cached, copyNoteValue: false);
+            var path = Path.GetTempFileName();
+            try
+            {
+                var cache = new ApplicationUninstallerFactoryCache(path);
+                cache.Save([cached]);
+                Assert.IsTrue(cache.TryApply(target));
+            }
+            finally { File.Delete(path); }
             Assert.AreEqual(string.Empty, target.CustomNote);
         }
 
@@ -257,7 +266,7 @@ namespace BulkCrapUninstallerTests
             {
                 File.WriteAllText(filename, "<broken");
                 var store = new CustomNotesManager(filename);
-                Assert.Throws<InvalidOperationException>(() => store.SetNotes(new[] { "key" }, "note"));
+                Assert.Throws<InvalidOperationException>(() => store.SetNotes(["key"], "note"));
                 Assert.AreEqual("<broken", File.ReadAllText(filename));
             }
             finally
@@ -275,7 +284,7 @@ namespace BulkCrapUninstallerTests
             try
             {
                 File.WriteAllText(filename, "previous content");
-                var invalid = new List<CustomNotesManager.NoteEntry>
+                var invalid = new List<NoteEntry>
                 {
                     new() { CacheId = "test", Note = "invalid \u0001 character" }
                 };
@@ -299,12 +308,12 @@ namespace BulkCrapUninstallerTests
             var filename = Path.Combine(folder.FullName, "notes.xml");
             try
             {
-                var entries = new List<CustomNotesManager.NoteEntry> { new() { CacheId = "test", Note = "example" } };
+                var entries = new List<NoteEntry> { new() { CacheId = "test", Note = "example" } };
                 File.WriteAllText(filename, "previous content");
 
                 CustomNotesManager.WriteToFile(filename, entries);
 
-                var loaded = SerializationTools.DeserializeFromXml<List<CustomNotesManager.NoteEntry>>(filename);
+                var loaded = SerializationTools.DeserializeFromXml<List<NoteEntry>>(filename);
                 Assert.AreEqual("test", loaded.Single().CacheId);
                 Assert.AreEqual("example", loaded.Single().Note);
                 CollectionAssert.AreEqual(new[] { filename }, folder.GetFiles().Select(x => x.FullName).ToArray());

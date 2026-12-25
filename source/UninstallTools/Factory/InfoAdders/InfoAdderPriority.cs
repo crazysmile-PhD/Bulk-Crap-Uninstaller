@@ -5,7 +5,7 @@
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public enum InfoAdderPriority
+    internal enum InfoAdderPriority
     {
         RunDeadLast = -2,
         RunLast = -1,

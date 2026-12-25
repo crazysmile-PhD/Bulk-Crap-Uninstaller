@@ -63,4 +63,13 @@
     <value>Неизвестно</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Выбрать всё</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Отменить выбор</value>
+  </data>
+  <data name="OpenInExplorer" xml:space="preserve">
+    <value>Открыть в &amp;проводнике...</value>
+  </data>
 </root>

@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Chiedi</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Il nome del file non può essere vuoto.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Mancano le virgolette finali.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Il nome del file deve contenere un'estensione separata dal punto.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabyte</value>
   </data>
@@ -143,15 +134,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Errore inaspettato</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Potresti perdere dei dati non salvati. Per evitare la perdita dei dati chiudi l'applicazione manualmente.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Sei sicuro di voler terminare tutti i processi?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Terminare i processi in esecuzione</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Il percorso non punta ad un file .reg valido</value>
   </data>
@@ -166,13 +148,6 @@
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Dettagli dell'errore:</value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Sebbene questo errore non richieda di chiudere l'applicazione, alcune funzionalità potrebbero non operare correttamente. La maggior parte degli errori relativi al file system possono essere tranquillamente ignorati.
-
-Messaggio di errore: {0}
-
-Puoi copiare informazioni dettagliate nella clipboard premendo il tasto "Copia". Ti invitiamo ad inviare le informazioni sull'errore allo sviluppatore.</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Ora di creazione</value>

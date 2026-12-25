@@ -1,15 +1,15 @@
+using UninstallTools.Junk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.IO;
 using System.Linq;
-using BulkCrapUninstaller.Functions;
 using UninstallTools;
 using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public class VendorHandoffTests
+public sealed class VendorHandoffTests
 {
     [TestMethod]
     public void VendorHandoffNeverProvesRemoval()
@@ -30,13 +30,14 @@ public class VendorHandoffTests
         foreach (var status in new[] { UninstallStatus.Unconfirmed, UninstallStatus.Completed, UninstallStatus.Invalid, UninstallStatus.Skipped })
         {
             var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry { UninstallerKind = kind }, false, status);
-            Assert.IsFalse(AppUninstaller.CanReviewWithoutVendorConfirmation(entry));
+            Assert.IsFalse(JunkManager.CanReviewCompleted(entry));
             Assert.AreEqual(status is UninstallStatus.Unconfirmed or UninstallStatus.Completed,
-                AppUninstaller.RequiresVendorConfirmation(entry));
+                JunkManager.RequiresVendorConfirmation(entry));
         }
         var normal = new BulkUninstallEntry(new ApplicationUninstallerEntry { UninstallerKind = UninstallerType.Msiexec }, false, UninstallStatus.Completed);
-        Assert.IsTrue(AppUninstaller.CanReviewWithoutVendorConfirmation(normal));
-        Assert.IsFalse(AppUninstaller.RequiresVendorConfirmation(normal));
+        normal.ForceFinished();
+        Assert.IsTrue(JunkManager.CanReviewCompleted(normal));
+        Assert.IsFalse(JunkManager.RequiresVendorConfirmation(normal));
     }
     [TestMethod]
     public void StoreCommandsAreRebuiltFromValidatedIdentity()
@@ -50,7 +51,7 @@ public class VendorHandoffTests
                 UninstallString = "cmd.exe /c dangerous", QuietUninstallString = "cmd.exe /c dangerous" };
             var request = UninstallManager.CreateStoreStartInfo(steam, root.FullName);
             Assert.AreEqual(Path.Combine(root.FullName, "SteamHelper.exe"), request.FileName);
-            CollectionAssert.AreEqual(new[] { "uninstall", "123" }, request.ArgumentList.ToArray());
+            CollectionAssert.AreEqual((string[])["uninstall", "123"], request.ArgumentList.ToArray());
             steam.RatingId = "Steam App 123;dangerous";
             Assert.Throws<IOException>(() => UninstallManager.CreateStoreStartInfo(steam, root.FullName));
 

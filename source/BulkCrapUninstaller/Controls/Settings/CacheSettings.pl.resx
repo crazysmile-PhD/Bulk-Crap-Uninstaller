@@ -63,9 +63,6 @@
     <value>Buforowanie może znacznie skrócić czas wyszukiwania, ale w przypadku modyfikacji aplikacji BCU może nie zauważyć zmian (np. zmiany rozmiaru).
 UWAGA: Aby zastosować te ustawienia może być konieczne ponowne uruchomienie BCU.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Buforuj zebrane informacje o certyfikatach</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Buforuj zebrane informacje o aplikacjach</value>
   </data>

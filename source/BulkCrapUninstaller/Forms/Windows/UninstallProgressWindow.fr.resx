@@ -96,9 +96,6 @@ Si le processus semble bloqué, vous pouvez cliquer sur le bouton "Passer" pour 
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>Lancer le désinstalleur</value>
   </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>Interrompre</value>
-  </data>
   <data name="toolStripButtonFolderOpen.Text" xml:space="preserve">
     <value>Ouvrir l'emplacement d'installation</value>
   </data>
@@ -116,9 +113,6 @@ Si le processus semble bloqué, vous pouvez cliquer sur le bouton "Passer" pour 
   </data>
   <data name="skipToolStripMenuItem.Text" xml:space="preserve">
     <value>Passer</value>
-  </data>
-  <data name="terminateToolStripMenuItem.Text" xml:space="preserve">
-    <value>Mettre fin</value>
   </data>
   <data name="runNowToolStripMenuItem.Text" xml:space="preserve">
     <value>Lancer le désinstalleur maintenant </value>

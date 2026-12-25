@@ -1,29 +1,52 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Properties;
 using UninstallTools.Startup;
 using UninstallTools.Startup.Service;
 
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class StartupAssignmentTests
+    public sealed class StartupAssignmentTests
     {
         [TestMethod]
         public void ServiceDiscoveryKeepsApplicationProcessesAndExcludesSystemCommands()
         {
             const string app = @"C:\Apps\Example\service.exe";
             const string windows = @"C:\Windows";
-            Assert.IsTrue(ServiceEntryFactory.IsApplicationService("Own Process", app, windows));
-            Assert.IsTrue(ServiceEntryFactory.IsApplicationService("Share Process", app, windows));
-            Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Kernel Driver", app, windows));
-            Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Own Process", app, string.Empty));
+            Assert.IsTrue(ServiceEntryFactory.IsApplicationService(ServiceHost.Own, app, windows));
+            Assert.IsTrue(ServiceEntryFactory.IsApplicationService(ServiceHost.Shared, app, windows));
+            Assert.IsFalse(ServiceEntryFactory.IsApplicationService((ServiceHost)1, app, windows));
+            Assert.IsFalse(ServiceEntryFactory.IsApplicationService(ServiceHost.Own, app, string.Empty));
             foreach (var command in new[] { " ", @"c:\WINDOWS\System32\service.exe",
-                         @"%systemroot%\System32\service.exe", @"%WinDir%\System32\service.exe" })
-                Assert.IsFalse(ServiceEntryFactory.IsApplicationService("Own Process", command, windows), command);
+                         @"C:\Apps\..\Windows\System32\service.exe", @"\\host\service.exe",
+                         "relative.exe", @"%systemroot%\System32\service.exe", @"%WinDir%\System32\service.exe" })
+                Assert.IsFalse(ServiceEntryFactory.IsApplicationService(ServiceHost.Own, command, windows), command);
+        }
+
+        [TestMethod]
+        public void PaintingServiceRowsOnlyUsesTheSnapshotAndSharedHostsRemainReadOnly()
+        {
+            var registration = new ServiceRegistration("bcu-fixture", "Example", ServiceHost.Own,
+                @"C:\Fixture\example.exe --service", StartMode.Automatic, "Local account");
+            var automatic = new ServiceEntry(registration);
+            var manual = new ServiceEntry(registration with { Start = StartMode.Manual });
+            var shared = new ServiceEntry(registration with { Type = ServiceHost.Shared });
+            Assert.IsFalse(automatic.Disabled);
+            Assert.IsTrue(manual.Disabled);
+            Assert.IsFalse(shared.CanModify);
+            Assert.ThrowsExactly<IOException>(() => shared.Disabled = true);
+            Assert.ThrowsExactly<IOException>(shared.Delete);
+            registration.Verify(registration);
+            Assert.ThrowsExactly<IOException>(() => registration.Verify(registration with { Account = "Replaced" }));
+            Assert.ThrowsExactly<IOException>(() => registration.Verify(registration with { Start = StartMode.Disabled }));
+            Assert.ThrowsExactly<IOException>(() => registration.Verify(registration with { Type = ServiceHost.Shared }));
+            Assert.ThrowsExactly<IOException>(() => registration.Verify(registration with { Command = @"C:\Other\service.exe" }));
         }
 
         [TestMethod]
@@ -43,7 +66,9 @@ namespace BulkCrapUninstallerTests
 
             CollectionAssert.AreEqual(new[] { startup }, entries);
             Assert.AreSame(failure, reported.Single());
-            Assert.AreEqual(4, StartupManager.CreateDefaultSources().Count);
+            CollectionAssert.AreEqual(new[] { Localisation.StartupEntries, Localisation.Startup_ShortName_Task,
+                    Localisation.Startup_ShortName_Service },
+                StartupManager.CreateDefaultSources().Select(item => item.Name).ToArray());
         }
 
         [TestMethod]
@@ -59,10 +84,12 @@ namespace BulkCrapUninstallerTests
 
             StartupManager.AssignStartupEntries(new[] { protectedRoot, parent, child, tied }, new[] { startup, rootStartup }, roots);
 
-            Assert.IsNull(protectedRoot.StartupEntries);
-            Assert.IsNull(parent.StartupEntries);
+            Assert.HasCount(0, protectedRoot.StartupEntries);
+            Assert.HasCount(0, parent.StartupEntries);
             CollectionAssert.AreEqual(new[] { startup }, child.StartupEntries.ToArray());
             CollectionAssert.AreEqual(new[] { startup }, tied.StartupEntries.ToArray());
+            Assert.IsFalse(startup.BelongsTo(child));
+            Assert.IsFalse(startup.BelongsTo(tied));
         }
 
         [TestMethod]
@@ -75,7 +102,7 @@ namespace BulkCrapUninstallerTests
             StartupManager.AssignStartupEntries(new[] { parent, sibling }, new[] { startup }, Array.Empty<string>());
 
             CollectionAssert.AreEqual(new[] { startup }, parent.StartupEntries.ToArray());
-            Assert.IsNull(sibling.StartupEntries);
+            Assert.HasCount(0, sibling.StartupEntries);
         }
 
         [TestMethod]
@@ -97,13 +124,47 @@ namespace BulkCrapUninstallerTests
             var protectedRoot = new ApplicationUninstallerEntry { DisplayName = "Protected", InstallLocation = @"C:\Apps\Other\..\Shared\" };
             var startup = new FakeStartup("Unrelated", @"C:\Apps\Shared\launch.exe");
 
-            StartupManager.AssignStartupEntries(new[] { protectedRoot }, new[] { startup }, new[] { @"C:\Apps\Shared" });
+            StartupManager.AssignStartupEntries(new[] { protectedRoot }, new[] { startup }, [@"C:\Apps\Shared"]);
 
-            Assert.IsNull(protectedRoot.StartupEntries);
+            Assert.HasCount(0, protectedRoot.StartupEntries);
         }
 
         [TestMethod]
-        public void AssignmentAgreesWithPreviousMatchingAcrossVariedInputs()
+        public void MatchingNamesNeverOverrideAConflictingCommandAndRefreshingClearsOldAssignments()
+        {
+            var real = new ApplicationUninstallerEntry { DisplayName = "Actual", InstallLocation = @"C:\Apps\Product" };
+            var other = new ApplicationUninstallerEntry { DisplayName = "Namesake", InstallLocation = @"D:\Apps\Product" };
+            var command = new FakeStartup("Namesake", @"C:\Apps\Product\Tools\run.exe");
+            var missing = new FakeStartup("Namesake", null);
+            var relative = new FakeStartup("Actual", @"Tools\run.exe");
+            StartupManager.AssignStartupEntries([real, other], [command, missing, relative], []);
+            Assert.AreSame(command, real.StartupEntries.Single());
+            Assert.IsTrue(command.BelongsTo(real));
+            Assert.IsFalse(command.BelongsTo(other));
+            Assert.HasCount(0, other.StartupEntries);
+            real.InstallLocation = @"E:\Apps\Product";
+            Assert.IsFalse(command.BelongsTo(real));
+            StartupManager.AssignStartupEntries([real, other], [], []);
+            Assert.HasCount(0, real.StartupEntries);
+        }
+
+        [TestMethod]
+        public void UninstallerDirectoriesCannotClaimProtectedRootsOrOverrideADeeperInstallation()
+        {
+            var root = new ApplicationUninstallerEntry { UninstallerLocation = @"C:\Programs" };
+            var outer = new ApplicationUninstallerEntry { UninstallerLocation = @"C:\Programs\Company" };
+            var inner = new ApplicationUninstallerEntry { InstallLocation = @"C:\Programs\Company\Product" };
+            var owned = new FakeStartup("Other", @"C:\Programs\Company\Product\launch.exe");
+            var shared = new FakeStartup("Product", @"C:\Programs\shared.exe");
+            StartupManager.AssignStartupEntries([root, outer, inner], [shared, owned], [@"C:\Programs"]);
+            Assert.HasCount(0, root.StartupEntries);
+            Assert.HasCount(0, outer.StartupEntries);
+            Assert.AreSame(owned, inner.StartupEntries.Single());
+            Assert.IsTrue(owned.BelongsTo(inner));
+        }
+
+        [TestMethod]
+        public void IndexedAssignmentAgreesWithIndependentLongestDirectoryMatches()
         {
             var roots = new[] { @"C:\Shared", @"C:\Apps\Protected" };
             for (var seed = 0; seed < 30; seed++)
@@ -134,30 +195,27 @@ namespace BulkCrapUninstallerTests
 
         private static void ReferenceAssign(ApplicationUninstallerEntry[] apps, FakeStartup[] startups, string[] roots)
         {
-            foreach (var app in apps)
+            foreach (var app in apps) app.StartupEntries = [];
+            foreach (var startup in startups)
             {
-                var positives = startups.Where(startup =>
-                {
-                    if (startup.ProgramNameTrimmed?.Equals(app.DisplayNameTrimmed, StringComparison.OrdinalIgnoreCase) == true) return true;
-                    if (startup.CommandFilePath == null) return false;
-                    var install = app.InstallLocation;
-                    if (app.IsInstallLocationValid(roots) && startup.CommandFilePath.StartsWith(install, StringComparison.OrdinalIgnoreCase) &&
-                        !apps.Where(x => x.IsInstallLocationValid(roots)).Select(x => x.InstallLocation)
-                            .Where(x => startup.CommandFilePath.StartsWith(x, StringComparison.OrdinalIgnoreCase)).Any(x => x.Length > install.Length)) return true;
-                    var uninstall = app.UninstallerLocation;
-                    return !string.IsNullOrEmpty(uninstall) && startup.CommandFilePath.StartsWith(uninstall, StringComparison.OrdinalIgnoreCase) &&
-                           !apps.Where(x => !string.IsNullOrEmpty(x.UninstallerLocation)).Select(x => x.UninstallerLocation)
-                               .Where(x => startup.CommandFilePath.StartsWith(x, StringComparison.OrdinalIgnoreCase)).Any(x => x.Length > uninstall.Length);
-                }).Cast<StartupEntryBase>().ToList();
-                if (positives.Count > 0) app.StartupEntries = positives;
+                var path = startup.CommandFilePath;
+                if (path == null) continue;
+                var matches = apps.SelectMany(app => new[] { app.InstallLocation, app.UninstallerLocation }
+                    .OfType<string>().Where(folder => !roots.Contains(folder, StringComparer.OrdinalIgnoreCase) &&
+                        path.StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase))
+                    .Select(folder => (app, folder.Length))).ToArray();
+                if (matches.Length == 0) continue;
+                var length = matches.Max(x => x.Length);
+                foreach (var owner in matches.Where(x => x.Length == length).Select(x => x.app).Distinct())
+                    owner.StartupEntries = [..owner.StartupEntries, startup];
             }
         }
 
         private sealed class FakeStartup : StartupEntryBase
         {
-            public FakeStartup(string name, string path) { ProgramNameTrimmed = name; CommandFilePath = path; }
+            public FakeStartup(string? name, string? path) { ProgramName = name ?? string.Empty; CommandFilePath = path; }
             public override bool Disabled { get; set; }
-            public override void Delete() => throw new NotSupportedException();
+            internal override void DeleteCore() => throw new NotSupportedException();
             public override bool StillExists() => true;
             public override void CreateBackup(string backupPath) => throw new NotSupportedException();
         }

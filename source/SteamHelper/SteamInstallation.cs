@@ -4,11 +4,11 @@
 */
 
 using System;
+using Klocman.Tools;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Klocman.Extensions;
 using Microsoft.Win32;
 
 #nullable enable
@@ -78,7 +78,7 @@ namespace SteamHelper
 
             // Unquoted paths can contain the punctuation used to delimit arguments.
             // For this Steam-specific registry value, prefer an existing steam.exe
-            // candidate and fall back to the original parser for other commands.
+            // candidate and use the shared parser for other commands.
             if (command.Length == 0 || command[0] != '"')
             {
                 const string executableName = "steam.exe";
@@ -100,7 +100,7 @@ namespace SteamHelper
                 if (existingExecutable != null) return existingExecutable;
             }
 
-            return Misc.SeparateArgsFromCommand(command).Key;
+            return ProcessStartCommand.Parse(command).FileName;
         }
 
         internal static string? FindSteamInstallationLocation()
@@ -111,14 +111,14 @@ namespace SteamHelper
                 {
                     if (key == null) continue;
 
-                    var path = key.GetStringSafe(@"InstallPath");
+                    var path = key.GetValue("InstallPath") as string;
                     if (!string.IsNullOrWhiteSpace(path) && Exists(path, directory: true))
                         return path;
                 }
             }
 
             using var commandKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Classes\steam\Shell\Open\Command");
-            var command = commandKey?.GetStringSafe(null);
+            var command = commandKey?.GetValue(null) as string;
             if (string.IsNullOrWhiteSpace(command)) return null;
             var location = Path.GetDirectoryName(GetExecutableFromCommand(command));
             return !string.IsNullOrWhiteSpace(location) && Exists(location, directory: true) ? location : null;

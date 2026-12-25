@@ -87,7 +87,7 @@
     <value>Installatie bron</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Is een 64bit programma</value>
+    <value>Architectuur</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Is beveiligd</value>
@@ -333,9 +333,6 @@
     <value>Taak</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Browser Helper Objekt</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Waarde mag niet leeg of null zijn</value>
   </data>
@@ -354,9 +351,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>Is niet geregistreerd</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Verwijderen van Store App gegevens is een probleem</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Eenvoudig verwijderen</value>
@@ -422,23 +416,11 @@
   <data name="Progress_Merging_Drives" xml:space="preserve">
     <value>Programma's samenvoegen van schijven</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Firewall regel</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Gebruikers assistentie</value>
-  </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows foutrapportage rapport</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Instellen rommel scanners...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Afronden...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Programma compatibiliteit</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID klassen</value>
@@ -446,20 +428,8 @@
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>De-installer verwijzing</value>
   </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>De-installer lokatie</value>
-  </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Snelkoppeling</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Configuratie audiobeleid</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Gebeurtenis logbestanden</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Traceer informatie</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Geïnstalleerde maplijst</value>
@@ -479,10 +449,6 @@
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Zoeken naar Chocolatey pakketten</value>
   </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>De-installeren in Chocolatey</value>
-    <comment>Shown in junk results window</comment>
-  </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Kan automatisch starten</value>
   </data>
@@ -494,10 +460,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell script</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Debug tracing/Loggging
-Configuratie</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Zoeken naar Scoop pakketten</value>

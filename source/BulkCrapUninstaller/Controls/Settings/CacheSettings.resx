@@ -127,36 +127,6 @@ NOTE: To take effect these settings might require BCU to restart.</value>
   <data name="&gt;&gt;panel1.ZOrder" xml:space="preserve">
     <value>1</value>
   </data>
-  <data name="checkBoxCerts.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="checkBoxCerts.Location" type="System.Drawing.Point, System.Drawing">
-    <value>4, 53</value>
-  </data>
-  <data name="checkBoxCerts.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>4, 4, 4, 4</value>
-  </data>
-  <data name="checkBoxCerts.Size" type="System.Drawing.Size, System.Drawing">
-    <value>240, 19</value>
-  </data>
-  <data name="checkBoxCerts.TabIndex" type="System.Int32, mscorlib">
-    <value>1</value>
-  </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Cache application certificate scan results</value>
-  </data>
-  <data name="&gt;&gt;checkBoxCerts.Name" xml:space="preserve">
-    <value>checkBoxCerts</value>
-  </data>
-  <data name="&gt;&gt;checkBoxCerts.Type" xml:space="preserve">
-    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;checkBoxCerts.Parent" xml:space="preserve">
-    <value>flowLayoutPanel1</value>
-  </data>
-  <data name="&gt;&gt;checkBoxCerts.ZOrder" xml:space="preserve">
-    <value>2</value>
-  </data>
   <data name="checkBoxInfo.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
   </data>

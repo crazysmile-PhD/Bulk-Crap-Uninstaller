@@ -141,7 +141,4 @@ Grupowanie większości kolumn używa inteligentnych filtrów.</value>
   <data name="checkBoxHighlightSpecial.ToolTip" xml:space="preserve">
     <value>Użyj kolorów do rozróżniania specjalnych aplikacji, na przykład aplikacji ze sklepu Windows i Funkcji systemu Windows.</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Pokaż usprawnienia</value>
-  </data>
 </root>

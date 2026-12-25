@@ -112,4 +112,10 @@
     <value>Szövegfájlok|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Törölje a jelölést a megtartandó elemeknél. A mappák a tartalmukkal együtt törlődnek.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Elem típusa</value>
+  </data>
 </root>

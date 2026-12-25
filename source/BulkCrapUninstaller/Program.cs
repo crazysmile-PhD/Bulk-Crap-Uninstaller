@@ -3,260 +3,99 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Net.Http;
-using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Security.Cryptography;
-using System.Xml.Linq;
-using BulkCrapUninstaller.Forms;
+using System.Security;
 using BulkCrapUninstaller.Properties;
-using Klocman.Extensions;
+using Klocman;
+using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
-using Klocman.Tools;
 using Microsoft.Win32;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
+using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstaller
 {
-
-    public static class Program
+    internal static class Program
     {
-        private static DirectoryInfo _assemblyLocation;
-        private static string _installedRegistryKeyName;
-        private static bool? _isInstalled;
+        private const string Name = "BCUninstaller";
+        private const string InstallKey = "{f4fef76c-1aa9-441c-af7e-d27f58d898d1}_is1";
         private static readonly Lazy<ApplicationInfoCacheSession> InfoCacheSession =
             new(() => new ApplicationInfoCacheSession(UninstallToolsGlobalConfig.AppInfoCachePath));
         internal static ApplicationInfoCacheSession AppInfoCache => InfoCacheSession.Value;
 
-        public static DirectoryInfo AssemblyLocation
-        {
-            get
-            {
-                if (_assemblyLocation == null)
-                {
-                    var location = Assembly.GetAssembly(typeof(Program))?.Location;
-                    if (location == null) throw new InvalidOperationException("Failed to get entry assembly location");
-                    if (Path.HasExtension(location))
-                        location = PathTools.GetDirectory(location);
-                    _assemblyLocation = new DirectoryInfo(location);
-                }
-                return _assemblyLocation;
-            }
-        }
-
-        public static Version AssemblyVersion => Assembly.GetExecutingAssembly().GetName().Version;
-
-
-
-
-        public static bool EnableDebug => Debugger.IsAttached || Settings.Default.Debug;
-
-
-
-
-        public static Uri ConnectionString { get; } = Debugger.IsAttached ? new Uri(@"http://localhost:7721") : new Uri(@"http://bugsklocman.ddns.net:7721");
-
-        public static string InstalledRegistryKeyName
-        {
-            get
-            {
-                if (_installedRegistryKeyName == null)
-                    GetInstalledRegKey();
-                return _installedRegistryKeyName;
-            }
-        }
-
-        public static bool IsAfterUpgrade { get; private set; }
-
-
-
-
-        public static bool IsInstalled
-        {
-            get
-            {
-                if (!_isInstalled.HasValue)
-                    _isInstalled = InstalledRegistryKeyName.IsNotEmpty();
-                return _isInstalled.Value;
-            }
-            internal set { _isInstalled = value; }
-        }
-
-        internal static string ConfigFileFullname { get; private set; }
-
-
-
-
+        public static DirectoryInfo AssemblyLocation { get; } = new(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
+        public static Version AssemblyVersion { get; } = typeof(Program).Assembly.GetName().Version
+            ?? throw new InvalidOperationException("Missing application version.");
+#if DEBUG
+        public static bool EnableDebug => true;
+#else
+        public static bool EnableDebug => Debugger.IsAttached;
+#endif
+        public static string InstalledRegistryKeyName { get; } = FindRegistration();
+        public static bool IsInstalled { get; internal set; } = InstalledRegistryKeyName.Length != 0;
+        internal static string ConfigFileFullname { get; } = Path.Combine(AssemblyLocation.FullName, Name + ".settings");
 
         internal static void PrepareSettings()
         {
-            const string exeName = "BCUninstaller";
-
-            IsAfterUpgrade = false;
-            try
-            {
-                var dir = AssemblyLocation;
-
-                if (dir.Name.StartsWith("win-") && dir.Parent != null &&
-                    File.Exists(Path.Combine(dir.Parent.FullName, exeName + ".exe"))) dir = dir.Parent;
-
-                var settingsDir = dir.FullName;
-                ConfigFileFullname = Path.Combine(settingsDir, exeName + ".settings");
-
-                PortableSettingsProvider.PortableSettingsProvider.AppSettingsPathOverride = settingsDir;
-                PortableSettingsProvider.PortableSettingsProvider.ApplicationNameOverride = exeName;
-
-                var settingsXmlDocument = XDocument.Parse(File.ReadAllText(ConfigFileFullname));
-                if (settingsXmlDocument.Root == null) throw new FormatException("Missing root element");
-                
-                var result = settingsXmlDocument.Root.Element("MiscVersion");
-                if (result == null) throw new FormatException("Invalid version number");
-                if (result.Value.Equals("Reset")) throw new OperationCanceledException("Settings reset was requested");
-
-                if (!string.IsNullOrWhiteSpace(result.Value) && new Version(result.Value) < AssemblyVersion)
-                    IsAfterUpgrade = true;
-
-
-
-                Settings.Default.Reload();
-                Settings.Default.AdvancedSimulate = Settings.Default.AdvancedSimulate;
-            }
-            catch (Exception ex)
-            {
-                if (ex is FileNotFoundException)
-                    Console.WriteLine(@"Settings file not found, creating new one.");
-                else if (ex is not OperationCanceledException)
-                    Console.WriteLine(@"Failed to load settings from the config file: " + ex);
-
-                File.Delete(ConfigFileFullname);
-                Settings.Default.Reload();
-            }
-
-
-            if (Settings.Default.MiscUserId == 0)
-                Settings.Default.MiscUserId = CreateUserId();
-
-            if (IsAfterUpgrade)
-                ClearCaches(false);
+            PortableSettingsProvider.AppSettingsPathOverride = AssemblyLocation.FullName;
+            PortableSettingsProvider.ApplicationNameOverride = Name;
+            Settings.Default.Reload();
         }
 
+        private const string RegistrationPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + InstallKey;
 
-
-
-        // This ID is persisted with the settings. Creating it must not depend on
-        // network adapter discovery or permission to enumerate Windows token claims.
-        internal static ulong CreateUserId()
+        internal static ProcessStartInfo SelfUninstallCommand()
         {
-            ulong id;
-            do { id = BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(sizeof(ulong))); }
-            while (id == 0);
-            return id;
+            using var key = Registry.LocalMachine.OpenSubKey(RegistrationPath);
+            return SelfUninstallCommand(AssemblyLocation.FullName,
+                key?.GetValue(RegistryFactory.RegistryNameInstallLocation, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string,
+                key?.GetValue(RegistryFactory.RegistryNameUninstallString, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string);
         }
 
-        private static void GetInstalledRegKey()
+        internal static ProcessStartInfo SelfUninstallCommand(string directory, string? registered, string? command)
         {
-
-            const string appId = "f4fef76c-1aa9-441c-af7e-d27f58d898d1";
-            const string regUninstallersKeyDirect = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
-
-            try
-            {
-                using var regKey = Registry.LocalMachine.OpenSubKey(regUninstallersKeyDirect);
-
-                if (regKey == null)
-                    throw new ArgumentException("Could not open Software registry key");
-
-                var keyNames = regKey.GetSubKeyNames().Where(x => x.Contains(appId, StringComparison.InvariantCultureIgnoreCase));
-
-                foreach (var keyName in keyNames)
-                {
-                    using var subKey = regKey.OpenSubKey(keyName, true);
-
-                    var installLocation = subKey?.GetStringSafe(RegistryFactory.RegistryNameInstallLocation);
-                    if (string.IsNullOrEmpty(installLocation)) continue;
-
-                    if (PathTools.SubPathIsInsideBasePath(installLocation, AssemblyLocation.FullName, true, true))
-                    {
-
-                        _installedRegistryKeyName = keyName;
-
-
-                        subKey.SetValue("DisplayVersion", AssemblyVersion.ToString(), RegistryValueKind.String);
-                    }
-                }
-            }
-            catch
-            {
-                _installedRegistryKeyName = String.Empty;
-            }
+            if (!MatchesInstallLocation(registered, directory)) throw new NoWayToUninstallException();
+            var start = UninstallManager.ConfiguredCommand(command);
+            if (start.Arguments.Length != 0 || !MatchesInstallLocation(Path.GetDirectoryName(start.FileName), directory) ||
+                !UninstallerTypeAdder.IsInnoUninstaller(start.FileName) ||
+                FileSystemGuard.HasLink(Path.ChangeExtension(start.FileName, ".dat")))
+                throw new NoWayToUninstallException();
+            return start;
         }
 
-        public static void StartLogCleaner()
+        private static string FindRegistration()
         {
             try
             {
-                const string cleanerName = "CleanLogs.bat";
-                var cleanerPath = Path.Combine(AssemblyLocation.FullName, cleanerName);
-
-                if (!File.Exists(cleanerPath))
-                {
-                    Console.WriteLine(@"WARNING: CleanLogs.bat doesn't exist, can't clean logs.");
-                    return;
-                }
-
-                var cleanerUri = PathToUri(cleanerPath);
-                if (cleanerUri.IsUnc)
-                {
-
-                    Process.Start(new ProcessStartInfo(cleanerPath) { UseShellExecute = true });
-                }
-                else
-                {
-
-                    var ps = new ProcessStartInfo
-                    {
-                        WorkingDirectory = AssemblyLocation.FullName,
-                        FileName = "cmd.exe",
-                        Arguments = "/c start /min " + cleanerName,
-                        UseShellExecute = true,
-                        WindowStyle = ProcessWindowStyle.Minimized
-                    };
-                    Process.Start(ps);
-                }
+                using var key = Registry.LocalMachine.OpenSubKey(RegistrationPath);
+                if (key?.GetValue(RegistryFactory.RegistryNameInstallLocation) is string path &&
+                    MatchesInstallLocation(path, AssemblyLocation.FullName))
+                    return InstallKey;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is IOException or SecurityException or UnauthorizedAccessException)
             {
-
-                Console.WriteLine(ex);
+                Trace.WriteLine(ex);
             }
+            return string.Empty;
         }
 
-        private static Uri PathToUri(string filePath)
-        {
-            try
-            {
-                return new Uri(filePath);
-            }
-            catch (UriFormatException)
-            {
-                filePath = Path.GetFullPath(filePath);
-                return new Uri(filePath);
-            }
-        }
+        internal static bool MatchesInstallLocation(string? registered, string appDirectory) =>
+            !string.IsNullOrWhiteSpace(registered) &&
+            string.Equals(Path.TrimEndingDirectorySeparator(registered), Path.TrimEndingDirectorySeparator(appDirectory),
+                StringComparison.OrdinalIgnoreCase);
 
         public static void ClearCaches(bool showErrors)
         {
             try
             {
-                MainWindow.CertificateCache.ClearChache();
                 AppInfoCache.Clear();
             }
-            catch (SystemException systemException)
+            catch (Exception systemException) when (ExternalFailure.Path(systemException))
             {
                 if (showErrors)
                     PremadeDialogs.GenericError(systemException);
@@ -265,14 +104,5 @@ namespace BulkCrapUninstaller
             }
         }
 
-        public static HttpClient HomeServerClient
-        {
-            get
-            {
-                var cl = new HttpClient();
-                cl.BaseAddress = ConnectionString;
-                return cl;
-            }
-        }
     }
 }

@@ -3,307 +3,232 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
-using Klocman.Extensions;
-using Klocman.Tools;
+using Klocman.Forms.Tools;
+using Timer = System.Windows.Forms.Timer;
 
-namespace Klocman.Forms
+namespace Klocman.Forms;
+
+internal sealed class LoadingDialog : Form
 {
-    public sealed partial class LoadingDialog : Form
+    private readonly Action<LoadingProgress> _work;
+    private readonly CancellationTokenSource _stop = new();
+    private readonly LoadingProgress _progress;
+    private readonly Timer _timer = new() { Interval = 50 };
+    private readonly Label _status = StatusLabel();
+    private readonly Label _detail = StatusLabel();
+    private readonly Label _count = StatusLabel();
+    private readonly ProgressBar _main = Bar();
+    private readonly ProgressBar _sub = Bar();
+    private readonly Button _cancel = new()
     {
-        private readonly Thread _workThread;
-        private readonly LoadingDialogInterface _controller;
-        private Point _offset;
-        private ContentAlignment _ownerAlignment;
-        private bool _startAutomatically;
-        private bool _waitForWorkOnCancel;
-        private bool _workFinished;
+        Name = "cancel", Text = Buttons.ButtonCancel, AutoSize = true, MinimumSize = new Size(112, 42),
+        Anchor = AnchorStyles.Right, Margin = new Padding(8, 0, 0, 0)
+    };
+    private Task _cancellation = Task.CompletedTask;
+    private bool _started;
+    private bool _finished;
+    private bool _released;
 
-        internal LoadingDialog(string title, Action<LoadingDialogInterface> action)
+    internal Exception? Error { get; private set; }
+
+    private LoadingDialog(string title, Action<LoadingProgress> work)
+    {
+        _work = work;
+        _progress = new LoadingProgress(_stop.Token);
+        Text = title;
+        AutoScaleDimensions = new SizeF(96, 96);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MinimizeBox = MaximizeBox = ShowIcon = ShowInTaskbar = false;
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(480, 202);
+
+        _status.Text = title;
+        var layout = new TableLayoutPanel
         {
-            InitializeComponent();
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 5, Padding = new Padding(18, 10, 18, 14)
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        AddRow(_status, 34);
+        AddRow(_main, 24);
+        AddRow(_detail, 34);
+        AddRow(_sub, 24);
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.Controls.Add(_count, 0, 4);
+        layout.Controls.Add(_cancel, 1, 4);
+        Controls.Add(layout);
+        _cancel.Click += (_, _) => Close();
+        CancelButton = _cancel;
+        _cancel.DialogResult = DialogResult.None;
+        _timer.Tick += (_, _) => RefreshProgress();
 
-            Text = title;
-            label1.Text = title;
-
-            UseWaitCursor = true;
-
-            _controller = new LoadingDialogInterface(this);
-
-            _workThread = new Thread(() =>
-            {
-                try
-                {
-                    _controller.WaitTillDialogIsReady();
-                    action(_controller);
-                }
-                catch (Exception ex)
-                {
-                    Error = ex;
-                }
-
-                if (!_waitForWorkOnCancel)
-                {
-                    _controller.CloseDialog();
-                    return;
-                }
-
-                // A close request can arrive after the worker's last Abort check.
-                // Publish completion and close in one UI callback so that request still counts.
-                this.SafeInvoke(() =>
-                {
-                    if (_controller.Abort) Error ??= new OperationCanceledException();
-                    _workFinished = true;
-                    _controller.CloseDialog();
-                });
-            })
-            { Name = "LoadingDialogThread - " + title };
+        void AddRow(Control control, int height)
+        {
+            var row = layout.RowStyles.Count;
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+            layout.Controls.Add(control, 0, row);
+            layout.SetColumnSpan(control, 2);
         }
+    }
 
-        protected override CreateParams CreateParams
+    private static Label StatusLabel() => new()
+    {
+        Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true,
+        UseMnemonic = false, Margin = Padding.Empty
+    };
+
+    private static ProgressBar Bar() => new()
+    {
+        Dock = DockStyle.Fill, Style = ProgressBarStyle.Marquee, Margin = new Padding(0, 2, 0, 5)
+    };
+
+    private void RefreshProgress()
+    {
+        if (_progress.TakeLatest() is not { } update) return;
+        _status.Text = string.IsNullOrWhiteSpace(update.Message) ? Text : update.Message;
+        _detail.Text = update.Detail ?? string.Empty;
+        _sub.Visible = update.DetailMaximum > 0;
+        SetBar(_main, update.Value, update.Maximum);
+        if (_sub.Visible) SetBar(_sub, update.DetailValue, update.DetailMaximum);
+        _count.Text = update.Maximum > 0 && update.Value >= 0
+            ? string.Create(CultureInfo.CurrentCulture, $"{Math.Min(update.Value, update.Maximum):N0} / {update.Maximum:N0}")
+            : string.Empty;
+
+        static void SetBar(ProgressBar bar, int value, int maximum)
         {
-            get
-            {
-                const int csDropshadow = 0x20000;
-                var cp = base.CreateParams;
-                cp.ClassStyle |= csDropshadow;
-                return cp;
-            }
+            if (maximum <= 0 || value < 0) { bar.Style = ProgressBarStyle.Marquee; return; }
+            bar.Style = ProgressBarStyle.Blocks;
+            bar.Maximum = maximum;
+            bar.Value = Math.Min(value, maximum);
         }
+    }
 
-        public static Form DefaultOwner { get; set; }
-
-        public Exception Error { get; private set; }
-
-        internal ProgressBar ProgressBar => progressBar;
-        internal ProgressBar SubProgressBar => progressBar2;
-
-
-
-
-
-
-
-
-
-
-
-
-
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-        internal bool SubProgressVisible
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        if (IsDisposed) return;
+        if (!Modal && Owner != null)
         {
-            get { return progressBar2.Visible; }
-            set
-            {
-                progressBar2.Visible = value;
-                label2.Visible = value;
-            }
+            Owner.Move += PositionNearOwner;
+            Owner.Resize += PositionNearOwner;
+            PositionNearOwner(this, e);
         }
+        _sub.Visible = false;
+        _timer.Start();
+        // Return to the UI loop first. Closing before this callback must never start the action.
+        BeginInvoke(() => { if (!_released && !_finished) _ = RunAsync(); });
+    }
 
-        internal Label StatusLabel => label1;
-        internal Label SubStatusLabel => label2;
+    private void PositionNearOwner(object? sender, EventArgs e)
+    {
+        if (Owner == null || Owner.WindowState == FormWindowState.Minimized) return;
+        var screen = Screen.FromControl(Owner).WorkingArea;
+        var margin = LogicalToDeviceUnits(24);
+        Location = new Point(
+            Math.Clamp(Owner.Right - Width - margin, screen.Left, Math.Max(screen.Left, screen.Right - Width)),
+            Math.Clamp(Owner.Bottom - Height - margin, screen.Top, Math.Max(screen.Top, screen.Bottom - Height)));
+    }
 
+    private async Task RunAsync()
+    {
+        _started = true;
+        var worker = Task.Run(() => _work(_progress), _progress.CancellationToken);
+        // Observe and publish the original exception to the caller, including failures
+        // that race with a close request. The UI owns state and FormClosed sees the result.
+        await worker.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        if (_released) return;
+        // Even a synchronously completed task must finish behind any close request the
+        // worker already posted to this same control. An await alone can run inline.
+        BeginInvoke(() => CompleteWorker(worker));
+    }
 
-        protected override void OnLoad(EventArgs e)
+    private void CompleteWorker(Task worker)
+    {
+        if (_released) return;
+        Error = worker.Exception?.InnerException;
+        if (worker.IsCanceled || _progress.CancellationToken.IsCancellationRequested)
+            Error ??= new OperationCanceledException(_progress.CancellationToken);
+        _finished = true;
+        if (!_released) Close();
+    }
+
+    private void RequestCancellation()
+    {
+        if (_finished || _stop.IsCancellationRequested) return;
+        _cancel.Enabled = false;
+        _cancellation = _stop.CancelAsync();
+        if (!_started)
         {
-            base.OnLoad(e);
-
-            if (Owner?.Icon != null)
-                Icon = Owner.Icon;
-            else
-            {
-                try
-                {
-                    Icon = ProcessTools.GetIconFromEntryExe();
-                }
-                catch
-                {
-
-                }
-            }
+            _finished = true;
+            Error = new OperationCanceledException(_progress.CancellationToken);
         }
+    }
 
-        protected override void OnShown(EventArgs e)
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        if (!_finished)
         {
-            base.OnShown(e);
+            RequestCancellation();
+            if (!_finished && e.CloseReason == CloseReason.UserClosing) e.Cancel = true;
+        }
+        base.OnFormClosing(e);
+    }
 
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !_released)
+        {
+            _released = true;
             if (Owner != null)
             {
-                Owner.Move += OwnerOnMove;
-                Owner.Resize += OwnerOnMove;
-
-                OwnerOnMove(this, e);
+                Owner.Move -= PositionNearOwner;
+                Owner.Resize -= PositionNearOwner;
             }
-
-            if (_startAutomatically)
-                StartWork();
+            _timer.Dispose();
+            RequestCancellation();
+            _status.Dispose();
+            _detail.Dispose();
+            _count.Dispose();
+            _main.Dispose();
+            _sub.Dispose();
+            _cancel.Dispose();
+            if (_cancellation.IsCompletedSuccessfully) _stop.Dispose();
+            else _ = ReleaseAfterCancellationAsync();
         }
+        base.Dispose(disposing);
+    }
 
-        protected override void OnClosing(CancelEventArgs e)
-        {
-            if (Owner != null)
-            {
-                Owner.Move -= OwnerOnMove;
-                Owner.Resize -= OwnerOnMove;
-            }
+    private async Task ReleaseAfterCancellationAsync()
+    {
+        await _cancellation.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        if (_cancellation.Exception != null) Trace.WriteLine(_cancellation.Exception);
+        _stop.Dispose();
+    }
 
-            base.OnClosing(e);
-        }
+    private static Form? GetOwner(Form? owner) =>
+        (owner ?? PremadeDialogs.DefaultOwner) is { IsHandleCreated: true, IsDisposed: false } valid ? valid : null;
 
-        protected override void OnFormClosing(FormClosingEventArgs e)
-        {
-            if (_waitForWorkOnCancel && !_workFinished && e.CloseReason == CloseReason.UserClosing)
-            {
-                _controller.Cancel();
-                e.Cancel = true;
-            }
-            base.OnFormClosing(e);
-        }
+    internal static LoadingDialog Show(Form? owner, string title, Action<LoadingProgress> work)
+    {
+        var dialog = new LoadingDialog(title, work);
+        dialog.Show(GetOwner(owner));
+        return dialog;
+    }
 
-        protected override void OnFormClosed(FormClosedEventArgs e)
-        {
-            _controller.Cancel();
-            base.OnFormClosed(e);
-        }
-
-        protected override void OnResize(EventArgs e)
-        {
-            base.OnResize(e);
-
-            OwnerOnMove(this, e);
-        }
-
-        private void OwnerOnMove(object sender, EventArgs eventArgs)
-        {
-            if (Owner == null) return;
-
-            var newPos = new Point();
-
-            switch (_ownerAlignment)
-            {
-                case ContentAlignment.MiddleLeft:
-                case ContentAlignment.MiddleCenter:
-                case ContentAlignment.MiddleRight:
-                    newPos.Y = Owner.Location.Y + Owner.Size.Height / 2 - Size.Height / 2;
-                    break;
-
-                case ContentAlignment.BottomLeft:
-                case ContentAlignment.BottomCenter:
-                case ContentAlignment.BottomRight:
-                    newPos.Y = Owner.Location.Y + Owner.Size.Height - Size.Height;
-                    break;
-
-                default:
-                    break;
-            }
-            switch (_ownerAlignment)
-            {
-                case ContentAlignment.TopCenter:
-                case ContentAlignment.MiddleCenter:
-                case ContentAlignment.BottomCenter:
-                    newPos.X = Owner.Location.X + Owner.Size.Width / 2 - Size.Width / 2;
-                    break;
-                case ContentAlignment.TopRight:
-                case ContentAlignment.MiddleRight:
-                case ContentAlignment.BottomRight:
-                    newPos.X = Owner.Location.X + Owner.Size.Width - Size.Width;
-                    break;
-
-                default:
-                    break;
-            }
-
-            newPos.X += _offset.X;
-            newPos.Y += _offset.Y;
-            Location = newPos;
-        }
-
-
-
-
-
-
-
-
-
-        public static LoadingDialog Show(Form owner, string title, Action<LoadingDialogInterface> action,
-            Point offset = default(Point), ContentAlignment ownerAlignment = ContentAlignment.MiddleCenter)
-        {
-            if (owner == null) owner = DefaultOwner;
-
-            while (owner != null && owner.OwnedForms.Length > 0) owner = owner.OwnedForms[0];
-
-            var loadBar = new LoadingDialog(title, action)
-            {
-                _offset = offset,
-                _ownerAlignment = ownerAlignment,
-                Owner = owner,
-                StartPosition = FormStartPosition.Manual,
-                _startAutomatically = false,
-            };
-
-            if (loadBar.Owner != null && (loadBar.Owner.IsDisposed || !loadBar.Owner.IsHandleCreated))
-            {
-
-                loadBar.Owner = null;
-            }
-
-            loadBar.Show(loadBar.Owner);
-            return loadBar;
-        }
-
-
-
-
-
-
-
-
-
-        public static Exception ShowDialog(Form owner, string title, Action<LoadingDialogInterface> action,
-            Point offset = default(Point), ContentAlignment ownerAlignment = ContentAlignment.MiddleCenter,
-            bool waitForWorkOnCancel = false)
-        {
-            using (var loadBar = new LoadingDialog(title, action)
-            {
-                _offset = offset,
-                _ownerAlignment = ownerAlignment,
-                Owner = owner ?? DefaultOwner,
-                StartPosition = FormStartPosition.Manual,
-                _startAutomatically = true,
-                _waitForWorkOnCancel = waitForWorkOnCancel
-            })
-            {
-                if (loadBar.Owner != null && (loadBar.Owner.IsDisposed || !loadBar.Owner.IsHandleCreated))
-                {
-
-                    loadBar.Owner = null;
-                }
-
-                loadBar.ShowDialog(loadBar.Owner);
-                return loadBar.Error;
-            }
-        }
-
-        public void StartWork(bool waitForWorkOnCancel)
-        {
-            _waitForWorkOnCancel = waitForWorkOnCancel;
-            StartWork();
-        }
-
-        public void StartWork()
-        {
-            _workThread.Start();
-        }
-
-        private void panel1_Resize(object sender, EventArgs e)
-        {
-            Size = panel1.Size;
-        }
+    internal static Exception? ShowDialog(Form? owner, string title, Action<LoadingProgress> work)
+    {
+        using var dialog = new LoadingDialog(title, work);
+        dialog.ShowDialog(GetOwner(owner));
+        return dialog.Error;
     }
 }

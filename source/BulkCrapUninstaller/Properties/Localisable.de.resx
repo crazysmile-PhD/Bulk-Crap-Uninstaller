@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>Entferne Programmreste...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>Suche nach Updates...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>Es gibt keine Einträge, die Ihrem Suchbegriff entsprechen.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>BCUninstaller Export
-Herausgeber | Version | Datum | Größe | Registry | Uninstallertyp | Uninstallanweisung | Uninstallanweisung (still) | Kommentar</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value>Portabel</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>Fehler beim Aufruf der API</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>Sicherung der Registry ist fehlgeschlagen. Trotzdem fortfahren?</value>
@@ -124,33 +114,8 @@ Dateien und Verzeichnisse werden in den Papierkorb veschoben, von wo Sie sie wie
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>Suche nach Updates</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>Online-Inhalte öffnen</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>Keine Verbindung zum Internet. Es sind keine Netzwerke verfügbar.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>Stellen Sie sicher, dass das Netzwerkkabel angeschlossen ist. Bei Verwendung von Wi-Fi achten Sie auf eine gute Signalstärke.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>Feedback senden</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>Möchten Sie mir ein Feedback zu BCU senden? </value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>Es wird Sie weniger als eine Minute kosten und der Programm-Entwicklung enorm helfen! Jede Art Feedback ist willkommen, sei es Fehlerbericht, Feature-Anfrage oder ein einfaches Danke!
-
-Sie können es auch später senden aus dem Top-Menü (Hilfe-&gt; Feedback senden).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>Version ist auf aktuellem Stand</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>Aktuell gibt es keine Updates. Sie verwenden die neueste Version.
-
-Möchten Sie Funktionen hinzugefügt oder einen Fehler behoben haben? Bitte senden Sie mir Ihr Feedback über das Menü "Hilfe-&gt; Feedback senden".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>Fehler beim Suchen nach Updates</value>
@@ -161,15 +126,6 @@ Möchten Sie Funktionen hinzugefügt oder einen Fehler behoben haben? Bitte send
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>Neue Version {0} ist verfügbar, möchten sie jetzt aktualisieren?</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>BCUninstaller wird automatisch das Update herunterladen und es nach einem Neustart anwenden. Bitte beachten Sie, dass Sie Ihre Einstellungen in den Prozess verloren gehen können.
-
-Änderungsprotokoll:
-- {0}
-
-Achtung: während der Aktualisierung werden der Ordner "Update" und die Datei "Update.zip" innerhalb des BCU-Verzeichnisses entfernt.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>Deinstallation mit Msi</value>
@@ -196,23 +152,9 @@ Laufender Uninstaller wird nicht gestoppt, der Task wartet auf seinen Abschluss.
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>Konnte keinen neuen Wiederherstellungspunkt erstellen</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value>x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value>DEBUG</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>Deinstallations-Fortschritt</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>Sie können nun den Computer verlassen.</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>Verbliebene Uninstaller sollten ohne weiteren Eingriff abgeschlossen werden können.
-Von Zeit zu Zeit sollten Sie kontrollieren, ob nicht einer der Uninstaller abgestürzt ist.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>Müll/Programmreste entfernen</value>
@@ -295,16 +237,6 @@ Von Zeit zu Zeit sollten Sie kontrollieren, ob nicht einer der Uninstaller abges
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>Möchten Sie BCUninstaller wirklich deinstallieren?</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>Tut mir leid, Sie gehen zu sehen! Wenn Sie eine Minute Zeit haben, schreiben Sie mir kurz etwas über Ihre Gründe auf meiner Website (http://klocmansoftware.weebly.com/). Ich werde mein Bestes tun, um berechtigte Probleme zu beheben.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>Wiederherstellungspunkt erstellen, bevor Sie fortfahren?</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>Wenn Sie unsicher sind, ob die Anwendungen, die Sie deinstallieren, wichtig oder für die Systemstabilität erforderlich sind, ist es empfehlenswert, einen Wiederherstellungspunkt zu erstellen.
-Sollte etwas schief gehen, können Sie mittels Systemwiederherstellung die Änderungen zurücknehmen.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>Beim Öffnen der Seite "Suche" ist ein Fehler aufgetreten</value>
@@ -472,9 +404,6 @@ Möchten Sie für diese Elemente die Standard Uninstaller verwenden oder sollen 
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>Externe Ausführung fehlgeschlagen</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>Voreinstellung</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -494,17 +423,6 @@ Möchten Sie für diese Elemente die Standard Uninstaller verwenden oder sollen 
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>Verarbeitung der Uninstaller ({0})</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>Die Auswahl "Beenden" schließt unmittelbar den laufenden Uninstaller und kann dazu führen, dass die Deinstallation nicht abgeschlossen wird. In der Regel können Sie den Uninstaller erneut ausführen, um die Deinstallation abzuschließen.
-
-Alternativ können Sie die Wartezeit für diesen Prozess überspringen. Dies lässt den Uninstaller weiterarbeiten, während der Task zum nächsten Element springt. Denken Sie daran, dass einige Uninstaller nicht  ausgeführt werden können, bevor der übersprungene Prozess abgeschlossen ist.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>Warten auf den laufenden Uninstaller überspringen?</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>Aktuell laufende Aufgabe überspringen</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>Ein anderer Uninstall-Task läuft bereits. Warten Sie auf dessen Beendung und versuchen Sie es erneut.</value>
@@ -531,9 +449,6 @@ The lists are separated by a single newline.</comment>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>Diese Anwendung hat keinen gültigen Uninstaller</value>
   </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>Windows-Funktionen laden...</value>
-  </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>Startinformationen aktualisieren...</value>
     <comment>Shown when refreshing autostart information of the uninstallers</comment>
@@ -558,15 +473,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_RatingUnavailable_Message" xml:space="preserve">
     <value>Sie können Anwendungen nicht bewerteten wenn sie nicht vollständig installiert wurden.</value>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>Durchschnittliche Bewertung: {0}; Meine Bewertung: {1}</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>.NET Framework v4.0 nicht gefunden</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>.NET Framework v4.0 wurde nicht gefunden, einige Funktionen sind nicht verfügbar.</value>
-  </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>Öffentlicher Schlüssel</value>
   </data>
@@ -582,9 +488,6 @@ The lists are separated by a single newline.</comment>
   <data name="Progress_Finishing_Icons" xml:space="preserve">
     <value>Lade Icons</value>
   </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>Willkommen zu BCU version {0}!</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>Nachfolgende Uninstaller verhinderten die Ausführung wahrscheinlich wegen einer Kollision. Bitte warten Sie, bis andere Uninstaller fertig sind, und versuchen Sie es erneut. {0}
 
@@ -595,9 +498,6 @@ Sie können versuchen, die Kollisionserkennung in den Einstellungen zu deaktivie
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>Einige der Deinstallationsprogramme konnten nicht ausgeführt werden</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>Das .NET v4.0 Framework ist optional, wird aber empfohlen. Die Funktionen, die auf diesem Framework basieren, werden deaktiviert, bis Sie es installieren.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>Einige Deinstallationsprogramme sind fehlgeschlagen</value>
@@ -623,12 +523,6 @@ Sie können versuchen, die Kollisionserkennung in den Einstellungen zu deaktivie
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>Stellen Sie sicher, dass Sie das richtige Verzeichnis ausgewählt haben und dass die ausführbaren Dateien der Anwendung noch vorhanden sind.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>Deinstallationsprogramm für {0} gefunden</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>Möchten Sie dieses Deinstallationsprogramm ausführen?</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>Aussteller</value>
   </data>
@@ -653,12 +547,6 @@ Sie können versuchen, die Kollisionserkennung in den Einstellungen zu deaktivie
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>nicht vor</value>
   </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>Privater Schlüssel</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>Hat einen privaten Schlüssel</value>
-  </data>
   <data name="LocalizedX509Certificate2_RawData" xml:space="preserve">
     <value>Rohdaten</value>
   </data>
@@ -679,12 +567,6 @@ Sie können versuchen, die Kollisionserkennung in den Einstellungen zu deaktivie
   </data>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>Es wurden keine gültigen Dateien oder Ordner ausgewählt. Stellen sie sicher, dass sie Zugriff auf diese haben und es keine Systemdateien sind.</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>Suchen Sie nach Anwendung</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>Fehler bei der Suche nach Anwendungen {0}</value>
   </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>Ändern der Anwendung</value>
@@ -711,9 +593,6 @@ Möglicherweise muss eine Deinstallation durchgeführt werden und eine Neuinstal
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>Wählen Sie, wo die Sicherung gespeichert werden soll. Ein neues Verzeichnis wird erstellt.</value>
   </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>BCU wurde Upgedated auf v{0}!</value>
-  </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>Einschlafen des PCs in {0}s. Deaktivieren Sie das Kontrollkästchen für den Ruhezustand, um abzubrechen.</value>
   </data>
@@ -729,4 +608,6 @@ Möglicherweise muss eine Deinstallation durchgeführt werden und eine Neuinstal
     <value>Deinstalliert</value>
     <comment>Option for "Double clicking in application list..."</comment>
   </data>
+  <data name="ReportGitHub" xml:space="preserve"><value>BCU öffnet einen GitHub-Entwurf mit Versionen und Fehlertyp und markiert die ZIP-Datei im Explorer. Prüfen Sie die Datei vor dem Anhängen.</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>BCU wird wegen eines schwerwiegenden Fehlers beendet.</value></data>
 </root>

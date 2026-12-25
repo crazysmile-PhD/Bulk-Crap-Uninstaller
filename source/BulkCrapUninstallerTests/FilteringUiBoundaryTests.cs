@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.Resources;
-using System.Threading;
 using BulkCrapUninstaller.Controls.Filtering;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -10,7 +9,7 @@ using UninstallTools.Lists;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class FilteringUiBoundaryTests
+    public sealed class FilteringUiBoundaryTests
     {
         [TestMethod]
         public void FilteringControlsAndIconsBelongToTheDesktopAssembly()
@@ -45,32 +44,39 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual("篩選清單", listResources.GetString("groupBoxFilterList.Text", CultureInfo.GetCultureInfo("zh-Hant")));
         }
 
-        [TestMethod]
+        [STATestMethod]
+        public void ChangingSearchMethodUsesIdentityRegardlessOfTranslatedSortOrder()
+        {
+            using var editor = new FilterEditor();
+            var condition = new FilterCondition("old");
+            editor.TargetFilterCondition = condition;
+            foreach (var method in Enum.GetValues<ComparisonMethod>())
+            {
+                editor.Search("target", method, nameof(ApplicationUninstallerEntry.Publisher), negate: true);
+                Assert.AreEqual(method, condition.ComparisonMethod);
+                Assert.IsTrue(condition.InvertResults);
+                Assert.AreEqual(nameof(ApplicationUninstallerEntry.Publisher), condition.TargetPropertyId);
+            }
+            editor.Search(null, ComparisonMethod.Any);
+            Assert.AreEqual(string.Empty, condition.FilterText);
+            Assert.AreEqual(string.Empty, condition.TargetPropertyId);
+            Assert.IsFalse(condition.InvertResults);
+        }
+
+        [STATestMethod]
         public void FilteringControlsCanEditAndMatchAnEntry()
         {
-            Exception failure = null;
-            var thread = new Thread(() =>
-            {
-                try
-                {
-                    using var editor = new FilterEditor();
-                    using var listEditor = new UninstallListEditor();
-                    var condition = new FilterCondition("old");
-                    editor.TargetFilterCondition = condition;
-                    editor.Search("Fictional", ComparisonMethod.Contains, nameof(ApplicationUninstallerEntry.DisplayName));
-                    var list = new UninstallList(new[] { new Filter("Test", false, condition) });
-                    listEditor.CurrentList = list;
-                    Assert.AreEqual("Fictional", condition.FilterText);
-                    Assert.AreEqual(nameof(ApplicationUninstallerEntry.DisplayName), condition.TargetPropertyId);
-                    Assert.AreEqual(true, list.TestEntry(new ApplicationUninstallerEntry { DisplayName = "Fictional product" }));
-                    Assert.AreEqual(false, list.TestEntry(new ApplicationUninstallerEntry { DisplayName = "Different product" }));
-                }
-                catch (Exception ex) { failure = ex; }
-            });
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            Assert.IsTrue(thread.Join(TimeSpan.FromSeconds(20)), "UI control initialization timed out");
-            if (failure != null) Assert.Fail(failure.ToString());
+            using var editor = new FilterEditor();
+            using var listEditor = new UninstallListEditor();
+            var condition = new FilterCondition("old");
+            editor.TargetFilterCondition = condition;
+            editor.Search("Fictional", ComparisonMethod.Contains, nameof(ApplicationUninstallerEntry.DisplayName));
+            var list = new UninstallList(new[] { new Filter("Test", false, condition) });
+            listEditor.CurrentList = list;
+            Assert.AreEqual("Fictional", condition.FilterText);
+            Assert.AreEqual(nameof(ApplicationUninstallerEntry.DisplayName), condition.TargetPropertyId);
+            Assert.AreEqual(true, list.TestEntry(new ApplicationUninstallerEntry { DisplayName = "Fictional product" }));
+            Assert.AreEqual(false, list.TestEntry(new ApplicationUninstallerEntry { DisplayName = "Different product" }));
         }
     }
 }

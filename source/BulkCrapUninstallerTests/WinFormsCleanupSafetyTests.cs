@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Functions;
@@ -9,6 +10,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
+using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Uninstaller;
 
@@ -28,15 +30,13 @@ public sealed class WinFormsCleanupSafetyTests
         ScanRegistry = registry,
         ScanSteam = helper == "SteamHelper.exe",
         ScanOculus = helper == "OculusHelper.exe",
-        ScanStoreApps = helper == "StoreAppHelper.exe",
-        ScanPreDefined = helper == "ScriptHelper.exe"
+        ScanStoreApps = helper == "StoreAppHelper.exe"
     };
 
     [TestMethod]
     [DataRow("SteamHelper.exe")]
     [DataRow("OculusHelper.exe")]
     [DataRow("StoreAppHelper.exe")]
-    [DataRow("ScriptHelper.exe")]
     public void OnlyEnabledHelpersAreRequired(string helper)
     {
         InventorySnapshot Discover(string enabled) =>
@@ -52,9 +52,9 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [TestMethod]
-    public void DefaultInventoryCanBeReviewedWithOnlyTheFourApplicationHelpers()
+    public void DefaultInventoryCanBeReviewedWithOnlyTheThreeApplicationHelpers()
     {
-        foreach (var helper in new[] { "SteamHelper.exe", "OculusHelper.exe", "StoreAppHelper.exe", "ScriptHelper.exe" })
+        foreach (var helper in new[] { "SteamHelper.exe", "OculusHelper.exe", "StoreAppHelper.exe" })
             File.WriteAllText(Path.Combine(_folder.FullName, helper), string.Empty);
 
         var snapshot = InventorySnapshot.Discover(new ApplicationDiscoveryOptions(), _folder.FullName, _ => [_app]);
@@ -80,7 +80,7 @@ public sealed class WinFormsCleanupSafetyTests
     public void LateScanWarningPreservesCandidatesButBlocksRemoval()
     {
         var source = new InventorySnapshot([_app], true);
-        var item = new Candidate();
+        var item = new Candidate(NewFile(), null, true);
         var review = new CleanupReview(source, warn => WithWarning(item, warn));
         Assert.AreSame(item, review.Candidates[0]);
         Assert.HasCount(1, review.Warnings);
@@ -112,8 +112,8 @@ public sealed class WinFormsCleanupSafetyTests
     public void OnlyCurrentDistinctCandidatesCanBeUsedOnceEvenWhenRemovalFails()
     {
         var source = new InventorySnapshot([_app], true);
-        var first = new Candidate();
-        var second = new Candidate();
+        var first = new Candidate(NewFile(), null, true);
+        var second = new Candidate(NewFile(), null, true);
         var review = new CleanupReview(source, _ => [first, second]);
         var invalidations = 0;
         bool Begin(InventorySnapshot current, params IJunkResult[] items) =>
@@ -122,7 +122,7 @@ public sealed class WinFormsCleanupSafetyTests
         Assert.IsFalse(Begin(new InventorySnapshot(source.Entries, true), first));
         Assert.IsFalse(Begin(source));
         Assert.IsFalse(Begin(source, first, first));
-        Assert.IsFalse(Begin(source, first, new Candidate()));
+        Assert.IsFalse(Begin(source, first, new Candidate(NewFile(), null, true)));
         Assert.AreEqual(0, invalidations);
         Assert.IsTrue(Begin(source, second, first));
         Assert.AreEqual(1, invalidations);
@@ -152,7 +152,7 @@ public sealed class WinFormsCleanupSafetyTests
         var second = new BulkUninstallEntry(new ApplicationUninstallerEntry(), false, UninstallStatus.Waiting);
         var paused = new BulkUninstallEntry(new ApplicationUninstallerEntry(), false, UninstallStatus.Paused);
         using var task = UninstallManager.CreateBulkUninstallTask([first, second, paused],
-            new BulkUninstallConfiguration(false, false, true, false, false, new AutomationDaemonOptions()));
+            new BulkUninstallConfiguration(false, true, false));
         Assert.IsTrue(task.WithQueuePaused(() =>
         {
             Assert.AreEqual(UninstallStatus.Paused, first.CurrentStatus);
@@ -201,17 +201,17 @@ public sealed class WinFormsCleanupSafetyTests
     public void PrecomputedItemCannotBeReplayedInAnotherReviewOfTheSameBatch()
     {
         var attempted = new BatchCleanupHistory();
-        var old = new Candidate();
-        var folder = new FakeFolder(_folder, _app);
+        var old = new Candidate(NewFile(), null, true);
+        var folder = new FakeFolder(_folder.CreateSubdirectory("target"), _app);
         var source = new InventorySnapshot([_app], true);
         var first = new CleanupReview(source, _ => [old, folder], attempted);
         Assert.IsTrue(first.TryBeginRemoval(source, [old, folder], () => { }));
         Assert.Throws<IOException>(() => first.Process(old));
         first.Process(folder);
         Assert.Throws<InvalidOperationException>(() => first.Process(old));
-        var fresh = new Candidate();
+        var fresh = new Candidate(NewFile(), null, true);
         var next = new InventorySnapshot([_app], true);
-        var review = new CleanupReview(next, _ => [old, fresh, new FakeFolder(_folder, _app)], attempted);
+        var review = new CleanupReview(next, _ => [old, fresh, new FakeFolder(_folder.CreateSubdirectory("target"), _app)], attempted);
         Assert.HasCount(1, review.Candidates);
         Assert.AreSame(fresh, review.Candidates[0]);
         Assert.IsFalse(review.TryBeginRemoval(next, [old], () => Assert.Fail()));
@@ -221,17 +221,17 @@ public sealed class WinFormsCleanupSafetyTests
     public void OnlySuccessfulKnownTargetsAreCountedOnceEvenAfterPartialFailure()
     {
         var other = new ApplicationUninstallerEntry { DisplayName = "Other" };
-        var first = new Candidate(_app);
-        var second = new Candidate(_app);
-        var outside = new Candidate(new ApplicationUninstallerEntry());
-        var command = new FakeCommand(other);
-        var failure = new Candidate(other, true);
+        var first = new Candidate(NewFile(), _app);
+        var second = new Candidate(NewFile(), _app);
+        var outside = new Candidate(NewFile(), new ApplicationUninstallerEntry());
+        var file = new Candidate(NewFile(), other);
+        var failure = new Candidate(NewFile(), other, true);
         var source = new InventorySnapshot([_app, other], true);
-        var review = new CleanupReview(source, _ => [first, second, outside, command, failure]);
+        var review = new CleanupReview(source, _ => [first, second, outside, file, failure]);
         Assert.IsTrue(review.TryBeginRemoval(source, review.Candidates, () => { }));
         review.Process(first);
         review.Process(outside);
-        review.Process(command);
+        review.Process(file);
         Assert.IsEmpty(review.CompletedApplications(source.Entries));
         review.Process(second);
         Assert.Throws<IOException>(() => review.Process(failure));
@@ -246,8 +246,8 @@ public sealed class WinFormsCleanupSafetyTests
     public void PartialFailureNeverCompletesTheSameApplication(bool failFirst)
     {
         var source = new InventorySnapshot([_app], true);
-        var success = new Candidate(_app);
-        var failure = new Candidate(_app, true);
+        var success = new Candidate(NewFile(), _app);
+        var failure = new Candidate(NewFile(), _app, true);
         var review = new CleanupReview(source, _ => [success, failure]);
         Assert.IsTrue(review.TryBeginRemoval(source, review.Candidates, () => { }));
         if (failFirst) Assert.Throws<IOException>(() => review.Process(failure));
@@ -261,9 +261,9 @@ public sealed class WinFormsCleanupSafetyTests
     {
         var history = new BatchCleanupHistory();
         var source = new InventorySnapshot([_app], true);
-        var success = new Candidate(_app);
-        var cancelled = new CancelledItem(_app);
-        var unstarted = new FakeFolder(_folder, _app);
+        var success = new Candidate(NewFile(), _app);
+        var cancelled = new CancelledItem(NewFile(), _app);
+        var unstarted = new FakeFolder(_folder.CreateSubdirectory("target"), _app);
         var review = new CleanupReview(source, _ => [success, cancelled, unstarted], history);
         Assert.IsTrue(review.TryBeginRemoval(source, review.Candidates, () => { }));
         review.Process(success);
@@ -271,7 +271,7 @@ public sealed class WinFormsCleanupSafetyTests
         Assert.IsEmpty(review.CompletedApplications(source.Entries));
         Assert.IsFalse(review.CanDelete(source));
         var next = new InventorySnapshot([_app], true);
-        var refreshed = new FakeFolder(_folder, _app);
+        var refreshed = new FakeFolder(_folder.CreateSubdirectory("target"), _app);
         var retry = new CleanupReview(next, _ => [success, cancelled, refreshed], history);
         Assert.HasCount(1, retry.Candidates);
         Assert.AreSame(refreshed, retry.Candidates[0]);
@@ -281,25 +281,25 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [TestMethod]
-    public void CommandOnlyAndSimulatedRemovalsNeverCompleteAManualUninstall()
+    public void RemovingAnUnrelatedFileNeverCompletesAManualUninstall()
     {
         var source = new InventorySnapshot([_app], true);
         var history = new BatchCleanupHistory();
-        var command = new FakeCommand(_app);
-        var review = new CleanupReview(source, _ => [command], history);
-        Assert.IsTrue(review.TryBeginRemoval(source, [command], () => { }));
-        Assert.IsFalse(history.Contains(command));
+        var file = new Candidate(NewFile(), _app);
+        var review = new CleanupReview(source, _ => [file], history);
+        Assert.IsTrue(review.TryBeginRemoval(source, [file], () => { }));
+        Assert.IsFalse(history.Contains(file));
         Assert.IsEmpty(review.CompletedApplications(source.Entries));
-        review.Process(command);
-        Assert.IsTrue(history.Contains(command));
-        Assert.IsEmpty(review.CompletedApplications(source.Entries));
+        review.Process(file);
+        Assert.IsTrue(history.Contains(file));
+        Assert.IsEmpty(review.VerifiedManualRemovals(source.Entries));
     }
 
     [TestMethod]
     public void LowConfidenceOnlyResultsRemainAvailableForReadOnlyReview()
     {
         var source = new InventorySnapshot([_app], true);
-        var low = new Candidate(_app);
+        var low = new Candidate(NewFile(), _app);
         low.Confidence.Add(-1);
         var clean = new CleanupReview(source, _ => [low]);
         Assert.IsFalse(clean.ShouldPreview(false));
@@ -335,14 +335,11 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [TestMethod]
-    public void FailedCleanupCommandCannotBeHiddenByAnotherSuccessfulItem()
+    public void AnAttemptedFailureCannotBeHiddenByAnotherSuccessfulItem()
     {
-        foreach (var status in new[] { 0, 1641, 3010 })
-            RunProcessJunk.CheckExitCode(status);
-
         var source = new InventorySnapshot([_app], true);
-        var success = new Candidate(_app);
-        var failure = new FakeCommand(_app, 1);
+        var success = new Candidate(NewFile(), _app);
+        var failure = new Candidate(NewFile(), _app, true);
         var review = new CleanupReview(source, _ => [success, failure]);
         Assert.IsTrue(review.TryBeginRemoval(source, review.Candidates, () => { }));
         Assert.Throws<IOException>(() => review.Process(failure));
@@ -351,10 +348,50 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [STATestMethod]
+    public void DirectReviewUsesOwnershipInsteadOfScoresAndDefaultsToCancel()
+    {
+        var original = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hant");
+            var app = new ApplicationUninstallerEntry { DisplayName = "Audio Studio" };
+            var direct = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Audio Studio", app,
+                new UninstallTools.Junk.Finders.TargetedReferences());
+            var registration = new RegistryValueJunk(@"HKEY_CURRENT_USER\Software\RegisteredApplications",
+                "Audio Studio", app, new UninstallTools.Junk.Finders.TargetedReferences());
+            registration.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            direct.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            var folder = new FileSystemJunk(new DirectoryInfo(@"C:\Example\Audio Studio"), app,
+                new UninstallTools.Junk.Finders.Drive.InstallLocationScanner([]));
+            folder.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            var link = new FileSystemJunk(new FileInfo(@"C:\Users\Public\Desktop\Audio Studio.lnk"), app,
+                new UninstallTools.Junk.Finders.Misc.ShortcutTarget(@"C:\Users\Public\Desktop\Audio Studio.lnk",
+                    @"C:\Example\Audio Studio\Audio Studio.exe"));
+            link.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+            var other = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Studio", app, null);
+            other.Confidence.Add(100);
+            using var window = new JunkRemoveWindow([folder, link, direct, registration, other], true, targeted: true);
+            window.Show();
+            Application.DoEvents();
+            CollectionAssert.AreEquivalent(new IJunkResult[] { folder, link, direct, registration }, new List<IJunkResult>(window.SelectedJunk));
+            Assert.AreSame(window.CancelButton, window.AcceptButton);
+            Assert.IsFalse(window.Controls.Find("comboBoxChecker", true)[0].Visible);
+            Assert.IsFalse(window.Controls.Find("checkBoxHideLowConfidence", true)[0].Visible);
+            var list = (ListView)window.Controls.Find("objectListViewMain", true)[0];
+            Assert.AreEqual(4, list.Items.Count);
+            Assert.IsTrue(list.Height >= window.LogicalToDeviceUnits(160));
+            Assert.AreEqual("項目類型", list.Columns[1].Text);
+            Assert.IsTrue(window.Controls.Find("buttonAccept", true)[0].Height >= window.LogicalToDeviceUnits(40));
+            WindowImage.Capture(window, "Leftovers-zh-Hant.png");
+        }
+        finally { CultureInfo.CurrentUICulture = original; }
+    }
+
+    [STATestMethod]
     public void PreviewCountsOnlyVisibleCheckedItemsAndDisablesEmptySelection()
     {
         var recommended = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Example", _app, null);
-        recommended.Confidence.Add(4);
+        recommended.Confidence.Add(ConfidenceRecords.ExplicitConnection);
         var uncertain = new RegistryValueJunk(@"HKEY_CURRENT_USER\Software\Other", "Name", _app, null);
         uncertain.Confidence.Add(1);
         using var window = new JunkRemoveWindow([recommended, uncertain], true);
@@ -370,7 +407,7 @@ public sealed class WinFormsCleanupSafetyTests
     [STATestMethod]
     public void AllLowConfidencePreviewShowsRowsUncheckedAndKeepsIncompleteScanLocked()
     {
-        var low = new Candidate(_app);
+        var low = new Candidate(NewFile(), _app);
         low.Confidence.Add(-1);
         using var window = new JunkRemoveWindow([low], false);
         var list = (ListView)window.Controls.Find("objectListViewMain", true)[0];
@@ -381,33 +418,29 @@ public sealed class WinFormsCleanupSafetyTests
 
     private sealed class FakeFolder(DirectoryInfo folder, ApplicationUninstallerEntry app) : FileSystemJunk(folder, app, null)
     {
-        public override void Delete() { }
+        internal override void Delete() { }
     }
 
-    private sealed class CancelledItem(ApplicationUninstallerEntry app) : Candidate(app)
+    private FileInfo NewFile()
     {
-        public override void Delete() => throw new OperationCanceledException();
+        var path = Path.Combine(_folder.FullName, Path.GetRandomFileName());
+        File.WriteAllText(path, "test");
+        return new FileInfo(path);
     }
 
-    private sealed class FakeCommand(ApplicationUninstallerEntry app, int exitCode = 0) : RunProcessJunk(app, null, null, "Test")
+    private sealed class CancelledItem(FileInfo file, ApplicationUninstallerEntry app) : Candidate(file, app)
     {
-        public override void Delete() => CheckExitCode(exitCode);
+        internal override void Delete() => throw new OperationCanceledException();
     }
 
     // Distinct candidates may compare equal. Only the exact objects reviewed are eligible.
-    private class Candidate : JunkResultBase
+    private class Candidate(FileInfo file, ApplicationUninstallerEntry? app, bool fail = false) : FileSystemJunk(file, app, null)
     {
-        private readonly bool _fail;
-        public Candidate() : this(null, true) { }
-        public Candidate(ApplicationUninstallerEntry app, bool fail = false) : base(app, null) => _fail = fail;
-        public override bool Equals(object obj) => obj is Candidate;
+        public override bool Equals(object? obj) => obj is Candidate;
         public override int GetHashCode() => 0;
-        public override string GetDisplayName() => "Example";
-        public override void Backup(string backupDirectory) => Assert.Fail();
-        public override void Open() => Assert.Fail();
-        public override void Delete()
+        internal override void Delete()
         {
-            if (_fail) throw new IOException("Synthetic removal failure");
+            if (fail) throw new IOException("Synthetic removal failure");
         }
     }
 }

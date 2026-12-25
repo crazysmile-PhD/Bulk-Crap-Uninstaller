@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,27 +18,24 @@ namespace UninstallTools.Junk.Finders
     {
         public virtual void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
         {
-            AllUninstallers = allUninstallers;
+            ArgumentNullException.ThrowIfNull(allUninstallers);
+            _inventory = allUninstallers;
         }
 
-        protected ICollection<ApplicationUninstallerEntry> AllUninstallers { get; private set; }
-
-        protected IEnumerable<ApplicationUninstallerEntry> GetOtherUninstallers(ApplicationUninstallerEntry exceptThis)
-        {
-            return AllUninstallers.Where(x => x != exceptThis);
-        }
+        private ICollection<ApplicationUninstallerEntry>? _inventory;
+        protected ICollection<ApplicationUninstallerEntry> AllUninstallers =>
+            _inventory ?? throw new InvalidOperationException("Set up the scanner before scanning for leftovers.");
 
         protected IEnumerable<string> GetOtherInstallLocations(ApplicationUninstallerEntry target)
         {
-            return GetOtherUninstallers(target).Select(x => x.InstallLocation).Where(x => !string.IsNullOrEmpty(x));
+            foreach (var app in AllUninstallers)
+                if (app != target && app.InstallLocation is { Length: > 0 } location)
+                    yield return location;
         }
 
         public abstract IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target);
 
         public abstract string CategoryName { get; }
-
-
-
 
         public static bool CheckIfDirIsStillUsed(string location, IEnumerable<string> otherInstallLocations)
         {
@@ -46,18 +44,17 @@ namespace UninstallTools.Junk.Finders
             return otherInstallLocations.Any(x =>
             {
                 var other = PathTools.NormalizeFilesystemPathForComparison(x);
-                return other == null || PathTools.SubPathIsInsideBasePath(normalizedLocation, other, false, true);
+                return other == null || PathTools.ContainsNormalizedPath(normalizedLocation, other, true);
             });
         }
 
-        private static readonly string FullWindowsDirectoryName = PathTools.GetWindowsDirectory().FullName;
+        private static readonly string FullWindowsDirectoryName = UninstallToolsGlobalConfig.WindowsDirectory;
 
-
-        protected FileSystemJunk GetJunkNodeFromLocation(IEnumerable<string> otherInstallLocations, string directory, ApplicationUninstallerEntry app)
+        protected FileSystemJunk? GetJunkNodeFromLocation(IEnumerable<string> otherInstallLocations, string directory, ApplicationUninstallerEntry app)
         {
             try
             {
-                if (PathTools.NormalizeFilesystemPathForComparison(directory) == null) return null;
+                if (PathTools.NormalizeFilesystemPathForComparison(directory) == null || Klocman.FileSystemGuard.HasLink(directory)) return null;
                 var dirInfo = new DirectoryInfo(directory);
                 if (dirInfo.Parent == null ||
                     PathTools.IsFilesystemPathInsideBasePath(FullWindowsDirectoryName, dirInfo.FullName, true) ||

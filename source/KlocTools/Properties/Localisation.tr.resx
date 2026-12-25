@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Sor</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Dosya ismi boş olamaz</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Tırnak işaretinin sonu eksik.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Dosya adı nokta ile ayrılmış bir uzantı içermelidir.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabaytlar</value>
   </data>
@@ -143,15 +134,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Beklenmeyen hata</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Kaydedilmemiş verileri kaybedebilirsiniz. Veri kaybını önlemek için uygulamaları kaydedin.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Tüm süreçleri sonlandırmak istediğinizden emin misiniz?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Çalışan işlemleri sonlandırın</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Yol geçerli bir .reg dosyasını göstermiyor</value>
   </data>
@@ -166,13 +148,6 @@
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Hata detayları:</value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Bu hata uygulamanın kapanmasını gerektirmese de, bazı işlevler çalışmayı durdurabilir. Dosya sistemiyle ilgili çoğu hata güvenli bir şekilde göz ardı edilebilir.
-
-Hata mesajı: {0}
-
-“Kopyala” düğmesine tıklayarak bu hatayla ilgili ayrıntılı bilgileri panoya kopyalayabilirsiniz. Lütfen bu hata bilgisini geliştiriciye göndermeyi düşünün.</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Oluşturma Zamanı</value>

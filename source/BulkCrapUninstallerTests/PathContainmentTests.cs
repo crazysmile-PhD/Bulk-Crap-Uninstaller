@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools.Junk.Finders;
@@ -7,8 +6,7 @@ using UninstallTools.Junk.Finders;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class PathContainmentTests
+    public sealed class PathContainmentTests
     {
         private static readonly string[] ChildLocation = { @"c:\apps\foo\child" };
         private static readonly string[] SameLocation = { @"C:\Apps\Foo\" };
@@ -29,6 +27,26 @@ namespace BulkCrapUninstallerTests
             Assert.IsFalse(PathTools.IsFilesystemPathInsideBasePath(@"C:Apps\Foo", @"C:\Apps\Foo\app.exe", true));
             Assert.IsFalse(PathTools.IsFilesystemPathInsideBasePath(@"C:\Apps\Foo", @"C:\Apps\Foo\bad" + '\0' + "path", true));
         }
+
+        [TestMethod]
+        public void NetworkSharesAndDistinctUnicodeFileNamesRemainDistinct()
+        {
+            Assert.IsFalse(PathTools.PathsEqual(@"\\server\share\product", @"server\share\product"));
+            Assert.IsFalse(PathTools.PathsEqual(@"C:\", @"C:"));
+            Assert.IsFalse(PathTools.PathsEqual("C:\\Caf\u00e9", "C:\\Cafe\u0301"));
+            Assert.IsTrue(PathTools.PathsEqual(@"\\server\share\product\", @"\\SERVER\share\Product"));
+            Assert.IsTrue(PathTools.IsFilesystemPathInsideBasePath(@"\\server\share", @"\\server\share\product", false));
+            Assert.IsFalse(PathTools.IsFilesystemPathInsideBasePath(@"\\server\share", @"\\server\share-two\product", false));
+            Assert.IsFalse(PathTools.IsFilesystemPathInsideBasePath(@"C:\Apps", @"..\Apps\Product", false));
+        }
+
+        [TestMethod]
+        [DataRow("..", "_")]
+        [DataRow(".. ", "_")]
+        [DataRow(@"Beta:\Program\Name", "Beta_Program_Name")]
+        [DataRow("Test product", "Test product")]
+        public void BackupNamesCannotEscapeTheChosenDirectory(string name, string expected) =>
+            Assert.AreEqual(expected, PathTools.SanitizeFileName(name));
 
         [TestMethod]
         public void SharedDirectoryProtectionIgnoresSiblingPrefixes()

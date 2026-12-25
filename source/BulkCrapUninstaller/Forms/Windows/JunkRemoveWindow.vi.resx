@@ -112,4 +112,10 @@
     <value>Tệp văn bản|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Bỏ chọn những mục bạn muốn giữ lại. Khi xóa thư mục, toàn bộ nội dung cũng sẽ bị xóa.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Loại mục</value>
+  </data>
 </root>

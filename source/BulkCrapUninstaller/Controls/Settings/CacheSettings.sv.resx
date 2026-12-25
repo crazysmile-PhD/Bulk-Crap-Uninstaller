@@ -62,9 +62,6 @@
   <data name="label1.Text" xml:space="preserve">
     <value>Cachning kan kraftigt minska söktiderna, men om en applikation ändras kanske inte BCU upptäcker förändringarna. (t.ex. storlek). OBS: För att träda i kraft kan dessa inställningar kräva att BCU startas om.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Cacha resultat från applikationscertifikatskanning</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Cacha samlad saknad information</value>
   </data>

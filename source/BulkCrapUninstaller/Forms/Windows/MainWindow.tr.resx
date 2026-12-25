@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Kaldırıcıları yeniden yükle</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Tümünü seç</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Tüm seçilenleri temizle</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Seçimi ters çevir</value>
   </data>
@@ -221,9 +215,6 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Kaynak yeri</value>
   </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>&amp;Dosya yöneticisinde aç</value>
-  </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Web sayfasını aç</value>
   </data>
@@ -268,9 +259,6 @@
   </data>
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Seçilen kaldırıcıların verilerini dışa aktar...</value>
-  </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Toplu kaldırma komut dosyasına aktar ...</value>
   </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Mağaza Uygulamaları için PowerShell kaldır komut dosyası oluştur ...</value>
@@ -319,9 +307,6 @@
   </data>
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Sadece web tarayıcıları</value>
-  </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Düzenlemeleri görüntüle</value>
   </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>Kayıtsız olanları görüntüle</value>
@@ -461,14 +446,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>Dizinden kaldır ...</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kaldırma sorunlarını giderme ...</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Disk Temizleme'yi Başlat</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>.NET v3.5'i yükleyin (özellik ekleyin)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows depolama ayarları</value>
   </data>
   <data name="openProgramsAndFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>"Programlar ve Özellikler" i açın</value>
@@ -485,14 +464,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Ya&amp;rdım'ı aç</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kurulum sihirbazını başlat</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Güncellemeleri kontrol et</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Geri bildirim gönder ...</value>
+    <value>GitHub’da sorun bildir…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Ayarları Sıfırla</value>
@@ -505,9 +481,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Yardım</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ha&amp;ta ayıklama penceresini aç</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Kayıt dosyaları|*.reg</value>
@@ -527,7 +500,28 @@
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Sahipliği alın</value>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Uygulamalar</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Uygulama veya yayımcı ara</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtreler</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Diğer</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Aramayı temizle</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Sütunlar</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Seçilen uygulamaların eksik boyutlarını hesapla</value>
   </data>
 </root>

@@ -15,7 +15,7 @@ public sealed class SteamDiscoveryTests
     {
         using var output = new StringWriter();
         using var error = new StringWriter();
-        int Probe(Func<string> find) => SteamHelper.Program.ProbeSteamLocation(find, output, error);
+        int Probe(Func<string?> find) => SteamHelper.Program.ProbeSteamLocation(find, output, error);
         Assert.AreEqual(59, Probe(() => null));
         Assert.HasCount(0, SteamFactory.ReadEntries(null, () => throw new AssertFailedException()));
         var failure = Probe(() => throw new UnauthorizedAccessException("denied"));

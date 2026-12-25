@@ -85,9 +85,6 @@ Dit kan gebeuren als de de-installer 'crasht' of een nieuw proces start en deze 
   <data name="toolStripButtonSkip.Text" xml:space="preserve">
     <value>Overslaan</value>
   </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>Afbreken</value>
-  </data>
   <data name="toolStripButtonFolderOpen.Text" xml:space="preserve">
     <value>Openen installatie locatie</value>
   </data>
@@ -117,9 +114,6 @@ Dit kan gebeuren als de de-installer 'crasht' of een nieuw proces start en deze 
   </data>
   <data name="skipToolStripMenuItem.Text" xml:space="preserve">
     <value>Overslaan</value>
-  </data>
-  <data name="terminateToolStripMenuItem.Text" xml:space="preserve">
-    <value>Beëindigen</value>
   </data>
   <data name="runNowToolStripMenuItem.Text" xml:space="preserve">
     <value>De-installatie nu uitvoeren</value>

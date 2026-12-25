@@ -23,11 +23,6 @@ namespace UninstallTools.Junk.Containers
 
 
 
-        void Delete();
-
-
-
-
         IJunkSource? Source { get; }
 
 

@@ -3,16 +3,18 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Media;
+using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Functions;
+using BulkCrapUninstaller.Functions.Tools;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
 using Klocman.Extensions;
@@ -28,31 +30,30 @@ namespace BulkCrapUninstaller.Forms
     {
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
 
-        private BulkUninstallTask _currentTargetStatus;
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "False positive")]
-        private CustomMessageBox _walkAwayBox;
-        private BulkUninstallTask _status;
-        private Action<IReadOnlyCollection<BulkUninstallEntry>> _uninstallManuallyAction;
-
+        private readonly BulkUninstallTask _currentTargetStatus;
+        private readonly Action<IReadOnlyCollection<BulkUninstallEntry>> _uninstallManuallyAction;
+        private readonly SleepControls _sleep = new();
+        private int _refreshQueued;
         private int _sleepTimePassed;
+        private readonly CompositeFormat _sleepCountdown =
+            CompositeFormat.Parse(Localisable.UninstallProgressWindow_StatusPuttingToSleepInSeconds);
 
         public static void ShowUninstallDialog(BulkUninstallTask status,
             Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction)
         {
-            using (var uninstallWindow = new UninstallProgressWindow())
-            {
-                uninstallWindow._status = status;
-                uninstallWindow._uninstallManuallyAction = uninstallManuallyAction;
-
-                uninstallWindow.ShowDialog(MessageBoxes.DefaultOwner);
-            }
+            using var window = new UninstallProgressWindow(status, uninstallManuallyAction);
+            window.ShowDialog(MessageBoxes.DefaultOwner);
         }
 
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
 
-            SetTargetStatus(_status);
+            progressBar1.Maximum = _currentTargetStatus.AllUninstallersList.Count;
+            _currentTargetStatus.OnStatusChanged += currentTargetStatus_OnCurrentTaskChanged;
+            _settings.Subscribe((_, _) => UpdatePowerRequest(), settings => settings.UninstallPreventShutdown, this);
+            UpdatePowerRequest();
+            currentTargetStatus_OnCurrentTaskChanged(this, EventArgs.Empty);
 
             var workingArea = Screen.FromControl(this).WorkingArea;
             Location = new Point(workingArea.Right - Size.Width - 5, workingArea.Top + 10);
@@ -61,8 +62,11 @@ namespace BulkCrapUninstaller.Forms
             Opacity = 1;
         }
 
-        private UninstallProgressWindow()
+        private UninstallProgressWindow(BulkUninstallTask status,
+            Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction)
         {
+            _currentTargetStatus = status;
+            _uninstallManuallyAction = uninstallManuallyAction;
             InitializeComponent();
 
             Text += " - Bulk Crap Uninstaller";
@@ -73,133 +77,120 @@ namespace BulkCrapUninstaller.Forms
 
             toolStrip1.Renderer = new ToolStripProfessionalRenderer(new StandardSystemColorTable());
 
-            var windowHandle = Handle;
-
-            if (Environment.OSVersion.Version >= new Version(6, 0))
-            {
-                _settings.Subscribe((sender, args) =>
-                {
-                    if (args.NewValue)
-                        SleepControls.PreventSleepOrShutdown(windowHandle, "Bulk uninstallation is in progress.");
-                    else SleepControls.AllowSleepOrShutdown(windowHandle);
-                }, settings => settings.UninstallPreventShutdown, this);
-            }
-
-            _settings.SendUpdates(this);
-
-            FormClosing += (sender, args) =>
-            {
-                if (args.CloseReason == CloseReason.WindowsShutDown && _settings.Settings.UninstallPreventShutdown)
-                    args.Cancel = true;
-            };
-
-            FormClosed += (o, eventArgs) =>
+            FormClosed += (_, _) =>
             {
                 _settings.RemoveHandlers(this);
-
-                SleepControls.AllowSleepOrShutdown(windowHandle);
-
-                _walkAwayBox?.Dispose();
+                _currentTargetStatus.OnStatusChanged -= currentTargetStatus_OnCurrentTaskChanged;
+                _sleep.Release();
             };
 
-            olvColumnName.AspectGetter = BulkUninstallTask.DisplayNameAspectGetter;
-            olvColumnStatus.AspectGetter = BulkUninstallTask.StatusAspectGetter;
-            olvColumnIsSilent.AspectGetter = BulkUninstallTask.IsSilentAspectGetter;
-            olvColumnId.AspectName = nameof(BulkUninstallEntry.Id);
+            olvColumnName.Value = entry => entry.UninstallerEntry.DisplayName;
+            olvColumnStatus.Value = entry => entry.CurrentError is { } error
+                ? string.Concat(entry.CurrentStatus.GetLocalisedName(), " - ", error.Message)
+                : entry.CurrentStatus.GetLocalisedName();
+            olvColumnIsSilent.Value = entry => entry.IsSilentPossible.ToYesNo();
+            olvColumnId.Value = entry => entry.Id;
 
-            olvColumnStatus.GroupKeyGetter = rowObject => (rowObject as BulkUninstallEntry)?.CurrentStatus;
-            olvColumnName.GroupKeyGetter = rowObject => (rowObject as BulkUninstallEntry)?.UninstallerEntry.DisplayName.SafeNormalize().FirstOrDefault();
-            olvColumnId.GroupKeyGetter = rowObject => (rowObject as BulkUninstallEntry)?.Id / 10;
+            olvColumnStatus.GroupBy = rowObject => rowObject.CurrentStatus;
+            olvColumnName.GroupBy = rowObject => BulkCrapUninstaller.Functions.ApplicationList.ListViewDelegates.GetFirstCharGroupKeyGetter(rowObject.UninstallerEntry);
+            olvColumnId.GroupBy = rowObject => rowObject.Id / 10;
 
-            objectListView1.PrimarySortColumn = olvColumnStatus;
-            objectListView1.SecondarySortColumn = olvColumnId;
+            objectListView1.Rows.Primary = olvColumnStatus;
+            objectListView1.Rows.Secondary = olvColumnId;
 
-            forceUpdateTimer.Tick += (o, args) =>
-            {
-                if (_currentTargetStatus != null && !_currentTargetStatus.Finished)
-                    currentTargetStatus_OnCurrentTaskChanged(o, args);
-                else
-                    forceUpdateTimer.Stop();
-            };
-
-
+            checkBoxFinishSleep.Enabled = !status.Configuration.Simulate;
+            checkBoxFinishSleep.CheckedChanged += (_, _) => UpdateSleepCountdown();
             sleepTimer.Interval = 1000;
-            sleepTimer.Tick += (sender, args) =>
+            sleepTimer.Tick += (_, _) =>
             {
-                if (_currentTargetStatus.Finished && checkBoxFinishSleep.Checked)
+                if (!CanSleepAfterBatch())
                 {
-                    _sleepTimePassed++;
-
-                    const int sleepDelay = 30;
-                    label1.Text = Localisable.UninstallProgressWindow_TaskDone + "\n" +
-                                  string.Format(Localisable.UninstallProgressWindow_StatusPuttingToSleepInSeconds, sleepDelay - _sleepTimePassed);
-
-                    if (_sleepTimePassed > sleepDelay)
-                    {
-                        checkBoxFinishSleep.Checked = false;
-                        checkBoxFinishSleep.Enabled = false;
-
-                        SleepControls.AllowSleepOrShutdown(windowHandle);
-                        SleepControls.PutToSleep();
-                    }
+                    UpdateSleepCountdown();
+                    return;
                 }
-                else
+
+                const int delay = 30;
+                _sleepTimePassed++;
+                if (_sleepTimePassed < delay)
                 {
-                    _sleepTimePassed = 0;
-                    if (_currentTargetStatus.Finished)
-                        label1.Text = Localisable.UninstallProgressWindow_TaskDoneNextStep;
+                    label1.Text = Localisable.UninstallProgressWindow_TaskDone + Environment.NewLine +
+                                  string.Format(CultureInfo.CurrentCulture,
+                                      _sleepCountdown, delay - _sleepTimePassed);
+                    return;
                 }
+
+                checkBoxFinishSleep.Checked = false;
+                if (!SleepControls.PutToSleep()) SystemSounds.Beep.Play();
             };
         }
 
+        internal static bool ShouldDelayShutdown(BulkUninstallTask task, bool requested) =>
+            requested && !task.Finished && !task.Aborted && !task.Configuration.Simulate;
+
+        private bool DelayShutdown => ShouldDelayShutdown(_currentTargetStatus, _settings.Settings.UninstallPreventShutdown);
+
+        private void UpdatePowerRequest()
+        {
+            if (DelayShutdown && IsHandleCreated) _sleep.Prevent(Handle, Localisable.UninstallProgressWindow_Uninstalling);
+            else _sleep.Release();
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            _sleep.Release();
+            base.OnHandleDestroyed(e);
+        }
+
+        internal static bool BatchSucceeded(BulkUninstallTask task) =>
+            task.Finished && !task.Aborted && !task.Configuration.Simulate &&
+            task.AllUninstallersList.All(entry => entry.CurrentStatus == UninstallStatus.Completed && !entry.IsRunning);
+
+        private bool CanSleepAfterBatch() => checkBoxFinishSleep.Checked && BatchSucceeded(_currentTargetStatus);
+
+        private void UpdateSleepCountdown()
+        {
+            sleepTimer.Enabled = CanSleepAfterBatch();
+            _sleepTimePassed = 0;
+            if (_currentTargetStatus.Finished && !sleepTimer.Enabled)
+                label1.Text = Localisable.UninstallProgressWindow_TaskDoneNextStep;
+        }
+
         private IEnumerable<BulkUninstallEntry> SelectedTaskEntries
-            => objectListView1.SelectedObjects.Cast<BulkUninstallEntry>();
+            => objectListView1.SelectedObjects;
 
         private IEnumerable<ApplicationUninstallerEntry> SelectedUninstallerEntries
             => SelectedTaskEntries.Select(x => x.UninstallerEntry);
 
-        private void SetTargetStatus(BulkUninstallTask targetStatus)
-        {
-            _currentTargetStatus = targetStatus ?? throw new ArgumentNullException(nameof(targetStatus));
-
-            progressBar1.Maximum = _currentTargetStatus.AllUninstallersList.Count;
-
-            objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList);
-            _currentTargetStatus.OnStatusChanged += currentTargetStatus_OnCurrentTaskChanged;
-            currentTargetStatus_OnCurrentTaskChanged(this, EventArgs.Empty);
-        }
-
-        private void buttonClose_Click(object sender, EventArgs e)
+        private void buttonClose_Click(object? sender, EventArgs e)
         {
             Close();
         }
 
-        private void currentTargetStatus_OnCurrentTaskChanged(object sender, EventArgs e)
+        private void currentTargetStatus_OnCurrentTaskChanged(object? sender, EventArgs e)
         {
-            sleepTimer.Enabled = true;
-            forceUpdateTimer.Stop();
-
-
-            new Thread(() => objectListView1.SafeInvoke(() =>
+            // Status can be raised on several worker threads. Publish one batch per UI turn.
+            if (!IsHandleCreated || IsDisposed || Disposing || Interlocked.Exchange(ref _refreshQueued, 1) != 0) return;
+            try
             {
-                objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
-
-                if (_currentTargetStatus.Finished)
-                    OnTaskFinished();
-                else
-                    OnTaskUpdated();
-            }))
-            { IsBackground = false }.Start();
-
-
-            forceUpdateTimer.Start();
+                BeginInvoke(() =>
+                {
+                    Interlocked.Exchange(ref _refreshQueued, 0);
+                    if (IsDisposed || Disposing) return;
+                    UpdatePowerRequest();
+                    objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
+                    objectListView1_SelectedIndexChanged(objectListView1, EventArgs.Empty);
+                    if (_currentTargetStatus.Finished) OnTaskFinished();
+                    else OnTaskUpdated();
+                });
+            }
+            catch (InvalidOperationException) when (!IsHandleCreated || IsDisposed || Disposing)
+            {
+                Interlocked.Exchange(ref _refreshQueued, 0);
+            }
         }
 
         private void OnTaskFinished()
         {
-            if (_walkAwayBox != null && _walkAwayBox.Visible)
-                _walkAwayBox.Close();
-
             if (!_currentTargetStatus.Aborted && _currentTargetStatus.Configuration.PreferQuiet)
             {
                 var failedSilent = _currentTargetStatus.AllUninstallersList
@@ -210,8 +201,7 @@ namespace BulkCrapUninstaller.Forms
                 {
                     if (QueueInteractive(failedSilent))
                     {
-                        objectListView1.UpdateObjects(failedSilent);
-                        objectListView1.BuildGroups();
+                        objectListView1.Rebuild();
                         _currentTargetStatus.Start();
                         return;
                     }
@@ -219,12 +209,15 @@ namespace BulkCrapUninstaller.Forms
             }
 
             label1.Text = Localisable.UninstallProgressWindow_TaskDoneNextStep;
+            checkBoxFinishSleep.Enabled = BatchSucceeded(_currentTargetStatus);
+            if (!checkBoxFinishSleep.Enabled) checkBoxFinishSleep.Checked = false;
+            UpdateSleepCountdown();
             progressBar1.Value = progressBar1.Maximum;
             buttonClose.Text = Buttons.ButtonClose;
             pictureBox1.Image = Resources.check;
             buttonClose.Enabled = true;
 
-            WindowsTools.FlashWindowEx(this);
+            WindowsTools.FlashTaskbar(this);
             SystemSounds.Exclamation.Play();
         }
 
@@ -236,67 +229,49 @@ namespace BulkCrapUninstaller.Forms
             {
                 var uninstList = _currentTargetStatus.AllUninstallersList;
 
-                if (_walkAwayBox == null &&
+                buttonClose.Enabled = !_currentTargetStatus.Aborted;
+                checkBoxFinishSleep.Enabled = !_currentTargetStatus.Configuration.Simulate && !_currentTargetStatus.Aborted;
+                sleepTimer.Stop();
 
-                    uninstList.Any(x => !x.IsSilentPossible) &&
-
-                    !uninstList.Any(x => !x.IsSilentPossible &&
-                        (x.CurrentStatus == UninstallStatus.Waiting || x.CurrentStatus == UninstallStatus.Uninstalling)) &&
-
-                    uninstList.Any(x => x.IsSilentPossible &&
-                        (x.CurrentStatus == UninstallStatus.Waiting || x.CurrentStatus == UninstallStatus.Uninstalling)))
-                {
-                    _walkAwayBox = MessageBoxes.CanWalkAwayInfo(this);
-
-                    Enabled = false;
-                    _walkAwayBox.FormClosed += (x1, y1) => Enabled = true;
-                }
-
-                buttonClose.Enabled = true;
-
-                var progress = uninstList.Count(x => x.CurrentStatus != UninstallStatus.Waiting);
+                var progress = uninstList.Count(x => x.CurrentStatus is not (UninstallStatus.Waiting or UninstallStatus.Uninstalling or UninstallStatus.Paused));
                 var statusString = string.Join("; ",
                     uninstList.Where(x1 => x1.CurrentStatus == UninstallStatus.Uninstalling)
-                        .Select(x2 => x2.UninstallerEntry.DisplayName)
-                        .ToArray());
+                        .Select(x2 => x2.UninstallerEntry.DisplayName));
 
                 label1.Text = string.Format(CultureInfo.CurrentCulture, "{0} {1}/{2}: {3}",
                     Localisable.UninstallProgressWindow_Uninstalling, progress, uninstList.Count, statusString);
 
                 buttonClose.Text = Buttons.ButtonCancel;
-                progressBar1.Value = Math.Max(0, progress - 1);
+                progressBar1.Value = progress;
                 progressBar1.Style = ProgressBarStyle.Continuous;
             }
-            catch
+            finally
             {
-                progressBar1.Style = ProgressBarStyle.Marquee;
+                ResumeLayout();
             }
-
-            ResumeLayout();
-            Refresh();
         }
 
-        private void UninstallProgressWindow_FormClosing(object sender, FormClosingEventArgs e)
+        private void UninstallProgressWindow_FormClosing(object? sender, FormClosingEventArgs e)
         {
-            if (_currentTargetStatus == null) return;
-
-            if (_currentTargetStatus.Finished || _currentTargetStatus.Aborted ||
-                e.CloseReason != CloseReason.UserClosing)
+            if (e.CloseReason == CloseReason.WindowsShutDown)
             {
-                _currentTargetStatus.Dispose();
+                e.Cancel = DelayShutdown;
                 return;
             }
 
+            if (_currentTargetStatus.Finished || e.CloseReason != CloseReason.UserClosing) return;
+
+            e.Cancel = true;
+            if (_currentTargetStatus.Aborted) return;
             if (MessageBoxes.TaskStopConfirmation(this) == MessageBoxes.PressedButton.Yes)
             {
                 _currentTargetStatus.Aborted = true;
+                UpdatePowerRequest();
                 buttonClose.Enabled = false;
             }
-
-            e.Cancel = true;
         }
 
-        private void toolStripButtonSettings_Click(object sender, EventArgs e)
+        private void toolStripButtonSettings_Click(object? sender, EventArgs e)
         {
             using (var sw = new SettingsWindow())
             {
@@ -310,31 +285,16 @@ namespace BulkCrapUninstaller.Forms
                 : 1;
         }
 
-        private void toolStripButtonProperties_Click(object sender, EventArgs e)
+        private void toolStripButtonProperties_Click(object? sender, EventArgs e)
         {
             using (var propertiesWindow = new PropertiesWindow())
             {
-                propertiesWindow.ShowPropertiesDialog(SelectedUninstallerEntries);
+                propertiesWindow.ShowPropertiesDialog(this, SelectedUninstallerEntries);
             }
         }
 
-        private void toolStripButtonFolderOpen_Click(object sender, EventArgs e)
-        {
-            var sourceDirs = SelectedUninstallerEntries.Where(x => x.InstallLocation.IsNotEmpty())
-                .Select(y => y.InstallLocation).ToList();
-
-            if (MessageBoxes.OpenDirectoriesMessageBox(sourceDirs.Count))
-            {
-                try
-                {
-                    sourceDirs.ForEach(x => Process.Start(new ProcessStartInfo(x) { UseShellExecute = true }));
-                }
-                catch (Exception ex)
-                {
-                    MessageBoxes.OpenDirectoryError(ex);
-                }
-            }
-        }
+        private void toolStripButtonFolderOpen_Click(object? sender, EventArgs e) =>
+            InventoryFolders.Open(SelectedUninstallerEntries.Select(x => x.InstallLocation));
 
         private bool QueueInteractive(IEnumerable<BulkUninstallEntry> entries)
         {
@@ -345,7 +305,7 @@ namespace BulkCrapUninstaller.Forms
             return queued;
         }
 
-        private void toolStripButtonRun_Click(object sender, EventArgs e)
+        private void toolStripButtonRun_Click(object? sender, EventArgs e)
         {
             var selected = SelectedTaskEntries.ToList();
             var running = selected.Where(x => x.IsRunning).ToList();
@@ -360,40 +320,29 @@ namespace BulkCrapUninstaller.Forms
                 _currentTargetStatus.Start();
         }
 
-        private void objectListView1_SelectedIndexChanged(object sender, EventArgs e)
+        private void objectListView1_SelectedIndexChanged(object? sender, EventArgs e)
         {
             var ste = SelectedTaskEntries.ToList();
 
             toolStripButtonFolderOpen.Enabled = ste.Any(x => x.UninstallerEntry.InstallLocation.IsNotEmpty());
-            toolStripButtonProperties.Enabled = ste.Any();
+            toolStripButtonProperties.Enabled = ste.Count > 0;
 
-            toolStripButtonRun.Enabled = _currentTargetStatus?.Aborted != true && ste.Any(x => x.CanRunInteractively);
+            toolStripButtonRun.Enabled = !_currentTargetStatus.Aborted && ste.Any(x => x.CanRunInteractively);
 
-            toolStripButtonSkip.Enabled = ste.Any(x =>
-                x.CurrentStatus != UninstallStatus.Skipped && x.CurrentStatus != UninstallStatus.Completed &&
-                x.CurrentStatus != UninstallStatus.Invalid && x.CurrentStatus != UninstallStatus.Protected && x.CurrentStatus != UninstallStatus.Unconfirmed &&
-                !(x.CurrentStatus == UninstallStatus.Uninstalling &&
-                  x.UninstallerEntry.UninstallerKind == UninstallerType.Msiexec));
-
-            toolStripButtonTerminate.Enabled = ste.Any(x => x.CurrentStatus == UninstallStatus.Uninstalling);
+            toolStripButtonSkip.Enabled = skipToolStripMenuItem.Enabled = ste.Any(entry => entry.CanSkip);
         }
 
-        private void toolStripButtonTerminate_Click(object sender, EventArgs e)
+        private void toolStripButtonSkip_Click(object? sender, EventArgs e)
         {
-            SelectedTaskEntries.ForEach(x => x.SkipWaiting(true));
+            SelectedTaskEntries.ForEach(x => x.SkipWaiting());
         }
 
-        private void toolStripButtonSkip_Click(object sender, EventArgs e)
-        {
-            SelectedTaskEntries.ForEach(x => x.SkipWaiting(false));
-        }
-
-        private void toolStripButtonHelp_Click(object sender, EventArgs e)
+        private void toolStripButtonHelp_Click(object? sender, EventArgs e)
         {
             MessageBoxes.DisplayHelp();
         }
 
-        private void toolStripButtonManualUninstall_Click(object sender, EventArgs e)
+        private void toolStripButtonManualUninstall_Click(object? sender, EventArgs e)
         {
             var targetGroups = SelectedTaskEntries.GroupBy(x => x.IsRunning).ToList();
             var running = targetGroups.SingleOrDefault(x => x.Key);
@@ -415,7 +364,7 @@ namespace BulkCrapUninstaller.Forms
             OnTaskUpdated();
         }
 
-        private void contextMenuStrip1_Opening(object sender, System.ComponentModel.CancelEventArgs e)
+        private void contextMenuStrip1_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
         {
             if (objectListView1.SelectedObjects.Count == 0)
                 e.Cancel = true;

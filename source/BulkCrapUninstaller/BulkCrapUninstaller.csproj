@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
+		<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 		<AssemblyName>BCUninstaller</AssemblyName>
 		
 		<Product>Bulk Crap Uninstaller</Product>
@@ -32,29 +33,16 @@
 			<Visible>False</Visible>
 		</Content>
 
-		<Content Include="..\es.exe">
-			<Link>es.exe</Link>
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<Visible>False</Visible>
-		</Content>
-		<Content Include="CleanLogs.bat">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<Visible>False</Visible>
-		</Content>
-		<None Update="Resources\MicrosoftProgram_Install_and_Uninstall.meta.diagcab">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<Visible>False</Visible>
-		</None>
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
-		<ProjectReference Include="..\NBug_custom\NBug.csproj" />
 		<ProjectReference Include="..\NetSettingBinder\NetSettingBinder.csproj" />
-		<ProjectReference Include="..\ObjectListView\ObjectListView.csproj" />
-		<ProjectReference Include="..\PortableSettingsProvider\PortableSettingsProvider.csproj" />
-		<ProjectReference Include="..\SimpleTreeMap\SimpleTreeMap.csproj" />
+		<ProjectReference Include="..\ModelList\ModelList.csproj" />
 		<ProjectReference Include="..\UninstallTools\UninstallTools.csproj" />
+		<!-- Publish the entire desktop distribution from one graph. -->
+		<ProjectReference Include="..\BCU-console\BCU-console.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

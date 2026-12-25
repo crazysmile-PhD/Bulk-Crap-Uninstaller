@@ -19,12 +19,11 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         internal static ApplicationDiscoveryOptions Capture(Settings settings, IApplicationInfoCache? cache,
             CustomNotesManager? notes = null, Action<Exception>? reportNoteError = null)
         {
-            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            ArgumentNullException.ThrowIfNull(settings);
             return new ApplicationDiscoveryOptions
             {
                 ScanRegistry = settings.ScanRegistry,
                 ScanDrives = settings.ScanDrives,
-                ScanPreDefined = settings.ScanPreDefined,
                 ScanSteam = settings.ScanSteam,
                 ScanStoreApps = settings.ScanStoreApps,
                 ScanOculus = settings.ScanOculus,
@@ -34,13 +33,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 AutoDetectCustomProgramFiles = settings.FoldersAutoDetect,
                 AutoDetectScanRemovable = settings.FoldersScanRemovable,
                 CustomProgramFiles = CustomProgramFiles(settings),
-                Automation = new UninstallAutomationOptions
-                {
-                    Enabled = settings.QuietAutomatization,
-                    KillStuck = settings.QuietAutomatizationKillStuck,
-                    HelperExists = UninstallToolsGlobalConfig.UninstallerAutomatizerExists,
-                    HelperPath = UninstallToolsGlobalConfig.UninstallerAutomatizerPath
-                },
+                GenerateQuietCommands = settings.GenerateQuietCommands,
                 AppInfoCache = cache,
                 CustomNotes = notes,
                 ReportNoteError = reportNoteError

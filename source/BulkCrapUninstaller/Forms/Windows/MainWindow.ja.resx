@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>アンインストーラーを再読み込み</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>すべて選択</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>すべて選択解除</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>選択を反転</value>
   </data>
@@ -221,9 +215,6 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;ソースの場所</value>
   </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>エクスプローラーで開く...</value>
-  </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>ウェブページを開く</value>
   </data>
@@ -272,9 +263,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;選択したアンインストーラーのデータをエクスポート...</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>バッチアンインストールスクリプトにエクスポート...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>ストアアプリ用のPowerShell削除スクリプトを作成...</value>
   </data>
@@ -322,9 +310,6 @@
   </data>
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>自動的に開始されたもののみ</value>
-  </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Tweaksを表示</value>
   </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>未登録のものを表示</value>
@@ -452,9 +437,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Regeditでキーを開く</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>所有権を得る</value>
-  </data>
   <data name="advancedOperationsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;高度な操作</value>
   </data>
@@ -470,14 +452,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>ディレクトリからアンインストール...</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>アンインストールの問題をトラブルシューティング</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>ディスククリーンアップを開始</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>.NET v3.5をインストール（機能を追加）</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows のストレージ設定</value>
   </data>
   <data name="openProgramsAndFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;「プログラムと機能」を開く</value>
@@ -494,14 +470,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;ヘルプを開く</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>セットアップウィザードを開始</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>アップデートを確認</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>フィードバックを送信...</value>
+    <value>GitHub で問題を報告…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>設定をリセット</value>
@@ -515,9 +488,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;ヘルプ</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;デバッグウィンドウを開く</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>レジストリファイル|*.reg</value>
   </data>
@@ -529,5 +499,29 @@
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>新しい復元ポイントを作成</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>アプリ</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>アプリ名または発行元で検索</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>検索をクリア</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>列の選択</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>選択したアプリの未取得のサイズを計算</value>
   </data>
 </root>

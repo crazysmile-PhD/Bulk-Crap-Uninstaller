@@ -328,7 +328,7 @@
     <value>treeMap1</value>
   </data>
   <data name="&gt;&gt;treeMap1.Type" xml:space="preserve">
-    <value>SimpleTreeMap.TreeMap, SimpleTreeMap, Culture=neutral, PublicKeyToken=null</value>
+    <value>ModelList.ModelTreeMap`1[[UninstallTools.ApplicationUninstallerEntry, UninstallTools]], ModelList</value>
   </data>
   <data name="&gt;&gt;treeMap1.Parent" xml:space="preserve">
     <value>splitContainerListAndMap.Panel2</value>
@@ -429,9 +429,6 @@
   <data name="toolStripButtonSelAll.Size" type="System.Drawing.Size, System.Drawing">
     <value>26, 26</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Select all</value>
-  </data>
   <data name="toolStripButtonSelNone.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
@@ -445,9 +442,6 @@
   </data>
   <data name="toolStripButtonSelNone.Size" type="System.Drawing.Size, System.Drawing">
     <value>26, 26</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Deselect all</value>
   </data>
   <data name="toolStripButtonSelInv.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
@@ -1127,9 +1121,6 @@
   <data name="openInExplorerContextMenuStripItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>211, 26</value>
   </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Open in &amp;explorer...</value>
-  </data>
   <data name="openWebPageContextMenuStripItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>211, 26</value>
   </data>
@@ -1305,12 +1296,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Export data of selected uninstallers...</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>331, 22</value>
-  </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Export to a batch uninstall script...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>331, 22</value>
   </data>
@@ -1427,12 +1412,6 @@
   </data>
   <data name="toolStripSeparator31.Size" type="System.Drawing.Size, System.Drawing">
     <value>210, 6</value>
-  </data>
-  <data name="viewTweaksToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>213, 22</value>
-  </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>View Tweaks</value>
   </data>
   <data name="viewUnregisteredToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>213, 22</value>
@@ -1823,15 +1802,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Open key in Regedit</value>
   </data>
-  <data name="toolStripSeparator32.Size" type="System.Drawing.Size, System.Drawing">
-    <value>195, 6</value>
-  </data>
-  <data name="takeOwnershipToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>198, 22</value>
-  </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Take ownership</value>
-  </data>
   <data name="advancedOperationsToolStripMenuItem.Enabled" type="System.Boolean, mscorlib">
     <value>False</value>
   </data>
@@ -1918,23 +1888,11 @@
   <data name="toolStripSeparator13.Size" type="System.Drawing.Size, System.Drawing">
     <value>277, 6</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+  <data name="storageSettingsToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>280, 22</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Troubleshoot uninstallation problems...</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>280, 22</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Start Disk Cleanup</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>280, 22</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Install .NET v3.5 (add feature)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows storage settings</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>280, 22</value>
@@ -2000,12 +1958,6 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Open &amp;help</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>194, 22</value>
-  </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Start setup wizard</value>
-  </data>
   <data name="toolStripSeparator16.Size" type="System.Drawing.Size, System.Drawing">
     <value>191, 6</value>
   </data>
@@ -2033,7 +1985,7 @@
     <value>194, 22</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Submit feedback...</value>
+    <value>Report a problem on GitHub…</value>
   </data>
   <data name="toolStripSeparator18.Size" type="System.Drawing.Size, System.Drawing">
     <value>191, 6</value>
@@ -2077,12 +2029,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Help</value>
   </data>
-  <data name="debugToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>130, 20</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Open &amp;debug window</value>
-  </data>
   <data name="menuStrip.Location" type="System.Drawing.Point, System.Drawing">
     <value>2, 0</value>
   </data>
@@ -2116,9 +2062,6 @@
   <data name="createBackupFileDialog.Title" xml:space="preserve">
     <value>Create registry backup</value>
   </data>
-  <metadata name="globalHotkeys1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>1017, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
@@ -2662,12 +2605,6 @@
   <data name="&gt;&gt;exportSelectedToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;exportToABatchUninstallScriptToolStripMenuItem.Name" xml:space="preserve">
-    <value>exportToABatchUninstallScriptToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;exportToABatchUninstallScriptToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
   <data name="&gt;&gt;exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Name" xml:space="preserve">
     <value>exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem</value>
   </data>
@@ -2799,12 +2736,6 @@
   </data>
   <data name="&gt;&gt;toolStripSeparator31.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripSeparator, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;viewTweaksToolStripMenuItem.Name" xml:space="preserve">
-    <value>viewTweaksToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;viewTweaksToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;viewUnregisteredToolStripMenuItem.Name" xml:space="preserve">
     <value>viewUnregisteredToolStripMenuItem</value>
@@ -3106,18 +3037,6 @@
   <data name="&gt;&gt;openKeyInRegeditToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;toolStripSeparator32.Name" xml:space="preserve">
-    <value>toolStripSeparator32</value>
-  </data>
-  <data name="&gt;&gt;toolStripSeparator32.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripSeparator, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;takeOwnershipToolStripMenuItem.Name" xml:space="preserve">
-    <value>takeOwnershipToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;takeOwnershipToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
   <data name="&gt;&gt;toolsToolStripMenuItem.Name" xml:space="preserve">
     <value>toolsToolStripMenuItem</value>
   </data>
@@ -3160,22 +3079,10 @@
   <data name="&gt;&gt;toolStripSeparator13.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripSeparator, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;troubleshootUninstallProblemsToolStripMenuItem.Name" xml:space="preserve">
-    <value>troubleshootUninstallProblemsToolStripMenuItem</value>
+  <data name="&gt;&gt;storageSettingsToolStripMenuItem.Name" xml:space="preserve">
+    <value>storageSettingsToolStripMenuItem</value>
   </data>
-  <data name="&gt;&gt;troubleshootUninstallProblemsToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;startDiskCleanupToolStripMenuItem.Name" xml:space="preserve">
-    <value>startDiskCleanupToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;startDiskCleanupToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;tryToInstallNETV35ToolStripMenuItem.Name" xml:space="preserve">
-    <value>tryToInstallNETV35ToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;tryToInstallNETV35ToolStripMenuItem.Type" xml:space="preserve">
+  <data name="&gt;&gt;storageSettingsToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;createRestorePointToolStripMenuItem.Name" xml:space="preserve">
@@ -3226,12 +3133,6 @@
   <data name="&gt;&gt;openHelpToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;startSetupWizardToolStripMenuItem.Name" xml:space="preserve">
-    <value>startSetupWizardToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;startSetupWizardToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
   <data name="&gt;&gt;toolStripSeparator16.Name" xml:space="preserve">
     <value>toolStripSeparator16</value>
   </data>
@@ -3280,35 +3181,17 @@
   <data name="&gt;&gt;aboutToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;debugToolStripMenuItem.Name" xml:space="preserve">
-    <value>debugToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;debugToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
   <data name="&gt;&gt;createBackupFileDialog.Name" xml:space="preserve">
     <value>createBackupFileDialog</value>
   </data>
   <data name="&gt;&gt;createBackupFileDialog.Type" xml:space="preserve">
     <value>System.Windows.Forms.SaveFileDialog, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;globalHotkeys1.Name" xml:space="preserve">
-    <value>globalHotkeys1</value>
-  </data>
-  <data name="&gt;&gt;globalHotkeys1.Type" xml:space="preserve">
-    <value>Klocman.Subsystems.GlobalHotkeys, KlocTools, Culture=neutral, PublicKeyToken=null</value>
-  </data>
   <data name="&gt;&gt;splashScreen1.Name" xml:space="preserve">
     <value>splashScreen1</value>
   </data>
   <data name="&gt;&gt;splashScreen1.Type" xml:space="preserve">
     <value>Klocman.Forms.SplashScreen, KlocTools, Culture=neutral, PublicKeyToken=null</value>
-  </data>
-  <data name="&gt;&gt;usageTracker.Name" xml:space="preserve">
-    <value>usageTracker</value>
-  </data>
-  <data name="&gt;&gt;usageTracker.Type" xml:space="preserve">
-    <value>BulkCrapUninstaller.Functions.Tracking.UsageTracker, BCUninstaller, Culture=neutral, PublicKeyToken=null</value>
   </data>
   <data name="&gt;&gt;$this.Name" xml:space="preserve">
     <value>MainWindow</value>
@@ -3319,7 +3202,28 @@
   <metadata name="splashScreen1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>1175, 17</value>
   </metadata>
-  <metadata name="usageTracker.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 60</value>
-  </metadata>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Applications</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Search applications or publishers</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Calculate missing sizes for selected apps</value>
+  </data>
 </root>

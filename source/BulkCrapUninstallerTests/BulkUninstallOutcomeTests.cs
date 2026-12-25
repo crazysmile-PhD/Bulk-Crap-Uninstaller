@@ -1,3 +1,4 @@
+using UninstallTools.Junk;
 using System;
 using System.ComponentModel;
 using System.IO;
@@ -17,7 +18,32 @@ public sealed class BulkUninstallOutcomeTests
             quiet, status);
 
     private static BulkUninstallEntry.RunUninstallerOptions Options(bool simulate = false, bool retry = true) =>
-        new(true, retry, true, simulate, null);
+        new(retry, true, simulate, null);
+
+    [TestMethod]
+    public void DetachingFromAnActiveLauncherNeverConfirmsCleanupOrQueuesASecondAttempt()
+    {
+        var active = Entry(UninstallerType.InnoSetup, true, UninstallStatus.Uninstalling);
+        Assert.IsTrue(active.CanSkip);
+        active.SkipWaiting();
+        Assert.IsFalse(active.CanSkip);
+        active.CompleteAttempt(Options(), 0);
+        Assert.AreEqual(UninstallStatus.Unconfirmed, active.CurrentStatus);
+        Assert.IsFalse(active.IsRunning);
+        Assert.IsFalse(active.TryQueueInteractive());
+        Assert.IsFalse(JunkManager.CanReviewCompleted(active));
+    }
+
+    [TestMethod]
+    public void ActiveMsiTransactionCannotBeDetachedOrCancelled()
+    {
+        var active = Entry(UninstallerType.Msiexec, true, UninstallStatus.Uninstalling);
+        Assert.IsFalse(active.CanSkip);
+        active.SkipWaiting();
+        Assert.IsTrue(active.IsRunning);
+        active.CompleteAttempt(Options(), 0);
+        Assert.AreEqual(UninstallStatus.Completed, active.CurrentStatus);
+    }
 
     [TestMethod]
     public void ARegistrationMustBeKnownAndSuccessfullyReadToProveAbsence()
@@ -77,6 +103,18 @@ public sealed class BulkUninstallOutcomeTests
     }
 
     [TestMethod]
+    public void PartialFolderRemovalIsNotRetriedOrOfferedForCleanup()
+    {
+        var item = Entry(UninstallerType.SimpleDelete, true);
+        item.CompleteAttempt(Options(), Klocman.FolderRemoval.PartialExitCode);
+        Assert.IsTrue(item.Finished);
+        Assert.IsNull(item.CurrentError);
+        Assert.AreEqual(UninstallStatus.Unconfirmed, item.CurrentStatus);
+        Assert.IsFalse(item.TryQueueInteractive());
+        Assert.IsFalse(JunkManager.CanReviewCompleted(item));
+    }
+
+    [TestMethod]
     [DataRow(UninstallerType.Steam)]
     [DataRow(UninstallerType.Oculus)]
     public void AClientHandoffIsUnconfirmedAndClientFailuresAreNeverResent(UninstallerType kind)
@@ -102,6 +140,35 @@ public sealed class BulkUninstallOutcomeTests
         Assert.AreEqual(expected, item.CurrentStatus);
         Assert.IsTrue(item.Finished);
         Assert.IsFalse(item.TryQueueInteractive());
+    }
+
+    [TestMethod]
+    [DataRow(true, UninstallStatus.Completed)]
+    [DataRow(false, UninstallStatus.Unconfirmed)]
+    public void SuccessfulMsiExitRequiresFreshProductState(bool gone, UninstallStatus expected)
+    {
+        var entry = Entry(UninstallerType.Msiexec);
+        var id = Guid.NewGuid();
+        entry.UninstallerEntry.BundleProviderKey = id;
+        entry.UninstallerEntry.IsRegistered = true;
+        Guid? queried = null;
+        entry.CompleteAttempt(Options(), 0, registrationMissing: () => true, productMissing: code =>
+        {
+            queried = code;
+            return gone;
+        });
+        Assert.AreEqual(id, queried);
+        Assert.AreEqual(expected, entry.CurrentStatus);
+    }
+
+    [TestMethod]
+    public void FailedMsiProbeCannotAuthorizeCleanup()
+    {
+        var entry = Entry(UninstallerType.Msiexec);
+        entry.UninstallerEntry.BundleProviderKey = Guid.NewGuid();
+        entry.CompleteAttempt(Options(), 0, productMissing: _ => throw new Win32Exception());
+        Assert.AreEqual(UninstallStatus.Unconfirmed, entry.CurrentStatus);
+        Assert.IsTrue(entry.Finished);
     }
 
     [TestMethod]
@@ -158,19 +225,21 @@ public sealed class BulkUninstallOutcomeTests
     }
 
     [TestMethod]
-    public void AlternateNsisLaunchRequiresAnExplicitInteractiveRetryAndIsNeverUsedInSimulation()
+    public void NsisInteractiveRetriesUseTheOriginalRegisteredCommand()
     {
         var item = Entry(UninstallerType.Nsis, true);
         item.CompleteAttempt(Options(retry: false), 1627);
         Assert.AreEqual(UninstallStatus.Failed, item.CurrentStatus);
         Assert.IsTrue(item.TryQueueInteractive());
         Assert.IsFalse(item.UseQuietCommand(Options()));
-        Assert.IsFalse(item.UseAlternateNsisLaunch(Options()));
         item.CompleteAttempt(Options(), 1627);
         Assert.AreEqual(UninstallStatus.Failed, item.CurrentStatus);
         Assert.IsTrue(item.TryQueueInteractive());
-        Assert.IsTrue(item.UseAlternateNsisLaunch(Options()));
-        Assert.IsFalse(item.UseAlternateNsisLaunch(Options(simulate: true)));
+        Assert.IsFalse(item.UseQuietCommand(Options()));
+        Assert.IsFalse(item.UseQuietCommand(Options(simulate: true)));
+        var command = item.UninstallerEntry.UninstallString = @"C:\Example\uninstall.exe";
+        Assert.IsNull(item.UninstallerEntry.RunUninstaller(false, simulate: true));
+        Assert.AreEqual(command, item.UninstallerEntry.UninstallString);
     }
 
     [TestMethod]
@@ -203,7 +272,7 @@ public sealed class BulkUninstallOutcomeTests
         var failed = Entry(UninstallerType.Unknown);
         failed.CompleteAttempt(Options(), 5);
         var skipped = Entry(UninstallerType.Unknown);
-        skipped.SkipWaiting(false);
+        skipped.SkipWaiting();
         foreach (var item in new[] { failed, skipped })
         {
             Assert.IsTrue(item.Finished);

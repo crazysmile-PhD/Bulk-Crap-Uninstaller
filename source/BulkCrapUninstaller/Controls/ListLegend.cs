@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -12,8 +13,7 @@ using Klocman.Forms.Tools;
 
 namespace BulkCrapUninstaller.Controls
 {
-    [WindowStyleController.ControlStyle(false)]
-    public partial class ListLegend : UserControl
+    internal partial class ListLegend : UserControl
     {
         public ListLegend()
         {
@@ -88,6 +88,6 @@ namespace BulkCrapUninstaller.Controls
             BackColor = Enabled ? SystemColors.ControlLightLight : SystemColors.Control;
         }
 
-        public event EventHandler CloseRequested;
+        public event EventHandler? CloseRequested;
     }
 }

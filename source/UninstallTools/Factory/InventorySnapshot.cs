@@ -1,8 +1,12 @@
+#nullable enable annotations
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Klocman;
+using Klocman.Tools;
+using UninstallTools.Junk;
 
 namespace UninstallTools.Factory;
 
@@ -10,7 +14,7 @@ namespace UninstallTools.Factory;
 public sealed class InventorySnapshot
 {
     public static readonly InventorySnapshot Empty = new([], false);
-    private ApplicationDiscoveryOptions Sources { get; init; }
+    private ApplicationDiscoveryOptions? Sources { get; init; }
 
     internal InventorySnapshot(IEnumerable<ApplicationUninstallerEntry> entries, bool complete)
     {
@@ -25,7 +29,7 @@ public sealed class InventorySnapshot
     public IReadOnlyList<Exception> Warnings { get; private init; } = [];
     public IReadOnlyCollection<string> CustomProgramFiles => Sources?.CustomProgramFiles ?? [];
 
-    public static InventorySnapshot ForPublication(InventorySnapshot result, Exception error, bool invalidated) =>
+    public static InventorySnapshot ForPublication(InventorySnapshot? result, Exception? error, bool invalidated) =>
         error == null && !invalidated && result != null ? result : Empty;
 
     // Scanners exclude the current entry by reference. Only rebind an explicit manual
@@ -54,8 +58,28 @@ public sealed class InventorySnapshot
         return matches.Length == 1 ? matches[0] : selected;
     }
 
+    // Folder-only removal cannot rely on an installer to protect shared components.
+    public bool CanRemoveFolders(IEnumerable<ApplicationUninstallerEntry> targets)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        RemovalPolicy? policy = null;
+        foreach (var entry in targets)
+        {
+            if (entry.UninstallerKind != UninstallerType.SimpleDelete) continue;
+            if (!CanClean || !Entries.Contains(entry)) return false;
+            policy ??= new RemovalPolicy(Entries, CustomProgramFiles);
+            if (!policy.CanRemoveFolder(entry)) return false;
+        }
+        return true;
+    }
+
+    // Only the explicit picker may supply newly discovered applications. Include
+    // them alongside all registered owners for this review, never in the UI cache.
+    internal InventorySnapshot IncludingPickedApplications(IEnumerable<ApplicationUninstallerEntry> picked) =>
+        new(Entries.Concat(picked).Distinct(), CanClean) { Sources = Sources, Warnings = Warnings };
+
     public bool Matches(ApplicationDiscoveryOptions current) =>
-        Sources != null &&
+        current != null && Sources != null &&
         Sources.ScanRegistry == current.ScanRegistry && Sources.ScanDrives == current.ScanDrives &&
         Sources.ScanWinFeatures == current.ScanWinFeatures &&
         ApplicationUninstallerFactory.GetRequiredHelperFileNames(Sources)
@@ -68,6 +92,7 @@ public sealed class InventorySnapshot
     public static InventorySnapshot Discover(ApplicationDiscoveryOptions options, string directory,
         Func<Action<Exception>, IEnumerable<ApplicationUninstallerEntry>> discover)
     {
+        ArgumentNullException.ThrowIfNull(discover);
         var warnings = new ConcurrentQueue<Exception>();
         var helpers = ApplicationUninstallerFactory.GetRequiredHelperFileNames(options).ToArray();
         var available = helpers.Where(file => File.Exists(Path.Combine(directory, file))).ToArray();

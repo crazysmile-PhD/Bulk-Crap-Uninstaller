@@ -16,9 +16,10 @@ namespace Klocman.Controls
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
-                components.Dispose();
+                folderBrowserDialog?.Dispose();
+                components?.Dispose();
             }
             base.Dispose(disposing);
         }

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SteamHelper;
@@ -8,8 +7,7 @@ using SteamHelper;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class SteamInstallationTests
+    public sealed class SteamInstallationTests
     {
         [TestMethod]
         public void FindsSteamExecutableInCommandsWithDottedPunctuatedDirectories()

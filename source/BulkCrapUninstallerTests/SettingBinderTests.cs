@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Configuration;
 using Klocman.Binding.Settings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -8,8 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class SettingBinderTests
+    public sealed class SettingBinderTests
     {
         [TestMethod]
         public void PropertyBindingSynchronizesSettingsAndTarget()

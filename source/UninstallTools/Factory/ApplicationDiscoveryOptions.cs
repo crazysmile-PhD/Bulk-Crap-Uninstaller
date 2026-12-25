@@ -13,9 +13,13 @@ namespace UninstallTools.Factory
 
     public sealed class ApplicationDiscoveryOptions
     {
+        // Full folder walks are optional for exports. The desktop fills
+        // missing sizes after showing the inventory.
+        public bool MeasureMissingSizes { get; init; }
+        public bool LoadIcons { get; init; } = true;
         public bool ScanRegistry { get; init; } = true;
-        public bool ScanDrives { get; init; } = true;
-        public bool ScanPreDefined { get; init; } = true;
+        // Drive discovery is an explicit search for unregistered programs.
+        public bool ScanDrives { get; init; }
         public bool ScanSteam { get; init; } = true;
         public bool ScanStoreApps { get; init; } = true;
         public bool ScanOculus { get; init; } = true;
@@ -27,7 +31,7 @@ namespace UninstallTools.Factory
         public bool AutoDetectScanRemovable { get; init; }
 
         public IReadOnlyCollection<string> CustomProgramFiles { get; init; } = Array.Empty<string>();
-        public UninstallAutomationOptions Automation { get; init; } = new();
+        public bool GenerateQuietCommands { get; init; }
         public IReadOnlyCollection<StartupDiscoverySource> StartupSources { get; init; } = StartupManager.CreateDefaultSources();
 
 #nullable enable
@@ -38,6 +42,9 @@ namespace UninstallTools.Factory
 
         // Notes can fail to load or save without losing any discovered application.
         public Action<Exception>? ReportNoteError { get; init; }
+
+        // Aggregate per pass, with no names, paths or application identifiers.
+        public Action<string, int, TimeSpan>? ReportRuleTiming { get; init; }
 #nullable restore
     }
 }

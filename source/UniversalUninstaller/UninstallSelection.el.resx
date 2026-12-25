@@ -59,7 +59,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="labelMessage.Text" xml:space="preserve">
+  <data name="ReviewMessage" xml:space="preserve">
     <value>Παρακαλώ επιλέξτε ποια αρχεία πρέπει να διαγραφούν.Μπορείτε να κανετε διπλό κλικ σε κάθε αντικείμενο που βλέπετε στον εξερευνητή. Για να δείτε την πλήρη διαδρομή, περάστε τον δείκτη του ποντικιού πάνω από οποιοδήποτε αντικείμενο. Προειδοποίηση: Διαγράψτε μόνο αρχεία που γνωρίζετε ότι δεν χρειάζονται.</value>
   </data>
 </root>

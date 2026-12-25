@@ -1,204 +1,246 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Diagnostics;
+using System;
+using System.ComponentModel;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-using BrightIdeasSoftware;
+using Klocman;
 using Klocman.IO;
+using Klocman.Resources;
 using Klocman.Tools;
-using Scripting;
 using UniversalUninstaller.Properties;
 
-namespace UniversalUninstaller
+namespace UniversalUninstaller;
+
+internal sealed class TargetList : UserControl
 {
-    public partial class TargetList : UserControl
+    private readonly TreeView _tree = new()
     {
-        static readonly FileSystemObjectClass FileSystemObject;
+        Dock = DockStyle.Fill, CheckBoxes = true, HideSelection = false, ShowNodeToolTips = true,
+        DrawMode = TreeViewDrawMode.OwnerDrawText, ShowLines = false, FullRowSelect = true
+    };
+    private readonly ImageList _images = new() { ColorDepth = ColorDepth.Depth32Bit };
+    private int SizeColumnWidth => LogicalToDeviceUnits(112);
+    private bool _changing;
+    private bool _sortBySize;
+    private bool _descending;
 
-        static TargetList()
+    internal event EventHandler? SelectionChanged;
+    internal string? CurrentPath => (_tree.SelectedNode?.Tag as RemovalItem)?.Info.FullName;
+
+    internal TargetList()
+    {
+        var resources = new ComponentResourceManager(typeof(TargetList));
+        string Caption(string key) => resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+        var actions = new FlowLayoutPanel
         {
-            try
+            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true
+        };
+        void ActionButton(string label, Action onClick)
+        {
+            var button = new Button
             {
-                FileSystemObject = new FileSystemObjectClass();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(@"WARNING: Scripting.FileSystemObjectClass is not available - " + ex.Message);
-            }
+                Text = label, MinimumSize = new Size(100, 40), AutoSize = true, Padding = new Padding(8, 0, 8, 0),
+                Margin = new Padding(0, 0, 8, 8), UseVisualStyleBackColor = true
+            };
+            button.Click += (_, _) => onClick();
+            actions.Controls.Add(button);
         }
+        ActionButton(CommonStrings.SelectAll, () => SelectAll(true));
+        ActionButton(CommonStrings.ClearSelection, () => SelectAll(false));
+        ActionButton(Caption("ExpandAll"), _tree.ExpandAll);
+        ActionButton(Caption("CollapseAll"), _tree.CollapseAll);
 
-        public TargetList()
+        var header = new Panel { Dock = DockStyle.Top, Height = 40 };
+        var name = new Button { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(8, 0, 0, 0) };
+        var size = new Button { Dock = DockStyle.Right, Width = 112 };
+        void ShowOrder()
         {
-            InitializeComponent();
-
-            treeListView1.CanExpandGetter = model => ((TreeEntry)model).IsDirectory;
-            treeListView1.ChildrenGetter = ChildrenGetter;
-
-            treeListView1.HierarchicalCheckboxes = false;
-            treeListView1.UseWaitCursorWhenExpanding = true;
-            treeListView1.PersistentCheckBoxes = false;
-
-            treeListView1.CellToolTipGetter =
-                (column, modelObject) => (modelObject as TreeEntry)?.FileSystemInfo.FullName;
-
-            treeListView1.BooleanCheckStateGetter = BooleanCheckStateGetter;
-            treeListView1.BooleanCheckStatePutter = BooleanCheckStatePutter;
-
-            olvColumnName.AspectGetter = rowObject => (rowObject as TreeEntry)?.FileSystemInfo.Name;
-            olvColumnName.ImageGetter = ImageGetter;
-
-            olvColumnSize.AspectGetter = SizeGetter;
-
-            var il = new ImageList { ColorDepth = ColorDepth.Depth24Bit, ImageSize = new Size(16, 16) };
-            il.Images.Add(Resources.Folder_48x48);
-            il.Images.Add(Resources.Generic_Document);
-            il.Images.Add(Resources.Generic_Application);
-            treeListView1.SmallImageList = il;
+            var arrow = _descending ? "  ↓" : "  ↑";
+            name.Text = Caption("Name") + (_sortBySize ? string.Empty : arrow);
+            size.Text = Caption("Size") + (_sortBySize ? arrow : string.Empty);
         }
+        ShowOrder();
+        name.Click += (_, _) => { Sort(false); ShowOrder(); };
+        size.Click += (_, _) => { Sort(true); ShowOrder(); };
+        header.Controls.Add(name);
+        header.Controls.Add(size);
 
-        private object SizeGetter(object rowObject)
+        _images.Images.Add(Resources.Folder_48x48);
+        _images.Images.Add(Resources.Generic_Document);
+        _images.Images.Add(Resources.Generic_Application);
+        _tree.ImageList = _images;
+        _tree.AccessibleName = Caption("Name");
+        _tree.DrawNode += DrawEntry;
+        _tree.AfterCheck += TreeAfterCheck;
+        _tree.BeforeExpand += TreeBeforeExpand;
+        _tree.AfterSelect += (_, _) => SelectionChanged?.Invoke(this, EventArgs.Empty);
+        _tree.NodeMouseDoubleClick += (_, e) =>
         {
-            if (rowObject is not TreeEntry treeEntry)
-                return FileSize.Empty;
+            if (e.Node?.Tag is RemovalItem { Info: FileInfo } && _tree.HitTest(e.Location).Location == TreeViewHitTestLocations.Label)
+                OpenLocation();
+        };
+        _tree.NodeMouseClick += EnlargeCheckTarget;
+        _tree.Resize += (_, _) => _tree.Invalidate();
+        _tree.HandleCreated += (_, _) => ScaleRows();
+        _tree.DpiChangedAfterParent += (_, _) => ScaleRows();
+        Controls.Add(_tree);
+        Controls.Add(header);
+        Controls.Add(actions);
+    }
 
-            if (treeEntry.IsDirectory == false)
-                return FileSize.FromBytes(((FileInfo)treeEntry.FileSystemInfo).Length);
-
-            if (FileSystemObject == null || treeEntry.FileSystemInfo is not DirectoryInfo dirInfo || !dirInfo.Exists)
-                return FileSize.Empty;
-
-            try
-            {
-                var folder = FileSystemObject.GetFolder(dirInfo.FullName);
-                var size = new FileSize(Convert.ToInt64(folder.Size) / 1024);
-                return size;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-                return FileSize.Empty;
-            }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !IsDisposed)
+        {
+            _tree.Dispose();
+            _images.Dispose();
         }
+        base.Dispose(disposing);
+    }
 
-        private object ImageGetter(object rowObject)
+    private void ScaleRows()
+    {
+        _tree.ItemHeight = Math.Max(_tree.Font.Height + LogicalToDeviceUnits(12), LogicalToDeviceUnits(40));
+        _tree.Indent = LogicalToDeviceUnits(28);
+    }
+
+    private void EnlargeCheckTarget(object? sender, TreeNodeMouseClickEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left || e.Node?.Tag is not RemovalItem) return;
+        // Windows toggles the native checkbox and handles Space. The adjacent file
+        // icon and padding are also safe targets, separate from the expand glyph.
+        var region = _tree.HitTest(e.Location).Location;
+        if (region == TreeViewHitTestLocations.Image ||
+            (region == TreeViewHitTestLocations.Indent && e.X >= e.Node.Bounds.Left - LogicalToDeviceUnits(40)))
+            e.Node.Checked = !e.Node.Checked;
+    }
+
+    internal static string FormatSize(long bytes) =>
+        bytes < 1024 ? $"{bytes:N0} B" : FileSize.FromBytes(bytes).ToString();
+
+    internal void Populate(RemovalItem root)
+    {
+        _tree.BeginUpdate();
+        try
         {
-            if (rowObject is TreeEntry treeEntry)
-            {
-                if (treeEntry.IsDirectory)
-                    return 0;
-
-                if (WindowsTools.IsExectuable(treeEntry.FileSystemInfo.FullName, false))
-                    return 2;
-            }
-
-            return 1;
+            _tree.Nodes.Clear();
+            var node = MakeNode(root);
+            _tree.Nodes.Add(node);
+            node.Expand();
+            _tree.SelectedNode = node;
         }
+        finally { _tree.EndUpdate(); }
+    }
 
-        private IEnumerable ChildrenGetter(object model)
+    private static TreeNode MakeNode(RemovalItem item)
+    {
+        var image = item.Info is DirectoryInfo ? 0 : WindowsTools.HasExecutableExtension(item.Info.Name) ? 2 : 1;
+        var size = FormatSize(item.Bytes);
+        var node = new TreeNode(item.Info.Name, image, image)
         {
-            return (((TreeEntry)model).FileSystemInfo as DirectoryInfo)?.GetFileSystemInfos()
-                .Select(x => new TreeEntry(x));
+            Tag = item, Checked = item.Selected, ToolTipText = $"{item.Info.FullName}  {size}"
+        };
+        if (item.Children.Count > 0) node.Nodes.Add(new TreeNode());
+        return node;
+    }
+
+    private void TreeBeforeExpand(object? sender, TreeViewCancelEventArgs e)
+    {
+        if (e.Node is not { Tag: RemovalItem item } node || node.Nodes.Count != 1 || node.Nodes[0].Tag != null) return;
+        node.Nodes.Clear();
+        var ordered = _sortBySize
+            ? item.Children.OrderBy(x => x.Bytes).ThenBy(x => x.Info.Name, StringComparer.CurrentCultureIgnoreCase)
+            : item.Children.OrderBy(x => x.Info.Name, StringComparer.CurrentCultureIgnoreCase);
+        node.Nodes.AddRange((_descending ? ordered.Reverse() : ordered).Select(MakeNode).ToArray());
+    }
+
+    private void Sort(bool bySize)
+    {
+        _descending = _sortBySize == bySize ? !_descending : bySize;
+        _sortBySize = bySize;
+        if (_tree.Nodes.Count != 0 && _tree.Nodes[0].Tag is RemovalItem root)
+            Populate(root);
+    }
+
+    private void DrawEntry(object? sender, DrawTreeNodeEventArgs e)
+    {
+        if (e.Node?.Tag is not RemovalItem item)
+        {
+            e.DrawDefault = true;
+            return;
         }
-
-        private bool BooleanCheckStatePutter(object rowObject, bool value)
+        var area = e.Bounds;
+        area.Width = _tree.ClientSize.Width - area.X;
+        var selected = e.State.HasFlag(TreeNodeStates.Selected);
+        var color = selected ? SystemColors.HighlightText : _tree.ForeColor;
+        e.Graphics.FillRectangle(selected ? SystemBrushes.Highlight : SystemBrushes.Window, area);
+        const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                                      TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
+        var size = new Rectangle(area.Right - SizeColumnWidth, area.Top, SizeColumnWidth, area.Height);
+        area.Width -= size.Width;
+        if (area.Width > 0)
         {
-            if (value)
-            {
-                treeListView1.CheckObjects(treeListView1.GetChildren(rowObject));
-            }
-            else
-            {
-                if (treeListView1.GetParent(rowObject) is TreeEntry parent && parent.Checked)
-                {
-                    treeListView1.UncheckObject(parent);
-                }
-            }
-
-            return ((TreeEntry)rowObject).Checked = value;
+            var caption = item.Selected || item.SelectedCount == 0
+                ? item.Info.Name
+                : $"[{item.SelectedCount:N0}/{item.Count:N0}]  {item.Info.Name}";
+            TextRenderer.DrawText(e.Graphics, caption, _tree.Font, area, color, flags);
         }
+        TextRenderer.DrawText(e.Graphics, FormatSize(item.Bytes), _tree.Font,
+            size, color, flags | TextFormatFlags.Right);
+    }
 
-        private bool BooleanCheckStateGetter(object rowObject)
+    private void TreeAfterCheck(object? sender, TreeViewEventArgs e)
+    {
+        if (_changing || e.Node?.Tag is not RemovalItem item) return;
+        ChangeSelection(e.Node, item, e.Node.Checked);
+    }
+
+    private void SelectAll(bool select)
+    {
+        if (_tree.Nodes.Count > 0 && _tree.Nodes[0].Tag is RemovalItem root)
+            ChangeSelection(_tree.Nodes[0], root, select);
+    }
+
+    private void ChangeSelection(TreeNode node, RemovalItem item, bool select)
+    {
+        item.Select(select);
+        _changing = true;
+        _tree.BeginUpdate();
+        try
         {
-            return ((TreeEntry)rowObject).Checked;
+            Synchronize(node);
+            for (var parent = node.Parent; parent != null; parent = parent.Parent)
+                if (parent.Tag is RemovalItem ancestor && parent.Checked != ancestor.Selected)
+                    parent.Checked = ancestor.Selected;
         }
-
-        public void Populate(DirectoryInfo rootDirectory)
+        finally
         {
-            treeListView1.ClearObjects();
-            var root = new TreeEntry(rootDirectory);
-            treeListView1.AddObject(root);
-            treeListView1.Expand(root);
-
-
-            var subs = treeListView1.GetChildren(rootDirectory).Cast<TreeEntry>().ToList();
-            if (subs.All(x => x.IsDirectory))
-            {
-                foreach (var dir in subs)
-                    treeListView1.Expand(dir);
-            }
-
-            treeListView1.CheckAll();
+            _tree.EndUpdate();
+            _changing = false;
         }
+        _tree.Invalidate();
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
+    }
 
-        public IEnumerable<FileSystemInfo> GetItemsToDelete()
+    // Only visit realized nodes in the changed branch. A click on one file
+    // never walks all its siblings or materializes collapsed directories.
+    private static void Synchronize(TreeNode node)
+    {
+        if (node.Tag is not RemovalItem item) return;
+        if (node.Checked != item.Selected) node.Checked = item.Selected;
+        if (node.Nodes.Count == 0) return;
+        foreach (TreeNode child in node.Nodes) Synchronize(child);
+    }
+
+    internal void OpenLocation()
+    {
+        if (CurrentPath is not { } path) return;
+        try { WindowsTools.OpenExplorerFocusedOnObject(path); }
+        catch (Exception ex) when (ExternalFailure.Windows(ex) || ex is ArgumentException or InvalidOperationException)
         {
-            return treeListView1.Roots.Cast<TreeEntry>().SelectMany(GetSelectedItems);
-        }
-
-
-        public IEnumerable<FileSystemInfo> GetSelectedItems(object modelItem)
-        {
-            if (modelItem is not TreeEntry treeEntry)
-                return Enumerable.Empty<FileSystemInfo>();
-
-            if (treeEntry.Checked)
-                return Enumerable.Repeat(treeEntry.FileSystemInfo, 1);
-
-            return treeListView1.GetChildren(modelItem).Cast<object>().SelectMany(GetSelectedItems);
-        }
-
-        private void toolStripButtonSelAll_Click(object sender, EventArgs e)
-        {
-            treeListView1.CheckAll();
-        }
-
-        private void expand_Click(object sender, EventArgs e)
-        {
-            treeListView1.ExpandAll();
-        }
-
-        private void collapse_Click(object sender, EventArgs e)
-        {
-            treeListView1.CollapseAll();
-        }
-
-        private void treeListView1_ItemChecked(object sender, ItemCheckedEventArgs e)
-        {
-            treeListView1.Refresh();
-        }
-
-        private void treeListView1_MouseDoubleClick(object sender, MouseEventArgs e)
-        {
-            var x = treeListView1.GetItemAt(e.X, e.Y) as OLVListItem;
-            if (x?.RowObject is not TreeEntry en) return;
-            try
-            {
-                if (en.IsDirectory)
-                {
-                    Process.Start(new ProcessStartInfo('"' + en.FileSystemInfo.FullName + '"') { UseShellExecute = true });
-                }
-                else
-                {
-                    WindowsTools.OpenExplorerFocusedOnObject(en.FileSystemInfo.FullName);
-                }
-            }
-            catch (Exception exception)
-            {
-                Console.WriteLine(exception);
-            }
+            LogWriter.WriteExceptionToLog(ex);
         }
     }
 }

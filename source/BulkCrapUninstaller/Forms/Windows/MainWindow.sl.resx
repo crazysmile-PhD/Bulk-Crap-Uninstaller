@@ -122,12 +122,6 @@
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Odpri sezname odstranjevanja...</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Izberi vse</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Odstrani vse</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Obrni izbor</value>
   </data>
@@ -193,9 +187,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Mesto &amp;vira</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Odpri v Ra&amp;ziskovalcu...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Odpri &amp;spletno stran</value>
@@ -344,14 +335,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Odpri po&amp;moč</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Zažni čarovnika za namestitev</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Preveri obstoj posodobitev</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Pošlji povratne informacije...</value>
+    <value>Prijavi težavo na GitHubu…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Ponastavi nastavitve</value>
@@ -364,9 +352,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>Po&amp;moč</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Odpri o&amp;kno za razhroščanje</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Registrske datoteke|*.reg</value>
@@ -477,14 +462,8 @@
   <data name="showTreemapToolStripMenuItem.Text" xml:space="preserve">
     <value>Prikaži drevo &amp;map</value>
   </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Začni čiščenje diska</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Namesti .NET v3.5 (dodaj funkcijo)</value>
-  </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Izvozi v serijsko skripto za odstranitev...</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Nastavitve shrambe sistema Windows</value>
   </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Ustvarite PowerShell skripto za shranjevanje aplikacij...</value>
@@ -507,14 +486,8 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Samo spletne brskalnike</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Prikaz izboljšav</value>
-  </data>
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Hitri filtri</value>
-  </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Odpravljanje težav pri odstranjevanju...</value>
   </data>
   <metadata name="toolStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>628, 17</value>
@@ -537,16 +510,34 @@
   <metadata name="toolTip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>904, 17</value>
   </metadata>
-  <metadata name="usageTracker.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 56</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
-  <metadata name="globalHotkeys1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>256, 56</value>
-  </metadata>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Ustvari novo obnovitveno točko</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Programi</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Poišči programe ali izdajatelje</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtri</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Osveži</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Več</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Počisti iskanje</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Stolpci</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Izračunaj manjkajoče velikosti izbranih aplikacij</value>
   </data>
 </root>

@@ -1,7 +1,8 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Klocman.Extensions;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32;
@@ -11,9 +12,60 @@ using UninstallTools.Factory;
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
 public sealed class RegistryDiscoveryTests
 {
+    [TestMethod]
+    public void EnvironmentExpansionCannotHideAnEmbeddedTerminatorOrChangeALiteral()
+    {
+        WithTemporaryRoot(root =>
+        {
+            const string value = @"%SystemRoot%\example.exe";
+            root.SetValue("Command", value, RegistryValueKind.String);
+            Assert.AreEqual(value, root.GetStringSafe("Command"));
+            root.SetValue("Command", value, RegistryValueKind.ExpandString);
+            Assert.AreEqual(Environment.ExpandEnvironmentVariables(value), root.GetStringSafe("Command"));
+            root.SetValue("Command", value + "\0 /all", RegistryValueKind.ExpandString);
+            Assert.Throws<InvalidDataException>(() => root.GetStringSafe("Command"));
+        });
+    }
+
+    [TestMethod]
+    public void RegistryStringsPreserveFileIdentityAndRejectEmbeddedTerminators()
+    {
+        WithTemporaryRoot(root =>
+        {
+            const string decomposed = "C:\\Cafe\u0301\\uninstall.exe";
+            root.SetValue("Command", decomposed);
+            Assert.AreEqual(decomposed, root.GetStringSafe("Command"));
+            root.SetValue("Command", "tool.exe\0 /all", RegistryValueKind.String);
+            Assert.Throws<InvalidDataException>(() => root.GetStringSafe("Command"));
+            root.SetValue("Command", 42);
+            Assert.IsNull(root.GetStringSafe("Command"));
+            Assert.IsNull(root.GetStringSafe("Missing"));
+        });
+    }
+
+    [TestMethod]
+    [DataRow("bad{f74ca810-bbaa-4e32-9695-718cd62772be)")]
+    [DataRow("msiexec /x {f74ca810-bbaa-4e32-9695-718cd62772be")]
+    [DataRow("msiexec /x {not-a-guid}")]
+    [DataRow("uninstall.exe")]
+    public void MalformedProductIdsDoNotBecomeUninstallTargets(string input)
+    {
+        Assert.IsFalse(GuidTools.TryExtractGuid(input, out var product));
+        Assert.AreEqual(Guid.Empty, product);
+    }
+
+    [TestMethod]
+    [DataRow("f74ca810bbaa4e329695718cd62772be")]
+    [DataRow("msiexec /x {f74ca810-bbaa-4e32-9695-718cd62772be} /qn")]
+    [DataRow("(f74ca810-bbaa-4e32-9695-718cd62772be)")]
+    public void ProductIdExtractionAcceptsCompleteTokens(string input)
+    {
+        Assert.IsTrue(GuidTools.TryExtractGuid(input, out var product));
+        Assert.AreEqual(new Guid("f74ca810-bbaa-4e32-9695-718cd62772be"), product);
+    }
+
     [TestMethod]
     public void ScanOpensEachKeyAtReadTimeAndKeepsRootOrderAndBitness()
     {
@@ -43,7 +95,7 @@ public sealed class RegistryDiscoveryTests
             }, errors.Add);
 
             Assert.HasCount(0, errors, "Missing optional roots and deleted subkeys do not indicate a read error.");
-            CollectionAssert.AreEqual(new[] { "Replacement", "Third" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            CollectionAssert.AreEqual((string[])["Replacement", "Third"], entries.Select(entry => entry.RawDisplayName).ToArray());
             Assert.AreEqual(MachineType.X64, entries[0].Is64Bit);
             Assert.AreEqual(MachineType.X86, entries[1].Is64Bit);
             Assert.AreEqual($@"{root.Name}\Native\First", entries[0].RegistryPath);
@@ -55,20 +107,46 @@ public sealed class RegistryDiscoveryTests
     }
 
     [TestMethod]
+    public void NeverGuessCommandsFromBackupValuesOrAnUnrelatedProductId()
+    {
+        WithTemporaryRoot(root =>
+        {
+            WriteEntry(root, @"Apps\Example", "Example");
+            using var key = root.OpenSubKey(@"Apps\Example", true) ?? throw new InvalidOperationException();
+            key.SetValue("UninstallString.backup", "old.exe");
+            key.SetValue("QuietUninstallString.old", "obsolete.exe");
+            key.SetValue("InstallDate", "20261302");
+            RegistryFactory.RegistryLocation[] roots = [new(root, "Apps", false)];
+            var factory = new RegistryFactory([]);
+            var entry = factory.GetUninstallerEntries(roots, _ => { }).Single();
+            Assert.IsFalse(entry.UninstallPossible);
+            Assert.IsFalse(entry.QuietUninstallPossible);
+            Assert.AreEqual(default, entry.InstallDate);
+
+            key.SetValue("WindowsInstaller", 1, RegistryValueKind.DWord);
+            key.SetValue("UninstallString", @"C:\Vendor\remove.exe /product {12345678-9abc-def0-1234-56789abcdef0}");
+            entry = factory.GetUninstallerEntries(roots, _ => { }).Single();
+            Assert.AreEqual(Guid.Empty, entry.BundleProviderKey);
+            Assert.AreNotEqual(UninstallerType.Msiexec, entry.UninstallerKind);
+            Assert.IsFalse(entry.QuietUninstallPossible);
+        });
+    }
+
+    [TestMethod]
     public void ScanReportsUnreadableEntryAndKeepsOtherResults()
     {
         WithTemporaryRoot(root =>
         {
             WriteEntry(root, @"Apps\Good", "Good");
             WriteEntry(root, @"Apps\Broken", "Broken");
-            using (var broken = root.OpenSubKey(@"Apps\Broken", true))
+            using (var broken = root.OpenSubKey(@"Apps\Broken", true) ?? throw new IOException("Missing fixture key"))
                 broken.SetValue(RegistryFactory.RegistryNameSystemComponent, "not a number");
             RegistryFactory.RegistryLocation[] roots = [new(root, "Apps", false)];
             var errors = new List<Exception>();
 
             var entries = new RegistryFactory([]).GetUninstallerEntries(roots, _ => { }, errors.Add);
 
-            CollectionAssert.AreEqual(new[] { "Good" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            CollectionAssert.AreEqual((string[])["Good"], entries.Select(entry => entry.RawDisplayName).ToArray());
             Assert.HasCount(1, errors);
             StringAssert.Contains(errors[0].Message, @"Apps\Broken", StringComparison.Ordinal);
             Assert.IsInstanceOfType<FormatException>(errors[0].InnerException);
@@ -96,7 +174,7 @@ public sealed class RegistryDiscoveryTests
             root.DeleteSubKey(@"Apps\Two");
             WriteEntry(root, @"Apps\Two", "New two");
             var entries = factory.GetUninstallerEntries(roots, _ => { });
-            CollectionAssert.AreEquivalent(new[] { "New one", "New two" }, entries.Select(entry => entry.RawDisplayName).ToArray());
+            CollectionAssert.AreEquivalent((string[])["New one", "New two"], entries.Select(entry => entry.RawDisplayName).ToArray());
         });
     }
 

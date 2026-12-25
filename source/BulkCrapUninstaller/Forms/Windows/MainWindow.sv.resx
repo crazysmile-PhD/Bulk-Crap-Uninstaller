@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Ladda om avinstallationsprogram</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Välj alla</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Avvälj alla</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Omvänd val</value>
   </data>
@@ -221,9 +215,6 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Källplats</value>
   </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Öppna i &amp;utforskaren...</value>
-  </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Öppna &amp;Webbsida</value>
   </data>
@@ -272,9 +263,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Exportera data för valda avinstallationer...</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportera till ett batch avinstallations-script</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Skapa PowerShell borttagningsscript för Store Appar...</value>
   </data>
@@ -322,9 +310,6 @@
   </data>
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Bara webbläsare</value>
-  </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Visa Justeringar</value>
   </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>Visa Oregistrerade</value>
@@ -452,9 +437,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Öppna nyckel i Regedit</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ta ägarskap</value>
-  </data>
   <data name="advancedOperationsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Avancerade åtgärder</value>
   </data>
@@ -470,14 +452,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>Avinstallera från mapp...</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Felsök avinstallations problem...</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Starta Diskrensning</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Installera .NET v3.5 (lägg till funktion)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Lagringsinställningar i Windows</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Skapa ny återställningspunkt</value>
@@ -497,14 +473,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Öppna &amp;hjälp</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Starta installationsguiden</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Sök efter uppdateringar</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Skicka feedback...</value>
+    <value>Rapportera problem på GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Återställ inställningar</value>
@@ -518,9 +491,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Hjälp</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Öppna &amp;debug fönster</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Register filer|*.reg</value>
   </data>
@@ -529,5 +499,29 @@
   </data>
   <data name="$this.Text" xml:space="preserve">
     <value>Bulk Crap Uninstaller</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Sök efter program eller utgivare</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Uppdatera</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Mer</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Rensa sökning</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Kolumner</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Beräkna saknade storlekar för markerade appar</value>
   </data>
 </root>

@@ -69,9 +69,6 @@
     <value>Chế độ cho người mù màu</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Bật tính năng DPI-aware</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Nhấp đúp vào danh sách ứng dụng</value>
   </data>
@@ -82,13 +79,10 @@
     <value>Tự động tải Danh sách bộ lọc gỡ cài đặt "Default.bcul" khi khởi động</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Bật tính năng hiển thị đánh giá ứng dụng từ người dùng</value>
+    <value>Lưu đánh giá của tôi trên máy tính này</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Tự động kiểm tra cập nhật khi khởi động</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Gửi số liệu thống kê sử dụng ẩn danh</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Ngôn ngữ ứng dụng:</value>
@@ -113,9 +107,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Hỏi trước khi xóa các trình gỡ có giao diện (Loud) khỏi tác vụ yên lặng</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Không bao giờ hỏi xin phản hồi hoặc trợ giúp</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Tìm kiếm dữ liệu rác sau khi gỡ cài đặt</value>
@@ -181,9 +172,6 @@ BCU sẽ đợi cho đến khi lệnh hiện tại chạy xong rồi mới thự
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Ổ đĩa (Để phát hiện các ứng dụng không có thông tin đăng ký)</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Dựa trên các quy tắc đã định nghĩa trước</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Tìm kiếm ứng dụng trong...</value>

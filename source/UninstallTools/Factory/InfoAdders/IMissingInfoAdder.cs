@@ -3,40 +3,14 @@
     Apache License Version 2.0
 */
 
-namespace UninstallTools.Factory.InfoAdders
+namespace UninstallTools.Factory.InfoAdders;
+
+internal interface IMissingInfoAdder
 {
-    public interface IMissingInfoAdder
-    {
+    InfoAdderPriority Priority { get; }
 
+    // May be evaluated again after another rule fills a missing field. Keep it free of side effects and I/O.
+    bool CanRun(ApplicationUninstallerEntry entry);
 
-
-        void AddMissingInformation(ApplicationUninstallerEntry target);
-
-
-
-
-        string[] RequiredValueNames { get; }
-
-
-
-
-
-        bool RequiresAllValues { get; }
-
-
-
-
-
-        bool AlwaysRun { get; }
-
-
-
-
-        string[] CanProduceValueNames { get; }
-
-
-
-
-        InfoAdderPriority Priority { get; }
-    }
+    void AddMissingInformation(ApplicationUninstallerEntry target);
 }

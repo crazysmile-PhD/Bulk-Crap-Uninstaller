@@ -63,9 +63,6 @@
     <value>El almacenamiento en caché puede reducir en gran medida los tiempos de búsqueda, pero si una aplicación se modifica, BCU podría no notar los cambios. (ej. el tamaño)
 NOTA: Para que estos ajustes surtan efecto puede ser necesario reiniciar BCU.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Almacenar en caché los resultados del escaneo de certificados de aplicación</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Almacenar en caché la información faltante recopilada</value>
   </data>

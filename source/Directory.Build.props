@@ -5,22 +5,29 @@
 		<Authors>https://github.com/Klocman/Bulk-Crap-Uninstaller</Authors>
 		<Copyright>Copyright Apache-2.0 © 2026</Copyright>
 
-		<Platforms>AnyCPU;x64;x86;ARM64</Platforms>
-		<TargetFramework>net11.0-windows10.0.18362.0</TargetFramework>
+		<Platforms>AnyCPU;x64;ARM64</Platforms>
+		<Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+		<TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
 		<RoslynCompilerType>Core</RoslynCompilerType>
 
-		<OutputPath>..\..\bin\$(Configuration)\$(Platform)\</OutputPath>
+		<OutputPath>..\..\bin\$(MSBuildProjectName)\$(Configuration)\$(Platform)\</OutputPath>
 		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
 		<Deterministic>true</Deterministic>
 
+		<Nullable>enable</Nullable>
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+		<AnalysisLevel>latest-all</AnalysisLevel>
+		<WarningLevel>9999</WarningLevel>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<NuGetAudit>true</NuGetAudit>
+		<NuGetAuditMode>all</NuGetAuditMode>
+		<NuGetAuditLevel>low</NuGetAuditLevel>
+
 		<UseWindowsForms>true</UseWindowsForms>
 		<ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
 
-		<TargetZone>LocalIntranet</TargetZone>
-		<GenerateManifests>false</GenerateManifests>
-		<SignManifests>false</SignManifests>
 
 		<ApplicationManifest>..\app.manifest</ApplicationManifest>
 
@@ -30,15 +37,9 @@
 		<UseAppHost>true</UseAppHost>
 		<SelfContained>false</SelfContained>
 	</PropertyGroup>
-	
-
-	<Import Project="HelperTools\HelperTools.projitems" Label="Shared" Condition="'$(MSBuildProjectName)' != 'BulkCrapUninstallerTests'" />
 
 	<PropertyGroup Condition=" '$(Platform)' == 'AnyCPU' ">
 		<RuntimeIdentifier></RuntimeIdentifier>
-	</PropertyGroup>
-	<PropertyGroup Condition="'$(Platform)'=='x86'">
-		<RuntimeIdentifier>win-x86</RuntimeIdentifier>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Platform)'=='x64'">
 		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -55,7 +56,6 @@
 
 	<PropertyGroup Condition="'$(Configuration)'=='Debug'">
 		<DebugType>full</DebugType>
-		<CodeAnalysisRuleSet>ExtendedDesignGuidelineRules.ruleset</CodeAnalysisRuleSet>
 		<CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
 	</PropertyGroup>
 	

@@ -71,11 +71,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Поиск обновлений при запуске</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Отправлять анонимную статистику</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Включить пользовательский рейтинг приложений</value>
+    <value>Хранить мои оценки на этом компьютере</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Язык приложения:</value>
@@ -140,9 +137,6 @@ BCU будет ждать завершения одной команды для 
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Всегда показывать мусорные с низким рейтингом</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Никогда не просить отзыв или помощь</value>
-  </data>
   <data name="checkBoxScanSteam.Text" xml:space="preserve">
     <value>Steam</value>
   </data>
@@ -151,9 +145,6 @@ BCU будет ждать завершения одной команды для 
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Диски (обнаружение незарегистрированных приложений)</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Основываясь на предопределённых правилах</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Поиск приложений в...</value>
@@ -217,12 +208,6 @@ BCU будет ждать завершения одной команды для 
     <value>Режим цветовой слепоты (для дальтоников)</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>масштабирование интерфейса с учётом DPI</value>
-  </data>
-  <metadata name="usageTracker1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>17, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>

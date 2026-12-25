@@ -3,22 +3,19 @@
     Apache License Version 2.0
 */
 
-using BrightIdeasSoftware;
+#nullable enable
+using ModelList;
 using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Functions.ApplicationList;
 using BulkCrapUninstaller.Functions.Tools;
-using BulkCrapUninstaller.Functions.Tracking;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
-using Klocman.Events;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms;
 using Klocman.Forms.Tools;
 using Klocman.IO;
-using Klocman.Native;
-using Klocman.Subsystems;
 using Klocman.Tools;
-using SimpleTreeMap;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -27,11 +24,13 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using UninstallTools;
+using UninstallTools.Startup;
 using UninstallTools.Factory;
+using UninstallTools.Junk;
 using UninstallTools.Lists;
 using UninstallTools.Uninstaller;
 
@@ -41,38 +40,28 @@ namespace BulkCrapUninstaller.Forms
     {
         private string MainTitleBarText { get; }
 
-        public static string CertificateCacheFilename { get; } = Path.Combine(Program.AssemblyLocation.FullName, "CertCache.xml");
-        public static CertificateCache CertificateCache { get; } = new(CertificateCacheFilename);
-
         private readonly UninstallerListViewUpdater _listView;
-        private readonly CustomNotesManager _notes = new(Path.Combine(
-            Path.GetDirectoryName(typeof(ApplicationUninstallerEntry).Assembly.Location), "CustomNotes.xml"));
+        private readonly CustomNotesManager _notes = new(Path.Combine(AppContext.BaseDirectory, "CustomNotes.xml"));
         private readonly SettingTools _setMan;
-        private readonly WindowStyleController _styleController;
         private readonly AppUninstaller _appUninstaller;
         private readonly UninstallerListConfigurator _uninstallerListConfigurator;
 
         private readonly ListLegendWindow _listLegendWindow = new();
-        private DebugWindow _debugWindow;
 
         private bool _previousListLegendState = true;
         private ApplicationCategories _categories;
-        private bool _ignoreCellEdit;
 
-        private readonly UninstallerListPostProcesser _uninstallerListPostProcesser;
+        private readonly CertificateScanner _certificates;
+        private readonly DirectorySizeScanner _sizes;
 
         public MainWindow()
         {
-            Opacity = 0;
-            Application.DoEvents();
-
             InitializeComponent();
 
-
             _setMan = new SettingTools(Settings.Default.SettingBinder, this);
+            ConfigureInventoryCommands();
             _setMan.LoadSettings();
             BindControlsToSettings();
-
 
             SuspendLayout();
             ToolStripManager.Renderer = new ToolStripProfessionalRenderer(new StandardSystemColorTable())
@@ -80,37 +69,29 @@ namespace BulkCrapUninstaller.Forms
                 RoundedEdges = true
             };
 
-
             LockApplication(true);
 
             SetupBasicSettingBindings();
 
-
             _listView = new UninstallerListViewUpdater(this, _notes);
 
-            if (_setMan.Selected.Settings.CacheCertificates)
-                CertificateCache.LoadCertificateCache();
-            _uninstallerListPostProcesser = new UninstallerListPostProcesser(objects =>
-            {
-                uninstallerObjectListView.RefreshObjects(objects);
-            }, CertificateCache);
-
-
+            _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible);
+            _sizes = new DirectorySizeScanner(PostInventoryUpdate, ShowSizeProgress);
+            _certificates = new CertificateScanner(_appUninstaller.FileAccess, PostInventoryUpdate, ShowCertificateProgress);
             _setMan.Selected.Subscribe(OnTestCertificatesChanged, x => x.AdvancedTestCertificates, this);
 
             _uninstallerListConfigurator = new UninstallerListConfigurator(this);
-            _uninstallerListConfigurator.AfterFiltering += (x, y) => _uninstallerListPostProcesser.StartProcessingThread(_listView.FilteredUninstallers);
-            _uninstallerListConfigurator.AfterFiltering += RefreshStatusbarTotalLabel;
-
-            _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible);
+            _uninstallerListConfigurator.ViewChanged += (_, _) =>
+            {
+                if (Settings.Default.AdvancedTestCertificates)
+                    _certificates.Scan(_listView.FilteredUninstallers);
+            };
+            _uninstallerListConfigurator.ViewChanged += RefreshStatusbarTotalLabel;
 
             toolStripButtonSelAll.Click += _listView.SelectAllItems;
             toolStripButtonSelNone.Click += _listView.DeselectAllItems;
             toolStripButtonSelInv.Click += _listView.InvertSelectedItems;
-            _uninstallerListPostProcesser.UninstallerPostprocessingProgressUpdate += UpdateStatusbarOnPostprocessingUpdate;
-            _uninstallerListPostProcesser.UninstallerFileLock = _appUninstaller.PublicUninstallLock;
             _listView.ListRefreshIsRunningChanged += listView_ListRefreshIsRunningChanged;
-
 
             advancedFilters1.CurrentListChanged += RefreshSidebarVisibility;
             advancedFilters1.CurrentListChanged += (sender, args) =>
@@ -127,133 +108,53 @@ namespace BulkCrapUninstaller.Forms
             advancedFilters1.UnsavedChangesChanged += RefreshTitleBar;
             advancedFilters1.SelectedEntryGetter = () => _listView.SelectedUninstallers;
 
-
-            UpdateGrabber.Setup();
-            if (!_setMan.Selected.Settings.MiscFirstRun)
-            {
-                BackgroundSearchForUpdates();
-            }
-
-
             Icon = Resources.Icon_Logo;
 
-            Assembly.GetExecutingAssembly().Modules.First().GetPEKind(out var pekind, out var ifmachine);
-            bool isProbablyARM64;
-            if (Enum.IsDefined<ImageFileMachine>(ifmachine))
-            {
-                isProbablyARM64 = false;
-            }
-            else
-
-            {
-                isProbablyARM64 = true;
-            }
             MainTitleBarText = Text.Append(" v", Program.AssemblyVersion.ToString(Program.AssemblyVersion.Build != 0 ? 3 : 2))
                 .AppendIf(!Program.IsInstalled, " ", Localisable.StrIsPortable)
-                .AppendIf(ProcessTools.Is64BitProcess, " ", Localisable.Str64Bit)
-                .AppendIf(isProbablyARM64, " ", "ARM")
+                .Append(" ", RuntimeInformation.ProcessArchitecture.ToString())
                 .AppendIf(Program.EnableDebug, " ", Localisable.StrDebug);
             Text = MainTitleBarText;
 
             Console.WriteLine(MainTitleBarText);
 
-            _styleController = new WindowStyleController(this);
-
-
             toolStripLabelStatus_TextChanged(this, EventArgs.Empty);
 
-
-            var isDebug = Program.EnableDebug;
-            debugToolStripMenuItem.Enabled = isDebug;
-            debugToolStripMenuItem.Visible = isDebug;
-            if (isDebug)
+            if (Program.EnableDebug)
                 _setMan.Selected.Settings.AdvancedSimulate = true;
-
-
-            UsageManager.DataSender = new DatabaseStatSender(Settings.Default.MiscUserId);
-
 
             filterEditor1.ComparisonMethodChanged += SearchCriteriaChanged;
 
-            MessageBoxes.DefaultOwner = this;
-            LoadingDialog.DefaultOwner = this;
             PremadeDialogs.DefaultOwner = this;
-            PremadeDialogs.SendErrorAction = NBug.Exceptions.Report;
 
-            SetupHotkeys();
+            ConfigureShortcuts();
 
-            treeMap1.ObjectNameGetter = o => ((ApplicationUninstallerEntry)o).DisplayName;
-            treeMap1.ObjectValueGetter = o => ((ApplicationUninstallerEntry)o).EstimatedSize.GetKbSize();
-            treeMap1.ObjectColorGetter = o => ApplicationListConstants.GetApplicationTreemapColor((ApplicationUninstallerEntry)o);
-
-            _uninstallerListPostProcesser.UninstallerPostprocessingProgressUpdate += UpdateTreemapOnPostprocessingUpdate;
-
-            _uninstallerListConfigurator.AfterFiltering += UpdateTreeMap;
-
-            uninstallerObjectListView.SelectionChanged +=
-                (sender, args) => treeMap1.SetSelectedObjects(uninstallerObjectListView.SelectedObjects.Cast<object>());
-
-            treeMap1.SliceClicked += OnTreeMapSliceClicked;
-            treeMap1.SliceRightClicked += OnTreeMapSliceRightClicked;
-            treeMap1.SliceHovered += OnTreeMapSliceHovered;
+            treeMap1.NameFor = static app => app.DisplayName;
+            treeMap1.SizeFor = static app => app.EstimatedSize.GetKbSize();
+            treeMap1.ColorFor = ApplicationListConstants.GetApplicationTreemapColor;
+            treeMap1.AccessibleName = showTreemapToolStripMenuItem.Text?.Replace("&", string.Empty, StringComparison.Ordinal);
+            treeMap1.Activated += OnTreeMapActivated;
+            treeMap1.Highlighted += app =>
+            {
+                toolStripLabelStatus.Text = app.DisplayName;
+                toolStripLabelSize.Text = app.EstimatedSize.ToString();
+            };
+            Shown += UpdateTreeMap;
+            _uninstallerListConfigurator.ViewChanged += UpdateTreeMap;
+            uninstallerObjectListView.SelectionChanged += (_, _) => UpdateMapSelection();
+            uninstallerObjectListView.ChecksChanged += (_, _) => UpdateMapSelection();
 
             _setMan.Selected.BindControl(showTreemapToolStripMenuItem, settings => settings.ShowTreeMap, this);
-            _setMan.Selected.Subscribe((x, y) => splitContainerListAndMap.Panel2Collapsed = !y.NewValue, settings => settings.ShowTreeMap, this);
+            _setMan.Selected.Subscribe((_, _) => UpdateTreeMap(this, EventArgs.Empty), settings => settings.ShowTreeMap, this);
 
             uninstallerObjectListView.ContextMenuStrip = uninstallListContextMenuStrip;
         }
 
-        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            base.OnDpiChanged(e);
-
-            try
-            {
-                var scaleChange = e.DeviceDpiNew / (double)e.DeviceDpiOld;
-
-                if (toolStripLabelSize != null)
-                    toolStripLabelSize.Width = (int)Math.Round(toolStripLabelSize.Width * scaleChange);
-                if (toolStripLabelTotal != null)
-                    toolStripLabelTotal.Width = (int)Math.Round(toolStripLabelTotal.Width * scaleChange);
-            }
-            catch (SystemException exception)
-            {
-                Console.WriteLine(exception);
-            }
-        }
-
-        protected override void OnFormClosed(FormClosedEventArgs e)
-        {
-            try
-            {
-                new Thread(UsageTrackerSendData).Start();
-
-                DisposeListPostProcessor(this, e);
-                _listLegendWindow?.Dispose();
-                _uninstallerListConfigurator?.Dispose();
-                _debugWindow?.Dispose();
-                _uninstallerListPostProcesser?.Dispose();
-            }
-            catch (Exception exception)
-            {
-
-                Console.WriteLine(exception);
-            }
-
-            base.OnFormClosed(e);
-        }
-
-        private void OnTreeMapSliceHovered(object sender, TreeMap.SliceEventArgs args)
-        {
-            toolStripLabelStatus.Text = args.Rectangle.Slice.ToElementNames();
-            toolStripLabelSize.Text = FileSize.SumFileSizes(args.Objects.Cast<ApplicationUninstallerEntry>().Select(x => x.EstimatedSize)).ToString();
-        }
-
-        private void OnTreeMapSliceRightClicked(object sender, TreeMap.SliceClickedEventArgs args)
-        {
-            if (args.AddToSelection || !uninstallerObjectListView.SelectedObjects.Contains(args.Objects.FirstOrDefault()))
-                OnTreeMapSliceClicked(sender, args);
-            uninstallListContextMenuStrip.Show(MousePosition);
+            base.OnFormClosing(e);
+            if (!e.Cancel && e.CloseReason == CloseReason.UserClosing && !advancedFilters1.AskToSaveUnsaved())
+                e.Cancel = true;
         }
 
         private void SetupBasicSettingBindings()
@@ -272,56 +173,57 @@ namespace BulkCrapUninstaller.Forms
             _setMan.Selected.Subscribe((o, args) => _listView.RefreshList(), x => x.MiscColorblind, this);
         }
 
-        private void UpdateTreemapOnPostprocessingUpdate(object x, CountingUpdateEventArgs y)
+        private void PostInventoryUpdate(Action update)
         {
-            var update = y.Value == y.Maximum || (y.Value - 1) % 100 == 0;
-
-            if (update)
-                this.SafeInvoke(() => UpdateTreeMap(x, y));
+            if (!IsHandleCreated || IsDisposed || Disposing) return;
+            try { BeginInvoke(update); }
+            catch (InvalidOperationException) when (!IsHandleCreated || IsDisposed || Disposing) { }
         }
 
-        private void UpdateStatusbarOnPostprocessingUpdate(object x, CountingUpdateEventArgs y)
+        private void ShowSizeProgress(IReadOnlyList<ApplicationUninstallerEntry> changed, int remaining)
         {
-            string result = null;
+            if (_listView.CheckIsAppDisposed() || _listView.Snapshot == InventorySnapshot.Empty) return;
+            var rows = uninstallerObjectListView.Rows;
+            // Keep targets stationary while estimates arrive. Resort or rebuild the map once.
+            if (remaining == 0 && (rows.Primary == olvColumnSize || rows.Secondary == olvColumnSize))
+                uninstallerObjectListView.Rebuild();
+            else if (changed.Count != 0)
+                uninstallerObjectListView.RefreshObjects(changed);
+            RefreshStatusbarTotalLabel(this, EventArgs.Empty);
+            if (remaining == 0 && treeMap1.Visible) UpdateTreeMap(this, EventArgs.Empty);
+        }
 
-            if (y.Value == y.Maximum)
-                result = string.Empty;
-            else if (y.Maximum % 15 == 0)
+        private void ShowCertificateProgress(IReadOnlyList<ApplicationUninstallerEntry> items, int remaining)
+        {
+            if (_listView.CheckIsAppDisposed()) return;
+            if (items.Count != 0)
             {
-
-                try { result = string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_ProcessingUninstallers, y.Maximum); }
-                catch (FormatException ex) { Console.WriteLine(ex); }
+                uninstallerObjectListView.RefreshObjects(items);
+                if (treeMap1.Visible) treeMap1.Invalidate();
             }
-
-            if (result != null)
-                this.SafeInvoke(() => toolStripLabelStatus.Text = result);
+            toolStripLabelStatus.Text = remaining == 0 ? string.Empty
+                : UiText.Format(Localisable.MainWindow_Statusbar_ProcessingUninstallers, remaining);
         }
 
-        private void DisposeListPostProcessor(object x, FormClosedEventArgs y)
+        private void ClearDisabledCache()
         {
             try
             {
-                if (_setMan.Selected.Settings.CacheCertificates)
-                    CertificateCache.SaveCertificateCache();
-                else
-                    CertificateCache.ClearChache();
-
                 if (!_setMan.Selected.Settings.CacheAppInfo)
                 {
                     Program.AppInfoCache.Enabled = false;
                     File.Delete(UninstallToolsGlobalConfig.AppInfoCachePath);
                 }
             }
-            catch (SystemException e)
+            catch (Exception e) when (ExternalFailure.Access(e))
             {
-                Console.WriteLine(@"Failed to delete cache: " + e);
+                Trace.WriteLine(e);
             }
 
-            _uninstallerListPostProcesser.Dispose();
         }
 
-        private static bool _certificateColumnWasEnabled = true;
-        private void OnTestCertificatesChanged(object x, SettingChangedEventArgs<bool> y)
+        private bool _certificateColumnWasEnabled = true;
+        private void OnTestCertificatesChanged(object? x, SettingChangedEventArgs<bool> y)
         {
             if (!y.NewValue)
             {
@@ -337,12 +239,12 @@ namespace BulkCrapUninstaller.Forms
 
             if (!_listView.FirstRefreshCompleted)
                 return;
-            if (y.NewValue) _uninstallerListPostProcesser.StartProcessingThread(_listView.FilteredUninstallers);
+            if (y.NewValue) _certificates.Scan(_listView.FilteredUninstallers);
             else
             {
-                _uninstallerListPostProcesser.StopProcessingThread();
+                _certificates.Stop();
 
-                SafeRefreshObjects(_listView.AllUninstallers.Where(u => u.IsCertificateValid(true).HasValue));
+                SafeRefreshObjects(_listView.AllUninstallers.Where(u => u.CertificateValid.HasValue));
             }
         }
 
@@ -356,25 +258,40 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void OnTreeMapSliceClicked(object sender, TreeMap.SliceClickedEventArgs args)
+        private void OnTreeMapActivated(ApplicationUninstallerEntry app, bool extend, Point? menuPosition)
         {
-            var list = args.Objects.ToList();
-
-            if (args.AddToSelection)
-                list.AddRange(uninstallerObjectListView.SelectedObjects.Cast<object>());
-
-            uninstallerObjectListView.SelectObjects(list);
-
-            uninstallerObjectListView.EnsureModelVisible(list.FirstOrDefault());
-            uninstallerObjectListView.Focus();
+            if (menuPosition == null || extend || !_listView.SelectedUninstallers.Any(item => ReferenceEquals(item, app)))
+            {
+                var list = new List<ApplicationUninstallerEntry> { app };
+                if (extend) list.AddRange(_listView.SelectedUninstallers.Where(item => !ReferenceEquals(item, app)));
+                if (uninstallerObjectListView.RowChecks) uninstallerObjectListView.SetChecks(list);
+                uninstallerObjectListView.SelectObjects(list);
+                uninstallerObjectListView.EnsureModelVisible(app);
+            }
+            if (menuPosition.HasValue) uninstallListContextMenuStrip.Show(menuPosition.Value);
         }
 
-        private void UpdateTreeMap(object sender, EventArgs args)
+        private void UpdateMapSelection()
         {
+            if (treeMap1.Visible) treeMap1.SetSelectedObjects(_listView.SelectedUninstallers);
+        }
+
+        private void UpdateTreeMap(object? sender, EventArgs args)
+        {
+            if (IsDisposed || Disposing) return;
+            var show = _setMan.Selected.Settings.ShowTreeMap && _listView.FilteredUninstallers.Any();
+            if (splitContainerListAndMap.Panel2Collapsed == show)
+                splitContainerListAndMap.Panel2Collapsed = !show;
+            if (!show || !treeMap1.Visible)
+            {
+                treeMap1.Clear();
+                return;
+            }
             treeMap1.Populate(_listView.FilteredUninstallers);
+            UpdateMapSelection();
         }
 
-        private void OnApplicationListVisibleItemsChanged(object sender, EventArgs e)
+        private void OnApplicationListVisibleItemsChanged(object? sender, EventArgs e)
         {
             UpdateListView();
         }
@@ -392,7 +309,7 @@ namespace BulkCrapUninstaller.Forms
             _listLegendWindow.UpdatePosition(uninstallerObjectListView);
         }
 
-        private void RefreshTitleBar(object sender, EventArgs e)
+        private void RefreshTitleBar(object? sender, EventArgs e)
         {
             var result = MainTitleBarText;
             if (!string.IsNullOrEmpty(advancedFilters1.CurrentListFileName) || advancedFilters1.UnsavedChanges)
@@ -404,30 +321,24 @@ namespace BulkCrapUninstaller.Forms
             Text = result;
         }
 
-
-
-
-
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
+            if (disposing && !IsDisposed)
             {
-                try
-                {
-                    components?.Dispose();
-                }
-                catch (NullReferenceException)
-                {
-
-                }
-
+                if (ReferenceEquals(PremadeDialogs.DefaultOwner, this)) PremadeDialogs.DefaultOwner = null;
+                _sizes?.Dispose();
+                _certificates?.Dispose();
+                _uninstallerListConfigurator?.Dispose();
                 _listView?.Dispose();
+                _listLegendWindow?.Dispose();
+                _filtersButton.Dispose();
+                _selectionSummary.Dispose();
+                components?.Dispose();
             }
-            try { base.Dispose(disposing); }
-            catch (InvalidOperationException) { }
+            base.Dispose(disposing);
         }
 
-        private void SearchCriteriaChanged(object sender, EventArgs e)
+        private void SearchCriteriaChanged(object? sender, EventArgs e)
         {
             _uninstallerListConfigurator.UpdateColumnFiltering(_listView.AllUninstallers.Any());
         }
@@ -468,26 +379,21 @@ namespace BulkCrapUninstaller.Forms
 
         internal static void OpenUrls(IEnumerable<Uri> urls)
         {
-            if (WindowsTools.IsNetworkAvailable())
+            var links = urls.Where(uri => uri is { IsAbsoluteUri: true, Scheme: "https" or "http", UserInfo.Length: 0 })
+                .DistinctBy(uri => uri.AbsoluteUri, StringComparer.Ordinal).ToList();
+            if (!MessageBoxes.OpenUrlsMessageBox(links.Count)) return;
+            try
             {
-                var urlList = urls as IList<Uri> ?? urls.ToList();
-                if (MessageBoxes.OpenUrlsMessageBox(urlList.Count))
-                {
-                    try
-                    {
-                        urlList.ForEach(x => Process.Start(new ProcessStartInfo(x.AbsoluteUri) { UseShellExecute = true }));
-                    }
-                    catch (Exception e)
-                    {
-                        MessageBoxes.OpenUrlError(e);
-                    }
-                }
+                foreach (var link in links)
+                    Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true })?.Dispose();
             }
-            else
-                MessageBoxes.NoNetworkConnected();
+            catch (Exception error) when (error is Win32Exception or InvalidOperationException)
+            {
+                MessageBoxes.OpenUrlError(error);
+            }
         }
 
-        private void aboutToolStripMenuItem_Click(object sender, EventArgs e)
+        private void aboutToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             using (var abox = new AboutBox())
             {
@@ -495,7 +401,7 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void advancedOperationsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void advancedOperationsToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
             var selectionCount = _listView.SelectedUninstallerCount;
             openKeyInRegeditToolStripMenuItem.Enabled = selectionCount == 1;
@@ -504,37 +410,11 @@ namespace BulkCrapUninstaller.Forms
             msiUninstalltoolStripMenuItem.Enabled = selectionCount == 1;
 
             var autostart = _listView.SelectedUninstallers.Any(
-                u => u.StartupEntries != null && u.StartupEntries.Any(se => !se.Disabled));
+                u => u.StartupEntries.Any(se => se.BelongsTo(u) && se.CanModify && !se.Disabled));
             disableAutostartToolStripMenuItem.Enabled = autostart;
-
-
-            var ownershipList = takeOwnershipToolStripMenuItem.DropDownItems.Cast<ToolStripItem>().ToList();
-            takeOwnershipToolStripMenuItem.DropDownItems.Clear();
-            foreach (var dropDownItem in ownershipList)
-                dropDownItem.Dispose();
-
-            takeOwnershipToolStripMenuItem.DropDownItems.AddRange(
-                _listView.SelectedUninstallers
-                .SelectMany(x => new[] { x.InstallLocation, x.UninstallerLocation })
-                .Where(dir => !string.IsNullOrEmpty(dir))
-                .DistinctBy(x => x.ToLowerInvariant())
-                .OrderBy(x => x)
-                .Select(dir => (ToolStripItem)new ToolStripMenuItem(dir, null, (obj, args) => TakeOwnership(dir)))
-                .ToArray());
         }
 
-        private static void TakeOwnership(string directoryPath)
-        {
-            PremadeDialogs.StartProcessSafely("cmd.exe", $"/c takeown /f \"{directoryPath}\" && icacls \"{directoryPath}\" /grant administrators:F && pause");
-        }
-
-        private void BackgroundSearchForUpdates()
-        {
-            UpdateGrabber.AutoUpdate(() => _listView.FirstRefreshCompleted,
-                v => this.SafeInvoke(() => UpdateGrabber.AskAndBeginUpdate(v)));
-        }
-
-        private void basicOperationsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void basicOperationsToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
             var selectionCount = _listView.SelectedUninstallerCount;
             uninstallToolStripMenuItem.Enabled = selectionCount > 0;
@@ -548,7 +428,6 @@ namespace BulkCrapUninstaller.Forms
         {
             var settings = _setMan.Selected;
 
-
             settings.BindControl(displayToolbarToolStripMenuItem, x => x.ToolbarsShowToolbar, this);
             settings.BindControl(displaySettingsToolStripMenuItem, x => x.ToolbarsShowSettings, this);
             settings.BindControl(useSystemThemeToolStripMenuItem, x => x.WindowUseSystemTheme, this);
@@ -560,7 +439,7 @@ namespace BulkCrapUninstaller.Forms
                 x => x.ToolbarsShowSettings, this);
             settings.Subscribe((x, y) => toolStrip.Visible = y.NewValue,
                 x => x.ToolbarsShowToolbar, this);
-            settings.Subscribe((x, y) => _styleController.SetStyles(y.NewValue),
+            settings.Subscribe((x, y) => ApplySystemStyles(this, y.NewValue),
                 x => x.WindowUseSystemTheme, this);
             settings.Subscribe((x, y) => statusStrip1.Visible = y.NewValue,
                 x => x.ToolbarsShowStatusbar, this);
@@ -569,14 +448,7 @@ namespace BulkCrapUninstaller.Forms
             {
                 if (_listView.CheckIsAppDisposed()) return;
 
-                try
-                {
-                    uninstallerObjectListView.CheckBoxes = y.NewValue;
-                }
-                catch (InvalidOperationException)
-                {
-
-                }
+                uninstallerObjectListView.RowChecks = y.NewValue;
                 _listView.RefreshList();
                 uninstallerObjectListView_SelectedChanged(this, EventArgs.Empty);
             }, x => x.UninstallerListUseCheckboxes, this);
@@ -595,7 +467,6 @@ namespace BulkCrapUninstaller.Forms
             settings.Subscribe(RefreshList, x => x.FilterShowProtected, this);
             settings.Subscribe(RefreshList, x => x.FilterShowStoreApps, this);
             settings.Subscribe(RefreshList, x => x.FilterShowWinFeatures, this);
-            settings.Subscribe(RefreshList, x => x.FilterShowTweaks, this);
 
             settings.Subscribe((sender, args) =>
             {
@@ -606,69 +477,87 @@ namespace BulkCrapUninstaller.Forms
             }, x => x.MiscUserRatings, this);
         }
 
-        private void RefreshSidebarVisibility(object sender, EventArgs e)
+        private void RefreshSidebarVisibility(object? sender, EventArgs e)
         {
-            this.BeginControlUpdate();
             SuspendLayout();
-            bool ulistOpen = IsAdvancedFilteringEnabled;
-            splitContainer1.Panel1Collapsed = !ulistOpen;
-            splitContainer1.Panel1.Enabled = ulistOpen;
+            try
+            {
+                bool ulistOpen = IsAdvancedFilteringEnabled;
+                splitContainer1.Panel1Collapsed = !ulistOpen;
+                splitContainer1.Panel1.Enabled = ulistOpen;
 
-            var sidebarOpen = _setMan.Selected.Settings.ToolbarsShowSettings && !ulistOpen;
-            settingsSidebarPanel.Visible = sidebarOpen;
-            settingsSidebarPanel.Enabled = sidebarOpen;
+                var sidebarOpen = _setMan.Selected.Settings.ToolbarsShowSettings && !ulistOpen;
+                _filtersButton.Checked = sidebarOpen;
+                _filtersButton.Enabled = !ulistOpen;
+                settingsSidebarPanel.Visible = sidebarOpen;
+                settingsSidebarPanel.Enabled = sidebarOpen;
 
-            OnApplicationListVisibleItemsChanged(sender, e);
-
-            ResumeLayout();
-            this.EndControlUpdate();
+                OnApplicationListVisibleItemsChanged(sender, e);
+            }
+            finally { ResumeLayout(true); }
         }
 
         private bool IsAdvancedFilteringEnabled => advancedFilters1.CurrentList != null;
 
-        private void checkForUpdatesToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void checkForUpdatesToolStripMenuItem_Click(object? sender, EventArgs e) =>
+            await CheckForUpdatesAsync(true).ConfigureAwait(true);
+
+        private async System.Threading.Tasks.Task CheckForUpdatesAsync(bool manual)
         {
-            if (WindowsTools.IsNetworkAvailable())
+            if (!checkForUpdatesToolStripMenuItem.Enabled) return;
+            checkForUpdatesToolStripMenuItem.Enabled = false;
+            try
             {
-                LockApplication(true);
-                UpdateGrabber.LookForUpdates();
-                LockApplication(false);
+                var version = await UpdateGrabber.CheckLatestVersionAsync().ConfigureAwait(true);
+                if (IsDisposed || Disposing || (!manual && !Settings.Default.MiscCheckForUpdates)) return;
+                if (version > Program.AssemblyVersion)
+                {
+                    if (MessageBoxes.UpdateAskToDownload(version))
+                        PremadeDialogs.StartProcessSafely(ProjectLinks.LatestRelease.AbsoluteUri);
+                }
+                else if (manual) MessageBoxes.UpdateUptodate();
             }
-            else
-                MessageBoxes.NoNetworkConnected();
+            catch (Exception error) when (error is System.Net.Http.HttpRequestException or OperationCanceledException or InvalidDataException)
+            {
+                if (manual && !IsDisposed && !Disposing) MessageBoxes.UpdateFailed(error.Message);
+            }
+            finally
+            {
+                if (!IsDisposed && !Disposing) checkForUpdatesToolStripMenuItem.Enabled = true;
+            }
         }
 
-        private void cleanUpProgramFilesToolStripMenuItem_Click(object sender, EventArgs e)
+        private void cleanUpProgramFilesToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             _appUninstaller.SearchForAndRemoveProgramFilesJunk();
         }
 
-        private void ClipboardCopyFullInformation(object x, EventArgs y)
+        private void ClipboardCopyFullInformation(object? x, EventArgs y)
         {
             ImportExport.CopyFullInformationToClipboard(_listView.SelectedUninstallers);
         }
 
-        private void ClipboardCopyGuids(object x, EventArgs y)
+        private void ClipboardCopyGuids(object? x, EventArgs y)
         {
             ImportExport.CopyGuidsToClipboard(_listView.SelectedUninstallers);
         }
 
-        private void ClipboardCopyProgramName(object x, EventArgs y)
+        private void ClipboardCopyProgramName(object? x, EventArgs y)
         {
             ImportExport.CopyNamesToClipboard(_listView.SelectedUninstallers);
         }
 
-        private void ClipboardCopyRegistryPath(object x, EventArgs y)
+        private void ClipboardCopyRegistryPath(object? x, EventArgs y)
         {
             ImportExport.CopyRegKeysToClipboard(_listView.SelectedUninstallers);
         }
 
-        private void ClipboardCopyUninstallString(object x, EventArgs y)
+        private void ClipboardCopyUninstallString(object? x, EventArgs y)
         {
             ImportExport.CopyUninstallStringsToClipboard(_listView.SelectedUninstallers);
         }
 
-        private void createBackupFileDialog_FileOk(object sender, CancelEventArgs e)
+        private void createBackupFileDialog_FileOk(object? sender, CancelEventArgs e)
         {
             if (!_listView.SelectedUninstallers.Any())
             {
@@ -678,88 +567,99 @@ namespace BulkCrapUninstaller.Forms
 
             try
             {
-                RegistryTools.ExportRegistry(createBackupFileDialog.FileName,
-                    _listView.SelectedUninstallers.Select(x => x.RegistryPath));
+                RegistryBackup.Export(createBackupFileDialog.FileName,
+                    _listView.SelectedUninstallers.Select(x => x.RegistryPath), overwrite: true);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (AppUninstaller.IsOperationFailure(ex))
             {
                 MessageBoxes.ExportFailed(ex.Message, this);
                 e.Cancel = true;
             }
         }
 
-        private void CreateRegistryBackup(object sender, EventArgs e)
+        private void CreateRegistryBackup(object? sender, EventArgs e)
         {
             createBackupFileDialog.ShowDialog();
         }
 
-        private void DeleteRegistryEntries(object sender, EventArgs eventArgs)
+        private void DeleteRegistryEntries(object? sender, EventArgs eventArgs)
         {
-            if (_listView.SelectedUninstallerCount == 0)
-                return;
-
-            var items = _listView.SelectedUninstallers.ToArray();
-            var protectedItems = items.Where(x => x.IsProtected).ToArray();
-
-            if (!_setMan.Selected.Settings.AdvancedDisableProtection && protectedItems.Any())
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null) return;
+            ActivityHistory.Current.Record(ReportActivity.ReviewRegistrations);
+            var snapshot = _listView.Snapshot;
+            if (!snapshot.CanClean || !_listView.HasCurrentSources)
             {
-                var affectedKeyNames = protectedItems.Select(x => x.DisplayName).ToArray();
-                if (MessageBoxes.ProtectedItemsWarningQuestion(affectedKeyNames) == MessageBoxes.PressedButton.Cancel)
-                    return;
-
-                items = _listView.SelectedUninstallers.Where(x => !x.IsProtected).ToArray();
+                MessageBoxes.IncompleteScan(true, snapshot.Warnings);
+                return;
             }
 
-            if (!items.Any() || !MessageBoxes.DeleteRegKeysConfirmation(items.Select(x => x.DisplayName).ToArray()))
-                return;
+            var targets = _listView.SelectedUninstallers.Where(app => app.IsRegistered).ToArray();
+            if (targets.Length == 0) return;
+            var protectedItems = targets.Where(x => x.IsProtected).Select(x => x.DisplayName).ToArray();
+            if (protectedItems.Length != 0)
+            {
+                if (MessageBoxes.ProtectedItemsWarningQuestion(protectedItems) == MessageBoxes.PressedButton.Cancel)
+                    return;
+                targets = targets.Where(x => !x.IsProtected).ToArray();
+                if (targets.Length == 0) return;
+            }
 
-            _listView.InvalidateInventory();
+            var started = false;
             try
             {
-                foreach (var item in items)
+                var review = CleanupReview.ForRegistrations(snapshot, targets);
+                if (!review.CanDelete(snapshot))
                 {
-                    try
-                    {
-                        if (item.IsRegistered) RegistryTools.RemoveRegistryKey(item.RegistryPath);
-                    }
-                    catch (Exception ex) { PremadeDialogs.GenericError(ex); }
+                    MessageBoxes.IncompleteScan(false, review.Warnings);
+                    return;
                 }
+                var labels = targets.Select(x => x.DisplayName + Environment.NewLine + x.RegistryPath).ToArray();
+                if (!MessageBoxes.DeleteRegKeysConfirmation(labels) || _setMan.Selected.Settings.AdvancedSimulate ||
+                    !_listView.HasCurrentSources) return;
+                started = review.TryBeginRemoval(_listView.Snapshot, review.Candidates, _listView.InvalidateInventory);
+                if (started)
+                    foreach (var action in review.Actions) review.Process(action);
             }
-            finally { _listView.InitiateListRefresh(); }
+            catch (Exception ex) when (AppUninstaller.IsOperationFailure(ex)) { PremadeDialogs.GenericError(ex); }
+            finally
+            {
+                if (started) _listView.InitiateListRefresh();
+            }
         }
 
-        private void donateButton_Click(object sender, EventArgs e)
-        {
-            OpenUrls(new[] { new Uri(Resources.DonateLink) });
-        }
-
-        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+        private void exitToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             Close();
         }
 
-        private void exportDialog_FileOk(object sender, CancelEventArgs e)
+        private void exportDialog_FileOk(object? sender, CancelEventArgs e)
         {
             if (!AppUninstaller.ExportUninstallers(_listView.SelectedUninstallers, exportDialog.FileName))
                 e.Cancel = true;
         }
 
-        private void exportSelectedToolStripMenuItem_Click(object sender, EventArgs e)
+        private void exportSelectedToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             exportDialog.ShowDialog();
         }
 
-        private void fileToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void fileToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
             var anySelected = _listView.SelectedUninstallerCount > 0;
+            toolStripButtonUninstall.Enabled = anySelected;
+            toolStripButton2.Enabled = anySelected;
+            toolStripButtonProperties.Enabled = anySelected;
+            toolStripButtonSelNone.Enabled = anySelected;
+            RefreshSelectionSummary();
             exportSelectedToolStripMenuItem.Enabled = anySelected;
-            exportToABatchUninstallScriptToolStripMenuItem.Enabled = anySelected;
+            saveSelectionMenuItem.Enabled = anySelected && _listView.SelectedUninstallers.All(UninstallList.CanExport);
 
             exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Enabled =
                 _listView.SelectedUninstallers.Any(x => x.UninstallerKind == UninstallerType.StoreApp);
         }
 
-        private void HandleListViewMenuKeystroke(object sender, KeyEventArgs e)
+        private void HandleListViewMenuKeystroke(object? sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Apps)
             {
@@ -771,57 +671,27 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void helpToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void helpToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
 
             uninstallBCUninstallToolstripMenuItem.Enabled = Program.IsInstalled;
         }
 
-        private void MainWindow_FormClosed(object sender, FormClosedEventArgs e)
+        private void MainWindow_FormClosed(object? sender, FormClosedEventArgs e)
         {
+            ClearDisabledCache();
             _setMan.SaveSettings();
-            SystemRestore.CancelSysRestore();
         }
 
-        private void MainWindow_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if (e.CloseReason != CloseReason.UserClosing || _setMan.Selected.Settings.MiscFirstRun ||
-                !WindowsTools.IsNetworkAvailable())
-                return;
-
-            if (!_setMan.Selected.Settings.MiscFeedbackNagNeverShow)
-            {
-                if (!_setMan.Selected.Settings.MiscFeedbackNagShown &&
-                    DateTime.Now - Process.GetCurrentProcess().StartTime > TimeSpan.FromMinutes(3))
-                {
-                    FeedbackBox.ShowFeedbackBox(this, true);
-                }
-
-
-                _setMan.Selected.Settings.MiscFeedbackNagShown = !_setMan.Selected.Settings.MiscFeedbackNagShown;
-            }
-        }
-
-        private void MainWindow_Shown(object sender, EventArgs e)
+        private void MainWindow_Shown(object? sender, EventArgs e)
         {
             _setMan.Selected.SendUpdates();
 
-
-            try
-            {
-                ResumeLayout();
-            }
-            catch (ObjectDisposedException)
-            {
-                Application.DoEvents();
-                ResumeLayout();
-            }
-
+            if (IsDisposed || Disposing) return;
+            ResumeLayout();
             _listView.InitiateListRefresh();
 
-            settingsSidebarPanel.Width = propertiesSidebar.GetSuggestedWidth() +
-                settingsSidebarPanel.Padding.Left +
-                settingsSidebarPanel.Padding.Right;
+            settingsSidebarPanel.Width = Math.Min(Width / 2, propertiesSidebar.GetSuggestedWidth() + settingsSidebarPanel.Padding.Horizontal);
         }
 
         private void SetupAndShowLegendWindow()
@@ -846,54 +716,36 @@ namespace BulkCrapUninstaller.Forms
             };
         }
 
-        private void msiInstallContextMenuStripItem_Click(object sender, EventArgs e)
+        private void msiInstallContextMenuStripItem_Click(object? sender, EventArgs e)
         {
             _appUninstaller.UninstallUsingMsi(MsiUninstallModes.InstallModify, _listView.SelectedUninstallers);
         }
 
-        private void msiQuietUninstallContextMenuStripItem_Click(object sender, EventArgs e)
+        private void msiQuietUninstallContextMenuStripItem_Click(object? sender, EventArgs e)
         {
             _appUninstaller.UninstallUsingMsi(MsiUninstallModes.QuietUninstall, _listView.SelectedUninstallers);
         }
 
-        private void msiUninstallContextMenuStripItem_Click(object sender, EventArgs e)
+        private void msiUninstallContextMenuStripItem_Click(object? sender, EventArgs e)
         {
             _appUninstaller.UninstallUsingMsi(MsiUninstallModes.Uninstall, _listView.SelectedUninstallers);
         }
 
-        private void OnFirstApplicationStart()
+        private void OpenAssociatedWebPage(object? sender, EventArgs eventArgs)
         {
-            StartSetupWizard(false);
-
-
-            BackgroundSearchForUpdates();
-        }
-
-        private void OpenAssociatedWebPage(object sender, EventArgs eventArgs)
-        {
-            var urls = _listView.SelectedUninstallers.Select(y => y.GetAboutUri()).Where(x => x != null).ToList();
+            var urls = _listView.SelectedUninstallers.Select(y => y.GetAboutUri()).OfType<Uri>();
 
             OpenUrls(urls);
         }
 
-        private void OpenDebugWindow(object sender, EventArgs e)
-        {
-            if (_debugWindow == null || _debugWindow.IsDisposed)
-            {
-                _debugWindow = new DebugWindow(this, _listView, _appUninstaller);
-            }
-
-            _debugWindow.Show();
-        }
-
-        private void OpenInRegedit(object sender, EventArgs e)
+        private void OpenInRegedit(object? sender, EventArgs e)
         {
             var targetEntry = _listView.SelectedUninstallers.FirstOrDefault(x => x.RegKeyStillExists());
-            if (targetEntry != null)
+            if (targetEntry?.RegistryPath is { } path)
             {
                 try
                 {
-                    RegistryTools.OpenRegKeyInRegedit(targetEntry.RegistryPath);
+                    RegistryTools.OpenRegKeyInRegedit(path);
                 }
                 catch (IOException ex)
                 {
@@ -902,88 +754,68 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void OpenInstallationSource(object sender, EventArgs eventArgs) =>
-            OpenDirectories(_listView.SelectedUninstallers.Select(x => x.InstallSource).Where(x => x.IsNotEmpty()), OpenFolder);
+        private void OpenInstallationSource(object? sender, EventArgs eventArgs) =>
+            InventoryFolders.Open(_listView.SelectedUninstallers.Select(x => x.InstallSource));
 
-        private void OpenInstallLocation(object sender, EventArgs eventArgs) =>
-            OpenDirectories(_listView.SelectedUninstallers.Select(x => x.InstallLocation).Where(x => x.IsNotEmpty()), OpenFolder);
+        private void OpenInstallLocation(object? sender, EventArgs eventArgs) =>
+            InventoryFolders.Open(_listView.SelectedUninstallers.Select(x => x.InstallLocation));
 
-        private void OpenUninstallerLocation(object sender, EventArgs eventArgs) =>
-            OpenDirectories(_listView.SelectedUninstallers.Where(x => x.UninstallerFullFilename.IsNotEmpty()), item =>
-            {
-                if (File.Exists(item.UninstallerFullFilename))
-                    WindowsTools.OpenExplorerFocusedOnObject(item.UninstallerFullFilename);
-                else
-                    OpenFolder(item.UninstallerLocation);
-            });
+        private void OpenUninstallerLocation(object? sender, EventArgs eventArgs) =>
+            InventoryFolders.Open(_listView.SelectedUninstallers.Select(x => x.UninstallerFullFilename), selectFile: true);
 
-        private static void OpenFolder(string path) =>
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-
-        private static void OpenDirectories<T>(IEnumerable<T> entries, Action<T> open)
-        {
-            var targets = entries.ToList();
-            if (!MessageBoxes.OpenDirectoriesMessageBox(targets.Count)) return;
-            try
-            {
-                targets.ForEach(open);
-            }
-            catch (Exception ex)
-            {
-                MessageBoxes.OpenDirectoryError(ex);
-            }
-        }
-
-        private void openProgramsAndFeaturesToolStripMenuItem_Click(object sender, EventArgs e)
+        private void openProgramsAndFeaturesToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             try
             {
-                WindowsTools.OpenControlPanelApplet(ControlPanelCanonicalNames.ProgramsAndFeatures);
+                using var settings = Process.Start(WindowsCommands.InstalledApps());
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ExternalFailure.Deployment(ex))
             {
                 PremadeDialogs.GenericError(ex);
             }
         }
 
-        private void OpenProperties(object sender, EventArgs eventArgs)
+        private void OpenProperties(object? sender, EventArgs eventArgs)
         {
             if (_listView.SelectedUninstallerCount == 0) return;
 
             using (var propertiesWindow = new PropertiesWindow())
             {
-                propertiesWindow.ShowPropertiesDialog(_listView.SelectedUninstallers);
+                propertiesWindow.ShowPropertiesDialog(this, _listView.SelectedUninstallers);
             }
         }
 
-        private void OpenSubmitFeedbackWindow(object sender, EventArgs e)
+        private void ReportIssue(object? sender, EventArgs e)
         {
-            FeedbackBox.ShowFeedbackBox(this, false);
+            GitHubIssue.Report();
         }
 
-        private void OpenUninstallLists(object sender, EventArgs e)
+        private void OpenUninstallLists(object? sender, EventArgs e)
         {
             advancedFilters1.LoadUninstallList();
         }
 
-        private void RefreshList(object sender, EventArgs e)
+        private void RefreshList(object? sender, EventArgs e)
         {
             _listView.RefreshList();
         }
 
-        private void RefreshStatusbarTotalLabel(object sender, EventArgs e)
+        private void RefreshStatusbarTotalLabel(object? sender, EventArgs e)
         {
-            toolStripLabelTotal.Text = string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_Total,
+            RefreshSelectionSummary();
+            toolStripLabelTotal.Text = UiText.Format(Localisable.MainWindow_Statusbar_Total,
                 _listView.FilteredUninstallers.Count(), _listView.GetFilteredSize());
         }
 
-        private void ReloadUninstallers(object sender, EventArgs e)
+        private void ReloadUninstallers(object? sender, EventArgs e)
         {
             _listView.InitiateListRefresh();
         }
 
-        private void RenameEntries(object sender, EventArgs eventArgs)
+        private void RenameEntries(object? sender, EventArgs eventArgs)
         {
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null) return;
             var selectedUninstallers = _listView.SelectedUninstallers.ToList();
             if (selectedUninstallers.Count != 1)
             {
@@ -1005,16 +837,17 @@ namespace BulkCrapUninstaller.Forms
                 return;
             }
 
-            if (StringEditBox.ShowDialog(string.Format(CultureInfo.InvariantCulture, Localisable.MainWindow_Rename_Description, selected.DisplayName),
+            if (StringEditBox.ShowDialog(UiText.Format(Localisable.MainWindow_Rename_Description, selected.DisplayName),
                                          Localisable.MainWindow_Rename_Title, selected.DisplayName, Buttons.ButtonOk, Buttons.ButtonCancel,
                                          out var output))
             {
+                if (_setMan.Selected.Settings.AdvancedSimulate) return;
                 _listView.InvalidateInventory();
                 try
                 {
                     if (!selected.Rename(output)) MessageBoxes.InvalidNewEntryName();
                 }
-                catch (Exception exception)
+                catch (Exception exception) when (AppUninstaller.IsOperationFailure(exception))
                 {
                     PremadeDialogs.GenericError(exception);
                 }
@@ -1022,17 +855,17 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void ResetSettingsDialog(object sender, EventArgs e)
+        private void ResetSettingsDialog(object? sender, EventArgs e)
         {
             _setMan.ResetSettingsDialog();
         }
 
-        private void RunAdvancedUninstall(object sender, EventArgs e)
+        private void RunAdvancedUninstall(object? sender, EventArgs e)
         {
             var items = _listView.SelectedUninstallers.ToArray();
             var protectedItems = items.Where(x => x.IsProtected).ToArray();
 
-            if (!_setMan.Selected.Settings.AdvancedDisableProtection && protectedItems.Any())
+            if (!_setMan.Selected.Settings.AdvancedDisableProtection && protectedItems.Length > 0)
             {
                 var affectedKeyNames = protectedItems.Select(x => x.DisplayName).ToArray();
                 if (MessageBoxes.ProtectedItemsWarningQuestion(affectedKeyNames) == MessageBoxes.PressedButton.Cancel)
@@ -1041,7 +874,7 @@ namespace BulkCrapUninstaller.Forms
                 items = _listView.SelectedUninstallers.Where(x => !x.IsProtected).ToArray();
             }
 
-            if (!items.Any())
+            if (items.Length == 0)
             {
                 MessageBoxes.NoUninstallersSelectedInfo();
                 return;
@@ -1050,86 +883,35 @@ namespace BulkCrapUninstaller.Forms
             _appUninstaller.AdvancedUninstall(items);
         }
 
-        private void RunLoudUninstall(object x, EventArgs y)
+        private void RunLoudUninstall(object? x, EventArgs y)
         {
             _appUninstaller.RunUninstall(_listView.SelectedUninstallers, false);
         }
 
-        private void RunQuietUninstall(object x, EventArgs y)
+        private void RunQuietUninstall(object? x, EventArgs y)
         {
             _appUninstaller.RunUninstall(_listView.SelectedUninstallers, true);
         }
 
-        private void searchToolStripMenuItem_Click(object sender, EventArgs e)
+        private void searchToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-            if (!_setMan.Selected.Settings.ToolbarsShowSettings)
-                _setMan.Selected.Settings.ToolbarsShowSettings = true;
             filterEditor1.FocusSearchbox();
         }
 
-        private void settingsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void settingsToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             using (var sw = new SettingsWindow())
-                sw.ShowDialog();
+                sw.ShowDialog(this);
             if (!_listView.HasCurrentSources) _listView.InitiateListRefresh();
         }
 
-        private void SetupHotkeys()
+        private void toolsToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
-
-            globalHotkeys1.Add(new HotkeyEntry(Keys.F5, reloadUninstallersToolStripMenuItem));
-            globalHotkeys1.Add(new HotkeyEntry(Keys.O, false, true, false, loadUninstallerListToolStripMenuItem));
-            globalHotkeys1.Add(new HotkeyEntry(Keys.F4, true, false, false, exitToolStripMenuItem));
-
-
-            globalHotkeys1.Add(new HotkeyEntry(Keys.F, false, true, false, searchToolStripMenuItem_Click, null));
-            globalHotkeys1.Add(new HotkeyEntry(Keys.F3, searchToolStripMenuItem));
-
-
-            globalHotkeys1.Add(new HotkeyEntry(Keys.Delete, uninstallToolStripMenuItem,
-                () => !_listView.CheckIsAppDisposed() && uninstallerObjectListView.ContainsFocus));
-            globalHotkeys1.Add(new HotkeyEntry(Keys.Delete, false, false, true, quietUninstallToolStripMenuItem,
-                () => !_listView.CheckIsAppDisposed() && uninstallerObjectListView.ContainsFocus));
-            globalHotkeys1.Add(new HotkeyEntry(Keys.C, false, true, false, copyFullInformationToolStripMenuItem,
-                () => !_listView.CheckIsAppDisposed() && uninstallerObjectListView.ContainsFocus));
-            globalHotkeys1.Add(new HotkeyEntry(Keys.Enter, true, false, false, propertiesToolStripMenuItem,
-                () => !_listView.CheckIsAppDisposed() && uninstallerObjectListView.ContainsFocus));
-
-
-            globalHotkeys1.Add(new HotkeyEntry(Keys.Delete, false, true, true, manualUninstallToolStripMenuItem,
-                () => !_listView.CheckIsAppDisposed() && uninstallerObjectListView.ContainsFocus));
-            globalHotkeys1.Add(new HotkeyEntry(Keys.B, false, true, false, createBackupToolStripMenuItem,
-                () => !_listView.CheckIsAppDisposed() && uninstallerObjectListView.ContainsFocus));
-            globalHotkeys1.Add(new HotkeyEntry(Keys.R, false, true, false, openKeyInRegeditToolStripMenuItem,
-                () => !_listView.CheckIsAppDisposed() && uninstallerObjectListView.ContainsFocus));
-
-
-            globalHotkeys1.Add(new HotkeyEntry(Keys.P, false, true, false, settingsToolStripMenuItem_Click,
-                settingsToolStripMenuItem));
-        }
-
-        private void OnClickStartSetupWizard(object sender, EventArgs e)
-        {
-            StartSetupWizard(true);
-        }
-
-        private void StartSetupWizard(bool canExit)
-        {
-            using (var wizard = new FirstStartBox(canExit))
-            {
-                wizard.StartPosition = FormStartPosition.CenterParent;
-                wizard.ShowDialog(this);
-            }
-        }
-
-        private void toolsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
-        {
-            viewWindowsFeaturesToolStripMenuItem.Enabled = DismTools.DismIsAvailable;
-            tryToInstallNETV35ToolStripMenuItem.Enabled = DismTools.DismIsAvailable && !WindowsTools.CheckNetFramework35Installed();
+            viewWindowsFeaturesToolStripMenuItem.Enabled = WindowsFeatureFactory.IsAvailable;
             createRestorePointToolStripMenuItem.Enabled = SysRestore.SysRestoreAvailable();
         }
 
-        private void toolStripLabelStatus_TextChanged(object sender, EventArgs e)
+        private void toolStripLabelStatus_TextChanged(object? sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(toolStripLabelStatus.Text))
             {
@@ -1139,25 +921,15 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void uninstallBCUninstallToolstripMenuItem_Click(object sender, EventArgs e)
+        private void uninstallBCUninstallToolstripMenuItem_Click(object? sender, EventArgs e)
         {
             _appUninstaller.AskToSelfUninstall();
         }
 
-        private void uninstallerObjectListView_CellEditStarting(object sender, CellEditEventArgs e)
+        private void uninstallerObjectListView_CellDoubleClick(object? sender, CellEventArgs<ApplicationUninstallerEntry> e)
         {
-            e.Cancel = true;
-
-            if (_ignoreCellEdit || e.RowObject == null)
-                return;
-
-            _ignoreCellEdit = true;
-
-            if (uninstallerObjectListView.CheckBoxes && !uninstallerObjectListView.IsChecked(e.RowObject))
-            {
-                uninstallerObjectListView.UncheckAll();
-                uninstallerObjectListView.CheckObject(e.RowObject);
-            }
+            if (uninstallerObjectListView.RowChecks && !uninstallerObjectListView.Rows.IsChecked(e.Model))
+                uninstallerObjectListView.SetChecks([e.Model]);
 
             switch (Settings.Default.UninstallerListDoubleClickAction)
             {
@@ -1170,44 +942,38 @@ namespace BulkCrapUninstaller.Forms
                     RunLoudUninstall(sender, e);
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(UninstallerListDoubleClickAction), Settings.Default.UninstallerListDoubleClickAction, "Unhandled value");
+                    // A damaged setting must never trigger an uninstall.
+                    return;
             }
 
-
         }
 
-        private void uninstallerObjectListView_CellRightClick(object sender, CellRightClickEventArgs e)
+        private void uninstallerObjectListView_CellRightClick(object? sender, CellEventArgs<ApplicationUninstallerEntry> e)
         {
-            if (e.Model == null)
-                return;
-
-            if (uninstallerObjectListView.CheckBoxes && !uninstallerObjectListView.IsChecked(e.Model))
-            {
-
-                uninstallerObjectListView.CheckObject(e.Model);
-            }
+            if (uninstallerObjectListView.RowChecks && !uninstallerObjectListView.Rows.IsChecked(e.Model))
+                uninstallerObjectListView.SetChecks([e.Model]);
         }
 
-        private void uninstallerObjectListView_Click(object sender, EventArgs e)
+        private void uninstallerObjectListView_KeyDown(object? sender, KeyEventArgs e)
         {
-            _ignoreCellEdit = false;
+            if (e.Modifiers == Keys.None) e.SuppressKeyPress = _listView.SelectItemFromKeystroke(e.KeyCode);
         }
 
-        private void uninstallerObjectListView_KeyDown(object sender, KeyEventArgs e)
+        private void uninstallerObjectListView_SelectedChanged(object? sender, EventArgs e)
         {
-            e.SuppressKeyPress = _listView.SelectItemFromKeystroke(e.KeyCode);
-        }
-
-        private void uninstallerObjectListView_SelectedChanged(object sender, EventArgs e)
-        {
+            if (_listView == null) return;
             toolStripLabelStatus.Text = _listView.SelectedUninstallerCount > 0
-                ? string.Format(CultureInfo.CurrentCulture, Localisable.MainWindow_Statusbar_StatusSelection, _listView.SelectedUninstallerCount)
+                ? UiText.Format(Localisable.MainWindow_Statusbar_StatusSelection, _listView.SelectedUninstallerCount)
                 : string.Empty;
 
             toolStripLabelSize.Text = _listView.GetSelectedSize().ToString();
 
-
             var anySelected = _listView.SelectedUninstallerCount > 0;
+            toolStripButtonUninstall.Enabled = anySelected;
+            toolStripButton2.Enabled = anySelected;
+            toolStripButtonProperties.Enabled = anySelected;
+            toolStripButtonSelNone.Enabled = anySelected;
+            RefreshSelectionSummary();
             basicOperationsToolStripMenuItem.Enabled = anySelected;
             advancedOperationsToolStripMenuItem.Enabled = anySelected;
 
@@ -1215,7 +981,7 @@ namespace BulkCrapUninstaller.Forms
                 _listView.SelectedUninstallers.Count(x => !string.IsNullOrEmpty(x.ModifyPath)) == 1;
         }
 
-        private void UpdateUninstallListContextMenuStrip(object sender, CancelEventArgs e)
+        private void UpdateUninstallListContextMenuStrip(object? sender, CancelEventArgs e)
         {
             if (_listView.SelectedUninstallerCount == 0)
             {
@@ -1243,51 +1009,27 @@ namespace BulkCrapUninstaller.Forms
             runToolStripMenuItem.DropDownItems.Clear();
             runToolStripMenuItem.Enabled = actions.Executables.Count > 0;
             foreach (var executable in actions.Executables)
-                runToolStripMenuItem.DropDownItems.Add(executable);
+                runToolStripMenuItem.DropDownItems.Add(new ToolStripMenuItem(executable) { Tag = executable });
         }
 
-        private void UsageTrackerSendData()
+        internal void StopInventoryReaders()
         {
-            if (_setMan.Selected.Settings.MiscSendStatistics)
-            {
-                UsageManager.FinishCollectingData();
-
-                if (Program.EnableDebug || !WindowsTools.IsNetworkAvailable()) return;
-
-                var count = UsageManager.AppLaunchCount;
-
-
-                if (count != 2 && (count <= 0 || count % 5 != 0)) return;
-
-                try
-                {
-                    UsageManager.SendUsageData();
-                }
-                catch
-                {
-
-                }
-            }
-            else
-            {
-                UsageManager.RemoveStoredData();
-            }
+            _sizes.Stop();
+            _certificates.Stop();
         }
 
-        private void listView_ListRefreshIsRunningChanged(object sender,
+        private void listView_ListRefreshIsRunningChanged(object? sender,
             UninstallerListViewUpdater.ListRefreshEventArgs e)
         {
             if (e.RefreshIsRunning)
             {
-                _uninstallerListPostProcesser.StopProcessingThread();
+                StopInventoryReaders();
                 return;
             }
-
 
             _categories = new ApplicationCategories(_listView.AllUninstallers);
             propertiesSidebar.StoreAppsEnabled = _categories.StoreApps;
             propertiesSidebar.WinFeaturesEnabled = _categories.WindowsFeatures;
-            propertiesSidebar.ShowTweaksEnabled = _categories.Tweaks;
             propertiesSidebar.OrphansEnabled = _categories.Orphans;
             propertiesSidebar.ProtectedEnabled = _categories.Protected;
             propertiesSidebar.SysCompEnabled = _categories.SystemComponents;
@@ -1296,32 +1038,8 @@ namespace BulkCrapUninstaller.Forms
 
             if (e.FirstRefresh)
             {
-                _setMan.LoadSorting();
-
-                var dir = StartupArgumentTools.GetStartupUninstallListPath(Environment.GetCommandLineArgs());
-                if (!string.IsNullOrEmpty(dir))
-                {
-                    try
-                    {
-                        advancedFilters1.LoadUninstallList(dir);
-                    }
-                    catch (Exception ex)
-                    { PremadeDialogs.GenericError(ex); }
-                }
-                if (advancedFilters1.CurrentList == null && _setMan.Selected.Settings.MiscAutoLoadDefaultList)
-                {
-                    try
-                    {
-                        var defaultUninstallListPath = Path.Combine(Program.AssemblyLocation.FullName, Resources.DefaultUninstallListFilename);
-                        if (File.Exists(defaultUninstallListPath))
-                            advancedFilters1.LoadUninstallList(defaultUninstallListPath);
-                    }
-                    catch (Exception ex)
-                    { PremadeDialogs.GenericError(ex); }
-                }
-
-                splashScreen1.CloseSplashScreen();
-
+                advancedFilters1.LoadStartupList(StartupArgumentTools.GetStartupUninstallListPath(Environment.GetCommandLineArgs()),
+                    _setMan.Selected.Settings.MiscAutoLoadDefaultList);
 
                 _listLegendWindow.Opacity = 0;
                 SetupAndShowLegendWindow();
@@ -1329,44 +1047,24 @@ namespace BulkCrapUninstaller.Forms
                 _listLegendWindow.UpdatePosition(uninstallerObjectListView);
                 _listLegendWindow.Visible = _setMan.Selected.Settings.UninstallerListShowLegend;
 
-                new Thread(() =>
-                {
-                    this.SafeInvoke(() =>
-                    {
-                        var isFirstRun = _setMan.Selected.Settings.MiscFirstRun;
-                        if (isFirstRun)
-                        {
-
-                            OnFirstApplicationStart();
-                        }
-
-                        if (Program.IsAfterUpgrade || isFirstRun)
-                        {
-                            NewsPopup.ShowPopup(this);
-                        }
-
-
-
-
-
-
-                    });
-                }).Start();
+                // Only use the network after the user has opted in.
+                if (!_setMan.Selected.Settings.MiscFirstRun && _setMan.Selected.Settings.MiscCheckForUpdates)
+                    _ = CheckForUpdatesAsync(false);
+                _setMan.Selected.Settings.MiscFirstRun = false;
             }
 
             OnApplicationListVisibleItemsChanged(sender, e);
 
-            filterEditor1.FocusSearchbox();
+            if (e.FirstRefresh) filterEditor1.FocusSearchbox();
         }
 
-        private void openStartupManagerToolStripMenuItem_Click(object sender, EventArgs e)
+        private void openStartupManagerToolStripMenuItem_Click(object? sender, EventArgs e)
         {
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null) return;
             var results = StartupManagerWindow.ShowManagerDialog(this);
+            if (results == null) return;
             toolStripLabelStatus.Text = Localisable.MainWindow_Statusbar_RefreshingStartup;
-
-
-
-
 
             Cursor = Cursors.WaitCursor;
             statusStrip1.Refresh();
@@ -1376,247 +1074,208 @@ namespace BulkCrapUninstaller.Forms
             Cursor = DefaultCursor;
         }
 
-        private void disableAutostartToolStripMenuItem_Click(object sender, EventArgs e)
+        private void disableAutostartToolStripMenuItem_Click(object? sender, EventArgs e)
         {
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null) return;
             foreach (var uninstaller in _listView.SelectedUninstallers)
             {
-                if (uninstaller.StartupEntries == null)
-                    continue;
-
                 foreach (var entry in uninstaller.StartupEntries)
                 {
+                    if (!entry.BelongsTo(uninstaller) || !entry.CanModify || entry.Disabled) continue;
                     try
                     {
-                        entry.Disabled = true;
+                        if (!_setMan.Selected.Settings.AdvancedSimulate) entry.Disabled = true;
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) when (StartupManager.IsAccessFailure(ex))
                     {
-                        PremadeDialogs.GenericError(ex);
+                        PremadeDialogs.GenericError(ex.Message);
                     }
                 }
 
-                uninstallerObjectListView.RefreshObject(uninstaller);
+                uninstallerObjectListView.RefreshObjects([uninstaller]);
             }
         }
 
-        private void rateToolStripMenuItem_Click(object sender, EventArgs e)
+        private void rateToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             _uninstallerListConfigurator.RatingManagerWrapper.RateEntries(_listView.SelectedUninstallers.ToArray(), Point.Empty);
         }
 
-        private void OpenTargetWindow(object sender, EventArgs e)
+        private void OpenTargetWindow(object? sender, EventArgs e)
         {
             var results = TargetWindow.ShowDialog(this, SetVisible);
 
-            if (results == null) return;
-
-            var apps = AppUninstaller.GetApplicationsFromDirectories(_listView.AllUninstallers, results);
-
-            if (apps.Count == 0)
-            {
-                MessageBoxes.UninstallFromDirectoryNothingFound();
-                return;
-            }
-
-            _appUninstaller.RunUninstall(apps, true);
+            if (results != null) _appUninstaller.UninstallFromDirectories(results);
         }
 
-        private void viewWindowsFeaturesToolStripMenuItem_Click(object sender, EventArgs e)
+        private void viewWindowsFeaturesToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             _setMan.Selected.Settings.FilterShowWinFeatures = true;
             filterEditor1.Search(nameof(UninstallerType.WindowsFeature), ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.UninstallerKind));
         }
 
-        private void viewWindowsStoreAppsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void viewWindowsStoreAppsToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             _setMan.Selected.Settings.FilterShowStoreApps = true;
             filterEditor1.Search(nameof(UninstallerType.StoreApp), ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.UninstallerKind));
         }
 
-        private void buttonAdvFiltering_Click(object sender, EventArgs e)
+        private void buttonAdvFiltering_Click(object? sender, EventArgs e)
         {
             advancedFilters1.LoadUninstallList(new UninstallList(_uninstallerListConfigurator.GenerateEquivalentFilter()));
         }
 
-        private void OpenAdvancedClipboardCopy(object sender, EventArgs e)
+        private void OpenAdvancedClipboardCopy(object? sender, EventArgs e)
         {
             AdvancedClipboardCopyWindow.ShowDialog(this, _listView.SelectedUninstallers);
         }
 
-        private void openHelpToolStripMenuItem_Click(object sender, EventArgs e)
+        private void openHelpToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             MessageBoxes.DisplayHelp();
         }
 
-        private void uninstallFromDirectoryToolStripMenuItem_Click(object sender, EventArgs e)
+        private void uninstallFromDirectoryToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             _appUninstaller.UninstallFromDirectory();
         }
 
-        private void openSystemRestoreToolStripMenuItem_Click(object sender, EventArgs e)
+        private void openSystemRestoreToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             try
             {
-                WindowsTools.OpenControlPanelApplet(ControlPanelCanonicalNames.Recovery);
+                using var protection = Process.Start(WindowsCommands.SystemProtection());
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ExternalFailure.Deployment(ex))
             {
                 PremadeDialogs.GenericError(ex);
             }
         }
 
-        private void runToolStripMenuItem_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        private void runToolStripMenuItem_DropDownItemClicked(object? sender, ToolStripItemClickedEventArgs e)
         {
-            PremadeDialogs.StartProcessSafely(e.ClickedItem.Text);
+            if (e.ClickedItem?.Tag is string path && Path.IsPathFullyQualified(path) &&
+                path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+                PremadeDialogs.StartProcessSafely(path);
         }
 
-        private void viewUpdatesToolStripMenuItem_Click(object sender, EventArgs e)
+        private void viewUpdatesToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             _setMan.Selected.Settings.FilterShowUpdates = true;
             filterEditor1.Search(true.ToString(), ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsUpdate));
         }
 
-        private void viewInvalidToolStripMenuItem_Click(object sender, EventArgs e)
+        private void viewInvalidToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             ApplyPreset(ListFilterPreset.Everything);
             _setMan.Selected.Settings.AdvancedTestInvalid = true;
             filterEditor1.Search(false.ToString(), ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsValid));
         }
 
-        private void filterEditor1_FocusSearchTarget(object sender, EventArgs e)
+        private void filterEditor1_FocusSearchTarget(object? sender, EventArgs e)
         {
             uninstallerObjectListView.Focus();
         }
 
-        private void googleToolStripMenuItem_Click(object sender, EventArgs e)
+        private void googleToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             OnlineSearchTools.SearchGoogle(_listView.SelectedUninstallers);
         }
 
-        private void alternativeToToolStripMenuItem_Click(object sender, EventArgs e)
+        private void alternativeToToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             OnlineSearchTools.SearchAlternativeTo(_listView.SelectedUninstallers);
         }
 
-        private void slantcoToolStripMenuItem_Click(object sender, EventArgs e)
+        private void slantcoToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             OnlineSearchTools.SearchSlantCo(_listView.SelectedUninstallers);
         }
 
-        private void fossHubcomToolStripMenuItem_Click(object sender, EventArgs e)
+        private void fossHubcomToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             OnlineSearchTools.SearchFosshub(_listView.SelectedUninstallers);
         }
 
-        private void sourceForgecomToolStripMenuItem_Click(object sender, EventArgs e)
+        private void sourceForgecomToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             OnlineSearchTools.SearchSourceforge(_listView.SelectedUninstallers);
         }
 
-        private void fileHippocomToolStripMenuItem_Click(object sender, EventArgs e)
+        private void fileHippocomToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             OnlineSearchTools.SearchFilehippo(_listView.SelectedUninstallers);
         }
 
-        private void gitHubcomToolStripMenuItem_Click(object sender, EventArgs e)
+        private void gitHubcomToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             OnlineSearchTools.SearchGithub(_listView.SelectedUninstallers);
         }
 
-        private void modifyToolStripMenuItem_Click(object sender, EventArgs e)
+        private void modifyToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             _appUninstaller.Modify(_listView.SelectedUninstallers);
         }
 
-        private void excludeToolStripMenuItem_Click(object sender, EventArgs e)
+        private void excludeToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             AddSelectedAsAdvancedFilters(true);
         }
 
-        private void includeToolStripMenuItem_Click(object sender, EventArgs e)
+        private void includeToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             AddSelectedAsAdvancedFilters(false);
         }
 
         private void AddSelectedAsAdvancedFilters(bool exclude)
         {
-            var selectedUninstallers = _listView.SelectedUninstallers;
-            var filters = advancedFilters1.CurrentList.Filters;
-
-            var existingFilters = filters.Where(x => selectedUninstallers.Any(y => x.Name == y.DisplayName));
-            filters.RemoveAll(existingFilters.ToList());
-
-            filters.AddRange(selectedUninstallers.Select(x => new Filter(x.DisplayName, exclude, new FilterCondition(x.DisplayName, ComparisonMethod.Equals,
-                    nameof(ApplicationUninstallerEntry.DisplayName)))));
-            advancedFilters1.RepopulateList();
+            advancedFilters1.AddSelected(_listView.SelectedUninstallers, exclude);
         }
 
-        private void viewUnregisteredToolStripMenuItem_Click(object sender, EventArgs e)
+        private void viewUnregisteredToolStripMenuItem_Click(object? sender, EventArgs e)
         {
             ApplyPreset(ListFilterPreset.Everything);
             _setMan.Selected.Settings.AdvancedDisplayOrphans = true;
             filterEditor1.Search(true.ToString(), ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsOrphaned));
         }
 
-        private void viewToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void viewToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
         }
 
-        private void tryToInstallNETV35ToolStripMenuItem_Click(object sender, EventArgs e)
+        private void storageSettingsToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-            PremadeDialogs.StartProcessSafely(DismTools.DismFullPath, "/Online /Enable-Feature /FeatureName:NetFx3 /All");
+            PremadeDialogs.StartProcessSafely("ms-settings:storagesense");
         }
 
-        private void startDiskCleanupToolStripMenuItem_Click(object sender, EventArgs e)
+        private void SaveSelection(object? sender, EventArgs e) =>
+            advancedFilters1.ExportSelection(_listView.SelectedUninstallers);
+
+        private void exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-            PremadeDialogs.StartProcessSafely("cleanmgr.exe");
-        }
-
-        private void exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem_Click(object sender, EventArgs e) =>
-            ExportScript(exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text, ".ps1", "PowerShell script|*.ps1",
-                () => StoreAppFactory.ToPowerShellRemoveCommands(_listView.SelectedUninstallers));
-
-        private void exportToABatchUninstallScriptToolStripMenuItem_Click(object sender, EventArgs e) =>
-            ExportScript(exportToABatchUninstallScriptToolStripMenuItem.Text, ".bat", "Batch file|*.bat",
-                () => new[] { "@echo off", "echo BCU Generated batch uninstall script" }
-                    .Concat(_listView.SelectedUninstallers
-                        .Select(x => x.QuietUninstallPossible ? x.QuietUninstallString : x.UninstallString)
-                        .Where(x => !string.IsNullOrEmpty(x)))
-                    .Concat(new[] { "pause", "exit" }).ToArray());
-
-        private static void ExportScript(string title, string extension, string filter, Func<string[]> getLines)
-        {
+            var commands = StoreAppFactory.ToPowerShellRemoveCommands(_listView.SelectedUninstallers);
+            if (commands.Length == 0) return;
             using var dialog = new SaveFileDialog
             {
-                OverwritePrompt = true,
-                CreatePrompt = false,
-                AddExtension = true,
-                DefaultExt = extension,
-                Filter = filter,
-                Title = title,
-                RestoreDirectory = true,
-                InitialDirectory = WindowsTools.GetEnvironmentPath(CSIDL.CSIDL_DESKTOPDIRECTORY)
+                DefaultExt = "ps1",
+                Filter = Localisable.ResourceManager.GetString("PowerShellFileFilter", CultureInfo.CurrentUICulture),
+                Title = exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text,
+                RestoreDirectory = true
             };
-
-            if (dialog.ShowDialog() != DialogResult.OK) return;
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
             try
             {
-                File.WriteAllLines(dialog.FileName, getLines());
+                LocalFile.Replace(dialog.FileName, output =>
+                {
+                    using var writer = new StreamWriter(output, leaveOpen: true);
+                    foreach (var command in commands) writer.WriteLine(command);
+                });
             }
-            catch (SystemException ex)
-            {
-                PremadeDialogs.GenericError(ex);
-            }
+            catch (Exception ex) when (ExternalFailure.Path(ex)) { MessageBoxes.ExportFailed(ex.Message, this); }
         }
 
-        private void troubleshootUninstallProblemsToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            var toolPath = Path.Combine(Program.AssemblyLocation.FullName,
-                @"Resources\MicrosoftProgram_Install_and_Uninstall.meta.diagcab");
-            PremadeDialogs.StartProcessSafely(toolPath);
-        }
-
-        private void filteringToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+        private void filteringToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
             var isSimpleFiltering = !IsAdvancedFilteringEnabled;
 
@@ -1627,7 +1286,7 @@ namespace BulkCrapUninstaller.Forms
             viewWindowsFeaturesToolStripMenuItem.Enabled = isSimpleFiltering;
         }
 
-        private void ApplyPreset(ListFilterPreset preset, string requiredProperty = null)
+        private void ApplyPreset(ListFilterPreset preset, string? requiredProperty = null)
         {
             if (requiredProperty == null)
                 filterEditor1.Search(null, ComparisonMethod.Any);
@@ -1637,38 +1296,35 @@ namespace BulkCrapUninstaller.Forms
             preset.ApplyTo(_setMan.Selected.Settings);
         }
 
-        private void automaticallyStartedToolStripMenuItem_Click(object sender, EventArgs e) =>
+        private void automaticallyStartedToolStripMenuItem_Click(object? sender, EventArgs e) =>
             ApplyPreset(ListFilterPreset.Everything, nameof(ApplicationUninstallerEntry.HasStartups));
 
-        private void basicApplicationsToolStripMenuItem_Click(object sender, EventArgs e) =>
+        private void basicApplicationsToolStripMenuItem_Click(object? sender, EventArgs e) =>
             ApplyPreset(ListFilterPreset.Basic);
 
-        private void advancedApplicationsToolStripMenuItem_Click(object sender, EventArgs e) =>
+        private void advancedApplicationsToolStripMenuItem_Click(object? sender, EventArgs e) =>
             ApplyPreset(ListFilterPreset.Advanced);
 
-        private void systemComponentsToolStripMenuItem_Click(object sender, EventArgs e) =>
+        private void systemComponentsToolStripMenuItem_Click(object? sender, EventArgs e) =>
             ApplyPreset(ListFilterPreset.SystemComponents, nameof(ApplicationUninstallerEntry.SystemComponent));
 
-        private void everythingToolStripMenuItem_Click(object sender, EventArgs e) =>
+        private void everythingToolStripMenuItem_Click(object? sender, EventArgs e) =>
             ApplyPreset(ListFilterPreset.Everything);
 
-        private void onlyWebBrowsersToolStripMenuItem_Click(object sender, EventArgs e) =>
+        private void onlyWebBrowsersToolStripMenuItem_Click(object? sender, EventArgs e) =>
             ApplyPreset(ListFilterPreset.Everything, nameof(ApplicationUninstallerEntry.IsWebBrowser));
 
-        private void viewTweaksToolStripMenuItem_Click(object sender, EventArgs e)
+        private void createRestorePointToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-            ApplyPreset(ListFilterPreset.Everything);
-            filterEditor1.Search(true.ToString(), ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsScriptTweak));
-        }
-
-        private void createRestorePointToolStripMenuItem_Click(object sender, EventArgs e)
-        {
+            using var operation = _appUninstaller.TryBeginOperation();
+            if (operation == null || _setMan.Selected.Settings.AdvancedSimulate) return;
             LockApplication(true);
             try
             {
-                SystemRestore.BeginSysRestore(0, false, this);
+                using var restore = new SystemRestore();
+                restore.Begin(0, this);
             }
-            catch (Exception exception)
+            catch (Exception exception) when (AppUninstaller.IsOperationFailure(exception))
             {
                 PremadeDialogs.GenericError(exception);
             }
@@ -1678,12 +1334,12 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void autosizeAllColumnsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void autosizeAllColumnsToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-            uninstallerObjectListView.AutoResizeColumns();
+            uninstallerObjectListView.SizeToContents();
         }
 
-        private void editCustomNoteMenuItem_Click(object sender, EventArgs e)
+        private void editCustomNoteMenuItem_Click(object? sender, EventArgs e)
         {
             var selectedUninstallers = _listView.SelectedUninstallers.ToList();
             if (selectedUninstallers.Count == 0) return;
@@ -1714,13 +1370,16 @@ namespace BulkCrapUninstaller.Forms
                     try
                     {
                         var editedIds = selectedUninstallers.Select(x => x.GetCacheId())
-                            .Where(id => !string.IsNullOrEmpty(id)).ToHashSet(StringComparer.Ordinal);
+                            .OfType<string>().Where(id => id.Length > 0).ToHashSet(StringComparer.Ordinal);
                         var snapshot = _notes.SetNotes(editedIds, dialog.NoteText);
                         var allEntries = _listView.AllUninstallers.ToList();
                         DesktopNoteUpdates.ApplyEditedSnapshot(allEntries, snapshot, editedIds);
                         uninstallerObjectListView.RefreshObjects(allEntries);
                     }
-                    catch (Exception ex) { PremadeDialogs.GenericError(ex); }
+                    catch (Exception ex) when (ExternalFailure.Path(ex) || ex is InvalidDataException or System.Xml.XmlException)
+                    {
+                        PremadeDialogs.GenericError(ex);
+                    }
                 }
             }
         }

@@ -3,21 +3,18 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Klocman.Extensions;
 using Klocman.Tools;
+using Klocman.WindowsInstaller;
 
 namespace UninstallTools.Factory
 {
     public static class ApplicationEntryTools
     {
-
-
-
-
 
         public static bool AreEntriesRelated(ApplicationUninstallerEntry baseEntry,
             ApplicationUninstallerEntry otherEntry, int minimumScore)
@@ -26,12 +23,10 @@ namespace UninstallTools.Factory
             return score > minimumScore;
         }
 
-
-
-
-
         public static int AreEntriesRelated(ApplicationUninstallerEntry baseEntry, ApplicationUninstallerEntry otherEntry)
         {
+            ArgumentNullException.ThrowIfNull(baseEntry);
+            ArgumentNullException.ThrowIfNull(otherEntry);
             if (PathTools.PathsEqual(baseEntry.InstallLocation, otherEntry.InstallLocation) ||
                 PathTools.PathsEqual(baseEntry.UninstallString, otherEntry.UninstallString) ||
                 otherEntry.IsOrphaned && EntryMatchIndex.DirectoryKey(otherEntry.InstallLocation) is { } location &&
@@ -58,7 +53,6 @@ namespace UninstallTools.Factory
             AddScore(ref score, -2, 0, 5, CompareStrings(baseEntry.DisplayVersion, otherEntry.DisplayVersion, true));
             AddScore(ref score, -5, 0, 5, CompareStrings(baseEntry.Publisher, otherEntry.Publisher));
 
-
             if (string.IsNullOrEmpty(baseEntry.InstallLocation) && !string.IsNullOrEmpty(baseEntry.InstallSource) &&
                 !string.IsNullOrEmpty(otherEntry.InstallLocation) && otherEntry.InstallLocation.Length >= 5)
             {
@@ -72,27 +66,28 @@ namespace UninstallTools.Factory
             {
                 var trimmedSimilarity = CompareStrings(baseEntry.DisplayNameTrimmed, otherEntry.DisplayNameTrimmed);
 
-
                 AddScore(ref score, -5, -2, 8, trimmedSimilarity);
             }
 
-            try
-            {
-                var trimmedName = baseEntry.DisplayNameTrimmed;
-                AddScore(ref score, -2, -2, 5, CompareStrings(trimmedName.Length < 5 ?
-                    baseEntry.DisplayName : trimmedName, Path.GetFileName(otherEntry.InstallLocation)));
-            }
-            catch (Exception ex)
-            {
-                Debug.Fail(ex.Message);
-            }
-
+            AddScore(ref score, -2, -2, 5, CompareFolderName(baseEntry, otherEntry));
             return score;
         }
 
-
-
-
+        private static bool? CompareFolderName(ApplicationUninstallerEntry entry, ApplicationUninstallerEntry other)
+        {
+            var folder = Path.GetFileName(other.InstallLocation);
+            if (string.IsNullOrEmpty(folder)) return null;
+            var name = entry.DisplayNameTrimmed;
+            // A bare release number is part of the product name. Only an anonymous folder
+            // with the very same publisher may omit it when comparing inventory metadata.
+            if (folder.Length >= 5 && other.DisplayName.Length == 0 &&
+                !string.IsNullOrWhiteSpace(entry.Publisher) &&
+                string.Equals(entry.Publisher, other.Publisher, StringComparison.OrdinalIgnoreCase) &&
+                name.Length > folder.Length + 1 && name[folder.Length] == ' ' &&
+                name.StartsWith(folder, StringComparison.OrdinalIgnoreCase) &&
+                !name.AsSpan(folder.Length + 1).ContainsAnyExceptInRange('0', '9')) return true;
+            return CompareStrings(name.Length < 5 ? entry.DisplayName : name, folder);
+        }
 
         private static bool? CompareDates(DateTime a, DateTime b)
         {
@@ -106,14 +101,13 @@ namespace UninstallTools.Factory
             if (totalHours <= 1)
                 return true;
 
-
             if (a.TimeOfDay.TotalSeconds < 1 || b.TimeOfDay.TotalSeconds < 1)
                 return null;
 
             return totalHours <= 1;
         }
 
-        private static bool? CompareStrings(string a, string b, bool relaxMatchRequirement = false)
+        private static bool? CompareStrings(string? a, string? b, bool relaxMatchRequirement = false)
         {
             var lengthRequirement = !relaxMatchRequirement ? 5 : 4;
             if (a == null || (a.Length < lengthRequirement) || b == null || b.Length < lengthRequirement)
@@ -135,58 +129,14 @@ namespace UninstallTools.Factory
             else score = testResult.Value ? score + successScore : score + failScore;
         }
 
+        public static bool PathPointsToMsiExec(string? path) => MsiCommand.IsHost(path);
 
+        public static string? CleanupDisplayVersion(string? version) =>
+            version?.Replace(',', '.').Replace(". ", ".", StringComparison.Ordinal).Trim();
 
+        public static string? ExtractDirectoryName(string? filename) => Path.GetDirectoryName(filename);
 
-
-
-        public static bool PathPointsToMsiExec(string path)
-        {
-            if (string.IsNullOrEmpty(path))
-                return false;
-
-            return path.ContainsAny(new[] { "msiexec ", "msiexec.exe" }, StringComparison.OrdinalIgnoreCase)
-                   || path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase);
-        }
-
-        public static string CleanupDisplayVersion(string version)
-        {
-            return version?.Replace(", ", ".").Replace(". ", ".").Replace(",", ".").Replace(". ", ".").Trim();
-        }
-
-        public static string ExtractDirectoryName(string uninstallerLocation)
-        {
-            if (!string.IsNullOrEmpty(uninstallerLocation))
-            {
-                try
-                {
-                    return Path.GetDirectoryName(uninstallerLocation);
-                }
-                catch (ArgumentException) { }
-                catch (PathTooLongException) { }
-            }
-
-            return null;
-        }
-
-        public static string ExtractFullFilename(string uninstallString)
-        {
-            if (!string.IsNullOrEmpty(uninstallString))
-            {
-                try
-                {
-                    var fileName = ProcessTools.SeparateArgsFromCommand(uninstallString).FileName;
-
-                    Debug.Assert(!string.IsNullOrEmpty(fileName?.Trim()),
-                        $@"SeparateArgsFromCommand failed for {fileName}");
-
-                    return fileName;
-                }
-                catch (ArgumentException) { }
-                catch (FormatException) { }
-            }
-
-            return null;
-        }
+        public static string? ExtractFullFilename(string? uninstallString) =>
+            ProcessStartCommand.TryParse(uninstallString, out var command) ? command.FileName : null;
     }
 }

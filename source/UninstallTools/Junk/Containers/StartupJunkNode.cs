@@ -14,9 +14,9 @@ namespace UninstallTools.Junk.Containers
 {
     public class StartupJunkNode : JunkResultBase
     {
-        public static readonly ConfidenceRecord ConfidenceStartupIsRunOnce = new(-5, Localisation.Confidence_Startup_IsRunOnce);
+        public static readonly ConfidenceRecord ConfidenceStartupIsRunOnce = new(-5, Localisation.Confidence_Startup_IsRunOnce) { Ambiguous = true };
 
-        public static readonly ConfidenceRecord ConfidenceStartupMatched = new(6, Localisation.Confidence_Startup_StartupMatched);
+        public static readonly ConfidenceRecord ConfidenceStartupMatched = new(6, Localisation.Confidence_Startup_StartupMatched) { ConfirmsOwnership = true };
 
         internal StartupEntryBase Entry { get; }
 
@@ -27,7 +27,7 @@ namespace UninstallTools.Junk.Containers
             Entry.CreateBackup(p);
         }
 
-        public override void Delete()
+        internal override void Delete()
         {
             Entry.Delete();
         }

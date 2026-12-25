@@ -170,9 +170,6 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Emplacement de la &amp;source</value>
   </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Ouvrir dans l'&amp;explorateur...</value>
-  </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Ouvrir la Page &amp;Web</value>
   </data>
@@ -314,14 +311,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Ouvrir l'&amp;aide</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Démarrer l'assistant d'installation</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Vérifier les mises à jour</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Soumettre un retour...</value>
+    <value>Signaler un problème sur GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Réinitialiser les réglages</value>
@@ -335,9 +329,6 @@
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>Ai&amp;de</value>
   </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Ouvrir la fenêtre de débo&amp;guage</value>
-  </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Fichiers registre|*.reg</value>
   </data>
@@ -349,12 +340,6 @@
   </data>
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Réglages</value>
-  </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Sélectionner tout</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Désélectionner tout</value>
   </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Inverser la sélection</value>
@@ -476,9 +461,6 @@
   <data name="modifyToolStripMenuItem.Text" xml:space="preserve">
     <value>Modifier</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exporter vers un script de désinstallation batch...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Créer un script PowerShell de désinstallation pour les applications du Windows Store...</value>
   </data>
@@ -503,20 +485,11 @@
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>Filtres &amp;Rapides</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Résoudre les problèmes de désinstallation...</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Lancer le Nettoyage de disque</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Installer .NET v3.5 (ajout de fonctionalité)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Paramètres de stockage de Windows</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>Fichiers XML|*.xml</value>
-  </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Voir les Perfectionnements</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Créer un nouveau point de restauration</value>
@@ -526,9 +499,6 @@
   </data>
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
-  </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Devenir propriétaire</value>
   </data>
   <data name="autosizeAllColumnsToolStripMenuItem.Text" xml:space="preserve">
     <value>Redimensionner auto toutes les colonnes</value>
@@ -541,5 +511,29 @@
   </data>
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>Voir les Invalides</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Applications</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Rechercher une application ou un éditeur</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtres</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Effacer la recherche</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Colonnes</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Calculer les tailles manquantes des applications sélectionnées</value>
   </data>
 </root>

@@ -1,0 +1,26 @@
+<Project DefaultTargets="Publish" TreatAsLocalProperty="Destination;Rid;BuildOptions">
+  <PropertyGroup>
+    <Architecture Condition="'$(Architecture)' == ''">x64</Architecture>
+    <Rid>win-$(Architecture)</Rid>
+    <Destination>$(MSBuildThisFileDirectory)bin/publish/$(Rid)/</Destination>
+    <BuildOptions>Configuration=Release;Platform=$(Architecture);RuntimeIdentifier=$(Rid);SelfContained=true;PublishDir=$(Destination)</BuildOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationProject Include="source/BulkCrapUninstaller/BulkCrapUninstaller.csproj" />
+    <Program Include="BCUninstaller;BCU-console;OculusHelper;SteamHelper;StoreAppHelper;UniversalUninstaller" />
+  </ItemGroup>
+  <Target Name="Publish">
+    <Error Condition="'$(Architecture)' != 'x64' and '$(Architecture)' != 'arm64'" Text="Choose x64 or arm64." />
+    <MSBuild Projects="@(ApplicationProject)" Targets="Restore" Properties="$(BuildOptions)" />
+    <RemoveDir Directories="$(Destination)" />
+    <MSBuild Projects="@(ApplicationProject)" Targets="Publish" Properties="$(BuildOptions)" />
+    <ItemGroup>
+      <Required Include="$(Destination)BCU.WindowsInstaller.dll;$(Destination)HelperTools.dll;$(Destination)ModelList.dll;$(Destination)coreclr.dll" />
+      <Required Include="@(Program->'$(Destination)%(Identity).exe')" />
+      <Required Include="@(Program->'$(Destination)%(Identity).dll')" />
+      <Required Include="@(Program->'$(Destination)%(Identity).deps.json')" />
+      <Required Include="@(Program->'$(Destination)%(Identity).runtimeconfig.json')" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(Required.Identity)')" Text="Missing packaged file %(Required.Identity)." />
+  </Target>
+</Project>

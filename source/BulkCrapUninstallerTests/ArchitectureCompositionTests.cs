@@ -10,11 +10,15 @@ using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders;
+using UninstallTools.Junk.Finders.Drive;
+using UninstallTools.Junk.Finders.Misc;
+using UninstallTools.Junk.Finders.Registry;
 
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class ArchitectureCompositionTests
+    public sealed class ArchitectureCompositionTests
     {
         [TestMethod]
         public void IndependentDiscoveryUsesOnlySuppliedSources()
@@ -29,7 +33,7 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual("Enabled", results[0].DisplayName);
             Assert.AreEqual(1, enabled.Calls);
             Assert.AreEqual(0, notSupplied.Calls);
-            CollectionAssert.AreEqual(new[] { false, true }, nestedReports);
+            CollectionAssert.AreEqual((bool[])[false, true], nestedReports);
         }
 
         [TestMethod]
@@ -69,8 +73,8 @@ namespace BulkCrapUninstallerTests
             var actual = ApplicationUninstallerFactory.CreateDefaultIndependentFactories(new ApplicationDiscoveryOptions()).Select(x => x.GetType()).ToArray();
             var expected = new[]
             {
-                typeof(ChocolateyFactory), typeof(OculusFactory), typeof(PredefinedFactory),
-                typeof(ScoopFactory), typeof(ScriptFactory), typeof(SteamFactory),
+                typeof(ChocolateyFactory), typeof(OculusFactory),
+                typeof(ScoopFactory), typeof(SteamFactory),
                 typeof(StoreAppFactory), typeof(WindowsFeatureFactory)
             };
             CollectionAssert.AreEqual(expected, actual);
@@ -81,7 +85,7 @@ namespace BulkCrapUninstallerTests
         {
             var options = new ApplicationDiscoveryOptions
             {
-                ScanChocolatey = false, ScanOculus = false, ScanPreDefined = false, ScanScoop = false,
+                ScanChocolatey = false, ScanOculus = false, ScanScoop = false,
                 ScanStoreApps = false, ScanWinFeatures = false, ScanSteam = true
             };
             var sources = ApplicationUninstallerFactory.CreateDefaultIndependentFactories(options).Select(x => x.GetType()).ToArray();
@@ -109,28 +113,25 @@ namespace BulkCrapUninstallerTests
         public void DirectorySettingsAreCapturedForEachScan()
         {
             var settings = new Settings { FoldersAutoDetect = true, FoldersScanRemovable = false,
-                ScanRegistry = false, ScanDrives = true, QuietAutomatization = true, QuietAutomatizationKillStuck = false };
+                ScanRegistry = false, ScanDrives = true, GenerateQuietCommands = true };
             var first = DesktopDiscoverySettings.Capture(settings, null);
             settings.FoldersAutoDetect = false;
             settings.FoldersScanRemovable = true;
             settings.ScanRegistry = true;
             settings.ScanDrives = false;
-            settings.QuietAutomatization = false;
-            settings.QuietAutomatizationKillStuck = true;
+            settings.GenerateQuietCommands = false;
             var second = DesktopDiscoverySettings.Capture(settings, null);
 
             Assert.IsTrue(first.AutoDetectCustomProgramFiles);
             Assert.IsFalse(first.AutoDetectScanRemovable);
             Assert.IsFalse(first.ScanRegistry);
             Assert.IsTrue(first.ScanDrives);
-            Assert.IsTrue(first.Automation.Enabled);
-            Assert.IsFalse(first.Automation.KillStuck);
+            Assert.IsTrue(first.GenerateQuietCommands);
             Assert.IsFalse(second.AutoDetectCustomProgramFiles);
             Assert.IsTrue(second.AutoDetectScanRemovable);
             Assert.IsTrue(second.ScanRegistry);
             Assert.IsFalse(second.ScanDrives);
-            Assert.IsFalse(second.Automation.Enabled);
-            Assert.IsTrue(second.Automation.KillStuck);
+            Assert.IsFalse(second.GenerateQuietCommands);
         }
 
         [TestMethod]
@@ -139,7 +140,7 @@ namespace BulkCrapUninstallerTests
             var settings = new Settings { FoldersCustomProgramDirs = "  \"C:\\Synthetic\\Shared\"  \r\n D:\\Applications " };
             var snapshot = DesktopDiscoverySettings.Capture(settings, null);
             settings.FoldersCustomProgramDirs = @"C:\Synthetic\Changed";
-            CollectionAssert.AreEqual(new[] { @"C:\Synthetic\Shared", @"D:\Applications" }, snapshot.CustomProgramFiles.ToArray());
+            CollectionAssert.AreEqual((string[])[@"C:\Synthetic\Shared", @"D:\Applications"], snapshot.CustomProgramFiles.ToArray());
         }
 
         [TestMethod]
@@ -147,13 +148,13 @@ namespace BulkCrapUninstallerTests
         {
             var settings = new Settings
             {
-                ScanRegistry = false, ScanDrives = true, ScanPreDefined = false, ScanSteam = true,
+                ScanRegistry = false, ScanDrives = true, ScanSteam = true,
                 ScanStoreApps = false, ScanOculus = true, ScanWinFeatures = false,
                 ScanChocolatey = false, ScanScoop = true
             };
             var options = DesktopDiscoverySettings.Capture(settings, null);
-            CollectionAssert.AreEqual(new[] { false, true, false, true, false, true, false, false, true },
-                new[] { options.ScanRegistry, options.ScanDrives, options.ScanPreDefined, options.ScanSteam,
+            CollectionAssert.AreEqual((bool[])[false, true, true, false, true, false, false, true],
+                new[] { options.ScanRegistry, options.ScanDrives, options.ScanSteam,
                     options.ScanStoreApps, options.ScanOculus, options.ScanWinFeatures,
                     options.ScanChocolatey, options.ScanScoop });
         }
@@ -163,7 +164,7 @@ namespace BulkCrapUninstallerTests
         {
             var target = new ApplicationUninstallerEntry { DisplayName = "Test application" };
             var scanner = new FakeJunkScanner();
-            var results = JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, new[] { scanner }, _ => { }).ToList();
+            var results = JunkManager.ScanWith(new[] { target }, new[] { target }, _ => { }, new[] { scanner }, _ => { }).ToList();
 
             Assert.AreEqual(0, results.Count);
             Assert.AreEqual(1, scanner.SetupCalls);
@@ -180,7 +181,7 @@ namespace BulkCrapUninstallerTests
             var next = new FakeJunkScanner();
             var scanners = new IJunkCreator[] { new ThrowingJunkScanner(failure), next };
 
-            JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList();
+            _ = JunkManager.ScanWith([target], [target], _ => { }, scanners, reported.Add).ToList();
 
             Assert.AreEqual(1, reported.Count);
             Assert.AreSame(failure, reported[0]);
@@ -197,7 +198,7 @@ namespace BulkCrapUninstallerTests
             var scanners = new IJunkCreator[] { new ThrowingJunkScanner(cancellation), next };
 
             var error = Assert.Throws<OperationCanceledException>(() =>
-                JunkManager.FindJunk(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList());
+                JunkManager.ScanWith(new[] { target }, new[] { target }, _ => { }, scanners, reported.Add).ToList());
 
             Assert.AreSame(cancellation, error);
             Assert.HasCount(0, reported);
@@ -207,9 +208,21 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void OrdinaryJunkScanDoesNotIncludeOrphanDirectoryScanner()
         {
-            var scanners = JunkManager.CreateDefaultJunkScanners(Array.Empty<string>()).ToArray();
-            Assert.AreEqual(22, scanners.Length);
-            Assert.IsFalse(scanners.Any(x => x is ProgramFilesOrphans));
+            var ordinary = JunkManager.CreateDefaultJunkScanners([]).Select(x => x.GetType()).ToArray();
+            Type[] targeted = [typeof(InstallLocationScanner), typeof(StartupJunk), typeof(UninstallerKeySearcher),
+                typeof(TargetedReferences), typeof(SteamFactory)];
+            CollectionAssert.AreEquivalent(targeted, ordinary);
+
+            var scanners = JunkManager.CreateExtendedJunkScanners([]).ToArray();
+            Type[] expected =
+            [
+                typeof(FileRegistrationScanner), typeof(SoftwareRegKeyScanner),
+                typeof(UninstallerKeySearcher), typeof(ShortcutJunk),
+                typeof(StartupJunk), typeof(CommonDriveJunkScanner), typeof(InstallLocationScanner),
+                typeof(SteamFactory)
+            ];
+            CollectionAssert.AreEquivalent(expected, scanners.Select(x => x.GetType()).ToArray());
+            Assert.IsNull(typeof(IJunkResult).GetMethod("Delete"));
             Assert.IsFalse(typeof(IJunkCreator).IsAssignableFrom(typeof(ProgramFilesOrphans)));
             Assert.IsInstanceOfType<SteamFactory>(scanners[scanners.Length - 1]);
         }
@@ -228,18 +241,17 @@ namespace BulkCrapUninstallerTests
         {
             var calls = new List<string>();
             var publisher = new FakeInfoAdder(InfoAdderPriority.RunFirst,
-                new[] { nameof(ApplicationUninstallerEntry.DisplayName) },
-                new[] { nameof(ApplicationUninstallerEntry.Publisher) },
+                entry => entry.DisplayName.Length > 0 && string.IsNullOrEmpty(entry.Publisher),
                 entry => { calls.Add("publisher"); entry.Publisher = "Publisher"; });
-            var name = new FakeInfoAdder(InfoAdderPriority.Normal, Array.Empty<string>(),
-                new[] { nameof(ApplicationUninstallerEntry.DisplayName) },
+            var name = new FakeInfoAdder(InfoAdderPriority.Normal,
+                entry => entry.DisplayName.Length == 0,
                 entry => { calls.Add("name"); entry.DisplayName = "Application"; });
             var manager = new InfoAdderManager(new[] { publisher, name });
             var target = new ApplicationUninstallerEntry();
 
             manager.AddMissingInformation(target);
 
-            CollectionAssert.AreEqual(new[] { "name", "publisher" }, calls);
+            CollectionAssert.AreEqual((string[])["name", "publisher"], calls);
             Assert.AreEqual("Application", target.DisplayName);
             Assert.AreEqual("Publisher", target.Publisher);
         }
@@ -294,23 +306,12 @@ namespace BulkCrapUninstallerTests
             public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target) => throw _failure;
         }
 
-        private sealed class FakeInfoAdder : IMissingInfoAdder
+        private sealed class FakeInfoAdder(InfoAdderPriority priority, Func<ApplicationUninstallerEntry, bool> canRun,
+            Action<ApplicationUninstallerEntry> action) : IMissingInfoAdder
         {
-            private readonly Action<ApplicationUninstallerEntry> _action;
-            public FakeInfoAdder(InfoAdderPriority priority, string[] required, string[] produced,
-                Action<ApplicationUninstallerEntry> action)
-            {
-                Priority = priority;
-                RequiredValueNames = required;
-                CanProduceValueNames = produced;
-                _action = action;
-            }
-            public string[] RequiredValueNames { get; }
-            public bool RequiresAllValues => true;
-            public bool AlwaysRun => false;
-            public string[] CanProduceValueNames { get; }
-            public InfoAdderPriority Priority { get; }
-            public void AddMissingInformation(ApplicationUninstallerEntry target) => _action(target);
+            public InfoAdderPriority Priority => priority;
+            public bool CanRun(ApplicationUninstallerEntry entry) => canRun(entry);
+            public void AddMissingInformation(ApplicationUninstallerEntry target) => action(target);
         }
     }
 }

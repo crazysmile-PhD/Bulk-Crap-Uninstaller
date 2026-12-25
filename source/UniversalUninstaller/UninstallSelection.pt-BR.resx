@@ -59,7 +59,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="labelMessage.Text" xml:space="preserve">
+  <data name="ReviewMessage" xml:space="preserve">
     <value>Selecione quais arquivos devem ser removidos. Você pode clicar duas vezes em qualquer item para vê-lo no explorador. Para ver o caminho completo, passe o mouse sobre qualquer um dos itens. Aviso: exclua apenas os arquivos que você sabe que não são necessários.</value>
   </data>
 </root>

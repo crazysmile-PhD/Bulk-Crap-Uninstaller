@@ -3,38 +3,11 @@
     Apache License Version 2.0
 */
 
-namespace UninstallTools.Junk.Confidence
+namespace UninstallTools.Junk.Confidence;
+
+public sealed record ConfidenceRecord(int Change, string Reason = "")
 {
-    public sealed class ConfidenceRecord
-    {
-        public ConfidenceRecord(int change, string reason)
-        {
-            Change = change;
-            Reason = reason;
-        }
-
-        public ConfidenceRecord(int change)
-        {
-            Change = change;
-        }
-
-        public int Change { get; }
-        public string Reason { get; }
-
-        public override bool Equals(object obj)
-        {
-            if (obj is not ConfidenceRecord casted)
-                return false;
-
-            if (ReferenceEquals(this, obj))
-                return true;
-
-            return (casted.Change == Change) && (casted.Reason == Reason);
-        }
-
-        public override int GetHashCode()
-        {
-            return Change.GetHashCode() ^ Reason.GetHashCode();
-        }
-    }
+    // The policy must not depend on the translated explanation or on point totals.
+    internal bool ConfirmsOwnership { get; init; }
+    internal bool Ambiguous { get; init; }
 }

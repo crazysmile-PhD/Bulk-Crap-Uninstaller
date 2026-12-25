@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Запитувати</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Ім'я файлу не може бути порожнім.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Відсутня кінцева лапка.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Ім'я файлу повинно містити розширення, відокремлене крапкою.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Гігабайт</value>
   </data>
@@ -143,15 +134,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Неочікувана помилка</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Ви можете втратити незбережені дані. Щоб запобігти втраті даних, закрийте програми вручну.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Ви впевнені, що хочете завершити всі процеси? </value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Завершити запущені процеси</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Шлях не вказує на дійсний файл .reg</value>
   </data>
@@ -166,13 +148,6 @@
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Відомості про помилку:</value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Ця помилка не вимагає закриття програми, однак деякі функції можуть перестати працювати. Більшість помилок, пов'язаних із файловою системою, можна безпечно ігнорувати.
-
-Повідомлення про помилку: {0}
-
-Ви можете скопіювати детальну інформацію про цю помилку в буфер обміну, натиснувши кнопку "Копіювати". Будь ласка, розгляньте можливість надсилання цієї інформації про помилку розробнику.</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Час створення</value>

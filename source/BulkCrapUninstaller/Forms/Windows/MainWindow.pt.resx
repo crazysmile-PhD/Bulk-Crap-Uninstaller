@@ -113,12 +113,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Recarregar desinstaladores</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Seleccionar tudo</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Desmarcar tudo</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Inverter selecção</value>
   </data>
@@ -199,9 +193,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Localização da origem</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Abrir no&amp;explorador...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>Abrir &amp;P</value>
@@ -365,14 +356,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Abrir &amp;ajuda</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Iniciar o assistente de instalação</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Verificar actualizações</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Enviar comentário...</value>
+    <value>Comunicar problema no GitHub…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Redefinir configurações</value>
@@ -385,9 +373,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Ajuda</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Abrir a &amp;janela de depuração</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Ficheiros do registo|*.reg</value>
@@ -460,5 +445,32 @@
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Criar um novo ponto de restauro</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Aplicações</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Procurar aplicações ou fabricantes</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Mais</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Limpar pesquisa</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Colunas</value>
+  </data>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Definições de armazenamento do Windows</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Calcular os tamanhos em falta das aplicações selecionadas</value>
   </data>
 </root>

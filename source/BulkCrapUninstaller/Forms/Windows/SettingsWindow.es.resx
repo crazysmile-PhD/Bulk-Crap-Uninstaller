@@ -75,7 +75,7 @@
     <value>Cargar automáticamente la lista de desinstalación llamada "Default.bcul" al iniciar</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Activar calificaciones de las aplicaciones</value>
+    <value>Guardar mis valoraciones en este equipo</value>
   </data>
   <data name="tabPageFolders.Text" xml:space="preserve">
     <value>Carpetas</value>
@@ -103,9 +103,6 @@
   </data>
   <data name="groupBoxMessages.Text" xml:space="preserve">
     <value>Cajas de mensaje</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Enviar estadísticas de uso anónimas</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Buscar restos tras desinstalar</value>
@@ -140,9 +137,6 @@ Utilice rutas de directorio completas, una ruta por línea. Las rutas no válida
   <data name="checkBoxShowAllBadJunk.Text" xml:space="preserve">
     <value>Mostrar siempre restos de baja confianza</value>
   </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Nunca solicitar comentarios o ayuda</value>
-  </data>
   <data name="checkBoxScanSteam.Text" xml:space="preserve">
     <value>Steam</value>
   </data>
@@ -151,9 +145,6 @@ Utilice rutas de directorio completas, una ruta por línea. Las rutas no válida
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Unidades (detecta aplicaciones no registradas)</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Basado en reglas predefinidas</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Buscar aplicaciones en...</value>
@@ -185,9 +176,6 @@ Utilice rutas de directorio completas, una ruta por línea. Las rutas no válida
   <data name="checkBoxColorblind.Text" xml:space="preserve">
     <value>Modo para daltónicos</value>
     <comment>Switches colors to be better for color-blind people</comment>
-  </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Habilitar el escalado de la interfaz en función del DPI</value>
   </data>
   <data name="radioButtonBackupAsk.Text" xml:space="preserve">
     <value>Siempre pedir crear</value>

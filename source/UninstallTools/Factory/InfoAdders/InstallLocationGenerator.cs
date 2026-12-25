@@ -5,28 +5,21 @@
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class InstallLocationGenerator : IMissingInfoAdder
+    internal sealed class InstallLocationGenerator : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
             if (target.UninstallerKind == UninstallerType.Nsis || target.UninstallerKind == UninstallerType.InnoSetup)
             {
                 if(!string.IsNullOrEmpty(target.UninstallerLocation))
-                    target.InstallLocation = target.UninstallerLocation;
+                    target.InferInstallLocation(target.UninstallerLocation);
             }
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallerKind),
-            nameof(ApplicationUninstallerEntry.UninstallerLocation)
-        };
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;
 
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.InstallLocation)
-        };
-
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunFirst;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.UninstallerKind is UninstallerType.Nsis or UninstallerType.InnoSetup &&
+            string.IsNullOrEmpty(entry.InstallLocation) && !string.IsNullOrEmpty(entry.UninstallerLocation);
     }
 }

@@ -69,9 +69,6 @@
     <value>身障者模式</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>啟用DPI感知介面縮放</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>在應用程式清單雙擊</value>
   </data>
@@ -82,13 +79,10 @@
     <value>啟動時自動載入名為"Default.bcul"的移除程式清單</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>啟用應用程式使用者評分</value>
+    <value>在本機儲存我的應用程式評分</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>啟動時搜尋更新</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>發送匿名使用情況統計資訊</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>應用程式語言：</value>
@@ -112,10 +106,7 @@
     <value>總是顯示低信任度</value>
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
-    <value>從最小化任務中刪除交互移除程式時詢問</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>從不詢問回饋或幫助</value>
+    <value>從靜默卸載工作中刪除交互移除程式時詢問</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>解除安裝後搜尋垃圾</value>
@@ -181,9 +172,6 @@ BCU將等待目前執行的指令完成後再執行下一個指令</value>
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>磁碟機（尋找未登錄的應用程式）</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>使用內建偵測規則</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>尋找應用程式</value>

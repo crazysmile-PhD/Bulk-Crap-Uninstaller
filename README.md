@@ -1,68 +1,64 @@
-[![Donate](https://img.shields.io/badge/donate-paypal-brightgreen.svg)](http://klocmansoftware.weebly.com/donate.html)
-[![GitHub release](https://img.shields.io/github/release/klocman/Bulk-Crap-Uninstaller.svg)](https://github.com/Klocman/Bulk-Crap-Uninstaller/releases)
-[![license](https://img.shields.io/github/license/klocman/Bulk-Crap-Uninstaller.svg)](https://github.com/Klocman/Bulk-Crap-Uninstaller/blob/master/Licence.txt)
+# Bulk Crap Uninstaller for Windows 11
 
-### [:warning: Looking for maintainers :warning:](https://github.com/Klocman/Bulk-Crap-Uninstaller/discussions/289)
+Use BCU to find installed applications, review a batch and run the uninstallers
+registered by their publishers. This fork of [Bulk Crap Uninstaller](https://github.com/Klocman/Bulk-Crap-Uninstaller)
+targets Windows 11 version 24H2 (build 26100) or later on x64 and ARM64.
+Both packages include the .NET 11 Desktop Runtime. BCU can also remove 32-bit applications.
 
-# Bulk Crap Uninstaller
-Bulk Crap Uninstaller (or BCUninstaller) is a free (as in speech) program uninstaller. It excels at removing large amounts of applications with minimal user input. It can clean up leftovers, detect orphaned applications, run uninstallers according to premade lists, and much more! Even though BCU was made with IT pros in mind, it can be used by anyone with a basic understanding of how applications are installed/uninstalled in Windows.
+## Get a build
 
-BCU is fully compatible with Windows Store Apps, Steam, Windows Features and has special support for many uninstalling systems (NSIS, InnoSetup, Msiexec, and many other). Check below for a full list of functions.
+Open a successful [Windows build](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/workflows/ci.yaml)
+and find **Artifacts**. Sign in to GitHub to download a build. Select `x64`
+for Intel and AMD processors or `arm64` for Windows on Arm.
 
-Bulk Crap Uninstaller is licensed under Apache 2.0 open source license, and can be used in both private and commercial settings for free and with no obligations, as long as no conditions of the license are broken.
+- **Setup** — extract `BCU-setup-<architecture>_<commit>` and run the installer.
+- **Portable** — extract `BCU-<architecture>_<commit>` and open `BCUninstaller.exe`.
 
-[Visit the official homepage](https://www.bcuninstaller.com/) to see the full list of quirks and features!
+Builds from a pull request contain the proposed changes. Check the branch
+and commit before installing. The included Help file is available offline in
+English and Traditional Chinese.
 
-[Read the online documentation](https://htmlpreview.github.io/?https://github.com/Klocman/Bulk-Crap-Uninstaller/blob/master/doc/BCU_manual.html) if you have any questions or issues (the help file included with all releases). If you didn't find an answer to your question, feel free to [open a new issue](https://github.com/Klocman/Bulk-Crap-Uninstaller/issues/new).
+## Uninstall a batch
 
-## Download
-You can get the latest version from the releases page. Alternatively you can download it from one of these hosts:
-- [Download from dAppCDN](https://dappcdn.com/download/utilities/bulk-crap-uninstaller)
-- [Download from SourceForge](https://sourceforge.net/projects/bulk-crap-uninstaller/)
-- [Download from FossHub](https://www.fosshub.com/Bulk-Crap-Uninstaller.html)
+1. Press **Ctrl+F**, find an application and check its row. Review the checked
+   count after changing a filter. Hidden applications lose their checks.
+2. Choose **Uninstall**. Review the applications and actions, then start the
+   batch. Follow any prompts from Windows or the publisher.
+3. After a confirmed removal, BCU checks for [directly related leftovers](doc/cleanup.md).
+   Clear anything you want to keep. **A checked folder includes all its files,
+   including personal settings and saves.** Cancel to leave the leftovers in place.
 
-#### What are the different variants?
-- Setup - Installs BCU as a normal application. If your system is missing the required .NET runtime, it is automatically installed as well.
-- Portable - Self-contained version that does not require the .NET runtime to run. It includes a runtime which is why the file size is so large.
-- net - Stand-alone portable version that requires the .NET runtime to be installed. Much smaller file size than the full Portable version.
+A confirmed installation directory can be reviewed as one item without a
+list of its executables. Portable discovery, measuring missing sizes and
+generating quiet commands are optional. Windows Update opens in Windows Settings.
 
-#### Nightly builds
-If you want to get the latest features and fixes as soon as they are available, you can download a nightly build from the [actions page](https://github.com/Klocman/Bulk-Crap-Uninstaller/actions/workflows/ci.yaml).
+### Preview from a terminal
 
-## System requirements
-#### BCUninstaller v6
-- Earliest supported OS: Windows 10 (may work on Windows 7)
-- Requirements: .NET 11 desktop runtime (not needed for portable)
+```powershell
+.\BCU-console.exe list --format=json
+.\BCU-console.exe uninstall .\targets.bcul --dry-run
+```
 
-To get this version download the latest release from the links below.
+Use a saved BCU uninstall list for the second command. Read `BCU-console help`
+for options and exit codes. Cleanup with `/J` needs a separate confirmation.
 
-_*Note: Since none of the supported systems have x86 versions, v6 releases no longer include an x86 build. If you need one you can still compile it yourself, or you can use the AnyCPU build instead._
+## Report a problem
 
-#### BCUninstaller v5
-- Earliest supported OS: Windows 7 SP1 with all Platform Updates (KB2670838, KB2533623, etc.)
-- Requirements: .NET 6 desktop runtime (not needed for portable)
+Choose **Help → Report a problem on GitHub**. Review the prefilled issue and
+the ZIP selected in File Explorer. Drag the ZIP into the issue and submit.
+Attachments go to GitHub as soon as you drop them. See the [privacy notice](PrivacyPolicy.txt)
+and the [issue tracker for this fork](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/issues).
 
-If you get a DLL error on startup then try running Windows Update. If you get a framework error, install .NET6 either manually or through Windows Update.
+## Build and contribute
 
-To get this version download the [latest available 5.x release](https://github.com/Klocman/Bulk-Crap-Uninstaller/releases/tag/v5.9).
+Use the .NET 11 SDK on Windows 11. Run `publish.bat` for both packages, or
+`dotnet msbuild publish.proj -p:Architecture=x64` for one architecture.
+Choose `arm64` for Windows on Arm. Build the matching installer with
+Inno Setup 6.7 using `ISCC /DArchitecture=x64 installer\BcuSetup.iss`.
 
-_*Note: The Portable version does not require the .NET6 runtime to be installed, since it is included (that's why the portable version is so large)._
+See the [contribution guide](CONTRIBUTING.md), [architecture](doc/architecture.md),
+[interaction design](doc/interaction.md) and [cleanup rules](doc/cleanup.md).
 
-#### BCUninstaller v1 - v4
-- Earliest supported OS: Windows XP (XP support may be dodgy in later releases)
-- Requirements: .Net Framework 4.5 (some versions can run on .Net Framework 3.5 with reduced functionality)
-
-Make sure you have .Net Framework 4.5 installed with all available updates for your system (it is not installed on XP by default).
-
-To get this version compile the [legacy 4.x branch](https://github.com/Klocman/Bulk-Crap-Uninstaller/tree/legacy-4.x) or download the [latest available 4.x release](https://github.com/Klocman/Bulk-Crap-Uninstaller/releases/tag/v4.16).
-
-## How can I help?
-Please check the [contribution](CONTRIBUTING.md) notes!
-
-## Compiling
-Development is done on Visual Studio 2022. The solution should just load and build without doing anything extra, provided necessary VS features are installed.
-The installer is compiled with InnoSetup v6.4. To make a release you have to first run the `publish.bat` script.
-
-## Screenshots
-![preview](../gh-pages/assets/1.png)
-![preview](../gh-pages/assets/4.png)
+BCU is distributed under the [Apache License 2.0](Licence.txt).
+See [NOTICE](NOTICE) for authorship and [the original project](https://www.bcuninstaller.com/)
+for upstream releases.

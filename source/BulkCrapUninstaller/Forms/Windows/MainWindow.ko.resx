@@ -115,12 +115,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>제거 프로그램을 다시 불러옴</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>모두 선택</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>모두 선택 취소</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>선택 뒤집기</value>
   </data>
@@ -220,9 +214,6 @@
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>소스 위치 (&amp;S)</value>
   </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>...의 탐색기에서 열기(&amp;E)</value>
-  </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>누리집을 열기 (&amp;W)</value>
   </data>
@@ -271,9 +262,6 @@
   <data name="exportSelectedToolStripMenuItem.Text" xml:space="preserve">
     <value>선택한 ... 제거 프로그램의 데이터를 내보내기 (&amp;E)</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>일괄 제거 스크립트로 내보내기...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>스토어 앱용 파워쉘 제거 스크립트를 만들기...</value>
   </data>
@@ -321,9 +309,6 @@
   </data>
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>웹 브라우저만</value>
-  </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>잔조절을 보기</value>
   </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>등록되지 않은 것을 보기</value>
@@ -451,9 +436,6 @@
   <data name="openKeyInRegeditToolStripMenuItem.Text" xml:space="preserve">
     <value>Regedit에서 키를 열기 (&amp;O)</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>소유권을 갖기</value>
-  </data>
   <data name="advancedOperationsToolStripMenuItem.Text" xml:space="preserve">
     <value>고급 운영들(&amp;A)</value>
   </data>
@@ -469,14 +451,8 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>...디렉토리에서 제거</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>..제거 문제를 해결하기</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>디스크 정리를 시작</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>.NET v3.5을 설치 (기능을 추가)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows 저장소 설정</value>
   </data>
   <data name="openProgramsAndFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>"프로그램 및 기능"을 열기 (&amp;O)</value>
@@ -493,14 +469,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>도움말 열기 (&amp;O)</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>설정 마법사를 시작</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>판올림을 검사</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>... 의견을 보냄</value>
+    <value>GitHub에 문제 보고…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>맞춤 설정 되돌리기</value>
@@ -513,9 +486,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>도움말 (&amp;H)</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>디버그 창을 열기(&amp;D)</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>레지스트리 파일들|*.reg</value>
@@ -540,5 +510,29 @@
   </data>
   <data name="viewInvalidToolStripMenuItem.Text" xml:space="preserve">
     <value>잘못된 것을 보기</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>앱</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>앱 또는 게시자 검색</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>더 보기</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>검색 지우기</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>열 선택</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>선택한 앱의 누락된 크기 계산</value>
   </data>
 </root>

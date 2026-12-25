@@ -9,34 +9,21 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class FileIconGetter : IMissingInfoAdder
+    internal sealed class FileIconGetter : IMissingInfoAdder
     {
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallerFullFilename),
-            nameof(ApplicationUninstallerEntry.SortedExecutables)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
-        public bool RequiresAllValues { get; } = false;
-        public bool AlwaysRun { get; } = false;
-
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.DisplayIcon),
-            nameof(ApplicationUninstallerEntry.IconBitmap)
-        };
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunLast;
-
-
-
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.IconBitmap == null && entry.UninstallerKind != UninstallerType.SdbInst &&
+            (!string.IsNullOrEmpty(entry.UninstallerFullFilename) || entry.SortedExecutables is { Length: > 0 });
 
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
             if (entry.IconBitmap != null)
                 return;
 
-
             if (entry.UninstallerKind == UninstallerType.SdbInst)
                 return;
-
 
             if (entry.SortedExecutables != null)
             {

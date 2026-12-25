@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Help" xml:space="preserve"><value>BCU-console list [/Q] [/U] [/V] [/F=json|xml] [--measure-sizes]
+BCU-console export &lt;檔案&gt; [/Q] [/U] [/V] [/F=json|xml] [--measure-sizes]
+BCU-console uninstall &lt;清單.bcul&gt; [/Q] [/U] [/V] [/N] [/J[=&lt;等級&gt;]]
+BCU-console help
+
+  /N 或 --dry-run     只預覽符合的項目，不執行卸載或清理。
+  /Q                  有靜默卸載命令時優先使用。
+  /U                  略過第一次卸載確認。請先用 /N 檢查同一份清單。
+  /J                  卸載後只列出與程式直接相關的殘留項目。
+                      實際清理一定要在主控台確認，不能搭配 /U。
+                      可用等級為 VeryGood、Good、Questionable、Bad 和 Unknown。
+                      可另指定等級來縮小清單，請確認移除範圍。
+  /V                  顯示掃描耗時。加上 /U 可省略進度中的個別程式名稱。
+  /F 或 --format      例如 /F=json 或 --format=xml。list 預設顯示表格，export 預設寫入 XML。
+                      指定格式時，標準輸出只包含資料，進度寫入標準錯誤。
+  --measure-sizes     計算缺少大小估計值的目錄，預設關閉。
+
+結束代碼
+  0     完成
+  1     預覽沒有符合項目或篩選失敗
+  13    執行失敗或清單不完整
+  14    無法確認卸載結果
+  87    參數或清單無效
+  1223  已取消</value></data>
+  <data name="Invalid" xml:space="preserve"><value>參數無效。請檢查命令、檔名和選項。除非使用 /N 預覽，清理時必須在主控台確認。</value></data>
+  <data name="Failed" xml:space="preserve"><value>BCU 無法完成操作。</value></data>
+  <data name="InvalidList" xml:space="preserve"><value>無法讀取卸載清單，或清單中沒有有效且已啟用的包含規則。</value></data>
+  <data name="Finding" xml:space="preserve"><value>正在尋找應用程式…</value></data>
+  <data name="Found" xml:space="preserve"><value>找到 {0} 個應用程式。</value></data>
+  <data name="Heading" xml:space="preserve"><value>{0,-40}  {1,-20}  {2,-40}</value></data>
+  <data name="Name" xml:space="preserve"><value>顯示名稱</value></data>
+  <data name="Version" xml:space="preserve"><value>版本</value></data>
+  <data name="Source" xml:space="preserve"><value>來源</value></data>
+  <data name="Exported" xml:space="preserve"><value>已將清單儲存至 {0}。</value></data>
+  <data name="Incomplete" xml:space="preserve"><value>掃描不完整，未進行變更。</value></data>
+  <data name="Unattended" xml:space="preserve"><value>無人值守模式會略過卸載確認。</value></data>
+  <data name="Preview" xml:space="preserve"><value>僅預覽，不會卸載應用程式或移除檔案和登錄項目。</value></data>
+  <data name="FilterFailed" xml:space="preserve"><value>清單規則比對失敗，未進行變更。</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>找不到符合此卸載清單的應用程式。</value></data>
+  <data name="Matched" xml:space="preserve"><value>符合清單的應用程式共 {0} 個</value></data>
+  <data name="Protected" xml:space="preserve"><value>受保護，已略過</value></data>
+  <data name="WillUninstall" xml:space="preserve"><value>要卸載列出的應用程式嗎？[Y] 是 / [N] 否</value></data>
+  <data name="UnsafeFolder" xml:space="preserve"><value>無法確認所選應用程式專用的資料夾，已停止操作。</value></data>
+  <data name="Starting" xml:space="preserve"><value>正在開始卸載…</value></data>
+  <data name="Progress" xml:space="preserve"><value>執行中 {0}   等候中 {1}   已完成 {2}   失敗 {3}</value></data>
+  <data name="ErrorItem" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="Unconfirmed" xml:space="preserve"><value>無法驗證部分卸載結果，請前往應用程式或官方用戶端確認。</value></data>
+  <data name="FailedUninstall" xml:space="preserve"><value>部分應用程式未移除。</value></data>
+  <data name="Vendor" xml:space="preserve"><value>只有官方用戶端能確認這些遊戲是否已移除。</value></data>
+  <data name="ConfirmVendor" xml:space="preserve"><value>已在官方用戶端移除這些遊戲，並要檢查殘留項目嗎？[Y] 是 / [N] 否</value></data>
+  <data name="PreviewCleanup" xml:space="preserve"><value>應用程式仍在電腦上，卸載後實際殘留項目可能不同。</value></data>
+  <data name="IncompleteCleanup" xml:space="preserve"><value>掃描不完整或所選資料夾包含已排除的項目，已停止清理。</value></data>
+  <data name="NoLeftovers" xml:space="preserve"><value>沒有符合條件的殘留項目。</value></data>
+  <data name="Leftovers" xml:space="preserve"><value>請確認以下項目。移除資料夾會一併移除裡面的所有檔案。</value></data>
+  <data name="Remove" xml:space="preserve"><value>要移除列出的項目嗎？此處無法復原登錄變更。[Y] 是 / [N] 否</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>已取消。</value></data>
+  <data name="PreviewDone" xml:space="preserve"><value>預覽完成，未進行任何變更。</value></data>
+</root>

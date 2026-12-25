@@ -1,15 +1,113 @@
 using System;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Factory.InfoAdders;
 
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
 public sealed class DiscoveryBoundaryTests
 {
-    private const string Choco = @"C:\Fake Tools\choco.exe";
+    [TestMethod]
+    public void DefaultDiscoveryDoesNotIndexExecutablesForARegisteredApplication()
+    {
+        Assert.IsFalse(new ApplicationDiscoveryOptions().ScanDrives);
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            for (var i = 0; i < 100; i++) File.WriteAllText(Path.Combine(root.FullName, $"{i}.exe"), "fixture");
+            var registered = new ApplicationUninstallerEntry
+            {
+                DisplayName = "Editor", IsRegistered = true, InstallLocation = root.FullName,
+                UninstallString = "vendor.exe /remove"
+            };
+            new InfoAdderManager(false).AddMissingInformation(registered);
+            Assert.IsNull(registered.SortedExecutables);
+            Assert.AreEqual(root.FullName, registered.ConfirmedInstallLocation);
+            Assert.AreEqual("vendor.exe /remove", registered.UninstallString);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void OrphanDiscoveryStopsAsSoonAsTheExecutableLimitIsExceeded()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            const int cutoff = DirectoryFactory.MaxOrphanExecutables + 1;
+            for (var i = 0; i < cutoff + 10; i++) File.WriteAllText(Path.Combine(root.FullName, $"{i}.exe"), "fixture");
+            var budget = new ScanBudget(cutoff);
+            var result = DirectoryFactory.ReadProgramDirectory(root, budget);
+            Assert.HasCount(cutoff, result.ExecutableFiles);
+            Assert.IsFalse(budget.Exhausted);
+            Assert.IsEmpty(DirectoryFactory.ScanDirectory(root, []));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void ASharedDirectoryLimitCountsUnrelatedFilesAndProtectsLaterRoots()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            File.WriteAllText(Path.Combine(root.FullName, "other.txt"), "fixture");
+            var budget = new ScanBudget(1);
+            Assert.IsEmpty(FileSystemGuard.Directories(root.FullName, budget));
+            Assert.Throws<IOException>(() => DirectoryFactory.ReadProgramDirectory(root, budget));
+            Assert.IsTrue(budget.Exhausted);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    [DataRow("App")]
+    [DataRow("bin")]
+    [DataRow("Client64")]
+    public void AGenericExecutableSubfolderIsNotProofOfOwnershipOfItsParent(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var root = Directory.CreateTempSubdirectory("bcu-shared-");
+        try
+        {
+            var app = root.CreateSubdirectory(name);
+            var docs = root.CreateSubdirectory("Documents");
+            var exe = Path.Combine(app.FullName, "Editor.exe");
+            File.WriteAllText(exe, "fixture");
+            File.WriteAllText(Path.Combine(docs.FullName, "Keep.txt"), "user data");
+            var found = DirectoryFactory.ScanDirectory(root, []).Single();
+            Assert.AreEqual(app.FullName, found.ConfirmedInstallLocation);
+            Assert.AreEqual(exe, found.SortedExecutables!.Single());
+
+            var registered = new ApplicationUninstallerEntry { InstallLocation = root.FullName, IsRegistered = true };
+            new InfoAdderManager(false).AddMissingInformation(registered);
+            Assert.IsNull(registered.SortedExecutables);
+            Assert.AreEqual(root.FullName, registered.ConfirmedInstallLocation);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void AnIgnoredUtilityInBinCannotHideAnIndependentShortNamedSibling()
+    {
+        var root = Directory.CreateTempSubdirectory("bcu-bin-");
+        try
+        {
+            var bin = root.CreateSubdirectory("bin");
+            var app = root.CreateSubdirectory("ABC");
+            File.WriteAllText(Path.Combine(bin.FullName, "7z.exe"), "fixture");
+            File.WriteAllText(Path.Combine(app.FullName, "Example.exe"), "fixture");
+            var found = DirectoryFactory.ScanDirectory(root, []).Single();
+            Assert.AreEqual(app.FullName, found.InstallLocation);
+            Assert.AreEqual(Path.Combine(app.FullName, "Example.exe"), found.SortedExecutables!.Single());
+        }
+        finally { root.Delete(true); }
+    }
 
     [TestMethod]
     public void ExcludingAnInstalledDirectoryPreservesSiblingApplicationsAtBothDepths()
@@ -34,49 +132,62 @@ public sealed class DiscoveryBoundaryTests
     }
 
     [TestMethod]
-    [DataRow("")]
-    [DataRow("  \r\n")]
-    [DataRow("Chocolatey v2.0.0\r\n0 packages installed.\r\n")]
-    public void EmptyChocolateyListsAreValid(string output)
+    public void AProductNamePrefixIsNotAnArchitectureOrBinaryFolder()
     {
-        Assert.HasCount(0, ChocolateyFactory.ParsePackages(Choco, output));
+        foreach (var name in new[] { "Apple", "Applications", "AppData", "WinMerge", "Windows Terminal",
+            "Binary Studio", "WindowsApps", "Client Tools", "Program Files", "X86 Editor" })
+            Assert.IsFalse(DirectoryFactory.IsBinaryDirectory(name), name);
+        foreach (var name in new[] { "Application", "bin", "Binaries", "Bin-x64", "Win11-ARM64", "client64" })
+            Assert.IsTrue(DirectoryFactory.IsBinaryDirectory(name), name);
     }
 
     [TestMethod]
-    [DataRow("Chocolatey v2.0.0\r\none.install 1.2.3\r\n Title: Product")]
-    [DataRow("one.install 1.2.3\n Title: Product\n1 package installed.\n")]
-    public void ChocolateyAcceptsASinglePackageWithOrWithoutAFooter(string output)
+    public void AlreadyOwnedBinarySubdirectoryIsNotMergedIntoTheParent()
     {
-        var entry = ChocolateyFactory.ParsePackages(Choco, output).Single();
-        Assert.AreEqual("Choco one.install", entry.RatingId);
-        Assert.AreEqual("Product", entry.DisplayName);
-        StringAssert.Contains(entry.UninstallString, "uninstall one.install -y -r", StringComparison.Ordinal);
-        Assert.HasCount(1, entry.AdditionalJunk);
+        var root = Directory.CreateTempSubdirectory("bcu-discovery-");
+        try
+        {
+            var registered = root.CreateSubdirectory("bin");
+            File.WriteAllText(Path.Combine(registered.FullName, "Executable.exe"), "fixture");
+            var sibling = root.CreateSubdirectory("WinMerge");
+            File.WriteAllText(Path.Combine(sibling.FullName, "Executable.exe"), "fixture");
+            var match = DirectoryFactory.ScanDirectory(root, [registered.FullName]).Single();
+            Assert.AreEqual(sibling.FullName, match.InstallLocation);
+            Assert.IsTrue(match.IsOrphaned);
+            Assert.IsFalse(match.IsRegistered);
+            Assert.AreEqual(Path.Combine(sibling.FullName, "Executable.exe"), match.SortedExecutables!.Single());
+        }
+        finally { root.Delete(true); }
     }
 
     [TestMethod]
-    public void ChocolateyKeepsTheLastPackageAndSeparatesMetadata()
+    public void RepeatedRegistryViewsOfOneProductDoNotExpandTheScanRoot()
     {
-        var entries = ChocolateyFactory.ParsePackages(Choco,
-            "Chocolatey v2.0.0\r\nfirst 1.0\r\n Title: First | Published: today\r\n Summary: A\r\n" +
-            "last-tool 2.0\r\n Title: Last\r\n Summary: B\r\n2 packages installed.");
+        var root = Directory.CreateTempSubdirectory("bcu-library-");
+        try
+        {
+            var a = root.CreateSubdirectory("Alpha");
+            var b = root.CreateSubdirectory("Beta");
+            var first = new ApplicationUninstallerEntry { InstallLocation = a.FullName };
+            var duplicate = new ApplicationUninstallerEntry { InstallLocation = a.FullName.ToUpperInvariant() + "\\" };
+            var second = new ApplicationUninstallerEntry { InstallLocation = b.FullName };
+            Assert.IsEmpty(DirectoryFactory.FindExtraPfDirectories([first, duplicate]));
+            Assert.AreEqual(root.FullName, DirectoryFactory.FindExtraPfDirectories([first, duplicate, second]).Single().FullName);
+        }
+        finally { root.Delete(true); }
+    }
+
+    [TestMethod]
+    public void MatchingMetadataDoesNotMergeSeparatePortableApplications()
+    {
+        static ApplicationUninstallerEntry App(string path) => new()
+        {
+            InstallLocation = path, IsOrphaned = true, IsRegistered = false, DisplayName = "Editor", Publisher = "Example",
+            DisplayVersion = "1.0"
+        };
+        var entries = new System.Collections.Generic.List<ApplicationUninstallerEntry> { App(@"C:\Apps\Editor") };
+        ApplicationEntryMerger.MergeResults(entries, [App(@"D:\Apps\Editor")], null);
         Assert.HasCount(2, entries);
-        Assert.AreEqual("A", entries[0].Comment);
-        Assert.AreEqual("B", entries[1].Comment);
-        Assert.AreEqual("Choco last-tool", entries[1].RatingId);
-    }
-
-    [TestMethod]
-    public void ChocolateyUsesThePackageIdWhenTheTitleIsEmpty()
-    {
-        var entry = ChocolateyFactory.ParsePackages(Choco, "one 1.0\n Title: ").Single();
-        Assert.AreEqual("one", entry.DisplayName);
-    }
-
-    [TestMethod]
-    public void ChocolateyReportsIncompleteListsWhenTheCountDisagrees()
-    {
-        Assert.Throws<InvalidDataException>(() =>
-            ChocolateyFactory.ParsePackages(Choco, "first 1.0\n Title: First\n2 packages installed."));
+        Assert.AreEqual(@"D:\Apps\Editor", entries[1].InstallLocation);
     }
 }

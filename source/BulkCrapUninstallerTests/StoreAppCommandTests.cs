@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -10,8 +9,7 @@ using StoreAppHelper;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class StoreAppCommandTests
+    public sealed class StoreAppCommandTests
     {
         private static readonly string[] Query = { "/QUERY" };
         private static readonly string[] Uninstall = { "/Uninstall", "Example_1.0.0.0_x64__publisher" };

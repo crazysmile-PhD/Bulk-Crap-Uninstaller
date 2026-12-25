@@ -87,7 +87,7 @@
     <value>Installationskälla</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Är en 64-bitars app</value>
+    <value>Arkitektur</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Är skyddad</value>
@@ -333,9 +333,6 @@
     <value>Uppgift</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Webbläsarhjälpobjekt</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Värde kan inte vara null eller tomt</value>
   </data>
@@ -354,9 +351,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>Är oregistrerad</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Borttagning av Store App data är problematiskt</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Enkel Radering</value>
@@ -422,23 +416,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Generar saknad information...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Brandväggsregel</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Användar-assistans</value>
-  </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows felrapporterings-rapporter</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Konfigurerar skräp-skannrar…</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Avslutar…</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>App kompatibilitet</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID klasser</value>
@@ -446,20 +428,8 @@
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>Referens för avinstallationsprogrammet</value>
   </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>Plats för avinstallationsprogrammet</value>
-  </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Genväg</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Ljudpolicy konfiguration</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Händelseloggar</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Spårnings-information</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Installationsmapp-lista</value>
@@ -472,10 +442,6 @@
   </data>
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Söker efter Chocolatey paket</value>
-  </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Avinstallera i Chocolatey</value>
-    <comment>Shown in junk results window</comment>
   </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Kan starta automatiskt</value>
@@ -494,9 +460,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell script</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Debug Spårning/Loggning Konfiguration</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Söker efter Scoop paket</value>

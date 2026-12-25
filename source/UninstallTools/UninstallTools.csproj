@@ -6,28 +6,19 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\HelperTools\HelperTools.csproj" />
+		<ProjectReference Include="..\WindowsInstaller\WindowsInstaller.csproj" />
 		<ProjectReference Include="..\KlocTools\KlocTools.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+		<InternalsVisibleTo Include="TestProbe" />
+		<InternalsVisibleTo Include="BCUninstaller" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="System.Management" Version="11.0.0" />
-		<PackageReference Include="TaskScheduler" Version="2.12.2" />
-	</ItemGroup>
-	
-	<ItemGroup>
-		<COMReference Include="Scripting">
-			<Guid>{420B2830-E718-11CF-893D-00A0C9054228}</Guid>
-			<VersionMajor>1</VersionMajor>
-			<VersionMinor>0</VersionMinor>
-			<Lcid>0</Lcid>
-			<WrapperTool>tlbimp</WrapperTool>
-			<Isolated>False</Isolated>
-			<EmbedInteropTypes>false</EmbedInteropTypes>
-		</COMReference>
 	</ItemGroup>
 	
 	<ItemGroup>

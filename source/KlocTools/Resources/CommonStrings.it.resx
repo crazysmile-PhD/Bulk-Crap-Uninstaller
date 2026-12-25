@@ -63,4 +63,13 @@
     <value>Sconosciuto</value>
     <comment>Used when a value is not known or supported, for example unknown size</comment>
   </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Seleziona tutto</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Deseleziona tutto</value>
+  </data>
+  <data name="OpenInExplorer" xml:space="preserve">
+    <value>Apri in &amp;Explorer...</value>
+  </data>
 </root>

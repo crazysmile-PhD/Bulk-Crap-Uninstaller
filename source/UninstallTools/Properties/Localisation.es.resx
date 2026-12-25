@@ -87,7 +87,7 @@
     <value>Origen de la instalación</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Es una aplicación de 64 bits</value>
+    <value>Arquitectura</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Está protegida</value>
@@ -336,9 +336,6 @@
   <data name="UninstallError_UninstallerTimedOut" xml:space="preserve">
     <value>El desinstalador no responde</value>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Objeto del Ayudante del Navegador</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>El valor no puede ser nulo o vacío</value>
   </data>
@@ -351,9 +348,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>Is no registrado</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>La eliminación de los datos de la App Store es problemático</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Borrado simple</value>
@@ -422,23 +416,11 @@
   <data name="Startup_ShortName_Service" xml:space="preserve">
     <value>Servicio</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Regla de Firewall</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Asistente de usuario</value>
-  </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Informes de errores de Windows</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Configurando escáneres basura...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Finalizando...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Compatibilidad de aplicaciones</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Clases de CLSID</value>
@@ -446,20 +428,8 @@
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>Referencia del desinstalador</value>
   </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>Ubicación del desinstalador</value>
-  </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Acceso directo</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Configuración de política de audio</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Registros del registro de eventos</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Información de rastreo</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Lista de carpetas instaladas</value>
@@ -479,10 +449,6 @@
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Buscando paquetes de Chocolatey</value>
   </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Desinstalar en Chocolatey</value>
-    <comment>Shown in junk results window</comment>
-  </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Puede iniciarse automáticamente</value>
   </data>
@@ -494,9 +460,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>Script de PowerShell</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Rastreo de Depuración/Configuración del Registro</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Buscando paquetes de Scoop</value>

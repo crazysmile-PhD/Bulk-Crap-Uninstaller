@@ -63,10 +63,6 @@
     <value> Medpomnjenje lahko izjemno skrajša čas iskanja toda, če je aplikacija spremenjena, BCU morda ne bodo opazili sprememb. (npr. velikost)
 OPOMBA: Za uveljavitev teh nastavitev bo morda potrebno BCU ponovno zagnati.</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>Rezultati pregleda certifikata aplikacije za medpomnjenje
-</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>Manjkajoče informacije zbranega medpomnilnika</value>
   </data>

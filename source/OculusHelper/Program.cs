@@ -46,8 +46,8 @@ namespace OculusHelper
                 throw new ArgumentException("A game name and an absolute Oculus library path are required.");
             if (string.IsNullOrWhiteSpace(clientPath) || !Path.IsPathFullyQualified(clientPath) || !File.Exists(clientPath))
                 throw new FileNotFoundException("Meta Quest Link / Oculus client could not be located.", clientPath);
-            if (launch == null) throw new ArgumentNullException(nameof(launch));
-            if (showInstructions == null) throw new ArgumentNullException(nameof(showInstructions));
+            ArgumentNullException.ThrowIfNull(launch);
+            ArgumentNullException.ThrowIfNull(showInstructions);
 
             var installPath = Path.Combine(Path.GetFullPath(library), "Software", name);
             launch(new ProcessStartInfo(clientPath) { UseShellExecute = true });

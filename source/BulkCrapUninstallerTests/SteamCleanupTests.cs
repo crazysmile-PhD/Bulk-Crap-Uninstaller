@@ -9,7 +9,7 @@ using UninstallTools.Junk.Containers;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class SteamCleanupTests
+    public sealed class SteamCleanupTests
     {
         [TestMethod]
         public void FindsGameCacheAfterSteamRemovesGameDirectory()

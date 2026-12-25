@@ -34,7 +34,7 @@ internal sealed class SelectionActions
             if (item.InstallLocation.IsNotEmpty()) OpenInstallLocation = true;
             if (item.UninstallerLocation.IsNotEmpty()) OpenUninstallerLocation = true;
             if (item.InstallSource.IsNotEmpty()) OpenSource = true;
-            if (item.AboutUrl.IsNotEmpty()) OpenWebsite = true;
+            if (!OpenWebsite && item.GetAboutUri() != null) OpenWebsite = true;
         }
 
         ManualUninstall = ManualUninstall || CopyCommand || OpenInstallLocation || OpenUninstallerLocation;

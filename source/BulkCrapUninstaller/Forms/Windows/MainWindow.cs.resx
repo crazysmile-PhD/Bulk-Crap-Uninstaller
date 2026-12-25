@@ -116,12 +116,6 @@
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Seznam otevřených odinstalaci ...</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Vybrat vše</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Zrušit výběr všech</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Obrátit výběr</value>
   </data>
@@ -178,9 +172,6 @@
   </data>
   <data name="renameContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Přejmenovat ...</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Otevřít v &amp;průzkumníku ...</value>
   </data>
   <data name="installLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Umístění instalace</value>
@@ -341,14 +332,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Otevřít &amp;Pomoc</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Spustit průvodce nastavením</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Kontrola aktualizací</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Odeslat zpětnou vazbu ...</value>
+    <value>Nahlásit problém na GitHubu…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Původní nastavení</value>
@@ -358,9 +346,6 @@
   </data>
   <data name="aboutToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;O Programu</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>Otevřít &amp;ladicí okno</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Soubor registrů|*.reg</value>
@@ -479,5 +464,32 @@
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Vytvořit nový bod obnovení</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Aplikace</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Hledat aplikace nebo vydavatele</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filtry</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Další</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Vymazat hledání</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Sloupce</value>
+  </data>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Nastavení úložiště ve Windows</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Spočítat chybějící velikosti vybraných aplikací</value>
   </data>
 </root>

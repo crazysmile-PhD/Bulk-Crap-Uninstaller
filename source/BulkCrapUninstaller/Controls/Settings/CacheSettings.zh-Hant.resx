@@ -63,9 +63,6 @@
     <value>快取可以大大降低搜尋時間，但如果修改應用程式，BCU可能不會注意到變更。(例如大小)
 警告：要使設定生效，可能需要重新啟動BCU。</value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>快取應用程式證書掃描結果</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>快取收集到的遺失資訊</value>
   </data>

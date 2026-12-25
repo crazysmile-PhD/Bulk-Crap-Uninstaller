@@ -110,4 +110,10 @@
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>Arquivos texto|*.txt</value>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Desmarque o que quiser manter. Excluir uma pasta também apaga seu conteúdo.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Tipo de item</value>
+  </data>
 </root>

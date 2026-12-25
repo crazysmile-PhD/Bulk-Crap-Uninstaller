@@ -87,7 +87,7 @@
     <value>Nguồn cài đặt</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>Là úng dụng 64bit</value>
+    <value>Kiến trúc</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Được bảo vệ</value>
@@ -333,9 +333,6 @@
     <value>Tác vụ lịch trình (Task)</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Tiện ích mở rộng trình duyệt (BHO)</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Giá trị không được để trống hoặc mang giá trị null</value>
   </data>
@@ -354,9 +351,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>Chưa đăng ký</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Việc xóa dữ liệu Store App có vấn đề</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Xóa đơn thuần</value>
@@ -422,23 +416,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Đang tạo các thông tin còn thiếu...</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Quy tắc tường lửa (Firewall rule)</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Nhật ký mở ứng dụng (User assist)</value>
-  </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Báo cáo lỗi Windows (WER)</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Đang thiết lập các công cụ quét tàn dư dọn dẹp...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Đang hoàn tất các công đoạn cuối...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Chế độ tương thích ứng dụng (AppCompat)</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>Lớp CLSID (Registry)</value>
@@ -446,20 +428,8 @@
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>Liên kết tham khảo về trình gỡ cài đặt</value>
   </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>Vị trí trình gỡ cài đặt</value>
-  </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Lối tắt (Shortcut)</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Cấu hình chính sách âm thanh (Audio policy)</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Nhật ký hệ thống (Event Log)</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>Thông tin vết ứng dụng (Tracing)</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Danh sách thư mục cài đặt đã ghi nhận</value>
@@ -472,10 +442,6 @@
   </data>
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Đang tìm kiếm các gói phần mềm Chocolatey</value>
-  </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Gỡ cài đặt trong Chocolatey</value>
-    <comment>Shown in junk results window</comment>
   </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Có thể tự động khởi động</value>
@@ -497,9 +463,6 @@
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Đang tìm kiếm các gói phần mềm Scoop</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Cấu hình Gỡ lỗi &amp; Ghi nhật ký (Debug Tracing)</value>
   </data>
   <data name="Confidence_UsedBySimilarNamedApp" xml:space="preserve">
     <value>Có thể thuộc về một ứng dụng khác có tên gần giống</value>

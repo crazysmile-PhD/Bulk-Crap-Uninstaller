@@ -116,12 +116,6 @@
   <data name="toolStripButton1.Text" xml:space="preserve">
     <value>Eltávolítók újratöltése</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Mindet kijelöl</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Egyiket sem</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Kijelölés megfordítása</value>
   </data>
@@ -208,9 +202,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>Forrá&amp;s helye</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Megnyitás az &amp;Intézőben...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Weboldal megnyitása</value>
@@ -392,14 +383,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>Sú&amp;gó megnyitása</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Telepítővarázsló elindítása</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Frissítések ellenőrzése</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Visszajelzés küldése...</value>
+    <value>Hiba bejelentése a GitHubon…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Beállítások visszaállítása</value>
@@ -412,9 +400,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Súgó</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Hibakeresés ablak megnyitása</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Registry fájlok|*.reg</value>
@@ -476,9 +461,6 @@
   <data name="filteringToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Gyorsszűrők</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportálás egy kötegelt eltávolítási szkriptbe...</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>PowerShell eltávolító szkript létrehozása a Microsoft Store alkalmazásokhoz...</value>
   </data>
@@ -500,9 +482,6 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Csak böngészők</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Javítások mutatása</value>
-  </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>Nem regisztráltak mutatása</value>
   </data>
@@ -515,22 +494,37 @@
   <data name="slantcoToolStripMenuItem1.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Tulajdonba vétel</value>
-  </data>
   <data name="targetMenuItem.Text" xml:space="preserve">
     <value>Eltávolítás ablak, mappa vagy fájl segítségével...</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Eltávolítási problémák hibaelhárítása...</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Lemezkarbantartó indítása</value>
-  </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>.NET v3.5 telepítése (funkcíó hozzádása)</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows tárhelybeállítások</value>
   </data>
   <data name="createRestorePointToolStripMenuItem.Text" xml:space="preserve">
     <value>Új visszaállítási pont létrehozása</value>
+  </data>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Alkalmazások</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Alkalmazás vagy kiadó keresése</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Szűrők</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Továbbiak</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Keresés törlése</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Oszlopok</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>A kijelölt alkalmazások hiányzó méreteinek kiszámítása</value>
   </data>
 </root>

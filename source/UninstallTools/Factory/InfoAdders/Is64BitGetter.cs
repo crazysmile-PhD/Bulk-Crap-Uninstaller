@@ -3,11 +3,13 @@
     Apache License Version 2.0
 */
 
+using System;
+using Klocman;
 using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class Is64BitGetter : IMissingInfoAdder
+    internal sealed class Is64BitGetter : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
@@ -19,23 +21,15 @@ namespace UninstallTools.Factory.InfoAdders
             {
                 target.Is64Bit = FilesystemTools.CheckExecutableMachineType(target.SortedExecutables[0]);
             }
-            catch
+            catch (Exception ex) when (ExternalFailure.Path(ex) || ex is BadImageFormatException)
             {
                 target.Is64Bit = MachineType.Unknown;
             }
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.SortedExecutables)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.Normal;
 
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = false;
-
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.Is64Bit)
-        };
-
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.Normal;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.Is64Bit == MachineType.Unknown && entry.SortedExecutables is { Length: > 0 };
     }
 }

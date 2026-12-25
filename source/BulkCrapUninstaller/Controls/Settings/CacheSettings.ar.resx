@@ -63,9 +63,6 @@
     <value> قد لا تلاحظ التغييرات. (مثلا الحجم) BCU يمكن للتخزين المؤقت تقليل أوقات البحث بشكل كبير ، ولكن إذا تم تعديل التطبيق  
  لأعاده التشغيل.BCU ملاحظه: لتنفيذ هذه الإعدادات قد تتطلب </value>
   </data>
-  <data name="checkBoxCerts.Text" xml:space="preserve">
-    <value>نتائج تفحص شهادة تطبيق ذاكره التخزين المؤقت</value>
-  </data>
   <data name="checkBoxInfo.Text" xml:space="preserve">
     <value>ذاكره التخزين المؤقت المجمعة معلومات مفقوده</value>
   </data>

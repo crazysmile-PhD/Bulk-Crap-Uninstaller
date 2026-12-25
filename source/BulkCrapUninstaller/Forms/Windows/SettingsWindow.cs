@@ -3,6 +3,7 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -13,11 +14,10 @@ using BulkCrapUninstaller.Properties;
 using Klocman;
 using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
-using Klocman.Localising;
 
 namespace BulkCrapUninstaller.Forms
 {
-    public partial class SettingsWindow : Form
+    internal partial class SettingsWindow : Form
     {
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
         private bool _restartNeeded;
@@ -31,7 +31,7 @@ namespace BulkCrapUninstaller.Forms
         }
 
         internal static ProcessStartInfo CreateWindowsUpdateSettingsCommand() =>
-            new("ms-settings:windowsupdate") { UseShellExecute = true };
+            WindowsCommands.WindowsUpdate();
 
         private static void OpenWindowsUpdateSettings(object sender, LinkLabelLinkClickedEventArgs e)
         {
@@ -55,13 +55,10 @@ namespace BulkCrapUninstaller.Forms
 
             _settings.BindControl(checkBoxLoud, x => x.MessagesAskRemoveLoudItems, this);
             _settings.BindControl(checkBoxShowAllBadJunk, x => x.MessagesShowAllBadJunk, this);
-            _settings.BindControl(checkBoxNeverFeedback, x => x.MiscFeedbackNagNeverShow, this);
             _settings.BindControl(checkBoxUpdateSearch, x => x.MiscCheckForUpdates, this);
-            _settings.BindControl(checkBoxSendStats, x => x.MiscSendStatistics, this);
             _settings.BindControl(checkBoxAutoLoad, x => x.MiscAutoLoadDefaultList, this);
             _settings.BindControl(checkBoxRatings, x => x.MiscUserRatings, this);
             _settings.BindControl(checkBoxColorblind, x => x.MiscColorblind, this);
-            _settings.BindControl(checkBoxDpiaware, x => x.WindowDpiAware, this);
 
             _settings.BindControl(checkBoxEnableExternal, x => x.ExternalEnable, this);
             _settings.BindControl(textBoxPreUninstall, x => x.ExternalPreCommands, this);
@@ -81,7 +78,6 @@ namespace BulkCrapUninstaller.Forms
 
             _settings.BindControl(checkBoxScanDrives, x => x.ScanDrives, this);
             _settings.BindControl(checkBoxScanRegistry, x => x.ScanRegistry, this);
-            _settings.BindControl(checkBoxPreDefined, x => x.ScanPreDefined, this);
 
             SettingsChoices.AddEnumValues<YesNoAsk>(comboBoxJunk, comboBoxRestore);
             _settings.Subscribe((_, args) => SettingsChoices.SelectEnumValue(comboBoxJunk, args.NewValue),
@@ -126,17 +122,17 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxJunk_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxJunk.SelectedItem is LocalisedEnumWrapper wrapper)
+            if (comboBoxJunk.SelectedItem is Choice<YesNoAsk> wrapper)
             {
-                _settings.Settings.MessagesRemoveJunk = (YesNoAsk)wrapper.TargetEnum;
+                _settings.Settings.MessagesRemoveJunk = wrapper.Value;
             }
         }
 
         private void comboBoxLanguage_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxLanguage.SelectedItem is ComboBoxWrapper<CultureInfo> wrapper)
+            if (comboBoxLanguage.SelectedItem is Choice<CultureInfo> wrapper)
             {
-                _settings.Settings.Language = wrapper.WrappedObject.Name;
+                _settings.Settings.Language = wrapper.Value.Name;
                 _restartNeeded = true;
             }
             else if (comboBoxLanguage.SelectedItem is string)
@@ -148,9 +144,9 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxRestore_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxRestore.SelectedItem is LocalisedEnumWrapper wrapper)
+            if (comboBoxRestore.SelectedItem is Choice<YesNoAsk> wrapper)
             {
-                _settings.Settings.MessagesRestorePoints = (YesNoAsk)wrapper.TargetEnum;
+                _settings.Settings.MessagesRestorePoints = wrapper.Value;
             }
         }
 
@@ -180,7 +176,7 @@ namespace BulkCrapUninstaller.Forms
                 throw new InvalidOperationException();
         }
 
-        private void BackupSettingChanged(object sender, SettingChangedEventArgs<YesNoAsk> args)
+        private void BackupSettingChanged(object? sender, SettingChangedEventArgs<YesNoAsk> args)
         {
             switch (args.NewValue)
             {
@@ -200,9 +196,9 @@ namespace BulkCrapUninstaller.Forms
 
         private void comboBoxDoubleClick_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboBoxDoubleClick.SelectedItem is LocalisedEnumWrapper wrapper)
+            if (comboBoxDoubleClick.SelectedItem is Choice<UninstallerListDoubleClickAction> wrapper)
             {
-                _settings.Settings.UninstallerListDoubleClickAction = (UninstallerListDoubleClickAction)wrapper.TargetEnum;
+                _settings.Settings.UninstallerListDoubleClickAction = wrapper.Value;
             }
         }
     }

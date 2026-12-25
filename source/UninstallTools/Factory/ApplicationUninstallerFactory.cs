@@ -13,7 +13,7 @@ using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Threading;
 using Klocman.Extensions;
-using Klocman.IO;
+using Klocman.WindowsInstaller;
 using Klocman.Tools;
 using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Properties;
@@ -42,17 +42,20 @@ namespace UninstallTools.Factory
             Action<Exception> reportError, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (callback == null) throw new ArgumentNullException(nameof(callback));
-            if (options == null) throw new ArgumentNullException(nameof(options));
-            if (independentFactories == null) throw new ArgumentNullException(nameof(independentFactories));
-            if (reportError == null) throw new ArgumentNullException(nameof(reportError));
+            ArgumentNullException.ThrowIfNull(callback);
+            ArgumentNullException.ThrowIfNull(options);
+            ArgumentNullException.ThrowIfNull(independentFactories);
+            ArgumentNullException.ThrowIfNull(reportError);
 
             const int totalStepCount = 8;
             var currentStep = 1;
             var customProgramFiles = options.CustomProgramFiles?.ToArray()
                 ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));
             var startupSources = options.StartupSources?.ToArray() ?? throw new ArgumentException("Startup sources are required", nameof(options));
-            var infoAdder = new InfoAdderManager(InfoAdderManager.CreateDefaultInfoAdders(options.Automation, cancellationToken));
+            var infoAdder = new InfoAdderManager(
+                InfoAdderManager.CreateDefaultInfoAdders(options.GenerateQuietCommands, cancellationToken,
+                    options.MeasureMissingSizes, options.LoadIcons),
+                options.ReportRuleTiming);
             var drives = new PhysicalDriveMap();
             var appInfoCache = options.AppInfoCache;
             var notes = options.CustomNotes;
@@ -68,12 +71,21 @@ namespace UninstallTools.Factory
             callback(msiProgress);
             var msiGuidCount = 0;
             var msiCountFormat = CompositeFormat.Parse(Localisation.Progress_MSI_sub);
-            var msiProducts = MsiTools.MsiEnumProducts().DoForEach(x =>
+            var msiProducts = new List<Guid>();
+            try
             {
-                msiProgress.Inner = new ListGenerationProgress(0, -1,
-                    string.Format(CultureInfo.CurrentCulture, msiCountFormat, ++msiGuidCount));
-                callback(msiProgress);
-            }).ToList();
+                foreach (var product in MsiProduct.EnumerateProducts(cancellationToken))
+                {
+                    msiProducts.Add(product);
+                    msiProgress.Inner = new ListGenerationProgress(0, -1,
+                        string.Format(CultureInfo.CurrentCulture, msiCountFormat, ++msiGuidCount));
+                    callback(msiProgress);
+                }
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                reportError(ex);
+            }
 
             using (var concurrentFactory = new ConcurrentApplicationFactory((progress, stop) =>
                 GetMiscUninstallerEntries(progress, independentFactories, reportError, recordNoteTransfer, stop), cancellationToken))
@@ -96,7 +108,7 @@ namespace UninstallTools.Factory
 
 
                     if (appInfoCache != null)
-                        ApplyCache(results, appInfoCache, recordNoteTransfer);
+                        ApplyCache(results, appInfoCache);
 
                     var installLocAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GatherUninstallerInfo);
                     callback(installLocAddProgress);
@@ -122,7 +134,7 @@ namespace UninstallTools.Factory
 
                     var sw = Stopwatch.StartNew();
                     var driveFactory = new DirectoryFactory(results,
-                        options.AutoDetectCustomProgramFiles, options.AutoDetectScanRemovable, customProgramFiles, recordNoteTransfer);
+                        options.AutoDetectCustomProgramFiles, options.AutoDetectScanRemovable, customProgramFiles);
                     driveResults = driveFactory.GetUninstallerEntries(report =>
                     {
                         driveProgress.Inner = report;
@@ -151,7 +163,10 @@ namespace UninstallTools.Factory
                     callback(mergeProgress);
                 }, recordNoteTransfer);
 
-                ApplicationEntryMerger.MergeResults(results, driveResults, report =>
+                // A portable folder must be independent of every discovered source,
+                // including MSI components and stores loaded in parallel.
+                var independentFolders = DirectoryFactory.IndependentFolders(driveResults, results);
+                ApplicationEntryMerger.MergeResults(results, independentFolders, report =>
                 {
                     mergeProgress.Inner = report;
                     report.CurrentCount += report.TotalCount;
@@ -162,7 +177,7 @@ namespace UninstallTools.Factory
 
 
                 if (appInfoCache != null)
-                    ApplyCache(results, appInfoCache, recordNoteTransfer);
+                    ApplyCache(results, appInfoCache);
 
                 var infoAddProgress = new ListGenerationProgress(currentStep++, totalStepCount, Localisation.Progress_GeneratingInfo);
                 callback(infoAddProgress);
@@ -175,12 +190,9 @@ namespace UninstallTools.Factory
 
                 if (appInfoCache != null)
                 {
-                    foreach (var entry in results)
-                        appInfoCache.TryCacheItem(entry);
-
                     try
                     {
-                        appInfoCache.Save();
+                        appInfoCache.Save(results);
                     }
                     catch (SystemException e) when (e is not OperationCanceledException)
                     {
@@ -212,7 +224,7 @@ namespace UninstallTools.Factory
                 try
                 {
                     AttachStartupEntries(results, startupEntries,
-                        UninstallToolsGlobalConfig.GetAllProgramFiles(customProgramFiles).ToArray());
+                        UninstallToolsGlobalConfig.CaptureProgramFileRoots(customProgramFiles));
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -237,26 +249,13 @@ namespace UninstallTools.Factory
             }
         }
 
-        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> baseEntries, IApplicationInfoCache cache,
-            Action<string?, string?>? recordNoteTransfer)
+        private static void ApplyCache(ICollection<ApplicationUninstallerEntry> entries, IApplicationInfoCache cache)
         {
             var hits = 0;
-            foreach (var entry in baseEntries)
-            {
-                var matchedEntry = cache.TryGetCachedItem(entry);
-                if (matchedEntry != null)
-                {
-                    ApplicationEntryMerger.CopyMissingInformation(entry, matchedEntry, recordNoteTransfer, copyNoteValue: false);
-                    hits++;
-                }
-                else
-                {
-                    Debug.WriteLine("Cache miss: " + entry.DisplayName);
-                }
-            }
-            Trace.WriteLine($@"Cache hits: {hits}/{baseEntries.Count}");
+            foreach (var entry in entries)
+                if (cache.TryApply(entry)) hits++;
+            Trace.WriteLine($@"Cache hits: {hits}/{entries.Count}");
         }
-
 
         public static IEnumerable<IIndependantUninstallerFactory> CreateDefaultIndependentFactories(ApplicationDiscoveryOptions options)
         {
@@ -277,11 +276,9 @@ namespace UninstallTools.Factory
             // The merge order matters. Construct only enabled factories, and only during discovery.
             if (options.ScanChocolatey) yield return (static () => new ChocolateyFactory(), null);
             if (options.ScanOculus) yield return (static () => new OculusFactory(), DiscoveryHelper.Oculus);
-            if (options.ScanPreDefined) yield return (static () => new PredefinedFactory(), null);
             if (options.ScanScoop) yield return (static () => new ScoopFactory(), null);
-            if (options.ScanPreDefined) yield return (static () => new ScriptFactory(), DiscoveryHelper.Script);
             if (options.ScanSteam) yield return (static () => new SteamFactory(), DiscoveryHelper.Steam);
-            if (options.ScanStoreApps) yield return (static () => new StoreAppFactory(), DiscoveryHelper.Store);
+            if (options.ScanStoreApps) yield return (() => new StoreAppFactory { LoadIcons = options.LoadIcons }, DiscoveryHelper.Store);
             if (options.ScanWinFeatures) yield return (static () => new WindowsFeatureFactory(), null);
         }
 
@@ -332,7 +329,9 @@ namespace UninstallTools.Factory
                 try
                 {
                     var sw = Stopwatch.StartNew();
-                    var entries = factory.GetUninstallerEntries(ReportNestedProgress, cancellationToken);
+                    var entries = factory is LocalPackageFactory packages
+                        ? packages.Scan(reportError, cancellationToken)
+                        : factory.GetUninstallerEntries(ReportNestedProgress, cancellationToken);
                     progressFailure?.Throw();
                     cancellationToken.ThrowIfCancellationRequested();
                     ApplicationEntryMerger.MergeResults(otherResults, entries, null, recordNoteTransfer);
@@ -359,8 +358,7 @@ namespace UninstallTools.Factory
             IEnumerable<StartupEntryBase> startupEntries, IReadOnlyCollection<string> programFileRoots)
         {
 
-            StartupManager.AssignStartupEntries(uninstallers
-                .DoForEach(x => { if (x != null) x.StartupEntries = null; }), startupEntries, programFileRoots);
+            StartupManager.AssignStartupEntries(uninstallers, startupEntries, programFileRoots);
         }
     }
 }

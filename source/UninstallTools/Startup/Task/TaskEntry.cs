@@ -1,67 +1,54 @@
-﻿/*
+/*
     Copyright (c) 2017 Marcin Szeniak (https://github.com/Klocman/)
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.IO;
-using Microsoft.Win32.TaskScheduler;
+using Klocman.Tools;
+using Klocman;
+using System.Text;
 using UninstallTools.Properties;
 
-namespace UninstallTools.Startup.Task
+namespace UninstallTools.Startup.Task;
+
+public sealed class TaskEntry : StartupEntryBase
 {
-    public sealed class TaskEntry : StartupEntryBase
+    private TaskRegistration _registration;
+
+    internal TaskEntry(TaskRegistration registration, ProcessStartCommand command)
     {
-        internal TaskEntry(string name, string command, string commandFilename, Microsoft.Win32.TaskScheduler.Task task)
+        _registration = registration;
+        ProgramName = EntryLongName = registration.Name;
+        Command = command.ToString();
+        CommandFilePath = Environment.ExpandEnvironmentVariables(command.FileName);
+        ParentLongName = ParentShortName = Localisation.Startup_ShortName_Task;
+    }
+
+    public override bool Disabled
+    {
+        get => !_registration.Enabled;
+        set
         {
-            ProgramName = name;
-            Command = command;
-            CommandFilePath = Environment.ExpandEnvironmentVariables(commandFilename);
-            SourceTask = task;
-
-            ParentLongName = Localisation.Startup_ShortName_Task + task.Path;
-            EntryLongName = task.Name;
-
-            FillInformationFromFile(CommandFilePath);
+            if (value == Disabled) return;
+            if (!CanModify) throw new IOException($"Cannot modify task {ProgramName}.");
+            _registration = ScheduledTasks.SetEnabled(_registration, !value);
         }
+    }
 
-        private Microsoft.Win32.TaskScheduler.Task SourceTask { get; }
+    internal override void DeleteCore() => ScheduledTasks.Delete(_registration);
 
-        public override bool Disabled
+    public override bool StillExists() => ScheduledTasks.Matches(_registration);
+
+    public override void CreateBackup(string backupPath)
+    {
+        var name = PathTools.SanitizeFileName(ParentShortName + " - " + EntryLongName) + ".xml";
+        LocalFile.Replace(Path.Combine(backupPath, name), stream =>
         {
-            get
-            {
-                try { return !SourceTask.Enabled; }
-                catch (FileNotFoundException) { }
-                catch (InvalidCastException) { }
-                catch (System.Runtime.InteropServices.COMException) { }
-
-                return false;
-            }
-            set => SourceTask.Enabled = !value;
-        }
-
-        public override string ParentShortName
-        {
-            get { return Localisation.Startup_ShortName_Task; }
-            protected set { }
-        }
-
-        public override void Delete()
-        {
-            SourceTask.Folder.DeleteTask(SourceTask.Name, false);
-        }
-
-        public override bool StillExists()
-        {
-            return TaskService.Instance.FindTask(SourceTask.Name) != null;
-        }
-
-        public override void CreateBackup(string backupPath)
-        {
-            File.WriteAllText(
-                Path.Combine(backupPath, Localisation.Startup_ShortName_Task + " - " + EntryLongName + ".xml"),
-                SourceTask.Xml);
-        }
+            // IRegisteredTask.Xml declares UTF-16.
+            using var output = new StreamWriter(stream, Encoding.Unicode, leaveOpen: true);
+            output.Write(_registration.Xml);
+        });
     }
 }

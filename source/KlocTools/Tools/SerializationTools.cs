@@ -3,24 +3,25 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Xml;
 using System.Xml.Serialization;
 
 namespace Klocman.Tools
 {
-    public static class SerializationTools
+    internal static class SerializationTools
     {
-        public static string SanitizeInvalidXmlCharacters(string input)
+        [return: NotNullIfNotNull(nameof(input))]
+        public static string? SanitizeInvalidXmlCharacters(string? input)
         {
             if (string.IsNullOrEmpty(input))
                 return input;
 
-            StringBuilder output = null;
+            StringBuilder? output = null;
             var copyFrom = 0;
             for (var i = 0; i < input.Length; i++)
             {
@@ -42,50 +43,13 @@ namespace Klocman.Tools
 
         public static T DeserializeFromXml<T>(string fullFilename)
         {
-            var serializer = new XmlSerializer(typeof(T));
-            using (var reader = new StreamReader(fullFilename))
-            {
-                var deserialized = serializer.Deserialize(reader.BaseStream);
-                return (T)deserialized;
-            }
+            using var stream = new FileStream(fullFilename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+            return new XmlSerializer(typeof(T)).Deserialize(reader) is T value
+                ? value : throw new InvalidDataException("The XML document is empty.");
         }
 
-        public static void SerializeToXml<T>(string fullFilename, T input, XmlAttributeOverrides attributeOverrides = null)
-        {
-            var serializer = new XmlSerializer(typeof(T), attributeOverrides);
-            using (var writer = new StreamWriter(fullFilename))
-            {
-                serializer.Serialize(writer.BaseStream, input);
-            }
-        }
-        
-        public static IDictionary<TKey, TValue> DeserializeDictionary<TKey, TValue>(string filename)
-        {
-            var l = DeserializeFromXml<List<DictSerializeData<TKey, TValue>>>(filename);
-
-            return l.ToDictionary(x => x.Key, x => x.Data);
-        }
-
-        public static void SerializeDictionary<TKey, TValue>(IDictionary<TKey, TValue> source, string filename)
-        {
-            SerializeToXml(filename, source.Select(x => new DictSerializeData<TKey, TValue>(x.Key, x.Value)).ToList());
-        }
-        
-        [Serializable]
-        public class DictSerializeData<TKey, TValue>
-        {
-            public DictSerializeData()
-            {
-            }
-
-            public DictSerializeData(TKey key, TValue data)
-            {
-                Key = key;
-                Data = data;
-            }
-
-            public TValue Data { get; set; }
-            public TKey Key { get; set; }
-        }
+        public static void SerializeToXml<T>(string fullFilename, T input) =>
+            LocalFile.Replace(fullFilename, stream => new XmlSerializer(typeof(T)).Serialize(stream, input));
     }
 }

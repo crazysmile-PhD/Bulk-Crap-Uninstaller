@@ -3,13 +3,7 @@
     partial class CacheSettings
     {
 
-
-
         private System.ComponentModel.IContainer components = null;
-
-
-
-
 
         protected override void Dispose(bool disposing)
         {
@@ -32,7 +26,6 @@
             flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
             label1 = new System.Windows.Forms.Label();
             panel1 = new System.Windows.Forms.Panel();
-            checkBoxCerts = new System.Windows.Forms.CheckBox();
             checkBoxInfo = new System.Windows.Forms.CheckBox();
             button1 = new System.Windows.Forms.Button();
             groupBox1 = new System.Windows.Forms.GroupBox();
@@ -40,52 +33,31 @@
             groupBox1.SuspendLayout();
             SuspendLayout();
 
-
-
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(label1);
             flowLayoutPanel1.Controls.Add(panel1);
-            flowLayoutPanel1.Controls.Add(checkBoxCerts);
             flowLayoutPanel1.Controls.Add(checkBoxInfo);
             flowLayoutPanel1.Controls.Add(button1);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
 
-
-
             resources.ApplyResources(label1, "label1");
             label1.Name = "label1";
 
-
-
             resources.ApplyResources(panel1, "panel1");
             panel1.Name = "panel1";
-
-
-
-            resources.ApplyResources(checkBoxCerts, "checkBoxCerts");
-            checkBoxCerts.Name = "checkBoxCerts";
-            checkBoxCerts.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(checkBoxInfo, "checkBoxInfo");
             checkBoxInfo.Name = "checkBoxInfo";
             checkBoxInfo.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(button1, "button1");
             button1.Name = "button1";
             button1.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Controls.Add(flowLayoutPanel1);
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
-
-
 
             resources.ApplyResources(this, "$this");
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -103,7 +75,6 @@
         #endregion
 
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
-        private System.Windows.Forms.CheckBox checkBoxCerts;
         private System.Windows.Forms.CheckBox checkBoxInfo;
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.GroupBox groupBox1;

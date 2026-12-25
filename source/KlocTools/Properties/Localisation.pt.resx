@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Perguntar</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>O nome do ficheiro não pode estar vazio</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Faltam as aspas do final</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>O nome do ficheiro deve conter uma extensão separada por um ponto</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabytes</value>
   </data>
@@ -143,15 +134,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Erro inesperado</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Poderá perder os dados que não foram guardados. Para evitar a perda dos dados, feche manualmente as aplicações.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Tem a certeza de que quer terminar todos os processos? </value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Encerrar processos em execução</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>O caminho não aponta para um ficheiro .reg válido</value>
   </data>
@@ -166,14 +148,6 @@
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Pormenores do erro:</value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Embora este erro não provoque o corte do pedido, alguns recursos podem deixar de funcionar. A maioria dos erros relacionados com o sistema de arquivos pode ser ignorada com segurança.
-
-Mensagens de erro: {0}
-
-Pode copiar informações detalhadas sobre este erro na área de transferência clicando no botão "Copiar". Por favor, considere a hipótese de envio de informações de erro para o programador.
-</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Tempo de Criação</value>

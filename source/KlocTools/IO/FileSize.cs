@@ -3,251 +3,109 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Globalization;
 using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Serialization;
 using Klocman.Properties;
 
-namespace Klocman.IO
+namespace Klocman.IO;
+
+public record struct FileSize(long Kilobytes) : IXmlSerializable, IComparable<FileSize>, IComparable
 {
-    public struct FileSize : IXmlSerializable, IComparable<FileSize>, IEquatable<FileSize>, IComparable
+    private const long Megabyte = 1024;
+    private const long Gigabyte = Megabyte * 1024;
+    private const long Terabyte = Gigabyte * 1024;
+
+    public static readonly FileSize Empty;
+    public long Kilobytes { get; private set; } = Math.Max(0, Kilobytes);
+
+    public static FileSize FromBytes(long bytes) => new(bytes / 1024);
+    public static FileSize FromKilobytes(long kilobytes) => new(kilobytes);
+
+    public static FileSize SumFileSizes(IEnumerable<FileSize> sizes)
     {
-        public enum SizeRange
+        ArgumentNullException.ThrowIfNull(sizes);
+        long total = 0;
+        foreach (var size in sizes)
         {
-            None = 0,
-            Kb,
-            Mb,
-            Gb,
-            Tb
+            // Registry estimates are supplied by third parties and may contain absurd values.
+            if (long.MaxValue - total < size.Kilobytes) return new(long.MaxValue);
+            total += size.Kilobytes;
         }
+        return new(total);
+    }
 
-        public static FileSize SumFileSizes(IEnumerable<FileSize> sizes)
+    public readonly int CompareTo(FileSize other) => Kilobytes.CompareTo(other.Kilobytes);
+    public readonly int CompareTo(object? obj) => obj switch
+    {
+        null => 1,
+        FileSize size => CompareTo(size),
+        _ => throw new ArgumentException("Expected a file size.", nameof(obj))
+    };
+
+    public static bool operator <(FileSize left, FileSize right) => left.Kilobytes < right.Kilobytes;
+    public static bool operator >(FileSize left, FileSize right) => left.Kilobytes > right.Kilobytes;
+    public static bool operator <=(FileSize left, FileSize right) => left.Kilobytes <= right.Kilobytes;
+    public static bool operator >=(FileSize left, FileSize right) => left.Kilobytes >= right.Kilobytes;
+
+    public readonly long GetKbSize(bool treatEmptyAsLargest = false) =>
+        treatEmptyAsLargest && Kilobytes == 0 ? long.MaxValue : Kilobytes;
+
+    // The list groups rows by this exact unit. Keep the display and the group label in sync.
+    public readonly long UnitKilobytes => Kilobytes switch
+    {
+        >= Terabyte => Terabyte,
+        >= Gigabyte => Gigabyte,
+        >= Megabyte => Megabyte,
+        > 0 => 1,
+        _ => 0
+    };
+
+    public static string GetUnitName(long kilobytes) => new FileSize(kilobytes).UnitKilobytes switch
+    {
+        Terabyte => Localisation.FileSize_TB_Long,
+        Gigabyte => Localisation.FileSize_GB_Long,
+        Megabyte => Localisation.FileSize_MB_Long,
+        1 => Localisation.FileSize_KB_Long,
+        _ => string.Empty
+    };
+
+    public override readonly string ToString()
+    {
+        var unit = UnitKilobytes;
+        if (unit == 0) return string.Empty;
+        var label = unit switch
         {
-            return FromKilobytes(sizes.Sum(x => x.GetKbSize()));
-        }
+            Terabyte => Localisation.FileSize_TB_Short,
+            Gigabyte => Localisation.FileSize_GB_Short,
+            Megabyte => Localisation.FileSize_MB_Short,
+            _ => Localisation.FileSize_KB_Short
+        };
+        return string.Create(CultureInfo.CurrentCulture, $"{(double)Kilobytes / unit:0.##} {label}");
+    }
 
-        public static readonly FileSize Empty = new(0);
-        private long _sizeInKb;
+    public readonly XmlSchema? GetSchema() => null;
 
-        public FileSize(long kiloBytes)
+    public void ReadXml(XmlReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        reader.MoveToContent();
+        if (reader.IsEmptyElement)
         {
-            _sizeInKb = kiloBytes;
+            Kilobytes = 0;
+            reader.Skip();
         }
+        else
+            Kilobytes = Math.Max(0, reader.ReadElementContentAsLong());
+    }
 
-        public static bool operator !=(FileSize a, FileSize b)
-        {
-            return !a.Equals(b);
-        }
-
-        public static FileSize operator +(FileSize a, FileSize b)
-        {
-            return new FileSize(a._sizeInKb + b._sizeInKb);
-        }
-
-        public static FileSize operator -(FileSize a, FileSize b)
-        {
-            return new FileSize(a._sizeInKb - b._sizeInKb);
-        }
-
-        public static bool operator ==(FileSize a, FileSize b)
-        {
-            return a.Equals(b);
-        }
-
-        public static FileSize FromBytes(long bytes)
-        {
-            if (bytes < 0)
-                bytes = 0;
-            return new FileSize(bytes / 1024);
-        }
-
-        public static FileSize FromKilobytes(long kiloBytes)
-        {
-            if (kiloBytes < 0)
-                kiloBytes = 0;
-
-            return new FileSize(kiloBytes);
-        }
-
-        public int CompareTo(object obj)
-        {
-            return obj is FileSize other ? CompareTo(other) : 0;
-        }
-
-        public override bool Equals(object obj)
-        {
-            return obj is FileSize other && Equals(other);
-        }
-
-        public override int GetHashCode()
-        {
-            return _sizeInKb.GetHashCode();
-        }
-
-        public int CompareTo(FileSize other)
-        {
-            return _sizeInKb.CompareTo(other._sizeInKb);
-        }
-
-        public bool Equals(FileSize other)
-        {
-            return _sizeInKb == other._sizeInKb;
-        }
-        
-
-
-
-        public long GetKbSize(bool treatEmptyAsLargest = false)
-        {
-            if (treatEmptyAsLargest && _sizeInKb <= 0)
-                return long.MaxValue;
-            return _sizeInKb;
-        }
-
-
-
-
-
-        public string GetUnitName()
-        {
-            return GetUnitName(_sizeInKb);
-        }
-
-
-        public static string GetUnitName(long sizeInKb)
-        {
-            var tempSize = sizeInKb;
-            if (tempSize <= 0)
-                return string.Empty;
-
-            if (tempSize < 1000)
-                return Localisation.FileSize_KB_Long;
-
-            tempSize /= 1024;
-            if (tempSize < 1000)
-                return Localisation.FileSize_MB_Long;
-
-            tempSize /= 1024;
-            if (tempSize < 1000)
-                return Localisation.FileSize_GB_Long;
-
-            return Localisation.FileSize_TB_Long;
-        }
-
-        public float GetCompactSize(out SizeRange sizeRange)
-        {
-            sizeRange = SizeRange.None;
-
-            if (_sizeInKb <= 0)
-                return 0;
-
-            sizeRange = SizeRange.Kb;
-            var tempSize = (double)_sizeInKb;
-            if (tempSize < 1024)
-                return (float)tempSize;
-
-            sizeRange = SizeRange.Mb;
-            tempSize /= 1024;
-            if (tempSize < 1024)
-                return (float)tempSize;
-
-            sizeRange = SizeRange.Gb;
-            tempSize /= 1024;
-            if (tempSize < 1024)
-                return (float)tempSize;
-
-            sizeRange = SizeRange.Tb;
-            tempSize /= 1024;
-            return (float)tempSize;
-        }
-
-
-
-
-
-        public override string ToString()
-        {
-            return ToString(false);
-        }
-
-
-
-
-
-        public string ToString(bool longFormat)
-        {
-            var value = GetCompactSize(out var range);
-
-            if (range == SizeRange.None || value <= 0)
-                return string.Empty;
-
-            return string.Format("{0} {1}", Math.Round(value, 2), GetRangeString(range, longFormat));
-        }
-
-        private static string GetRangeString(SizeRange range, bool longString)
-        {
-            if (range == SizeRange.None)
-                return string.Empty;
-
-            string rangeName;
-            switch (range)
-            {
-                case SizeRange.Tb:
-                    rangeName = longString ? Localisation.FileSize_TB_Long : Localisation.FileSize_TB_Short;
-                    break;
-                case SizeRange.Gb:
-                    rangeName = longString ? Localisation.FileSize_GB_Long : Localisation.FileSize_GB_Short;
-                    break;
-                case SizeRange.Mb:
-                    rangeName = longString ? Localisation.FileSize_MB_Long : Localisation.FileSize_MB_Short;
-                    break;
-                case SizeRange.Kb:
-                    rangeName = longString ? Localisation.FileSize_KB_Long : Localisation.FileSize_KB_Short;
-                    break;
-
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(range), range, @"Unknown range");
-            }
-
-            return rangeName;
-        }
-
-
-        public XmlSchema GetSchema() { return null; }
-
-        public void ReadXml(XmlReader reader)
-        {
-            if (reader.MoveToContent() == XmlNodeType.Element)
-            {
-                reader.Read();
-                if (reader.HasValue)
-                {
-                    _sizeInKb = long.Parse(reader.Value);
-                    reader.Read();
-                }
-                reader.ReadEndElement();
-            }
-        }
-
-        public void WriteXml(XmlWriter writer)
-        {
-            writer.WriteValue(_sizeInKb);
-        }
-
-        public long GetRoundedKbSize()
-        {
-            var size = _sizeInKb;
-            if (size <= 0) return 0;
-            var result = 1;
-            while(size >= 1024)
-            {
-                size /= 1024;
-                result *= 1024;
-            }
-            return result;
-        }
+    public readonly void WriteXml(XmlWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteValue(Kilobytes);
     }
 }

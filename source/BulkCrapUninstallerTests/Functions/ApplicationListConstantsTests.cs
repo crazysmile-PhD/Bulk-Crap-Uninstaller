@@ -7,7 +7,7 @@ using UninstallTools;
 namespace BulkCrapUninstallerTests.Functions
 {
     [TestClass]
-    public class ApplicationListConstantsTests
+    public sealed class ApplicationListConstantsTests
     {
         private bool _advancedTestCertificates;
 
@@ -25,48 +25,39 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetApplicationCertificateText_ReturnsNoneWhenCertificateIsMissing()
+        public void GetApplicationCertificateTextReturnsNoneWhenCertificateIsMissing()
         {
             var entry = new ApplicationUninstallerEntry
             {
                 IsValid = true
             };
 
+            Assert.AreEqual(CommonStrings.Unknown, ApplicationListConstants.GetApplicationCertificateText(entry));
+            Assert.IsNull(entry.GetCertificate());
+            Assert.IsTrue(entry.CertificateChecked);
             var result = ApplicationListConstants.GetApplicationCertificateText(entry);
 
             Assert.AreEqual(Localisable.CertificateColumn_NotFound, result);
         }
 
         [TestMethod]
-        public void GetApplicationCertificateText_ReturnsVerifiedCertificateStatus()
+        public void GetApplicationCertificateTextReturnsVerifiedCertificateStatus()
         {
-            var entry = new ApplicationUninstallerEntry
-            {
-                IsValid = true
-            };
-            entry.SetCertificate(null, true);
-
-            var result = ApplicationListConstants.GetApplicationCertificateText(entry);
+            var result = ApplicationListConstants.CertificateText(true);
 
             Assert.AreEqual(Localisable.CertificateColumn_Verified, result);
         }
 
         [TestMethod]
-        public void GetApplicationCertificateText_ReturnsUnverifiedCertificateStatus()
+        public void GetApplicationCertificateTextReturnsUnverifiedCertificateStatus()
         {
-            var entry = new ApplicationUninstallerEntry
-            {
-                IsValid = true
-            };
-            entry.SetCertificate(null, false);
-
-            var result = ApplicationListConstants.GetApplicationCertificateText(entry);
+            var result = ApplicationListConstants.CertificateText(false);
 
             Assert.AreEqual(Localisable.CertificateColumn_Unverified, result);
         }
 
         [TestMethod]
-        public void GetApplicationCertificateText_ReturnsEmptyWhenCertificateChecksAreDisabled()
+        public void GetApplicationCertificateTextReturnsEmptyWhenCertificateChecksAreDisabled()
         {
             var entry = new ApplicationUninstallerEntry
             {
@@ -80,7 +71,7 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetApplicationIntegrityText_ReturnsGoodWhenEntryIsRegisteredAndValid()
+        public void GetApplicationIntegrityTextReturnsGoodWhenEntryIsRegisteredAndValid()
         {
             var entry = new ApplicationUninstallerEntry
             {
@@ -94,7 +85,7 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetApplicationIntegrityText_ReturnsMissingUninstallerWhenEntryIsInvalid()
+        public void GetApplicationIntegrityTextReturnsMissingUninstallerWhenEntryIsInvalid()
         {
             var entry = new ApplicationUninstallerEntry
             {
@@ -108,7 +99,7 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetApplicationIntegrityText_ReturnsMissingRegistryWhenEntryIsUnregistered()
+        public void GetApplicationIntegrityTextReturnsMissingRegistryWhenEntryIsUnregistered()
         {
             var entry = new ApplicationUninstallerEntry
             {
@@ -122,7 +113,7 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetApplicationIntegrityText_ReturnsMissingRegistryWhenEntryIsOrphaned()
+        public void GetApplicationIntegrityTextReturnsMissingRegistryWhenEntryIsOrphaned()
         {
             var entry = new ApplicationUninstallerEntry
             {
@@ -137,7 +128,7 @@ namespace BulkCrapUninstallerTests.Functions
         }
 
         [TestMethod]
-        public void GetApplicationIntegrityText_ReturnsMissingRegistryAndUninstallerWhenBothAreMissing()
+        public void GetApplicationIntegrityTextReturnsMissingRegistryAndUninstallerWhenBothAreMissing()
         {
             var entry = new ApplicationUninstallerEntry
             {

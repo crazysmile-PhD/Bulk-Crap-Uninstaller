@@ -13,7 +13,6 @@ internal readonly struct ApplicationCategories
     internal bool SystemComponents { get; }
     internal bool Updates { get; }
     internal bool Invalid { get; }
-    internal bool Tweaks { get; }
 
     internal ApplicationCategories(IEnumerable<ApplicationUninstallerEntry> entries)
     {
@@ -26,7 +25,6 @@ internal readonly struct ApplicationCategories
             if (entry.SystemComponent) SystemComponents = true;
             if (entry.IsUpdate) Updates = true;
             if (!entry.IsValid) Invalid = true;
-            if (!Tweaks && entry.IsScriptTweak) Tweaks = true;
         }
     }
 }

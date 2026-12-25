@@ -5,7 +5,6 @@
 
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace UninstallTools.Junk.Confidence
 {
@@ -17,70 +16,42 @@ namespace UninstallTools.Junk.Confidence
         {
         }
 
-        public bool IsEmpty => _items.Count == 0;
+        private bool _owns;
+        private bool _ambiguous;
 
         public IEnumerable<ConfidenceRecord> ConfidenceParts => _items;
+        public int RawConfidence { get; private set; }
+        internal bool HasDirectEvidence => _owns && !_ambiguous;
 
-        public ConfidenceLevel GetConfidence()
+        // Names and directory shape alone are leads for manual review.
+        // They must never become recommended just by accumulating bonuses.
+        public ConfidenceLevel Level => RawConfidence switch
         {
-            if (_items.Count < 1)
-                return ConfidenceLevel.Unknown;
+            _ when _items.Count == 0 => ConfidenceLevel.Unknown,
+            < 0 => ConfidenceLevel.Bad,
+            < 2 => ConfidenceLevel.Questionable,
+            _ when !HasDirectEvidence => ConfidenceLevel.Questionable,
+            < 5 => ConfidenceLevel.Good,
+            _ => ConfidenceLevel.VeryGood
+        };
 
-            var result = GetRawConfidence();
-
-            if (result < 0)
-                return ConfidenceLevel.Bad;
-            // Positive location/emptiness bonuses cannot resolve ownership ambiguity.
-            if (result < 2 || _items.Contains(ConfidenceRecords.UsedBySimilarNamedApp) ||
-                _items.Contains(ConfidenceRecords.DirectoryStillUsed) ||
-                (_items.Contains(ConfidenceRecords.ProductNameDodgyMatch) &&
-                 !_items.Contains(ConfidenceRecords.ExplicitConnection)))
-                return ConfidenceLevel.Questionable;
-            if (result < 5)
-                return ConfidenceLevel.Good;
-            return ConfidenceLevel.VeryGood;
-        }
-
-
-        public int GetRawConfidence()
-        {
-            var result = 0;
-            _items.ForEach(x => result += x.Change);
-            return result;
-        }
-
-        public string GetWorstOffender()
-        {
-            var lowest = _items.Min(x => x.Change);
-            var item = _items.FirstOrDefault(x => x.Change.Equals(lowest));
-
-            if (item != null) return item.Reason ?? string.Empty;
-            return string.Empty;
-        }
-
-        internal void Add(int value)
-        {
-            _items.Add(new ConfidenceRecord(value));
-        }
+        internal void Add(int value) => Add(new ConfidenceRecord(value));
 
         internal void Add(ConfidenceRecord value)
         {
             _items.Add(value);
+            RawConfidence += value.Change;
+            _owns |= value.ConfirmsOwnership;
+            _ambiguous |= value.Ambiguous;
         }
 
         internal void AddRange(IEnumerable<ConfidenceRecord> values)
         {
-            _items.AddRange(values.Where(x => !_items.Contains(x)));
+            foreach (var value in values)
+                if (!_items.Contains(value)) Add(value);
         }
 
-        public IEnumerator<ConfidenceRecord> GetEnumerator()
-        {
-            return _items.GetEnumerator();
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return ((IEnumerable) _items).GetEnumerator();
-        }
+        public IEnumerator<ConfidenceRecord> GetEnumerator() => _items.GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

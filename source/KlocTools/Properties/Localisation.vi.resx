@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Hỏi</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Tên tệp tin không được để trống.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Thiếu dấu ngoặc kép đóng.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Tên tệp tin phải chứa phần mở rộng được phân tách bằng dấu chấm.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabytes</value>
   </data>
@@ -140,15 +131,6 @@
   <data name="PremadeDialogs_GenericError_Title" xml:space="preserve">
     <value>Lỗi không mong muốn</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Bạn có thể bị mất bất kỳ dữ liệu nào chưa lưu. Để tránh mất dữ liệu, hãy đóng các ứng dụng này thủ công.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Bạn có chắc chắn muốn chấm dứt tất cả các tiến trình này không?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Chấm dứt các tiến trình đang chạy</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Đường dẫn không trỏ tới một tệp .reg hợp lệ</value>
   </data>
@@ -163,13 +145,6 @@
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Chi tiết lỗi: </value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Mặc dù lỗi này không bắt buộc ứng dụng phải đóng lại, nhưng một số chức năng có thể sẽ ngừng hoạt động. Hầu hết các lỗi liên quan đến hệ thống tệp tin (filesystem) đều có thể bỏ qua một cách an toàn.
-
-Thông báo lỗi: {0}
-
-Bạn có thể sao chép thông tin chi tiết về lỗi này vào bộ nhớ tạm bằng cách nhấp vào nút "Sao chép". Hãy cân nhắc việc gửi thông tin lỗi này cho nhà phát triển để cải thiện ứng dụng.</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Thời gian tạo</value>

@@ -1,16 +1,30 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Klocman.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
+using UninstallTools.Factory;
 using UninstallTools.Factory.InfoAdders;
 
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class FastSizeGeneratorTests
+    public sealed class FastSizeGeneratorTests
     {
+        [TestMethod]
+        public void ForegroundInventoryUsesReportedSizesUnlessMeasurementIsRequested()
+        {
+            Assert.IsFalse(new ApplicationDiscoveryOptions().MeasureMissingSizes);
+            Assert.IsEmpty(InfoAdderManager.CreateDefaultInfoAdders(false).OfType<FastSizeGenerator>());
+            var measure = InfoAdderManager.CreateDefaultInfoAdders(false, default, true).OfType<FastSizeGenerator>().Single();
+            var entry = new ApplicationUninstallerEntry { InstallLocation = @"C:\Apps\Sample" };
+            Assert.IsTrue(measure.CanRun(entry));
+            entry.InferInstallLocation(entry.InstallLocation);
+            Assert.IsFalse(measure.CanRun(entry));
+        }
+
         [TestMethod]
         public void SizeProviderStartsOnlyWhenAnEligibleMissingSizeIsNeeded()
         {

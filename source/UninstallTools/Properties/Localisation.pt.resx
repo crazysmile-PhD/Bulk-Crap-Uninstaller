@@ -87,7 +87,7 @@
     <value>Origem da instalação</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>É uma aplicação de 64bit</value>
+    <value>Arquitetura</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Está protegido</value>
@@ -330,9 +330,6 @@
     <value>Tarefa</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Objectivo do Navegador Auxiliar</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>O valor não pode ser nulo ou estar vazio</value>
   </data>
@@ -351,9 +348,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>Encontra-se não registada</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Remoção dos dados App Store é problemática</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Excluir simplesmente</value>

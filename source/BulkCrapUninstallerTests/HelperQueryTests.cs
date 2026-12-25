@@ -25,18 +25,18 @@ public sealed class HelperQueryTests
     public void CleanupRequirementsFollowTheActiveSourcesAndTheirExistingCommands()
     {
         var options = new ApplicationDiscoveryOptions();
-        var expected = new[] { DiscoveryHelper.Oculus, DiscoveryHelper.Script, DiscoveryHelper.Steam,
+        var expected = new[] { DiscoveryHelper.Oculus, DiscoveryHelper.Steam,
             DiscoveryHelper.Store };
         CollectionAssert.AreEqual(expected.Select(x => x.FileName).ToArray(),
             ApplicationUninstallerFactory.GetRequiredHelperFileNames(options).ToArray());
-        CollectionAssert.AreEqual(new[] { "/query", "list", "l /i", "/query" },
+        CollectionAssert.AreEqual((string[])["/query", "l /i", "/query"],
             expected.Select(x => x.Query).ToArray());
 
         var subset = new ApplicationDiscoveryOptions
         {
-            ScanOculus = false, ScanStoreApps = false, ScanPreDefined = false
+            ScanOculus = false, ScanStoreApps = false
         };
-        CollectionAssert.AreEqual(new[] { "SteamHelper.exe" },
+        CollectionAssert.AreEqual((string[])["SteamHelper.exe"],
             ApplicationUninstallerFactory.GetRequiredHelperFileNames(subset).ToArray());
     }
 

@@ -5,7 +5,7 @@
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class VersionCleaner : IMissingInfoAdder
+    internal sealed class VersionCleaner : IMissingInfoAdder
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
@@ -14,13 +14,9 @@ namespace UninstallTools.Factory.InfoAdders
             target.DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(target.DisplayVersion);
         }
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.DisplayVersion)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.RunDeadLast;
 
-        public bool RequiresAllValues { get; } = true;
-        public bool AlwaysRun { get; } = true;
-        public string[] CanProduceValueNames { get; } = {};
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.RunDeadLast;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            !string.IsNullOrEmpty(entry.DisplayVersion);
     }
 }

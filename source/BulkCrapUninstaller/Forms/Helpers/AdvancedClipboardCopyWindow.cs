@@ -12,7 +12,7 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Forms
 {
-    public partial class AdvancedClipboardCopyWindow : Form
+    internal sealed partial class AdvancedClipboardCopyWindow : Form
     {
         private AdvancedClipboardCopyWindow()
         {
@@ -21,8 +21,8 @@ namespace BulkCrapUninstaller.Forms
 
         public static void ShowDialog(Form parent, IEnumerable<ApplicationUninstallerEntry> targets)
         {
-            if (parent == null) throw new ArgumentNullException(nameof(parent));
-            if (targets == null) throw new ArgumentNullException(nameof(targets));
+            ArgumentNullException.ThrowIfNull(parent);
+            ArgumentNullException.ThrowIfNull(targets);
             using (var window = new AdvancedClipboardCopyWindow())
             {
                 window.advancedClipboardCopy1.Targets = targets;
@@ -49,7 +49,7 @@ namespace BulkCrapUninstaller.Forms
                 {
                     Clipboard.SetText(advancedClipboardCopy1.Result);
                 }
-                catch (Exception ex)
+                catch (System.Runtime.InteropServices.ExternalException ex)
                 {
                     PremadeDialogs.GenericError(ex);
                 }

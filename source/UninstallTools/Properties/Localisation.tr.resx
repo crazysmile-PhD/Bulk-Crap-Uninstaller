@@ -87,7 +87,7 @@
     <value>Kurulum kaynağı</value>
   </data>
   <data name="Is64Bit" xml:space="preserve">
-    <value>64 bit uygulama</value>
+    <value>Mimari</value>
   </data>
   <data name="IsProtected" xml:space="preserve">
     <value>Korunuyor</value>
@@ -333,9 +333,6 @@
     <value>Görev</value>
     <comment>Fom Task Scheduler</comment>
   </data>
-  <data name="Startup_Shortname_BrowserHelper" xml:space="preserve">
-    <value>Tarayıcı Yardımcı Nesnesi</value>
-  </data>
   <data name="UninstallListItem_ValueEmpty" xml:space="preserve">
     <value>Değer, içeriksiz veya boş olamaz</value>
   </data>
@@ -354,9 +351,6 @@
   <data name="IsOrphaned" xml:space="preserve">
     <value>Kayıtsız</value>
     <comment>Present on the HDD but is not properly reported anywhere</comment>
-  </data>
-  <data name="ConfidencePart_IsStoreApp" xml:space="preserve">
-    <value>Mağaza Uygulama verilerinin kaldırılması sorunludur</value>
   </data>
   <data name="UninstallerType_SimpleDelete" xml:space="preserve">
     <value>Basit Sil</value>
@@ -422,23 +416,11 @@
   <data name="Progress_GeneratingInfo" xml:space="preserve">
     <value>Kayıp bilgileri üretiliyor</value>
   </data>
-  <data name="Junk_FirewallRule_GroupName" xml:space="preserve">
-    <value>Güvenlik duvarı kuralı</value>
-  </data>
-  <data name="Junk_UserAssist_GroupName" xml:space="preserve">
-    <value>Kullanıcı yardımı</value>
-  </data>
-  <data name="Junk_WerReports_GroupName" xml:space="preserve">
-    <value>Windows Hata Bildirimi raporları</value>
-  </data>
   <data name="Junk_Progress_Startup" xml:space="preserve">
     <value>Önemsiz tarayıcıların ayarlanması ...</value>
   </data>
   <data name="Junk_Progress_Finishing" xml:space="preserve">
     <value>Bitiriliyor...</value>
-  </data>
-  <data name="Junk_AppCompat_GroupName" xml:space="preserve">
-    <value>Uygulama uyumluluğu</value>
   </data>
   <data name="Junk_Clsid_GroupName" xml:space="preserve">
     <value>CLSID sınıfları</value>
@@ -446,20 +428,8 @@
   <data name="Junk_UninstallerKey_GroupName" xml:space="preserve">
     <value>Kaldırıcı referansı</value>
   </data>
-  <data name="Junk_UninstallerLocation_GroupName" xml:space="preserve">
-    <value>Kaldırıcı konumu</value>
-  </data>
   <data name="Junk_Shortcut_GroupName" xml:space="preserve">
     <value>Kısayol</value>
-  </data>
-  <data name="Junk_AudioPolicy_GroupName" xml:space="preserve">
-    <value>Ses politikası yapılandırması</value>
-  </data>
-  <data name="Junk_EventLog_GroupName" xml:space="preserve">
-    <value>Olay Günlüğü günlükleri</value>
-  </data>
-  <data name="Junk_Tracing_GroupName" xml:space="preserve">
-    <value>İzleme bilgileri</value>
   </data>
   <data name="Junk_InstalledFolders_GroupName" xml:space="preserve">
     <value>Yüklü klasör listesi</value>
@@ -472,10 +442,6 @@
   </data>
   <data name="Progress_AppStores_Chocolatey" xml:space="preserve">
     <value>Chocolatey paketleri aranıyor</value>
-  </data>
-  <data name="ChocolateyFactory_UninstallInChocolateyJunkName" xml:space="preserve">
-    <value>Chocolatey ile kaldır</value>
-    <comment>Shown in junk results window</comment>
   </data>
   <data name="HasStartupEntries" xml:space="preserve">
     <value>Otomatik olarak başlayabilir</value>
@@ -494,9 +460,6 @@
   </data>
   <data name="UninstallerType_PowerShell" xml:space="preserve">
     <value>PowerShell betiği</value>
-  </data>
-  <data name="Junk_DebugTracing_GroupName" xml:space="preserve">
-    <value>Hata Ayıklama İzleme/Günlüğe Kaydetme Yapılandırması</value>
   </data>
   <data name="Progress_AppStores_Scoop" xml:space="preserve">
     <value>Scoop paketleri aranıyor</value>

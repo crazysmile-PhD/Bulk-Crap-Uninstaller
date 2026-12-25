@@ -5,19 +5,24 @@
 
 using System.ComponentModel;
 using System.Linq;
-using System.Reflection;
+using System.Drawing;
 using System.Windows.Forms;
 using Klocman.Binding.Settings;
 
 namespace BulkCrapUninstaller.Controls
 {
-    public partial class PropertiesSidebar : UserControl
+    internal partial class PropertiesSidebar : UserControl
     {
         private readonly SettingBinder<Properties.Settings> _settings = Properties.Settings.Default.SettingBinder;
 
         public PropertiesSidebar()
         {
             InitializeComponent();
+            foreach (var button in Options)
+            {
+                button.MinimumSize = new Size(0, LogicalToDeviceUnits(32));
+                button.Margin = new Padding(LogicalToDeviceUnits(2));
+            }
         }
 
         protected override void OnLoad(System.EventArgs e)
@@ -35,7 +40,6 @@ namespace BulkCrapUninstaller.Controls
             _settings.BindControl(checkBoxListProtected, x => x.FilterShowProtected, this);
             _settings.BindControl(checkBoxShowStoreApps, x => x.FilterShowStoreApps, this);
             _settings.BindControl(checkBoxWinFeature, x => x.FilterShowWinFeatures, this);
-            _settings.BindControl(checkBoxTweaks, x => x.FilterShowTweaks, this);
 
             _settings.BindControl(checkBoxInvalidTest, x => x.AdvancedTestInvalid, this);
             _settings.BindControl(checkBoxCertTest, x => x.AdvancedTestCertificates, this);
@@ -46,18 +50,12 @@ namespace BulkCrapUninstaller.Controls
             Disposed += (x, y) => _settings.RemoveHandlers(this);
         }
 
-        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        public int GetSuggestedWidth()
-        {
-            var maxWidth = typeof(PropertiesSidebar)
-                .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                .Where(x => x.FieldType == typeof(CheckBox))
-                .Select(x => x.GetValue(this))
-                .Cast<CheckBox>()
-                .Max(c => c.Width);
+        private System.Collections.Generic.IEnumerable<CheckBox> Options =>
+            flowLayoutPanel1.Controls.OfType<CheckBox>().Concat(flowLayoutPanel2.Controls.OfType<CheckBox>());
 
-            return maxWidth + (groupBox1.Width - groupBox1.DisplayRectangle.Width) + Padding.Left + Padding.Right;
-        }
+        internal int GetSuggestedWidth() =>
+            System.Math.Max(LogicalToDeviceUnits(236), Options.Max(c => c.PreferredSize.Width) +
+                Padding.Horizontal + LogicalToDeviceUnits(36));
 
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -115,12 +113,5 @@ namespace BulkCrapUninstaller.Controls
             set { checkBoxWinFeature.Enabled = value; checkBoxWinFeature.Visible = value; }
         }
 
-        [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public bool ShowTweaksEnabled
-        {
-            get { return checkBoxTweaks.Enabled; }
-            set { checkBoxTweaks.Enabled = value; checkBoxTweaks.Visible = value; }
-        }
     }
 }

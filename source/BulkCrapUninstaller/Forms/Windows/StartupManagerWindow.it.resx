@@ -69,9 +69,6 @@
     <value>Mostra le attività</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Mostra le estensioni del browser</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Mostra i servizi</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
@@ -104,9 +101,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>Apri posizione del link</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Esegui comando</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Copia nella clipboard</value>
   </data>
@@ -118,9 +112,6 @@
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Esegui per tutti gli utenti</value>
-  </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Abilita</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Cancella</value>
@@ -154,5 +145,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Gestore dell'avvio</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Attiva</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Disattiva</value>
   </data>
 </root>

@@ -29,6 +29,12 @@ internal sealed class CleanupOwnership
         }
     }
 
+    internal bool HasExclusiveFolder(ApplicationUninstallerEntry target)
+    {
+        var path = PathTools.NormalizeFilesystemPathForComparison(target.InstallLocation);
+        return path != null && !_files.HasOtherOwnerBelow(path, target) && !_files.HasOtherOwnerAbove(path, target, out _);
+    }
+
     internal bool CanRemove(IJunkResult item)
     {
         var app = item.Application;
@@ -39,18 +45,23 @@ internal sealed class CleanupOwnership
                    (key is RegistryValueJunk || !_registrations.HasOtherOwnerBelow(path, app));
         }
 
+        if (item is StartupJunkNode startup)
+        {
+            var executable = PathTools.NormalizeFilesystemPathForComparison(startup.Entry.CommandFilePath);
+            return executable != null && !_files.HasOtherOwnerAbove(executable, app, out _);
+        }
         if (item is not FileSystemJunk file) return true;
         if (!file.CanReview) return false;
         var candidate = PathTools.NormalizeFilesystemPathForComparison(file.ReviewedPath);
         if (candidate == null || _files.HasOtherOwnerBelow(candidate, app) ||
-            PathTools.IsFilesystemPathInsideBasePath(file.ReviewedPath, UninstallToolsGlobalConfig.AppLocation, true))
+            PathTools.IsFilesystemPathInsideBasePath(file.ReviewedPath, UninstallToolsGlobalConfig.AssemblyLocation, true))
             return false;
 
         if (!_files.HasOtherOwnerAbove(candidate, app, out var host)) return true;
         // A nested installation owns its own tree. Steam also identifies per-ID caches.
         var target = PathTools.NormalizeFilesystemPathForComparison(app?.InstallLocation);
-        return PathTools.SubPathIsInsideBasePath(host, target, false, false) &&
-               (item.Source is SteamFactory || PathTools.SubPathIsInsideBasePath(target, candidate, false, true));
+        return PathTools.ContainsNormalizedPath(host, target, false) &&
+               (item.Source is SteamFactory || PathTools.ContainsNormalizedPath(target, candidate, true));
     }
 
     private static string RegistryPath(string path)

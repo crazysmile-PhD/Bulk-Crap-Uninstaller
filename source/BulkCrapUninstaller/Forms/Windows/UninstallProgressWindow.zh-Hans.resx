@@ -80,9 +80,6 @@
   <data name="skipToolStripMenuItem.Text" xml:space="preserve">
     <value>跳过</value>
   </data>
-  <data name="terminateToolStripMenuItem.Text" xml:space="preserve">
-    <value>终止</value>
-  </data>
   <data name="runNowToolStripMenuItem.Text" xml:space="preserve">
     <value>立即运行卸载程序</value>
   </data>
@@ -104,9 +101,6 @@
   </data>
   <data name="toolStripButtonSkip.Text" xml:space="preserve">
     <value>跳过</value>
-  </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>终止</value>
   </data>
   <data name="toolStripButtonManualUninstall.Text" xml:space="preserve">
     <value>手动卸载</value>

@@ -112,4 +112,10 @@
     <value>텍스트 파일|*.txt</value>
     <comment>keep the |*.txt</comment>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>보관할 항목의 선택을 해제하세요. 폴더를 삭제하면 내용도 함께 삭제됩니다.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>항목 유형</value>
+  </data>
 </root>

@@ -6,10 +6,10 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    public class DrawingToolsTests
+    public sealed class DrawingToolsTests
     {
         [TestMethod]
-        public void CreateOwnedIconFromHandle_ReturnsUsableClone()
+        public void CreateOwnedIconFromHandleReturnsUsableClone()
         {
             // GetHicon transfers ownership. SystemIcons.Application.Handle is shared.
             using var source = new Bitmap(32, 32);

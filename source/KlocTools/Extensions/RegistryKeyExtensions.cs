@@ -3,65 +3,36 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Microsoft.Win32;
 
-namespace Klocman.Extensions
+namespace Klocman.Extensions;
+
+internal static class RegistryKeyExtensions
 {
-    public static class RegistryKeyExtensions
+    internal static string GetKeyName(this RegistryKey key)
     {
+        var path = key.Name;
+        return path[(path.AsSpan().LastIndexOf('\\') + 1)..];
+    }
 
-
-
-        public static string GetKeyName(this RegistryKey obj)
+    internal static string? GetStringSafe(this RegistryKey key, string? name)
+    {
+        // Windows treats composed and decomposed filenames as distinct. Do not normalize
+        // a command, and do not silently accept the prefix of a malformed string.
+        // Expanding a REG_EXPAND_SZ first can hide everything after a NUL.
+        if (key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not string value) return null;
+        var end = value.AsSpan().IndexOf('\0');
+        if (end >= 0)
         {
-            return obj.Name.Substring(obj.Name.LastIndexOf('\\') + 1);
+            if (value.AsSpan(end).ContainsAnyExcept('\0'))
+                throw new InvalidDataException($"Embedded NUL in registry value '{name}'.");
+            value = value[..end];
         }
-
-
-
-
-        public static IEnumerable<RegistryKey> GetSubKeys(this RegistryKey obj, bool writable)
-        {
-            if (obj == null)
-                throw new NullReferenceException();
-
-            return obj.GetSubKeyNames().Select(x => obj.OpenSubKey(x, writable));
-        }
-        
-        public static IEnumerable<string> TryGetValueNames(this RegistryKey key)
-        {
-            try
-            {
-                return key.GetValueNames();
-            }
-            catch (IOException)
-            {
-                return Enumerable.Empty<string>();
-            }
-        }
-
-
-
-
-
-        public static string GetStringSafe(this RegistryKey key, string valueName)
-        {
-            var v = key.GetValue(valueName, null, RegistryValueOptions.None)?.ToString();
-
-            if (string.IsNullOrEmpty(v)) return v;
-
-
-
-            var ni = v.IndexOf('\0');
-            if (ni >= 0)
-                v = v.Substring(0, ni);
-
-
-            return v.SafeNormalize();
-        }
+        return value.Contains('%', StringComparison.Ordinal) && key.GetValueKind(name) == RegistryValueKind.ExpandString
+            ? Environment.ExpandEnvironmentVariables(value)
+            : value;
     }
 }

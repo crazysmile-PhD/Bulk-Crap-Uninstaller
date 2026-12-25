@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -14,176 +15,43 @@ jobs:
     runs-on: windows-2025
 
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
-    - name: Enforce strict dependency audit
-      id: strict-restore
-      continue-on-error: true
-      shell: pwsh
-      run: |
-        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /verbosity:minimal
-        $solutionResult = $LASTEXITCODE
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /warnaserror /verbosity:minimal
-        $testResult = $LASTEXITCODE
-        if ($solutionResult -ne 0 -or $testResult -ne 0) { exit 1 }
-    - name: Restore assets after a failed audit
-      id: fallback-restore
-      if: steps.strict-restore.outcome != 'success'
-      continue-on-error: true
-      shell: pwsh
-      run: |
-        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /p:RestoreForceEvaluate=true /verbosity:minimal
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /p:RestoreForceEvaluate=true /verbosity:minimal
-        exit $LASTEXITCODE
-    - name: Collect full managed diagnostics
-      id: collect
-      continue-on-error: true
-      shell: pwsh
-      run: |
-        New-Item -ItemType Directory -Force -Path diagnostics | Out-Null
-        msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /p:TreatWarningsAsErrors=false /m /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/managed.log;verbosity=minimal'
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:TreatWarningsAsErrors=false /p:BuildProjectReferences=false /verbosity:quiet /clp:ErrorsOnly /fl '/flp:logfile=diagnostics/tests.log;verbosity=minimal'
-        exit $LASTEXITCODE
-    - name: Enforce strict test analysis
-      id: strict-tests
-      continue-on-error: true
-      run: msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
-    - name: Enforce strict managed analysis
-      id: strict-managed
-      continue-on-error: true
-      run: msbuild source\BulkCrapUninstaller.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:StrictCI=true /warnaserror /m /verbosity:minimal
-    - name: Upload managed diagnostics
-      if: always()
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-      with:
-        name: strict-managed-diagnostics_${{ github.sha }}
-        path: diagnostics/*.log
-        if-no-files-found: warn
-    - name: Report strict analysis results
-      if: always() && (steps.strict-restore.outcome != 'success' || steps.fallback-restore.outcome == 'failure' || steps.collect.outcome != 'success' || steps.strict-tests.outcome != 'success' || steps.strict-managed.outcome != 'success')
-      shell: pwsh
-      run: |
-        Write-Output '::warning::Strict managed analysis or dependency audit reported issues; see the job logs and diagnostics artifact. Managed analysis remains non-blocking; a failed dependency restore fails this job.'
+    - name: Build the entire solution and audit dependencies
+      run: dotnet build source\BulkCrapUninstaller.sln -c Release -warnaserror
 
-    # Fail only after collecting diagnostics, so an audit failure does not hide
-    # managed analysis results. Restore failures include an unavailable audit source.
-    - name: Enforce dependency audit result
-      if: always() && steps.strict-restore.outcome != 'success'
-      shell: pwsh
-      run: |
-        Write-Error 'Strict dependency restore failed; check the audit and restore logs.'
-        exit 1
-
-  strict-steam-helper:
-    runs-on: windows-2025
-
-    steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
-      with:
-        dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
-    - name: Restore SteamHelper and its references
-      run: msbuild source\SteamHelper\SteamHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Build dependencies
-      run: msbuild source\SteamHelper\SteamHelper.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Enforce strict SteamHelper analysis
-      run: msbuild source\SteamHelper\SteamHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
-
-  strict-store-helper:
-    runs-on: windows-2025
-
-    steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
-      with:
-        dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
-    - name: Restore StoreAppHelper
-      run: msbuild source\StoreAppHelper\StoreAppHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Enforce strict StoreAppHelper analysis
-      run: msbuild source\StoreAppHelper\StoreAppHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
-
-  strict-script-helper:
-    runs-on: windows-2025
-
-    steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
-      with:
-        dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
-    - name: Restore ScriptHelper and its references
-      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Build dependencies
-      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Enforce strict ScriptHelper analysis
-      run: msbuild source\ScriptHelper\ScriptHelper.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
-
-  strict-managed-projects:
-    runs-on: windows-2025
+  build:
+    name: Windows tests and package (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
-        project: [NetSettingBinder, PortableSettingsProvider, OculusHelper]
+        include:
+          - runner: windows-2025
+            arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
 
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
-    - name: Restore project and references
-      run: msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Build project and references
-      run: msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-    - name: Enforce strict project analysis
-      run: msbuild source\${{ matrix.project }}\${{ matrix.project }}.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:StrictCI=true /p:BuildProjectReferences=false /warnaserror /verbosity:minimal
 
-  strict-native:
-    runs-on: windows-2025
-
-    steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
-    - name: Run strict native analysis
-      id: strict-native
-      continue-on-error: true
-      run: msbuild source\BCU-launcher\BCU-launcher.vcxproj /t:Rebuild /p:Configuration=Release /p:Platform=Win32 /p:StrictCI=true /warnaserror /m /verbosity:minimal
-    - name: Report strict native analysis results
-      if: steps.strict-native.outcome != 'success'
-      shell: pwsh
-      run: Write-Output '::warning::Strict native analysis reported issues; see the preceding step logs. This check is temporarily non-blocking.'
-
-  build:
-    runs-on: windows-2025
-
-    steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
-      with:
-        dotnet-version: 11.0.x
-    - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
-
-    - name: Restore
+    - name: Verify native runner and build tests
       shell: pwsh
       run: |
-        msbuild source\BulkCrapUninstaller.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
-        exit $LASTEXITCODE
-
-    # Build and test before publishing; publish can leave referenced helper
-    # outputs without the runtimeconfig/deps files needed by the test project.
-    - name: Build tests
-      run: msbuild source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /verbosity:minimal
+        $arch = [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()
+        if ($arch -ne '${{ matrix.arch }}') { throw "Unexpected process architecture $arch" }
+        Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture
+        dotnet --info
+        dotnet build source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj -c Release -warnaserror
 
     - name: Test
+      env:
+        BCU_TEST_SCREENSHOTS: ${{ github.workspace }}\TestResults
       run: >
            dotnet test source\BulkCrapUninstallerTests\BulkCrapUninstallerTests.csproj
            --configuration Release
@@ -192,27 +60,123 @@ jobs:
            --logger "trx;LogFileName=BulkCrapUninstallerTests.trx"
            --results-directory "${{ github.workspace }}\TestResults"
 
+    - name: Verify Windows Installer discovery and removal on a disposable package
+      timeout-minutes: 4
+      run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll msi-fixture
+
+    - name: Review a folder without listing its executables and protect linked data
+      timeout-minutes: 2
+      run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll folder-fixture
+
+    - name: Restore a disposable HKCU backup using Windows and verify every value
+      timeout-minutes: 2
+      run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll registry-fixture
+
+    - name: Read application services and scheduled tasks without changing Windows
+      timeout-minutes: 2
+      run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll startup-read
+
     - name: Upload test results
       if: always()
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: windows-test-results_${{ github.sha }}
-        path: TestResults\*.trx
-        if-no-files-found: warn
+        name: windows-test-results_${{ matrix.arch }}_${{ github.sha }}
+        path: |
+          TestResults\*.trx
+          TestResults\*.png
+        if-no-files-found: error
 
-    - name: Build
-      run: >
-           msbuild source\BulkCrapUninstaller.sln /t:Publish /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
-           /p:filealignment=512 /p:DeployOnBuild=true /p:PublishSingleFile=False /p:SelfContained=False /p:PublishReadyToRun=false /p:PublishTrimmed=False
-           /p:PublishProtocol=FileSystem /p:PublishDir="${{ github.workspace }}\bin\publish"
+    - name: Publish native self-contained apps
+      run: dotnet msbuild publish.proj -p:Architecture=${{ matrix.arch }} -warnaserror -verbosity:minimal
 
-    - name: Build launcher
-      run: >
-           msbuild "source\BCU-launcher\BCU-launcher.vcxproj" /t:Build /p:Configuration=Release /p:Platform=Win32 /m /verbosity:minimal
+    - name: Verify desktop and console tool deployment
+      timeout-minutes: 2
+      shell: pwsh
+      run: |
+        $published = Resolve-Path 'bin\publish\win-${{ matrix.arch }}'
+        foreach ($root in 'bin\BulkCrapUninstaller\Release\AnyCPU','bin\BCU-console\Release\AnyCPU',$published) {
+          foreach ($tool in 'BCU-console','SteamHelper','StoreAppHelper','OculusHelper','UniversalUninstaller') {
+            foreach ($ext in '.exe','.dll','.runtimeconfig.json','.deps.json') {
+              $path = Join-Path $root ($tool + $ext)
+              if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $path" }
+            }
+          }
+        }
+        $start = [Diagnostics.ProcessStartInfo]::new((Join-Path $published 'BCU-console.exe'))
+        $start.UseShellExecute = $false
+        $start.RedirectStandardInput = $true
+        $start.RedirectStandardOutput = $true
+        $start.StandardOutputEncoding = [Text.Encoding]::UTF8
+        $start.ArgumentList.Add('help')
+        $console = [Diagnostics.Process]::Start($start)
+        try {
+          $console.StandardInput.Close()
+          $help = $console.StandardOutput.ReadToEnd()
+          $console.WaitForExit()
+          if ($console.ExitCode -ne 0 -or $help -notmatch 'BCU-console uninstall') { throw 'Console did not return valid help' }
+        } finally { $console.Dispose() }
 
-    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+    - name: Verify and time a read-only inventory from the published console
+      timeout-minutes: 4
+      shell: pwsh
+      run: .\.github\scripts\Test-PublishedInventory.ps1 -Published 'bin\publish\win-${{ matrix.arch }}'
+
+    - name: Read installed Store packages with the published helper
+      timeout-minutes: 2
+      shell: pwsh
+      run: |
+        $helper = Resolve-Path 'bin\publish\win-${{ matrix.arch }}\StoreAppHelper.exe'
+        $start = [Diagnostics.ProcessStartInfo]::new($helper.Path)
+        $start.UseShellExecute = $false
+        $start.RedirectStandardOutput = $true
+        $start.StandardOutputEncoding = [Text.Encoding]::Unicode
+        $start.ArgumentList.Add('/query')
+        $query = [Diagnostics.Process]::Start($start)
+        try {
+          $data = $query.StandardOutput.ReadToEnd()
+          $query.WaitForExit()
+          if ($query.ExitCode -ne 0) { throw "Package inventory failed with $($query.ExitCode)" }
+          $packages = [regex]::Matches($data, '(?m)^FullName: +[^\r\n]+')
+          $protection = [regex]::Matches($data, '(?m)^IsProtected: +(True|False)\r?$')
+          if ($packages.Count -ne $protection.Count) { throw 'Incomplete package identity or protection flags' }
+          if ('${{ matrix.arch }}' -eq 'arm64' -and !$packages.Count) { throw 'Empty Windows 11 package inventory' }
+          Write-Host "Read $($packages.Count) current-user package identities with protection flags."
+        } finally { $query.Dispose() }
+
+    - name: Build and verify installer
+      timeout-minutes: 8
+      shell: pwsh
+      run: |
+        $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+        & $compiler /Qp /DArchitecture=${{ matrix.arch }} installer\BcuSetup.iss
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $setup = Get-Item installer\Output\*_setup.exe -ErrorAction Stop
+        $destination = Join-Path $env:RUNNER_TEMP "BCU test $([guid]::NewGuid())"
+        $install = Start-Process $setup.FullName -ArgumentList @('/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES', '/NOICONS', "/DIR=`"$destination`"") -Wait -PassThru
+        if ($install.ExitCode -ne 0) { throw "Install failed with $($install.ExitCode)" }
+        $expected = Resolve-Path 'bin\publish\win-${{ matrix.arch }}'
+        foreach ($name in 'BCUninstaller.exe','BCUninstaller.dll','HelperTools.dll','coreclr.dll','BCU_manual.html','PrivacyPolicy.txt') {
+          $original = Get-FileHash (Join-Path $expected $name)
+          $installed = Get-FileHash (Join-Path $destination $name)
+          if ($original.Hash -ne $installed.Hash) { throw "Incorrect installed file $name" }
+        }
+        $sentinel = Join-Path $destination 'user.log'
+        Set-Content $sentinel 'User file'
+        $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES' -PassThru -Wait
+        if ($uninstall.ExitCode -ne 0 -or (Test-Path (Join-Path $destination 'BCUninstaller.exe'))) { throw 'Uninstall failed' }
+        if ((Get-Content $sentinel -Raw).Trim() -ne 'User file') { throw 'Uninstaller touched a user file' }
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
       with:
-        name: ${{ github.event.repository.name }}_${{ github.sha }}
-        path: bin\publish
-
-
+        name: BCU-${{ matrix.arch }}_${{ github.sha }}
+        path: bin\publish\win-${{ matrix.arch }}
+        retention-days: 5
+        if-no-files-found: error
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
+      with:
+        name: BCU-setup-${{ matrix.arch }}_${{ github.sha }}
+        path: installer\Output\*_setup.exe
+        retention-days: 5
+        if-no-files-found: error

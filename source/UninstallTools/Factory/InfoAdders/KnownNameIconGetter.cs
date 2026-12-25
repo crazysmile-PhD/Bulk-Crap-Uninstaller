@@ -12,7 +12,7 @@ using Klocman.Tools;
 
 namespace UninstallTools.Factory.InfoAdders
 {
-    public class KnownNameIconGetter : IMissingInfoAdder
+    internal sealed class KnownNameIconGetter : IMissingInfoAdder
     {
         private static readonly string[] IconNames =
         {
@@ -20,26 +20,16 @@ namespace UninstallTools.Factory.InfoAdders
             "application.ico", "logo.ico"
         };
 
-        public string[] RequiredValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.UninstallerLocation),
-            nameof(ApplicationUninstallerEntry.InstallLocation)
-        };
+        public InfoAdderPriority Priority => InfoAdderPriority.Normal;
 
-        public bool RequiresAllValues { get; } = false;
-        public bool AlwaysRun { get; } = false;
-
-        public string[] CanProduceValueNames { get; } = {
-            nameof(ApplicationUninstallerEntry.DisplayIcon),
-            nameof(ApplicationUninstallerEntry.IconBitmap)
-        };
-
-        public InfoAdderPriority Priority { get; } = InfoAdderPriority.Normal;
+        public bool CanRun(ApplicationUninstallerEntry entry) =>
+            entry.IconBitmap == null &&
+            (!string.IsNullOrEmpty(entry.UninstallerLocation) || !string.IsNullOrEmpty(entry.InstallLocation));
 
         public void AddMissingInformation(ApplicationUninstallerEntry entry)
         {
             if (entry.IconBitmap != null)
                 return;
-
 
             if (entry.UninstallerKind == UninstallerType.SdbInst)
                 return;

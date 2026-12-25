@@ -5,14 +5,12 @@ using BulkCrapUninstaller;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman;
-using Klocman.Forms.Tools;
-using Klocman.Localising;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace BulkCrapUninstallerTests;
 
 [TestClass]
-public class SettingsChoicesTests
+public sealed class SettingsChoicesTests
 {
     [STATestMethod]
     public void WindowsUpdateIsASettingsLinkOutsideTheScanOptions()
@@ -46,7 +44,8 @@ public class SettingsChoicesTests
             box.Items.Cast<object>().Skip(1).Select(item => item.ToString()).ToArray());
 
         SettingsChoices.SelectLanguage(box, "en-US");
-        Assert.AreEqual("en-US", ((ComboBoxWrapper<CultureInfo>)box.SelectedItem).WrappedObject.Name);
+        var selected = Assert.IsInstanceOfType<Choice<CultureInfo>>(box.SelectedItem);
+        Assert.AreEqual("en-US", selected.Value.Name);
         SettingsChoices.SelectLanguage(box, "en-us");
         Assert.AreEqual(0, box.SelectedIndex);
         SettingsChoices.SelectLanguage(box, "en-GB");
@@ -62,7 +61,7 @@ public class SettingsChoicesTests
         SettingsChoices.AddEnumValues<YesNoAsk>(junk, restore);
         foreach (var box in new[] { junk, restore })
             CollectionAssert.AreEqual(new[] { YesNoAsk.Ask, YesNoAsk.Yes, YesNoAsk.No },
-                box.Items.Cast<LocalisedEnumWrapper>().Select(item => (YesNoAsk)item.TargetEnum).ToArray());
+                box.Items.Cast<Choice<YesNoAsk>>().Select(item => item.Value).ToArray());
 
         var changeCount = 0;
         junk.SelectedIndexChanged += (_, _) => changeCount++;

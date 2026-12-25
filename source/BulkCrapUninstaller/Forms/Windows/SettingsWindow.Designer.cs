@@ -1,19 +1,12 @@
 ﻿using System.ComponentModel;
 using System.Windows.Forms;
-using BulkCrapUninstaller.Functions.Tracking;
 
 namespace BulkCrapUninstaller.Forms
 {
     partial class SettingsWindow
     {
 
-
-
         private IContainer components = null;
-
-
-
-
 
         protected override void Dispose(bool disposing)
         {
@@ -41,14 +34,12 @@ namespace BulkCrapUninstaller.Forms
             groupBoxMisc = new GroupBox();
             flowLayoutPanel3 = new FlowLayoutPanel();
             checkBoxColorblind = new CheckBox();
-            checkBoxDpiaware = new CheckBox();
             panel5 = new Panel();
             comboBoxDoubleClick = new ComboBox();
             label3 = new Label();
             checkBoxAutoLoad = new CheckBox();
             checkBoxRatings = new CheckBox();
             checkBoxUpdateSearch = new CheckBox();
-            checkBoxSendStats = new CheckBox();
             panel3 = new Panel();
             comboBoxLanguage = new ComboBox();
             label9 = new Label();
@@ -63,7 +54,6 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel1 = new FlowLayoutPanel();
             checkBoxShowAllBadJunk = new CheckBox();
             checkBoxLoud = new CheckBox();
-            checkBoxNeverFeedback = new CheckBox();
             panel1 = new Panel();
             comboBoxJunk = new ComboBox();
             label1 = new Label();
@@ -95,7 +85,6 @@ namespace BulkCrapUninstaller.Forms
             flowLayoutPanel7 = new FlowLayoutPanel();
             checkBoxScanRegistry = new CheckBox();
             checkBoxScanDrives = new CheckBox();
-            checkBoxPreDefined = new CheckBox();
             tabPageExternal = new TabPage();
             tabPageFolders = new TabPage();
             groupBoxProgramFolders = new GroupBox();
@@ -110,7 +99,6 @@ namespace BulkCrapUninstaller.Forms
             groupBox3 = new GroupBox();
             flowLayoutPanel10 = new FlowLayoutPanel();
             panel4 = new Panel();
-            usageTracker1 = new UsageTracker();
             ((ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
@@ -147,43 +135,27 @@ namespace BulkCrapUninstaller.Forms
             panel4.SuspendLayout();
             SuspendLayout();
 
-
-
             splitContainer1.BorderStyle = BorderStyle.Fixed3D;
             resources.ApplyResources(splitContainer1, "splitContainer1");
             splitContainer1.Name = "splitContainer1";
 
-
-
             splitContainer1.Panel1.Controls.Add(textBoxPreUninstall);
             splitContainer1.Panel1.Controls.Add(label5);
-
-
 
             splitContainer1.Panel2.Controls.Add(textBoxPostUninstall);
             splitContainer1.Panel2.Controls.Add(label6);
 
-
-
             resources.ApplyResources(textBoxPreUninstall, "textBoxPreUninstall");
             textBoxPreUninstall.Name = "textBoxPreUninstall";
-
-
 
             resources.ApplyResources(label5, "label5");
             label5.Name = "label5";
 
-
-
             resources.ApplyResources(textBoxPostUninstall, "textBoxPostUninstall");
             textBoxPostUninstall.Name = "textBoxPostUninstall";
 
-
-
             resources.ApplyResources(label6, "label6");
             label6.Name = "label6";
-
-
 
             resources.ApplyResources(groupBoxMisc, "groupBoxMisc");
             groupBoxMisc.Controls.Add(flowLayoutPanel3);
@@ -191,33 +163,19 @@ namespace BulkCrapUninstaller.Forms
             groupBoxMisc.Name = "groupBoxMisc";
             groupBoxMisc.TabStop = false;
 
-
-
             resources.ApplyResources(flowLayoutPanel3, "flowLayoutPanel3");
             flowLayoutPanel3.Controls.Add(checkBoxColorblind);
-            flowLayoutPanel3.Controls.Add(checkBoxDpiaware);
+            flowLayoutPanel3.Controls.Add(checkBoxRatings);
             flowLayoutPanel3.Name = "flowLayoutPanel3";
-
-
 
             resources.ApplyResources(checkBoxColorblind, "checkBoxColorblind");
             checkBoxColorblind.Name = "checkBoxColorblind";
             checkBoxColorblind.UseVisualStyleBackColor = true;
 
-
-
-            resources.ApplyResources(checkBoxDpiaware, "checkBoxDpiaware");
-            checkBoxDpiaware.Name = "checkBoxDpiaware";
-            checkBoxDpiaware.UseVisualStyleBackColor = true;
-
-
-
             resources.ApplyResources(panel5, "panel5");
             panel5.Controls.Add(comboBoxDoubleClick);
             panel5.Controls.Add(label3);
             panel5.Name = "panel5";
-
-
 
             resources.ApplyResources(comboBoxDoubleClick, "comboBoxDoubleClick");
             comboBoxDoubleClick.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -225,43 +183,25 @@ namespace BulkCrapUninstaller.Forms
             comboBoxDoubleClick.Name = "comboBoxDoubleClick";
             comboBoxDoubleClick.SelectedIndexChanged += comboBoxDoubleClick_SelectedIndexChanged;
 
-
-
             resources.ApplyResources(label3, "label3");
             label3.Name = "label3";
-
-
 
             resources.ApplyResources(checkBoxAutoLoad, "checkBoxAutoLoad");
             checkBoxAutoLoad.Name = "checkBoxAutoLoad";
             checkBoxAutoLoad.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxRatings, "checkBoxRatings");
             checkBoxRatings.Name = "checkBoxRatings";
             checkBoxRatings.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(checkBoxUpdateSearch, "checkBoxUpdateSearch");
             checkBoxUpdateSearch.Name = "checkBoxUpdateSearch";
             checkBoxUpdateSearch.UseVisualStyleBackColor = true;
 
-
-
-            resources.ApplyResources(checkBoxSendStats, "checkBoxSendStats");
-            checkBoxSendStats.Name = "checkBoxSendStats";
-            checkBoxSendStats.UseVisualStyleBackColor = true;
-
-
-
             resources.ApplyResources(panel3, "panel3");
             panel3.Controls.Add(comboBoxLanguage);
             panel3.Controls.Add(label9);
             panel3.Name = "panel3";
-
-
 
             resources.ApplyResources(comboBoxLanguage, "comboBoxLanguage");
             comboBoxLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -269,17 +209,11 @@ namespace BulkCrapUninstaller.Forms
             comboBoxLanguage.Name = "comboBoxLanguage";
             comboBoxLanguage.SelectedIndexChanged += comboBoxLanguage_SelectedIndexChanged;
 
-
-
             resources.ApplyResources(label9, "label9");
             label9.Name = "label9";
 
-
-
             resources.ApplyResources(label10, "label10");
             label10.Name = "label10";
-
-
 
             resources.ApplyResources(groupBoxMessages, "groupBoxMessages");
             groupBoxMessages.Controls.Add(groupBoxBackup);
@@ -289,29 +223,21 @@ namespace BulkCrapUninstaller.Forms
             groupBoxMessages.Name = "groupBoxMessages";
             groupBoxMessages.TabStop = false;
 
-
-
             resources.ApplyResources(groupBoxBackup, "groupBoxBackup");
             groupBoxBackup.Controls.Add(directorySelectBoxBackup);
             groupBoxBackup.Controls.Add(flowLayoutPanel9);
             groupBoxBackup.Name = "groupBoxBackup";
             groupBoxBackup.TabStop = false;
 
-
-
             directorySelectBoxBackup.DirectoryPath = "";
             resources.ApplyResources(directorySelectBoxBackup, "directorySelectBoxBackup");
             directorySelectBoxBackup.Name = "directorySelectBoxBackup";
-
-
 
             resources.ApplyResources(flowLayoutPanel9, "flowLayoutPanel9");
             flowLayoutPanel9.Controls.Add(radioButtonBackupAsk);
             flowLayoutPanel9.Controls.Add(radioButtonBackupNever);
             flowLayoutPanel9.Controls.Add(radioButtonBackupAuto);
             flowLayoutPanel9.Name = "flowLayoutPanel9";
-
-
 
             resources.ApplyResources(radioButtonBackupAsk, "radioButtonBackupAsk");
             flowLayoutPanel9.SetFlowBreak(radioButtonBackupAsk, true);
@@ -320,16 +246,12 @@ namespace BulkCrapUninstaller.Forms
             radioButtonBackupAsk.UseVisualStyleBackColor = true;
             radioButtonBackupAsk.CheckedChanged += radioButtonBackup_CheckedChanged;
 
-
-
             resources.ApplyResources(radioButtonBackupNever, "radioButtonBackupNever");
             flowLayoutPanel9.SetFlowBreak(radioButtonBackupNever, true);
             radioButtonBackupNever.Name = "radioButtonBackupNever";
             radioButtonBackupNever.TabStop = true;
             radioButtonBackupNever.UseVisualStyleBackColor = true;
             radioButtonBackupNever.CheckedChanged += radioButtonBackup_CheckedChanged;
-
-
 
             resources.ApplyResources(radioButtonBackupAuto, "radioButtonBackupAuto");
             flowLayoutPanel9.SetFlowBreak(radioButtonBackupAuto, true);
@@ -338,40 +260,23 @@ namespace BulkCrapUninstaller.Forms
             radioButtonBackupAuto.UseVisualStyleBackColor = true;
             radioButtonBackupAuto.CheckedChanged += radioButtonBackup_CheckedChanged;
 
-
-
             resources.ApplyResources(flowLayoutPanel1, "flowLayoutPanel1");
             flowLayoutPanel1.Controls.Add(checkBoxShowAllBadJunk);
             flowLayoutPanel1.Controls.Add(checkBoxLoud);
-            flowLayoutPanel1.Controls.Add(checkBoxNeverFeedback);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-
-
 
             resources.ApplyResources(checkBoxShowAllBadJunk, "checkBoxShowAllBadJunk");
             checkBoxShowAllBadJunk.Name = "checkBoxShowAllBadJunk";
             checkBoxShowAllBadJunk.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxLoud, "checkBoxLoud");
             checkBoxLoud.Name = "checkBoxLoud";
             checkBoxLoud.UseVisualStyleBackColor = true;
-
-
-
-            resources.ApplyResources(checkBoxNeverFeedback, "checkBoxNeverFeedback");
-            checkBoxNeverFeedback.Name = "checkBoxNeverFeedback";
-            checkBoxNeverFeedback.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(panel1, "panel1");
             panel1.Controls.Add(comboBoxJunk);
             panel1.Controls.Add(label1);
             panel1.Name = "panel1";
-
-
 
             resources.ApplyResources(comboBoxJunk, "comboBoxJunk");
             comboBoxJunk.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -379,19 +284,13 @@ namespace BulkCrapUninstaller.Forms
             comboBoxJunk.Name = "comboBoxJunk";
             comboBoxJunk.SelectedIndexChanged += comboBoxJunk_SelectedIndexChanged;
 
-
-
             resources.ApplyResources(label1, "label1");
             label1.Name = "label1";
-
-
 
             resources.ApplyResources(panel2, "panel2");
             panel2.Controls.Add(comboBoxRestore);
             panel2.Controls.Add(label2);
             panel2.Name = "panel2";
-
-
 
             resources.ApplyResources(comboBoxRestore, "comboBoxRestore");
             comboBoxRestore.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -399,12 +298,8 @@ namespace BulkCrapUninstaller.Forms
             comboBoxRestore.Name = "comboBoxRestore";
             comboBoxRestore.SelectedIndexChanged += comboBoxRestore_SelectedIndexChanged;
 
-
-
             resources.ApplyResources(label2, "label2");
             label2.Name = "label2";
-
-
 
             resources.ApplyResources(groupBoxExternal, "groupBoxExternal");
             groupBoxExternal.Controls.Add(splitContainer1);
@@ -413,8 +308,6 @@ namespace BulkCrapUninstaller.Forms
             groupBoxExternal.Name = "groupBoxExternal";
             groupBoxExternal.TabStop = false;
 
-
-
             resources.ApplyResources(checkBoxEnableExternal, "checkBoxEnableExternal");
             checkBoxEnableExternal.Checked = true;
             checkBoxEnableExternal.CheckState = CheckState.Checked;
@@ -422,26 +315,18 @@ namespace BulkCrapUninstaller.Forms
             checkBoxEnableExternal.UseVisualStyleBackColor = true;
             checkBoxEnableExternal.CheckedChanged += checkBoxEnableExternal_CheckedChanged;
 
-
-
             resources.ApplyResources(flowLayoutPanel2, "flowLayoutPanel2");
             flowLayoutPanel2.Controls.Add(label7);
             flowLayoutPanel2.Name = "flowLayoutPanel2";
 
-
-
             resources.ApplyResources(label7, "label7");
             label7.Name = "label7";
-
-
 
             resources.ApplyResources(button2, "button2");
             button2.DialogResult = DialogResult.Cancel;
             button2.Name = "button2";
             button2.UseVisualStyleBackColor = true;
             button2.Click += button2_Click;
-
-
 
             tabControl.Controls.Add(tabPageGeneral);
             tabControl.Controls.Add(tabPageInterface);
@@ -457,19 +342,13 @@ namespace BulkCrapUninstaller.Forms
             tabControl.SizeMode = TabSizeMode.FillToRight;
             tabControl.SelectedIndexChanged += tabControl_SelectedIndexChanged;
 
-
-
             tabPageGeneral.Controls.Add(propertiesSidebar1);
             resources.ApplyResources(tabPageGeneral, "tabPageGeneral");
             tabPageGeneral.Name = "tabPageGeneral";
             tabPageGeneral.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(propertiesSidebar1, "propertiesSidebar1");
             propertiesSidebar1.Name = "propertiesSidebar1";
-
-
 
             resources.ApplyResources(tabPageInterface, "tabPageInterface");
             tabPageInterface.Controls.Add(groupBoxMisc);
@@ -478,27 +357,19 @@ namespace BulkCrapUninstaller.Forms
             tabPageInterface.Name = "tabPageInterface";
             tabPageInterface.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(groupBoxLanguage, "groupBoxLanguage");
             groupBoxLanguage.Controls.Add(panel3);
             groupBoxLanguage.Controls.Add(label10);
             groupBoxLanguage.Name = "groupBoxLanguage";
             groupBoxLanguage.TabStop = false;
 
-
-
             resources.ApplyResources(tabPageUninstallation, "tabPageUninstallation");
             tabPageUninstallation.Controls.Add(uninstallationSettings1);
             tabPageUninstallation.Name = "tabPageUninstallation";
             tabPageUninstallation.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(uninstallationSettings1, "uninstallationSettings1");
             uninstallationSettings1.Name = "uninstallationSettings1";
-
-
 
             resources.ApplyResources(tabPageDetection, "tabPageDetection");
             tabPageDetection.Controls.Add(linkWindowsUpdateSettings);
@@ -507,14 +378,10 @@ namespace BulkCrapUninstaller.Forms
             tabPageDetection.Name = "tabPageDetection";
             tabPageDetection.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(linkWindowsUpdateSettings, "linkWindowsUpdateSettings");
             linkWindowsUpdateSettings.Name = "linkWindowsUpdateSettings";
             linkWindowsUpdateSettings.TabStop = true;
             linkWindowsUpdateSettings.LinkClicked += OpenWindowsUpdateSettings;
-
-
 
             resources.ApplyResources(groupBoxAppStores, "groupBoxAppStores");
             groupBoxAppStores.Controls.Add(checkBoxScanWinFeatures);
@@ -526,93 +393,59 @@ namespace BulkCrapUninstaller.Forms
             groupBoxAppStores.Name = "groupBoxAppStores";
             groupBoxAppStores.TabStop = false;
 
-
-
             resources.ApplyResources(checkBoxScanWinFeatures, "checkBoxScanWinFeatures");
             checkBoxScanWinFeatures.Name = "checkBoxScanWinFeatures";
             checkBoxScanWinFeatures.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(checkBoxScanStoreApps, "checkBoxScanStoreApps");
             checkBoxScanStoreApps.Name = "checkBoxScanStoreApps";
             checkBoxScanStoreApps.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxScanSteam, "checkBoxScanSteam");
             checkBoxScanSteam.Name = "checkBoxScanSteam";
             checkBoxScanSteam.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(checkBoxScoop, "checkBoxScoop");
             checkBoxScoop.Name = "checkBoxScoop";
             checkBoxScoop.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxOculus, "checkBoxOculus");
             checkBoxOculus.Name = "checkBoxOculus";
             checkBoxOculus.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxChoco, "checkBoxChoco");
             checkBoxChoco.Name = "checkBoxChoco";
             checkBoxChoco.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Controls.Add(flowLayoutPanel7);
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
 
-
-
             resources.ApplyResources(flowLayoutPanel7, "flowLayoutPanel7");
             flowLayoutPanel7.Controls.Add(checkBoxScanRegistry);
             flowLayoutPanel7.Controls.Add(checkBoxScanDrives);
-            flowLayoutPanel7.Controls.Add(checkBoxPreDefined);
             flowLayoutPanel7.Name = "flowLayoutPanel7";
-
-
 
             resources.ApplyResources(checkBoxScanRegistry, "checkBoxScanRegistry");
             flowLayoutPanel7.SetFlowBreak(checkBoxScanRegistry, true);
             checkBoxScanRegistry.Name = "checkBoxScanRegistry";
             checkBoxScanRegistry.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxScanDrives, "checkBoxScanDrives");
             flowLayoutPanel7.SetFlowBreak(checkBoxScanDrives, true);
             checkBoxScanDrives.Name = "checkBoxScanDrives";
             checkBoxScanDrives.UseVisualStyleBackColor = true;
-
-
-
-            resources.ApplyResources(checkBoxPreDefined, "checkBoxPreDefined");
-            flowLayoutPanel7.SetFlowBreak(checkBoxPreDefined, true);
-            checkBoxPreDefined.Name = "checkBoxPreDefined";
-            checkBoxPreDefined.UseVisualStyleBackColor = true;
-
-
 
             tabPageExternal.Controls.Add(groupBoxExternal);
             resources.ApplyResources(tabPageExternal, "tabPageExternal");
             tabPageExternal.Name = "tabPageExternal";
             tabPageExternal.UseVisualStyleBackColor = true;
 
-
-
             tabPageFolders.Controls.Add(groupBoxProgramFolders);
             resources.ApplyResources(tabPageFolders, "tabPageFolders");
             tabPageFolders.Name = "tabPageFolders";
             tabPageFolders.UseVisualStyleBackColor = true;
-
-
 
             resources.ApplyResources(groupBoxProgramFolders, "groupBoxProgramFolders");
             groupBoxProgramFolders.Controls.Add(textBoxProgramFolders);
@@ -622,29 +455,19 @@ namespace BulkCrapUninstaller.Forms
             groupBoxProgramFolders.Name = "groupBoxProgramFolders";
             groupBoxProgramFolders.TabStop = false;
 
-
-
             resources.ApplyResources(textBoxProgramFolders, "textBoxProgramFolders");
             textBoxProgramFolders.Name = "textBoxProgramFolders";
-
-
 
             resources.ApplyResources(checkBoxRemovable, "checkBoxRemovable");
             checkBoxRemovable.Name = "checkBoxRemovable";
             checkBoxRemovable.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(checkBoxAutoInstallFolderDetect, "checkBoxAutoInstallFolderDetect");
             checkBoxAutoInstallFolderDetect.Name = "checkBoxAutoInstallFolderDetect";
             checkBoxAutoInstallFolderDetect.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(labelProgramFolders, "labelProgramFolders");
             labelProgramFolders.Name = "labelProgramFolders";
-
-
 
             tabPageMisc.Controls.Add(cacheSettings1);
             tabPageMisc.Controls.Add(groupBox2);
@@ -653,50 +476,30 @@ namespace BulkCrapUninstaller.Forms
             tabPageMisc.Name = "tabPageMisc";
             tabPageMisc.UseVisualStyleBackColor = true;
 
-
-
             resources.ApplyResources(cacheSettings1, "cacheSettings1");
             cacheSettings1.Name = "cacheSettings1";
-
-
 
             resources.ApplyResources(groupBox2, "groupBox2");
             groupBox2.Controls.Add(flowLayoutPanel4);
             groupBox2.Name = "groupBox2";
             groupBox2.TabStop = false;
 
-
-
             resources.ApplyResources(flowLayoutPanel4, "flowLayoutPanel4");
             flowLayoutPanel4.Controls.Add(checkBoxAutoLoad);
             flowLayoutPanel4.Name = "flowLayoutPanel4";
-
-
 
             resources.ApplyResources(groupBox3, "groupBox3");
             groupBox3.Controls.Add(flowLayoutPanel10);
             groupBox3.Name = "groupBox3";
             groupBox3.TabStop = false;
 
-
-
             resources.ApplyResources(flowLayoutPanel10, "flowLayoutPanel10");
             flowLayoutPanel10.Controls.Add(checkBoxUpdateSearch);
-            flowLayoutPanel10.Controls.Add(checkBoxSendStats);
-            flowLayoutPanel10.Controls.Add(checkBoxRatings);
             flowLayoutPanel10.Name = "flowLayoutPanel10";
-
-
 
             panel4.Controls.Add(button2);
             resources.ApplyResources(panel4, "panel4");
             panel4.Name = "panel4";
-
-
-
-            usageTracker1.ContainerControl = this;
-
-
 
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
@@ -787,13 +590,11 @@ namespace BulkCrapUninstaller.Forms
         private Button button2;
         private GroupBox groupBoxMisc;
         private CheckBox checkBoxUpdateSearch;
-        private UsageTracker usageTracker1;
         private GroupBox groupBoxExternal;
         private FlowLayoutPanel flowLayoutPanel1;
         private Panel panel1;
         private Panel panel2;
         private FlowLayoutPanel flowLayoutPanel3;
-        private CheckBox checkBoxSendStats;
         private FlowLayoutPanel flowLayoutPanel2;
         private Label label5;
         private TextBox textBoxPreUninstall;
@@ -821,7 +622,6 @@ namespace BulkCrapUninstaller.Forms
         private TabPage tabPageUninstallation;
         private Controls.UninstallationSettings uninstallationSettings1;
         private CheckBox checkBoxShowAllBadJunk;
-        private CheckBox checkBoxNeverFeedback;
         private TabPage tabPageDetection;
         private GroupBox groupBoxAppStores;
         private CheckBox checkBoxScanSteam;
@@ -833,7 +633,6 @@ namespace BulkCrapUninstaller.Forms
         private FlowLayoutPanel flowLayoutPanel7;
         private CheckBox checkBoxScanRegistry;
         private CheckBox checkBoxScanDrives;
-        private CheckBox checkBoxPreDefined;
         private TabPage tabPageInterface;
         private GroupBox groupBoxLanguage;
         private GroupBox groupBoxBackup;
@@ -850,7 +649,6 @@ namespace BulkCrapUninstaller.Forms
         private CheckBox checkBoxRemovable;
         private CheckBox checkBoxColorblind;
         private CheckBox checkBoxScoop;
-        private CheckBox checkBoxDpiaware;
         private GroupBox groupBox2;
         private FlowLayoutPanel flowLayoutPanel4;
         private Panel panel5;

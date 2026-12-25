@@ -112,4 +112,10 @@
   <data name="detailsToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Details</value>
   </data>
+  <data name="DirectCleanupIntro" xml:space="preserve">
+    <value>Vink uit wat u wilt bewaren. Mappen worden inclusief inhoud verwijderd.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Type item</value>
+  </data>
 </root>

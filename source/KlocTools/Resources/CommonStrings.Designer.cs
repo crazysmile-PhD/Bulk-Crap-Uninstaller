@@ -63,6 +63,10 @@ namespace Klocman.Resources {
 
 
 
+        public static string SelectAll => ResourceManager.GetString("SelectAll", resourceCulture);
+        public static string ClearSelection => ResourceManager.GetString("ClearSelection", resourceCulture);
+        public static string OpenInExplorer => ResourceManager.GetString("OpenInExplorer", resourceCulture);
+
         public static string Unknown {
             get {
                 return ResourceManager.GetString("Unknown", resourceCulture);

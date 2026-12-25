@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>BCU.WindowsInstaller</AssemblyName>
+    <RootNamespace>Klocman.WindowsInstaller</RootNamespace>
+    <UseWindowsForms>false</UseWindowsForms>
+    <ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="UninstallTools" />
+    <InternalsVisibleTo Include="BulkCrapUninstallerTests" />
+    <InternalsVisibleTo Include="TestProbe" />
+  </ItemGroup>
+</Project>

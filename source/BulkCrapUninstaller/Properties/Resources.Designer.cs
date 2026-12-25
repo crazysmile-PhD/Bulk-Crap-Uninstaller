@@ -177,11 +177,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string ContactUrl {
-            get {
-                return ResourceManager.GetString("ContactUrl", resourceCulture);
-            }
-        }
         
 
 
@@ -235,21 +230,10 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static System.Drawing.Bitmap donate_button {
-            get {
-                object obj = ResourceManager.GetObject("donate_button", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
         
 
 
 
-        internal static string DonateLink {
-            get {
-                return ResourceManager.GetString("DonateLink", resourceCulture);
-            }
-        }
         
 
 
@@ -294,38 +278,18 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string GithubIssuesLink {
-            get {
-                return ResourceManager.GetString("GithubIssuesLink", resourceCulture);
-            }
-        }
         
 
 
 
-        internal static string GithubLink {
-            get {
-                return ResourceManager.GetString("GithubLink", resourceCulture);
-            }
-        }
         
 
 
 
-        internal static string GithubNewIssueLink {
-            get {
-                return ResourceManager.GetString("GithubNewIssueLink", resourceCulture);
-            }
-        }
         
 
 
 
-        internal static string GithubReleasesLink {
-            get {
-                return ResourceManager.GetString("GithubReleasesLink", resourceCulture);
-            }
-        }
         
 
 
@@ -645,11 +609,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string SubmitFeedbackLink {
-            get {
-                return ResourceManager.GetString("SubmitFeedbackLink", resourceCulture);
-            }
-        }
         
 
 
@@ -684,11 +643,6 @@ namespace BulkCrapUninstaller.Properties {
 
 
 
-        internal static string TranslateLink {
-            get {
-                return ResourceManager.GetString("TranslateLink", resourceCulture);
-            }
-        }
         
 
 

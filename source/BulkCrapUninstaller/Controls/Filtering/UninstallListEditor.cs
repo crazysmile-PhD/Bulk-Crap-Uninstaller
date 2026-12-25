@@ -3,7 +3,10 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
+using System.Globalization;
+using System.IO;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
@@ -12,9 +15,9 @@ using UninstallTools.Lists;
 
 namespace BulkCrapUninstaller.Controls.Filtering
 {
-    public partial class UninstallListEditor : UserControl
+    internal sealed partial class UninstallListEditor : UserControl
     {
-        private UninstallList _currentList;
+        private UninstallList? _currentList;
 
         public UninstallListEditor()
         {
@@ -23,7 +26,6 @@ namespace BulkCrapUninstaller.Controls.Filtering
             comboBoxFilterType.SelectedIndex = 0;
 
             filterEditor.ComparisonMethodChanged += OnFiltersChanged;
-            filterEditor.LostFocus += EditorFocusLost;
 
             groupBoxFilterSettings.Enabled = false;
             splitContainer1.Panel2.Enabled = false;
@@ -33,7 +35,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
         [ReadOnly(true)]
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public UninstallList CurrentList
+        public UninstallList? CurrentList
         {
             get { return _currentList; }
             set
@@ -41,11 +43,11 @@ namespace BulkCrapUninstaller.Controls.Filtering
                 _currentList = value;
                 Enabled = _currentList != null;
                 PopulateList();
-                OnCurrentListChanged(this, EventArgs.Empty);
+                CurrentListChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
-        private Filter CurrentlySelected
+        private Filter? CurrentlySelected
         {
             get
             {
@@ -55,55 +57,37 @@ namespace BulkCrapUninstaller.Controls.Filtering
             }
         }
 
-        public event EventHandler CurrentListChanged;
+        public event EventHandler? CurrentListChanged;
 
-        private void OnCurrentListChanged(object sender, EventArgs e)
+        private void buttonAdd_Click(object? sender, EventArgs e)
         {
-            OnFiltersChanged(sender, e);
-            CurrentListChanged?.Invoke(sender, e);
-        }
-
-        private void buttonAdd_Click(object sender, EventArgs e)
-        {
-            Filter newItem;
-            try
-            {
-                var defaultName = new Filter().Name;
-                newItem = new Filter(defaultName, defaultName);
-            }
-            catch (Exception ex)
-            {
-                PremadeDialogs.GenericError(ex);
-                return;
-            }
-
-            CurrentList.Add(newItem);
+            if (CurrentList == null) return;
+            var filter = new Filter();
+            filter.ComparisonEntries.Add(new FilterCondition());
+            CurrentList.Add(filter);
             PopulateList();
+            listView1.Items[^1].Selected = true;
+            listView1.Items[^1].EnsureVisible();
+            filterEditor.FocusSearchbox();
             OnFiltersChanged(sender, e);
         }
 
-        private void buttonImport_Click(object sender, EventArgs e)
+        private void buttonImport_Click(object? sender, EventArgs e)
         {
-            openFileDialog.ShowDialog();
+            openFileDialog.ShowDialog(this);
         }
 
-        private void buttonRemove_Click(object sender, EventArgs e)
+        private void buttonRemove_Click(object? sender, EventArgs e)
         {
             var item = CurrentlySelected;
-            if (item == null)
-                return;
+            if (item == null || CurrentList == null) return;
 
             CurrentList.Filters.Remove(item);
             PopulateList();
             OnFiltersChanged(sender, e);
         }
 
-        private void EditorFocusLost(object sender, EventArgs e)
-        {
-            RefreshSelectedFilter();
-        }
-
-        private void OnSelectedFilterChanged(object sender, EventArgs e)
+        private void OnSelectedFilterChanged(object? sender, EventArgs e)
         {
             var selection = CurrentlySelected;
             if (selection != null)
@@ -125,6 +109,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
         private void PopulateConditions()
         {
+            filterEditor.TargetFilterCondition = null;
             listBoxConditions.SelectedItem = null;
             listBoxConditions.Items.Clear();
 
@@ -132,7 +117,8 @@ namespace BulkCrapUninstaller.Controls.Filtering
             if (selection?.ComparisonEntries != null)
             {
                 groupBoxConditions.Enabled = true;
-                listBoxConditions.Items.AddRange(selection.ComparisonEntries.AsEnumerable().Reverse().Cast<object>().ToArray());
+                listBoxConditions.Items.AddRange(selection.ComparisonEntries.AsEnumerable().Reverse().ToArray());
+                if (listBoxConditions.Items.Count > 0) listBoxConditions.SelectedIndex = 0;
             }
             else
             {
@@ -140,19 +126,25 @@ namespace BulkCrapUninstaller.Controls.Filtering
             }
         }
 
-        private void openFileDialog_FileOk(object sender, CancelEventArgs e)
+        private void openFileDialog_FileOk(object? sender, CancelEventArgs e)
         {
             try
             {
-                CurrentList.AddItems(UninstallList.ReadFromFile(openFileDialog.FileName).Filters);
+                if (CurrentList == null) return;
+                var imported = UninstallList.ReadFromFile(openFileDialog.FileName);
+                if (!imported.Enabled) throw new InvalidDataException(UninstallTools.Properties.Localisation.UninstallListEditor_InvalidFilter);
+                CurrentList.AddItems(imported.Filters);
                 PopulateList();
+                OnFiltersChanged(sender, e);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (Klocman.ExternalFailure.Path(ex) || ex is InvalidDataException)
             {
                 PremadeDialogs.GenericError(ex);
                 e.Cancel = true;
             }
         }
+
+        private string FilterType(bool exclude) => comboBoxFilterType.GetItemText(comboBoxFilterType.Items[exclude ? 1 : 0]) ?? string.Empty;
 
         public void PopulateList()
         {
@@ -169,22 +161,21 @@ namespace BulkCrapUninstaller.Controls.Filtering
                 new[]
                 {
                     x.Name,
-                    Filter.ExcludeToString(x.Exclude),
-                    x.ComparisonEntries.Count.ToString()
+                    FilterType(x.Exclude),
+                    x.ComparisonEntries.Count.ToString(CultureInfo.CurrentCulture)
                 })
             { Tag = x }).ToArray());
         }
 
-        private void OnFiltersChanged(object sender, EventArgs e)
+        private void OnFiltersChanged(object? sender, EventArgs e)
         {
-            listBoxConditions.Update();
+            if (listBoxConditions.SelectedIndex is >= 0 and var selected && filterEditor.TargetFilterCondition is { } condition)
+                listBoxConditions.Items[selected] = condition;
+            RefreshSelectedFilter();
             FiltersChanged?.Invoke(sender, e);
         }
 
-
-
-
-        public event EventHandler FiltersChanged;
+        public event EventHandler? FiltersChanged;
 
         private void RefreshSelectedFilter()
         {
@@ -192,15 +183,15 @@ namespace BulkCrapUninstaller.Controls.Filtering
                 return;
 
             var item = listView1.SelectedItems[0];
-            var tag = CurrentlySelected;
+            if (CurrentlySelected is not { } tag) return;
 
             item.SubItems[0].Text = tag.Name;
-            item.SubItems[1].Text = Filter.ExcludeToString(tag.Exclude);
-            item.SubItems[2].Text = tag.ComparisonEntries.Count.ToString();
+            item.SubItems[1].Text = FilterType(tag.Exclude);
+            item.SubItems[2].Text = tag.ComparisonEntries.Count.ToString(CultureInfo.CurrentCulture);
             item.EnsureVisible();
         }
 
-        private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
+        private void listBox1_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (listBoxConditions.SelectedItem is not FilterCondition item)
             {
@@ -212,38 +203,38 @@ namespace BulkCrapUninstaller.Controls.Filtering
             }
         }
 
-        private void toolStripButtonAddCondition_Click(object sender, EventArgs e)
+        private void toolStripButtonAddCondition_Click(object? sender, EventArgs e)
         {
+            if (CurrentlySelected is not { } selection) return;
             filterEditor.TargetFilterCondition = null;
-
-            CurrentlySelected.ComparisonEntries.Add(new FilterCondition());
+            selection.ComparisonEntries.Add(new FilterCondition());
 
             PopulateConditions();
             OnFiltersChanged(sender, e);
         }
 
-        private void toolStripButtonRemoveCondition_Click(object sender, EventArgs e)
+        private void toolStripButtonRemoveCondition_Click(object? sender, EventArgs e)
         {
             if (listBoxConditions.SelectedItem is not FilterCondition item) return;
+            if (CurrentlySelected is not { } selection) return;
             filterEditor.TargetFilterCondition = null;
-
-            CurrentlySelected.ComparisonEntries.Remove(item);
+            selection.ComparisonEntries.Remove(item);
             PopulateConditions();
             OnFiltersChanged(sender, e);
         }
 
-        private void textBoxFilterName_TextChanged(object sender, EventArgs e)
+        private void textBoxFilterName_TextChanged(object? sender, EventArgs e)
         {
-            if (CurrentlySelected == null) return;
-            CurrentlySelected.Name = textBoxFilterName.Text ?? string.Empty;
-            RefreshSelectedFilter();
+            if (CurrentlySelected is not { } selection || selection.Name == textBoxFilterName.Text) return;
+            selection.Name = textBoxFilterName.Text;
+            OnFiltersChanged(sender, e);
         }
 
-        private void comboBoxFilterType_SelectedIndexChanged(object sender, EventArgs e)
+        private void comboBoxFilterType_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (CurrentlySelected == null) return;
-            CurrentlySelected.Exclude = comboBoxFilterType.SelectedIndex != 0;
-            RefreshSelectedFilter();
+            var exclude = comboBoxFilterType.SelectedIndex != 0;
+            if (CurrentlySelected is not { } selection || selection.Exclude == exclude) return;
+            selection.Exclude = exclude;
             OnFiltersChanged(sender, e);
         }
     }

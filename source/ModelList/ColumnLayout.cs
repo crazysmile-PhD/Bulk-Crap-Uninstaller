@@ -1,0 +1,160 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Windows.Forms;
+
+namespace ModelList;
+
+internal readonly record struct ColumnState(int Position, int Width, bool Fill);
+internal sealed record ColumnLayout(int Sort, SortOrder Direction, ColumnState[] Columns);
+
+[JsonSourceGenerationOptions(RespectRequiredConstructorParameters = true)]
+[JsonSerializable(typeof(ColumnLayout))]
+internal sealed partial class LayoutJson : JsonSerializerContext;
+
+internal sealed partial class ModelListView<T>
+{
+    private bool _resizing;
+
+    internal void RememberOrder()
+    {
+        foreach (ModelColumn<T> column in Columns) column.LastPosition = column.DisplayIndex;
+    }
+
+    internal string SaveState()
+    {
+        // Column positions refer to the visible headers. The sort key refers to all
+        // columns so hiding a preceding column never changes the sort target.
+        var layout = new ColumnState[AllColumns.Count];
+        for (var i = 0; i < layout.Length; i++)
+        {
+            var column = AllColumns[i];
+            var logicalWidth = (int)Math.Round(column.Width * 96d / DeviceDpi);
+            layout[i] = new ColumnState(column.IsVisible ? column.DisplayIndex : -1, logicalWidth, column.FillsFreeSpace);
+        }
+        var sort = Rows.Primary == null ? -1 : AllColumns.IndexOf(Rows.Primary);
+        return JsonSerializer.Serialize(new ColumnLayout(sort, Rows.Direction, layout), LayoutJson.Default.ColumnLayout);
+    }
+
+    internal bool RestoreState(string? state)
+    {
+        var count = AllColumns.Count;
+        if (state is null or { Length: 0 or > 65536 } || count == 0) return false;
+        ColumnLayout? layout;
+        try { layout = JsonSerializer.Deserialize(state, LayoutJson.Default.ColumnLayout); }
+        catch (JsonException) { return false; }
+        if (layout?.Columns == null || layout.Columns.Length != count ||
+            layout.Sort < -1 || layout.Sort >= count || !Enum.IsDefined(layout.Direction)) return false;
+
+        // Reject partial or ambiguous layouts before changing any header.
+        var visible = layout.Columns.Count(static c => c.Position >= 0);
+        var positions = new bool[visible];
+        var hasFill = false;
+        for (var i = 0; i < count; i++)
+        {
+            var item = layout.Columns[i];
+            if (item.Width is < 0 or > 32768 || item.Position < -1 || item.Position >= visible ||
+                (item.Position < 0 && (i == 0 || !AllColumns[i].Hideable)) ||
+                (item.Fill && hasFill)) return false;
+            hasFill |= item.Fill;
+            if (item.Position < 0) continue;
+            if (positions[item.Position]) return false;
+            positions[item.Position] = true;
+        }
+
+        _resizing = true;
+        try
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var column = AllColumns[i];
+                var item = layout.Columns[i];
+                column.FillsFreeSpace = item.Fill;
+                column.IsVisible = item.Position >= 0;
+                column.LastPosition = item.Position;
+                column.Width = Math.Clamp(LogicalToDeviceUnits(item.Width), column.MinimumWidth, column.MaximumWidth);
+            }
+        }
+        finally { _resizing = false; }
+        Rows.Primary = layout.Sort < 0 ? null : AllColumns[layout.Sort];
+        Rows.Direction = layout.Direction;
+        RebuildColumns();
+        return true;
+    }
+
+    internal void RebuildColumns()
+    {
+        if (AllColumns.Count == 0) return;
+        AllColumns[0].IsVisible = true;
+        var visible = AllColumns.Where(column => column.IsVisible).ToArray();
+        foreach (var column in AllColumns)
+            if (!column.IsVisible) Rows.SetFilter(column, null);
+        _resizing = true;
+        try
+        {
+            Columns.Clear();
+            Columns.AddRange(visible);
+            var index = 0;
+            foreach (var column in visible.OrderBy(column => column.LastPosition < 0 ? column.Index : column.LastPosition))
+                column.DisplayIndex = index++;
+        }
+        finally { _resizing = false; }
+        FitColumns();
+        Rebuild();
+    }
+
+    internal void SizeToContents()
+    {
+        // The native auto-sizer cannot see offscreen virtual rows.
+        foreach (ModelColumn<T> column in Columns)
+        {
+            var width = TextRenderer.MeasureText(column.Text, Font).Width + 26;
+            var extra = 12 + (column.Index == 0 ? (RowChecks ? Pixels(CheckTarget) : 0) + (RowImages?.ImageSize.Width ?? 0) : 0);
+            foreach (var row in Rows.Visible)
+                width = Math.Max(width, TextRenderer.MeasureText(column.TextFor(row), Font).Width + extra);
+            column.Width = Math.Clamp(width, column.MinimumWidth, column.MaximumWidth);
+        }
+    }
+
+    protected override void OnColumnWidthChanging(ColumnWidthChangingEventArgs e)
+    {
+        base.OnColumnWidthChanging(e);
+        if (e.ColumnIndex < 0 || e.ColumnIndex >= Columns.Count || _resizing) return;
+        var column = (ModelColumn<T>)Columns[e.ColumnIndex];
+        column.FillsFreeSpace = false;
+        var width = Math.Clamp(e.NewWidth, column.MinimumWidth, column.MaximumWidth);
+        if (e.NewWidth == width) return;
+        e.NewWidth = width;
+        e.Cancel = true;
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        FitColumns();
+        UpdateEmptyMessage();
+    }
+
+    protected override void OnColumnWidthChanged(ColumnWidthChangedEventArgs e)
+    {
+        base.OnColumnWidthChanged(e);
+        FitColumns();
+    }
+
+    private void FitColumns()
+    {
+        if (_resizing || ClientSize.Width == 0 || !IsHandleCreated) return;
+        ModelColumn<T>? fill = null;
+        var remaining = ClientSize.Width - 2;
+        foreach (ModelColumn<T> column in Columns)
+        {
+            if (column.FillsFreeSpace) fill = column;
+            else remaining -= column.Width;
+        }
+        if (fill == null) return;
+        _resizing = true;
+        try { fill.Width = Math.Clamp(remaining, fill.MinimumWidth, fill.MaximumWidth); }
+        finally { _resizing = false; }
+    }
+}

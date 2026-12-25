@@ -3,13 +3,11 @@
     Apache License Version 2.0
 */
 
-using System;
 using System.Windows.Forms;
-using Klocman.Tools;
 
 namespace Klocman.Forms
 {
-    public partial class StringEditBox : Form
+    internal sealed partial class StringEditBox : Form
     {
         public StringEditBox()
         {
@@ -27,27 +25,12 @@ namespace Klocman.Forms
                 instance.Text = title;
                 instance.textBox1.Text = defaultText;
 
-                instance.textBox1.Focus();
-                var outVar = instance.ShowDialog();
-                result = instance.textBox1.Text;
-                return outVar != DialogResult.Cancel;
-            }
-        }
-
-        private void StringEditBox_Shown(object sender, EventArgs e)
-        {
-            if (ParentForm != null && ParentForm.Icon != null)
-                Icon = ParentForm.Icon;
-            else
-            {
-                try
-                {
-                    Icon = ProcessTools.GetIconFromEntryExe();
-                }
-                catch
-                {
-
-                }
+                instance.ActiveControl = instance.textBox1;
+                instance.textBox1.SelectAll();
+                instance.Icon = Klocman.Forms.Tools.PremadeDialogs.DefaultOwner?.Icon;
+                var accepted = instance.ShowDialog(Klocman.Forms.Tools.PremadeDialogs.DefaultOwner) == DialogResult.OK;
+                result = accepted ? instance.textBox1.Text : defaultText;
+                return accepted;
             }
         }
     }

@@ -70,9 +70,6 @@
 (色盲の方に配慮した色に切り替えます)</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>DPI対応インターフェーススケーリングを有効にする</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>アプリケーションリストでのダブルクリック</value>
   </data>
@@ -83,13 +80,10 @@
     <value>起動時に「Default.bcul」という名前のアンインストールリストを自動的に読み込む</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>アプリケーションのユーザー評価を有効にする</value>
+    <value>アプリの評価をこの PC に保存する</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>起動時にアップデートを確認</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>匿名の使用統計を送信</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>アプリケーション言語:</value>
@@ -114,9 +108,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>静かなタスクから騒音アンインストーラーを削除するか確認</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>フィードバックやヘルプを求めない</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>アンインストール後にジャンクを検索</value>
@@ -182,9 +173,6 @@
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>ドライブ（登録されていないアプリを検出）</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>定義済みのルールに基づく</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>...でアプリケーションを検索</value>

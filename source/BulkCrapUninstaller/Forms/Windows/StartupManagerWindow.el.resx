@@ -69,9 +69,6 @@
     <value>Εμφάνιση εργασιών</value>
   </data>
   <data name="comboBoxFilter.Items3" xml:space="preserve">
-    <value>Εμφάνιση των επεκτάσεων περιηγητή</value>
-  </data>
-  <data name="comboBoxFilter.Items4" xml:space="preserve">
     <value>Εμφάνιση των υπηρεσιών</value>
   </data>
   <data name="buttonRefresh.Text" xml:space="preserve">
@@ -105,9 +102,6 @@
   <data name="openLinkLocationToolStripMenuItem.Text" xml:space="preserve">
     <value>Άνοιγμα τοποθεσίας συνδέσμου</value>
   </data>
-  <data name="runCommandToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Εκτέλεση εντολή</value>
-  </data>
   <data name="copyToClipboardToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Αντιγραφή στο πρόχειρο</value>
   </data>
@@ -119,9 +113,6 @@
   </data>
   <data name="runForAllUsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Εκτέλεση για όλους τους χρήστες</value>
-  </data>
-  <data name="enableToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Ενεργοποιημένο</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Διαγραφή</value>
@@ -155,5 +146,11 @@
   </data>
   <data name="StartupManager_Message_Delete_Title" xml:space="preserve">
     <value>Διαχειριστή εκκίνησης</value>
+  </data>
+  <data name="enable.Text" xml:space="preserve">
+    <value>Ενεργοποίηση</value>
+  </data>
+  <data name="disable.Text" xml:space="preserve">
+    <value>Απενεργοποίηση</value>
   </data>
 </root>

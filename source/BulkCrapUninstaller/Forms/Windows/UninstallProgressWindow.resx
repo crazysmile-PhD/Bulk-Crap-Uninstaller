@@ -183,12 +183,6 @@
   <data name="skipToolStripMenuItem.Text" xml:space="preserve">
     <value>Skip</value>
   </data>
-  <data name="terminateToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>187, 22</value>
-  </data>
-  <data name="terminateToolStripMenuItem.Text" xml:space="preserve">
-    <value>Terminate</value>
-  </data>
   <data name="toolStripSeparator3.Size" type="System.Drawing.Size, System.Drawing">
     <value>184, 6</value>
   </data>
@@ -315,18 +309,6 @@ If the process appears to be stuck you can click on the "Skip" button to avoid w
   </data>
   <data name="toolStripButtonSkip.Text" xml:space="preserve">
     <value>Skip</value>
-  </data>
-  <data name="toolStripButtonTerminate.Enabled" type="System.Boolean, mscorlib">
-    <value>False</value>
-  </data>
-  <data name="toolStripButtonTerminate.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
-    <value>Magenta</value>
-  </data>
-  <data name="toolStripButtonTerminate.Size" type="System.Drawing.Size, System.Drawing">
-    <value>79, 22</value>
-  </data>
-  <data name="toolStripButtonTerminate.Text" xml:space="preserve">
-    <value>Terminate</value>
   </data>
   <data name="toolStripButtonManualUninstall.ImageTransparentColor" type="System.Drawing.Color, System.Drawing">
     <value>Magenta</value>
@@ -475,9 +457,6 @@ If the process appears to be stuck you can click on the "Skip" button to avoid w
   <data name="&gt;&gt;groupBox1.ZOrder" xml:space="preserve">
     <value>1</value>
   </data>
-  <metadata name="usageTracker1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>277, 17</value>
-  </metadata>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
@@ -715,12 +694,6 @@ If the process appears to be stuck you can click on the "Skip" button to avoid w
   <data name="&gt;&gt;skipToolStripMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;terminateToolStripMenuItem.Name" xml:space="preserve">
-    <value>terminateToolStripMenuItem</value>
-  </data>
-  <data name="&gt;&gt;terminateToolStripMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
   <data name="&gt;&gt;toolStripSeparator3.Name" xml:space="preserve">
     <value>toolStripSeparator3</value>
   </data>
@@ -769,12 +742,6 @@ If the process appears to be stuck you can click on the "Skip" button to avoid w
   <data name="&gt;&gt;toolStripButtonSkip.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripButton, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="&gt;&gt;toolStripButtonTerminate.Name" xml:space="preserve">
-    <value>toolStripButtonTerminate</value>
-  </data>
-  <data name="&gt;&gt;toolStripButtonTerminate.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripButton, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
   <data name="&gt;&gt;toolStripButtonManualUninstall.Name" xml:space="preserve">
     <value>toolStripButtonManualUninstall</value>
   </data>
@@ -816,18 +783,6 @@ If the process appears to be stuck you can click on the "Skip" button to avoid w
   </data>
   <data name="&gt;&gt;toolStripButtonHelp.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripButton, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;usageTracker1.Name" xml:space="preserve">
-    <value>usageTracker1</value>
-  </data>
-  <data name="&gt;&gt;usageTracker1.Type" xml:space="preserve">
-    <value>BulkCrapUninstaller.Functions.Tracking.UsageTracker, BCUninstaller, Culture=neutral, PublicKeyToken=null</value>
-  </data>
-  <data name="&gt;&gt;forceUpdateTimer.Name" xml:space="preserve">
-    <value>forceUpdateTimer</value>
-  </data>
-  <data name="&gt;&gt;forceUpdateTimer.Type" xml:space="preserve">
-    <value>System.Windows.Forms.Timer, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;sleepTimer.Name" xml:space="preserve">
     <value>sleepTimer</value>

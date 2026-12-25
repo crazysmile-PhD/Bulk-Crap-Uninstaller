@@ -110,12 +110,6 @@
   <data name="toolStripButton7.Text" xml:space="preserve">
     <value>Bestehende Listen laden...</value>
   </data>
-  <data name="toolStripButtonSelAll.Text" xml:space="preserve">
-    <value>Alles auswählen</value>
-  </data>
-  <data name="toolStripButtonSelNone.Text" xml:space="preserve">
-    <value>Alles abwählen</value>
-  </data>
   <data name="toolStripButtonSelInv.Text" xml:space="preserve">
     <value>Auswahl umkehren</value>
   </data>
@@ -181,9 +175,6 @@
   </data>
   <data name="sourceLocationOpenInExplorerContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Quellpfad</value>
-  </data>
-  <data name="openInExplorerContextMenuStripItem.Text" xml:space="preserve">
-    <value>Im &amp;Explorer öffnen...</value>
   </data>
   <data name="openWebPageContextMenuStripItem.Text" xml:space="preserve">
     <value>&amp;Webseite aufrufen</value>
@@ -329,14 +320,11 @@
   <data name="openHelpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Hilfe öffnen</value>
   </data>
-  <data name="startSetupWizardToolStripMenuItem.Text" xml:space="preserve">
-    <value>Setup-Assistenten starten</value>
-  </data>
   <data name="checkForUpdatesToolStripMenuItem.Text" xml:space="preserve">
     <value>Nach Updates suchen</value>
   </data>
   <data name="submitFeedbackToolStripMenuItem.Text" xml:space="preserve">
-    <value>Feedback senden...</value>
+    <value>Problem auf GitHub melden…</value>
   </data>
   <data name="resetSettingsToolStripMenuItem.Text" xml:space="preserve">
     <value>Einstellungen zurücksetzen</value>
@@ -349,9 +337,6 @@
   </data>
   <data name="helpToolStripMenuItem.Text" xml:space="preserve">
     <value>&amp;Hilfe</value>
-  </data>
-  <data name="debugToolStripMenuItem.Text" xml:space="preserve">
-    <value>&amp;Debug-Fenster öffnen</value>
   </data>
   <data name="createBackupFileDialog.Filter" xml:space="preserve">
     <value>Registry-Dateien|*.reg</value>
@@ -464,9 +449,6 @@
   <data name="uninstallFromDirectoryToolStripMenuItem.Text" xml:space="preserve">
     <value>Deinstalliere aus Ordner</value>
   </data>
-  <data name="tryToInstallNETV35ToolStripMenuItem.Text" xml:space="preserve">
-    <value>Installiere .NET v3.5 (für weitere Funktionen)</value>
-  </data>
   <data name="openSystemRestoreToolStripMenuItem.Text" xml:space="preserve">
     <value>Öffne "Systemwiederherstellung"</value>
   </data>
@@ -491,9 +473,6 @@
   <data name="onlyWebBrowsersToolStripMenuItem.Text" xml:space="preserve">
     <value>Nur Web Browser</value>
   </data>
-  <data name="viewTweaksToolStripMenuItem.Text" xml:space="preserve">
-    <value>Zeige Verbesserungen</value>
-  </data>
   <data name="viewUnregisteredToolStripMenuItem.Text" xml:space="preserve">
     <value>Zeige Unregistrierte</value>
   </data>
@@ -503,17 +482,11 @@
   <data name="viewWindowsFeaturesToolStripMenuItem.Text" xml:space="preserve">
     <value>Zeige Windows Eigenschaften</value>
   </data>
-  <data name="exportToABatchUninstallScriptToolStripMenuItem.Text" xml:space="preserve">
-    <value>Exportiere in einem Batch Uninstall script</value>
-  </data>
   <data name="exportStoreAppsToPowerShellRemoveScriptToolStripMenuItem.Text" xml:space="preserve">
     <value>Erzeuge eine PowerShell entfernungs script für Store Programme</value>
   </data>
-  <data name="troubleshootUninstallProblemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Beheben von Installationsproblemen</value>
-  </data>
-  <data name="startDiskCleanupToolStripMenuItem.Text" xml:space="preserve">
-    <value>Starte Disk Cleanup</value>
+  <data name="storageSettingsToolStripMenuItem.Text" xml:space="preserve">
+    <value>Windows-Speichereinstellungen</value>
   </data>
   <data name="exportDialog.Filter" xml:space="preserve">
     <value>XML Dateien|*.xml</value>
@@ -530,7 +503,28 @@
   <data name="slantcoToolStripMenuItem.Text" xml:space="preserve">
     <value>Slant.co</value>
   </data>
-  <data name="takeOwnershipToolStripMenuItem.Text" xml:space="preserve">
-    <value>Verantwortung übernehmen</value>
+  <data name="InventoryTitle" xml:space="preserve">
+    <value>Programme</value>
+  </data>
+  <data name="InventorySearch" xml:space="preserve">
+    <value>Programm oder Herausgeber suchen</value>
+  </data>
+  <data name="InventoryFilters" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="InventoryRefresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="InventoryMore" xml:space="preserve">
+    <value>Mehr</value>
+  </data>
+  <data name="InventoryClear" xml:space="preserve">
+    <value>Suche löschen</value>
+  </data>
+  <data name="InventoryColumns" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
+  <data name="InventoryMeasure" xml:space="preserve">
+    <value>Fehlende Größen der ausgewählten Apps berechnen</value>
   </data>
 </root>

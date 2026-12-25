@@ -72,20 +72,14 @@
     <value>色盲模式</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>启用DPI感知界面缩放</value>
-  </data>
   <data name="groupBoxMisc.Text" xml:space="preserve">
     <value>杂项</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>启用应用程序用户评分</value>
+    <value>在本机保存我的应用评分</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>启动时搜索更新</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>发送匿名使用情况统计信息</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>应用程序语言:</value>
@@ -110,9 +104,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>从静默任务中删除交互卸载程序时询问</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>从不询问反馈或帮助</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>卸载后搜索垃圾</value>
@@ -178,9 +169,6 @@ BCU将等待当前运行的命令完成后再执行下一个命令。</value>
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>驱动器（检测未注册的应用程序）</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>基于预定义规则</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>在...中搜索应用程序</value>

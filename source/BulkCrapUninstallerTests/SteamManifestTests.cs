@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SteamHelper;
@@ -7,8 +6,7 @@ using SteamHelper;
 namespace BulkCrapUninstallerTests
 {
     [TestClass]
-    [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "MSTest discovers public test classes.")]
-    public class SteamManifestTests
+    public sealed class SteamManifestTests
     {
         private static readonly string[] ValidManifest = { "\"name\" \"Example Game\"", "\"installdir\" \"Example\"", "\"SizeOnDisk\" \"1234\"" };
         private static readonly string[] EscapingManifest = { "\"installdir\" \"../outside\"" };
@@ -82,8 +80,7 @@ namespace BulkCrapUninstallerTests
             try
             {
                 var manifest = new FileInfo(Path.Combine(root.FullName, "appmanifest_123.acf"));
-                File.WriteAllLines(manifest.FullName, new[]
-                {
+                File.WriteAllLines(manifest.FullName, (string[])[
                     "// \"name\" \"ignored\"",
                     "\"description\" \"name\"",
                     "\"name\" \"unterminated",
@@ -92,7 +89,7 @@ namespace BulkCrapUninstallerTests
                     "\"SizeOnDisk\" \"\"",
                     "\"SizeOnDisk\" \"999\"",
                     "\"installdir\" \"Example\""
-                });
+]);
                 var info = SteamApplicationInfo.FromParams(123, manifest, root, @"C:\Steam\steam.exe");
                 Assert.AreEqual("A \"quoted\" game", info.Name);
                 Assert.AreEqual(string.Empty, info.SizeOnDisk);

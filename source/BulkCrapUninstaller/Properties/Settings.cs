@@ -3,20 +3,16 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using Klocman.Binding.Settings;
 
 namespace BulkCrapUninstaller.Properties
 {
-
-
-
-
-
     internal sealed partial class Settings
     {
-        private SettingBinder<Settings> _settingManager;
+        private SettingBinder<Settings>? _settingManager;
 
         public SettingBinder<Settings> SettingBinder
-            => _settingManager ?? (_settingManager = new SettingBinder<Settings>(this));
+            => _settingManager ??= new SettingBinder<Settings>(this);
     }
 }

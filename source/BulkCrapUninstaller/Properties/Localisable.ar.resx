@@ -71,22 +71,12 @@
   <data name="LoadingDialogTitleRemovingJunk" xml:space="preserve">
     <value>جارٍ إزالة الملفات المتبقية...</value>
   </data>
-  <data name="LoadingDialogTitleSearchingForUpdates" xml:space="preserve">
-    <value>جارٍ البحث عن التحديثات...</value>
-  </data>
   <data name="SearchNothingFoundMessage" xml:space="preserve">
     <value>لا توجد عناصر تطابق معايير البحث الخاصة بك.</value>
-  </data>
-  <data name="StrExportHeader" xml:space="preserve">
-    <value>تصدير BCUninstaller
-الناشر | الإصدار | التاريخ | الحجم | السجل | نوع برنامج إلغاء التثبيت | أمر إلغاء التثبيت | أمر إلغاء التثبيت الصامت | ملاحظات</value>
   </data>
   <data name="StrIsPortable" xml:space="preserve">
     <value> محمول</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="SysRestoreGenericError" xml:space="preserve">
-    <value>فشل استدعاء واجهة برمجة التطبيقات (API)</value>
   </data>
   <data name="MessageBoxes_BackupFailedQuestion_Message" xml:space="preserve">
     <value>فشل النسخ الاحتياطي للسجل، هل تريد المتابعة رغم ذلك؟</value>
@@ -124,33 +114,8 @@
   <data name="MessageBoxes_Title_Search_for_updates" xml:space="preserve">
     <value>البحث عن التحديثات</value>
   </data>
-  <data name="MessageBoxes_NoNetworkConnected_Open_online_content" xml:space="preserve">
-    <value>فتح المحتوى عبر الإنترنت</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Message" xml:space="preserve">
-    <value>تعذّر الاتصال بالإنترنت، لا توجد شبكات متاحة.</value>
-  </data>
-  <data name="MessageBoxes_NoNetworkConnected_Details" xml:space="preserve">
-    <value>تأكد من توصيل كابل الشبكة. إذا كنت تستخدم الواي فاي، فتأكد من قوة الإشارة.</value>
-  </data>
-  <data name="MessageBoxes_Title_Submit_feedback" xml:space="preserve">
-    <value>إرسال ملاحظات</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Message" xml:space="preserve">
-    <value>هل ترغب في إرسال ملاحظات بخصوص BCU؟</value>
-  </data>
-  <data name="MessageBoxes_AskToSubmitFeedback_Details" xml:space="preserve">
-    <value>لن يستغرق هذا منك أكثر من دقيقة، لكنه سيساعد عملية التطوير كثيرًا! نُقدّر أي ملاحظة، سواء كانت تقريرًا عن خلل، أو طلب ميزة جديدة، أو حتى مجرد كلمة شكر!
-
-يمكنك إرسالها لاحقًا من شريط القوائم العلوي (مساعدة-&gt;إرسال ملاحظات).</value>
-  </data>
   <data name="MessageBoxes_UpdateUptodate_Message" xml:space="preserve">
     <value>الإصدار الحالي محدّث</value>
-  </data>
-  <data name="MessageBoxes_UpdateUptodate_Details" xml:space="preserve">
-    <value>لم يتم العثور على أي تحديثات في الوقت الحالي، لديك أحدث إصدار.
-
-هل تريد إضافة ميزة جديدة أو إصلاح خلل ما؟ يرجى إرسال ملاحظاتك عبر قائمة "مساعدة-&gt;إرسال ملاحظات".</value>
   </data>
   <data name="MessageBoxes_UpdateFailed_Message" xml:space="preserve">
     <value>حدث خطأ أثناء التحقق من وجود تحديثات</value>
@@ -163,15 +128,6 @@
   <data name="MessageBoxes_UpdateAskToDownload_Message" xml:space="preserve">
     <value>يتوفر إصدار جديد {0}، هل تريد الترقية الآن؟</value>
     <comment>0 is version number</comment>
-  </data>
-  <data name="MessageBoxes_UpdateAskToDownload_Details" xml:space="preserve">
-    <value>سيقوم BCUninstaller تلقائيًا بتنزيل التحديث وتطبيقه بعد إعادة التشغيل. يرجى ملاحظة أنك قد تفقد إعداداتك أثناء هذه العملية. 
-
-سجل التغييرات:
-- {0}
-
-تحذير: أثناء التحديث، سيتم حذف المجلد "Update" والملف "Update.zip" الموجودين داخل مجلد BCU.</value>
-    <comment>0 is a list of changes separated by "- "</comment>
   </data>
   <data name="MessageBoxes_UninstallMsiGuidMissing_Title" xml:space="preserve">
     <value>إلغاء التثبيت باستخدام Msi</value>
@@ -197,22 +153,9 @@
   <data name="MessageBoxes_SysRestoreContinueAfterError_Message" xml:space="preserve">
     <value>فشل إنشاء نقطة استعادة جديدة</value>
   </data>
-  <data name="Str64Bit" xml:space="preserve">
-    <value> x64</value>
-    <comment>keep space in front</comment>
-  </data>
   <data name="StrDebug" xml:space="preserve">
     <value> DEBUG</value>
     <comment>keep space in front</comment>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Title" xml:space="preserve">
-    <value>تقدّم إلغاء التثبيت</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Message" xml:space="preserve">
-    <value>يمكنك الآن مغادرة الحاسوب</value>
-  </data>
-  <data name="MessageBoxes_CanWalkAwayInfo_Details" xml:space="preserve">
-    <value>من المفترض أن تكتمل برامج إلغاء التثبيت المتبقية دون الحاجة لأي تدخل من المستخدم. مع ذلك، يُستحسن التحقق بين الحين والآخر تحسبًا لتعطل أحدها.</value>
   </data>
   <data name="MessageBoxes_Title_Junk_Leftover_removal" xml:space="preserve">
     <value>إزالة الملفات الزائدة/المتبقية</value>
@@ -295,16 +238,6 @@
   </data>
   <data name="MessageBoxes_SelfUninstallQuestion_Message" xml:space="preserve">
     <value>هل أنت متأكد أنك تريد إلغاء تثبيت BCUninstaller؟</value>
-  </data>
-  <data name="MessageBoxes_SelfUninstallQuestion_Details" xml:space="preserve">
-    <value>يؤسفني أن أراك ترحل! إذا كان لديك دقيقة أو دقيقتان، أرجو أن تترك كلمة عن سبب إلغائك تثبيت BCU على موقعي (http://klocmansoftware.weebly.com/). سأبذل قصارى جهدي لحل أي مشكلة حقيقية.</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Message" xml:space="preserve">
-    <value>هل تريد إنشاء نقطة استعادة قبل المتابعة؟</value>
-  </data>
-  <data name="MessageBoxes_SysRestoreBeginQuestion_Details" xml:space="preserve">
-    <value>إذا لم تكن متأكدًا مما إذا كانت التطبيقات التي تقوم بإلغاء تثبيتها مهمة أو ضرورية لاستقرار النظام، يُنصح بإنشاء نقطة استعادة. 
- إذا تعطل أي شيء بعد العملية يمكنك استخدام استعادة النظام للتراجع عن التغييرات.</value>
   </data>
   <data name="MessageBoxes_SearchOnlineError_Message" xml:space="preserve">
     <value>حدث خطأ أثناء فتح صفحة البحث</value>
@@ -472,9 +405,6 @@
 {0}</value>
     <comment>{0} is a command line (c:\example.exe /help)</comment>
   </data>
-  <data name="MessageBoxes_ExternalCommandFailed_Title" xml:space="preserve">
-    <value>فشل التنفيذ الخارجي</value>
-  </data>
   <data name="DefaultLanguage" xml:space="preserve">
     <value>افتراضي</value>
     <comment>Used in language select box when you want to use the system language</comment>
@@ -494,17 +424,6 @@
   <data name="MainWindow_Statusbar_ProcessingUninstallers" xml:space="preserve">
     <value>جارٍ معالجة التطبيقات المكتشفة، تبقّى {0}...</value>
     <comment>{1} = how many application uninstallers still need to be processed</comment>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Details" xml:space="preserve">
-    <value>اختيار "إنهاء" سيؤدي إلى إغلاق برنامج إلغاء التثبيت الجاري تشغيله على الفور، وقد يؤدي ذلك إلى عدم اكتمال عملية إلغاء التثبيت. عادةً ما يمكن تشغيل برنامج إلغاء التثبيت مرة أخرى لإتمام العملية.
-
-بدلاً من ذلك، يمكنك تخطي الانتظار لهذه العملية. سيسمح التخطي لبرنامج إلغاء التثبيت بمواصلة العمل بينما تنتقل المهمة إلى العنصر التالي. ضع في اعتبارك أن بعض برامج إلغاء التثبيت قد تفشل في العمل إلى أن تنتهي العملية التي تم تخطيها.</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Message" xml:space="preserve">
-    <value>هل تريد تخطي الانتظار لبرنامج إلغاء التثبيت الجاري تشغيله حاليًا؟</value>
-  </data>
-  <data name="MessageBoxes_TaskSkip_Title" xml:space="preserve">
-    <value>تخطي المهمة الجارية حاليًا</value>
   </data>
   <data name="MessageBoxes_UninstallAlreadyRunning_Message" xml:space="preserve">
     <value>توجد مهمة إلغاء تثبيت أخرى قيد التشغيل بالفعل. يرجى الانتظار حتى تنتهي ثم المحاولة مرة أخرى.</value>
@@ -531,9 +450,6 @@ The lists are separated by a single newline.</comment>
   <data name="PropertiesWindow_Table_ErrorMissingUninstaller" xml:space="preserve">
     <value>لا يملك هذا التطبيق برنامج إلغاء تثبيت صالحًا</value>
   </data>
-  <data name="LoadingDialogTitleLoadingWindowsFeatures" xml:space="preserve">
-    <value>جارٍ تحميل ميزات ويندوز...</value>
-  </data>
   <data name="MainWindow_Statusbar_RefreshingStartup" xml:space="preserve">
     <value>جارٍ تحديث معلومات بدء التشغيل...</value>
     <comment>Shown when refreshing autostart information of the uninstallers</comment>
@@ -558,9 +474,6 @@ The lists are separated by a single newline.</comment>
     <value>{0} تطبيق(ات)</value>
     <comment>{0} is number of apps to rate, "Rate " will be automatically put in front of this string</comment>
   </data>
-  <data name="RatingEntry_ToString" xml:space="preserve">
-    <value>متوسط التقييم: {0}؛ تقييمي: {1}</value>
-  </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
     <value>فشل تنفيذ برامج إلغاء التثبيت التالية، على الأرجح بسبب تعارض. يرجى الانتظار حتى تنتهي برامج إلغاء التثبيت الأخرى ثم المحاولة مرة أخرى. 
 {0}
@@ -572,15 +485,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Header" xml:space="preserve">
     <value>فشل تشغيل بعض برامج إلغاء التثبيت</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Title" xml:space="preserve">
-    <value>لم يتم العثور على .NET Framework الإصدار 4.0</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Message" xml:space="preserve">
-    <value>لم يتم العثور على .NET Framework الإصدار 4.0، ستكون بعض الميزات معطّلة</value>
-  </data>
-  <data name="MessageBoxes_Net4Missing_Details" xml:space="preserve">
-    <value>إطار العمل الإصدار 4.0 اختياري، لكنه موصى به. ستكون الميزات التي تعتمد عليه معطّلة إلى حين تثبيته.</value>
   </data>
   <data name="MessageBoxes_AskToRetryFailedQuietAsLoud_Title" xml:space="preserve">
     <value>فشلت بعض برامج إلغاء التثبيت</value>
@@ -606,12 +510,6 @@ The lists are separated by a single newline.</comment>
   <data name="MessageBoxes_UninstallFromDirectoryNothingFound_Details" xml:space="preserve">
     <value>تأكد من أنك حددت المجلد الصحيح وأن ملفات التشغيل الخاصة بالتطبيق ما زالت موجودة.</value>
   </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Message" xml:space="preserve">
-    <value>تم العثور على برنامج إلغاء تثبيت لـ {0}</value>
-  </data>
-  <data name="MessageBoxes_UninstallFromDirectoryUninstallerFound_Details" xml:space="preserve">
-    <value>هل تريد تشغيل برنامج إلغاء التثبيت هذا؟</value>
-  </data>
   <data name="LocalizedX509Certificate2_Issuer" xml:space="preserve">
     <value>الجهة المُصدِرة</value>
   </data>
@@ -635,12 +533,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="LocalizedX509Certificate2_NotBefore" xml:space="preserve">
     <value>صالحة اعتبارًا من</value>
-  </data>
-  <data name="LocalizedX509Certificate2_PrivateKey" xml:space="preserve">
-    <value>المفتاح الخاص</value>
-  </data>
-  <data name="LocalizedX509Certificate2_HasPrivateKey" xml:space="preserve">
-    <value>يحتوي على مفتاح خاص</value>
   </data>
   <data name="LocalizedX509Certificate2_PublicKey" xml:space="preserve">
     <value>المفتاح العام</value>
@@ -678,12 +570,6 @@ The lists are separated by a single newline.</comment>
   <data name="TargetWindow_NoFilesSelected_Message" xml:space="preserve">
     <value>لم يتم تحديد أي ملفات أو مجلدات صالحة. تأكد من أن لديك صلاحية الوصول إليها، وأنها ليست مُصنَّفة كملفات نظام.</value>
   </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Title" xml:space="preserve">
-    <value>البحث عن تطبيقات</value>
-  </data>
-  <data name="Uninstaller_GetApplicationsFromDirectories_NothingFound_Message" xml:space="preserve">
-    <value>فشل العثور على أي تطبيقات داخل {0}</value>
-  </data>
   <data name="MessageBoxes_ModifyCommandMissing_Title" xml:space="preserve">
     <value>تعديل التطبيق</value>
   </data>
@@ -707,12 +593,6 @@ The lists are separated by a single newline.</comment>
   </data>
   <data name="JunkRemoveWindow_SelectBackupDirectoryTitle" xml:space="preserve">
     <value>حدد مكان حفظ النسخة الاحتياطية. سيتم إنشاء مجلد جديد.</value>
-  </data>
-  <data name="NewsPopup_UpdatedTitle" xml:space="preserve">
-    <value>تم تحديث BCU إلى الإصدار {0}!</value>
-  </data>
-  <data name="NewsPopup_FirstStartTitle" xml:space="preserve">
-    <value>مرحبًا بك في BCU الإصدار {0}!</value>
   </data>
   <data name="UninstallProgressWindow_StatusPuttingToSleepInSeconds" xml:space="preserve">
     <value>سيتم تعليق الحاسوب خلال {0} ثانية. قم بإلغاء تحديد مربع الإسبات لإلغاء ذلك.</value>
@@ -753,4 +633,6 @@ The lists are separated by a single newline.</comment>
   <data name="IntegrityColumn_Good" xml:space="preserve">
     <value>جيد</value>
   </data>
+  <data name="ReportGitHub" xml:space="preserve"><value>يفتح BCU مسودة GitHub بالإصدارات ونوع الخطأ ويحدد ملف ZIP في المستكشف. راجع الملف قبل إرفاقه.</value></data>
+  <data name="ReportCrash" xml:space="preserve"><value>سيُغلق BCU بسبب خطأ فادح.</value></data>
 </root>

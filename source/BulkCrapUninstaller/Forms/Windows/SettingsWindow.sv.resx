@@ -69,9 +69,6 @@
     <value>Färgblind läge</value>
     <comment>Switches colors to be better for color-blind people</comment>
   </data>
-  <data name="checkBoxDpiaware.Text" xml:space="preserve">
-    <value>Aktivera DPI-anpassning för gränssnittsskalning</value>
-  </data>
   <data name="label3.Text" xml:space="preserve">
     <value>Dubbelklicka i applistan</value>
   </data>
@@ -82,13 +79,10 @@
     <value>Automatisk laddning av avinstallationslista med namnet "Default.bcul" vid start</value>
   </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>Aktivera användarbedömningar av appar</value>
+    <value>Spara mina betyg på den här datorn</value>
   </data>
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>Sök efter uppdateringar vid start</value>
-  </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>Skicka anonym användningsstatistik</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>Appspråk:</value>
@@ -113,9 +107,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>Fråga om att ta bort synliga avinstallationsprogram från en tyst uppgift</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>Fråga aldrig efter feedback eller hjälp</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>Sök upp skräp efter avinstallation</value>
@@ -181,9 +172,6 @@ BCU kommer att vänta tills det aktuella kommandot är klart innan det kör näs
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>Enheter (upptäcker oregistrerade appar)</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>Baserat på fördefinierade regler</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Sök efter appar i...</value>

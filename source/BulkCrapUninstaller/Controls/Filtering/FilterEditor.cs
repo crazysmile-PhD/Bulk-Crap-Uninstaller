@@ -3,95 +3,70 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
-using Klocman.Controls;
-using Klocman.Localising;
+using UninstallTools;
 using UninstallTools.Lists;
 
 namespace BulkCrapUninstaller.Controls.Filtering
 {
-    public partial class FilterEditor : UserControl
+    internal sealed partial class FilterEditor : UserControl
     {
-        public event EventHandler FocusSearchTarget
-        {
-            add { searchBox1.FocusSearchTarget += value; }
-            remove { searchBox1.FocusSearchTarget -= value; }
-        }
-
-        private static readonly LocalisedEnumWrapper[] FilteringOptions;
-        private static readonly Dictionary<string, ComparisonTargetInfo> PropertyTargets;
-        private FilterCondition _targetFilterCondition;
-
-        static FilterEditor()
-        {
-            FilteringOptions = Enum.GetValues(typeof(ComparisonMethod))
-                .Cast<ComparisonMethod>().Select(x => new LocalisedEnumWrapper(x)).ToArray();
-
-            PropertyTargets = new Dictionary<string, ComparisonTargetInfo>();
-            foreach (var comparisonTarget in ComparisonTargetInfo.ComparisonTargets.OrderBy(x => x.DisplayName))
-            {
-                PropertyTargets.Add(comparisonTarget.DisplayName, comparisonTarget);
-            }
-        }
+        public event EventHandler? FocusSearchTarget;
+        private static readonly Choice<ComparisonMethod>[] FilteringOptions =
+            Enum.GetValues<ComparisonMethod>().Select(static x => new Choice<ComparisonMethod>(x, static value => value.GetLocalisedName())).ToArray();
+        private readonly ErrorProvider _errors;
+        private FilterCondition? _targetFilterCondition;
 
         public FilterEditor()
         {
             InitializeComponent();
+            _errors = new ErrorProvider()
+            {
+                ContainerControl = this,
+                BlinkStyle = ErrorBlinkStyle.NeverBlink
+            };
 
-            comboBoxCompareMethod.Items.AddRange(FilteringOptions.Cast<object>().ToArray());
+            comboBoxCompareMethod.Items.AddRange(FilteringOptions);
             comboBoxCompareMethod.SelectedIndex = 0;
 
-            comboBox1.Items.Add(ComparisonTargetInfo.AllTargetComparison.DisplayName);
-            comboBox1.Items.AddRange(PropertyTargets.Keys.Cast<object>().ToArray());
+            comboBox1.Items.Add(ApplicationProperty.AllPropertiesLabel);
+            comboBox1.Items.AddRange(ApplicationProperty.FilterTargets.Values.OrderBy(p => p.DisplayName, StringComparer.CurrentCulture).ToArray());
             comboBox1.SelectedIndex = 0;
 
-            var autoCompleteStringCollection = new AutoCompleteStringCollection();
-
-            textBoxFilterText.AutoCompleteCustomSource = autoCompleteStringCollection;
+            textBoxFilterText.AutoCompleteCustomSource = new AutoCompleteStringCollection();
             textBoxFilterText.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             textBoxFilterText.AutoCompleteSource = AutoCompleteSource.CustomSource;
-
-            searchBox1.AutoCompleteCustomSource = autoCompleteStringCollection;
-        }
-
-        private ComparisonTargetInfo SelectedTargetInfo
-        {
-            get
-            {
-                var selection = comboBox1.SelectedItem?.ToString();
-                if (string.IsNullOrEmpty(selection))
-                    return ComparisonTargetInfo.AllTargetComparison;
-
-                ComparisonTargetInfo c;
-                return PropertyTargets.TryGetValue(selection, out c) ? c : ComparisonTargetInfo.AllTargetComparison;
-            }
         }
 
         [Browsable(false)]
         [ReadOnly(true)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public FilterCondition TargetFilterCondition
+        public FilterCondition? TargetFilterCondition
         {
-            get
-            {
-
-                return _targetFilterCondition;
-            }
+            get => _targetFilterCondition;
             set
             {
                 _targetFilterCondition = value;
-
                 RefreshEditor();
-
             }
         }
 
-        public void RefreshEditor()
+        private void ShowValidation()
         {
+            var message = _targetFilterCondition is { Enabled: true, IsValid: false } filter &&
+                !string.IsNullOrEmpty(filter.FilterText)
+                ? UninstallTools.Properties.Localisation.UninstallListEditor_InvalidFilter : string.Empty;
+            textBoxFilterText.AccessibleDescription = message;
+            _errors.SetError(textBoxFilterText, message);
+        }
+
+        private void RefreshEditor()
+        {
+            ShowValidation();
             if (_targetFilterCondition == null)
             {
                 Enabled = false;
@@ -103,95 +78,71 @@ namespace BulkCrapUninstaller.Controls.Filtering
             }
             Enabled = true;
 
-            var option = FilteringOptions.FirstOrDefault(x => _targetFilterCondition.ComparisonMethod.Equals(x.TargetEnum));
-            comboBoxCompareMethod.SelectedItem = option ?? FilteringOptions[0];
-
-            comboBox1.SelectedIndex = string.IsNullOrEmpty(_targetFilterCondition.TargetPropertyId)
-                ? 0
-                : Math.Max(0, comboBox1.Items.IndexOf(PropertyTargets.First(x=>x.Value.Id.Equals(_targetFilterCondition.TargetPropertyId)).Key));
+            // The combo box sorts the translated labels. Its index is unrelated to the enum value.
+            comboBoxCompareMethod.SelectedItem = FilteringOptions.First(option =>
+                option.Value == _targetFilterCondition.ComparisonMethod);
+            comboBox1.SelectedItem = string.IsNullOrEmpty(_targetFilterCondition.TargetPropertyId)
+                ? comboBox1.Items[0]
+                : ApplicationProperty.FilterTargets[_targetFilterCondition.TargetPropertyId];
 
             if (textBoxFilterText.Text != _targetFilterCondition.FilterText)
                 textBoxFilterText.Text = _targetFilterCondition.FilterText;
-
-            if (searchBox1.SearchString != _targetFilterCondition.FilterText)
-            {
-                searchBox1.SearchTextChanged -= searchBox1_SearchTextChanged;
-                searchBox1.Search(_targetFilterCondition.FilterText);
-                searchBox1.SearchTextChanged += searchBox1_SearchTextChanged;
-            }
 
             if (checkBoxInvert.Checked != _targetFilterCondition.InvertResults)
                 checkBoxInvert.Checked = _targetFilterCondition.InvertResults;
         }
 
-        [DefaultValue(false)]
-        public bool ShowAsSearch
+        internal TextBox TakeSearchField()
         {
-            get { return searchBox1.Visible; }
-            set
+            labelText.Visible = false;
+            textBoxFilterText.Dock = DockStyle.None;
+            textBoxFilterText.KeyDown += (_, e) =>
             {
-                searchBox1.Visible = value;
-                searchBox1.Enabled = value;
-                labelText.Visible = !value;
-                textBoxFilterText.Visible = !value;
-                textBoxFilterText.Enabled = !value;
-            }
+                if (e.KeyCode is not (Keys.Escape or Keys.Enter)) return;
+                e.SuppressKeyPress = true;
+                if (e.KeyCode == Keys.Escape) textBoxFilterText.Clear();
+                FocusSearchTarget?.Invoke(this, EventArgs.Empty);
+            };
+            return textBoxFilterText;
         }
 
+        public event EventHandler? ComparisonMethodChanged;
 
-
-
-
-        public event EventHandler ComparisonMethodChanged;
-
-        private void OnComparisonMethodChanged(object sender, EventArgs e)
+        private void OnComparisonMethodChanged(object? sender, EventArgs e)
         {
-            if (!IsDisposed && !Disposing && Enabled)
-                ComparisonMethodChanged?.Invoke(sender, e);
+            if (IsDisposed || Disposing || !Enabled) return;
+            ShowValidation();
+            ComparisonMethodChanged?.Invoke(sender, e);
         }
 
         public void FocusSearchbox()
         {
-            if (searchBox1.Visible)
-                searchBox1.FocusSearchBox();
-            else
-                textBoxFilterText.Focus();
+            textBoxFilterText.Focus();
+            textBoxFilterText.SelectAll();
         }
 
-        public void Search(string searchStr, ComparisonMethod method, string targetPropertyName = null, bool negate = false)
+        public void Search(string? searchStr, ComparisonMethod method, string? targetPropertyName = null, bool negate = false)
         {
+            if (_targetFilterCondition == null) return;
             _targetFilterCondition.ComparisonMethod = method;
             _targetFilterCondition.InvertResults = negate;
             _targetFilterCondition.FilterText = searchStr;
             _targetFilterCondition.TargetPropertyId = targetPropertyName;
 
-            searchBox1.SearchTextChanged -= searchBox1_SearchTextChanged;
-            searchBox1.Search(searchStr);
-            searchBox1.SearchTextChanged += searchBox1_SearchTextChanged;
-            
             RefreshEditor();
             OnComparisonMethodChanged(this, EventArgs.Empty);
         }
 
-        private void comboBoxCompareMethod_SelectedIndexChanged(object sender, EventArgs e)
+        private void comboBoxCompareMethod_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (comboBoxCompareMethod.SelectedItem is not LocalisedEnumWrapper localisedEnumWrapper || _targetFilterCondition == null
-                                                                                                   || _targetFilterCondition.ComparisonMethod == (ComparisonMethod)localisedEnumWrapper.TargetEnum)
+            if (comboBoxCompareMethod.SelectedItem is not Choice<ComparisonMethod> { Value: var method } ||
+                _targetFilterCondition == null || _targetFilterCondition.ComparisonMethod == method)
                 return;
-
-            _targetFilterCondition.ComparisonMethod = (ComparisonMethod)localisedEnumWrapper.TargetEnum;
+            _targetFilterCondition.ComparisonMethod = method;
             OnComparisonMethodChanged(sender, e);
         }
 
-        private void searchBox1_SearchTextChanged(object sender, SearchBox.SearchEventArgs searchEventArgs)
-        {
-            if (_targetFilterCondition == null || _targetFilterCondition.FilterText == searchEventArgs.SearchText) return;
-
-            _targetFilterCondition.FilterText = searchEventArgs.SearchText;
-            OnComparisonMethodChanged(sender, searchEventArgs);
-        }
-
-        private void textBoxFilterText_TextChanged(object sender, EventArgs e)
+        private void textBoxFilterText_TextChanged(object? sender, EventArgs e)
         {
             if (_targetFilterCondition == null || _targetFilterCondition.FilterText == textBoxFilterText.Text) return;
 
@@ -199,7 +150,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
             OnComparisonMethodChanged(sender, e);
         }
 
-        private void checkBoxInvert_CheckedChanged(object sender, EventArgs e)
+        private void checkBoxInvert_CheckedChanged(object? sender, EventArgs e)
         {
             if (_targetFilterCondition == null || _targetFilterCondition.InvertResults == checkBoxInvert.Checked) return;
 
@@ -207,26 +158,19 @@ namespace BulkCrapUninstaller.Controls.Filtering
             OnComparisonMethodChanged(sender, e);
         }
 
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        private void comboBox1_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (_targetFilterCondition == null)
                 return;
 
             textBoxFilterText.AutoCompleteCustomSource.Clear();
-            var targetInfo = SelectedTargetInfo;
-            if (targetInfo == null)
-                return;
+            var target = comboBox1.SelectedItem as ApplicationProperty;
+            if (target?.PossibleStrings is { } choices)
+                textBoxFilterText.AutoCompleteCustomSource.AddRange(choices);
 
-            if (targetInfo.PossibleStrings != null)
-            {
-                textBoxFilterText.AutoCompleteCustomSource.AddRange(SelectedTargetInfo.PossibleStrings);
-
-            }
-
-            if (_targetFilterCondition.TargetPropertyId
-                .Equals(targetInfo.Id, StringComparison.InvariantCultureIgnoreCase)) return;
-
-            _targetFilterCondition.TargetPropertyId = targetInfo.Id;
+            var id = target?.Id ?? string.Empty;
+            if (_targetFilterCondition.TargetPropertyId == id) return;
+            _targetFilterCondition.TargetPropertyId = id;
             OnComparisonMethodChanged(sender, e);
         }
     }

@@ -62,15 +62,6 @@
   <data name="Enums_YesNoAsk_Ask" xml:space="preserve">
     <value>Fragen</value>
   </data>
-  <data name="Error_SeparateArgsFromCommand_Empty" xml:space="preserve">
-    <value>Dateinname kann nicht leer sein</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_MissingQuotationMark" xml:space="preserve">
-    <value>Endung-Anführungszeichen fehlt.</value>
-  </data>
-  <data name="Error_SeparateArgsFromCommand_NoDot" xml:space="preserve">
-    <value>Der Dateiname muss eine Erweiterung durch einen Punkt getrennt enthalten.</value>
-  </data>
   <data name="FileSize_GB_Long" xml:space="preserve">
     <value>Gigabytes</value>
   </data>
@@ -143,16 +134,6 @@
   <data name="ToFuzzyTimeSinceString_Years_Single" xml:space="preserve">
     <value>vor einem Jahr</value>
   </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Details" xml:space="preserve">
-    <value>Alle nicht gespeicherten Daten gehen möglicherweise verloren.
-Um Datenverlust zu verhindern, schließen Sie die Anwendungen manuell.</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Message" xml:space="preserve">
-    <value>Sind Sie sicher, dass Sie alle Prozesse beenden möchten?</value>
-  </data>
-  <data name="PremadeDialogs_KillRunningProcessesQuestion_Title" xml:space="preserve">
-    <value>Laufende Prozesse beenden</value>
-  </data>
   <data name="RegistryTools_AddRegToRegistry_FileNotExist" xml:space="preserve">
     <value>Dateiname verweist nicht auf eine gültige .reg-Datei</value>
   </data>
@@ -191,13 +172,6 @@ Um Datenverlust zu verhindern, schließen Sie die Anwendungen manuell.</value>
   </data>
   <data name="PremadeDialogs_GenericErrorExtendedSafe_Heading" xml:space="preserve">
     <value>Fehlerinformationen</value>
-  </data>
-  <data name="PremadeDialogs_GenericError_Details" xml:space="preserve">
-    <value>Während dieser Fehler nicht erfordert, dass die Anwendung heruntergefahren wird. Einige Funktionen funktionieren möglicherweise nicht mehr. Die meisten Fehler im Zusammenhang mit dem Dateisystem können problemlos ignoriert werden. 
-
-Fehlermeldung: {0}
-
-Sie können detailierte Informationen dieses Fehlers in die Zwischenablage durch drücken der Copy Schaltfläche kopieren. Bitte überlege, diese Fehlerinformationen an den Entwickler zu senden.</value>
   </data>
   <data name="FileInfo_CreationTime" xml:space="preserve">
     <value>Erstellungsdatum</value>

@@ -74,11 +74,8 @@
   <data name="checkBoxUpdateSearch.Text" xml:space="preserve">
     <value>البحث عن التحديثات عند بدء التشغيل</value>
   </data>
-  <data name="checkBoxSendStats.Text" xml:space="preserve">
-    <value>ارسال احصائيات الاستخدام المجهول</value>
-  </data>
   <data name="checkBoxRatings.Text" xml:space="preserve">
-    <value>تمكين تصنيفات المستخدم للتطبيقات</value>
+    <value>حفظ تقييماتي على هذا الكمبيوتر</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>لغة التطبيق:</value>
@@ -94,9 +91,6 @@
   </data>
   <data name="checkBoxLoud.Text" xml:space="preserve">
     <value>اطلب ازاله المثبتات بصوت عال من المهمة بهدوء</value>
-  </data>
-  <data name="checkBoxNeverFeedback.Text" xml:space="preserve">
-    <value>لا تطلب ابدا للحصول على ملاحظات او مساعده</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
     <value>البحث عن الخردة بعد الغاء التثبيت</value>
@@ -126,9 +120,6 @@
   </data>
   <data name="checkBoxScanDrives.Text" xml:space="preserve">
     <value>(المحركات  (يكتشف تطبيقات غير مسجله</value>
-  </data>
-  <data name="checkBoxPreDefined.Text" xml:space="preserve">
-    <value>استنادا الى قواعد محدده مسبقا</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>بحث عن التطبيقات في...</value>

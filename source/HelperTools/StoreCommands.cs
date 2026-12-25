@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using Microsoft.Win32.Interop;
 
@@ -11,7 +10,7 @@ namespace Klocman;
 internal static class StoreCommands
 {
     internal static int Run<T>(string[] args, Func<IEnumerable<T>> queryApps, Func<int> uninstall,
-        TextWriter output, Action<Exception> logException, bool oculus, Action<string>? showError = null) where T : class
+        TextWriter output, Action<Exception> logException, bool oculus, Action<string>? showError = null) where T : IHelperRecord
     {
         var query = args.Length == 1 && string.Equals(args[0], "/query", StringComparison.OrdinalIgnoreCase);
         var validUninstallLength = oculus ? args.Length is 3 or 4 : args.Length == 2;
@@ -21,19 +20,20 @@ internal static class StoreCommands
         try
         {
             if (!query) return uninstall();
-            foreach (var app in queryApps())
-                output.WriteLine(HelperTools.ObjectToConsoleOutput(app, CultureInfo.InvariantCulture));
+            HelperRecordWriter.WriteAll(output, queryApps());
             return (int)ResultWin32.ERROR_SUCCESS;
         }
         catch (IOException ex) when (query || !oculus)
         {
             // Store deployment errors are already reported by the deployment operation.
             if (query) logException(ex);
-            var code = (int)HelperTools.ExtractHrefCode(ex);
-            if (oculus || code != 0) return code;
-            return ex.HResult != 0 ? ex.HResult : (int)ResultWin32.ERROR_FUNCTION_FAILED;
+            return (int)HelperTools.ExtractHrefCode(ex);
         }
-        catch (Exception ex)
+        catch (OperationCanceledException)
+        {
+            return (int)ResultWin32.ERROR_CANCELLED;
+        }
+        catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is InvalidDataException)
         {
             logException(ex);
             if (!query) showError?.Invoke(ex.Message);

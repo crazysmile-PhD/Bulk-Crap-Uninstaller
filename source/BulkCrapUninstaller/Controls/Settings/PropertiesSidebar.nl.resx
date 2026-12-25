@@ -131,9 +131,6 @@ Waarschuwing: controleer alvorens deze programma's te verwijderen of deze niet n
   <data name="checkBoxWinFeature.Text" xml:space="preserve">
     <value>Windows onderdelen tonen</value>
   </data>
-  <data name="checkBoxTweaks.Text" xml:space="preserve">
-    <value>Tweaks tonen</value>
-  </data>
   <data name="checkBoxHighlightSpecial.Text" xml:space="preserve">
     <value>Markeer speciale de-installers </value>
   </data>

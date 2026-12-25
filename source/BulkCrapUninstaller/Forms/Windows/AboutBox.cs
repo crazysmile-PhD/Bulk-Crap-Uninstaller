@@ -3,205 +3,125 @@
     Apache License Version 2.0
 */
 
+#nullable enable
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using BulkCrapUninstaller.Functions;
 using BulkCrapUninstaller.Properties;
+using Klocman;
 using Klocman.Extensions;
 using Klocman.Forms.Tools;
-using Klocman.Tools;
 
-namespace BulkCrapUninstaller.Forms
+namespace BulkCrapUninstaller.Forms;
+
+internal sealed class AboutBox : Form
 {
-    sealed partial class AboutBox : Form
+    private static readonly ComponentResourceManager Captions = new(typeof(AboutBox));
+    private static string Caption(string name) => Captions.GetString(name, CultureInfo.CurrentUICulture) ?? name;
+    private readonly Font _title = new(SystemFonts.MessageBoxFont!.FontFamily, 16, FontStyle.Bold);
+
+    internal AboutBox()
     {
-        public AboutBox()
+        SuspendLayout();
+        Text = Caption("Title");
+        Icon = Resources.Icon_Logo;
+        AutoScaleDimensions = new SizeF(96, 96);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        StartPosition = FormStartPosition.CenterParent;
+        ShowInTaskbar = false;
+        MinimizeBox = false;
+        MinimumSize = new Size(500, 430);
+        ClientSize = new Size(650, 505);
+        Padding = new Padding(18);
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7 };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var i = 0; i < 5; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.Controls.Add(Line($"BCUninstaller {Program.AssemblyVersion}", _title));
+        layout.Controls.Add(Line($"{RuntimeInformation.FrameworkDescription}   ·   {RuntimeInformation.ProcessArchitecture}   ·   " +
+                                 $"{Caption("Installed")} {Program.IsInstalled.ToYesNo()}"));
+        layout.Controls.Add(Line(Caption("Copyright")));
+        layout.Controls.Add(Line(Caption("Components")));
+        var translators = Caption("Translators");
+        var label = Line(translators);
+        label.Margin = new Padding(3, 16, 3, 6);
+        layout.Controls.Add(label);
+        var credits = new ListBox
         {
-            InitializeComponent();
-            labelVersion.Text += AssemblyVersion;
-            labelCopyright.Text = AssemblyCopyright;
-            labelCompanyName.Text = AssemblyCompany;
-            labelis64.Text += ProcessTools.Is64BitProcess.ToYesNo();
-            Assembly.GetExecutingAssembly().Modules.First().GetPEKind(out var pekind, out var ifmachine);
-            string machine;
-            if (Enum.IsDefined<ImageFileMachine>(ifmachine))
-            {
-                machine = Enum.GetName<ImageFileMachine>(ifmachine);
-            } else
+            Dock = DockStyle.Fill, IntegralHeight = false, HorizontalScrollbar = true, AccessibleName = translators
+        };
+        credits.Items.AddRange(Contributors.Select(pair =>
+                $"{CultureInfo.GetCultureInfo(pair.Culture).DisplayName}   —   {pair.Author}")
+            .Order(StringComparer.CurrentCulture).ToArray());
+        layout.Controls.Add(credits);
 
-            {
-                machine = "ARM64";
-            }
-                labelArchitecture.Text += machine;
-            labelPortable.Text += Program.IsInstalled.ToYesNo();
-
-            var translationCredits = new[]
-            {
-
-                new {culture = CultureInfo.GetCultureInfo("en"), translator = "Marcin Szeniak"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("ar"), translator = "MFM Dawdeh"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("cs-CZ"), translator = "Richard Kahl"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("de"), translator = "Dieter Hummel, Thomas Werk"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("el"), translator = "buglocker"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("es"), translator = "MS-PC2, Freddynic159, Emilio J. Grao"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("fr"), translator = "Thierry Delaunay, Orphée V."},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("hu"), translator = "Phoenix (Döbröntei Sándor)"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("it"), translator = "Luca Carrabba (luca.carrabba@yahoo.com)"},
-                
-
-                new {culture =  CultureInfo.GetCultureInfo("ja"), translator = "KKbion"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("ko-KR"), translator = "ptrsk"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("nl"), translator = "Jaap Kramer"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("pl"), translator = "Marcin Szeniak"},
-
-
-                new {culture =  CultureInfo.GetCultureInfo("pt-PT"), translator = "Artur Álvaro Pereira"},
-                new {culture =  CultureInfo.GetCultureInfo("pt-BR"), translator = "Silvio Corral"},
-
-
-                new {culture = CultureInfo.GetCultureInfo("ru"), translator = "wvxwxvw, Kommprog"},
-
-
-                new {culture = CultureInfo.GetCultureInfo("sl"), translator = "Jadran Rudec"},
-
-
-                new {culture = CultureInfo.GetCultureInfo("sv"), translator = "@glecas"},
-
-
-                new {culture = CultureInfo.GetCultureInfo("tr"), translator = "Harun Güngör, @DogancanYr"},
-
-
-                new {culture = CultureInfo.GetCultureInfo("uk"), translator = "Serhii Horoshko"},
-
-
-                new {culture = CultureInfo.GetCultureInfo("vi"), translator = "wanwanvxt / Vũ Xuân Trường"},
-                
-
-                new {culture = CultureInfo.GetCultureInfo("zh-Hans"), translator = "cc713"},
-                
-
-                new {culture = CultureInfo.GetCultureInfo("zh-Hant"), translator = "Henryliu880922"}
-            };
-
-            foreach (var translationCredit in translationCredits
-                .Select(x => new { x.culture.DisplayName, x.translator })
-                .OrderBy(x => x.DisplayName))
-            {
-                var l = new Label
-                {
-                    Text = translationCredit.DisplayName + " - " + translationCredit.translator,
-                    Padding = new Padding(0, 0, 0, 3),
-                    AutoSize = true,
-                    TextAlign = ContentAlignment.MiddleLeft
-                };
-                flowLayoutPanel2.Controls.Add(l);
-            }
-        }
-
-        public static string AssemblyCompany
+        var actions = new FlowLayoutPanel
         {
-            get
-            {
-                var attributes = Assembly.GetExecutingAssembly()
-                    .GetCustomAttributes(typeof(AssemblyCompanyAttribute), false);
-                if (attributes.Length == 0)
-                {
-                    return "";
-                }
-                return ((AssemblyCompanyAttribute)attributes[0]).Company;
-            }
-        }
+            AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 12, 0, 0)
+        };
+        var close = DialogLayout.ActionButton(Caption("Close"));
+        close.DialogResult = DialogResult.Cancel;
+        DialogLayout.Primary(close);
+        actions.Controls.Add(close);
+        ActionButton("GitHub", () => PremadeDialogs.StartProcessSafely(ProjectLinks.Repository));
+        ActionButton("License", MessageBoxes.DisplayLicense);
+        ActionButton("Homepage", () => PremadeDialogs.StartProcessSafely(Resources.HomepageUrl));
+        layout.Controls.Add(actions);
+        Controls.Add(layout);
+        AcceptButton = CancelButton = close;
+        ActiveControl = close;
+        ResumeLayout(true);
 
-        public static string AssemblyCopyright
+        void ActionButton(string key, Action action)
         {
-            get
-            {
-                var attributes = Assembly.GetExecutingAssembly()
-                    .GetCustomAttributes(typeof(AssemblyCopyrightAttribute), false);
-                if (attributes.Length == 0)
-                {
-                    return "";
-                }
-                return ((AssemblyCopyrightAttribute)attributes[0]).Copyright;
-            }
-        }
-
-        public static Version AssemblyVersion => Assembly.GetExecutingAssembly().GetName().Version;
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            Close();
-        }
-
-        private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(@"http://objectlistview.sourceforge.net");
-        }
-
-        private void linkLabel2_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(
-                @"http://www.codeproject.com/Articles/20917/Creating-a-Custom-Settings-Provider");
-        }
-
-        private void linkLabel3_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(@"https://github.com/Templarian/WindowsIcons/");
-        }
-
-        private void linkLabel4_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(Resources.HomepageUrl);
-        }
-
-        private void linkLabel5_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(@"https://nbug.codeplex.com/");
-        }
-
-        private void linkLabel6_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(@"http://dotnetzip.codeplex.com/");
-        }
-
-        private void linkLabel7_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(@"http://taskscheduler.codeplex.com/");
-        }
-
-        private void linkLabel8_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(@"https://github.com/TestStack/White");
-        }
-
-        private void linkLabel9_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            PremadeDialogs.StartProcessSafely(@"https://www.voidtools.com/");
+            var button = DialogLayout.ActionButton(Caption(key));
+            button.Click += (_, _) => action();
+            actions.Controls.Add(button);
         }
     }
+
+    private static Label Line(string text, Font? font = null) => new()
+    {
+        AutoSize = true, Text = text, Font = font, UseMnemonic = false, Dock = DockStyle.Fill,
+        Margin = new Padding(3, 0, 3, 6)
+    };
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _title.Dispose();
+        base.Dispose(disposing);
+    }
+
+    private static readonly (string Culture, string Author)[] Contributors =
+    [
+        ("en", "Marcin Szeniak"),
+        ("ar", "MFM Dawdeh"),
+        ("cs-CZ", "Richard Kahl"),
+        ("de", "Dieter Hummel, Thomas Werk"),
+        ("el", "buglocker"),
+        ("es", "MS-PC2, Freddynic159, Emilio J. Grao"),
+        ("fr", "Thierry Delaunay, Orphée V."),
+        ("hu", "Phoenix (Döbröntei Sándor)"),
+        ("it", "Luca Carrabba (luca.carrabba@yahoo.com)"),
+        ("ja", "KKbion"),
+        ("ko-KR", "ptrsk"),
+        ("nl", "Jaap Kramer"),
+        ("pl", "Marcin Szeniak"),
+        ("pt-PT", "Artur Álvaro Pereira"),
+        ("pt-BR", "Silvio Corral"),
+        ("ru", "wvxwxvw, Kommprog"),
+        ("sl", "Jadran Rudec"),
+        ("sv", "@glecas"),
+        ("tr", "Harun Güngör, @DogancanYr"),
+        ("uk", "Serhii Horoshko"),
+        ("vi", "wanwanvxt / Vũ Xuân Trường"),
+        ("zh-Hans", "cc713"),
+        ("zh-Hant", "Henryliu880922")
+    ];
 }
