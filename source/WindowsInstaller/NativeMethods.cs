@@ -7,6 +7,7 @@ namespace Klocman.WindowsInstaller;
 
 internal enum InstallState
 {
+    MoreData = -3,
     Unknown = -1,
     Absent = 2,
     Installed = 5
@@ -18,6 +19,13 @@ internal static partial class NativeMethods
     private const string Msi = "msi.dll";
     internal const int MoreData = 234;
     internal const int NoMoreItems = 259;
+
+    [LibraryImport(Msi, EntryPoint = "MsiGetProductCodeW", StringMarshalling = StringMarshalling.Utf16)]
+    internal static partial int GetProductCode(string component, Span<char> product);
+
+    [LibraryImport(Msi, EntryPoint = "MsiGetComponentPathExW", StringMarshalling = StringMarshalling.Utf16)]
+    internal static partial int GetComponentPath(ReadOnlySpan<char> product, string component, nint user, int context,
+        Span<char> path, ref int length);
 
     [LibraryImport(Msi, EntryPoint = "MsiEnumProductsW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial int EnumProducts(int index, Span<char> product);

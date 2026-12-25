@@ -78,28 +78,23 @@ public sealed class UninstallGateTests
         Assert.Throws<NoWayToUninstallException>(() => UninstallManager.ConfiguredCommand(command));
 
     [TestMethod]
-    public void SelfRemovalOnlyUsesTheRegisteredInnoPairInThisExactDirectory()
+    public void SelfRemovalUsesTheExactCurrentProductAndSystemInstaller()
     {
-        var root = Directory.CreateTempSubdirectory("bcu self ");
-        try
-        {
-            var directory = root.CreateSubdirectory("BCU").FullName;
-            var file = Path.Combine(directory, "unins001.exe");
-            var quoted = $"\"{file}\"";
-            File.WriteAllText(file, "");
-            Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(directory, directory, quoted));
-            File.WriteAllText(Path.ChangeExtension(file, ".dat"), "");
-            var command = App.SelfUninstallCommand(directory, directory, quoted);
-            Assert.AreEqual(file, command.FileName);
-            Assert.IsFalse(command.UseShellExecute);
-            Assert.IsEmpty(command.Arguments);
-            Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(directory, null, quoted));
-            Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(directory, directory, quoted + " /silent"));
-            Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(root.FullName, directory, quoted));
-            Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(directory, root.FullName, quoted));
-            var child = root.CreateSubdirectory(@"BCU\portable").FullName;
-            Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(child, child, quoted));
-        }
-        finally { root.Delete(recursive: true); }
+        var product = Guid.NewGuid();
+        var start = App.SelfUninstallCommand(product, product);
+        Assert.AreEqual(Path.Combine(Environment.SystemDirectory, "msiexec.exe"), start.FileName);
+        Assert.IsFalse(start.UseShellExecute);
+        Assert.AreEqual("/X" + product.ToString("B"), start.ArgumentList[0]);
+        Assert.HasCount(1, start.ArgumentList);
+    }
+
+    [TestMethod]
+    public void MissingOrReplacedProductCannotBeRemovedFromTheRunningCopy()
+    {
+        var product = Guid.NewGuid();
+        Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(Guid.Empty, Guid.Empty));
+        Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(Guid.Empty, product));
+        Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(product, Guid.Empty));
+        Assert.Throws<NoWayToUninstallException>(() => App.SelfUninstallCommand(product, Guid.NewGuid()));
     }
 }

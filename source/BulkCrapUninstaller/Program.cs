@@ -12,10 +12,9 @@ using BulkCrapUninstaller.Properties;
 using Klocman;
 using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
-using Microsoft.Win32;
+using Klocman.WindowsInstaller;
 using UninstallTools;
 using UninstallTools.Factory;
-using UninstallTools.Factory.InfoAdders;
 using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstaller
@@ -23,7 +22,6 @@ namespace BulkCrapUninstaller
     internal static class Program
     {
         private const string Name = "BCUninstaller";
-        private const string InstallKey = "{f4fef76c-1aa9-441c-af7e-d27f58d898d1}_is1";
         private static readonly Lazy<ApplicationInfoCacheSession> InfoCacheSession =
             new(() => new ApplicationInfoCacheSession(UninstallToolsGlobalConfig.AppInfoCachePath));
         internal static ApplicationInfoCacheSession AppInfoCache => InfoCacheSession.Value;
@@ -36,8 +34,8 @@ namespace BulkCrapUninstaller
 #else
         public static bool EnableDebug => Debugger.IsAttached;
 #endif
-        public static string InstalledRegistryKeyName { get; } = FindRegistration();
-        public static bool IsInstalled { get; internal set; } = InstalledRegistryKeyName.Length != 0;
+        internal static Guid InstalledProduct { get; } = FindRegistration();
+        public static bool IsInstalled => InstalledProduct != Guid.Empty;
         internal static string ConfigFileFullname { get; } = Path.Combine(AssemblyLocation.FullName, Name + ".settings");
 
         internal static void PrepareSettings()
@@ -47,47 +45,30 @@ namespace BulkCrapUninstaller
             Settings.Default.Reload();
         }
 
-        private const string RegistrationPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + InstallKey;
+        internal static ProcessStartInfo SelfUninstallCommand() =>
+            SelfUninstallCommand(InstalledProduct, FindRegistration());
 
-        internal static ProcessStartInfo SelfUninstallCommand()
+        internal static ProcessStartInfo SelfUninstallCommand(Guid original, Guid current)
         {
-            using var key = Registry.LocalMachine.OpenSubKey(RegistrationPath);
-            return SelfUninstallCommand(AssemblyLocation.FullName,
-                key?.GetValue(RegistryFactory.RegistryNameInstallLocation, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string,
-                key?.GetValue(RegistryFactory.RegistryNameUninstallString, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string);
+            if (original == Guid.Empty || current != original) throw new NoWayToUninstallException();
+            return MsiProduct.CreateCommand(original, modify: false, quiet: false);
         }
 
-        internal static ProcessStartInfo SelfUninstallCommand(string directory, string? registered, string? command)
-        {
-            if (!MatchesInstallLocation(registered, directory)) throw new NoWayToUninstallException();
-            var start = UninstallManager.ConfiguredCommand(command);
-            if (start.Arguments.Length != 0 || !MatchesInstallLocation(Path.GetDirectoryName(start.FileName), directory) ||
-                !UninstallerTypeAdder.IsInnoUninstaller(start.FileName) ||
-                FileSystemGuard.HasLink(Path.ChangeExtension(start.FileName, ".dat")))
-                throw new NoWayToUninstallException();
-            return start;
-        }
-
-        private static string FindRegistration()
+        private static Guid FindRegistration()
         {
             try
             {
-                using var key = Registry.LocalMachine.OpenSubKey(RegistrationPath);
-                if (key?.GetValue(RegistryFactory.RegistryNameInstallLocation) is string path &&
-                    MatchesInstallLocation(path, AssemblyLocation.FullName))
-                    return InstallKey;
+                var directory = AssemblyLocation.FullName;
+                var product = BcuInstallation.Find(directory);
+                if (product != Guid.Empty && !FileSystemGuard.HasLink(Path.Combine(directory, BcuInstallation.Executable)))
+                    return product;
             }
             catch (Exception ex) when (ex is IOException or SecurityException or UnauthorizedAccessException)
             {
                 Trace.WriteLine(ex);
             }
-            return string.Empty;
+            return Guid.Empty;
         }
-
-        internal static bool MatchesInstallLocation(string? registered, string appDirectory) =>
-            !string.IsNullOrWhiteSpace(registered) &&
-            string.Equals(Path.TrimEndingDirectorySeparator(registered), Path.TrimEndingDirectorySeparator(appDirectory),
-                StringComparison.OrdinalIgnoreCase);
 
         public static void ClearCaches(bool showErrors)
         {

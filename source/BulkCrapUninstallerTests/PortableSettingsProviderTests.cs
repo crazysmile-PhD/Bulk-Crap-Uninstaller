@@ -5,6 +5,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
+using Klocman.WindowsInstaller;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Provider = Klocman.Binding.Settings.PortableSettingsProvider;
 
@@ -25,10 +26,13 @@ namespace BulkCrapUninstallerTests
         public void OnlyAnExactInstallLocationIdentifiesAnInstalledCopy()
         {
             const string directory = @"C:\Program Files\BCUninstaller";
-            Assert.IsTrue(BulkCrapUninstaller.Program.MatchesInstallLocation(@"c:\PROGRAM files\bcuninstaller\", directory));
-            Assert.IsFalse(BulkCrapUninstaller.Program.MatchesInstallLocation(@"C:\Program Files", directory));
-            Assert.IsFalse(BulkCrapUninstaller.Program.MatchesInstallLocation(directory, directory + @"\Portable"));
-            Assert.IsFalse(BulkCrapUninstaller.Program.MatchesInstallLocation(directory + ".old", directory));
+            var installed = Path.Combine(directory, "BCUninstaller.exe");
+            Assert.IsTrue(BcuInstallation.Matches(@"c:\PROGRAM files\bcuninstaller\", installed));
+            Assert.IsFalse(BcuInstallation.Matches(@"C:\Program Files", installed));
+            Assert.IsFalse(BcuInstallation.Matches(directory + @"\Portable", installed));
+            Assert.IsFalse(BcuInstallation.Matches(directory + ".old", installed));
+            Assert.IsFalse(BcuInstallation.Matches(directory, installed + ".old"));
+            Assert.IsFalse(BcuInstallation.Matches(directory, Path.Combine(directory, "BCU-console.exe")));
         }
 
         [TestMethod]

@@ -28,6 +28,13 @@ internal static class DiscoveryQueryProbe
                 return RegistryBackupFixture.VerifyWindowsImport();
             case ["folder-fixture"]:
                 return FolderProbe.VerifyLinkBoundary();
+            case ["installed-copy", var directory]:
+                Console.WriteLine(Klocman.WindowsInstaller.BcuInstallation.Find(directory).ToString("B"));
+                return 0;
+            case ["older-msi"]:
+                return InstallerProbe.RelatedPackage(newer: false);
+            case ["newer-msi"]:
+                return InstallerProbe.RelatedPackage(newer: true);
             case ["msi-fixture"]:
                 return InstallerProbe.Run();
             case ["pipes"]:
