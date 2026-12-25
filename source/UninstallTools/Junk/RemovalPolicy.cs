@@ -29,10 +29,12 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
     // the folder itself, never a list of executables or an inferred parent.
     internal bool IsWholeInstallation(FileSystemJunk folder) =>
         folder.Source is InstallLocationScanner && folder.Path is DirectoryInfo &&
-        folder.Application is { IsRegistered: true, RegistryPath: { Length: > 0 } key } app &&
-        RegistryRemoval.IsRegistration(RegistryKeyJunk.CanonicalPath(key)) &&
-        PathTools.PathsEqual(folder.ReviewedPath, app.ConfirmedInstallLocation) && _owners.HasExclusiveFolder(app) &&
-        app.IsRegistryKeyDefinitelyMissing() &&
+        folder.Application is { } app && PathTools.PathsEqual(folder.ReviewedPath, app.ConfirmedInstallLocation) &&
+        _owners.HasExclusiveFolder(app) && RegistrationRemoved(app);
+
+    internal static bool RegistrationRemoved(ApplicationUninstallerEntry app) =>
+        app is { IsRegistered: true, RegistryPath: { Length: > 0 } key } &&
+        RegistryRemoval.IsRegistration(RegistryKeyJunk.CanonicalPath(key)) && app.IsRegistryKeyDefinitelyMissing() &&
         (app.UninstallerKind != UninstallerType.Msiexec || app.CanGenerateMsiCommand && MsiProduct.IsMissing(app.BundleProviderKey));
 
     internal bool Allows(IJunkResult item)

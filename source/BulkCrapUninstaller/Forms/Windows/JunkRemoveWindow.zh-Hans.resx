@@ -118,4 +118,10 @@
   <data name="DirectCleanupType" xml:space="preserve">
     <value>项目类型</value>
   </data>
+  <data name="RegistryNameMatch" xml:space="preserve">
+    <value>仅名称匹配</value>
+  </data>
+  <data name="RegistryReviewIntro" xml:space="preserve">
+    <value>“仅名称匹配”的注册表项缺少安装路径。请只勾选你确认要移除的项目。</value>
+  </data>
 </root>

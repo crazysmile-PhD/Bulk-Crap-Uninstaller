@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Klocman;
 using Klocman.Tools;
@@ -59,7 +60,7 @@ internal sealed class TargetedReferences : IJunkCreator
     private IEnumerable<string> LinkPaths(ApplicationUninstallerEntry target, HashSet<string> names) =>
         ShortcutPaths(_menus, _desktops, names, SafeName(target.Publisher) ? target.Publisher : null);
 
-    private static HashSet<string> ProductNames(ApplicationUninstallerEntry target, string? directory)
+    internal static HashSet<string> ProductNames(ApplicationUninstallerEntry target, string? directory)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (SafeName(target.DisplayName)) names.Add(target.DisplayName);
@@ -153,7 +154,7 @@ internal sealed class TargetedReferences : IJunkCreator
         return !conflict;
     }
 
-    private static bool SafeName(string? value) =>
+    internal static bool SafeName([NotNullWhen(true)] string? value) =>
         value is { Length: > 0 and <= 128 } && value[^1] is not ('.' or ' ') &&
         !char.IsWhiteSpace(value[0]) && value.AsSpan().IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
         !SoftwareRegKeyScanner.IsExcluded(value);

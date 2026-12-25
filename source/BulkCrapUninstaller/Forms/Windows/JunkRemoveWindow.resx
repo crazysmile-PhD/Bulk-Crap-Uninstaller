@@ -588,4 +588,10 @@
   <data name="DirectCleanupType" xml:space="preserve">
     <value>Item type</value>
   </data>
+  <data name="RegistryNameMatch" xml:space="preserve">
+    <value>Name match only</value>
+  </data>
+  <data name="RegistryReviewIntro" xml:space="preserve">
+    <value>Keys matched by name have no verified install path. Check only the ones you recognize.</value>
+  </data>
 </root>

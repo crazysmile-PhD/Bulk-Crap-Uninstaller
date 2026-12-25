@@ -21,6 +21,8 @@ using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Junk
 {
+    public enum JunkSearchMode { Targeted, IncludeRegistryNames, Extended }
+
     public static class JunkManager
     {
         // Use the fresh inventory for ownership. Never subtract items from a stale
@@ -77,10 +79,21 @@ namespace UninstallTools.Junk
 
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
-            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError, bool extended = false)
-            => ScanWith(targets, allUninstallers, progressCallback,
-                extended ? CreateExtendedJunkScanners(programFileRoots) : CreateDefaultJunkScanners(programFileRoots),
-                reportError, programFileRoots).Where(item => extended || item.Confidence.HasDirectEvidence);
+            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError, JunkSearchMode mode = JunkSearchMode.Targeted)
+        {
+            var batch = targets as IReadOnlyCollection<ApplicationUninstallerEntry> ?? targets.ToArray();
+            var scanners = mode == JunkSearchMode.Extended
+                ? CreateExtendedJunkScanners(programFileRoots)
+                : CreateDefaultJunkScanners(programFileRoots);
+            if (mode == JunkSearchMode.IncludeRegistryNames)
+                scanners = scanners.Append(new RegistryNameHints(batch, SoftwareRegKeyScanner.DefaultRoots().ToArray()));
+
+            return ScanWith(batch, allUninstallers, progressCallback, scanners, reportError, programFileRoots)
+                .Where(item => mode == JunkSearchMode.Extended || IsTargetedResult(item));
+        }
+
+        internal static bool IsTargetedResult(IJunkResult item) =>
+            item.Confidence.HasDirectEvidence || item.Source is RegistryNameHints;
 
 
         public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners(IReadOnlyCollection<string> programFileRoots)

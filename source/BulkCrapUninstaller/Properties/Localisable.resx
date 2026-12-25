@@ -202,10 +202,10 @@ Files and directories will be moved to the recycle bin, you can restore them fro
     <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
-    <value>Do you want to look for leftovers from performed uninstallation(s)?</value>
+    <value>Check for leftovers after uninstalling?</value>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Details" xml:space="preserve">
-    <value>Please note that this feature is intended only for power users that understand how it works. It is not necessary to remove these files and they will not affect system performance in any meaningful way.</value>
+    <value>Review files and registry entries before choosing what to remove. You can cancel the cleanup without deleting anything on the list.</value>
   </data>
   <data name="MessageBoxes_NoJunkFoundInfo_Message" xml:space="preserve">
     <value>No leftovers were found</value>

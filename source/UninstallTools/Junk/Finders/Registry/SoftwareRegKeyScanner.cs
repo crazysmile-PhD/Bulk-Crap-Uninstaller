@@ -140,6 +140,14 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         return locations.ToArray();
     }
 
+    // A malformed location field must not qualify a key as pathless.
+    internal static bool HasLocationField(RegistryKey key) =>
+        key.GetValueNames().Any(name => DirectoryValues.Contains(name) || ExecutableValues.Contains(name) ||
+            name.Equals("InstallLocation", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("InstallPath", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("UninstallString", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("QuietUninstallString", StringComparison.OrdinalIgnoreCase));
+
     internal static IEnumerable<string> ReadLocations(RegistryKey key)
     {
         foreach (var name in key.GetValueNames())

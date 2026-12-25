@@ -23,6 +23,7 @@ using Klocman.Tools;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Registry;
 
 namespace BulkCrapUninstaller.Forms
 {
@@ -63,7 +64,7 @@ namespace BulkCrapUninstaller.Forms
 
             Icon = Resources.Icon_Logo;
 
-            _candidates = targeted ? junk.Where(item => item.Confidence.HasDirectEvidence).ToList() : junk.ToList();
+            _candidates = targeted ? junk.Where(JunkManager.IsTargetedResult).ToList() : junk.ToList();
 
             AcceptButton = buttonCancel;
             if (targeted) ConfigureTargetedReview();
@@ -391,6 +392,9 @@ namespace BulkCrapUninstaller.Forms
             headerConfTitle.Font = _headingFont;
             headerConfTitle.Padding = new Padding(0, 0, 0, 8);
             headerIntro.Text = labels.GetString("DirectCleanupIntro", CultureInfo.CurrentUICulture);
+            var hasNameHints = _candidates.Any(item => item.Source is RegistryNameHints);
+            if (hasNameHints)
+                headerIntro.Text += Environment.NewLine + labels.GetString("RegistryReviewIntro", CultureInfo.CurrentUICulture);
             headerIntro.Padding = new Padding(0, 0, 0, 12);
             foreach (var label in new[] { headerConfTitle, headerIntro })
             {
@@ -400,6 +404,8 @@ namespace BulkCrapUninstaller.Forms
                 label.UseMnemonic = false;
             }
 
+            var nameMatch = labels.GetString("RegistryNameMatch", CultureInfo.CurrentUICulture);
+            olvColumnSafety.Value = item => item.Source is RegistryNameHints ? nameMatch : item.Source?.CategoryName ?? CommonStrings.Unknown;
             olvColumnSafety.Text = labels.GetString("DirectCleanupType", CultureInfo.CurrentUICulture);
             olvColumnSafety.Width = LogicalToDeviceUnits(154);
             olvColumnUninstallerName.Text = UninstallTools.Properties.Localisation.DisplayName;
@@ -407,7 +413,8 @@ namespace BulkCrapUninstaller.Forms
             olvColumnPath.MinimumWidth = LogicalToDeviceUnits(210);
             olvColumnPath.FillsFreeSpace = true;
             objectListViewMain.AccessibleName = Text;
-            objectListViewMain.CheckOnRowClick = true;
+            // Double-clicking a path to inspect it must not opt in to removal.
+            objectListViewMain.CheckOnRowClick = !hasNameHints;
             objectListViewMain.GridLines = false;
             objectListViewMain.RebuildColumns();
 
@@ -441,9 +448,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void SetupListView(IEnumerable<IJunkResult> junk, bool targeted)
         {
-            olvColumnSafety.Value = targeted
-                ? static item => item.Source?.CategoryName ?? CommonStrings.Unknown
-                : static item => item.Confidence.Level.GetLocalisedName();
+            if (!targeted) olvColumnSafety.Value = static item => item.Confidence.Level.GetLocalisedName();
             olvColumnPath.GroupBy = static item => item.Source?.CategoryName ?? CommonStrings.Unknown;
             olvColumnPath.Value = static item => item.GetDisplayName();
             olvColumnUninstallerName.Value = static item =>
@@ -454,7 +459,7 @@ namespace BulkCrapUninstaller.Forms
             objectListViewMain.Rows.Direction = SortOrder.Ascending;
             objectListViewMain.SetObjects(junk);
             if (targeted)
-                objectListViewMain.SetChecks(objectListViewMain.FilteredObjects);
+                objectListViewMain.SetChecks(objectListViewMain.FilteredObjects.Where(item => item.Confidence.HasDirectEvidence));
             else
                 SelectUpTo(ConfidenceLevel.Good);
         }

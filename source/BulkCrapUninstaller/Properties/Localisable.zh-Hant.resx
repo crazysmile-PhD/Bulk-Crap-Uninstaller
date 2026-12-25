@@ -200,10 +200,10 @@
     <comment>0 is list of characters separated by spaces</comment>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Message" xml:space="preserve">
-    <value>是否要尋找已執行移除的剩餘檔案內容？</value>
+    <value>要檢查卸載後的殘留項目嗎？</value>
   </data>
   <data name="MessageBoxes_LookForJunkQuestion_Details" xml:space="preserve">
-    <value>請注意，此功能僅使適用於了解其工作原理的進階使用者。不需要刪除這些文件，它們不會以任何有意義的方式影響系統效能。</value>
+    <value>你可以先檢視檔案和登錄機碼，再決定要移除哪些項目。取消清理會保留清單中的所有項目。</value>
   </data>
   <data name="MessageBoxes_NoJunkFoundInfo_Message" xml:space="preserve">
     <value>沒有找到剩餘檔案</value>

@@ -21,6 +21,28 @@ path tries specific key and shortcut names in known locations. A renamed
 shortcut or data in an unrelated directory can be missed. The optional
 advanced search covers more locations and can show uncertain matches.
 
+## Optional registry review after uninstall
+
+In the uninstall wizard, open **Settings** and enable **Advanced registry review
+after uninstall**. This desktop preference is off by default. It takes effect
+when you agree to look for leftovers after removing a registered application.
+The console and the separate manual search keep their existing behavior.
+
+For example, after removing Northwind's ExampleEditor, BCU can show
+`HKCU\Software\ExampleEditor` or `HKCU\Software\Northwind\ExampleEd` even
+if neither key records an install path. Under the user and machine software
+roots, including their 32-bit views, BCU probes exact product names. Only
+inside a known publisher branch does it list immediate children and consider
+product prefixes of at least five characters. It reads each publisher's list
+once per batch. This option never starts a drive or registry-wide search.
+
+A name match cannot establish ownership. Keys with subkeys, recognized
+location fields or conflicting product names stay out of these suggestions.
+**Name match only** rows start unchecked. Double-click the path to inspect a
+key. Check it only if you want to remove the key and its values. Before
+removing it BCU checks the original registration is still gone and the key
+is unchanged. A name-only removal cannot delete child keys.
+
 ## One folder per confirmed installation
 
 If the registration is gone, the installation path is confirmed and exclusive,

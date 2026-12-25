@@ -127,8 +127,10 @@ Scheduler. Names alone cannot authorize removing a startup entry.
 `JunkManager.CreateDefaultJunkScanners` follows the selected application's
 known locations, registrations, startup entries, shortcuts and vendor IDs.
 The [evidence map](cleanup.md) describes the lookups, exclusions and work
-limits. Only an explicit advanced search builds a wider index of directories,
-shell registrations and software keys. `FindProgramFilesJunk` is a separate
+limits. When enabled, `RegistryNameHints` adds unchecked, nonrecursive registry
+suggestions after uninstall. It lists each publisher's immediate subkeys
+once per batch. Only the separate manual search builds a wider index of
+directories, shell registrations and software keys. `FindProgramFilesJunk` is a separate
 orphan search. Scanners propose candidates. `RemovalPolicy` checks protected
 paths and the current inventory before showing or executing them.
 

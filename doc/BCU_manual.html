@@ -40,6 +40,7 @@ Windows 11 24H2+ · x64 / ARM64 · .NET 11
 <p>After a confirmed uninstall, BCU refreshes the list and checks for directly related items. Clear a check to keep an item. Choose <strong>Cancel</strong> to leave all leftovers in place. Cancelling cleanup cannot undo an uninstall.</p>
 <aside><strong>A checked folder includes everything inside it.</strong> This includes saves, personal files and changes made while you review the list. Clear the folder to keep those files. A registry backup covers registry data only.</aside>
 <p>BCU can offer an exclusively owned, confirmed installation folder as one item without listing its executables. Windows handles recycling and may ask for confirmation. Shared or uncertain locations can be omitted. An incomplete scan blocks cleanup. Manual searches can include weaker matches. Review their paths carefully.</p>
+<p>To look for registry settings without a recorded install path, open <strong>Settings</strong> on the uninstall review screen and enable <strong>Advanced registry review after uninstall</strong>. Agree to look for leftovers. <strong>Name match only</strong> rows start unchecked. Double-click a path to inspect the key. Check it only if you want to remove that key and its values.</p>
 <h3>Find missing applications or sizes</h3>
 <p>Open <strong>Settings → Detection</strong> with <kbd>Ctrl+P</kbd>. Enable <strong>Drives (detects unregistered apps)</strong> only if you need to find unregistered programs. This search reads directory contents. The Windows Update link opens Windows Settings.</p>
 <p>A missing size means the application did not supply an estimate. Select the applications and choose <strong>Calculate missing sizes for selected apps</strong> under More. Measuring folders can take time.</p>
@@ -67,6 +68,7 @@ Windows 11 24H2+ · x64 / ARM64 · .NET 11
 <p>確認移除後，BCU 會重新整理程式清單，列出與程式直接相關的殘留項目。取消勾選就能保留該項目。按「取消」會保留所有殘留項目，已移除的程式則無法透過這個按鈕復原。</p>
 <aside><strong>勾選資料夾會一併移除裡面的所有檔案。</strong>這包括遊戲存檔、個人文件和確認期間新增的檔案。想保留這些資料，請取消勾選該資料夾。登錄備份只涵蓋登錄資料。</aside>
 <p>如果能確認安裝資料夾由這個程式獨用，BCU 就能把整個資料夾列為一項，無須逐一列出執行檔。Windows 負責資源回收筒的操作，可能會另行詢問。共用或歸屬不明的路徑可能不會列出。掃描不完整時會停止清理。手動搜尋可能列出關聯較弱的項目，移除前請確認路徑。</p>
+<p>若要找出缺少安裝路徑的登錄設定，在確認卸載時開啟「卸載設定」，勾選「<strong>進階比對卸載後可能殘留的登錄機碼</strong>」，卸載後同意搜尋殘留項目。「<strong>僅名稱相符</strong>」的機碼預設不勾選。按兩下路徑可檢視機碼。確定要移除該機碼及其所有值時才勾選。</p>
 <h3>找不到程式或看不到大小</h3>
 <p>按 <kbd>Ctrl+P</kbd> 開啟「設定」，切換到「掃描」。需要尋找未登錄程式時，再開啟「磁碟機（尋找未登錄的應用程式）」。這項搜尋會讀取資料夾內容。Windows Update 連結會開啟 Windows 設定。</p>
 <p>如果程式未提供大小估計值，請選取該程式，使用「更多操作」中的「計算所選程式缺少的大小資訊」。測量資料夾可能需要一些時間。</p>

@@ -19,6 +19,16 @@ internal readonly struct ProductNameMatcher
             : null;
     }
 
+    // A truncated registry name also needs the publisher branch. Do not
+    // apply the general search's edit distance or arbitrary substring match.
+    internal bool MatchesPrefix(string name)
+    {
+        if (name.Length <= 4) return false;
+        name = name.Replace('_', ' ');
+        return _product.StartsWith(name, StringComparison.OrdinalIgnoreCase) ||
+               _withoutPublisher?.StartsWith(name, StringComparison.OrdinalIgnoreCase) == true;
+    }
+
     internal int Match(string name)
     {
         name = name.Replace('_', ' ').ToUpperInvariant().Trim();
