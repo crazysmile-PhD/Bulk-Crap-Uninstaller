@@ -11,7 +11,7 @@ Open a successful [Windows build](https://github.com/crazysmile-PhD/Bulk-Crap-Un
 and find **Artifacts**. Sign in to GitHub to download a build. Select `x64`
 for Intel and AMD processors or `arm64` for Windows on Arm.
 
-- **Setup** — extract `BCU-setup-<architecture>_<commit>` and double-click the `.msi` file.
+- **Setup** — download `BCUninstaller_<version>_<architecture>.msi` and double-click it.
 - **Portable** — extract `BCU-<architecture>_<commit>` and open `BCUninstaller.exe`.
 
 Windows handles installation, repair and removal. The MSI installs for all users in

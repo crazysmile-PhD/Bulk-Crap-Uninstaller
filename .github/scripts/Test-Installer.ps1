@@ -13,13 +13,13 @@ $arp = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
 $legacy = "$arp\{f4fef76c-1aa9-441c-af7e-d27f58d898d1}_is1"
 $shortcut = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'BCUninstaller.lnk'
 
-function Invoke-WindowsInstaller([string] $Action, [string] $Package, [int] $Expected = 0) {
+function Invoke-WindowsInstaller([string] $Action, [string] $Package, [int] $Expected = 0, [switch] $DefaultLocation) {
     $start = [Diagnostics.ProcessStartInfo]::new((Join-Path ([Environment]::SystemDirectory) 'msiexec.exe'))
     $start.UseShellExecute = $false
     # MSI requires PROPERTY="a path with spaces". An argument list quotes the
     # entire assignment, which can open the Windows Installer help dialog.
     $start.Arguments = "$Action `"$Package`" /qn /norestart /l*v `"$log`""
-    if ($Action -eq '/i') { $start.Arguments += " INSTALLDIR=`"$target`"" }
+    if ($Action -eq '/i' -and !$DefaultLocation) { $start.Arguments += " INSTALLDIR=`"$target`"" }
     Write-Host "Starting Windows Installer $Action (expected exit $Expected)."
     $process = [Diagnostics.Process]::Start($start)
     try {
@@ -57,6 +57,19 @@ try {
     if (Test-Path -LiteralPath $target) { throw 'The conflicting installation was modified.' }
     $blockedLegacy = Select-String -LiteralPath $log -SimpleMatch 'Remove the existing BCUninstaller' -Quiet
 } finally { Remove-Item -LiteralPath $legacy }
+
+# Check the path Windows chooses without supplying any directory override.
+$defaultPath = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'BCUninstaller'
+if (Test-Path -LiteralPath $defaultPath) { throw 'The default directory is already in use.' }
+Invoke-WindowsInstaller '/i' $msi -DefaultLocation
+try {
+    if ([guid](Get-InstalledCopy $defaultPath) -eq [guid]::Empty -or
+        !(Test-Path -LiteralPath (Join-Path $defaultPath 'BCUninstaller.exe'))) { throw 'Wrong default installation directory.' }
+} finally { Invoke-WindowsInstaller '/x' $msi }
+if ((Test-Path -LiteralPath $defaultPath) -or (Test-Path -LiteralPath $shortcut)) {
+    throw 'Default installation left files or a shortcut behind.'
+}
+Write-Host 'Verified a clean install in native Program Files and complete removal.'
 
 # Exercise the real upgrade table using tiny per-machine fixtures. Only the
 # public MSI under test knows how to replace another product.
