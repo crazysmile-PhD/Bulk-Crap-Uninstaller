@@ -1,4 +1,4 @@
-name: Measure publisher and BCU removals
+name: Compare original BCU and automatic registry cleanup
 on:
   push:
     branches: [measure-publisher-leftovers]
@@ -12,22 +12,50 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(contains(github.event.head_commit.message, '[browser-only]') && '["firefoxdev"]' || '["vscode","obsidian","drawio","firefoxdev"]') }}
+        app: [joplin, marktext, insomnia, ferdium]
+    env:
+      BCU_APP_ID: ${{ matrix.app }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9f5cab7c42673f136aed3e0b194113bcf77c458f
+          path: reference
+          persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Build probe against the default cleanup engine
-        run: dotnet build source/TestProbe/TestProbe.csproj -c Release -warnaserror
-      - name: Compare interactive publisher uninstall with automatic cleanup
+      - name: Build both engines from source with a shared measurement entry point
         shell: pwsh
-        env:
-          BCU_APP_ID: ${{ matrix.app }}
-          BCU_USE_DIALOG: '1'
-        run: ./.github/scripts/measure/run.ps1
+        run: |
+          $probe = Get-Content .github/scripts/measure/CompareEngines.cs -Raw
+          foreach ($folder in 'reference/source/TestProbe','source/TestProbe') {
+            $prefix = if ($folder.StartsWith("reference")) { "#define ORIGINAL`n" } else { "" }
+            Set-Content "$folder/CompareEngines.cs" -Value ($prefix+$probe)
+            $project = "$folder/TestProbe.csproj"
+            $xml = (Get-Content $project -Raw).Replace('<OutputType>Exe', '<StartupObject>CompareEngines</StartupObject><EnableNETAnalyzers>false</EnableNETAnalyzers><OutputType>Exe')
+            Set-Content -LiteralPath $project -Value $xml
+            dotnet build $project -c Release -verbosity:minimal
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            Get-FileHash "$folder/bin/UninstallTools.dll" | Format-List
+          }
+      - name: Install signed or digest-pinned application, exercise and close
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path measurements -Force | Out-Null
+          ./.github/scripts/measure/fresh.ps1 -Stage Install
+          ./.github/scripts/measure/fresh-evidence.ps1 -Stage Seed
+      - name: Uninstall once, apply original selection, restore control, run new defaults and validate backups
+        shell: pwsh
+        run: |
+          dotnet source/TestProbe/bin/TestProbe.dll
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($stage in 'vendor','original','new') {
+            $files = Get-Content "measurements/$stage-files.json" -Raw | ConvertFrom-Json -NoEnumerate
+            Write-Host "$stage files=$($files.Count) bytes=$(($files | Measure-Object bytes -Sum).Sum)"
+          }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
