@@ -50,6 +50,7 @@ namespace BulkCrapUninstaller.Controls
             var simulate = Option("checkBoxSimulate");
             var deepCleanup = Option("checkBoxDeepCleanup");
             var autoClean = Option("checkBoxAutoCleanVerifiedFiles");
+            var profile = reviewing ? null : Option("checkBoxCleanProfileData");
             var retry = Option("checkBoxRetryQuiet");
             var generate = Option("checkBoxGenerate");
             var concurrent = Option("checkBoxConcurrent");
@@ -62,7 +63,8 @@ namespace BulkCrapUninstaller.Controls
             limit.Controls.Add(new Label { AutoSize = true, Text = count.AccessibleName, Anchor = AnchorStyles.Left });
             limit.Controls.Add(count);
             restore.Visible = !reviewing;
-            var general = Group("groupBox2", preventShutdown, restore, sort, deepCleanup, autoClean, simulate, disableProtection);
+            var general = Group("groupBox2", [preventShutdown, restore, sort, deepCleanup, autoClean,
+                .. profile == null ? Array.Empty<Control>() : [profile], simulate, disableProtection]);
             var quiet = Group("groupBox1", retry, generate);
             var parallel = Group("groupBox3", concurrent, limit, oneLoud);
             general.TabIndex = 0;
@@ -96,6 +98,13 @@ namespace BulkCrapUninstaller.Controls
 
                 if (!reviewing)
                 {
+                    binder.BindControl(profile!, x => x.CleanProfileData, this);
+                    void EnableProfile(object? _, EventArgs __) =>
+                        profile!.Enabled = deepCleanup.Checked && autoClean.Checked && !simulate.Checked;
+                    autoClean.CheckedChanged += EnableProfile;
+                    deepCleanup.CheckedChanged += EnableProfile;
+                    simulate.CheckedChanged += EnableProfile;
+                    EnableProfile(null, EventArgs.Empty);
                     restore.Enabled = SysRestore.SysRestoreAvailable();
                     binder.Bind(value => restore.Checked = value != YesNoAsk.No,
                         () => !restore.Checked ? YesNoAsk.No :

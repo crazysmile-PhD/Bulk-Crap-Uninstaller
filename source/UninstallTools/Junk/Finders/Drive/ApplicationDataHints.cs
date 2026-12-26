@@ -23,6 +23,9 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
     private readonly string[] _roots = roots.Where(WindowsCommands.IsDrivePath)
         .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     private readonly ScanBudget _cacheBudget = ScanBudget.FileTree();
+    private readonly ScanBudget _profileBudget = new(100_000, 2L * 1024 * 1024 * 1024);
+    internal bool IncludeProfileData { get; init; }
+    internal string HomeRoot { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     internal string LocalRoot { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     internal string RoamingRoot { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
     private (ApplicationUninstallerEntry App, string Product, string Publisher)[] _owners = [];
@@ -40,15 +43,29 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
         {
             if (IsCode(target) && !_owners.Any(owner => owner.App != target &&
                     (IsCode(owner.App) || owner.Product.Equals("Code", StringComparison.OrdinalIgnoreCase))))
+            {
                 foreach (var item in VerifiedCache.Find(target, "Code", RoamingRoot, false, _cacheBudget, editor: true))
                     yield return item;
+                if (IncludeProfileData)
+                    foreach (var file in ProfileFile.Electron(target, "Code", RoamingRoot, HomeRoot, _profileBudget))
+                        yield return file;
+            }
+
+            if (IncludeProfileData && ProfileSettings.Product(target) is { } product && !HasOtherOwner(product, target))
+                foreach (var file in ProfileFile.Electron(target, product, RoamingRoot, HomeRoot, _profileBudget))
+                    yield return file;
 
             if (_roots.Contains(LocalRoot, StringComparer.OrdinalIgnoreCase) &&
                 FirefoxCache.Installation(target) is { } install &&
                 !_owners.Any(owner => owner.App != target &&
                     string.Equals(FirefoxCache.Installation(owner.App), install, StringComparison.OrdinalIgnoreCase)))
+            {
                 foreach (var item in VerifiedCache.Browser(target, install, LocalRoot, RoamingRoot, _cacheBudget))
                     yield return item;
+                if (IncludeProfileData)
+                    foreach (var file in ProfileFile.Firefox(target, install, LocalRoot, RoamingRoot, _profileBudget))
+                        yield return file;
+            }
         }
         foreach (var source in target.FactoryFiles)
         {

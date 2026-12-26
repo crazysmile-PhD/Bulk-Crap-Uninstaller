@@ -65,8 +65,7 @@ internal static class ChromiumCodeCache
     {
         const int recordSize = 24;
         using var stream = File.OpenRead(path);
-        if (!GetFileInformationByHandleEx(stream.SafeFileHandle, 1, out var info, 24) || info.Links != 1 ||
-            stream.Length < 2 * recordSize) return false;
+        if (!SingleLink(stream) || stream.Length < 2 * recordSize) return false;
         Span<byte> record = stackalloc byte[recordSize];
         stream.ReadExactly(record);
         var length = BinaryPrimitives.ReadUInt32LittleEndian(record[12..]);
@@ -105,6 +104,9 @@ internal static class ChromiumCodeCache
 
     private static bool Footer(ReadOnlySpan<byte> record) =>
         BinaryPrimitives.ReadUInt64LittleEndian(record) == 0xf4fa6f45970d41d8;
+
+    internal static bool SingleLink(FileStream stream) =>
+        GetFileInformationByHandleEx(stream.SafeFileHandle, 1, out var info, 24) && info.Links == 1;
 
     // FILE_STANDARD_INFO, including the hard link count of the open file.
     [StructLayout(LayoutKind.Explicit, Size = 24)]

@@ -49,4 +49,7 @@
   <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
     <value>將已確認的快取、原廠預設檔和殘留捷徑自動移到資源回收筒</value>
   </data>
+  <data name="checkBoxCleanProfileData.Text" xml:space="preserve">
+    <value>一併回收已確認的個人設定、使用紀錄與擴充套件，保留作品和未儲存資料</value>
+  </data>
 </root>

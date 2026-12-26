@@ -149,7 +149,12 @@ public sealed class UninstallReviewTests
             Assert.IsTrue(start.Height >= window.LogicalToDeviceUnits(40));
             Assert.IsTrue(cancel.Height >= window.LogicalToDeviceUnits(40));
             Assert.IsFalse(start.Bounds.IntersectsWith(cancel.Bounds));
+            var profile = window.Controls.Find("checkBoxCleanProfileData", true).OfType<CheckBox>().Single();
+            Assert.IsTrue(profile.Visible && profile.Checked);
+            Assert.Contains("擴充套件", profile.Text);
+            Assert.AreEqual("True", BulkCrapUninstaller.Properties.Settings.Default.Properties["CleanProfileData"]!.DefaultValue);
             WindowImage.Capture(window, "Review-zh-Hant.png");
+            profile.Checked = false;
 
             tabs.SelectedIndex = 2;
             var option = window.Controls.Find("checkBoxDeepCleanup", true).OfType<CheckBox>().Single();
@@ -165,6 +170,7 @@ public sealed class UninstallReviewTests
             start.PerformClick();
             Assert.AreEqual(0, tabs.SelectedIndex);
             Assert.IsEmpty(window.Results);
+            Assert.IsFalse(profile.Checked);
             window.ClientSize = new Size(664, 416);
             window.PerformLayout();
             Assert.IsTrue(start.Visible && cancel.Visible);
