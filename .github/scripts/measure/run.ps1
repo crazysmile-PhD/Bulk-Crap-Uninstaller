@@ -309,13 +309,8 @@ if ($CustomRun) {
     Write-Result 'markers' $markers
 }
 if($Repeated) {
-    $draftRoot=Join-Path $App.Data[0] 'Backups'
-    [void][IO.Directory]::CreateDirectory($draftRoot)
-    $draft=Join-Path $draftRoot 'unsaved-draft.txt'
-    [IO.File]::WriteAllText($draft,'Synthetic unsaved work')
-    $note=Join-Path $App.Data[0] 'personal-notes.md'
-    [IO.File]::WriteAllText($note,'A personal note in an application profile')
-    $markers = @($draft,$note | ForEach-Object {Get-FileEvidence (Get-Item -LiteralPath $_)})
+    . "$PSScriptRoot\profile-checks.ps1"
+    $markers = @(New-ProfileSamples | ForEach-Object {Get-FileEvidence (Get-Item -LiteralPath $_)})
     Write-Result 'markers' $markers
     $docs = @(Get-ChildItem -LiteralPath $Scratch -Recurse -File | Where-Object { $_.Extension -in '.md','.drawio','.js','.yaml','.ps1' } | Get-FileHash)
     if (Test-Path "$Out\electron-documents.json") {

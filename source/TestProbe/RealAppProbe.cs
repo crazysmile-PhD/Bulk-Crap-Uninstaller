@@ -39,7 +39,7 @@ internal static class RealAppProbe
                          "interactive", "verified", "capturedDefaults", "error" })
                 summary[field] = report[field]?.DeepClone();
             summary["startupWarningCount"] = report["startupWarnings"]?.AsArray().Count ?? 0;
-            foreach (var phase in new[] { "targeted", "deep", "final" })
+            foreach (var phase in new[] { "targeted", "cacheOnly", "deep", "final" })
             {
                 if (report[phase] is not JsonObject scan) continue;
                 var items = scan["items"]!.AsArray();
@@ -104,13 +104,13 @@ internal static class RealAppProbe
             report["verified"] = true;
             Save();
 
-            void Check(string phase, JunkSearchMode mode, bool applyDefaults = false)
+            void Check(string phase, JunkSearchMode mode, bool applyDefaults = false, bool includeProfileData = false)
             {
                 var remaining = Inventory();
                 var inventory = new InventorySnapshot(remaining, true);
                 var timer = Stopwatch.StartNew();
                 var review = new CleanupReview(inventory, error => JunkManager.FindJunk([target], remaining,
-                    _ => { }, UninstallToolsGlobalConfig.StockProgramFiles, error, mode), afterUninstall: true);
+                    _ => { }, UninstallToolsGlobalConfig.StockProgramFiles, error, mode, includeProfileData), afterUninstall: true);
                 var warnings = new JsonArray();
                 foreach (var warning in review.Warnings) warnings.Add(warning.Message);
                 var items = new JsonArray();
@@ -165,9 +165,10 @@ internal static class RealAppProbe
             }
 
             Check("targeted", JunkSearchMode.Targeted);
-            Check("deep", JunkSearchMode.Deep, applyDefaults: true);
+            Check("cacheOnly", JunkSearchMode.Deep);
+            Check("deep", JunkSearchMode.Deep, applyDefaults: true, includeProfileData: true);
             RunStage("Direct");
-            Check("final", JunkSearchMode.Deep);
+            Check("final", JunkSearchMode.Deep, includeProfileData: true);
             return 0;
         }
         catch (Exception error) when (error is not OperationCanceledException)

@@ -67,6 +67,7 @@ function Compare-FileEvidence($InstalledDefaults) {
     $after = Get-Content -Raw -LiteralPath "$Out\final-files.json" | ConvertFrom-Json -NoEnumerate
     $remaining = @{}
     foreach ($file in $after) { $remaining.Add($file.path, $file) }
+    if ($Repeated) { Write-ProfileEvidence $before $remaining }
     $missing = [Collections.Generic.List[object]]::new()
     $changed = [Collections.Generic.List[string]]::new()
     $leftovers = [Collections.Generic.List[object]]::new()
