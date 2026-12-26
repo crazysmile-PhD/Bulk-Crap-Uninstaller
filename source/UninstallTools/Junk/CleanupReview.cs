@@ -39,7 +39,7 @@ public sealed class CleanupReview
         var warnings = new List<Exception>();
         var candidates = scan(warnings.Add).Where(x => attempted?.Contains(x) != true).ToList();
         candidates.RemoveAll(item => item is FileSystemJunk file &&
-            (!file.CanReview || RecoveryData.IsProtectedPath(file.ReviewedPath)));
+            (!file.CanReview || ProtectedPath(file)));
         var policy = new RemovalPolicy(source.Entries, source.CustomProgramFiles, afterUninstall);
         var budget = ScanBudget.FileTree();
         var dataBudget = ScanBudget.FileTree();
@@ -86,6 +86,9 @@ public sealed class CleanupReview
         ArgumentNullException.ThrowIfNull(targets);
         return new CleanupReview(source, _ => RegistryRemoval.Registrations(source, targets));
     }
+
+    private static bool ProtectedPath(FileSystemJunk file) => RecoveryData.IsProtectedPath(file.ReviewedPath,
+        file is { Path: FileInfo, Source: FactoryFile original } ? original.DocumentsRoot : null);
 
     public IReadOnlyList<IJunkResult> Candidates { get; }
     public IReadOnlyList<Exception> Warnings { get; }
@@ -134,7 +137,7 @@ public sealed class CleanupReview
             if (member is FileSystemJunk path)
             {
                 path.ValidateForRemoval();
-                if (RecoveryData.IsProtectedPath(path.ReviewedPath))
+                if (ProtectedPath(path))
                     throw new IOException($"This item may contain personal data: {path.ReviewedPath}");
                 if (member.Source is ShortcutTarget shortcut) shortcut.Verify(path);
                 if (path.Path is DirectoryInfo)

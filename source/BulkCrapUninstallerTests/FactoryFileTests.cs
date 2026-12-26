@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -140,7 +141,8 @@ public sealed class FactoryFileTests
         _app.DisplayName = "ShareX";
         _app.Publisher = "ShareX Team";
         _app.DisplayVersion = "22.5.0";
-        var profile = _root.CreateSubdirectory("ShareX");
+        var documents = _root.CreateSubdirectory("Documents");
+        var profile = documents.CreateSubdirectory("ShareX");
         var logs = profile.CreateSubdirectory("Logs");
         File.WriteAllText(Path.Combine(profile.FullName, "ApplicationConfig.json"), "{}");
         File.WriteAllText(Path.Combine(profile.FullName, "History.db"), "not empty");
@@ -148,8 +150,24 @@ public sealed class FactoryFileTests
         const string log = "2025-11-01 10:00:00.000 - ShareX starting.\n2025-11-01 10:00:00.001 - Version: 22.5\n2025-11-01 10:00:00.002 - Build: Release\n";
         File.WriteAllText(Path.Combine(logs.FullName, "ShareX-Log-2025-11.txt"), log);
         File.WriteAllText(Path.Combine(logs.FullName, "ShareX-Log-2025-12.txt"), log + "private notes");
-        Capture();
+        FactoryFile.Capture(_app, _root.FullName, documents.FullName);
         Assert.HasCount(1, _app.FactoryFiles);
-        Assert.IsTrue(_app.FactoryFiles.Single().Review(_app)!.GetDisplayName().EndsWith("2025-11.txt", StringComparison.Ordinal));
+        var inventory = new InventorySnapshot([_other], true);
+        var review = Review(inventory);
+        var candidate = review.AutomaticItems.Single().GetDisplayName();
+        Assert.IsTrue(candidate.EndsWith("2025-11.txt", StringComparison.Ordinal));
+        Assert.IsTrue(RecoveryData.IsProtectedPath(candidate));
+        Assert.IsTrue(review.TryBeginRemoval(inventory, review.AutomaticItems, () => { }));
+        File.AppendAllText(candidate, "new note");
+        Assert.Throws<IOException>(() => review.Process(review.Actions.Single()));
+        Assert.IsTrue(File.Exists(candidate));
+    }
+
+    [TestMethod]
+    public void TheDocumentsExceptionDoesNotCoverBackupOrNestedDocuments()
+    {
+        var documents = _root.CreateSubdirectory("Documents").FullName;
+        foreach (var nested in new[] { "Backup", "Documents", "Unsaved", "Projects" })
+            Assert.IsTrue(RecoveryData.IsProtectedPath(Path.Combine(documents, "ShareX", nested, "History.db"), documents));
     }
 }
