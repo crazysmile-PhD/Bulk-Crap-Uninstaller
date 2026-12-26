@@ -126,6 +126,7 @@ function Invoke-Installer([string]$Exe,[string[]]$Arguments) {
 
 if ($Stage -eq 'Remove') {
     $state = Get-Content -Raw -LiteralPath "$Out\session.json" | ConvertFrom-Json
+    $App.Sha256 = $state.hash
     $reg = @(Get-Registration)
     if ($reg.Count -ne 1 -or $reg[0].key -ne $state.registration.key -or
         $reg[0].uninstall -ne $state.registration.uninstall) { throw 'Registration changed' }
@@ -208,7 +209,11 @@ Measure-Leftovers 'installed'
 if ($Repeated) {
     switch ($ProfileId) {
         'vscode' { Invoke-CodeUsage $exe }
-        'firefoxdev' { Invoke-BrowserUsage $exe }
+        'firefoxdev' {
+            $timer = [Diagnostics.Stopwatch]::StartNew()
+            Invoke-BrowserUsage $exe
+            $browserSeconds = [math]::Round($timer.Elapsed.TotalSeconds,1)
+        }
         default { Invoke-ElectronUsage $exe }
     }
     $watched = @($App.DefaultDir) + @($App.Data)
@@ -227,6 +232,12 @@ $activity = [ordered]@{ label=$App.Name; id=$env:BCU_APP_ID; pin=$App.Version; u
 if ($env:BCU_USE_DIALOG -eq '1') {
     $activity.uninstallArgs = $reg.uninstall -replace '^\s*"?(.+?\.exe)"?\s*',''
 }
+if ($ProfileId -eq 'firefoxdev') {
+    # Firefox launches a child process. Each measured page already required a verified, clean browser exit.
+    $activity.close = 'Window closed'
+    $activity.launchArgs = @('5 local audio library pages')
+    $activity.seconds = $browserSeconds
+} else {
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $appProcess=Start-Program $exe $App.LaunchArgs
 for ($s=0; $s -lt 15; $s++) {
@@ -286,6 +297,7 @@ foreach ($process in Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($
     }
 }
 Start-Sleep -Seconds 2
+}
 Write-Result 'session' $activity
 Write-Host ("SESSION " + ($activity | ConvertTo-Json -Compress -Depth 4))
 if ($ForcedRun -ne ($activity.close -eq 'Forced in test VM')) { throw 'The actual exit mode differed from the requested scenario.' }
@@ -306,6 +318,13 @@ if($Repeated) {
     $markers = @($draft,$note | ForEach-Object {Get-FileEvidence (Get-Item -LiteralPath $_)})
     Write-Result 'markers' $markers
     $docs = @(Get-ChildItem -LiteralPath $Scratch -Recurse -File | Where-Object { $_.Extension -in '.md','.drawio','.js','.yaml','.ps1' } | Get-FileHash)
+    if (Test-Path "$Out\electron-documents.json") {
+        $originals=@(Get-Content "$Out\electron-documents.json" -Raw | ConvertFrom-Json)
+        $docs=@(foreach ($original in $originals) {Get-FileHash -LiteralPath $original.Path})
+        $changedDuringUse=@($docs | Where-Object {$_.Hash -notin $originals.Hash}).Count
+        Write-Host "Document count $($docs.Count), $changedDuringUse modified by the application before uninstall"
+    }
+    Write-Result 'before-uninstall-documents' $docs
 }
 $installedDefaults = Get-InstalledDefaults $root
 Measure-Leftovers 'used'
@@ -316,7 +335,6 @@ if ($probeExit -ne 0) { throw "Comparison failed, exit $probeExit" }
 Measure-Leftovers 'final'
 Compare-FileEvidence $installedDefaults
 if($Repeated) {
-    if (Test-Path "$Out\electron-documents.json") { $docs=@(Get-Content "$Out\electron-documents.json" -Raw | ConvertFrom-Json) }
     foreach($document in $docs){ if((Get-FileHash -LiteralPath $document.Path).Hash -ne $document.Hash){throw 'A workspace document changed.'} }
-    Write-Host ('RESULT workspace ' + (@{preserved=$docs.Count} | ConvertTo-Json -Compress))
+    Write-Host ('RESULT workspace ' + (@{preserved=$docs.Count;modifiedBeforeUninstall=[int]$changedDuringUse} | ConvertTo-Json -Compress))
 }

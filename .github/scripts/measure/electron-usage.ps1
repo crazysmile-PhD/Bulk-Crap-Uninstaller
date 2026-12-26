@@ -136,8 +136,7 @@ function Invoke-ElectronUsage([string]$Exe) {
         $App.Sha256 = $sha
         Write-Result 'electron' $report
     }
-    foreach ($document in $documents) {
-        if ((Get-FileHash -LiteralPath $document.Path).Hash -ne $document.Hash) { throw 'Document changed.' }
-    }
+    # A program may rewrite line endings when opening an existing note. Capture the
+    # uninstall baseline after the last session, and separately report use-time changes.
     Write-Result 'electron-documents' $documents
 }

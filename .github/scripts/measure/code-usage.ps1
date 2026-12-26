@@ -99,4 +99,7 @@ function Invoke-CodeUsage([string]$Exe) {
         sessions=$sessions; packagesAfterInstall=$before; packagesAfterSessions=$retained
         cachedBytes=[long]($retained | Measure-Object bytes -Sum).Sum
     })
+    $App.Sha256=$upgrade.sha256
+    $App.Version=$upgrade.version
+    $App.Uri=$upgrade.uri
 }
