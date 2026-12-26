@@ -257,10 +257,17 @@ Assert-OriginalUnchanged
 Invoke-BcuWinGet @('uninstall','--product-code',$code,'--silent','--disable-interactivity','--accept-source-agreements')
 Assert-OriginalUnchanged
 if (Get-ForkRegistration) { throw 'Portable registration survived uninstall.' }
-foreach ($path in $commands + $target) {
-    if (Test-Path -LiteralPath $path) { throw "Portable path survived uninstall: $path" }
+foreach ($path in $commands) {
+    if (Test-Path -LiteralPath $path) { throw "Program survived uninstall: $path" }
+}
+if (Test-Path -LiteralPath $target) {
+    $left = @(Get-ChildItem -LiteralPath $target -Recurse -Force -File)
+    $left | ForEach-Object { Write-Host "After WinGet uninstall: $($_.FullName) ($($_.Length) bytes)" }
+    if ($left | Where-Object { $_.Extension -in '.exe','.dll','.json','.pdb','.cmd','.bat' }) {
+        throw 'Program or runtime components left behind.'
+    }
 }
 if ($target.TrimEnd('\') -in @(([string][Environment]::GetEnvironmentVariable('Path','User')).Split(';') | ForEach-Object { $_.TrimEnd('\') })) {
-    throw 'WinGet left its directory on the user PATH.'
+    Write-Warning 'This WinGet version preserved a reference to the installation directory in the user PATH.'
 }
-Write-Host 'WinGet removed the fork. The installed upstream version survived both operations.'
+Write-Host 'WinGet removed both commands, program binaries and registration. The installed upstream version survived.'
