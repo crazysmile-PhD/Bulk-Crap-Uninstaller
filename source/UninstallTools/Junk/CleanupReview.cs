@@ -9,6 +9,7 @@ using UninstallTools.Factory;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Junk.Finders.Misc;
+using UninstallTools.Junk.Finders.Registry;
 
 namespace UninstallTools.Junk;
 
@@ -53,6 +54,8 @@ public sealed class CleanupReview
                 {
                     RegistryRemoval.VerifyRegistration(registry);
                     _registry[registry] = RegistryReview.Capture(registry);
+                    if (afterUninstall && registry.Source is FileRegistration server && server.OrphanedServer(registry))
+                        _automaticServers.Add(registry);
                 }
                 else if (item is FileSystemJunk { Path: DirectoryInfo } folder)
                 {
@@ -93,11 +96,21 @@ public sealed class CleanupReview
     public IReadOnlyList<IJunkResult> Candidates { get; }
     public IReadOnlyList<Exception> Warnings { get; }
 
-    // Only individually verified files can bypass the checklist after a successful uninstall.
-    // Whole folders, registrations, user profiles and name-only hints still require review.
+    // Whole folders, uninstall registrations, startup entries and name-only hints stay manual.
     public IReadOnlyList<IJunkResult> AutomaticItems => !_afterUninstall || Warnings.Count != 0 ? [] :
-        Candidates.Where(item => item is FileSystemJunk { Path: FileInfo, Source: VerifiedCache or ProfileFile or FactoryFile or ShortcutTarget } &&
-            item.Confidence.HasDirectEvidence && item.Application is { } app && RemovalPolicy.CanSuggestByName(app)).ToArray();
+        Candidates.Where(item => item.Confidence.HasDirectEvidence && item.Application is { } app &&
+            RemovalPolicy.CanSuggestByName(app) &&
+            (item is FileSystemJunk { Path: FileInfo, Source: VerifiedCache or ProfileFile or FactoryFile or ShortcutTarget } ||
+             item is RegistryKeyJunk key && _registry[key] != null && VerifiedKey(key))).ToArray();
+
+    private bool VerifiedKey(RegistryKeyJunk key) =>
+        key is not RegistryValueJunk && (key.Source is OwnedRegistry ||
+            _automaticServers.Contains(key));
+
+    private readonly HashSet<RegistryKeyJunk> _automaticServers = new(ReferenceEqualityComparer.Instance);
+    private readonly List<string> _backups = [];
+    internal IReadOnlyList<string> RegistryBackups => _backups;
+    internal Func<RegistryKeyJunk, string> SaveRegistry { private get; init; } = AutomaticRegistryBackup.Save;
 
     public bool ShouldPreview(bool showLowConfidence) =>
         Candidates.Any(x => Warnings.Count > 0 || showLowConfidence || x.Confidence.RawConfidence >= 0);
@@ -152,12 +165,29 @@ public sealed class CleanupReview
             {
                 RegistryRemoval.VerifyRegistration(registry);
                 RegistryReview.Validate(registry, _registry[registry]);
+                VerifyServer(registry);
             }
+        }
+        if (_afterUninstall && item is RegistryKeyJunk key && key.Source is OwnedRegistry or FileRegistration)
+        {
+            // Export the actual deletion root. Check the reviewed snapshot and ownership
+            // on both sides of the write, even if a manual backup setting is disabled.
+            _backups.Add(SaveRegistry(key));
+            if (!_execution.Allows(key)) throw new IOException($"Registry ownership changed: {key.FullRegKeyPath}");
+            RegistryRemoval.VerifyRegistration(key);
+            RegistryReview.Validate(key, _registry[key]);
+            VerifyServer(key);
         }
         if (_attempted != null)
             foreach (var member in group) _attempted.Record(member);
         ((JunkResultBase)item).Delete();
         _removed.UnionWith(group);
+    }
+
+    private void VerifyServer(RegistryKeyJunk key)
+    {
+        if (_automaticServers.Contains(key) && key.Source is FileRegistration server && !server.OrphanedServer(key))
+            throw new IOException($"File registration is no longer orphaned: {key.FullRegKeyPath}");
     }
 
     public IReadOnlyCollection<ApplicationUninstallerEntry> CompletedApplications(
