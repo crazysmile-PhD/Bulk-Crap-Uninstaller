@@ -36,8 +36,11 @@ if (!(Get-Command winget.exe -ErrorAction SilentlyContinue) -or
     & powershell.exe -NoProfile -NonInteractive -Command {
         param($root, $arch)
         $ErrorActionPreference = 'Stop'
+        $ProgressPreference = 'SilentlyContinue'
         $deps = Get-ChildItem -LiteralPath "$root\$arch" -File | Where-Object Extension -In '.appx','.msix'
-        Add-AppxPackage -Path "$root\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle" -DependencyPath $deps.FullName
+        # Windows Web Experience may still hold a dependency on a new ARM64 runner.
+        # Only the disposable test VM may close applications to finish this update.
+        Add-AppxPackage -Path "$root\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle" -DependencyPath $deps.FullName -ForceApplicationShutdown
     } -Args $work,$Architecture
     if ($LASTEXITCODE) { throw 'Could not register Microsoft App Installer.' }
     $env:PATH += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"

@@ -31,3 +31,9 @@ Run `dotnet test source/BulkCrapUninstallerTests/BulkCrapUninstallerTests.csproj
 Add shared messages and images to the neutral `.resx` file. For resources marked `Accessor="internal"` or `Accessor="public"` in the project, the build generates static properties in `obj`. Use a C# identifier for each key. Dots in image keys become underscores in property names. Keep translations in the language-specific `.resx` files.
 
 Start with the [architecture guide](doc/architecture.md) for shared discovery and the [cleanup rules](doc/cleanup.md) for removal decisions. Keep the desktop and console on the same policy. Use disposable fixtures for tests that change files, applications or registry keys. Follow the [interaction checklist](doc/interaction.md) for UI changes.
+
+## WinGet releases
+
+The [WinGet workflow](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/workflows/winget.yml) prepares `crazysmile-PhD.BulkCrapUninstaller` on stable releases. You can also run it for a published tag. It uses the portable ZIPs because the MSI and the upstream installer share an installation path. The separate package exposes `bcu-crazysmile` and `bcu-crazysmile-console`. Close the original GUI before opening this fork because the two versions share a single-instance lock.
+
+After the x64 and ARM64 checks pass, download the WinGet artifact. Submit just the generated version directory in a [manifest pull request](https://github.com/microsoft/winget-pkgs/blob/master/doc/FirstContribution.md). The workflow has read-only repository access and does not submit changes to other repositories. Keep the upstream package ID and existing manifests untouched.
