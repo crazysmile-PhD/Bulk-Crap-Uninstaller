@@ -12,6 +12,7 @@ function Invoke-RegisteredDialog([string]$Exe, [string]$Command) {
     $info = [Diagnostics.ProcessStartInfo]::new($Exe, $argsText)
     $info.UseShellExecute = $false
     $info.WorkingDirectory = Split-Path -Parent $Exe
+    $existing = @(Get-Process | ForEach-Object Id)
     $owner = [Diagnostics.Process]::Start($info)
     $family = [Collections.Generic.HashSet[int]]::new()
     [void]$family.Add($owner.Id)
@@ -21,7 +22,9 @@ function Invoke-RegisteredDialog([string]$Exe, [string]$Command) {
     $lastClick = ''
     $empty = 0
     while ($timer.Elapsed.TotalSeconds -lt 75) {
-        Start-Sleep -Milliseconds 700
+        if (!$trace.actions.Count -and $env:BCU_APP_ID -eq 'firefoxdev') {
+            Start-Sleep -Milliseconds 100
+        } else { Start-Sleep -Milliseconds 700 }
         # NSIS, Inno Setup and Sumatra may copy themselves to TEMP and launch a child.
         $tasks = @(Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId)
         do {
@@ -30,8 +33,26 @@ function Invoke-RegisteredDialog([string]$Exe, [string]$Command) {
                 if ($family.Contains($task.ParentProcessId)) { [void]$family.Add($task.ProcessId) }
             }
         } while ($size -ne $family.Count)
+        if ($env:BCU_APP_ID -eq 'firefoxdev') {
+            # The helper can exit before a process snapshot sees the transient parent.
+            # On this isolated worker reattach only the newly started, visible uninstall wizard.
+            foreach ($task in Get-Process | Where-Object {
+                $_.Id -notin $existing -and !$family.Contains($_.Id) -and
+                $_.MainWindowTitle -eq 'Firefox Developer Edition Uninstall'
+            }) {
+                $bin = $task.Path
+                $temp = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) + '\'
+                if (!$bin -or ($bin -ne $Exe -and !$bin.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase))) {
+                    Write-Host "Unmatched wizard path: $bin"
+                    continue
+                }
+                Write-Host "Observed Firefox wizard after parent handoff: $bin"
+                [void]$family.Add($task.Id)
+            }
+        }
         $live = @($tasks | Where-Object { $family.Contains($_.ProcessId) } | ForEach-Object ProcessId)
         if (!$live.Count) {
+            if (!$trace.actions.Count -and $env:BCU_APP_ID -eq 'firefoxdev' -and $timer.Elapsed.TotalSeconds -lt 20) {continue}
             if (++$empty -ge 2) { break }
             continue
         }
