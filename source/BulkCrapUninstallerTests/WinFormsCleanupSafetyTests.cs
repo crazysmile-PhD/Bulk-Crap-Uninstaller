@@ -464,7 +464,8 @@ public sealed class WinFormsCleanupSafetyTests
 
     private FileInfo NewFile()
     {
-        var path = Path.Combine(_folder.FullName, Path.GetRandomFileName());
+        // A random three-letter extension can accidentally designate a protected document or backup.
+        var path = Path.Combine(_folder.FullName, Guid.NewGuid().ToString("N") + ".bin");
         File.WriteAllText(path, "test");
         return new FileInfo(path);
     }

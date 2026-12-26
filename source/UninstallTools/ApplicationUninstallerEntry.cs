@@ -60,8 +60,8 @@ namespace UninstallTools
         public string PublisherTrimmed => StringTools.PublisherName(Publisher);
 
         [XmlIgnore]
-        public bool QuietUninstallPossible => !string.IsNullOrWhiteSpace(QuietUninstallString) ||
-            CanGenerateMsiCommand;
+        public bool QuietUninstallPossible => CanGenerateMsiCommand ||
+            (!string.IsNullOrWhiteSpace(QuietUninstallString) && !Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(this));
 
         internal bool CanGenerateMsiCommand => UninstallerKind == UninstallerType.Msiexec &&
             BundleProviderKey != Guid.Empty && (!UninstallPossible || MsiCommand.Targets(UninstallString, BundleProviderKey));
@@ -199,6 +199,7 @@ namespace UninstallTools
 
         internal RegisteredAction? Registration { get; set; }
         internal Dictionary<string, Junk.Finders.Misc.ShortcutTarget>? InstallerLinks { get; set; }
+        internal IReadOnlyList<Junk.Finders.Drive.FactoryFile> FactoryFiles { get; set; } = [];
         internal string? RawDisplayName { get; set; }
 
         internal Icon? IconBitmap { get; set; }

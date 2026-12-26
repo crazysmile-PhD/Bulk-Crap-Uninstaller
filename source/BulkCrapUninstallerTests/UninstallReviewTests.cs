@@ -156,6 +156,11 @@ public sealed class UninstallReviewTests
             Assert.IsTrue(option.Visible);
             Assert.Contains("登錄機碼", option.Text);
             Assert.AreEqual("True", BulkCrapUninstaller.Properties.Settings.Default.Properties["DeepCleanup"]!.DefaultValue);
+            var recycle = window.Controls.Find("checkBoxAutoCleanVerifiedFiles", true).OfType<CheckBox>().Single();
+            Assert.IsTrue(recycle.Visible);
+            Assert.Contains("資源回收筒", recycle.Text);
+            Assert.AreEqual("True", BulkCrapUninstaller.Properties.Settings.Default.Properties["AutoCleanVerifiedFiles"]!.DefaultValue);
+            Assert.AreEqual(option.Checked, recycle.Enabled);
             WindowImage.Capture(window, "Deep-cleanup-option-zh-Hant.png");
             start.PerformClick();
             Assert.AreEqual(0, tabs.SelectedIndex);

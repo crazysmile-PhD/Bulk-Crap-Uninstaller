@@ -68,7 +68,7 @@ jobs:
       timeout-minutes: 4
       run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll deep-cleanup-fixture
 
-    - name: Review a folder without listing its executables and protect linked data
+    - name: Verify folder contents and protect inaccessible, changed and linked data
       timeout-minutes: 2
       run: dotnet source\BulkCrapUninstallerTests\bin\TestProbe.dll folder-fixture
 

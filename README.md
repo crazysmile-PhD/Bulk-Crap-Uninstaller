@@ -34,15 +34,15 @@ English and Traditional Chinese.
    the names and process IDs, and check only the processes you intend to end.
    **Force closing can lose unsaved work.** BCU continues when they exit.
 4. After a confirmed removal the desktop app runs a [deep scan](doc/cleanup.md)
-   by default. It checks for leftover app data, registry entries, broken
-   shortcuts and startup references. **Name match only** suggestions start
-   unchecked. Check them only after inspecting the paths. A checked folder
-   includes everything inside it, including personal settings and saves.
-   Cancel to leave the leftovers in place. The toolbar shows the last deep
-   scan's item counts when no applications are selected.
+   by default. It sends recognized installer caches, disposable cache files
+   and verified leftover shortcuts to the Recycle Bin. Other direct matches,
+   including registry entries, still open the review. For a full checklist,
+   turn off **Automatically recycle verified caches and leftover shortcuts**
+   in the wizard's Settings tab. Inspect folders before selecting them.
+   The toolbar shows the last scan's counts when no apps are selected.
 
-A confirmed installation directory can be reviewed as one item without a
-list of its executables. Portable discovery, measuring missing sizes and
+BCU skips folders it cannot fully review or that contain recognized recovery
+data. Portable discovery, measuring missing sizes and
 generating quiet commands are optional. Windows Update opens in Windows Settings.
 
 ### Preview from a terminal
