@@ -55,16 +55,26 @@ function Get-ForkRegistration {
     Get-ItemProperty -Path "HKCU:\$arp\${id}_*" -ErrorAction SilentlyContinue
 }
 
+function Get-OriginalState {
+    $key = Get-Item -LiteralPath $legacy
+    foreach ($name in ($key.GetValueNames() | Sort-Object)) {
+        "Registry | $name | $($key.GetValueKind($name)) | $($key.GetValue($name) | ConvertTo-Json -Compress)"
+    }
+    $items = Get-ChildItem -LiteralPath $original, $group -File -Recurse -Force | Sort-Object FullName
+    foreach ($item in $items) {
+        "File | $($item.FullName) | $((Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash)"
+    }
+}
+
 function Assert-OriginalUnchanged {
-    $entry = Get-ItemProperty -LiteralPath $legacy
-    if ($entry.DisplayName -ne 'BCUninstaller' -or $entry.DisplayVersion -ne '6.3.0.0' -or
-        $entry.UninstallString -ne "$original\unins000.exe" -or
-        @(Get-ChildItem -LiteralPath $original -Force).Count -ne 3) {
-        throw 'Original Inno Setup registration or directory changed.'
+    $current = @(Get-OriginalState)
+    $diff = Compare-Object -ReferenceObject $baseline -DifferenceObject $current
+    if ($diff) {
+        $diff | Format-List
+        throw 'The original installation changed.'
     }
-    foreach ($path in $markers) {
-        if ((Get-Content -LiteralPath $path -Raw) -cne $sentinel) { throw "Original file changed: $path" }
-    }
+    Invoke-BcuWinGet @('list','--id','Klocman.BulkCrapUninstaller','--exact','--source','winget','--disable-interactivity','--accept-source-agreements')
+    Write-Host "Intact upstream 6.3 after fork operation: $numFiles files (including $numLinks Start menu links) and $numValues uninstall values match."
 }
 
 Invoke-BcuWinGet @('--version')
@@ -74,17 +84,22 @@ foreach ($path in $legacy,$original,$group,"$group.lnk","$links\bcu-crazysmile.e
     if (Test-Path -LiteralPath $path) { throw "Fixture path already exists: $path" }
 }
 
-# Inert markers only, in previously unused locations on a single-use VM.
-$sentinel = [guid]::NewGuid().ToString()
-$markers = "$original\BCUninstaller.exe","$original\BCUninstaller.settings","$original\CustomNotes.xml","$group\BCUninstaller.lnk"
-New-Item -ItemType Directory -Path $original,$group | Out-Null
-foreach ($path in $markers) { Set-Content -LiteralPath $path -Value $sentinel -NoNewline }
-New-Item -Path $legacy | Out-Null
-Set-ItemProperty -LiteralPath $legacy -Name DisplayName -Value 'BCUninstaller'
-Set-ItemProperty -LiteralPath $legacy -Name DisplayVersion -Value '6.3.0.0'
-Set-ItemProperty -LiteralPath $legacy -Name Publisher -Value 'Marcin Szeniak'
-Set-ItemProperty -LiteralPath $legacy -Name UninstallString -Value "$original\unins000.exe"
-Assert-OriginalUnchanged
+Invoke-BcuWinGet @('install','--id','Klocman.BulkCrapUninstaller','--exact','--version','6.3.0.0','--source','winget',
+    '--silent','--disable-interactivity','--accept-source-agreements','--accept-package-agreements')
+if (Get-ForkRegistration) { throw 'Unexpected registration before installing fork.' }
+$roots = @($env:ProgramFiles, [Environment]::GetFolderPath('ProgramFilesX86')) | Select-Object -Unique
+$original = $roots | ForEach-Object { Join-Path $_ 'BCUninstaller' } | Where-Object { Test-Path -LiteralPath "$_\BCUninstaller.exe" } | Select-Object -First 1
+if (!$original) { throw 'Missing upstream executable.' }
+if (!(Test-Path -LiteralPath $legacy)) { $legacy = $legacy.Replace('SOFTWARE\Microsoft','SOFTWARE\WOW6432Node\Microsoft') }
+$upstream = Get-ItemProperty -LiteralPath $legacy
+if (!$upstream.UninstallString -or !$upstream.DisplayName) { throw 'Missing upstream registration.' }
+if (!(Test-Path -LiteralPath $group)) { $group = Join-Path ([Environment]::GetFolderPath('Programs')) 'BCUninstaller' }
+$baseline = @(Get-OriginalState)
+$numFiles = @($baseline | Where-Object { $_.StartsWith('File |') }).Count
+$numLinks = @($baseline | Where-Object { $_.StartsWith('File |') -and $_.Contains('.lnk |') }).Count
+$numValues = $baseline.Count - $numFiles
+if ($numFiles -lt 10 -or $numLinks -lt 1 -or $numValues -lt 2) { throw 'Incomplete reference installation.' }
+Write-Host "Upstream $($upstream.DisplayName) $($upstream.DisplayVersion) at $original and $legacy verified before installing the fork."
 
 Invoke-BcuWinGet @('settings','--enable','LocalManifestFiles')
 try {
@@ -132,4 +147,4 @@ if (Get-ForkRegistration) { throw 'Portable registration survived uninstall.' }
 foreach ($path in $commands + $target) {
     if (Test-Path -LiteralPath $path) { throw "Portable path survived uninstall: $path" }
 }
-Write-Host 'WinGet removed the fork. The original Inno Setup markers survived both operations.'
+Write-Host 'WinGet removed the fork. The installed upstream version survived both operations.'
