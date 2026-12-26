@@ -7,6 +7,14 @@ using System.Runtime.InteropServices;
 // controls without sending keystrokes to a foreground or unrelated window.
 public static class UninstallDialog
 {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint GetLongPathName(string input, StringBuilder output, uint capacity);
+    public static string FullPath(string input)
+    {
+        var buffer = new StringBuilder(32768);
+        uint n = GetLongPathName(input, buffer, (uint)buffer.Capacity);
+        return n > 0 && n < buffer.Capacity ? buffer.ToString() : "";
+    }
     private delegate bool Visitor(IntPtr hwnd, IntPtr parameter);
     [DllImport("user32")] private static extern bool EnumWindows(Visitor callback, IntPtr value);
     [DllImport("user32")] private static extern bool EnumChildWindows(IntPtr parent, Visitor callback, IntPtr value);

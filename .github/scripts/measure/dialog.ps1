@@ -40,9 +40,12 @@ function Invoke-RegisteredDialog([string]$Exe, [string]$Command) {
                 $_.Id -notin $existing -and !$family.Contains($_.Id) -and
                 $_.MainWindowTitle -eq 'Firefox Developer Edition Uninstall'
             }) {
-                $bin = $task.Path
-                $temp = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) + '\'
-                if (!$bin -or ($bin -ne $Exe -and !$bin.StartsWith($temp,[StringComparison]::OrdinalIgnoreCase))) {
+                $bin = [UninstallDialog]::FullPath($task.Path)
+                $temp = [UninstallDialog]::FullPath("$env:LOCALAPPDATA\Temp")
+                $workerTemp = [UninstallDialog]::FullPath([IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()))
+                $allowed = $bin -and $bin -match '\\~nsu\w+\.tmp\\Un_\w+\.exe$' -and
+                    [IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName($bin)) -in @($temp,$workerTemp)
+                if (!$bin -or ($bin -ne $Exe -and !$allowed)) {
                     Write-Host "Unmatched wizard path: $bin"
                     continue
                 }
