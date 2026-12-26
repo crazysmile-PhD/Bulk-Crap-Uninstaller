@@ -62,6 +62,9 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
             if (shortcut.ProductCode != Guid.Empty)
                 return MsiProduct.IsMissing(shortcut.ProductCode) && _locations.Allows(link.ReviewedPath, directory: false);
         }
+        if (item.Source is OwnedRegistry &&
+            (item.Application is not { } registryOwner || (registryOwner.CapturedRegistryRoot ?? registryOwner.ConfirmedInstallLocation) is not { } root ||
+             !_locations.Allows(root, directory: true) || !_owners.HasExclusiveFolder(registryOwner, root))) return false;
         if (item.Source is FileRegistration or ShortcutTarget or TargetedReferences &&
             (item.Application is not { } owner || !_locations.Allows(owner.ConfirmedInstallLocation, directory: true) ||
              !_owners.HasExclusiveFolder(owner))) return false;

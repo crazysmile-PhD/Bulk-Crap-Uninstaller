@@ -76,7 +76,17 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
         if (TargetedReferences.SafeName(target.Publisher)) publishers.Add(target.Publisher);
         if (TargetedReferences.SafeName(target.PublisherTrimmed)) publishers.Add(target.PublisherTrimmed);
 
-        foreach (var name in TargetedReferences.ProductNames(target, null))
+        var products = TargetedReferences.ProductNames(target, null);
+        if (target.CapturedRegistryRoot != null && target.DisplayIcon is { } executable)
+        {
+            // A verified executable may supply the profile name when the display
+            // name also contains a version or edition. Do not guess publisher roots.
+            var stem = Path.GetFileNameWithoutExtension(executable);
+            if (TargetedReferences.SafeName(stem) && stem.Length >= 4 &&
+                target.DisplayName.StartsWith(stem, StringComparison.OrdinalIgnoreCase))
+                products.Add(stem);
+        }
+        foreach (var name in products)
         {
             var normalized = Normalize(name);
             if (normalized.Length < 3 || SharedNames.Contains(normalized) || HasOtherOwner(normalized, target))

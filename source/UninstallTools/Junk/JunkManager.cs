@@ -80,7 +80,7 @@ namespace UninstallTools.Junk
                 : CreateDefaultJunkScanners(programFileRoots);
             if (mode == JunkSearchMode.Deep)
             {
-                scanners = scanners.Append(new ApplicationDataHints(batch, UninstallToolsGlobalConfig.ApplicationDataDirs)
+                scanners = scanners.Prepend(new OwnedRegistry(batch)).Append(new ApplicationDataHints(batch, UninstallToolsGlobalConfig.ApplicationDataDirs)
                 {
                     IncludeProfileData = includeProfileData
                 });

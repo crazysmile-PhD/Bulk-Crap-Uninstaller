@@ -54,6 +54,9 @@ internal static class RegistryRemoval
                        string.Equals(item.RegKeyName, app.RegistryKeyName, IgnoreCase);
         }
 
+        // Only the dedicated, shape-checked rule can authorize a protocol or App Paths key.
+        if (item.Source is OwnedRegistry) return OwnedRegistry.Matches(item);
+
         var key = RegistryTools.StripKeyRoot(path);
         var normalized = key.Replace(@"SOFTWARE\Wow6432Node\", @"SOFTWARE\", IgnoreCase);
         foreach (var root in WindowsOwned)
@@ -72,6 +75,8 @@ internal static class RegistryRemoval
 
     internal static void VerifyRegistration(RegistryKeyJunk item)
     {
+        if (item.Source is OwnedRegistry && !OwnedRegistry.Matches(item))
+            throw new IOException($"Registry ownership changed: {item.FullRegKeyPath}");
         if (item.Source is RegistryNameHints)
         {
             using var leaf = item.OpenRegKey();

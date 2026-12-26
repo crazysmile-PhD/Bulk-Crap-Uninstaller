@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
@@ -24,15 +25,7 @@ public static class RegistryBackup
                 if (string.IsNullOrWhiteSpace(path)) continue;
                 if (RegistryTools.StripKeyRoot(path).Length == 0)
                     throw new IOException("A registry backup must specify a subkey.");
-                using var key = Open(path);
-                RegistryTree.Visit(key, current =>
-                {
-                    if (!seen.Add(current.Name)) return;
-                    Section(writer, current.Name);
-                    var names = current.GetValueNames();
-                    Array.Sort(names, StringComparer.Ordinal);
-                    foreach (var name in names) Value(writer, current, name);
-                });
+                WriteTree(writer, path, seen);
             }
             if (seen.Count == 0) throw new IOException("No registry keys were selected.");
         });
@@ -41,29 +34,67 @@ public static class RegistryBackup
     public static void ExportValue(string destination, string path, string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        using var key = Open(path);
+        Write(destination, false, writer => WriteValue(writer, path, name));
+    }
+
+    // A null name exports the entire key. An empty name selects only its default value.
+    internal static void ExportVerified(string destination, string path, string? valueName)
+    {
+        if (RegistryTools.StripKeyRoot(path).Length == 0)
+            throw new IOException("A registry backup must specify a subkey.");
         Write(destination, false, writer =>
         {
-            Section(writer, key.Name);
-            Value(writer, key, name);
+            if (valueName == null) WriteTree(writer, path, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+            else WriteValue(writer, path, valueName);
+        }, verify: true);
+    }
+
+    private static void WriteTree(TextWriter writer, string path, HashSet<string> seen)
+    {
+        using var key = Open(path);
+        RegistryTree.Visit(key, current =>
+        {
+            if (!seen.Add(current.Name)) return;
+            Section(writer, current.Name);
+            var names = current.GetValueNames();
+            Array.Sort(names, StringComparer.Ordinal);
+            foreach (var name in names) Value(writer, current, name);
         });
+    }
+
+    private static void WriteValue(TextWriter writer, string path, string name)
+    {
+        using var key = Open(path);
+        Section(writer, key.Name);
+        Value(writer, key, name);
     }
 
     private static RegistryKey Open(string path) =>
         RegistryTools.OpenRegistryKey(path) ?? throw new IOException($"Cannot back up missing registry key {path}.");
 
-    private static void Write(string destination, bool overwrite, Action<TextWriter> export)
+    private static void Write(string destination, bool overwrite, Action<TextWriter> export, bool verify = false)
     {
         var path = Path.GetFullPath(destination);
         var temporary = Path.Combine(Path.GetDirectoryName(path) ?? throw new IOException(), Path.GetRandomFileName());
-        using var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        using var file = new FileStream(temporary, FileMode.CreateNew, verify ? FileAccess.ReadWrite : FileAccess.Write, FileShare.None);
         try
         {
-            using (var writer = new StreamWriter(file, Encoding.Unicode))
+            Format(file);
+            if (verify)
             {
-                writer.WriteLine("Windows Registry Editor Version 5.00");
-                export(writer);
+                // Flush to disk and compare to an independent, fresh registry read
+                // while the staging file is still exclusively held.
+                file.Flush(flushToDisk: true);
+                file.Position = 0;
+                var actual = SHA256.HashData(file);
+                using var expected = SHA256.Create();
+                using var digest = new CryptoStream(Stream.Null, expected, CryptoStreamMode.Write);
+                Format(digest);
+                digest.FlushFinalBlock();
+                if (!actual.AsSpan().SequenceEqual(expected.Hash))
+                    throw new IOException("Registry backup differs from the current registry contents.");
             }
+            file.Close();
             File.Move(temporary, path, overwrite);
         }
         catch
@@ -71,6 +102,13 @@ public static class RegistryBackup
             file.Close();
             File.Delete(temporary);
             throw;
+        }
+
+        void Format(Stream output)
+        {
+            using var writer = new StreamWriter(output, Encoding.Unicode, leaveOpen: true);
+            writer.WriteLine("Windows Registry Editor Version 5.00");
+            export(writer);
         }
     }
 

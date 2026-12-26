@@ -22,6 +22,23 @@ internal sealed record FileRegistration(string Key, string File, string? Value, 
         (Value == null ? item is not RegistryValueJunk : item is RegistryValueJunk value && value.ValueName == Value) &&
         PathTools.IsFilesystemPathInsideBasePath(item.Application?.ConfirmedInstallLocation, File, false);
 
+    internal bool OrphanedServer(RegistryKeyJunk item)
+    {
+        if (Value != null || !Describes(item) || !WindowsCommands.IsDrivePath(File) ||
+            !string.Equals(Path.GetFullPath(File), File, StringComparison.OrdinalIgnoreCase)) return false;
+        try
+        {
+            if (!OwnedRegistry.NoLinks(Key) || FileSystemGuard.HasLink(File)) return false;
+            using var key = item.OpenRegKey();
+            if (key == null || ReadServer(key) != this ||
+                key.GetValue("ThreadingModel") is not (null or "Both" or "Apartment" or "Free" or "Neutral")) return false;
+            try { _ = System.IO.File.GetAttributes(File); }
+            catch (Exception missing) when (missing is FileNotFoundException or DirectoryNotFoundException) { return true; }
+        }
+        catch (Exception error) when (ExternalFailure.Path(error) || error is InvalidDataException) { return false; }
+        return false;
+    }
+
     internal void Verify(RegistryKeyJunk item)
     {
         using var key = item.OpenRegKey();

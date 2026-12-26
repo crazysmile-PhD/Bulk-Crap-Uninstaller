@@ -197,6 +197,7 @@ namespace UninstallTools
             }
         }
 
+        internal string? CapturedRegistryRoot { get; set; }
         internal RegisteredAction? Registration { get; set; }
         internal Dictionary<string, Junk.Finders.Misc.ShortcutTarget>? InstallerLinks { get; set; }
         internal IReadOnlyList<Junk.Finders.Drive.FactoryFile> FactoryFiles { get; set; } = [];
