@@ -31,7 +31,37 @@ internal static class RealAppProbe
         {
             ["interactive"] = Environment.UserInteractive, ["verified"] = false, ["error"] = null
         };
-        void Save() => File.WriteAllText(output, report.ToJsonString());
+        void Save()
+        {
+            File.WriteAllText(output, report.ToJsonString());
+            var summary = new JsonObject();
+            foreach (var field in new[] { "name", "displayNameTrimmed", "version", "publisher", "installLocation",
+                         "interactive", "verified", "capturedDefaults", "error" })
+                summary[field] = report[field]?.DeepClone();
+            summary["startupWarningCount"] = report["startupWarnings"]?.AsArray().Count ?? 0;
+            foreach (var phase in new[] { "targeted", "deep", "final" })
+            {
+                if (report[phase] is not JsonObject scan) continue;
+                var items = scan["items"]!.AsArray();
+                var warnings = scan["warnings"]!.AsArray();
+                var samples = new JsonArray();
+                foreach (var warning in warnings.Take(2))
+                {
+                    var message = warning!.GetValue<string>();
+                    samples.Add(message[..Math.Min(message.Length, 150)]);
+                }
+                summary[phase] = new JsonObject
+                {
+                    ["elapsedMs"] = scan["elapsedMs"]?.DeepClone(), ["candidates"] = items.Count,
+                    ["automatic"] = items.Count(item => item!["automatic"]!.GetValue<bool>()),
+                    ["selected"] = scan["selected"]?.DeepClone(),
+                    ["removed"] = items.Count(item => item!["removed"]!.GetValue<bool>()),
+                    ["errors"] = items.Count(item => item!["error"] != null),
+                    ["warningCount"] = warnings.Count, ["warnings"] = samples
+                };
+            }
+            File.WriteAllText(Path.Combine(directory, "probe-summary.json"), summary.ToJsonString());
+        }
 
         try
         {
@@ -102,8 +132,9 @@ internal static class RealAppProbe
                     else
                         warnings.Add($"Automatic item excluded by the test boundary: {item.GetDisplayName()}");
                 }
+                result["selected"] = selected.Count;
                 Save();
-                Console.WriteLine($"REALAPP {target.DisplayName} | {phase}: {result.ToJsonString()}");
+                Console.WriteLine($"REALAPP {phase} candidates={items.Count} selected={selected.Count} warnings={warnings.Count}");
                 if (selected.Count == 0) return;
                 if (!review.TryBeginRemoval(inventory, selected.Keys.ToArray(), () => { }))
                 {
@@ -130,7 +161,7 @@ internal static class RealAppProbe
                     };
                 }
                 Save();
-                Console.WriteLine($"REALAPP {target.DisplayName} | {phase} processed: {items.ToJsonString()}");
+                Console.WriteLine($"REALAPP {phase} actions={review.Actions.Count}");
             }
 
             Check("targeted", JunkSearchMode.Targeted);

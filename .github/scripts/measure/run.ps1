@@ -7,10 +7,14 @@ $Scratch = Join-Path $env:RUNNER_TEMP 'bcu-usage'
 $Out = Join-Path $env:GITHUB_WORKSPACE 'measurements'
 $Profiles = @{}
 . "$PSScriptRoot\profiles.ps1"
+. "$PSScriptRoot\browser-usage.ps1"
+. "$PSScriptRoot\code-usage.ps1"
+. "$PSScriptRoot\electron-usage.ps1"
 . "$PSScriptRoot\evidence.ps1"
 $ForcedRun = $env:BCU_APP_ID -eq 'audacity-forced'
 $CustomRun = $env:BCU_APP_ID -in 'sharex-custom','notepadplusplus-custom','audacity-custom'
 $ProfileId = if ($ForcedRun) { 'audacity' } elseif ($CustomRun) { $env:BCU_APP_ID -replace '-custom$','' } else { $env:BCU_APP_ID }
+$Repeated=$ProfileId -in 'obsidian','drawio','vscode','firefoxdev'
 $App = $Profiles[$ProfileId]
 if (!$App) { throw 'Unknown app profile' }
 
@@ -91,7 +95,7 @@ function Measure-Leftovers([string]$Name) {
         values=[int]($keys | Measure-Object values -Sum).Sum
     }
     if ($capture) {
-        if ($CustomRun) {
+        if ($CustomRun -or $Repeated) {
             $markers = Get-Content -Raw -LiteralPath "$Out\markers.json" | ConvertFrom-Json
             foreach ($marker in $markers) {
                 $entry = $inventory.Find({ param($item) $item.path -eq $marker.path })
@@ -154,6 +158,7 @@ if ($Stage -in 'Direct','Final') {
 New-Item -ItemType Directory -Path $Out,$Scratch | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot\run.ps1","$PSScriptRoot\profiles.ps1" -Destination $Out
 Copy-Item -LiteralPath "$PSScriptRoot\evidence.ps1" -Destination $Out
+Copy-Item -LiteralPath "$PSScriptRoot\browser-usage.ps1","$PSScriptRoot\code-usage.ps1","$PSScriptRoot\electron-usage.ps1" -Destination $Out
 Copy-Item -LiteralPath "$PSScriptRoot\dialog.ps1","$PSScriptRoot\UninstallDialog.cs" -Destination $Out
 . "$PSScriptRoot\inputs.ps1"
 $pre = @(Get-Registration)
@@ -200,6 +205,21 @@ if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Cannot find app at $
 $newLinks = @(Get-Shortcuts | Where-Object { $_ -notin $links })
 Write-Result 'allow' ([ordered]@{folders=$watched; keys=$keys; files=$newLinks})
 Measure-Leftovers 'installed'
+if ($Repeated) {
+    switch ($ProfileId) {
+        'vscode' { Invoke-CodeUsage $exe }
+        'firefoxdev' { Invoke-BrowserUsage $exe }
+        default { Invoke-ElectronUsage $exe }
+    }
+    $watched = @($App.DefaultDir) + @($App.Data)
+    $newLinks = @(Get-Shortcuts | Where-Object { $_ -notin $links })
+    Write-Result 'allow' ([ordered]@{folders=$watched; keys=$keys; files=$newLinks})
+    $hash=$App.Sha256
+    $reg = @(Get-Registration)
+    if ($reg.Count -ne 1) { throw 'Ambiguous or missing registration after usage.' }
+    $reg=$reg[0]
+    Write-Host ('REGISTRATION ' + ($reg | ConvertTo-Json -Compress))
+}
 $activity = [ordered]@{ label=$App.Name; id=$env:BCU_APP_ID; pin=$App.Version; uri=$App.Uri; hash=$hash;
     registration=$reg; installDir=$root; exe=$exe; version=(Get-Item -LiteralPath $exe).VersionInfo.ProductVersion;
     launchArgs=$App.LaunchArgs; uninstallArgs=$App.UninstallArgs; system=[Environment]::OSVersion.VersionString;
@@ -276,11 +296,27 @@ if ($CustomRun) {
     if ($markers.Count -ne $expected[$ProfileId]) { throw 'Missing custom test files.' }
     Write-Result 'markers' $markers
 }
+if($Repeated) {
+    $draftRoot=Join-Path $App.Data[0] 'Backups'
+    [void][IO.Directory]::CreateDirectory($draftRoot)
+    $draft=Join-Path $draftRoot 'unsaved-draft.txt'
+    [IO.File]::WriteAllText($draft,'Synthetic unsaved work')
+    $note=Join-Path $App.Data[0] 'personal-notes.md'
+    [IO.File]::WriteAllText($note,'A personal note in an application profile')
+    $markers = @($draft,$note | ForEach-Object {Get-FileEvidence (Get-Item -LiteralPath $_)})
+    Write-Result 'markers' $markers
+    $docs = @(Get-ChildItem -LiteralPath $Scratch -Recurse -File | Where-Object { $_.Extension -in '.md','.drawio','.js','.yaml','.ps1' } | Get-FileHash)
+}
 $installedDefaults = Get-InstalledDefaults $root
 Measure-Leftovers 'used'
 dotnet "$env:GITHUB_WORKSPACE\source\TestProbe\bin\TestProbe.dll" real-app-probe $reg.key "$Out\run.ps1"
 $probeExit = $LASTEXITCODE
-if (Test-Path -LiteralPath "$Out\probe.json") { Write-Host ('PROBE ' + (Get-Content "$Out\probe.json" -Raw)) }
+if (Test-Path -LiteralPath "$Out\probe-summary.json") { Write-Host ('PROBE ' + (Get-Content "$Out\probe-summary.json" -Raw)) }
 if ($probeExit -ne 0) { throw "Comparison failed, exit $probeExit" }
 Measure-Leftovers 'final'
 Compare-FileEvidence $installedDefaults
+if($Repeated) {
+    if (Test-Path "$Out\electron-documents.json") { $docs=@(Get-Content "$Out\electron-documents.json" -Raw | ConvertFrom-Json) }
+    foreach($document in $docs){ if((Get-FileHash -LiteralPath $document.Path).Hash -ne $document.Hash){throw 'A workspace document changed.'} }
+    Write-Host ('RESULT workspace ' + (@{preserved=$docs.Count} | ConvertTo-Json -Compress))
+}

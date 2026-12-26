@@ -2,10 +2,12 @@ function Invoke-RegisteredDialog([string]$Exe, [string]$Command) {
     if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Isolated VM required' }
     $argsText = switch ($env:BCU_APP_ID) {
         'obsidian' { '/currentuser' }
+        'drawio' { '/allusers' }
         'sumatrapdf' { '-uninstall -all-users' }
         default { '' }
     }
-    if ($Command -ne ('"' + $Exe + '" ' + $argsText).Trim()) { throw 'Unexpected registered uninstall command' }
+    if ($Command -eq ('"' + $Exe + '"') -or $Command -eq $Exe) { $argsText = '' }
+    elseif ($Command -ne ('"' + $Exe + '" ' + $argsText).Trim()) { throw "Unexpected registered uninstall command $Command" }
     Add-Type -Path "$PSScriptRoot\UninstallDialog.cs"
     $info = [Diagnostics.ProcessStartInfo]::new($Exe, $argsText)
     $info.UseShellExecute = $false
