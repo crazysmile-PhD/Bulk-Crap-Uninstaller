@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(contains(github.event.head_commit.message, '[archive-trial]') && '["winrar"]' || '["brave","codium","image","pdf","sublime","vlc","winrar"]') }}
+        app: ${{ fromJSON(contains(github.event.head_commit.message, '[reader-trial]') && '["pdf"]' || '["brave","codium","image","pdf","sublime","vlc","winrar"]') }}
     env:
       BCU_APP_ID: ${{ matrix.app }}
     steps:

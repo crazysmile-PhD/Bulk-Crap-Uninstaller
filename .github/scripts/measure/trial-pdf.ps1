@@ -90,8 +90,8 @@ function Invoke-UsageTrial([string]$exe,[string]$installDir,[string]$documents) 
             foreach ($tick in 1..48) {
                 Start-Sleep -Milliseconds 250
                 if ($p.HasExited) { throw "Viewer quit before loading $name" }
-                $view=[UninstallDialog]::Visible([int[]]@($p.Id)) | Where-Object TopLevel | Select-Object -First 1
-                if ($view -and (Test-Path -LiteralPath $settings) -and [IO.File]::ReadAllText($settings).Contains($name)) { break }
+                $view=[UninstallDialog]::Visible([int[]]@($p.Id)) | Where-Object { $_.TopLevel -and $_.Class -eq 'SUMATRA_PDF_FRAME' -and $_.Text.Contains($name) } | Select-Object -First 1
+                if ($view) { break }
             }
             if (!$view) { throw "No reader window for $name" }
             $title = $view.Class+' '+$view.Text
