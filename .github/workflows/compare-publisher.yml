@@ -8,11 +8,11 @@ jobs:
   compare:
     name: ${{ matrix.app }} on a clean x64 VM
     runs-on: windows-2025
-    timeout-minutes: 12
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        app: [sumatrapdf, vlc, notepadplusplus, audacity, obsidian, sharex]
+        app: [sumatrapdf, vlc, notepadplusplus, audacity, obsidian, sharex, audacity-forced]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -20,9 +20,9 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Build probe against the unchanged PR 20 cleanup engine
+      - name: Build probe against the default cleanup engine
         run: dotnet build source/TestProbe/TestProbe.csproj -c Release -warnaserror
-      - name: Install, launch, uninstall and measure
+      - name: Compare interactive publisher uninstall with automatic cleanup
         shell: pwsh
         env:
           BCU_APP_ID: ${{ matrix.app }}

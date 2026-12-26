@@ -43,6 +43,8 @@ internal static class RealAppProbe
                 throw new InvalidDataException("The test registration is not an eligible installed product.");
 
             report["name"] = target.DisplayName;
+            report["displayNameTrimmed"] = target.DisplayNameTrimmed;
+            report["publisher"] = target.Publisher;
             report["version"] = target.DisplayVersion;
             report["installLocation"] = target.ConfirmedInstallLocation;
             var startupWarnings = new JsonArray();
@@ -70,7 +72,7 @@ internal static class RealAppProbe
             report["verified"] = true;
             Save();
 
-            void Check(string phase, JunkSearchMode mode, bool? direct)
+            void Check(string phase, JunkSearchMode mode, bool applyDefaults = false)
             {
                 var remaining = Inventory();
                 var inventory = new InventorySnapshot(remaining, true);
@@ -85,13 +87,18 @@ internal static class RealAppProbe
                     ["elapsedMs"] = timer.ElapsedMilliseconds, ["warnings"] = warnings, ["items"] = items
                 };
                 report[phase] = result;
+                var automatic = new HashSet<IJunkResult>(review.AutomaticItems, ReferenceEqualityComparer.Instance);
                 var selected = new Dictionary<IJunkResult, JsonObject>(ReferenceEqualityComparer.Instance);
                 foreach (var item in review.Candidates)
                 {
                     var data = Inspect(item, allow);
+                    data["automatic"] = automatic.Contains(item);
                     items.Add(data);
-                    if (direct == item.Confidence.HasDirectEvidence && data["allowed"]!.GetValue<bool>() &&
-                        data["error"] == null && item.Application == target) selected.Add(item, data);
+                    if (!applyDefaults || !automatic.Contains(item)) continue;
+                    if (data["allowed"]!.GetValue<bool>() && data["error"] == null && item.Application == target)
+                        selected.Add(item, data);
+                    else
+                        warnings.Add($"Automatic item excluded by the test boundary: {item.GetDisplayName()}");
                 }
                 Save();
                 Console.WriteLine($"REALAPP {target.DisplayName} | {phase}: {result.ToJsonString()}");
@@ -124,11 +131,10 @@ internal static class RealAppProbe
                 Console.WriteLine($"REALAPP {target.DisplayName} | {phase} processed: {items.ToJsonString()}");
             }
 
-            Check("targeted", JunkSearchMode.Targeted, null);
-            Check("deep", JunkSearchMode.Deep, true);
+            Check("targeted", JunkSearchMode.Targeted);
+            Check("deep", JunkSearchMode.Deep, applyDefaults: true);
             RunStage("Direct");
-            Check("optional", JunkSearchMode.Deep, false);
-            Check("final", JunkSearchMode.Deep, null);
+            Check("final", JunkSearchMode.Deep);
             return 0;
         }
         catch (Exception error) when (error is not OperationCanceledException)
@@ -153,6 +159,7 @@ internal static class RealAppProbe
         var result = new JsonObject
         {
             ["path"] = item.GetDisplayName(),
+            ["source"] = item.Source?.GetType().Name,
             ["kind"] = item switch
             {
                 FileSystemJunk { Path: DirectoryInfo } => "folder",

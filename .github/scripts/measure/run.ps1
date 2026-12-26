@@ -7,11 +7,13 @@ $Scratch = Join-Path $env:RUNNER_TEMP 'bcu-usage'
 $Out = Join-Path $env:GITHUB_WORKSPACE 'measurements'
 $Profiles = @{}
 . "$PSScriptRoot\profiles.ps1"
-$App = $Profiles[$env:BCU_APP_ID]
+. "$PSScriptRoot\evidence.ps1"
+$ForcedRun = $env:BCU_APP_ID -eq 'audacity-forced'
+$App = if ($ForcedRun) { $Profiles['audacity'] } else { $Profiles[$env:BCU_APP_ID] }
 if (!$App) { throw 'Unknown app profile' }
 
 function Write-Result($Name,$Value) {
-    $Value | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$Out\$Name.json" -Encoding utf8
+    ConvertTo-Json -InputObject $Value -Depth 12 | Set-Content -LiteralPath "$Out\$Name.json" -Encoding utf8
 }
 function Get-Registration {
     foreach ($parent in 'HKCU:\Software','HKLM:\Software','HKLM:\Software\WOW6432Node','HKCU:\Software\WOW6432Node') {
@@ -38,6 +40,8 @@ function Get-Shortcuts {
 }
 function Measure-Leftovers([string]$Name) {
     $plan = Get-Content -Raw -LiteralPath "$Out\allow.json" | ConvertFrom-Json
+    $capture = $Name -in 'publisher','final'
+    $inventory = [Collections.Generic.List[object]]::new()
     $entries = @(
         foreach ($path in @($plan.folders) + @($plan.files)) {
             if (!(Test-Path -LiteralPath $path)) { continue }
@@ -46,13 +50,17 @@ function Measure-Leftovers([string]$Name) {
             $nodes = if ($root.PSIsContainer) { Get-ChildItem -LiteralPath $path -Recurse -Force } else { $root }
             $files = @($nodes | Where-Object { !$_.PSIsContainer })
             $total = [long]0
-            foreach ($entry in $files) { $total += $entry.Length }
+            foreach ($entry in $files) {
+                $total += $entry.Length
+                if ($capture) { $inventory.Add((Get-FileEvidence $entry)) }
+            }
             $row = [ordered]@{path=$path; files=$files.Count; bytes=$total; dirs=[int]$root.PSIsContainer+@($nodes | Where-Object PSIsContainer).Count}
             if ($Name -eq 'publisher') {
                 $row.largest = @($files | Sort-Object Length -Descending | Select-Object -First 8 | ForEach-Object {
                     $detail = [ordered]@{name=[IO.Path]::GetRelativePath($root.FullName,$_.FullName); bytes=$_.Length}
                     if ($_.Length -gt 100MB) {
-                        $detail.sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+                        $fullName = $_.FullName
+                        $detail.sha256 = $inventory.Find({ param($item) $item.path -eq $fullName }).sha256
                         $detail.sameAsSetup = $detail.sha256 -eq $App.Sha256
                     }
                     if ($_.Length -lt 4MB -and $_.Extension -in '.txt','.xml','.ini','.cfg','.json') {
@@ -80,6 +88,7 @@ function Measure-Leftovers([string]$Name) {
         registry=[int]($keys | Measure-Object count -Sum).Sum
         values=[int]($keys | Measure-Object values -Sum).Sum
     }
+    if ($capture) { Write-Result "$Name-files" $inventory.ToArray() }
     Write-Result $Name $state
     Write-Host ("RESULT $Name " + ($state | ConvertTo-Json -Compress -Depth 6))
 }
@@ -130,6 +139,7 @@ if ($Stage -in 'Direct','Final') {
 
 New-Item -ItemType Directory -Path $Out,$Scratch | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot\run.ps1","$PSScriptRoot\profiles.ps1" -Destination $Out
+Copy-Item -LiteralPath "$PSScriptRoot\evidence.ps1" -Destination $Out
 Copy-Item -LiteralPath "$PSScriptRoot\dialog.ps1","$PSScriptRoot\UninstallDialog.cs" -Destination $Out
 . "$PSScriptRoot\inputs.ps1"
 $pre = @(Get-Registration)
@@ -141,6 +151,10 @@ if ($pre.Count -or $present.Count) { throw "Pre-existing program or data in this
 $pkg = Join-Path $Scratch 'setup.exe'
 Write-Host "Measuring $($App.Name) $($App.Version) on $([Environment]::OSVersion)"
 $sources = @($App.Uri)
+if ($env:BCU_APP_ID -eq 'vlc') {
+    $sources += $App.Uri.Replace('download.videolan.org/pub/videolan/', 'get.videolan.org/')
+    $sources += $App.Uri.Replace('download.videolan.org/pub/videolan/', 'download.videolan.org/')
+}
 if ($env:BCU_APP_ID -eq 'keepass') {
     $sources = @('phoenixnap','netix','twds','pilotfiber' | ForEach-Object { "$($App.Uri)?use_mirror=$_" })
     $sources += $App.Uri.Replace('downloads.sourceforge.net','twds.dl.sourceforge.net')
@@ -148,7 +162,7 @@ if ($env:BCU_APP_ID -eq 'keepass') {
 $verified = $false
 foreach ($source in $sources) {
     try {
-        Invoke-WebRequest -Uri $source -OutFile $pkg -ConnectionTimeoutSeconds 35 -MaximumRetryCount 1 -RetryIntervalSec 4
+        Invoke-WebRequest -Uri $source -OutFile $pkg -ConnectionTimeoutSeconds 25 -OperationTimeoutSeconds 75 -MaximumRetryCount 2 -RetryIntervalSec 5
         $hash = (Get-FileHash -LiteralPath $pkg -Algorithm SHA256).Hash
         if ($hash -ne $App.Sha256) { throw "Installer hash mismatch $hash" }
         $verified = $true
@@ -189,7 +203,8 @@ for ($s=0; $s -lt 15; $s++) {
         $activity.titles += $appProcess.MainWindowTitle
     }
 }
-if (!$appProcess.HasExited -and $env:BCU_APP_ID -in 'sumatrapdf','audacity','sharex') {
+# Reproduce the original Audacity run in a separate VM, leaving its first-run dialog open.
+if (!$ForcedRun -and !$appProcess.HasExited -and $env:BCU_APP_ID -in 'sumatrapdf','audacity','sharex') {
     Add-Type -Path "$PSScriptRoot\UninstallDialog.cs"
     $activity.requests = @()
     for ($step=0; $step -lt 10 -and !$appProcess.HasExited; $step++) {
@@ -239,9 +254,11 @@ foreach ($process in Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($
 Start-Sleep -Seconds 2
 Write-Result 'session' $activity
 Write-Host ("SESSION " + ($activity | ConvertTo-Json -Compress -Depth 4))
+if ($ForcedRun -ne ($activity.close -eq 'Forced in test VM')) { throw 'The actual exit mode differed from the requested scenario.' }
 Measure-Leftovers 'used'
 dotnet "$env:GITHUB_WORKSPACE\source\TestProbe\bin\TestProbe.dll" real-app-probe $reg.key "$Out\run.ps1"
 $probeExit = $LASTEXITCODE
 if (Test-Path -LiteralPath "$Out\probe.json") { Write-Host ('PROBE ' + (Get-Content "$Out\probe.json" -Raw)) }
 if ($probeExit -ne 0) { throw "Comparison failed, exit $probeExit" }
 Measure-Leftovers 'final'
+Compare-FileEvidence
