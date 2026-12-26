@@ -8,7 +8,7 @@ if (!$IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -
 $out = Join-Path $env:GITHUB_WORKSPACE measurements
 $app = Get-Content -LiteralPath "$out\app.json" -Raw | ConvertFrom-Json
 $base = $app.roots[0]
-if ($env:BCU_APP_ID -notin 'brave','codium','sublime','vlc','pdf','image') { throw 'Unexpected product' }
+if ($env:BCU_APP_ID -notin 'brave','codium','sublime','vlc','pdf','image','winrar') { throw 'Unexpected product' }
 . "$PSScriptRoot\trial-$env:BCU_APP_ID.ps1"
 if ($base -ne $spec.roots[0] -or $app.hash -ne $spec.hash) { throw 'Wrong application profile' }
 

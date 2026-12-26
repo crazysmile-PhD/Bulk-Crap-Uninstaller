@@ -10,7 +10,7 @@ if (!$IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -
 
 $id = $env:BCU_APP_ID
 
-if ($id -notin 'brave','codium','sublime','vlc','pdf','image') { throw 'Unexpected trial ID' }
+if ($id -notin 'brave','codium','sublime','vlc','pdf','image','winrar') { throw 'Unexpected trial ID' }
 . "$PSScriptRoot\trial-$id.ps1"
 $out = Join-Path $env:GITHUB_WORKSPACE measurements
 $manifest = Join-Path $out app.json
