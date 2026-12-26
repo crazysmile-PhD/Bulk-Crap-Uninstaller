@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [joplin, marktext, insomnia, ferdium]
+        app: [joplin, marktext, insomnia, ferdium, winmerge]
     env:
       BCU_APP_ID: ${{ matrix.app }}
     steps:

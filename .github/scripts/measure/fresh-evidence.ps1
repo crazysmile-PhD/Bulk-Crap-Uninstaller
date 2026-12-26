@@ -8,7 +8,7 @@ if (!$IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -
 $out = Join-Path $env:GITHUB_WORKSPACE measurements
 $app = Get-Content -LiteralPath "$out\app.json" -Raw | ConvertFrom-Json
 $base = $app.roots[0]
-if ($env:BCU_APP_ID -notin 'joplin','ferdium','marktext','insomnia' -or
+if ($env:BCU_APP_ID -notin 'joplin','ferdium','marktext','insomnia','winmerge' -or
     $base -ne (Join-Path $env:APPDATA $env:BCU_APP_ID)) { throw 'Unexpected application profile' }
 
 function Get-Measurement([string]$Path) {

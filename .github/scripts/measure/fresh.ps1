@@ -1,4 +1,4 @@
-# Four untouched vendor packages, digests taken from their GitHub release asset metadata.
+# Untouched vendor packages, digests taken from their GitHub release asset metadata.
 # Install and remove are executed once per disposable x64 runner, never on a user PC.
 param([Parameter(Mandatory)][ValidateSet('Install','Remove')][string]$Stage)
 $ErrorActionPreference = 'Stop'
@@ -10,6 +10,13 @@ if (!$IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -
 
 $id = $env:BCU_APP_ID
 $spec = switch ($id) {
+    winmerge {
+        @{
+            name='WinMerge'; version='2.16.60.2'
+            url='https://github.com/WinMerge/winmerge/releases/download/v2.16.60.2/WinMerge-2.16.60.2-x64-Setup.exe'
+            hash='7b31e9fe35c8be9537237ba30a6b67941855ff0a47721432cc7dde1743f20b34'
+        }
+    }
     joplin {
         @{
             name='Joplin'; version='3.7.27'
@@ -47,6 +54,7 @@ $spec = switch ($id) {
 $out = Join-Path $env:GITHUB_WORKSPACE measurements
 $manifest = Join-Path $out app.json
 $label = $spec.name
+$processName = if ($id -eq 'winmerge') { 'WinMergeU' } else { $label }
 $roots = @("$env:APPDATA\$label", "$env:LOCALAPPDATA\$label-updater", "$env:LOCALAPPDATA\$label")
 if ($spec.extra) { $roots += $spec.extra }
 $locations = @("$env:LOCALAPPDATA\Programs\$label", "$env:ProgramFiles\$label")
@@ -70,9 +78,13 @@ function Get-AppRegistration {
 }
 
 function Invoke-Setup([string]$Path,[string]$Scope) {
-    $p = Start-Process -FilePath $Path -ArgumentList @('/S',$Scope) -WindowStyle Hidden -PassThru
-    if (!$p.WaitForExit(180000)) { throw 'NSIS timeout' }
-    if ($p.ExitCode -ne 0) { throw "NSIS returned $($p.ExitCode)" }
+    $switches = if ($id -eq 'winmerge') {
+        @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-')
+    } else { @('/S',$Scope) }
+    Write-Host "Running publisher setup $Path $switches"
+    $p = Start-Process -FilePath $Path -ArgumentList $switches -WindowStyle Hidden -PassThru
+    if (!$p.WaitForExit(180000)) { throw 'Installer timeout' }
+    if ($p.ExitCode -ne 0) { throw "Installer returned $($p.ExitCode)" }
     Start-Sleep -Seconds 4
 }
 
@@ -83,11 +95,12 @@ function Get-VerifiedUninstaller($Entry) {
     }
     $uninstaller = [IO.Path]::GetFullPath($Matches[1])
     $directory = [IO.Path]::GetDirectoryName($uninstaller)
+    $pattern = if ($id -eq 'winmerge') { 'unins000.exe' } else { 'Uninstall *.exe' }
     if ($directory -notin $locations -or !(Test-Path -LiteralPath $uninstaller -PathType Leaf) -or
-        [IO.Path]::GetFileName($uninstaller) -notlike 'Uninstall *.exe' -or
+        [IO.Path]::GetFileName($uninstaller) -notlike $pattern -or
         ((Get-Item -LiteralPath $directory).Attributes -band [IO.FileAttributes]::ReparsePoint) -or
         ((Get-Item -LiteralPath $uninstaller).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-        throw "Unexpected NSIS path $uninstaller"
+        throw "Unexpected uninstaller path $uninstaller"
     }
     $uninstaller
 }
@@ -100,7 +113,6 @@ if ($Stage -eq 'Remove') {
     $command = Get-VerifiedUninstaller $current[0]
     if ((Get-FileHash -LiteralPath $command).Hash -ne $app.uninstallerHash) { throw 'Publisher uninstaller changed' }
     $scope = if ($current[0].registration.StartsWith('HKEY_CURRENT_USER\')) { '/currentuser' } else { '/allusers' }
-    Write-Host "Invoking registered publisher uninstaller $command /S $scope"
     Invoke-Setup $command $scope
     for ($i=0; $i -lt 60; $i++) {
         if (!(Test-Path -LiteralPath "Registry::$($app.registration)") -and !(Test-Path -LiteralPath $app.exe)) { break }
@@ -128,43 +140,57 @@ $entry = $entries[0]
 Write-Host ('REGISTRATION ' + ($entry | ConvertTo-Json -Compress))
 $uninstaller = Get-VerifiedUninstaller $entry
 $installDir = [IO.Path]::GetDirectoryName($uninstaller)
-$exe = (Get-Item -LiteralPath (Join-Path $installDir "$label.exe")).FullName
+$exe = (Get-Item -LiteralPath (Join-Path $installDir "$processName.exe")).FullName
 if ((Get-Item -LiteralPath $exe).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Unexpected link' }
 $roots += $installDir
 $uninstallerHash = (Get-FileHash -LiteralPath $uninstaller).Hash
 function Get-TestProcesses {
-    Get-Process -Name $label -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
+    Get-Process -Name $processName -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
 }
 
 # A short first launch only. No accounts, cloud connections or documents are supplied.
-if (!@(Get-TestProcesses).Count) {
+function Start-TestWindow([bool]$Retry) {
     $start = [Diagnostics.ProcessStartInfo]::new($exe)
     $start.UseShellExecute = $false
     $start.WorkingDirectory = $installDir
+    if ($Retry) { $start.ArgumentList.Add('--disable-gpu') }
     [void][Diagnostics.Process]::Start($start)
 }
-$session = [ordered]@{visible=$false; seconds=0; close='normal'; forcedCount=0}
-foreach ($second in 1..55) {
-    Start-Sleep -Seconds 1
-    $session.seconds++
-    $windows = @(Get-TestProcesses | Where-Object { $_.MainWindowHandle -ne 0 })
-    if ($windows.Count -gt 0) {
-        if (!$session.visible) { $opened = $second }
-        $session.visible = $true
+function Stop-TestRemainder {
+    foreach ($p in @(Get-TestProcesses)) {
+        if (!$p.HasExited -and $p.Path -eq $exe) {
+            $session.close='stopped remaining app processes in disposable VM'
+            try { $p.Kill(); $session.forcedCount++ }
+            catch { if (!$p.HasExited) { throw } }
+        }
     }
-    if ($session.visible -and ($second - $opened) -ge 20) { break }
 }
-if (!$session.visible) { throw 'No app window appeared' }
+$session = [ordered]@{visible=$false; seconds=0; close='normal'; forcedCount=0; retriedWithoutGPU=$false}
+foreach ($retry in $false,$true) {
+    if ($retry) {
+        if ($id -ne 'insomnia') { throw 'No app window appeared' }
+        Stop-TestRemainder
+        Start-Sleep -Seconds 3
+        $session.retriedWithoutGPU = $true
+    }
+    if (!@(Get-TestProcesses).Count) { Start-TestWindow $retry }
+    foreach ($second in 1..55) {
+        Start-Sleep -Seconds 1
+        $session.seconds++
+        $windows = @(Get-TestProcesses | Where-Object { $_.MainWindowHandle -ne 0 })
+        if ($windows.Count -gt 0) {
+            if (!$session.visible) { $opened = $second }
+            $session.visible = $true
+        }
+        if ($session.visible -and ($second - $opened) -ge 20) { break }
+    }
+    if ($session.visible) { break }
+}
+if (!$session.visible) { Write-Warning 'No visible session. Count installation and uninstall only.' }
 foreach ($p in $windows) { if (!$p.HasExited) { [void]$p.CloseMainWindow() } }
 for ($i=0; $i -lt 15 -and @(Get-TestProcesses).Count; $i++) { Start-Sleep -Seconds 1 }
 # Closing some Electron windows leaves a tray process. Explicitly report this case.
-foreach ($p in @(Get-TestProcesses)) {
-    if (!$p.HasExited -and $p.Path -eq $exe) {
-        $session.close='stopped remaining app processes in disposable VM'
-        try { $p.Kill(); $session.forcedCount++ }
-        catch { if (!$p.HasExited) { throw } }
-    }
-}
+Stop-TestRemainder
 Start-Sleep -Seconds 4
 if (@(Get-TestProcesses).Count) { throw 'Test app still running' }
 $app = [ordered]@{

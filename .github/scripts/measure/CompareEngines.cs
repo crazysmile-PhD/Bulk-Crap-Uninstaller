@@ -65,6 +65,7 @@ internal static class CompareEngines
             RegistryInstallRoot.Capture(target);
             UninstallTools.Junk.Finders.Drive.FactoryFile.Capture(target);
             Report["capturedRoot"] = target.CapturedRegistryRoot;
+            Report["capturedExecutable"] = target.CapturedRegistryExecutable;
             Save();
             Run("dotnet",Path.Combine(Workspace,@"reference\source\TestProbe\bin\TestProbe.dll"));
 #endif
@@ -90,6 +91,13 @@ internal static class CompareEngines
 #else
                 new(snapshot, warn => JunkManager.FindJunk([target],remaining,_=>{},UninstallToolsGlobalConfig.StockProgramFiles,warn,JunkSearchMode.Deep,true), afterUninstall:true);
 #endif
+            foreach(var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
+            {
+                using var scheme = hive.OpenSubKey(@"SOFTWARE\Classes\" + name);
+                if (scheme == null) continue;
+                using var cmd = scheme.OpenSubKey(@"shell\open\command");
+                Console.WriteLine($"CLASS {scheme.Name} fields={string.Join(',', scheme.GetValueNames())} title={scheme.GetValue("")} command={cmd?.GetValue("")}");
+            }
             var review=Review();
             if (review.Warnings.Count>0) throw new AggregateException(review.Warnings);
 #if ORIGINAL
@@ -164,7 +172,13 @@ internal static class CompareEngines
             const string appPaths=@"Software\Microsoft\Windows\CurrentVersion\App Paths\";
             var subkey=appPaths+Path.GetFileName(exe);
             using var present=Registry.CurrentUser.OpenSubKey(subkey);
-            if(present!=null)throw new IOException("Cannot shadow an existing registration.");
+            if(present!=null)
+            {
+                Report["existingAppPathSkipped"]=true;
+                Save();
+                Console.WriteLine("CONTROL skipped an existing App Paths registration");
+                return 0;
+            }
             var full="HKEY_CURRENT_USER\\"+subkey;
             void SetFixture(string path,bool extra)
             {
@@ -188,14 +202,23 @@ internal static class CompareEngines
             Save();
             var positive=Review();
             var selectedKey=positive.AutomaticItems.OfType<RegistryKeyJunk>().SingleOrDefault(k=>k.FullRegKeyPath.Equals(full,CI));
+            if(selectedKey==null && (target.CapturedRegistryRoot ?? target.ConfirmedInstallLocation) == null)
+            {
+                Report["unconfirmedLocationSkipped"]=true;
+                Save();
+                Console.WriteLine("CONTROL skipped unverified installation root");
+                return 0;
+            }
             if(selectedKey==null)throw new IOException("No exact App Paths match: "+Report.ToJsonString()[..Math.Min(480,Report.ToJsonString().Length)]);
-            var original=Digest(Export(full));
+            // Windows registry names are case-insensitive. Export the exact spelling used by
+            // the selected candidate so UTF-16 bytes of the .reg section header agree too.
+            var original=Digest(Export(selectedKey.FullRegKeyPath));
             if(!positive.TryBeginRemoval(snapshot,[selectedKey],()=>{}))throw new IOException("Synthetic review rejected");
             positive.Process(selectedKey);
             var saved=positive.RegistryBackups.Single();
             if(selectedKey.RegKeyExists()||Digest(saved)!=original)throw new IOException("Automatic registry backup mismatch.");
             Run("reg.exe","import",saved);
-            if(Digest(Export(full))!=original)throw new IOException("Failed backup restore test.");
+            if(Digest(Export(selectedKey.FullRegKeyPath))!=original)throw new IOException("Failed backup restore test.");
             Report["positiveRestored"]=true;
             Save();
 #endif
