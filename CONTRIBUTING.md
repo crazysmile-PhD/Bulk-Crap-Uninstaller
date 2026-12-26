@@ -34,6 +34,8 @@ Start with the [architecture guide](doc/architecture.md) for shared discovery an
 
 ## WinGet releases
 
-The [WinGet workflow](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/workflows/winget.yml) prepares `crazysmile-PhD.BulkCrapUninstaller` on stable releases. You can also run it for a published tag. It uses the portable ZIPs because the MSI and the upstream installer share an installation path. The separate package exposes `bcu-crazysmile` and `bcu-crazysmile-console`. Close the original GUI before opening this fork because the two versions share a single-instance lock.
+The [WinGet workflow](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/workflows/winget.yml) prepares `crazysmile-PhD.BulkCrapUninstaller` on stable releases. You can also run it for a published tag. The MSI and upstream installer share an installation path, so WinGet uses dedicated ZIPs. The separate package exposes `bcu-crazysmile` and `bcu-crazysmile-console`. Close the original GUI before opening this fork because the two versions share a single-instance lock.
+
+Before publishing a stable release, run `./.github/scripts/New-WinGetArchive.ps1 -PortableZip <path>` once for each final `*_portable.zip`. Attach both resulting `*_winget.zip` files alongside the original downloads. Only the two executable filenames change. WinGet adds the package directory to the user PATH so the .NET launchers can load their adjacent DLLs. Start a fresh elevated terminal to run the commands.
 
 After the x64 and ARM64 checks pass, download the WinGet artifact. Submit just the generated version directory in a [manifest pull request](https://github.com/microsoft/winget-pkgs/blob/master/doc/FirstContribution.md). The workflow has read-only repository access and does not submit changes to other repositories. Keep the upstream package ID and existing manifests untouched.

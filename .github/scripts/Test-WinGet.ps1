@@ -102,34 +102,94 @@ $code = $entry[0].PSChildName
 $target = $entry[0].InstallLocation
 if (!$target -or [IO.Path]::GetFileName($target.TrimEnd('\')) -ne $code) { throw "Unexpected WinGet directory: $target" }
 $machine = if ($Architecture -eq 'x64') { 'Amd64' } else { 'Arm64' }
-$commands = @()
-foreach ($aliasName in $aliases.Keys) {
-    $link = "$links\$aliasName.exe"
-    if (!(Test-Path -LiteralPath $link)) { $link = "$target\$aliasName.exe" }
-    if ((Get-FileHash -LiteralPath $link).Hash -ne (Get-FileHash -LiteralPath "$target\$($aliases[$aliasName]).exe").Hash) {
-        throw "Wrong portable alias $aliasName"
+$commands = foreach ($name in $aliases.Keys) {
+    $command = Join-Path $target "$name.exe"
+    if (!(Test-Path -LiteralPath $command -PathType Leaf) -or (Test-Path -LiteralPath "$links\$name.exe")) {
+        throw "Expected the real command beside its dependencies: $name"
     }
-    $commands += $link
+    $command
+}
+foreach ($oldName in $aliases.Values) {
+    if (Test-Path -LiteralPath "$target\$oldName.exe") { throw "Unexpected upstream command on PATH: $oldName" }
 }
 foreach ($tool in 'BCUninstaller','BCU-console','UniversalUninstaller','StoreAppHelper','OculusHelper','SteamHelper') {
-    foreach ($suffix in 'exe','dll','runtimeconfig.json','deps.json') {
+    foreach ($suffix in 'dll','runtimeconfig.json','deps.json') {
         if (!(Test-Path -LiteralPath "$target\$tool.$suffix" -PathType Leaf)) { throw "Missing $tool.$suffix" }
+    }
+    if ($tool -notin $aliases.Values -and !(Test-Path -LiteralPath "$target\$tool.exe" -PathType Leaf)) {
+        throw "Missing $tool.exe"
     }
     $deps = Get-Content -LiteralPath "$target\$tool.deps.json" -Raw | ConvertFrom-Json -AsHashtable
     if ($deps.runtimeTarget.name -notlike "*/win-$Architecture") { throw "Wrong dependencies for $tool" }
 }
-foreach ($file in 'BCUninstaller.exe','BCUninstaller.dll','BCU-console.exe','coreclr.dll','hostfxr.dll','hostpolicy.dll') {
+foreach ($file in 'bcu-crazysmile.exe','BCUninstaller.dll','bcu-crazysmile-console.exe','coreclr.dll','hostfxr.dll','hostpolicy.dll') {
     $reader = [Reflection.PortableExecutable.PEReader]::new([IO.File]::OpenRead("$target\$file"))
     try {
         if ($reader.PEHeaders.CoffHeader.Machine.ToString() -ne $machine) { throw "Wrong architecture for $file" }
     } finally { $reader.Dispose() }
 }
-Write-Host "Verified $Architecture WinGet deployment, dependencies and both aliases at $target."
+Write-Host "Verified $Architecture WinGet deployment, dependencies and both commands at $target."
+
+# Demonstrate both public entry points outside their package directory. The app's
+# normal runtime manifest requires admin, independently of the WinGet package scope.
+$admin = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+if (!$admin.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Expected elevated VM.' }
+Write-Host "Elevated Windows $([Environment]::OSVersion.Version) $Architecture. Working directory: $PWD"
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if ($target.TrimEnd('\') -notin @($userPath.Split(';') | ForEach-Object { $_.TrimEnd('\') })) {
+    throw 'WinGet did not register the package directory on the user PATH.'
+}
+$env:Path = "$env:Path;$userPath"
+foreach ($name in $aliases.Keys) {
+    $expected = Join-Path $target "$name.exe"
+    if ((Get-Command "$name.exe" -CommandType Application -ErrorAction Stop).Source -ne $expected) {
+        throw "Wrong command on PATH: $name"
+    }
+}
+$help = & bcu-crazysmile-console.exe --help
+if ($LASTEXITCODE -or ($help -join ' ') -notlike '*BCU-console list*') {
+    throw "The console command failed to load or did not print help (exit code $LASTEXITCODE)."
+}
+$gui = (Get-Command 'bcu-crazysmile.exe' -CommandType Application).Source
+$version = [Diagnostics.FileVersionInfo]::GetVersionInfo($gui)
+$expectedTitle = 'v{0}\.{1}\b.*{2}' -f $version.FileMajorPart, $version.FileMinorPart, $Architecture
+$process = Start-Process -FilePath $gui -PassThru
+try {
+    $deadline = [DateTime]::UtcNow.AddSeconds(90)
+    do {
+        Start-Sleep -Milliseconds 400
+        $process.Refresh()
+        if ($process.HasExited) { throw "GUI exited before main window with $($process.ExitCode)." }
+        $title = $process.MainWindowTitle
+    } until (($title -match $expectedTitle -and $process.Responding) -or [DateTime]::UtcNow -ge $deadline)
+    Write-Host "GUI probe: $gui opened '$title' (PID $($process.Id), responding = $($process.Responding))."
+    if (!$process.MainWindowHandle -or $title -notmatch $expectedTitle -or !$process.Responding) {
+        throw 'Did not observe the expected main window.'
+    }
+    Start-Sleep -Seconds 5
+    $process.Refresh()
+    if ($process.HasExited -or !$process.Responding) { throw 'GUI lost responsiveness.' }
+    Write-Host "GUI remains responsive: $($process.MainWindowTitle)"
+} finally {
+    if (!$process.HasExited) {
+        [void]$process.CloseMainWindow()
+        if (!$process.WaitForExit(15000)) {
+            Write-Host 'Closing only the GUI started in this disposable VM after the launch test.'
+            $process.Kill()
+            $process.WaitForExit()
+        } else { Write-Host "GUI closed with $($process.ExitCode)." }
+    }
+    $process.Dispose()
+}
+Assert-OriginalUnchanged
 
 Invoke-BcuWinGet @('uninstall','--product-code',$code,'--silent','--disable-interactivity','--accept-source-agreements')
 Assert-OriginalUnchanged
 if (Get-ForkRegistration) { throw 'Portable registration survived uninstall.' }
 foreach ($path in $commands + $target) {
     if (Test-Path -LiteralPath $path) { throw "Portable path survived uninstall: $path" }
+}
+if ($target.TrimEnd('\') -in @(([string][Environment]::GetEnvironmentVariable('Path','User')).Split(';') | ForEach-Object { $_.TrimEnd('\') })) {
+    throw 'WinGet left its directory on the user PATH.'
 }
 Write-Host 'WinGet removed the fork. The original Inno Setup markers survived both operations.'
