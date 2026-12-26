@@ -36,11 +36,14 @@ internal static class FirefoxCache
         {
             var config = Path.Combine(profile.FullName, "compatibility.ini");
             if (!Owned(config, install)) continue;
-            var entries = Path.Combine(local, @"Mozilla\Firefox\Profiles", profile.Name, @"cache2\entries");
-            if (!Directory.Exists(entries) || FileSystemGuard.HasLink(entries) ||
-                !FolderRemoval.IsCandidate(entries) || !FileSystemGuard.IsCanonicalPath(entries)) continue;
-            foreach (var path in FileSystemGuard.Files(entries, false, budget, static (ref FileSystemEntry entry) => entry.ToFullPath()))
-                if (IsEntry(path)) yield return (path, config);
+            foreach (var folder in new[] { @"cache2\entries", "startupCache" })
+            {
+                var entries = Path.Combine(local, @"Mozilla\Firefox\Profiles", profile.Name, folder);
+                if (!Directory.Exists(entries) || FileSystemGuard.HasLink(entries) ||
+                    !FolderRemoval.IsCandidate(entries) || !FileSystemGuard.IsCanonicalPath(entries)) continue;
+                foreach (var path in FileSystemGuard.Files(entries, false, budget, static (ref FileSystemEntry entry) => entry.ToFullPath()))
+                    if (IsEntry(path)) yield return (path, config);
+            }
         }
     }
 
@@ -59,13 +62,16 @@ internal static class FirefoxCache
                 .SequenceEqual([prefix + expected], StringComparer.OrdinalIgnoreCase);
     }
 
-    // Mozilla netwerk/cache2/CacheFileMetadata.cpp and CacheFileIOManager.cpp.
-    // Validate the trailer, chunk table, metadata header and URL key against the filename.
     internal static bool IsEntry(string path)
     {
+        if (FileSystemGuard.HasLink(path) || !FileSystemGuard.IsCanonicalPath(path) ||
+            !RemovalLocations.Default.Allows(path, false)) return false;
         var name = Path.GetFileName(path);
-        if (name.Length != 40 || !name.All(char.IsAsciiHexDigit) || FileSystemGuard.HasLink(path) ||
-            !FileSystemGuard.IsCanonicalPath(path) || !RemovalLocations.Default.Allows(path, false)) return false;
+        if (Path.GetFileName(Path.GetDirectoryName(path)) == "startupCache")
+            return IsStartupCache(path, name);
+        // Mozilla netwerk/cache2/CacheFileMetadata.cpp and CacheFileIOManager.cpp.
+        // Validate the trailer, chunk table, metadata header and URL key against the filename.
+        if (name.Length != 40 || !name.All(char.IsAsciiHexDigit)) return false;
         using var input = File.OpenRead(path);
         if (input.Length is < 48 or > int.MaxValue) return false;
         Span<byte> trailer = stackalloc byte[8];
@@ -91,5 +97,26 @@ internal static class FirefoxCache
 #pragma warning disable CA5350
         return name.Equals(Convert.ToHexString(SHA1.HashData(key)), StringComparison.OrdinalIgnoreCase);
 #pragma warning restore CA5350
+    }
+
+    // Mozilla StartupCache, ScriptPreloader and URLPreloader use separate formats.
+    private static bool IsStartupCache(string path, string name)
+    {
+        ReadOnlySpan<byte> signature = name switch
+        {
+            "startupCache.8.little" or "startupCache.4.little" => "startupcache0002\0"u8,
+            "scriptCache.bin" or "scriptCache-current.bin" or "scriptCache-child.bin" or
+                "scriptCache-child-current.bin" => "mozXDRcachev003\0"u8,
+            "urlCache-current.bin" or "urlCache.bin" => "mozURLcachev003\0"u8,
+            _ => default
+        };
+        if (signature.IsEmpty) return false;
+        using var stream = File.OpenRead(path);
+        Span<byte> header = stackalloc byte[24];
+        if (stream.ReadAtLeast(header, header.Length, false) != header.Length || !header.StartsWith(signature))
+            return false;
+        var size = BinaryPrimitives.ReadUInt32LittleEndian(header[signature.Length..]);
+        var prefixSize = signature.Length + (signature[0] == 's' ? 4 : 8);
+        return size > 0 && size <= stream.Length - prefixSize;
     }
 }

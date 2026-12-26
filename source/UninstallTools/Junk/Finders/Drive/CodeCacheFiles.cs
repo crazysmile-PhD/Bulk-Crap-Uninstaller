@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.IO.Enumeration;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
@@ -17,9 +18,23 @@ internal static class CodeCacheFiles
     private const int MaxMetadata = 512 * 1024;
     private static readonly XNamespace Vsix = "http://schemas.microsoft.com/developer/vsx-schema/2011";
 
+    // VS Code 1.151.x copilotComputerUsePlugin.ts pins the GitHub 0.1.102 win32-x64 ZIP
+    // (SHA-256 04445664837ddb1ccfe1d32484ab54b28cbb24bfb4e4a72d1cda569e9c9564ad).
+    // The installer adds the empty completion flag. Offer it first so a partial cleanup
+    // does not leave the host believing an incomplete plug-in is installed.
+    private static readonly (string Name, int Size, string Digest)[] ComputerUse =
+    [
+        (".complete", 0, "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"),
+        ("computer-use-mcp.exe", 4039968, "549264BAAB12B6B958104B2BD281CED29F96FFBEE6D61562D30A837B38823C92"),
+        ("CopilotComputerUse.exe", 3925280, "A73C02651D90AF415D68F87B375A2FE2E9CABA25974216C5A3672EE22C828525"),
+        ("mcp.json", 240, "E4312D9F55EA9027D415759D7BEAD87031DA73A8F46B4FE374C6F5C5C10E7B87"),
+        ("plugin.json", 186, "ABFD576AF97883253FD5DEF8C54C52F5633A983EA32229561A3322E4667324C8")
+    ];
+
     internal static IEnumerable<string> Find(string profile, ScanBudget budget)
     {
         if (budget.Exhausted || !Path.IsPathFullyQualified(profile) || !SafeDirectory(profile)) yield break;
+        foreach (var path in ComputerUseFiles(profile, budget)) yield return path;
         var packages = Path.Combine(profile, "CachedExtensionVSIXs");
         if (SafeDirectory(packages))
         {
@@ -42,6 +57,34 @@ internal static class CodeCacheFiles
 
     private static bool SafeDirectory(string path) =>
         Directory.Exists(path) && !FileSystemGuard.HasLink(path) && FileSystemGuard.IsCanonicalPath(path);
+
+    private static string[] ComputerUseFiles(string profile, ScanBudget budget)
+    {
+        var folder = Path.Combine(profile, @"agent-host\computer-use-plugin\0.1.102\win32-x64");
+        if (!SafeDirectory(folder)) return [];
+        budget.EnterDirectory(4);
+        // Include hidden entries, directories and reparse points when checking for extras.
+        var paths = new string[ComputerUse.Length];
+        foreach (var entry in Directory.EnumerateFileSystemEntries(folder))
+        {
+            budget.Count(2L * entry.Length);
+            var index = Array.FindIndex(ComputerUse, item => item.Name == Path.GetFileName(entry));
+            if (index < 0 || paths[index] != null || FileSystemGuard.HasLink(entry) ||
+                !FileSystemGuard.IsCanonicalPath(entry) || FileSystemGuard.ReadIdentity(entry, false) is not { } identity ||
+                identity.Size != (ulong)ComputerUse[index].Size) return [];
+            paths[index] = entry;
+        }
+        if (Array.Exists(paths, static path => path == null)) return [];
+        for (var i = 0; i < paths.Length; i++)
+        {
+            var expected = ComputerUse[i];
+            budget.Count(expected.Size);
+            using var input = File.OpenRead(paths[i]);
+            if (input.Length != expected.Size || Convert.ToHexString(SHA256.HashData(input)) != expected.Digest)
+                return [];
+        }
+        return paths;
+    }
 
     private static bool IsPackage(string path, ScanBudget budget)
     {
