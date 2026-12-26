@@ -145,7 +145,14 @@ if ((Get-Item -LiteralPath $exe).Attributes -band [IO.FileAttributes]::ReparsePo
 $roots += $installDir
 $uninstallerHash = (Get-FileHash -LiteralPath $uninstaller).Hash
 function Get-TestProcesses {
-    Get-Process -Name $processName -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
+    if ($id -ne 'insomnia') {
+        Get-Process -Name $processName -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
+        return
+    }
+    # A bootstrap process may launch the window and database service in a subfolder.
+    Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.Path -and $_.Path.StartsWith("$installDir\",[StringComparison]::OrdinalIgnoreCase)
+    }
 }
 
 # A short first launch only. No accounts, cloud connections or documents are supplied.
@@ -158,9 +165,12 @@ function Start-TestWindow([bool]$Retry) {
 }
 function Stop-TestRemainder {
     foreach ($p in @(Get-TestProcesses)) {
-        if (!$p.HasExited -and $p.Path -eq $exe) {
+        if (!$p.HasExited -and $p.Path -and $p.Path.StartsWith("$installDir\",[StringComparison]::OrdinalIgnoreCase)) {
             $session.close='stopped remaining app processes in disposable VM'
-            try { $p.Kill(); $session.forcedCount++ }
+            try {
+                if ($id -eq 'insomnia') { $p.Kill($true) } else { $p.Kill() }
+                $session.forcedCount++
+            }
             catch { if (!$p.HasExited) { throw } }
         }
     }
@@ -174,7 +184,10 @@ foreach ($retry in $false,$true) {
         $session.retriedWithoutGPU = $true
     }
     if (!@(Get-TestProcesses).Count) { Start-TestWindow $retry }
-    foreach ($second in 1..55) {
+    foreach ($second in 1..38) {
+        if ($second -eq 14 -and $id -eq 'insomnia') {
+            Get-TestProcesses | Select-Object ProcessName,Id,Path,MainWindowHandle | Format-Table | Out-String | Write-Host
+        }
         Start-Sleep -Seconds 1
         $session.seconds++
         $windows = @(Get-TestProcesses | Where-Object { $_.MainWindowHandle -ne 0 })

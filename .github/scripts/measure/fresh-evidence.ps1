@@ -14,10 +14,20 @@ if ($env:BCU_APP_ID -notin 'joplin','ferdium','marktext','insomnia','winmerge' -
 function Get-Measurement([string]$Path) {
     $file = Get-Item -LiteralPath $Path -Force
     if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Unexpected link $Path" }
-    [pscustomobject]@{
-        path=$file.FullName; bytes=$file.Length
-        sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    # Allow existing handles while reading. A second digest must agree for every
+    # file which was busy, and inventories must still match across all stages.
+    try { $digest=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256 -ErrorAction Stop).Hash }
+    catch [IO.IOException] {
+        $digests = foreach ($i in 1..2) {
+            Start-Sleep -Milliseconds 400
+            $stream = [IO.File]::Open($file.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
+            try { [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) }
+            finally { $stream.Dispose() }
+        }
+        if ($digests[0] -ne $digests[1]) { throw 'File changed during measurement' }
+        $digest=$digests[0]
     }
+    [pscustomobject]@{ path=$file.FullName; bytes=$file.Length; sha256=$digest }
 }
 function Assert-PlainPath([string]$Path) {
     while ($Path) {
