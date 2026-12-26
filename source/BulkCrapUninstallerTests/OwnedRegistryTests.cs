@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Win32;
 using UninstallTools;
+using UninstallTools.Factory;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Registry;
@@ -54,6 +55,50 @@ public sealed class OwnedRegistryTests
         key.SetValue("URL Protocol", "");
         using var command = key.CreateSubKey(@"shell\open\command");
         command.SetValue("", $"\"{Executable}\" \"%1\"");
+    }
+
+    private CleanupReview Review(InventorySnapshot source, Func<RegistryKeyJunk, string> save) =>
+        new(source, _ => Scan(), afterUninstall: true) { SaveRegistry = save };
+
+    [TestMethod]
+    public void ABackupIsRequiredAndAnEditDuringExportCancelsDeletion()
+    {
+        CreateProtocol();
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var failed = Review(snapshot, _ => throw new IOException("Disk full"));
+        var key = (RegistryKeyJunk)failed.AutomaticItems.Single();
+        Assert.IsTrue(failed.TryBeginRemoval(snapshot, [key], () => { }));
+        Assert.ThrowsExactly<IOException>(() => failed.Process(key));
+        Assert.IsTrue(key.RegKeyExists());
+        Assert.IsEmpty(failed.RegistryBackups);
+        var changed = Review(snapshot, item =>
+        {
+            var saved = AutomaticRegistryBackup.Save(item, _root.FullName);
+            using var branch = Registry.CurrentUser.OpenSubKey(Protocol, true);
+            branch!.SetValue("Unsaved notes", "keep");
+            return saved;
+        });
+        var modified = changed.AutomaticItems.Single();
+        Assert.IsTrue(changed.TryBeginRemoval(snapshot, [modified], () => { }));
+        Assert.ThrowsExactly<IOException>(() => changed.Process(modified));
+        Assert.IsTrue(key.RegKeyExists());
+        Assert.IsTrue(File.Exists(changed.RegistryBackups.Single()));
+    }
+
+    [TestMethod]
+    public void ProtocolRemovalExportsWholeTreeWithoutTouchingNeighbors()
+    {
+        CreateProtocol();
+        using var neighbor = Registry.CurrentUser.CreateSubKey(Product);
+        neighbor.SetValue("Draft", "keep");
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = Review(snapshot, item => AutomaticRegistryBackup.Save(item, _root.FullName));
+        var key = (RegistryKeyJunk)review.AutomaticItems.Single();
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, [key], () => { }));
+        review.Process(key);
+        Assert.IsFalse(key.RegKeyExists());
+        Assert.Contains(@"shell\open\command", File.ReadAllText(review.RegistryBackups.Single()));
+        Assert.AreEqual("keep", neighbor.GetValue("Draft"));
     }
 
     [TestMethod]

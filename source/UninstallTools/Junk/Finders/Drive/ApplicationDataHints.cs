@@ -77,7 +77,7 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
         if (TargetedReferences.SafeName(target.PublisherTrimmed)) publishers.Add(target.PublisherTrimmed);
 
         var products = TargetedReferences.ProductNames(target, null);
-        if (target.CapturedRegistryRoot != null && target.DisplayIcon is { } executable)
+        if (target.CapturedRegistryExecutable is { } executable)
         {
             // A verified executable may supply the profile name when the display
             // name also contains a version or edition. Do not guess publisher roots.

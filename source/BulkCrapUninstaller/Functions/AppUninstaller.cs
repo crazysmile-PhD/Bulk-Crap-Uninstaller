@@ -338,13 +338,12 @@ namespace BulkCrapUninstaller.Functions
                 return [];
             }
 
-            var automatic = mode == JunkSearchMode.Deep && attempted != null && complete &&
-                _settings.AutoCleanVerifiedFiles && !_settings.AdvancedSimulate;
-            IReadOnlyList<IJunkResult> selectedJunk = automatic ? review.AutomaticItems : [];
-            // Keep the existing backup and confirmation flow for registry, startup and installation items.
-            // A name-only match never forces an extra dialog or gets added to the automatic selection.
-            if (!automatic || review.Candidates.Any(item => item.Confidence.HasDirectEvidence &&
-                    !selectedJunk.Contains(item, ReferenceEqualityComparer.Instance)))
+            var automatic = mode == JunkSearchMode.Deep && attempted != null && complete && !_settings.AdvancedSimulate;
+            IReadOnlyList<IJunkResult>? selectedJunk = automatic
+                ? DefaultCleanupSelection(review.AutomaticItems, review.Candidates,
+                    _settings.AutoCleanVerifiedFiles, _settings.AutoCleanVerifiedRegistry)
+                : null;
+            if (selectedJunk == null)
             {
                 using var junkWindow = new JunkRemoveWindow(review.Candidates, complete && !_settings.AdvancedSimulate,
                     targeted: mode != JunkSearchMode.Extended && !scanOrphans);
@@ -384,6 +383,24 @@ namespace BulkCrapUninstaller.Functions
             if (cleanupError != null && cleanupError is not OperationCanceledException)
                 PremadeDialogs.GenericError(cleanupError);
             return review.VerifiedManualRemovals(targets);
+        }
+
+        // Null opens the ordinary manual review. When we have verified items, run
+        // only those items, leaving everything else untouched. The removal engine
+        // requires a verified backup for each automatic registry deletion.
+        internal static IJunkResult[]? DefaultCleanupSelection(IReadOnlyList<IJunkResult> verified,
+            IReadOnlyList<IJunkResult> candidates, bool files, bool registry)
+        {
+            if (!files && !registry) return null;
+            var selected = verified.Where(item => item switch
+            {
+                FileSystemJunk { Path: FileInfo } => files,
+                RegistryKeyJunk and not RegistryValueJunk => registry,
+                _ => false
+            }).ToArray();
+            if (selected.Length > 0) return selected;
+            // Preserve manual review for direct evidence and suppress name-only prompts.
+            return candidates.Any(item => item.Confidence.HasDirectEvidence) ? null : [];
         }
 
         private static bool CheckRunningApps(Func<CancellationToken, RunningApplications.Instance[]> find)
