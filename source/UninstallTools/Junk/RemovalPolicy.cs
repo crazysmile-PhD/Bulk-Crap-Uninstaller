@@ -45,7 +45,8 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
         if (afterUninstall && item.Application is { IsRegistered: true } removed &&
             removed.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus) && !RegistrationRemoved(removed))
             return false;
-        if (item.Source is ApplicationDataHints && (item.Application == null || !CanSuggestByName(item.Application)))
+        if (item.Source is ApplicationDataHints && (item.Application == null || !CanSuggestByName(item.Application) ||
+            item is FileSystemJunk { Path: FileInfo hint } && !ApplicationDataHints.CanReviewFile(hint)))
             return false;
         if (item.Source is VerifiedCache cache && (item is not FileSystemJunk residue || !cache.Describes(residue)))
             return false;

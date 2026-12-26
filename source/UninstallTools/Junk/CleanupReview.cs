@@ -72,7 +72,8 @@ public sealed class CleanupReview
                         var limit = folder.Source is not ApplicationDataHints ? budget :
                             ApplicationDataHints.IsCacheDirectory(folder.Path.Name) ? cacheBudget : dataBudget;
                         var plan = FolderRemoval.Review(folder.ReviewedPath, limit, forCleanup: true);
-                        if (folder.Source is ApplicationDataHints && ChromiumCodeCache.ContainsInvalidRecord(plan, limit))
+                        if (folder.Source is ApplicationDataHints && (ChromiumCodeCache.ContainsInvalidRecord(plan, limit) ||
+                            plan.Entries.Any(entry => entry.Info is FileInfo data && !ApplicationDataHints.CanReviewFile(data))))
                             continue;
                         _directories.Add(folder, (plan, whole));
                     }

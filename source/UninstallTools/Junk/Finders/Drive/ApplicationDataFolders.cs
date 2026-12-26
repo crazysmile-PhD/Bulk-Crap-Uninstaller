@@ -20,7 +20,8 @@ internal sealed partial class ApplicationDataHints
         "DawnWebGPUCache", "GrShaderCache", "ShaderCache", "node-compile-cache", "Logs", "Crashpad", "Crash Reports"
     };
 
-    internal static bool IsCacheDirectory(string name) => CacheNames.Contains(name);
+    internal static bool IsCacheDirectory(string name) => CacheNames.Contains(name) ||
+        name.Length > 6 && name[^6] is '_' or '-' or ' ' or '.' && name.EndsWith("cache", StringComparison.OrdinalIgnoreCase);
 
     private static readonly string[] Menus =
     [
@@ -120,15 +121,16 @@ internal sealed partial class ApplicationDataHints
             // draft or session in a profile does not hide its separate caches.
             foreach (var child in Children(path))
             {
-                if (CacheNames.Contains(child.Name) && Available(child)) yield return Suggest(child);
+                if (IsCacheDirectory(child.Name) && Available(child)) yield return Suggest(child);
                 if (!child.Name.Equals("User Data", StringComparison.OrdinalIgnoreCase)) continue;
                 foreach (var profile in Children(child.FullName))
                 {
+                    if (IsCacheDirectory(profile.Name) && Available(profile)) yield return Suggest(profile);
                     if (!profile.Name.Equals("Default", StringComparison.OrdinalIgnoreCase) &&
                         !(profile.Name.StartsWith("Profile ", StringComparison.OrdinalIgnoreCase) &&
                           int.TryParse(profile.Name.AsSpan(8), NumberStyles.None, CultureInfo.InvariantCulture, out _))) continue;
                     foreach (var cache in Children(profile.FullName))
-                        if (CacheNames.Contains(cache.Name) && Available(cache)) yield return Suggest(cache);
+                        if (IsCacheDirectory(cache.Name) && Available(cache)) yield return Suggest(cache);
                 }
             }
         }
