@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.Text;
 using Klocman;
 using Klocman.Extensions;
 using Klocman.Tools;
@@ -58,7 +60,7 @@ internal sealed class OwnedRegistry(IReadOnlyCollection<ApplicationUninstallerEn
         var names = TargetedReferences.ProductNames(target, directory);
         names.RemoveWhere(name => !Safe(name));
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in (target.SortedExecutables ?? []).Append(target.DisplayIcon))
+        foreach (var file in (target.SortedExecutables ?? []).Append(target.CapturedRegistryExecutable ?? target.DisplayIcon))
             if (file != null && file.EndsWith(".exe", IgnoreCase) && !file.Equals(target.UninstallerFullFilename, IgnoreCase) &&
                 Safe(Path.GetFileNameWithoutExtension(file)) && RemovalLocations.Default.Allows(file, false) &&
                 PathTools.IsFilesystemPathInsideBasePath(directory, file, false))
@@ -187,8 +189,21 @@ internal sealed class OwnedRegistry(IReadOnlyCollection<ApplicationUninstallerEn
             current = current.Length == 0 ? component : current + "\\" + component;
             var result = RegOpenKeyExW(hive.Handle, current, 8, 1, out var handle);
             using (handle)
-                if (result != 0 || RegQueryValueExW(handle, "SymbolicLinkValue", IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero) != 2)
-                    return false;
+            {
+                if (result != 0) return false;
+                var data = new byte[512];
+                var length = data.Length;
+                var status = RegQueryValueExW(handle, "SymbolicLinkValue", IntPtr.Zero, out var type, data, ref length);
+                if (status == 2) continue;
+                // Windows mounts HKCU\Software\Classes via its own per-user registry link.
+                // Only the exact current user's Classes hive is an acceptable destination.
+                if (status != 0 || type != 6 || root != "HKCU" || !current.Equals(@"Software\Classes", IgnoreCase) ||
+                    length <= 0 || length > data.Length || length % 2 != 0) return false;
+                using var identity = WindowsIdentity.GetCurrent();
+                if (identity.User is not { } sid ||
+                    !Encoding.Unicode.GetString(data, 0, length).TrimEnd('\0').Equals(
+                        $@"\Registry\User\{sid.Value}_Classes", IgnoreCase)) return false;
+            }
         }
         return true;
     }
@@ -201,5 +216,5 @@ internal sealed class OwnedRegistry(IReadOnlyCollection<ApplicationUninstallerEn
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("advapi32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
     private static extern int RegQueryValueExW(SafeRegistryHandle key, string value, IntPtr reserved,
-        IntPtr type, IntPtr data, IntPtr size);
+        out int type, [Out] byte[] data, ref int size);
 }

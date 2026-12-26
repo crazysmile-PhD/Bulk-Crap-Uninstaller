@@ -24,12 +24,11 @@ the narrower direct checks. An existing preference to skip leftover searches
 still takes precedence. The console, separate manual search and simulation
 do not silently opt in to additional deletions.
 
-Automatic recycling is enabled by default. It applies only to individual files following
-a confirmed uninstall. If a registry entry, startup item or an installation
-folder needs confirmation, BCU opens the existing review and backup flow
-with direct matches preselected. Turn automatic recycling off to review
-every proposed change. A folder or registry key matching only by name is
-never automatically removed.
+Automatic file recycling and registry cleanup are enabled independently by
+default. When verified items qualify, the desktop processes only the enabled
+categories and leaves other matches alone. If nothing qualifies, direct
+matches remain available for manual review. Turn both options off to review
+all candidates. Name matches alone never authorize automatic removal.
 
 Under Local AppData, BCU checks the exact product's `-updater` folder for
 `installer.exe` and `setup.exe`. It compares the PE product and company
@@ -55,9 +54,9 @@ databases do not qualify just because they are in the same folder.
   under `CachedData`. A separate rule recognizes the exact complete
   [bundled computer-use component](https://github.com/microsoft/vscode/blob/1.151.1/src/vs/platform/agentHost/node/copilot/copilotComputerUsePlugin.ts#L42-L53)
   at version 0.1.102 for Windows x64. Any extra or modified file excludes
-  this component. Keep [installed extensions](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_where-are-extensions-installed),
-  user profiles, workspaces and local history. Multiple profiles can
-  still refer to the same installed files.
+  this component. With profile cleanup enabled, compare [installed extensions](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_where-are-extensions-installed),
+  against their matching downloaded VSIX. Keep unverified or modified
+  files, extensions shared by profiles, workspaces and local history.
 * Chromium-based apps can leave compiled JavaScript or WebAssembly files.
   Verify the [entry format](https://github.com/chromium/chromium/blob/main/net/disk_cache/simple/simple_entry_format.h)
   and the key-derived filename. Ignore incomplete files and unknown formats.
@@ -71,8 +70,9 @@ databases do not qualify just because they are in the same folder.
   Never remove bookmarks, passwords or session history using this rule.
 
 These checks are limited to known locations under the current account.
-The download folder, documents, installed extensions and unrelated profiles
-are outside their scope. Recycle Bin contents continue to occupy disk space.
+The review checkbox can also recycle verified preference files and usage
+records. The download folder, personal documents and unrelated profiles
+are outside these rules. Recycle Bin contents continue to occupy disk space.
 
 ### Original files in a user profile
 
@@ -122,6 +122,30 @@ the reviewed contents. The deep scan skips inaccessible individual shell
 records and omits optional data folders it cannot fully review within the
 file-tree limits. This search does not cover all products with
 unrelated data folder names or data under other users' profiles.
+
+### Automatic registry backup and removal
+
+After the registered uninstaller finishes, the desktop checks ownership
+again. The scope includes application-specific protocol and open commands,
+App Paths entries, simple installation metadata and orphan COM servers.
+BCU checks the original application, exclusive installation directory and
+the permitted fields of each registration. Executable references must
+match the application and point to a file that is now missing. For an
+installer without a location, a registered icon executable and a separate
+uninstaller in the same verified folder can establish the registry search
+root. This evidence cannot authorize deleting the folder.
+
+Each selected key gets its own dated Unicode `.reg` file in
+`%LOCALAPPDATA%\BCUninstaller\Registry Backups`. BCU flushes the backup,
+compares it with a fresh export and rechecks the key before removal. If any
+check fails it leaves that key alone. Overlapping ownership, unrecognized
+values, unexpected children and registry redirects are excluded from automatic
+selection. Windows' own current-user Classes mount is verified against
+the account SID. An incomplete scan disables the entire automatic selection.
+
+To restore a key, inspect the dated file and import it with Windows Registry
+Editor under the same account. A backup stores values and subkeys only.
+Check for changes from a reinstallation before importing it.
 
 ### Registry suggestions
 

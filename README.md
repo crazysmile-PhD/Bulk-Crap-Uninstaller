@@ -35,10 +35,12 @@ English and Traditional Chinese.
    **Force closing can lose unsaved work.** BCU continues when they exit.
 4. After a confirmed removal the desktop app runs a [deep scan](doc/cleanup.md)
    by default. It sends verified factory defaults, disposable cache files
-   and verified leftover shortcuts to the Recycle Bin. Other direct matches,
-   including registry entries, still open the review. For a full checklist,
-   turn off automatic recycling
-   in the wizard's Settings tab. Inspect folders before selecting them.
+   and verified leftover shortcuts to the Recycle Bin. The checked profile
+   option also covers recognized settings, usage records and extensions.
+   BCU exports each verified orphan registry key to a separate `.reg` file
+   under `%LOCALAPPDATA%\BCUninstaller\Registry Backups` before removing it.
+   To review everything first, turn off both automatic cleanup options in
+   the wizard's Settings tab. Inspect folders before selecting them.
    The toolbar shows the last scan's counts when no apps are selected.
 
 BCU skips folders it cannot fully review or that contain recognized recovery

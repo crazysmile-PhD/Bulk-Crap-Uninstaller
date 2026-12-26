@@ -46,7 +46,6 @@ public sealed class AutomaticRegistryBackupTests
     public void NamedValueExcludesNeighborsAndChildren(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        ArgumentNullException.ThrowIfNull(name);
         _fixture.Populate();
         using (var key = Registry.CurrentUser.OpenSubKey(_fixture.Subkey, true))
             key!.SetValue("", "");

@@ -49,6 +49,9 @@
   <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
     <value>將已確認的快取、原廠預設檔和殘留捷徑自動移到資源回收筒</value>
   </data>
+  <data name="checkBoxAutoCleanVerifiedRegistry.Text" xml:space="preserve">
+    <value>自動備份並移除已確認屬於該軟體的殘留登錄機碼&#xA;備份位置　%LOCALAPPDATA%\BCUninstaller\Registry Backups</value>
+  </data>
   <data name="checkBoxCleanProfileData.Text" xml:space="preserve">
     <value>一併回收已確認的個人設定、使用紀錄與擴充套件，保留作品和未儲存資料</value>
   </data>
