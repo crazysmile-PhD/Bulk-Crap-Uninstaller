@@ -43,6 +43,27 @@ public sealed class CodeCacheFilesTests
     private string[] Find() => CodeCacheFiles.Find(_profile.FullName, ScanBudget.FileTree()).ToArray();
 
     [TestMethod]
+    public void RejectsModifiedComputerUsePluginIncludingItsCompletionFlag()
+    {
+        var folder = _profile.CreateSubdirectory(@"agent-host\computer-use-plugin\0.1.102\win32-x64");
+        // Matching names and lengths alone must not cause even .complete to be removed.
+        MakeFile(".complete", 0);
+        MakeFile("computer-use-mcp.exe", 4039968);
+        MakeFile("CopilotComputerUse.exe", 3925280);
+        MakeFile("mcp.json", 240);
+        MakeFile("plugin.json", 186);
+        Assert.IsEmpty(Find());
+        MakeFile("user-notes.txt", 16);
+        Assert.IsEmpty(Find());
+
+        void MakeFile(string name, int size)
+        {
+            using var stream = File.Create(Path.Combine(folder.FullName, name));
+            stream.SetLength(size);
+        }
+    }
+
+    [TestMethod]
     public void RecognizesOnlyMatchingGalleryPackages()
     {
         var portable = CreatePackage(Id);

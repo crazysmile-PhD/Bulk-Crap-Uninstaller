@@ -52,7 +52,10 @@ databases do not qualify just because they are in the same folder.
   `%APPDATA%\Code\CachedExtensionVSIXs`. Require a bounded VSIX archive
   whose filename, XML identity and package.json agree. Recognize Chromium
   code cache entries in both the current and earlier version directories
-  under `CachedData`. Keep [installed extensions](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_where-are-extensions-installed),
+  under `CachedData`. A separate rule recognizes the exact complete
+  [bundled computer-use component](https://github.com/microsoft/vscode/blob/1.151.1/src/vs/platform/agentHost/node/copilot/copilotComputerUsePlugin.ts#L42-L53)
+  at version 0.1.102 for Windows x64. Any extra or modified file excludes
+  this component. Keep [installed extensions](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_where-are-extensions-installed),
   user profiles, workspaces and local history. Multiple profiles can
   still refer to the same installed files.
 * Chromium-based apps can leave compiled JavaScript or WebAssembly files.
@@ -60,8 +63,10 @@ databases do not qualify just because they are in the same folder.
   and the key-derived filename. Ignore incomplete files and unknown formats.
 * For Firefox and Firefox Developer Edition, match both application paths
   in the roaming profile's `compatibility.ini` to the uninstall location.
-  Only individual HTTP(S) entries in the matching local `cache2\entries`
-  directory qualify. Check the [Mozilla record layout](https://github.com/mozilla-firefox/firefox/blob/main/netwerk/cache2/CacheFileMetadata.cpp)
+  In the matching local profile, recognize individual HTTP(S) entries in
+  `cache2\entries` and known binary startup, script and URL caches in
+  `startupCache` by name, signature and header length. For web content
+  check the [Mozilla record layout](https://github.com/mozilla-firefox/firefox/blob/main/netwerk/cache2/CacheFileMetadata.cpp)
   and key-derived filename. Skip pinned, encrypted and unrecognized entries.
   Never remove bookmarks, passwords or session history using this rule.
 

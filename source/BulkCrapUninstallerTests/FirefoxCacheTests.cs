@@ -96,6 +96,25 @@ public sealed class FirefoxCacheTests
     }
 
     [TestMethod]
+    public void StartupCachesRequireTheExpectedSignatureAndValidHeaderLength()
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(Local, @"Mozilla\Firefox\Profiles\a.dev-edition-default\startupCache"));
+        var path = Path.Combine(dir.FullName, "scriptCache-child-current.bin");
+        var bytes = new byte[64];
+        "mozXDRcachev003\0"u8.CopyTo(bytes);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(16), 8);
+        File.WriteAllBytes(path, bytes);
+        File.WriteAllBytes(Path.Combine(dir.FullName, "urlCache.bin"), bytes);
+        File.WriteAllText(Path.Combine(dir.FullName, "scriptCache.bin"), "personal notes");
+        File.WriteAllBytes(Path.Combine(dir.FullName, "saved.bin"), bytes);
+        var inventory = new InventorySnapshot([_other], true);
+        Assert.AreEqual(path, Scan(inventory).AutomaticItems.Single().GetDisplayName());
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(16), uint.MaxValue);
+        File.WriteAllBytes(path, bytes);
+        Assert.IsEmpty(Scan(inventory).AutomaticItems);
+    }
+
+    [TestMethod]
     public void ASecondInstallationOrUnexpectedPublisherBlocksRemoval()
     {
         MakeEntry();
