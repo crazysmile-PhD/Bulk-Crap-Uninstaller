@@ -4,6 +4,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Security.Cryptography;
 using Klocman;
 using Klocman.Tools;
 using UninstallTools.Junk.Confidence;
@@ -14,7 +15,7 @@ namespace UninstallTools.Junk.Finders.Drive;
 
 // The containing profile is never evidence that *all* of its contents are disposable.
 // Only individual files with the expected role and format are eligible for automatic removal.
-internal sealed class VerifiedCache(string path, bool installer) : IJunkSource
+internal sealed class VerifiedCache(string path, bool installer, Func<bool>? recheck = null) : IJunkSource
 {
     private static readonly SearchValues<char> Hex = SearchValues.Create("0123456789abcdefABCDEF");
     public string CategoryName => Localisation.Junk_Drive_GroupName;
@@ -22,10 +23,40 @@ internal sealed class VerifiedCache(string path, bool installer) : IJunkSource
     internal bool Describes(FileSystemJunk item) =>
         item.Path is FileInfo && item.Application is { } app && RemovalPolicy.CanSuggestByName(app) &&
         string.Equals(item.ReviewedPath, path, StringComparison.OrdinalIgnoreCase) &&
-        (!installer || (!FileSystemGuard.HasLink(path) && InstallerIdentity.Matches(path, app)));
+        (!installer || (!FileSystemGuard.HasLink(path) && InstallerIdentity.Matches(path, app))) &&
+        StillValid();
+
+    private bool StillValid()
+    {
+        try { return recheck == null || recheck(); }
+        catch (Exception ex) when (ExternalFailure.Path(ex)) { return false; }
+    }
+
+    internal static IReadOnlyList<FileSystemJunk> Browser(ApplicationUninstallerEntry app, string install,
+        string local, string roaming, ScanBudget budget)
+    {
+        var files = new List<FileSystemJunk>();
+        try
+        {
+            foreach (var (entry, config) in FirefoxCache.Find(install, local, roaming, budget))
+            {
+                var source = new VerifiedCache(entry, false, () =>
+                    FirefoxCache.Owned(config, install) && FirefoxCache.IsEntry(entry));
+                var item = new FileSystemJunk(new FileInfo(entry), app, source);
+                item.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+                files.Add(item);
+            }
+        }
+        catch (Exception ex) when (ExternalFailure.Path(ex))
+        {
+            Trace.WriteLine(ex);
+            return [];
+        }
+        return files;
+    }
 
     internal static IReadOnlyList<FileSystemJunk> Find(ApplicationUninstallerEntry app, string name,
-        string root, bool local, ScanBudget budget)
+        string root, bool local, ScanBudget budget, bool editor = false)
     {
         var files = new List<FileSystemJunk>();
         if (string.IsNullOrWhiteSpace(app.RawDisplayName) || string.IsNullOrWhiteSpace(app.Publisher) ||
@@ -39,12 +70,25 @@ internal sealed class VerifiedCache(string path, bool installer) : IJunkSource
                 {
                     var package = Path.Combine(updater, filename);
                     if (SafeFile(package) && InstallerIdentity.Matches(package, app))
+                    {
                         Add(package, true);
+                        if (filename == "installer.exe") AddMap(updater, package);
+                    }
+                }
+                if (SafeFolder(Path.Combine(updater, "pending")) is { } pending &&
+                    UpdaterFiles.Pending(Path.Combine(pending, "update-info.json"), app) is { } staged)
+                {
+                    AddValidated(staged);
+                    AddMap(pending, staged);
+                    AddValidated(Path.Combine(pending, "update-info.json"));
                 }
             }
 
             if (SafeFolder(profile) == null) return files;
-            foreach (var folder in new[] { @"Cache\Cache_Data", "GPUCache", "DawnWebGPUCache", "DawnGraphiteCache", "GrShaderCache" })
+            if (editor)
+                foreach (var path in CodeCacheFiles.Find(profile, budget)) AddValidated(path);
+            foreach (var path in ChromiumCodeCache.Find(profile, budget)) AddValidated(path);
+            foreach (var folder in new[] { @"Cache\Cache_Data", "GPUCache", "DawnWebGPUCache", "DawnGraphiteCache", "GrShaderCache", "ShaderCache" })
             {
                 if (SafeFolder(Path.Combine(profile, folder)) is not { } cache) continue;
                 var index = Path.Combine(cache, "index");
@@ -114,9 +158,28 @@ internal sealed class VerifiedCache(string path, bool installer) : IJunkSource
             }
         }
 
-        void Add(string file, bool package = false)
+        void AddMap(string directory, string package)
         {
-            var item = new FileSystemJunk(new FileInfo(file), app, new VerifiedCache(file, package));
+            var map = Path.Combine(directory, "current.blockmap");
+            if (UpdaterFiles.BlockMap(map, new FileInfo(package).Length)) AddValidated(map);
+        }
+
+        void AddValidated(string file)
+        {
+            if (!SafeFile(file)) return;
+            using var input = File.OpenRead(file);
+            var digest = SHA256.HashData(input);
+            Add(file, recheck: () =>
+            {
+                if (!SafeFile(file)) return false;
+                using var current = File.OpenRead(file);
+                return digest.AsSpan().SequenceEqual(SHA256.HashData(current));
+            });
+        }
+
+        void Add(string file, bool package = false, Func<bool>? recheck = null)
+        {
+            var item = new FileSystemJunk(new FileInfo(file), app, new VerifiedCache(file, package, recheck));
             item.Confidence.Add(ConfidenceRecords.ExplicitConnection);
             files.Add(item);
         }
