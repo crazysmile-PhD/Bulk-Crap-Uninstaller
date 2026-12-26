@@ -216,7 +216,7 @@ namespace BulkCrapUninstaller.Functions
             if (targets.Count > 0 && CanScan(true))
                 ReviewJunk(targets.Select(item => item.UninstallerEntry).ToArray(), attempted: attempted,
                     mode: _settings.DeepCleanup ? JunkSearchMode.Deep : JunkSearchMode.Targeted,
-                    includeProfileData: cleanProfileData && _settings.AutoCleanVerifiedFiles && !_settings.AdvancedSimulate);
+                    includeProfileData: cleanProfileData);
         }
 
         private void ReviewDuringUninstall(BulkUninstallTask task, IReadOnlyCollection<BulkUninstallEntry> selected,
@@ -346,7 +346,8 @@ namespace BulkCrapUninstaller.Functions
             if (selectedJunk == null)
             {
                 using var junkWindow = new JunkRemoveWindow(review.Candidates, complete && !_settings.AdvancedSimulate,
-                    targeted: mode != JunkSearchMode.Extended && !scanOrphans);
+                    targeted: mode != JunkSearchMode.Extended && !scanOrphans,
+                    automaticRegistryBackup: mode == JunkSearchMode.Deep, showLowConfidence: _settings.MessagesShowAllBadJunk);
                 if (junkWindow.ShowDialog() != DialogResult.OK) return [];
                 selectedJunk = junkWindow.SelectedJunk.ToList();
             }
@@ -385,9 +386,9 @@ namespace BulkCrapUninstaller.Functions
             return review.VerifiedManualRemovals(targets);
         }
 
-        // Null opens the ordinary manual review. When we have verified items, run
-        // only those items, leaving everything else untouched. The removal engine
-        // requires a verified backup for each automatic registry deletion.
+        // Never let one verified file suppress the review of unrelated suggestions.
+        // An explicit automation preference can skip review only for an entirely
+        // verified list where every type is enabled.
         internal static IJunkResult[]? DefaultCleanupSelection(IReadOnlyList<IJunkResult> verified,
             IReadOnlyList<IJunkResult> candidates, bool files, bool registry)
         {
@@ -398,9 +399,9 @@ namespace BulkCrapUninstaller.Functions
                 RegistryKeyJunk and not RegistryValueJunk => registry,
                 _ => false
             }).ToArray();
-            if (selected.Length > 0) return selected;
-            // Preserve manual review for direct evidence and suppress name-only prompts.
-            return candidates.Any(item => item.Confidence.HasDirectEvidence) ? null : [];
+            return selected.Length == candidates.Count &&
+                new HashSet<IJunkResult>(selected, ReferenceEqualityComparer.Instance).SetEquals(candidates)
+                ? selected : null;
         }
 
         private static bool CheckRunningApps(Func<CancellationToken, RunningApplications.Instance[]> find)

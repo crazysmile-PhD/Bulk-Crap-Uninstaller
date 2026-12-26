@@ -127,13 +127,15 @@ Scheduler. Names alone cannot authorize removing a startup entry.
 `JunkManager.CreateDefaultJunkScanners` follows the selected application's
 known locations, registrations, startup entries, shortcuts and vendor IDs.
 The [evidence map](cleanup.md) describes the lookups, exclusions and work
-limits. The desktop deep scan adds unchecked, nonrecursive registry name
-suggestions, product data folders, shell registrations and an index of
-shortcuts. It checks named paths in app data roots without indexing
-unrelated folders. The separate manual search builds a wider index of
-directories and software keys. `FindProgramFilesJunk` is a separate
+limits. The desktop deep scan also checks app data folders, registry
+names, shell registrations and shortcuts. `FindProgramFilesJunk` is a separate
 orphan search. Scanners propose candidates. `RemovalPolicy` checks protected
 paths and the current inventory before showing or executing them.
+
+Confidence scores guide the initial checkboxes. The review includes uncertain
+matches even when the scan also finds verified items. Automatic cleanup is
+opt-in and can skip review only when every candidate qualifies for an enabled
+category. A high score alone never authorizes unattended removal.
 
 `CleanupSelection` groups checked descendants under the outermost checked
 action. A conflict identifies both the selected parent and the unchecked row,

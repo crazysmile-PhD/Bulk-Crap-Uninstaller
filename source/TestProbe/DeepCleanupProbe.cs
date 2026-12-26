@@ -121,14 +121,15 @@ internal static class DeepCleanupProbe
 
         var baseline = Scan(JunkSearchMode.Targeted);
         var deep = Scan(JunkSearchMode.Deep);
-        if (baseline.Candidates.Count != 0 || deep.Candidates.Count != 3 ||
+        if (baseline.Candidates.Count != 0 || deep.Candidates.Count < 3 ||
+            deep.Candidates.Any(item => item.Source is not ShortcutTarget && item.Confidence.Recommended) ||
             deep.Candidates.Any(item => item.Application != app || item.Confidence.HasDirectEvidence != (item.Source is ShortcutTarget)) ||
             deep.Candidates.OfType<FileSystemJunk>().Single(item => item.Path is FileInfo) is not { Source: ShortcutTarget } link ||
             !string.Equals(link.ReviewedPath, shortcut, StringComparison.OrdinalIgnoreCase) ||
-            deep.Candidates.OfType<FileSystemJunk>().Single(item => item.Path is DirectoryInfo) is not { } folder ||
-            !string.Equals(folder.ReviewedPath, data.Folder, StringComparison.OrdinalIgnoreCase) ||
-            deep.Candidates.OfType<RegistryKeyJunk>().Single() is not { Source: RegistryNameHints } key ||
-            key is RegistryValueJunk || !string.Equals(key.FullRegKeyPath, data.KeyPath, StringComparison.OrdinalIgnoreCase))
+            deep.Candidates.OfType<FileSystemJunk>().Single(item => item.Path is DirectoryInfo &&
+                string.Equals(item.ReviewedPath, data.Folder, StringComparison.OrdinalIgnoreCase)) is not { } folder ||
+            deep.Candidates.OfType<RegistryKeyJunk>().Single(item => string.Equals(item.FullRegKeyPath, data.KeyPath,
+                StringComparison.OrdinalIgnoreCase)) is not { Source: RegistryNameHints } key || key is RegistryValueJunk)
             throw new InvalidDataException("Expected the renamed shortcut and two unchecked suggestions.");
 
         data.Verify();

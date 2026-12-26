@@ -111,15 +111,18 @@
     <value>文本文件|*.txt</value>
   </data>
   <data name="DirectCleanupIntro" xml:space="preserve">
-    <value>已勾选与所选程序直接相关的项目。取消勾选即可保留。删除文件夹会同时删除其中的文件。</value>
-  </data>
-  <data name="DirectCleanupType" xml:space="preserve">
-    <value>项目类型</value>
-  </data>
-  <data name="RegistryNameMatch" xml:space="preserve">
-    <value>仅名称匹配</value>
+    <value>已勾选建议移除的项目。其他可能的残留也列在下方，请自行勾选。移除文件夹会同时移除其中的文件。</value>
   </data>
   <data name="RegistryReviewIntro" xml:space="preserve">
-    <value>“仅名称匹配”的项目可能含有个人数据或属于其他软件，请确认后再勾选。</value>
+    <value>移除注册表项前会自动备份。</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>建议与分数</value>
+  </data>
+  <data name="RecommendedItem" xml:space="preserve">
+    <value>建议移除</value>
+  </data>
+  <data name="OptionalItem" xml:space="preserve">
+    <value>自行决定</value>
   </data>
 </root>

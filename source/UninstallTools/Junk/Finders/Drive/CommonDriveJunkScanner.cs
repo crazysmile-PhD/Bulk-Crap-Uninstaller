@@ -76,7 +76,7 @@ namespace UninstallTools.Junk.Finders.Drive
                 if (node == null) allMatched = false;
                 if (depth < 2 && MatchChildren(child, target, matcher, matches, depth + 1) &&
                     node != null && node.CanReview && !child.Directory.EnumerateFiles().Any())
-                    node.Confidence.Add(ConfidenceRecords.AllSubdirsMatched);
+                    node.Confidence.Add(child.Children.Count == 0 ? ConfidenceRecords.IsEmptyFolder : ConfidenceRecords.AllSubdirsMatched);
             }
 
             if (siblings != null) ConfidenceGenerators.TestForSimilarNames(target, AllUninstallers, siblings);

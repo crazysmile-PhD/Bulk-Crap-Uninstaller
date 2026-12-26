@@ -52,6 +52,7 @@ public sealed class ReviewedSelectionTests
     }
 
     [TestMethod]
+    [DataRow(@"Local\Session.sublime_session")]
     [DataRow(@"State\UnsavedFiles\1.tmp")]
     [DataRow(@"State\auto-recovery\page.bin")]
     [DataRow(@"Cache\Backups\1.dat")]

@@ -19,11 +19,11 @@
     </Setting>
 
     <Setting Name="AutoCleanVerifiedFiles" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
+      <Value Profile="(Default)">False</Value>
     </Setting>
 
     <Setting Name="AutoCleanVerifiedRegistry" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
+      <Value Profile="(Default)">False</Value>
     </Setting>
 
     <Setting Name="CleanProfileData" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">

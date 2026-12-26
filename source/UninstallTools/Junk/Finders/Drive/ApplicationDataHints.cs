@@ -4,13 +4,12 @@ using System.IO;
 using System.Linq;
 using Klocman;
 using Klocman.Tools;
-using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Junk.Finders.Drive;
 
-internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninstallerEntry> batch,
+internal sealed partial class ApplicationDataHints(IReadOnlyCollection<ApplicationUninstallerEntry> batch,
     IEnumerable<string> roots) : IJunkCreator
 {
     private static readonly HashSet<string> SharedNames = new(UninstallToolsGlobalConfig.QuestionableDirectoryNames,
@@ -32,9 +31,13 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
 
     public string CategoryName => Localisation.Junk_Drive_GroupName;
 
-    public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers) =>
+    public void Setup(ICollection<ApplicationUninstallerEntry> allUninstallers)
+    {
+        _folders.Clear();
+        _folderBudget = ScanBudget.FileTree();
         _owners = allUninstallers.Concat(batch).Distinct()
             .Select(app => (app, Normalize(app.DisplayName), Normalize(app.PublisherTrimmed))).ToArray();
+    }
 
     public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
     {
@@ -95,7 +98,7 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
             // The updater can use a package identifier instead of the display name.
             // Check only the installer in a local updater folder. The identifier is
             // never used as evidence to recycle an unrelated profile or its caches.
-            foreach (var folder in FileSystemGuard.Directories(LocalRoot, _cacheBudget))
+            foreach (var folder in Children(LocalRoot))
             {
                 const string suffix = "-updater";
                 if (!folder.Name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) continue;
@@ -116,25 +119,13 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
 
             foreach (var root in _roots)
             {
+                if (IsMenu(root)) continue;
                 foreach (var file in VerifiedCache.Find(target, name, root,
                              PathTools.PathsEqual(root, LocalRoot), _cacheBudget)) yield return file;
-                if (Candidate(Path.Combine(root, name)) is { } direct) yield return direct;
-                foreach (var publisher in publishers)
-                    if (Candidate(Path.Combine(root, publisher, name)) is { } nested) yield return nested;
             }
         }
 
-        FileSystemJunk? Candidate(string path)
-        {
-            if (PathTools.IsFilesystemPathInsideBasePath(target.InstallLocation, path, true) ||
-                PathTools.IsFilesystemPathInsideBasePath(path, target.InstallLocation, true) ||
-                !Directory.Exists(path) || FileSystemGuard.HasLink(path) || !FolderRemoval.IsCandidate(path))
-                return null;
-
-            var hint = new FileSystemJunk(new DirectoryInfo(path), target, this);
-            hint.Confidence.Add(new ConfidenceRecord(0) { Ambiguous = true });
-            return hint;
-        }
+        foreach (var folder in ReviewFolders(target, products, publishers)) yield return folder;
     }
 
     private static bool IsCode(ApplicationUninstallerEntry app) =>

@@ -44,15 +44,15 @@
     <value>Quiet uninstallation</value>
   </data>
   <data name="checkBoxDeepCleanup.Text" xml:space="preserve">
-    <value>Deep scan for leftover data folders and registry keys after uninstall</value>
+    <value>Deep scan for leftover folders and registry keys after uninstall&#xA;Skip review only if all results qualify for automatic cleanup.</value>
   </data>
   <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
     <value>Automatically recycle verified caches, defaults and leftover shortcuts</value>
   </data>
   <data name="checkBoxAutoCleanVerifiedRegistry.Text" xml:space="preserve">
-    <value>Automatically back up and remove verified leftover registry keys&#xA;Backups in %LOCALAPPDATA%\BCUninstaller\Registry Backups</value>
+    <value>Automatically remove verified registry keys. Backup always runs first.&#xA;Backups in %LOCALAPPDATA%\BCUninstaller\Registry Backups</value>
   </data>
   <data name="checkBoxCleanProfileData.Text" xml:space="preserve">
-    <value>Also recycle verified settings, usage history and extensions. Keep work files and drafts.</value>
+    <value>Include verified settings, usage history and extensions in the deep scan</value>
   </data>
 </root>

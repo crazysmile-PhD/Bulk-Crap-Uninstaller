@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
 using UninstallTools.Junk;
+using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Drive;
 
@@ -40,30 +41,33 @@ public sealed class ApplicationDataHintsTests
     }
 
     [TestMethod]
-    public void OnlyExactNamesAndPublisherChildrenAreOfferedUnchecked()
+    public void RelatedNamesAndPublisherChildrenAreOfferedForReview()
     {
         var direct = _root.CreateSubdirectory("ExampleEditor");
         var nested = _root.CreateSubdirectory(@"Northwind\ExampleEditor");
-        _root.CreateSubdirectory("ExampleEditor Plus");
+        var related = _root.CreateSubdirectory("ExampleEditor Plus");
         _root.CreateSubdirectory(@"Another\ExampleEditor");
-        _root.CreateSubdirectory(@"Northwind\Example");
+        var partial = _root.CreateSubdirectory(@"Northwind\Example");
         var found = Scanner().FindJunk(_app).ToArray();
-        CollectionAssert.AreEquivalent(new[] { direct.FullName, nested.FullName },
+        CollectionAssert.AreEquivalent(new[] { direct.FullName, nested.FullName, related.FullName, partial.FullName },
             found.Select(item => item.GetDisplayName()).ToArray());
         Assert.IsTrue(found.All(item => JunkManager.IsTargetedResult(item) && JunkManager.IsNameHint(item) &&
-            !item.Confidence.HasDirectEvidence));
+            !item.Confidence.HasDirectEvidence && !item.Confidence.Recommended));
+        int Score(DirectoryInfo dir) => found.Single(item => item.GetDisplayName() == dir.FullName).Confidence.RawConfidence;
+        Assert.IsTrue(Score(nested) > Score(direct));
+        Assert.IsTrue(Score(direct) > Score(related));
     }
 
     [TestMethod]
-    public void ExistingAndBatchOwnersAndActiveRegistrationsBlockSuggestions()
+    public void SimilarNamesReduceConfidenceButOnlyActiveOrProtectedTargetsBlockReview()
     {
         _root.CreateSubdirectory("ExampleEditor");
         var sibling = new ApplicationUninstallerEntry { DisplayName = "ExampleEditor Plus" };
         var scan = Scanner();
         Assert.HasCount(1, scan.FindJunk(_app));
-        Assert.IsEmpty(Scanner(sibling).FindJunk(_app));
+        Assert.IsTrue(Scanner(sibling).FindJunk(_app).Single().Confidence.Contains(ConfidenceRecords.UsedBySimilarNamedApp));
         scan.Setup([sibling]);
-        Assert.IsEmpty(scan.FindJunk(_app));
+        Assert.IsTrue(scan.FindJunk(_app).Single().Confidence.Contains(ConfidenceRecords.UsedBySimilarNamedApp));
         _app.IsProtected = true;
         Assert.IsEmpty(Scanner().FindJunk(_app));
         _app.IsProtected = false;
@@ -75,12 +79,64 @@ public sealed class ApplicationDataHintsTests
     }
 
     [TestMethod]
-    public void SameProductAndPublisherCanBeReviewedUnlessAnotherAppUsesTheBrand()
+    public void SharedBrandRemainsAnUncheckedHint()
     {
         _app.Publisher = _app.DisplayName;
         _root.CreateSubdirectory(_app.DisplayName);
         Assert.HasCount(1, Scanner().FindJunk(_app));
         _other.Publisher = _app.Publisher;
+        var hint = Scanner().FindJunk(_app).Single();
+        Assert.IsTrue(hint.Confidence.Contains(ConfidenceRecords.UsedBySimilarNamedApp));
+        Assert.IsFalse(hint.Confidence.HasDirectEvidence);
+    }
+
+    [TestMethod]
+    public void ProtectedProfilesStillExposeSeparateCacheDirectories()
+    {
+        var cache = _root.CreateSubdirectory(@"ExampleEditor\Cache");
+        var compiled = _root.CreateSubdirectory(@"ExampleEditor\CachedData");
+        var content = compiled.CreateSubdirectory(@"version\chrome\js");
+        var draft = _root.CreateSubdirectory(@"ExampleEditor\Backups");
+        File.WriteAllText(Path.Combine(draft.FullName, "unsaved.md"), "keep");
+        File.WriteAllText(Path.Combine(content.FullName, "entry"), "compiled");
+        var inventory = new InventorySnapshot([_other], true);
+        var review = new CleanupReview(inventory, _ => Scanner().FindJunk(_app), afterUninstall: true);
+        Assert.IsEmpty(review.AutomaticItems);
+        Assert.IsEmpty(review.Warnings);
+        CollectionAssert.AreEquivalent(new[] { cache.FullName, compiled.FullName },
+            review.Candidates.Select(item => item.GetDisplayName()).ToArray());
+    }
+
+    [TestMethod]
+    public void BrowserProfilesMatchNormalizedPublisherAndProductNamesWithoutTargetingThePublisher()
+    {
+        _app.Publisher = "Northwind Software";
+        _app.DisplayName = "Explorer";
+        var product = _root.CreateSubdirectory(@"NorthwindSoftware\Explorer-Browser");
+        var first = product.CreateSubdirectory(@"User Data\Default\Cache");
+        var second = product.CreateSubdirectory(@"User Data\Profile 4\GPUCache");
+        product.CreateSubdirectory(@"User Data\Default\Session Storage");
+        product.CreateSubdirectory(@"User Data\Other\Cache");
+        _root.CreateSubdirectory(@"NorthwindSoftware\Editor\User Data\Default\Cache");
+        var inventory = new InventorySnapshot([_other], true);
+        var review = new CleanupReview(inventory, _ => Scanner().FindJunk(_app), afterUninstall: true);
+        Assert.IsEmpty(review.AutomaticItems);
+        CollectionAssert.AreEquivalent(new[] { first.FullName, second.FullName },
+            review.Candidates.Select(item => item.GetDisplayName()).ToArray());
+    }
+
+    [TestMethod]
+    public void InstalledCompileCacheIsASeparateChoiceEvenWhenTheWholeInstallCannotBeReviewed()
+    {
+        var install = _root.CreateSubdirectory("ExampleEditor");
+        _app.InstallLocation = install.FullName;
+        var cache = install.CreateSubdirectory(@"resources\app\node-compile-cache");
+        install.CreateSubdirectory("Projects");
+        var inventory = new InventorySnapshot([_other], true);
+        var review = new CleanupReview(inventory, _ => Scanner().FindJunk(_app), afterUninstall: true);
+        Assert.IsEmpty(review.AutomaticItems);
+        Assert.AreEqual(cache.FullName, review.Candidates.Single().GetDisplayName());
+        _app.InferInstallLocation(install.FullName);
         Assert.IsEmpty(Scanner().FindJunk(_app));
     }
 

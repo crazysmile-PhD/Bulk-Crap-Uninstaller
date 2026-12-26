@@ -8,6 +8,43 @@ namespace UninstallTools.Junk;
 
 public static class CleanupSelection
 {
+    // A checked parent would implicitly remove an unchecked descendant. Leave
+    // those parents up to the user too, including overlaps in a batch.
+    internal static HashSet<IJunkResult> Recommended(IReadOnlyList<IJunkResult> candidates)
+    {
+        var selected = new HashSet<IJunkResult>(ReferenceEqualityComparer.Instance);
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var values = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in candidates)
+        {
+            if (item.Confidence.Recommended)
+            {
+                selected.Add(item);
+                continue;
+            }
+            if (item is FileSystemJunk file)
+            {
+                for (var path = Path.TrimEndingDirectorySeparator(file.ReviewedPath);
+                     !string.IsNullOrEmpty(path) && paths.Add(path); path = Path.GetDirectoryName(path)) { }
+            }
+            else if (item is RegistryKeyJunk key)
+            {
+                if (key is RegistryValueJunk value) values.Add(ValueId(value));
+                for (var path = key.FullRegKeyPath; !string.IsNullOrEmpty(path) && keys.Add(path);
+                     path = RegistryKeyJunk.ParentOf(path)) { }
+            }
+        }
+        selected.RemoveWhere(item => item switch
+        {
+            FileSystemJunk file => paths.Contains(Path.TrimEndingDirectorySeparator(file.ReviewedPath)),
+            RegistryValueJunk value => values.Contains(ValueId(value)),
+            RegistryKeyJunk key => keys.Contains(key.FullRegKeyPath),
+            _ => false
+        });
+        return selected;
+    }
+
     public static bool HasConflict(IReadOnlyList<IJunkResult> candidates, IReadOnlyList<IJunkResult> selected) =>
         FindConflict(candidates, selected) != null;
 
@@ -77,6 +114,7 @@ public static class CleanupSelection
             return owner;
         }
 
-        static string ValueId(RegistryValueJunk value) => value.FullRegKeyPath + '\0' + value.ValueName;
     }
+
+    private static string ValueId(RegistryValueJunk value) => value.FullRegKeyPath + '\0' + value.ValueName;
 }

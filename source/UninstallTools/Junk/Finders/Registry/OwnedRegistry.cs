@@ -107,7 +107,7 @@ internal sealed class OwnedRegistry(IReadOnlyCollection<ApplicationUninstallerEn
         }
     }
 
-    private static bool Safe(string name) => name.Length >= 3 && TargetedReferences.SafeName(name) &&
+    internal static bool Safe(string name) => name.Length >= 3 && TargetedReferences.SafeName(name) &&
         !Reserved.Contains(name) && !name.StartsWith("ms-", IgnoreCase) && !name.StartsWith("windows.", IgnoreCase);
 
     private static string? Read(RegistryKey key, string name) =>
@@ -143,7 +143,7 @@ internal sealed class OwnedRegistry(IReadOnlyCollection<ApplicationUninstallerEn
         (key.ValueCount == 1 || Read(key, "Path") is { } path &&
             Path.TrimEndingDirectorySeparator(path).Equals(directory, IgnoreCase)) && Missing(file);
 
-    private static bool Missing(string file)
+    internal static bool Missing(string file)
     {
         if (FileSystemGuard.HasLink(file)) return false;
         try { _ = File.GetAttributes(file); return false; }

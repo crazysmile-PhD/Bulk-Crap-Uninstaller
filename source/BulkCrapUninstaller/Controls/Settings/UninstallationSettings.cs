@@ -106,8 +106,7 @@ namespace BulkCrapUninstaller.Controls
                 {
                     binder.BindControl(profile, x => x.CleanProfileData, this);
                     void EnableProfile(object? _, EventArgs __) =>
-                        profile.Enabled = deepCleanup.Checked && autoClean.Checked && !simulate.Checked;
-                    autoClean.CheckedChanged += EnableProfile;
+                        profile.Enabled = deepCleanup.Checked && !simulate.Checked;
                     deepCleanup.CheckedChanged += EnableProfile;
                     simulate.CheckedChanged += EnableProfile;
                     EnableProfile(null, EventArgs.Empty);

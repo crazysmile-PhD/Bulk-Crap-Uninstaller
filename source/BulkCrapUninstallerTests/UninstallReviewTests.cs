@@ -137,9 +137,15 @@ public sealed class UninstallReviewTests
         var file = new FileSystemJunk(new FileInfo(Path.Combine(AppContext.BaseDirectory, "BCUninstaller.exe")), app, null);
         IJunkResult[] verified = [owned, file];
         IJunkResult[] candidates = [owned, other, file];
-        CollectionAssert.AreEqual(verified, AppUninstaller.DefaultCleanupSelection(verified, candidates, true, true));
-        Assert.AreSame(owned, AppUninstaller.DefaultCleanupSelection(verified, candidates, false, true)!.Single());
-        Assert.AreSame(file, AppUninstaller.DefaultCleanupSelection(verified, candidates, true, false)!.Single());
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, candidates, true, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, candidates, false, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, candidates, true, false));
+        CollectionAssert.AreEqual(verified, AppUninstaller.DefaultCleanupSelection(verified, verified, true, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, verified, false, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, verified, true, false));
+        Assert.AreSame(owned, AppUninstaller.DefaultCleanupSelection([owned], [owned], false, true)!.Single());
+        Assert.AreSame(file, AppUninstaller.DefaultCleanupSelection([file], [file], true, false)!.Single());
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection([], [owned], true, true));
         Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, candidates, false, false));
         Assert.IsNull(AppUninstaller.DefaultCleanupSelection([], [other], true, true));
         Assert.IsEmpty(AppUninstaller.DefaultCleanupSelection([], [], true, true)!);
@@ -172,7 +178,7 @@ public sealed class UninstallReviewTests
             Assert.IsTrue(cancel.Height >= window.LogicalToDeviceUnits(40));
             Assert.IsFalse(start.Bounds.IntersectsWith(cancel.Bounds));
             var profile = window.Controls.Find("checkBoxCleanProfileData", true).OfType<CheckBox>().Single();
-            Assert.IsTrue(profile.Visible && profile.Checked);
+            Assert.IsTrue(profile.Visible && profile.Checked && profile.Enabled);
             Assert.Contains("擴充套件", profile.Text);
             Assert.AreEqual("True", BulkCrapUninstaller.Properties.Settings.Default.Properties["CleanProfileData"]!.DefaultValue);
             WindowImage.Capture(window, "Review-zh-Hant.png");
@@ -186,28 +192,30 @@ public sealed class UninstallReviewTests
             var recycle = window.Controls.Find("checkBoxAutoCleanVerifiedFiles", true).OfType<CheckBox>().Single();
             Assert.IsTrue(recycle.Visible);
             Assert.Contains("資源回收筒", recycle.Text);
-            Assert.AreEqual("True", BulkCrapUninstaller.Properties.Settings.Default.Properties["AutoCleanVerifiedFiles"]!.DefaultValue);
+            Assert.AreEqual("False", BulkCrapUninstaller.Properties.Settings.Default.Properties["AutoCleanVerifiedFiles"]!.DefaultValue);
             Assert.AreEqual(option.Checked, recycle.Enabled);
             var registry = window.Controls.Find("checkBoxAutoCleanVerifiedRegistry", true).OfType<CheckBox>().Single();
             var settings = BulkCrapUninstaller.Properties.Settings.Default;
-            Assert.IsTrue(registry.Visible && registry.Checked);
+            Assert.IsTrue(registry.Visible);
+            Assert.IsFalse(registry.Checked);
+            Assert.IsFalse(recycle.Checked);
             Assert.Contains("自動備份", registry.Text);
             Assert.Contains(@"%LOCALAPPDATA%\BCUninstaller\Registry Backups", registry.Text);
-            Assert.AreEqual("True", settings.Properties["AutoCleanVerifiedRegistry"]!.DefaultValue);
+            Assert.AreEqual("False", settings.Properties["AutoCleanVerifiedRegistry"]!.DefaultValue);
             Assert.AreEqual(option.Checked && !settings.AdvancedSimulate, registry.Enabled);
             WindowImage.Capture(window, "Deep-cleanup-option-zh-Hant.png");
             var filesEnabled = recycle.Checked;
             try
             {
-                registry.Checked = false;
-                Assert.IsFalse(settings.AutoCleanVerifiedRegistry);
+                registry.Checked = true;
+                Assert.IsTrue(settings.AutoCleanVerifiedRegistry);
                 Assert.AreEqual(filesEnabled, recycle.Checked);
             }
             finally
             {
-                registry.Checked = true;
+                registry.Checked = false;
             }
-            Assert.IsTrue(settings.AutoCleanVerifiedRegistry);
+            Assert.IsFalse(settings.AutoCleanVerifiedRegistry);
             start.PerformClick();
             Assert.AreEqual(0, tabs.SelectedIndex);
             Assert.IsEmpty(window.Results);
