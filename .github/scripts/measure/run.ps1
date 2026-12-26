@@ -1,0 +1,177 @@
+param([ValidateSet('Start','Remove','Direct','Final')][string]$Stage = 'Start')
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
+    !$IsWindows -or !$env:RUNNER_TEMP) { throw 'Run on a disposable GitHub-hosted Windows VM.' }
+$Scratch = Join-Path $env:RUNNER_TEMP 'bcu-usage'
+$Out = Join-Path $env:GITHUB_WORKSPACE 'measurements'
+$Profiles = @{}
+. "$PSScriptRoot\profiles.ps1"
+$App = $Profiles[$env:BCU_APP_ID]
+if (!$App) { throw 'Unknown app profile' }
+
+function Write-Result($Name,$Value) {
+    $Value | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$Out\$Name.json" -Encoding utf8
+}
+function Get-Registration {
+    foreach ($parent in 'HKCU:\Software','HKLM:\Software','HKLM:\Software\WOW6432Node','HKCU:\Software\WOW6432Node') {
+        $base = "$parent\Microsoft\Windows\CurrentVersion\Uninstall"
+        if (Test-Path -LiteralPath $base) {
+            foreach ($key in Get-ChildItem -LiteralPath $base) {
+                if ($key.GetValue("DisplayName") -match $App.Match) {
+                    [pscustomobject]@{
+                        key=$key.Name; name=$key.GetValue('DisplayName'); version=$key.GetValue('DisplayVersion')
+                        uninstall=$key.GetValue('UninstallString'); location=$key.GetValue('InstallLocation')
+                    }
+                }
+            }
+        }
+    }
+}
+function Get-Shortcuts {
+    foreach ($where in 'Programs','CommonPrograms','CommonDesktopDirectory','DesktopDirectory') {
+        $base = [Environment]::GetFolderPath($where)
+        if ($base -and (Test-Path -LiteralPath $base)) {
+            Get-ChildItem -LiteralPath $base -Recurse -Filter '*.lnk' -File -Force | ForEach-Object FullName
+        }
+    }
+}
+function Measure-Leftovers([string]$Name) {
+    $plan = Get-Content -Raw -LiteralPath "$Out\allow.json" | ConvertFrom-Json
+    $entries = @(
+        foreach ($path in @($plan.folders) + @($plan.files)) {
+            if (!(Test-Path -LiteralPath $path)) { continue }
+            $root = Get-Item -LiteralPath $path -Force
+            if ($root.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Unexpected link $path" }
+            $nodes = if ($root.PSIsContainer) { Get-ChildItem -LiteralPath $path -Recurse -Force } else { $root }
+            $files = @($nodes | Where-Object { !$_.PSIsContainer })
+            $total = [long]0
+            foreach ($entry in $files) { $total += $entry.Length }
+            [pscustomobject]@{path=$path; files=$files.Count; bytes=$total; dirs=[int]$root.PSIsContainer+@($nodes | Where-Object PSIsContainer).Count}
+        }
+    )
+    $keys = @(
+        foreach ($key in $plan.keys) {
+            $path="Registry::$key"
+            if (!(Test-Path -LiteralPath $path)) { continue }
+            $all = @((Get-Item -LiteralPath $path)) + @(Get-ChildItem -Recurse -LiteralPath $path)
+            [pscustomobject]@{key=$key; count=$all.Count; values=($all | Measure-Object ValueCount -Sum).Sum}
+        }
+    )
+    $state = [ordered]@{
+        phase=$Name; paths=$entries; keys=$keys
+        bytes=[long]($entries | Measure-Object bytes -Sum).Sum
+        files=[int]($entries | Measure-Object files -Sum).Sum
+        dirs=[int]($entries | Measure-Object dirs -Sum).Sum
+        registry=[int]($keys | Measure-Object count -Sum).Sum
+        values=[int]($keys | Measure-Object values -Sum).Sum
+    }
+    Write-Result $Name $state
+    Write-Host ("RESULT $Name " + ($state | ConvertTo-Json -Compress -Depth 6))
+}
+function Start-Program([string]$Exe,[string[]]$Arguments) {
+    $info=[Diagnostics.ProcessStartInfo]::new($Exe)
+    $info.UseShellExecute=$false
+    $info.WorkingDirectory = Split-Path -Parent $Exe
+    foreach ($arg in $Arguments) { $info.ArgumentList.Add($arg) }
+    [Diagnostics.Process]::Start($info)
+}
+function Invoke-Installer([string]$Exe,[string[]]$Arguments) {
+    $process=Start-Program $Exe $Arguments
+    if (!$process.WaitForExit(150000)) { throw "Installer timeout for $Exe" }
+    Write-Host "$Exe exit code $($process.ExitCode)"
+    if ($process.ExitCode -notin 0,3010) { throw "Installer exited with $($process.ExitCode)" }
+}
+
+if ($Stage -eq 'Remove') {
+    $state = Get-Content -Raw -LiteralPath "$Out\session.json" | ConvertFrom-Json
+    $reg = @(Get-Registration)
+    if ($reg.Count -ne 1 -or $reg[0].key -ne $state.registration.key -or
+        $reg[0].uninstall -ne $state.registration.uninstall) { throw 'Registration changed' }
+    if ($reg[0].uninstall -notmatch '^\s*"?(.+?\.exe)"?(?:\s|$)') { throw 'Unknown uninstall command' }
+    $exe = [IO.Path]::GetFullPath($Matches[1])
+    $prefix = [IO.Path]::TrimEndingDirectorySeparator($state.installDir) + '\'
+    if (!$exe.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $exe -PathType Leaf)) {
+        throw "Unverified publisher uninstaller $exe"
+    }
+    Invoke-Installer $exe $App.UninstallArgs
+    for ($i=0; $i -lt 45; $i++) {
+        if (!(Test-Path -LiteralPath "Registry::$($reg[0].key)") -and !(Test-Path -LiteralPath $state.exe)) { break }
+        Start-Sleep -Seconds 1
+    }
+    Start-Sleep -Seconds 5
+    if (@(Get-Registration).Count -or (Test-Path -LiteralPath $state.exe)) { throw 'Uninstall incomplete' }
+    Measure-Leftovers 'publisher'
+    exit 0
+}
+if ($Stage -in 'Direct','Final') {
+    Measure-Leftovers $Stage
+    exit 0
+}
+
+New-Item -ItemType Directory -Path $Out,$Scratch | Out-Null
+Copy-Item -LiteralPath "$PSScriptRoot\run.ps1","$PSScriptRoot\profiles.ps1" -Destination $Out
+. "$PSScriptRoot\inputs.ps1"
+$pre = @(Get-Registration)
+$links = @(Get-Shortcuts)
+$keys = @($App.Keys | ForEach-Object { $_ -replace '^HKCU:', 'HKEY_CURRENT_USER' -replace '^HKLM:', 'HKEY_LOCAL_MACHINE' })
+$watched = @($App.DefaultDir) + @($App.Data)
+$present = @($watched + $App.Keys | Where-Object { Test-Path -LiteralPath $_ })
+if ($pre.Count -or $present.Count) { throw "Pre-existing program or data in this image: $present" }
+$pkg = Join-Path $Scratch 'setup.exe'
+Write-Host "Measuring $($App.Name) $($App.Version) on $([Environment]::OSVersion)"
+Invoke-WebRequest -Uri $App.Uri -OutFile $pkg -MaximumRetryCount 2 -RetryIntervalSec 4
+$hash = (Get-FileHash -LiteralPath $pkg -Algorithm SHA256).Hash
+if ($hash -ne $App.Sha256) { throw "Installer hash mismatch $hash" }
+Write-Host "Verified installer $hash"
+Invoke-Installer $pkg $App.InstallArgs
+Start-Sleep -Seconds 3
+$reg = @(Get-Registration)
+if ($reg.Count -ne 1) { throw "Expected one new uninstall entry. Found $($reg.Count)." }
+$reg = $reg[0]
+Write-Host ($reg | ConvertTo-Json -Compress)
+$root = $App.DefaultDir
+$exe = Join-Path $root $App.Exe
+if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Cannot find app at $exe" }
+$newLinks = @(Get-Shortcuts | Where-Object { $_ -notin $links })
+Write-Result 'allow' ([ordered]@{folders=$watched; keys=$keys; files=$newLinks})
+Measure-Leftovers 'installed'
+$activity = [ordered]@{ label=$App.Name; id=$env:BCU_APP_ID; pin=$App.Version; uri=$App.Uri; hash=$hash;
+    registration=$reg; installDir=$root; exe=$exe; version=(Get-Item -LiteralPath $exe).VersionInfo.ProductVersion;
+    launchArgs=$App.LaunchArgs; uninstallArgs=$App.UninstallArgs; system=[Environment]::OSVersion.VersionString;
+    interactive=[Environment]::UserInteractive; close=''; titles=@(); seconds=0 }
+$watch = [Diagnostics.Stopwatch]::StartNew()
+$appProcess=Start-Program $exe $App.LaunchArgs
+for ($s=0; $s -lt 15; $s++) {
+    Start-Sleep -Seconds 1
+    $appProcess.Refresh()
+    if ($appProcess.HasExited) { break }
+    if ($appProcess.MainWindowTitle -and $appProcess.MainWindowTitle -notin $activity.titles) {
+        $activity.titles += $appProcess.MainWindowTitle
+    }
+}
+$activity.seconds = [math]::Round($watch.Elapsed.TotalSeconds,1)
+if ($appProcess.HasExited) {
+    $activity.close = "Exited $($appProcess.ExitCode)"
+} else {
+    $requested = $appProcess.CloseMainWindow()
+    if ($requested -and $appProcess.WaitForExit(8000)) { $activity.close='Window closed' }
+    else { $activity.close='Still running' }
+}
+Start-Sleep -Seconds 2
+foreach ($process in Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($exe)) -ErrorAction SilentlyContinue) {
+    if ($process.Path -eq $exe -and !$process.HasExited) {
+        $activity.close = 'Forced in test VM'
+        $process.Kill()
+        [void]$process.WaitForExit(5000)
+    }
+}
+Start-Sleep -Seconds 2
+Write-Result 'session' $activity
+Write-Host ("SESSION " + ($activity | ConvertTo-Json -Compress -Depth 4))
+Measure-Leftovers 'used'
+dotnet "$env:GITHUB_WORKSPACE\source\TestProbe\bin\TestProbe.dll" real-app-probe $reg.key "$Out\run.ps1"
+$probeExit = $LASTEXITCODE
+if (Test-Path -LiteralPath "$Out\probe.json") { Write-Host ('PROBE ' + (Get-Content "$Out\probe.json" -Raw)) }
+if ($probeExit -ne 0) { throw "Comparison failed, exit $probeExit" }
+Measure-Leftovers 'final'

@@ -38,6 +38,8 @@ internal static class DiscoveryQueryProbe
                 return InstallerProbe.Run();
             case ["deep-cleanup-fixture"]:
                 return DeepCleanupProbe.Run();
+            case ["real-app-probe", var registration, var script]:
+                return RealAppProbe.Run(registration, script);
             case ["pipes"]:
                 using (var error = Console.OpenStandardError()) error.Write(new byte[131072]);
                 using (var output = Console.OpenStandardOutput())
