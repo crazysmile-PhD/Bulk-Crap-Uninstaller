@@ -67,6 +67,7 @@ function Get-OriginalState {
 }
 
 function Assert-OriginalUnchanged {
+    if (Compare-Object $firstLinks @(Read-OriginalLinks)) { throw 'Upstream shortcut targets or arguments changed.' }
     $current = @(Get-OriginalState)
     $diff = Compare-Object -ReferenceObject $baseline -DifferenceObject $current
     if ($diff) {
@@ -94,7 +95,38 @@ if (!(Test-Path -LiteralPath $legacy)) { $legacy = $legacy.Replace('SOFTWARE\Mic
 $upstream = Get-ItemProperty -LiteralPath $legacy
 if (!$upstream.UninstallString -or !$upstream.DisplayName) { throw 'Missing upstream registration.' }
 if (!(Test-Path -LiteralPath $group)) { $group = Join-Path ([Environment]::GetFolderPath('Programs')) 'BCUninstaller' }
+function Read-OriginalLinks {
+    $shell = New-Object -ComObject WScript.Shell
+    $scratch = [IO.Directory]::CreateTempSubdirectory('Check-BCU-links-').FullName
+    foreach ($linkFile in (Get-ChildItem -LiteralPath $group -File -Filter '*.lnk' | Sort-Object Name)) {
+        $copy = Join-Path $scratch $linkFile.Name
+        Copy-Item -LiteralPath $linkFile.FullName -Destination $copy
+        $link = $shell.CreateShortcut($copy)
+        if (!$link.TargetPath.StartsWith("$original\", [StringComparison]::OrdinalIgnoreCase) -or
+            !(Test-Path -LiteralPath $link.TargetPath -PathType Leaf)) { throw "Unexpected upstream link: $($link.TargetPath)" }
+        "$($linkFile.Name) | $($link.TargetPath) | $($link.Arguments) | $($link.WorkingDirectory) | $($link.IconLocation)"
+    }
+}
+
+# The upstream installation alone is the negative control. Never launch the fork during this window.
+$initial = @(Get-OriginalState)
+$firstLinks = @(Read-OriginalLinks)
+Write-Host "Control: upstream only, before installing the fork."
+$firstLinks | ForEach-Object { Write-Host $_ }
+Start-Sleep -Seconds 30
+$settled = @(Get-OriginalState)
+$control = Compare-Object -ReferenceObject $initial -DifferenceObject $settled
+if ($control) {
+    Write-Host 'Control: changes observed while idle, with only upstream installed.'
+    $control | Format-List
+    if ($control | Where-Object { $_.InputObject -notmatch '\.lnk \|' }) { throw 'Unexpected changes outside the link files.' }
+} else { Write-Host 'Control: all hashes stable during idle.' }
+Invoke-BcuWinGet @('list','--id','Klocman.BulkCrapUninstaller','--exact','--source','winget','--disable-interactivity','--accept-source-agreements')
+Start-Sleep -Seconds 5
+if (Compare-Object $firstLinks @(Read-OriginalLinks)) { throw 'Shortcut targets or arguments changed before installing the fork.' }
 $baseline = @(Get-OriginalState)
+if (Compare-Object $settled $baseline) { throw 'Installation still changing in pre-test control.' }
+Write-Host 'Control finished. Targets and arguments stable. All file hashes and registry values stable since secondary check.'
 $numFiles = @($baseline | Where-Object { $_.StartsWith('File |') }).Count
 $numLinks = @($baseline | Where-Object { $_.StartsWith('File |') -and $_.Contains('.lnk |') }).Count
 $numValues = $baseline.Count - $numFiles
