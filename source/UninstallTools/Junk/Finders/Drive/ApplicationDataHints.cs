@@ -35,6 +35,11 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
     public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
     {
         if (!RemovalPolicy.CanSuggestByName(target)) yield break;
+        foreach (var source in target.FactoryFiles)
+        {
+            if (!HasOtherOwner(source.Product, target) && source.Review(target) is { } copy)
+                yield return copy;
+        }
         var publishers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (TargetedReferences.SafeName(target.Publisher)) publishers.Add(target.Publisher);
         if (TargetedReferences.SafeName(target.PublisherTrimmed)) publishers.Add(target.PublisherTrimmed);
@@ -42,10 +47,7 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
         foreach (var name in TargetedReferences.ProductNames(target, null))
         {
             var normalized = Normalize(name);
-            if (normalized.Length < 3 || SharedNames.Contains(normalized) ||
-                _owners.Any(owner => owner.App != target &&
-                    (owner.Publisher.Equals(normalized, StringComparison.OrdinalIgnoreCase) ||
-                     owner.Product.Contains(normalized, StringComparison.OrdinalIgnoreCase))))
+            if (normalized.Length < 3 || SharedNames.Contains(normalized) || HasOtherOwner(normalized, target))
                 continue;
 
             foreach (var root in _roots)
@@ -70,6 +72,11 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
             return hint;
         }
     }
+
+    private bool HasOtherOwner(string name, ApplicationUninstallerEntry target) =>
+        _owners.Any(owner => owner.App != target &&
+            (owner.Publisher.Equals(name, StringComparison.OrdinalIgnoreCase) ||
+             owner.Product.Contains(name, StringComparison.OrdinalIgnoreCase)));
 
     private static string Normalize(string name) => name.Replace('_', ' ').Trim();
 }
