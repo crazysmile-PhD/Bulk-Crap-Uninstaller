@@ -71,7 +71,8 @@ namespace UninstallTools.Junk
 
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
-            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError, JunkSearchMode mode = JunkSearchMode.Targeted)
+            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError, JunkSearchMode mode = JunkSearchMode.Targeted,
+            bool includeProfileData = false)
         {
             var batch = targets as IReadOnlyCollection<ApplicationUninstallerEntry> ?? targets.ToArray();
             var scanners = mode == JunkSearchMode.Extended
@@ -79,7 +80,10 @@ namespace UninstallTools.Junk
                 : CreateDefaultJunkScanners(programFileRoots);
             if (mode == JunkSearchMode.Deep)
             {
-                scanners = scanners.Append(new ApplicationDataHints(batch, UninstallToolsGlobalConfig.ApplicationDataDirs));
+                scanners = scanners.Append(new ApplicationDataHints(batch, UninstallToolsGlobalConfig.ApplicationDataDirs)
+                {
+                    IncludeProfileData = includeProfileData
+                });
                 if (batch.Any(app => app.ConfirmedInstallLocation != null && !app.IsProtected && app.Package == null))
                     scanners = scanners.Append(new ShortcutJunk())
                         .Append(new FileRegistrationScanner(SoftwareRegKeyScanner.KeyLm, SoftwareRegKeyScanner.KeyCu)

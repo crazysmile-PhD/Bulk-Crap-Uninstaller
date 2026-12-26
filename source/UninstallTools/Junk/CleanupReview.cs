@@ -93,10 +93,10 @@ public sealed class CleanupReview
     public IReadOnlyList<IJunkResult> Candidates { get; }
     public IReadOnlyList<Exception> Warnings { get; }
 
-    // Only reviewed, replaceable files can bypass the checklist after a successful uninstall.
+    // Only individually verified files can bypass the checklist after a successful uninstall.
     // Whole folders, registrations, user profiles and name-only hints still require review.
     public IReadOnlyList<IJunkResult> AutomaticItems => !_afterUninstall || Warnings.Count != 0 ? [] :
-        Candidates.Where(item => item is FileSystemJunk { Path: FileInfo, Source: VerifiedCache or FactoryFile or ShortcutTarget } &&
+        Candidates.Where(item => item is FileSystemJunk { Path: FileInfo, Source: VerifiedCache or ProfileFile or FactoryFile or ShortcutTarget } &&
             item.Confidence.HasDirectEvidence && item.Application is { } app && RemovalPolicy.CanSuggestByName(app)).ToArray();
 
     public bool ShouldPreview(bool showLowConfidence) =>

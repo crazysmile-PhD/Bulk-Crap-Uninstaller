@@ -49,4 +49,7 @@
   <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
     <value>Automatically recycle verified caches, defaults and leftover shortcuts</value>
   </data>
+  <data name="checkBoxCleanProfileData.Text" xml:space="preserve">
+    <value>Also recycle verified settings, usage history and extensions. Keep work files and drafts.</value>
+  </data>
 </root>

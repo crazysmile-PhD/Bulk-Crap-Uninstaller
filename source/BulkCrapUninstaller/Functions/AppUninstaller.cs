@@ -156,7 +156,7 @@ namespace BulkCrapUninstaller.Functions
 
                     if (!status.Finished || options.Simulate) return;
                     if (!status.Aborted && !status.AllUninstallersList.Any(x => x.IsRunning))
-                        OfferCleanup(status.AllUninstallersList, attempted);
+                        OfferCleanup(status.AllUninstallersList, attempted, options.CleanProfileData);
 
                     if (options.RunCommands && _settings.ExternalPostCommands.IsNotEmpty())
                     {
@@ -199,7 +199,8 @@ namespace BulkCrapUninstaller.Functions
             return false;
         }
 
-        private void OfferCleanup(IEnumerable<BulkUninstallEntry> task, BatchCleanupHistory attempted)
+        private void OfferCleanup(IEnumerable<BulkUninstallEntry> task, BatchCleanupHistory attempted,
+            bool cleanProfileData)
         {
             var targets = new List<BulkUninstallEntry>();
             var vendorEntries = new List<BulkUninstallEntry>();
@@ -214,7 +215,8 @@ namespace BulkCrapUninstaller.Functions
                 targets.AddRange(vendorEntries);
             if (targets.Count > 0 && CanScan(true))
                 ReviewJunk(targets.Select(item => item.UninstallerEntry).ToArray(), attempted: attempted,
-                    mode: _settings.DeepCleanup ? JunkSearchMode.Deep : JunkSearchMode.Targeted);
+                    mode: _settings.DeepCleanup ? JunkSearchMode.Deep : JunkSearchMode.Targeted,
+                    includeProfileData: cleanProfileData && _settings.AutoCleanVerifiedFiles && !_settings.AdvancedSimulate);
         }
 
         private void ReviewDuringUninstall(BulkUninstallTask task, IReadOnlyCollection<BulkUninstallEntry> selected,
@@ -299,7 +301,8 @@ namespace BulkCrapUninstaller.Functions
 
         private IReadOnlyCollection<ApplicationUninstallerEntry> ReviewJunk(ApplicationUninstallerEntry[] targets,
             IEnumerable<ApplicationUninstallerEntry>? context = null, bool scanOrphans = false,
-            BatchCleanupHistory? attempted = null, JunkSearchMode mode = JunkSearchMode.Targeted)
+            BatchCleanupHistory? attempted = null, JunkSearchMode mode = JunkSearchMode.Targeted,
+            bool includeProfileData = false)
         {
             var snapshot = _listView.Snapshot;
             if (!snapshot.CanClean || (!scanOrphans && targets.Length == 0)) return [];
@@ -314,7 +317,7 @@ namespace BulkCrapUninstaller.Functions
                         ? JunkManager.FindProgramFilesJunk(inventory, customDirectories, reportError,
                             _ => controller.CancellationToken.ThrowIfCancellationRequested())
                         : JunkManager.FindJunk(targets, inventory, x => ReportJunkProgress(controller, x),
-                            UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError, mode), attempted,
+                            UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError, mode, includeProfileData), attempted,
                         afterUninstall: mode == JunkSearchMode.Deep);
                     controller.CancellationToken.ThrowIfCancellationRequested();
                 });

@@ -86,7 +86,7 @@ internal static class CodeCacheFiles
         return paths;
     }
 
-    private static bool IsPackage(string path, ScanBudget budget)
+    internal static bool IsPackage(string path, ScanBudget budget)
     {
         // VS Code's ExtensionDownloader saves the lowercase ExtensionKey without a .vsix suffix.
         var name = Path.GetFileName(path);
