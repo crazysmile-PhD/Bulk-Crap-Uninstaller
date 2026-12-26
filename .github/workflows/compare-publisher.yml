@@ -1,4 +1,4 @@
-name: Measure repeated use with original and new BCU
+name: Review leftover candidates after repeated use
 on:
   push:
     branches: [measure-publisher-leftovers]
@@ -12,49 +12,48 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(contains(github.event.head_commit.message, '[reader-trial]') && '["pdf"]' || '["brave","codium","image","pdf","sublime","vlc","winrar"]') }}
+        app: [brave, codium, image, pdf, sublime, vlc, winrar]
     env:
       BCU_APP_ID: ${{ matrix.app }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 9f5cab7c42673f136aed3e0b194113bcf77c458f
-          path: reference
-          persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Build both engines from source with a shared measurement entry point
+      - name: Build the read-only review probe
         shell: pwsh
         run: |
-          $probe = Get-Content .github/scripts/measure/CompareEngines.cs -Raw
-          foreach ($folder in 'reference/source/TestProbe','source/TestProbe') {
-            $prefix = if ($folder.StartsWith("reference")) { "#define ORIGINAL`n" } else { "" }
-            Set-Content "$folder/CompareEngines.cs" -Value ($prefix+$probe)
-            $project = "$folder/TestProbe.csproj"
-            $xml = (Get-Content $project -Raw).Replace('<OutputType>Exe', '<StartupObject>CompareEngines</StartupObject><EnableNETAnalyzers>false</EnableNETAnalyzers><OutputType>Exe')
-            Set-Content -LiteralPath $project -Value $xml
-            dotnet build $project -c Release -verbosity:minimal
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            Get-FileHash "$folder/bin/UninstallTools.dll" | Format-List
-          }
+          $folder = 'source/TestProbe'
+          Copy-Item .github/scripts/measure/CompareEngines.cs -Destination "$folder/CompareEngines.cs"
+          $project = "$folder/TestProbe.csproj"
+          $xml = (Get-Content $project -Raw).Replace('<OutputType>Exe', '<StartupObject>CompareEngines</StartupObject><EnableNETAnalyzers>false</EnableNETAnalyzers><OutputType>Exe')
+          Set-Content -LiteralPath $project -Value $xml
+          dotnet build $project -c Release -verbosity:minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-FileHash "$folder/bin/UninstallTools.dll" | Format-List
       - name: Install signed or digest-pinned application, exercise and close
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path measurements -Force | Out-Null
           ./.github/scripts/measure/repeat.ps1 -Stage Install
           ./.github/scripts/measure/repeat-evidence.ps1 -Stage Seed
-      - name: Uninstall once, apply original selection, restore control, run new defaults and validate backups
+      - name: Run publisher uninstall and compare the monitored state before and after read-only BCU review
         shell: pwsh
         run: |
           dotnet source/TestProbe/bin/TestProbe.dll
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($stage in 'vendor','original','new') {
-            $files = Get-Content "measurements/$stage-files.json" -Raw | ConvertFrom-Json -NoEnumerate
-            Write-Host "$stage files=$($files.Count) bytes=$(($files | Measure-Object bytes -Sum).Sum)"
+          foreach ($part in 'files','checks') {
+            $before = Get-Content "measurements/vendor-$part.json" -Raw | ConvertFrom-Json -NoEnumerate
+            $after = Get-Content "measurements/new-$part.json" -Raw | ConvertFrom-Json -NoEnumerate
+            if ($before.Count -ne $after.Count -or (Compare-Object -ReferenceObject $before -DifferenceObject $after -Property path,bytes,sha256)) {
+              throw "Changed $part during review"
+            }
+            if ($part -eq 'checks' -and ($after | Where-Object { !$_.unchanged })) {
+              throw "A protection sample changed after use"
+            }
+            Write-Host "$part verified=$($after.Count)"
           }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
