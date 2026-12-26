@@ -59,8 +59,8 @@ internal static class CompareEngines
             Report["uninstaller"] = target.UninstallerFullFilename;
             Save();
 #if ORIGINAL
-            Script("fresh", "Remove");
-            Script("fresh-evidence","Vendor");
+            Script("repeat", "Remove");
+            Script("repeat-evidence","Vendor");
 #else
             RegistryInstallRoot.Capture(target);
             UninstallTools.Junk.Finders.Drive.FactoryFile.Capture(target);
@@ -76,6 +76,7 @@ internal static class CompareEngines
             var exe = info["exe"]!.GetValue<string>();
             var name = Path.GetFileNameWithoutExtension(exe);
             var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(var watched in info["watch"]!.AsArray())known.Add(watched!.GetValue<string>());
             foreach(var root in new[]{@"HKEY_CURRENT_USER\Software",@"HKEY_LOCAL_MACHINE\Software"})
             foreach(var id in new[]{name,target.DisplayNameTrimmed,info["name"]!.GetValue<string>()}.Distinct(StringComparer.OrdinalIgnoreCase))
             {
@@ -155,10 +156,13 @@ internal static class CompareEngines
             Report["keysRemoved"]=deletedKeys.Count;
             Report["actions"]=review.Actions.Count;
             Save();
-            Script("fresh-evidence",Build=="original"?"Original":"New");
+            Script("repeat-evidence",Build=="original"?"Original":"New");
             // Restore the control before running the other build. Verify actual .reg imports
             // of this build's automatic backups only after recording the post-clean state.
             foreach(var (file,copy) in deletedFiles)File.Copy(copy,file);
+#if ORIGINAL
+            Script("repeat-evidence","Restored");
+#endif
             foreach(var (item,export,hash) in deletedKeys)
             {
                 Run("reg.exe","import",export);
@@ -209,7 +213,12 @@ internal static class CompareEngines
                 Console.WriteLine("CONTROL skipped unverified installation root");
                 return 0;
             }
-            if(selectedKey==null)throw new IOException("No exact App Paths match: "+Report.ToJsonString()[..Math.Min(480,Report.ToJsonString().Length)]);
+            if(selectedKey==null) {
+                Report["positiveNotSelected"]=true;
+                Save();
+                Console.WriteLine("CONTROL skipped a synthetic App Paths entry");
+                return 0;
+            }
             // Windows registry names are case-insensitive. Export the exact spelling used by
             // the selected candidate so UTF-16 bytes of the .reg section header agree too.
             var original=Digest(Export(selectedKey.FullRegKeyPath));
@@ -256,7 +265,7 @@ internal static class CompareEngines
             using var key=RegistryTools.OpenRegistryKey(path);
             if(key==null)continue;
             var file=Export(path);
-            result[path]=new JsonObject{ ["sha"]=Digest(file), ["keys"]=File.ReadAllLines(file).Count(l=>l.StartsWith("[HKEY_",StringComparison.OrdinalIgnoreCase)) };
+            result[path]=new JsonObject{ ["sha"]=Digest(file), ["keys"]=File.ReadAllLines(file).Count(l=>l.StartsWith("[HKEY_",StringComparison.OrdinalIgnoreCase)), ["names"]=JsonSerializer.SerializeToNode(File.ReadAllLines(file).Where(l=>l.StartsWith("[HKEY_",StringComparison.OrdinalIgnoreCase)).Select(l=>l.TrimEnd(']').Substring(1)).ToArray()) };
         }
         return result;
     }

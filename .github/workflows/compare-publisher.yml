@@ -1,4 +1,4 @@
-name: Compare original BCU and automatic registry cleanup
+name: Measure repeated use with original and new BCU
 on:
   push:
     branches: [measure-publisher-leftovers]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: ${{ fromJSON(contains(github.event.head_commit.message, '[insomnia-only]') && '["insomnia"]' || '["joplin","marktext","insomnia","ferdium","winmerge"]') }}
+        app: [brave, codium, image, pdf, sublime, vlc]
     env:
       BCU_APP_ID: ${{ matrix.app }}
     steps:
@@ -45,8 +45,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path measurements -Force | Out-Null
-          ./.github/scripts/measure/fresh.ps1 -Stage Install
-          ./.github/scripts/measure/fresh-evidence.ps1 -Stage Seed
+          ./.github/scripts/measure/repeat.ps1 -Stage Install
+          ./.github/scripts/measure/repeat-evidence.ps1 -Stage Seed
       - name: Uninstall once, apply original selection, restore control, run new defaults and validate backups
         shell: pwsh
         run: |
