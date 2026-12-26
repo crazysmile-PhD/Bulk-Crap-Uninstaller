@@ -34,10 +34,10 @@ English and Traditional Chinese.
    the names and process IDs, and check only the processes you intend to end.
    **Force closing can lose unsaved work.** BCU continues when they exit.
 4. After a confirmed removal the desktop app runs a [deep scan](doc/cleanup.md)
-   by default. It sends recognized installer caches, disposable cache files
+   by default. It sends verified factory defaults, disposable cache files
    and verified leftover shortcuts to the Recycle Bin. Other direct matches,
    including registry entries, still open the review. For a full checklist,
-   turn off **Automatically recycle verified caches and leftover shortcuts**
+   turn off automatic recycling
    in the wizard's Settings tab. Inspect folders before selecting them.
    The toolbar shows the last scan's counts when no apps are selected.
 

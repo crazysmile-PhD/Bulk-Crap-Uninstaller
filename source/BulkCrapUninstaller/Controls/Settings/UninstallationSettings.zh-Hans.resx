@@ -47,6 +47,6 @@
     <value>卸载后深度扫描残留文件夹和注册表项</value>
   </data>
   <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
-    <value>深度扫描后自动将已确认的缓存和残留快捷方式移到回收站</value>
+    <value>自动将已确认的缓存、原厂默认文件和残留快捷方式移到回收站</value>
   </data>
 </root>
