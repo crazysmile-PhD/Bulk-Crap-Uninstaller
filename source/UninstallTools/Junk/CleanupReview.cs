@@ -17,7 +17,8 @@ public sealed class CleanupReview
     private readonly InventorySnapshot _source;
     private readonly bool _afterUninstall;
     private RemovalPolicy? _execution;
-    private readonly Dictionary<FileSystemJunk, RemovalPlan?> _directories = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<FileSystemJunk, (RemovalPlan Plan, bool WholeInstallation)> _directories =
+        new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<RegistryKeyJunk, RegistryReview?> _registry = new(ReferenceEqualityComparer.Instance);
     private readonly BatchCleanupHistory? _attempted;
     private IJunkResult[]? _selection;
@@ -37,6 +38,8 @@ public sealed class CleanupReview
         _afterUninstall = afterUninstall;
         var warnings = new List<Exception>();
         var candidates = scan(warnings.Add).Where(x => attempted?.Contains(x) != true).ToList();
+        candidates.RemoveAll(item => item is FileSystemJunk file &&
+            (!file.CanReview || RecoveryData.IsProtectedPath(file.ReviewedPath)));
         var policy = new RemovalPolicy(source.Entries, source.CustomProgramFiles, afterUninstall);
         var budget = ScanBudget.FileTree();
         var dataBudget = ScanBudget.FileTree();
@@ -53,35 +56,27 @@ public sealed class CleanupReview
                 }
                 else if (item is FileSystemJunk { Path: DirectoryInfo } folder)
                 {
-                    if (folder.Source is ApplicationDataHints)
-                    {
-                        try
-                        {
-                            _directories.Add(folder, FolderRemoval.Review(folder.ReviewedPath, budget: dataBudget));
-                        }
-                        catch (Exception ex) when (ExternalFailure.Path(ex))
-                        {
-                            System.Diagnostics.Trace.WriteLine(ex);
-                        }
-                    }
-                    else if (policy.IsWholeInstallation(folder))
+                    var whole = policy.IsWholeInstallation(folder);
+                    if (!whole && folder.Source is InstallLocationScanner &&
+                        folder.Application is { IsRegistered: true } app && !source.Entries.Contains(app))
+                        throw new IOException($"Cannot confirm removal of the registered installation: {folder.ReviewedPath}");
+                    try
                     {
                         folder.ValidateForRemoval();
-                        _directories.Add(folder, null);
+                        var plan = FolderRemoval.Review(folder.ReviewedPath,
+                            folder.Source is ApplicationDataHints ? dataBudget : budget, forCleanup: true);
+                        _directories.Add(folder, (plan, whole));
                     }
-                    else
+                    catch (Exception ex) when (ExternalFailure.Path(ex))
                     {
-                        if (folder.Source is InstallLocationScanner && folder.Application is { IsRegistered: true } app &&
-                            !source.Entries.Contains(app))
-                            throw new IOException($"Cannot confirm removal of the registered installation: {folder.ReviewedPath}");
-                        _directories.Add(folder, FolderRemoval.Review(folder.ReviewedPath, budget: budget));
+                        System.Diagnostics.Trace.WriteLine(ex);
                     }
                 }
             }
             catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }
         }
-        candidates.RemoveAll(item => item is FileSystemJunk { Source: ApplicationDataHints } data &&
-            !_directories.ContainsKey(data));
+        candidates.RemoveAll(item => item is FileSystemJunk { Path: DirectoryInfo } folder &&
+            !_directories.ContainsKey(folder));
         Candidates = candidates;
         Warnings = warnings;
     }
@@ -94,6 +89,12 @@ public sealed class CleanupReview
 
     public IReadOnlyList<IJunkResult> Candidates { get; }
     public IReadOnlyList<Exception> Warnings { get; }
+
+    // Only reviewed, replaceable files can bypass the checklist after a successful uninstall.
+    // Whole folders, registrations, user profiles and name-only hints still require review.
+    public IReadOnlyList<IJunkResult> AutomaticItems => !_afterUninstall || Warnings.Count != 0 ? [] :
+        Candidates.Where(item => item is FileSystemJunk { Path: FileInfo, Source: VerifiedCache or ShortcutTarget } &&
+            item.Confidence.HasDirectEvidence && item.Application is { } app && RemovalPolicy.CanSuggestByName(app)).ToArray();
 
     public bool ShouldPreview(bool showLowConfidence) =>
         Candidates.Any(x => Warnings.Count > 0 || showLowConfidence || x.Confidence.RawConfidence >= 0);
@@ -133,12 +134,15 @@ public sealed class CleanupReview
             if (member is FileSystemJunk path)
             {
                 path.ValidateForRemoval();
+                if (RecoveryData.IsProtectedPath(path.ReviewedPath))
+                    throw new IOException($"This item may contain personal data: {path.ReviewedPath}");
                 if (member.Source is ShortcutTarget shortcut) shortcut.Verify(path);
-                if (_directories.TryGetValue(path, out var plan))
+                if (path.Path is DirectoryInfo)
                 {
-                    if (plan != null) plan.ValidateContents();
-                    else if (!_execution.IsWholeInstallation(path))
+                    var (plan, whole) = _directories[path];
+                    if (whole && !_execution.IsWholeInstallation(path))
                         throw new IOException($"The installation was registered again: {path.ReviewedPath}");
+                    plan.ValidateContents();
                 }
             }
             else if (member is RegistryKeyJunk registry)

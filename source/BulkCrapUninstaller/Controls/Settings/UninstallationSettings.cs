@@ -49,6 +49,7 @@ namespace BulkCrapUninstaller.Controls
             var disableProtection = Option("checkBoxDiisableProtection");
             var simulate = Option("checkBoxSimulate");
             var deepCleanup = Option("checkBoxDeepCleanup");
+            var autoClean = Option("checkBoxAutoCleanVerifiedFiles");
             var retry = Option("checkBoxRetryQuiet");
             var generate = Option("checkBoxGenerate");
             var concurrent = Option("checkBoxConcurrent");
@@ -61,7 +62,7 @@ namespace BulkCrapUninstaller.Controls
             limit.Controls.Add(new Label { AutoSize = true, Text = count.AccessibleName, Anchor = AnchorStyles.Left });
             limit.Controls.Add(count);
             restore.Visible = !reviewing;
-            var general = Group("groupBox2", preventShutdown, restore, sort, deepCleanup, simulate, disableProtection);
+            var general = Group("groupBox2", preventShutdown, restore, sort, deepCleanup, autoClean, simulate, disableProtection);
             var quiet = Group("groupBox1", retry, generate);
             var parallel = Group("groupBox3", concurrent, limit, oneLoud);
             general.TabIndex = 0;
@@ -85,6 +86,9 @@ namespace BulkCrapUninstaller.Controls
                 binder.BindControl(disableProtection, x => x.AdvancedDisableProtection, this);
                 binder.BindControl(simulate, x => x.AdvancedSimulate, this);
                 binder.BindControl(deepCleanup, x => x.DeepCleanup, this);
+                binder.BindControl(autoClean, x => x.AutoCleanVerifiedFiles, this);
+                autoClean.Enabled = deepCleanup.Checked;
+                deepCleanup.CheckedChanged += (_, _) => autoClean.Enabled = deepCleanup.Checked;
                 binder.BindControl(retry, x => x.QuietRetryFailedOnce, this);
                 binder.BindControl(generate, x => x.GenerateQuietCommands, this);
                 binder.BindControl(concurrent, x => x.UninstallConcurrency, this);
