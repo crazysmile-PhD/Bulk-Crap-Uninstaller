@@ -14,7 +14,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class OwnedRegistryTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-owner-");
+    private readonly DirectoryInfo _root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "bcu-owner-" + Guid.NewGuid().ToString("N")));
     private readonly ReinstalledProduct _registration = new();
     private readonly string _name = "BcuFixture" + Guid.NewGuid().ToString("N");
     private readonly ApplicationUninstallerEntry _app = new() { IsRegistered = true };

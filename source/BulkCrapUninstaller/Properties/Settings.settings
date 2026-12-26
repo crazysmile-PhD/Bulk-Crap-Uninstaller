@@ -18,11 +18,11 @@
       <Value Profile="(Default)">True</Value>
     </Setting>
 
-    <Setting Name="AutoCleanVerifiedFiles" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
+    <Setting Name="SkipReviewForVerifiedFiles" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
 
-    <Setting Name="AutoCleanVerifiedRegistry" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
+    <Setting Name="SkipReviewForVerifiedRegistry" Provider="Klocman.Binding.Settings.PortableSettingsProvider" Roaming="true" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
 

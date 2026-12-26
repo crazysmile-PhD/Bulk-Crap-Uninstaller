@@ -48,8 +48,7 @@ internal static class ChromiumCodeCache
             {
                 budget.Count(2L * path.Length);
                 var name = Path.GetFileName(path);
-                if (name.Length != 18 || name[16] != '_' || name[17] is not ('0' or '1') ||
-                    name.AsSpan(0, 16).IndexOfAnyExcept(LowerHex) >= 0 ||
+                if (!IsRecordName(name) ||
                     !File.Exists(path) || FileSystemGuard.HasLink(path) || !FileSystemGuard.IsCanonicalPath(path) ||
                     !RemovalLocations.Default.Allows(path, directory: false)) continue;
                 var hash = ulong.Parse(name.AsSpan(0, 16), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
@@ -57,6 +56,27 @@ internal static class ChromiumCodeCache
             }
         }
         return files;
+    }
+
+    private static bool IsRecordName(string name) =>
+        name.Length == 18 && name[16] == '_' && name[17] is '0' or '1' &&
+        name.AsSpan(0, 16).IndexOfAnyExcept(LowerHex) < 0;
+
+    // An unrecognized record can be a personal file given a cache-like name.
+    // Do not offer to remove it indirectly by selecting its directory.
+    internal static bool ContainsInvalidRecord(RemovalPlan plan, ScanBudget budget)
+    {
+        foreach (var entry in plan.Entries)
+        {
+            if (entry.Info is not FileInfo file || entry.Parent?.Info.Name is not ("js" or "wasm") ||
+                entry.Parent.Parent?.Info.Name != "Code Cache") continue;
+            var name = file.Name;
+            if (!IsRecordName(name)) continue;
+            var hash = ulong.Parse(name.AsSpan(0, 16), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+            if (FileSystemGuard.HasLink(file.FullName) || !Committed(file.FullName, hash, name[17] == '0', budget))
+                return true;
+        }
+        return false;
     }
 
     // Chromium net/disk_cache/simple/{simple_entry_format.h,simple_backend_version.h,simple_util.cc}.

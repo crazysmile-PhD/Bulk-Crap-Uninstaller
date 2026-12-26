@@ -43,7 +43,10 @@ public sealed class CleanupReview
             (!file.CanReview || ProtectedPath(file)));
         var policy = new RemovalPolicy(source.Entries, source.CustomProgramFiles, afterUninstall);
         var budget = ScanBudget.FileTree();
+        // Whole profiles can exhaust the traversal allowance on their own.
+        // Keep independent choices for caches available in the same review.
         var dataBudget = ScanBudget.FileTree();
+        var cacheBudget = ScanBudget.FileTree();
         foreach (var item in candidates)
         {
             try
@@ -66,8 +69,11 @@ public sealed class CleanupReview
                     try
                     {
                         folder.ValidateForRemoval();
-                        var plan = FolderRemoval.Review(folder.ReviewedPath,
-                            folder.Source is ApplicationDataHints ? dataBudget : budget, forCleanup: true);
+                        var limit = folder.Source is not ApplicationDataHints ? budget :
+                            ApplicationDataHints.IsCacheDirectory(folder.Path.Name) ? cacheBudget : dataBudget;
+                        var plan = FolderRemoval.Review(folder.ReviewedPath, limit, forCleanup: true);
+                        if (folder.Source is ApplicationDataHints && ChromiumCodeCache.ContainsInvalidRecord(plan, limit))
+                            continue;
                         _directories.Add(folder, (plan, whole));
                     }
                     catch (Exception ex) when (ExternalFailure.Path(ex))

@@ -15,7 +15,7 @@ namespace BulkCrapUninstallerTests;
 public sealed class RegistryReviewHintTests
 {
     private readonly ReinstalledProduct _registration = new();
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-manual-review-");
+    private readonly DirectoryInfo _root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "bcu-manual-review-" + Guid.NewGuid().ToString("N")));
     private readonly string _name = "BcuArchive" + Guid.NewGuid().ToString("N");
     private readonly ApplicationUninstallerEntry _app = new() { IsRegistered = true };
     private readonly InventorySnapshot _snapshot = new([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);

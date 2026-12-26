@@ -32,7 +32,14 @@ visible and unchecked even if their score is high. Inspect folders and
 registry keys before confirming the selection. Cancel to keep everything
 on the list.
 
+A protected draft can rule out an entire directory. BCU can still offer
+its separate cache folders, configuration files, logs and named default
+resource bundles. These suggestions stay unchecked. Inspect their contents
+before selecting them, as folders can include files you put there yourself.
+
 Automatic file recycling and automatic registry cleanup are off by default.
+Upgrading from an earlier build also starts with review enabled. The new
+opt-in preferences are separate from the old automatic cleanup defaults.
 You can enable either one. BCU skips review only when every candidate
 qualifies for an enabled option. If one item requires a decision, you can
 review all the results together before BCU removes anything. A high score
