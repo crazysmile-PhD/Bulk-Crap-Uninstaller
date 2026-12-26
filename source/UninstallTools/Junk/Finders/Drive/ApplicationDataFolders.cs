@@ -17,8 +17,10 @@ internal sealed partial class ApplicationDataHints
     private static readonly HashSet<string> CacheNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "Cache", "CachedData", "CachedProfilesData", "Code Cache", "GPUCache", "DawnGraphiteCache",
-        "DawnWebGPUCache", "GrShaderCache", "ShaderCache", "node-compile-cache", "Logs", "Crashpad"
+        "DawnWebGPUCache", "GrShaderCache", "ShaderCache", "node-compile-cache", "Logs", "Crashpad", "Crash Reports"
     };
+
+    internal static bool IsCacheDirectory(string name) => CacheNames.Contains(name);
 
     private static readonly string[] Menus =
     [
@@ -53,6 +55,8 @@ internal sealed partial class ApplicationDataHints
         HashSet<string> products, HashSet<string> publishers)
     {
         var names = products.Where(Usable).Select(Compact).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (TargetedReferences.ShortProductName(target) is { } abbreviation && Usable(abbreviation))
+            names.Add(abbreviation);
         if (names.Count == 0) yield break;
         var companies = publishers.Select(Compact).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var matcher = new ProductNameMatcher(target);
@@ -110,6 +114,8 @@ internal sealed partial class ApplicationDataHints
             }
             yield return Suggest(folder);
             if (menu) yield break;
+            if (IncludeProfileData)
+                foreach (var file in ReviewFiles(folder, target)) yield return file;
             // CleanupReview validates each directory independently. A protected
             // draft or session in a profile does not hide its separate caches.
             foreach (var child in Children(path))

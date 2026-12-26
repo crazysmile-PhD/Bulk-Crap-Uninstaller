@@ -192,7 +192,7 @@ public sealed class UninstallReviewTests
             var recycle = window.Controls.Find("checkBoxAutoCleanVerifiedFiles", true).OfType<CheckBox>().Single();
             Assert.IsTrue(recycle.Visible);
             Assert.Contains("資源回收筒", recycle.Text);
-            Assert.AreEqual("False", BulkCrapUninstaller.Properties.Settings.Default.Properties["AutoCleanVerifiedFiles"]!.DefaultValue);
+            Assert.AreEqual("False", BulkCrapUninstaller.Properties.Settings.Default.Properties["SkipReviewForVerifiedFiles"]!.DefaultValue);
             Assert.AreEqual(option.Checked, recycle.Enabled);
             var registry = window.Controls.Find("checkBoxAutoCleanVerifiedRegistry", true).OfType<CheckBox>().Single();
             var settings = BulkCrapUninstaller.Properties.Settings.Default;
@@ -201,21 +201,21 @@ public sealed class UninstallReviewTests
             Assert.IsFalse(recycle.Checked);
             Assert.Contains("自動備份", registry.Text);
             Assert.Contains(@"%LOCALAPPDATA%\BCUninstaller\Registry Backups", registry.Text);
-            Assert.AreEqual("False", settings.Properties["AutoCleanVerifiedRegistry"]!.DefaultValue);
+            Assert.AreEqual("False", settings.Properties["SkipReviewForVerifiedRegistry"]!.DefaultValue);
             Assert.AreEqual(option.Checked && !settings.AdvancedSimulate, registry.Enabled);
             WindowImage.Capture(window, "Deep-cleanup-option-zh-Hant.png");
             var filesEnabled = recycle.Checked;
             try
             {
                 registry.Checked = true;
-                Assert.IsTrue(settings.AutoCleanVerifiedRegistry);
+                Assert.IsTrue(settings.SkipReviewForVerifiedRegistry);
                 Assert.AreEqual(filesEnabled, recycle.Checked);
             }
             finally
             {
                 registry.Checked = false;
             }
-            Assert.IsFalse(settings.AutoCleanVerifiedRegistry);
+            Assert.IsFalse(settings.SkipReviewForVerifiedRegistry);
             start.PerformClick();
             Assert.AreEqual(0, tabs.SelectedIndex);
             Assert.IsEmpty(window.Results);

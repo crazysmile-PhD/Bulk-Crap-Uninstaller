@@ -60,7 +60,7 @@ internal sealed class RemovalPlan
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 budget.Count(2L * entry.FullName.Length);
-                if (forCleanup && RecoveryData.IsProtectedName(entry.Name))
+                if (forCleanup && RecoveryData.IsProtectedEntry(entry))
                     throw new IOException($"This folder may contain personal data: {directory.FullName}");
                 if (entry is DirectoryInfo) budget.EnterDirectory(parent.Depth + 1);
                 var item = new RemovalItem(entry, parent);
@@ -77,6 +77,7 @@ internal sealed class RemovalPlan
     }
 
     internal RemovalItem Root { get; }
+    internal IReadOnlyList<RemovalItem> Entries => _items;
     internal bool HasSelection => Root.SelectedCount != 0;
 
     internal void ValidateContents()
@@ -90,7 +91,7 @@ internal sealed class RemovalPlan
             var remaining = item.Children.Select(child => child.Info.Name).ToHashSet(StringComparer.Ordinal);
             foreach (var entry in directory.EnumerateFileSystemInfos())
                 if (!remaining.Remove(entry.Name) || (entry.Attributes & FileAttributes.ReparsePoint) != 0 ||
-                    RecoveryData.IsProtectedName(entry.Name))
+                    RecoveryData.IsProtectedEntry(entry))
                     throw new IOException($"The reviewed directory changed: {directory.FullName}");
             if (remaining.Count != 0)
                 throw new IOException($"The reviewed directory changed: {directory.FullName}");

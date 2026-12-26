@@ -14,7 +14,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class ApplicationDataHintsTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-data-");
+    private readonly DirectoryInfo _root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "bcu-data-" + Guid.NewGuid().ToString("N")));
     private readonly ReinstalledProduct _registration = new();
     private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", Publisher = "Northwind" };
     private readonly ApplicationUninstallerEntry _other = new() { DisplayName = "Music Player" };

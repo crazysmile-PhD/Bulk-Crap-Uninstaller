@@ -341,7 +341,7 @@ namespace BulkCrapUninstaller.Functions
             var automatic = mode == JunkSearchMode.Deep && attempted != null && complete && !_settings.AdvancedSimulate;
             IReadOnlyList<IJunkResult>? selectedJunk = automatic
                 ? DefaultCleanupSelection(review.AutomaticItems, review.Candidates,
-                    _settings.AutoCleanVerifiedFiles, _settings.AutoCleanVerifiedRegistry)
+                    _settings.SkipReviewForVerifiedFiles, _settings.SkipReviewForVerifiedRegistry)
                 : null;
             if (selectedJunk == null)
             {

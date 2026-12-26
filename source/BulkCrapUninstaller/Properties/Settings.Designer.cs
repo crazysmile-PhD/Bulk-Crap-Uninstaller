@@ -88,12 +88,12 @@
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
         [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
-        public bool AutoCleanVerifiedFiles {
+        public bool SkipReviewForVerifiedFiles {
             get {
-                return ((bool)(this["AutoCleanVerifiedFiles"]));
+                return ((bool)(this["SkipReviewForVerifiedFiles"]));
             }
             set {
-                this["AutoCleanVerifiedFiles"] = value;
+                this["SkipReviewForVerifiedFiles"] = value;
             }
         }
 
@@ -102,12 +102,12 @@
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
         [global::System.Configuration.SettingsManageabilityAttribute(global::System.Configuration.SettingsManageability.Roaming)]
-        public bool AutoCleanVerifiedRegistry {
+        public bool SkipReviewForVerifiedRegistry {
             get {
-                return ((bool)(this["AutoCleanVerifiedRegistry"]));
+                return ((bool)(this["SkipReviewForVerifiedRegistry"]));
             }
             set {
-                this["AutoCleanVerifiedRegistry"] = value;
+                this["SkipReviewForVerifiedRegistry"] = value;
             }
         }
 

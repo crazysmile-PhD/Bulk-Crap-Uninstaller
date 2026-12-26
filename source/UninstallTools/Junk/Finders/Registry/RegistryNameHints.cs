@@ -33,6 +33,8 @@ internal sealed class RegistryNameHints(IReadOnlyCollection<ApplicationUninstall
 
         var products = TargetedReferences.ProductNames(target, null);
         if (IncludeRelatedKeys && ExecutableName(target) is { } stem) products.Add(stem);
+        if (IncludeRelatedKeys && TargetedReferences.ShortProductName(target) is { } abbreviation)
+            products.Add(abbreviation);
         if (products.Count == 0) yield break;
         var publishers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (TargetedReferences.SafeName(target.Publisher)) publishers.Add(target.Publisher);

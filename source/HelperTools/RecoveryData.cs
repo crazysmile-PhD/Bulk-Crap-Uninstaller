@@ -47,7 +47,26 @@ internal static class RecoveryData
         return false;
     }
 
-    internal static bool IsProtectedName(string name)
+    internal static bool IsProtectedEntry(FileSystemInfo entry)
+    {
+        if (!IsProtectedName(entry.Name)) return false;
+        // A compiled module can mention "unsaved" in its *code* name. Only
+        // recognize CPython cache records, never source files or saved sessions.
+        if (entry is not FileInfo file || !file.Extension.Equals(".pyc", StringComparison.OrdinalIgnoreCase) ||
+            !file.Name.Contains(".cpython-", StringComparison.Ordinal) ||
+            !file.FullName.Contains(@"\__pycache__\", StringComparison.OrdinalIgnoreCase) ||
+            !file.FullName.Contains(@"\Cache\", StringComparison.OrdinalIgnoreCase) ||
+            FileSystemGuard.HasLink(file.FullName)) return true;
+        using var stream = File.OpenRead(file.FullName);
+        if (stream.Length <= 17) return true;
+        Span<byte> header = stackalloc byte[17];
+        stream.ReadExactly(header);
+        // CPython magic trailer, PEP 552 flags and marshalled code object tag.
+        return header[2] != 13 || header[3] != 10 || header[4] is not (0 or 1 or 3) ||
+            header[5] != 0 || header[6] != 0 || header[7] != 0 || (header[16] & 0x7f) != 'c';
+    }
+
+    private static bool IsProtectedName(string name)
     {
         if (Names.Contains(name) || Extensions.Contains(Path.GetExtension(name)) ||
             name is [.., '~'] || name.StartsWith("~$", StringComparison.Ordinal) ||

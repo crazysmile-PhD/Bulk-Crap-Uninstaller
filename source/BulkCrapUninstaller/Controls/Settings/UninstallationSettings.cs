@@ -90,8 +90,8 @@ namespace BulkCrapUninstaller.Controls
                 binder.BindControl(disableProtection, x => x.AdvancedDisableProtection, this);
                 binder.BindControl(simulate, x => x.AdvancedSimulate, this);
                 binder.BindControl(deepCleanup, x => x.DeepCleanup, this);
-                binder.BindControl(autoClean, x => x.AutoCleanVerifiedFiles, this);
-                binder.BindControl(registry, x => x.AutoCleanVerifiedRegistry, this);
+                binder.BindControl(autoClean, x => x.SkipReviewForVerifiedFiles, this);
+                binder.BindControl(registry, x => x.SkipReviewForVerifiedRegistry, this);
                 void EnableAutomaticCleanup(object? _, EventArgs __) =>
                     registry.Enabled = autoClean.Enabled = deepCleanup.Checked && !simulate.Checked;
                 deepCleanup.CheckedChanged += EnableAutomaticCleanup;
