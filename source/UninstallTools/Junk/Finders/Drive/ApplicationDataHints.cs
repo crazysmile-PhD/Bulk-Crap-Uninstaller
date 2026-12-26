@@ -86,6 +86,28 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
                 target.DisplayName.StartsWith(stem, StringComparison.OrdinalIgnoreCase))
                 products.Add(stem);
         }
+        if (_roots.Contains(LocalRoot, StringComparer.OrdinalIgnoreCase) &&
+            target.CapturedRegistryExecutable is { } main &&
+            Path.GetFileNameWithoutExtension(main) is { Length: >= 4 } stemName &&
+            TargetedReferences.SafeName(stemName) && !SharedNames.Contains(stemName) &&
+            !HasOtherOwner(stemName, target) && Directory.Exists(LocalRoot) && !FileSystemGuard.HasLink(LocalRoot))
+        {
+            // The updater can use a package identifier instead of the display name.
+            // Check only the installer in a local updater folder. The identifier is
+            // never used as evidence to recycle an unrelated profile or its caches.
+            foreach (var folder in FileSystemGuard.Directories(LocalRoot, _cacheBudget))
+            {
+                const string suffix = "-updater";
+                if (!folder.Name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) continue;
+                var id = folder.Name[..^suffix.Length];
+                if (products.Contains(id) || !TargetedReferences.SafeName(id) ||
+                    !id.TrimStart('@').StartsWith(stemName, StringComparison.OrdinalIgnoreCase) ||
+                    HasOtherOwner(id, target) || RecoveryData.IsProtectedPath(folder.FullName)) continue;
+                foreach (var file in VerifiedCache.Find(target, id, LocalRoot, true, _cacheBudget, updaterOnly: true))
+                    yield return file;
+            }
+        }
+
         foreach (var name in products)
         {
             var normalized = Normalize(name);
