@@ -58,6 +58,13 @@ internal sealed class TargetedReferences : IJunkCreator
     private IEnumerable<string> LinkPaths(ApplicationUninstallerEntry target, HashSet<string> names) =>
         ShortcutPaths(_menus, _desktops, names, SafeName(target.Publisher) ? target.Publisher : null);
 
+    // Short executable names can identify a product for review. Never expand
+    // automatic cache rules or infer a brand from an arbitrary three-letter prefix.
+    internal static string? ShortProductName(ApplicationUninstallerEntry target) =>
+        target.CapturedRegistryExecutable is { } exe &&
+        Path.GetFileNameWithoutExtension(exe) is { Length: 3 } stem && SafeName(stem) &&
+        target.DisplayName.StartsWith(stem + " ", StringComparison.OrdinalIgnoreCase) ? stem : null;
+
     internal static HashSet<string> ProductNames(ApplicationUninstallerEntry target, string? directory)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

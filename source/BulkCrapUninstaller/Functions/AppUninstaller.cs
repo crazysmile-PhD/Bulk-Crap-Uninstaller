@@ -31,6 +31,7 @@ namespace BulkCrapUninstaller.Functions
         private readonly Action<bool> _visibleCallback;
         private readonly Settings _settings = Settings.Default;
         private readonly UninstallGate _operations = new();
+        internal string? LastDeepCleanup { get; private set; }
         internal object FileAccess => _operations.FileAccess;
 
         internal AppUninstaller(UninstallerListViewUpdater listView, Action<bool> applicationLockCallback, Action<bool> visibleCallback)
@@ -122,7 +123,11 @@ namespace BulkCrapUninstaller.Functions
                     if (!options.CanBegin(() => restore.Begin(taskEntries.Count))) return;
 
                     _visibleCallback(false);
-                    if (!options.Simulate) _listView.InvalidateInventory();
+                    if (!options.Simulate)
+                    {
+                        LastDeepCleanup = null;
+                        _listView.InvalidateInventory();
+                    }
 
                     if (options.RunCommands && _settings.ExternalPreCommands.IsNotEmpty())
                     {
@@ -147,11 +152,11 @@ namespace BulkCrapUninstaller.Functions
                     UninstallProgressWindow.ShowUninstallDialog(status, entries =>
                     {
                         if (!options.Simulate) ReviewDuringUninstall(status, entries, attempted);
-                    });
+                    }, apps => CheckRunningApps(token => RunningApplications.Find(apps, inventory.Entries, true, token)));
 
                     if (!status.Finished || options.Simulate) return;
                     if (!status.Aborted && !status.AllUninstallersList.Any(x => x.IsRunning))
-                        OfferCleanup(status.AllUninstallersList, attempted);
+                        OfferCleanup(status.AllUninstallersList, attempted, options.CleanProfileData);
 
                     if (options.RunCommands && _settings.ExternalPostCommands.IsNotEmpty())
                     {
@@ -194,7 +199,8 @@ namespace BulkCrapUninstaller.Functions
             return false;
         }
 
-        private void OfferCleanup(IEnumerable<BulkUninstallEntry> task, BatchCleanupHistory attempted)
+        private void OfferCleanup(IEnumerable<BulkUninstallEntry> task, BatchCleanupHistory attempted,
+            bool cleanProfileData)
         {
             var targets = new List<BulkUninstallEntry>();
             var vendorEntries = new List<BulkUninstallEntry>();
@@ -209,7 +215,8 @@ namespace BulkCrapUninstaller.Functions
                 targets.AddRange(vendorEntries);
             if (targets.Count > 0 && CanScan(true))
                 ReviewJunk(targets.Select(item => item.UninstallerEntry).ToArray(), attempted: attempted,
-                    mode: _settings.AdvancedRegistryReview ? JunkSearchMode.IncludeRegistryNames : JunkSearchMode.Targeted);
+                    mode: _settings.DeepCleanup ? JunkSearchMode.Deep : JunkSearchMode.Targeted,
+                    includeProfileData: cleanProfileData);
         }
 
         private void ReviewDuringUninstall(BulkUninstallTask task, IReadOnlyCollection<BulkUninstallEntry> selected,
@@ -294,7 +301,8 @@ namespace BulkCrapUninstaller.Functions
 
         private IReadOnlyCollection<ApplicationUninstallerEntry> ReviewJunk(ApplicationUninstallerEntry[] targets,
             IEnumerable<ApplicationUninstallerEntry>? context = null, bool scanOrphans = false,
-            BatchCleanupHistory? attempted = null, JunkSearchMode mode = JunkSearchMode.Targeted)
+            BatchCleanupHistory? attempted = null, JunkSearchMode mode = JunkSearchMode.Targeted,
+            bool includeProfileData = false)
         {
             var snapshot = _listView.Snapshot;
             if (!snapshot.CanClean || (!scanOrphans && targets.Length == 0)) return [];
@@ -309,7 +317,8 @@ namespace BulkCrapUninstaller.Functions
                         ? JunkManager.FindProgramFilesJunk(inventory, customDirectories, reportError,
                             _ => controller.CancellationToken.ThrowIfCancellationRequested())
                         : JunkManager.FindJunk(targets, inventory, x => ReportJunkProgress(controller, x),
-                            UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError, mode), attempted);
+                            UninstallToolsGlobalConfig.CaptureProgramFileRoots(customDirectories), reportError, mode, includeProfileData), attempted,
+                        afterUninstall: mode == JunkSearchMode.Deep);
                     controller.CancellationToken.ThrowIfCancellationRequested();
                 });
 
@@ -321,49 +330,88 @@ namespace BulkCrapUninstaller.Functions
 
             var complete = review.CanDelete(_listView.Snapshot);
             if (!complete) MessageBoxes.IncompleteScan(false, review.Warnings);
+            if (complete && mode == JunkSearchMode.Deep)
+                LastDeepCleanup = UiText.Format(Localisable.DeepCleanupResult, review.Candidates.Count, 0);
             if (!review.ShouldPreview(_settings.MessagesShowAllBadJunk))
             {
                 if (complete && attempted == null) MessageBoxes.NoJunkFoundInfo();
                 return [];
             }
 
-            using (var junkWindow = new JunkRemoveWindow(review.Candidates, complete && !_settings.AdvancedSimulate,
-                targeted: mode != JunkSearchMode.Extended && !scanOrphans))
+            var automatic = mode == JunkSearchMode.Deep && attempted != null && complete && !_settings.AdvancedSimulate;
+            IReadOnlyList<IJunkResult>? selectedJunk = automatic
+                ? DefaultCleanupSelection(review.AutomaticItems, review.Candidates,
+                    _settings.SkipReviewForVerifiedFiles, _settings.SkipReviewForVerifiedRegistry)
+                : null;
+            if (selectedJunk == null)
             {
-                if (junkWindow.ShowDialog() != DialogResult.OK || _settings.AdvancedSimulate ||
-                    !_listView.HasCurrentSources || !review.CanDelete(_listView.Snapshot)) return [];
-                var selectedJunk = junkWindow.SelectedJunk.ToList();
-                if (selectedJunk.Count == 0) return [];
-                var paths = selectedJunk.OfType<FileSystemJunk>().Select(item => item.Path.FullName);
-                if (!RunningApplications.Confirm(MessageBoxes.DefaultOwner,
-                        RunningApplications.Find(paths, false, CancellationToken.None))) return [];
-                if (!review.TryBeginRemoval(_listView.Snapshot, selectedJunk, _listView.InvalidateInventory)) return [];
-                ActivityHistory.Current.Record(ReportActivity.RemoveLeftovers);
-
-                var cleanupError = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
-                {
-                    var failures = new List<Exception>();
-                    var top = review.Actions.Count;
-                    var itemsRemoved = 0;
-
-                    foreach (var junkNode in review.Actions)
-                    {
-                        controller.Report(itemsRemoved++, top, junkNode.GetDisplayName());
-                        controller.CancellationToken.ThrowIfCancellationRequested();
-                        try { review.Process(junkNode); }
-                        catch (Exception ex) when (IsOperationFailure(ex))
-                        {
-                            failures.Add(new IOException(junkNode.GetDisplayName(), ex));
-                        }
-                    }
-                    if (failures.Count > 0)
-                        throw new AggregateException("Some selected items could not be removed.", failures);
-                    controller.CancellationToken.ThrowIfCancellationRequested();
-                });
-                if (cleanupError != null && cleanupError is not OperationCanceledException)
-                    PremadeDialogs.GenericError(cleanupError);
-                return review.VerifiedManualRemovals(targets);
+                using var junkWindow = new JunkRemoveWindow(review.Candidates, complete && !_settings.AdvancedSimulate,
+                    targeted: mode != JunkSearchMode.Extended && !scanOrphans,
+                    automaticRegistryBackup: mode == JunkSearchMode.Deep, showLowConfidence: _settings.MessagesShowAllBadJunk);
+                if (junkWindow.ShowDialog() != DialogResult.OK) return [];
+                selectedJunk = junkWindow.SelectedJunk.ToList();
             }
+            if (_settings.AdvancedSimulate || !_listView.HasCurrentSources || !review.CanDelete(_listView.Snapshot))
+                return [];
+            if (selectedJunk.Count == 0) return [];
+            var paths = selectedJunk.OfType<FileSystemJunk>().Select(item => item.Path.FullName).ToArray();
+            if (paths.Length != 0 && !CheckRunningApps(token => RunningApplications.Find(paths, false, token))) return [];
+            if (!review.TryBeginRemoval(_listView.Snapshot, selectedJunk, _listView.InvalidateInventory)) return [];
+            ActivityHistory.Current.Record(ReportActivity.RemoveLeftovers);
+
+            var cleanupError = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
+            {
+                var failures = new List<Exception>();
+                var top = review.Actions.Count;
+                var itemsRemoved = 0;
+
+                foreach (var junkNode in review.Actions)
+                {
+                    controller.Report(itemsRemoved++, top, junkNode.GetDisplayName());
+                    controller.CancellationToken.ThrowIfCancellationRequested();
+                    try { review.Process(junkNode); }
+                    catch (Exception ex) when (IsOperationFailure(ex))
+                    {
+                        failures.Add(new IOException(junkNode.GetDisplayName(), ex));
+                    }
+                }
+                if (failures.Count > 0)
+                    throw new AggregateException("Some selected items could not be removed.", failures);
+                controller.CancellationToken.ThrowIfCancellationRequested();
+            });
+            if (mode == JunkSearchMode.Deep)
+                LastDeepCleanup = UiText.Format(Localisable.DeepCleanupResult, review.Candidates.Count, review.RemovedCount);
+            if (cleanupError != null && cleanupError is not OperationCanceledException)
+                PremadeDialogs.GenericError(cleanupError);
+            return review.VerifiedManualRemovals(targets);
+        }
+
+        // Never let one verified file suppress the review of unrelated suggestions.
+        // An explicit automation preference can skip review only for an entirely
+        // verified list where every type is enabled.
+        internal static IJunkResult[]? DefaultCleanupSelection(IReadOnlyList<IJunkResult> verified,
+            IReadOnlyList<IJunkResult> candidates, bool files, bool registry)
+        {
+            if (!files && !registry) return null;
+            var selected = verified.Where(item => item switch
+            {
+                FileSystemJunk { Path: FileInfo } => files,
+                RegistryKeyJunk and not RegistryValueJunk => registry,
+                _ => false
+            }).ToArray();
+            return selected.Length == candidates.Count &&
+                new HashSet<IJunkResult>(selected, ReferenceEqualityComparer.Instance).SetEquals(candidates)
+                ? selected : null;
+        }
+
+        private static bool CheckRunningApps(Func<CancellationToken, RunningApplications.Instance[]> find)
+        {
+            RunningApplications.Instance[] running = [];
+            var error = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.CheckingFileLocks,
+                controller => running = find(controller.CancellationToken));
+            if (error == null) return RunningApplications.Confirm(MessageBoxes.DefaultOwner, running);
+            if (error is not OperationCanceledException) PremadeDialogs.GenericError(error);
+            return false;
         }
 
         private static void ReportJunkProgress(LoadingProgress controller, ListGenerationProgress progress) =>
@@ -405,8 +453,8 @@ namespace BulkCrapUninstaller.Functions
                     return;
                 }
                 if (_settings.AdvancedSimulate) return;
-                if (!RunningApplications.Confirm(MessageBoxes.DefaultOwner,
-                        RunningApplications.Find([selected], true, CancellationToken.None))) return;
+                var inventory = _listView.AllUninstallers.ToArray();
+                if (!CheckRunningApps(token => RunningApplications.Find([selected], inventory, true, token))) return;
                 _listView.InvalidateInventory();
                 try
                 {

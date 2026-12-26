@@ -175,10 +175,10 @@ internal sealed partial class MainWindow
     private void RefreshSelectionSummary()
     {
         var count = _listView?.SelectedUninstallerCount ?? 0;
-        _selectionSummary.Text = count == 0 ? string.Empty :
+        _selectionSummary.Text = count == 0 ? _appUninstaller?.LastDeepCleanup ?? string.Empty :
             UiText.Format(Localisable.MainWindow_Statusbar_StatusSelection, count)
             + "   ·   " + _listView?.GetSelectedSize();
-        _selectionSummary.Visible = count > 0;
+        _selectionSummary.Visible = !string.IsNullOrEmpty(_selectionSummary.Text);
         if (SystemInformation.HighContrast) return;
         toolStripButtonUninstall.BackColor = count > 0 ? Color.FromArgb(9, 83, 157) : Color.FromArgb(233, 238, 244);
         toolStripButtonUninstall.ForeColor = count > 0 ? Color.White : SystemColors.GrayText;

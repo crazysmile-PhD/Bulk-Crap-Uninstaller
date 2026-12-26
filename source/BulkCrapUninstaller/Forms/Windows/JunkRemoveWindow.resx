@@ -583,15 +583,18 @@
     <value>System.Windows.Forms.ContextMenuStrip, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="DirectCleanupIntro" xml:space="preserve">
-    <value>Keep anything you still need by clearing its check box. Deleting a folder includes its contents.</value>
-  </data>
-  <data name="DirectCleanupType" xml:space="preserve">
-    <value>Item type</value>
-  </data>
-  <data name="RegistryNameMatch" xml:space="preserve">
-    <value>Name match only</value>
+    <value>Checked items are recommended. Review other possible leftovers and check any you want to remove. Removing a folder includes its contents.</value>
   </data>
   <data name="RegistryReviewIntro" xml:space="preserve">
-    <value>Keys matched by name have no verified install path. Check only the ones you recognize.</value>
+    <value>Registry entries will be backed up before removal.</value>
+  </data>
+  <data name="DirectCleanupType" xml:space="preserve">
+    <value>Recommendation</value>
+  </data>
+  <data name="RecommendedItem" xml:space="preserve">
+    <value>Suggested</value>
+  </data>
+  <data name="OptionalItem" xml:space="preserve">
+    <value>Review</value>
   </data>
 </root>

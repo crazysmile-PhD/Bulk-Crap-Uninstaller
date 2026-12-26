@@ -36,7 +36,7 @@ public sealed class ReviewedSelectionTests
     }
 
     [TestMethod]
-    public void ARemovedRegisteredProductRecyclesItsWholeFolderWithoutReadingChildren()
+    public void UnreviewableInstallationContentsBlockWholeFolderRecycling()
     {
         using var held = new FileStream(Path.Combine(_root.FullName, "locked.exe"), FileMode.CreateNew,
             FileAccess.ReadWrite, FileShare.None);
@@ -44,9 +44,76 @@ public sealed class ReviewedSelectionTests
         for (var i = 0; i < 34; i++) sub = sub.CreateSubdirectory("d");
         var item = RemovedInstallation();
         var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => [item]);
+        Assert.IsEmpty(review.Candidates);
+        Assert.IsEmpty(review.Warnings);
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [item], () => Assert.Fail()));
+        Assert.AreEqual(0, item.Calls);
+    }
+
+    [TestMethod]
+    [DataRow(@"Local\Session.sublime_session")]
+    [DataRow(@"State\UnsavedFiles\1.tmp")]
+    [DataRow(@"State\auto-recovery\page.bin")]
+    [DataRow(@"Cache\Backups\1.dat")]
+    [DataRow(@"Cache\未儲存\page.bin")]
+    [DataRow(@"Cache\Word\AutoSave.asd")]
+    [DataRow(@"Cache\Notes.bak.1")]
+    [DataRow(@"User\presentation.pptx")]
+    [DataRow(@"User\Projects\track.dat")]
+    public void PersonalDataProtectsManualAndRegisteredParentsWithoutBlockingSafeChildren(string relative)
+    {
+        var path = Path.Combine(_root.FullName, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "keep");
+        var whole = RemovedInstallation();
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var manual = new Folder(_root, _app, new ApplicationDataHints([_app], [_root.FullName]));
+        var safe = new Folder(_root.CreateSubdirectory("Disposable"), _app);
+        var review = new CleanupReview(snapshot, _ => [whole, manual, safe], afterUninstall: true);
+        Assert.IsEmpty(review.Warnings);
+        Assert.AreSame(safe, review.Candidates.Single());
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [whole, safe], () => Assert.Fail()));
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [manual], () => Assert.Fail()));
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, [safe], () => { }));
+        review.Process(safe);
+        Assert.AreEqual(1, safe.Calls);
+        Assert.AreEqual("keep", File.ReadAllText(path));
+    }
+
+    [TestMethod]
+    public void IndividuallyReportedFilesCannotBypassAProtectedAncestor()
+    {
+        var state = _root.CreateSubdirectory(@"Backups\Cache");
+        var file = Path.Combine(state.FullName, "index.bin");
+        File.WriteAllText(file, "keep");
+        var cell = new FileSystemJunk(new FileInfo(file), _app, null);
+        var folder = new Folder(state, _app);
+        var snapshot = new InventorySnapshot([_app], true);
+        var review = new CleanupReview(snapshot, _ => [cell, folder]);
+        Assert.IsEmpty(review.Candidates);
+        Assert.IsEmpty(review.Warnings);
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [cell], () => Assert.Fail()));
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [folder], () => Assert.Fail()));
+        Assert.AreEqual("keep", File.ReadAllText(file));
+    }
+
+    [TestMethod]
+    [DataRow(true, "late.wbk")]
+    [DataRow(false, "new.bin")]
+    public void NewlyAddedFilesBlockRecyclingEvenWhenFolderDatesAreRestored(bool whole, string name)
+    {
+        var nested = _root.CreateSubdirectory(@"State\Cache");
+        var item = whole ? RemovedInstallation() : new Folder(_root, _app);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
         var review = Begin(snapshot, item);
-        review.Process(item);
-        Assert.AreEqual(1, item.Calls);
+        var original = Directory.GetLastWriteTimeUtc(nested.FullName);
+        var file = Path.Combine(nested.FullName, name);
+        File.WriteAllText(file, "keep");
+        Directory.SetLastWriteTimeUtc(nested.FullName, original);
+        Assert.Throws<IOException>(() => review.Process(item));
+        Assert.AreEqual(0, item.Calls);
+        Assert.AreEqual("keep", File.ReadAllText(file));
     }
 
     [TestMethod]

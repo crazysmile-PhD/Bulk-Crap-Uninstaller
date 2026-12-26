@@ -29,12 +29,24 @@ English and Traditional Chinese.
    count after changing a filter. Hidden applications lose their checks.
 2. Choose **Uninstall**. Review the applications and actions, then start the
    batch. Follow any prompts from Windows or the publisher.
-3. After a confirmed removal, BCU checks for [directly related leftovers](doc/cleanup.md).
-   Clear anything you want to keep. **A checked folder includes all its files,
-   including personal settings and saves.** Cancel to leave the leftovers in place.
+3. If an app or file is in use, save your work and close the listed programs.
+   For an unresponsive program, choose **Choose processes to end…**, verify
+   the names and process IDs, and check only the processes you intend to end.
+   **Force closing can lose unsaved work.** BCU continues when they exit.
+4. After a confirmed removal the desktop app runs a [deep scan](doc/cleanup.md)
+   by default. Review all results before removal. BCU preselects strong
+   matches and leaves uncertain items visible and unchecked. Double-click
+   a path to inspect it. The profile option includes recognized settings,
+   usage records and extensions in the scan.
+   BCU exports each selected registry key to a separate `.reg` file
+   under `%LOCALAPPDATA%\BCUninstaller\Registry Backups` before removing it.
+   Automatic file recycling and registry cleanup are optional. BCU skips
+   review only when every result qualifies for an option you enabled on
+   the wizard's Settings tab.
+   The toolbar shows the last scan's counts when no apps are selected.
 
-A confirmed installation directory can be reviewed as one item without a
-list of its executables. Portable discovery, measuring missing sizes and
+BCU skips folders it cannot fully review or that contain recognized recovery
+data. Portable discovery, measuring missing sizes and
 generating quiet commands are optional. Windows Update opens in Windows Settings.
 
 ### Preview from a terminal

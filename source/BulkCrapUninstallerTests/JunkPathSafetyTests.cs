@@ -203,7 +203,7 @@ public sealed class JunkPathSafetyTests
     }
 
     [TestMethod]
-    public void PointsAndLocalizedReasonsCannotSubstituteForOwnership()
+    public void ScoresRecommendWithoutGrantingUnattendedOwnership()
     {
         var score = new ConfidenceCollection();
         score.Add(ConfidenceRecords.ProductNamePerfectMatch);
@@ -211,11 +211,15 @@ public sealed class JunkPathSafetyTests
         score.Add(ConfidenceRecords.AllSubdirsMatched);
         score.Add(new ConfidenceRecord(4, ConfidenceRecords.ExplicitConnection.Reason));
         Assert.IsTrue(score.RawConfidence > 5);
-        Assert.AreEqual(ConfidenceLevel.Questionable, score.Level);
+        Assert.AreEqual(ConfidenceLevel.VeryGood, score.Level);
+        Assert.IsTrue(score.Recommended);
+        Assert.IsFalse(score.HasDirectEvidence);
         score.Add(ConfidenceRecords.ExplicitConnection);
         Assert.AreEqual(ConfidenceLevel.VeryGood, score.Level);
         score.Add(ConfidenceRecords.UsedBySimilarNamedApp);
-        Assert.AreEqual(ConfidenceLevel.Questionable, score.Level);
+        Assert.AreEqual(ConfidenceLevel.VeryGood, score.Level);
+        Assert.IsFalse(score.Recommended);
+        Assert.IsFalse(score.HasDirectEvidence);
         Assert.AreEqual(new ConfidenceRecord(2).GetHashCode(), new ConfidenceRecord(2).GetHashCode());
     }
 
@@ -236,7 +240,8 @@ public sealed class JunkPathSafetyTests
         var item = scanner.FindJunk(_first).Single();
         Assert.AreEqual(product.FullName, item.GetDisplayName());
         Assert.IsTrue(item.Confidence.ConfidenceParts.Contains(ConfidenceRecords.ProductNamePerfectMatch));
-        Assert.AreEqual(ConfidenceLevel.Questionable, item.Confidence.Level);
+        Assert.AreEqual(ConfidenceLevel.VeryGood, item.Confidence.Level);
+        Assert.IsTrue(item.Confidence.Recommended);
     }
 
     [TestMethod]
@@ -273,13 +278,13 @@ public sealed class JunkPathSafetyTests
         scanner.Setup([_first]);
         var fuzzy = scanner.FindJunk(_first).Single();
         Assert.IsTrue(fuzzy.Confidence.ConfidenceParts.Contains(ConfidenceRecords.ProductNameDodgyMatch));
-        Assert.IsTrue(fuzzy.Confidence.Level < ConfidenceLevel.Good);
+        Assert.IsFalse(fuzzy.Confidence.Recommended);
 
         _root.CreateSubdirectory(_first.DisplayName);
         _second.DisplayName = "exampleeditor Professional";
         scanner.Setup([_first, _second]);
         var shared = scanner.FindJunk(_first).Single(item => item.GetDisplayName().EndsWith(_first.DisplayName, StringComparison.Ordinal));
-        Assert.IsTrue(shared.Confidence.Level < ConfidenceLevel.Good);
+        Assert.IsFalse(shared.Confidence.Recommended);
     }
 
     [TestMethod]
@@ -339,7 +344,8 @@ public sealed class JunkPathSafetyTests
         bool HasBonus()
         {
             scanner.Setup([_first]);
-            return scanner.FindJunk(_first).Single().Confidence.ConfidenceParts.Contains(ConfidenceRecords.AllSubdirsMatched);
+            return scanner.FindJunk(_first).Single().Confidence.ConfidenceParts.Any(record =>
+                record == ConfidenceRecords.IsEmptyFolder || record == ConfidenceRecords.AllSubdirsMatched);
         }
         Assert.IsTrue(HasBonus());
         var file = Path.Combine(product.FullName, "document.txt");

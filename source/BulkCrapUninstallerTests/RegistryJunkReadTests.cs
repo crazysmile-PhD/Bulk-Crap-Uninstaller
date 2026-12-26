@@ -496,7 +496,7 @@ public sealed class RegistryJunkReadTests
         scanner.Setup([_app]);
         var candidate = scanner.FindJunk(_app).Single();
         Assert.AreEqual(parent.Name, candidate.GetDisplayName());
-        Assert.IsTrue(candidate.Confidence.Level < ConfidenceLevel.Good);
+        Assert.IsFalse(candidate.Confidence.Recommended);
     }
 
     [TestMethod]

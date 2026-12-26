@@ -43,7 +43,16 @@
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Quiet uninstallation</value>
   </data>
-  <data name="checkBoxRegistryReview.Text" xml:space="preserve">
-    <value>Advanced registry review after uninstall</value>
+  <data name="checkBoxDeepCleanup.Text" xml:space="preserve">
+    <value>Deep scan for leftover folders and registry keys after uninstall&#xA;Skip review only if all results qualify for automatic cleanup.</value>
+  </data>
+  <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
+    <value>Automatically recycle verified caches, defaults and leftover shortcuts</value>
+  </data>
+  <data name="checkBoxAutoCleanVerifiedRegistry.Text" xml:space="preserve">
+    <value>Automatically remove verified registry keys. Backup always runs first.&#xA;Backups in %LOCALAPPDATA%\BCUninstaller\Registry Backups</value>
+  </data>
+  <data name="checkBoxCleanProfileData.Text" xml:space="preserve">
+    <value>Include verified settings, usage history and extensions in the deep scan</value>
   </data>
 </root>

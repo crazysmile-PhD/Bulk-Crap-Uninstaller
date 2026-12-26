@@ -23,16 +23,17 @@ internal static class FolderRemoval
     }
 
     internal static RemovalPlan Review(string path, CancellationToken cancellationToken = default) =>
-        Review(path, ScanBudget.FileTree(), cancellationToken);
+        Review(path, ScanBudget.FileTree(), cancellationToken: cancellationToken);
 
-    internal static RemovalPlan Review(string path, ScanBudget budget, CancellationToken cancellationToken = default)
+    internal static RemovalPlan Review(string path, ScanBudget budget, bool forCleanup = false,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!IsCandidate(path)) throw new IOException($"Not an application directory: {path}");
         var root = new DirectoryInfo(Path.TrimEndingDirectorySeparator(path));
         if (FileSystemGuard.HasLink(root.FullName) || !FileSystemGuard.IsCanonicalPath(root.FullName))
             throw new IOException($"Cannot verify the application directory: {path}");
-        return new RemovalPlan(root, budget, cancellationToken);
+        return new RemovalPlan(root, budget, forCleanup, cancellationToken);
     }
 }
 
@@ -40,8 +41,10 @@ internal sealed class RemovalPlan
 {
     private readonly List<RemovalItem> _items = [];
 
-    internal RemovalPlan(DirectoryInfo root, ScanBudget budget, CancellationToken cancellationToken)
+    internal RemovalPlan(DirectoryInfo root, ScanBudget budget, bool forCleanup, CancellationToken cancellationToken)
     {
+        if (forCleanup && RecoveryData.IsProtectedPath(root.FullName))
+            throw new IOException($"This folder may contain personal data: {root.FullName}");
         budget.EnterDirectory(0);
         budget.Count(2L * root.FullName.Length);
         Root = new RemovalItem(root, null);
@@ -57,6 +60,8 @@ internal sealed class RemovalPlan
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 budget.Count(2L * entry.FullName.Length);
+                if (forCleanup && RecoveryData.IsProtectedEntry(entry))
+                    throw new IOException($"This folder may contain personal data: {directory.FullName}");
                 if (entry is DirectoryInfo) budget.EnterDirectory(parent.Depth + 1);
                 var item = new RemovalItem(entry, parent);
                 parent.Children.Add(item);
@@ -72,14 +77,25 @@ internal sealed class RemovalPlan
     }
 
     internal RemovalItem Root { get; }
+    internal IReadOnlyList<RemovalItem> Entries => _items;
     internal bool HasSelection => Root.SelectedCount != 0;
 
     internal void ValidateContents()
     {
         foreach (var item in _items)
+        {
             if ((item.Info is DirectoryInfo && InstallerFolders.Contains(item.Info.FullName)) ||
                 FileSystemGuard.ReadIdentity(item.Info.FullName, item.Info is DirectoryInfo) != item.Identity)
                 throw new IOException($"The reviewed item changed: {item.Info.FullName}");
+            if (item.Info is not DirectoryInfo directory) continue;
+            var remaining = item.Children.Select(child => child.Info.Name).ToHashSet(StringComparer.Ordinal);
+            foreach (var entry in directory.EnumerateFileSystemInfos())
+                if (!remaining.Remove(entry.Name) || (entry.Attributes & FileAttributes.ReparsePoint) != 0 ||
+                    RecoveryData.IsProtectedEntry(entry))
+                    throw new IOException($"The reviewed directory changed: {directory.FullName}");
+            if (remaining.Count != 0)
+                throw new IOException($"The reviewed directory changed: {directory.FullName}");
+        }
     }
 
     internal int DeleteSelected(CancellationToken cancellationToken = default)

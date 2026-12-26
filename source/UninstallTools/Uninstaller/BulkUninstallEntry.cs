@@ -11,6 +11,8 @@ using Klocman.WindowsInstaller;
 using Klocman.Tools;
 using UninstallTools.Factory;
 using UninstallTools.Junk.Finders;
+using UninstallTools.Junk.Finders.Drive;
+using UninstallTools.Junk.Finders.Registry;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Uninstaller
@@ -200,6 +202,9 @@ namespace UninstallTools.Uninstaller
                     new TargetedReferences().CaptureInstallerLinks(UninstallerEntry);
                     if (options.Owner?.Aborted == true || _stopWaiting) return;
                 }
+                RegistryInstallRoot.Capture(UninstallerEntry);
+                FactoryFile.Capture(UninstallerEntry);
+                if (options.Owner?.Aborted == true || _stopWaiting) return;
                 using var launcher = UninstallerEntry.RunUninstaller(UseQuietCommand(options), simulate: false);
                 if (launcher == null) return;
                 using var watch = new UninstallProcessWatch(launcher, existing, NamesOfIgnoredProcesses);

@@ -3,14 +3,18 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using BulkCrapUninstaller.Forms;
+using BulkCrapUninstaller.Functions;
 using Klocman.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ModelList;
 using UninstallTools;
+using UninstallTools.Junk.Confidence;
+using UninstallTools.Junk.Containers;
 using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstallerTests;
@@ -124,6 +128,30 @@ public sealed class UninstallReviewTests
     }
 
     [TestMethod]
+    public void AutomaticCleanupNeverAddsAnUnverifiedKeyInMixedResults()
+    {
+        var app = App("Editor");
+        var owned = new RegistryKeyJunk(@"HKCU\Software\Classes\ExampleEditor", app, null);
+        var other = new RegistryKeyJunk(@"HKCU\Software\Example", app, null);
+        other.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+        var file = new FileSystemJunk(new FileInfo(Path.Combine(AppContext.BaseDirectory, "BCUninstaller.exe")), app, null);
+        IJunkResult[] verified = [owned, file];
+        IJunkResult[] candidates = [owned, other, file];
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, candidates, true, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, candidates, false, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, candidates, true, false));
+        CollectionAssert.AreEqual(verified, AppUninstaller.DefaultCleanupSelection(verified, verified, true, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, verified, false, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, verified, true, false));
+        Assert.AreSame(owned, AppUninstaller.DefaultCleanupSelection([owned], [owned], false, true)!.Single());
+        Assert.AreSame(file, AppUninstaller.DefaultCleanupSelection([file], [file], true, false)!.Single());
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection([], [owned], true, true));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(verified, candidates, false, false));
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection([], [other], true, true));
+        Assert.IsEmpty(AppUninstaller.DefaultCleanupSelection([], [], true, true)!);
+    }
+
+    [TestMethod]
     public void OpeningReviewRequiresNoExtraStepsAndDefaultsToCancel()
     {
         var original = CultureInfo.CurrentUICulture;
@@ -149,17 +177,49 @@ public sealed class UninstallReviewTests
             Assert.IsTrue(start.Height >= window.LogicalToDeviceUnits(40));
             Assert.IsTrue(cancel.Height >= window.LogicalToDeviceUnits(40));
             Assert.IsFalse(start.Bounds.IntersectsWith(cancel.Bounds));
+            var profile = window.Controls.Find("checkBoxCleanProfileData", true).OfType<CheckBox>().Single();
+            Assert.IsTrue(profile.Visible && profile.Checked && profile.Enabled);
+            Assert.Contains("擴充套件", profile.Text);
+            Assert.AreEqual("True", BulkCrapUninstaller.Properties.Settings.Default.Properties["CleanProfileData"]!.DefaultValue);
             WindowImage.Capture(window, "Review-zh-Hant.png");
+            profile.Checked = false;
 
             tabs.SelectedIndex = 2;
-            var option = window.Controls.Find("checkBoxRegistryReview", true).OfType<CheckBox>().Single();
+            var option = window.Controls.Find("checkBoxDeepCleanup", true).OfType<CheckBox>().Single();
             Assert.IsTrue(option.Visible);
             Assert.Contains("登錄機碼", option.Text);
-            Assert.AreEqual("False", BulkCrapUninstaller.Properties.Settings.Default.Properties["AdvancedRegistryReview"]!.DefaultValue);
-            WindowImage.Capture(window, "Registry-option-zh-Hant.png");
+            Assert.AreEqual("True", BulkCrapUninstaller.Properties.Settings.Default.Properties["DeepCleanup"]!.DefaultValue);
+            var recycle = window.Controls.Find("checkBoxAutoCleanVerifiedFiles", true).OfType<CheckBox>().Single();
+            Assert.IsTrue(recycle.Visible);
+            Assert.Contains("資源回收筒", recycle.Text);
+            Assert.AreEqual("False", BulkCrapUninstaller.Properties.Settings.Default.Properties["SkipReviewForVerifiedFiles"]!.DefaultValue);
+            Assert.AreEqual(option.Checked, recycle.Enabled);
+            var registry = window.Controls.Find("checkBoxAutoCleanVerifiedRegistry", true).OfType<CheckBox>().Single();
+            var settings = BulkCrapUninstaller.Properties.Settings.Default;
+            Assert.IsTrue(registry.Visible);
+            Assert.IsFalse(registry.Checked);
+            Assert.IsFalse(recycle.Checked);
+            Assert.Contains("自動備份", registry.Text);
+            Assert.Contains(@"%LOCALAPPDATA%\BCUninstaller\Registry Backups", registry.Text);
+            Assert.AreEqual("False", settings.Properties["SkipReviewForVerifiedRegistry"]!.DefaultValue);
+            Assert.AreEqual(option.Checked && !settings.AdvancedSimulate, registry.Enabled);
+            WindowImage.Capture(window, "Deep-cleanup-option-zh-Hant.png");
+            var filesEnabled = recycle.Checked;
+            try
+            {
+                registry.Checked = true;
+                Assert.IsTrue(settings.SkipReviewForVerifiedRegistry);
+                Assert.AreEqual(filesEnabled, recycle.Checked);
+            }
+            finally
+            {
+                registry.Checked = false;
+            }
+            Assert.IsFalse(settings.SkipReviewForVerifiedRegistry);
             start.PerformClick();
             Assert.AreEqual(0, tabs.SelectedIndex);
             Assert.IsEmpty(window.Results);
+            Assert.IsFalse(profile.Checked);
             window.ClientSize = new Size(664, 416);
             window.PerformLayout();
             Assert.IsTrue(start.Visible && cancel.Visible);

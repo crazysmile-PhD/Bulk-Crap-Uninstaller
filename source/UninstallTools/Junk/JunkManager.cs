@@ -16,7 +16,7 @@ using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Junk
 {
-    public enum JunkSearchMode { Targeted, IncludeRegistryNames, Extended }
+    public enum JunkSearchMode { Targeted, IncludeRegistryNames, Extended, Deep }
 
     public static class JunkManager
     {
@@ -61,9 +61,16 @@ namespace UninstallTools.Junk
                 foreach (var item in appGroup)
                 {
                     var id = Identity(item);
-                    if (byIdentity.TryGetValue(id, out var first))
-                        first.Confidence.AddRange(item.Confidence.ConfidenceParts);
-                    else byIdentity.Add(id, item);
+                    if (!byIdentity.TryGetValue(id, out var first))
+                    {
+                        byIdentity.Add(id, item);
+                        continue;
+                    }
+                    // A second, name-based hint is not evidence against a verified match.
+                    // Preserve the scanner that can revalidate the direct result at deletion.
+                    if (IsNameHint(item) && first.Confidence.HasDirectEvidence) continue;
+                    if (IsNameHint(first) && item.Confidence.HasDirectEvidence) byIdentity[id] = item;
+                    else first.Confidence.AddRange(item.Confidence.ConfidenceParts);
                 }
                 foreach (var item in byIdentity.Values) yield return item;
             }
@@ -71,21 +78,40 @@ namespace UninstallTools.Junk
 
         public static IEnumerable<IJunkResult> FindJunk(IEnumerable<ApplicationUninstallerEntry> targets,
             ICollection<ApplicationUninstallerEntry> allUninstallers, ListGenerationProgress.ListGenerationCallback progressCallback,
-            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError, JunkSearchMode mode = JunkSearchMode.Targeted)
+            IReadOnlyCollection<string> programFileRoots, Action<Exception> reportError, JunkSearchMode mode = JunkSearchMode.Targeted,
+            bool includeProfileData = false)
         {
             var batch = targets as IReadOnlyCollection<ApplicationUninstallerEntry> ?? targets.ToArray();
             var scanners = mode == JunkSearchMode.Extended
                 ? CreateExtendedJunkScanners(programFileRoots)
                 : CreateDefaultJunkScanners(programFileRoots);
-            if (mode == JunkSearchMode.IncludeRegistryNames)
-                scanners = scanners.Append(new RegistryNameHints(batch, SoftwareRegKeyScanner.DefaultRoots().ToArray()));
+            if (mode == JunkSearchMode.Deep)
+            {
+                scanners = scanners.Prepend(new OwnedRegistry(batch)).Append(new ApplicationDataHints(batch, UninstallToolsGlobalConfig.JunkSearchDirs)
+                {
+                    IncludeProfileData = includeProfileData
+                });
+                if (batch.Any(app => app.ConfirmedInstallLocation != null && !app.IsProtected && app.Package == null))
+                    scanners = scanners.Append(new ShortcutJunk())
+                        .Append(new FileRegistrationScanner(SoftwareRegKeyScanner.KeyLm, SoftwareRegKeyScanner.KeyCu)
+                        {
+                            SkipInaccessibleRecords = true
+                        });
+            }
+            if (mode is JunkSearchMode.IncludeRegistryNames or JunkSearchMode.Deep)
+                scanners = scanners.Append(new RegistryNameHints(batch, SoftwareRegKeyScanner.DefaultRoots().ToArray())
+                {
+                    IncludeRelatedKeys = mode == JunkSearchMode.Deep
+                });
 
             return ScanWith(batch, allUninstallers, progressCallback, scanners, reportError, programFileRoots)
-                .Where(item => mode == JunkSearchMode.Extended || IsTargetedResult(item));
+                .Where(item => mode is JunkSearchMode.Deep or JunkSearchMode.Extended || IsTargetedResult(item));
         }
 
         internal static bool IsTargetedResult(IJunkResult item) =>
-            item.Confidence.HasDirectEvidence || item.Source is RegistryNameHints;
+            item.Confidence.HasDirectEvidence || IsNameHint(item);
+
+        internal static bool IsNameHint(IJunkResult item) => item.Source is RegistryNameHints or RegistryReviewHint or ApplicationDataHints;
 
 
         public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners(IReadOnlyCollection<string> programFileRoots)

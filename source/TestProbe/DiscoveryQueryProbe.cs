@@ -36,6 +36,8 @@ internal static class DiscoveryQueryProbe
                 return InstallerProbe.RelatedPackage(newer: true);
             case ["msi-fixture"]:
                 return InstallerProbe.Run();
+            case ["deep-cleanup-fixture"]:
+                return DeepCleanupProbe.Run();
             case ["pipes"]:
                 using (var error = Console.OpenStandardError()) error.Write(new byte[131072]);
                 using (var output = Console.OpenStandardOutput())
@@ -44,6 +46,11 @@ internal static class DiscoveryQueryProbe
             case ["fail"]:
                 using (var output = Console.OpenStandardOutput()) output.Write("partial"u8);
                 return 7;
+            case ["hold-file"]:
+                using (File.Open(Environment.GetEnvironmentVariable("BCU_QUERY_MARKER")!, FileMode.CreateNew,
+                           FileAccess.Write, FileShare.None))
+                    Thread.Sleep(TimeSpan.FromSeconds(30));
+                return 0;
             case ["close-pipes"]:
                 ClosePipe(-11);
                 ClosePipe(-12);

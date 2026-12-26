@@ -7,4 +7,9 @@
   <data name="Heading" xml:space="preserve"><value>Close these apps to continue</value></data>
   <data name="Details" xml:space="preserve"><value>Save your work and close the listed apps. BCU will continue when they close. Continuing now could leave files in use and cause data loss.</value></data>
   <data name="Continue" xml:space="preserve"><value>Continue anyway</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choose processes to end…</value></data>
+  <data name="Warning" xml:space="preserve"><value>Check only the processes you want to end. Force closing immediately discards unsaved work and can interrupt other apps. Protected processes are excluded.</value></data>
+  <data name="Force" xml:space="preserve"><value>Force close selected processes</value></data>
+  <data name="Closing" xml:space="preserve"><value>Ending selected processes</value></data>
+  <data name="Failed" xml:space="preserve"><value>BCU could not end this process. Save your work, close the app manually and try again.</value></data>
 </root>

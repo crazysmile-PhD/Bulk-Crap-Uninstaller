@@ -27,6 +27,7 @@ namespace BulkCrapUninstaller.Forms
 
         private readonly BulkUninstallTask _currentTargetStatus;
         private readonly Action<IReadOnlyCollection<BulkUninstallEntry>> _uninstallManuallyAction;
+        private readonly Func<ApplicationUninstallerEntry[], bool> _checkBeforeRetry;
         private readonly SleepControls _sleep = new();
         private int _refreshQueued;
         private int _sleepTimePassed;
@@ -34,9 +35,10 @@ namespace BulkCrapUninstaller.Forms
             CompositeFormat.Parse(Localisable.UninstallProgressWindow_StatusPuttingToSleepInSeconds);
 
         public static void ShowUninstallDialog(BulkUninstallTask status,
-            Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction)
+            Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction,
+            Func<ApplicationUninstallerEntry[], bool> checkBeforeRetry)
         {
-            using var window = new UninstallProgressWindow(status, uninstallManuallyAction);
+            using var window = new UninstallProgressWindow(status, uninstallManuallyAction, checkBeforeRetry);
             window.ShowDialog(MessageBoxes.DefaultOwner);
         }
 
@@ -58,10 +60,12 @@ namespace BulkCrapUninstaller.Forms
         }
 
         private UninstallProgressWindow(BulkUninstallTask status,
-            Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction)
+            Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction,
+            Func<ApplicationUninstallerEntry[], bool> checkBeforeRetry)
         {
             _currentTargetStatus = status;
             _uninstallManuallyAction = uninstallManuallyAction;
+            _checkBeforeRetry = checkBeforeRetry;
             InitializeComponent();
 
             Text += " - Bulk Crap Uninstaller";
@@ -293,8 +297,12 @@ namespace BulkCrapUninstaller.Forms
         private bool QueueInteractive(IEnumerable<BulkUninstallEntry> entries)
         {
             if (_currentTargetStatus.Aborted) return false;
+            var ready = entries.Where(entry => entry.CanRunInteractively).ToArray();
+            if (ready.Length == 0) return false;
+            if (_currentTargetStatus.Finished && !_currentTargetStatus.Configuration.Simulate &&
+                !_checkBeforeRetry(ready.Select(entry => entry.UninstallerEntry).ToArray())) return false;
             var queued = false;
-            foreach (var entry in entries)
+            foreach (var entry in ready)
                 queued |= entry.TryQueueInteractive();
             return queued;
         }

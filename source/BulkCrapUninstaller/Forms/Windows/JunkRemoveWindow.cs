@@ -18,7 +18,6 @@ using Klocman.Tools;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
-using UninstallTools.Junk.Finders.Registry;
 
 namespace BulkCrapUninstaller.Forms
 {
@@ -30,10 +29,13 @@ namespace BulkCrapUninstaller.Forms
             new CultureInfo("en-US", false).DateTimeFormat.SortableDateTimePattern.Replace(':', '-').Replace('T', '_');
 
         private readonly List<IJunkResult> _candidates;
+        private readonly bool _automaticRegistryBackup;
+        private readonly HashSet<IJunkResult> _recommended;
         private bool _confirmLowConfidenceMessageShown;
         private Font? _headingFont;
 
-        internal JunkRemoveWindow(IEnumerable<IJunkResult> junk, bool scanComplete, bool targeted = false)
+        internal JunkRemoveWindow(IEnumerable<IJunkResult> junk, bool scanComplete, bool targeted = false,
+            bool automaticRegistryBackup = false, bool showLowConfidence = true)
         {
             InitializeComponent();
             var title = Text;
@@ -59,7 +61,10 @@ namespace BulkCrapUninstaller.Forms
 
             Icon = Resources.Icon_Logo;
 
-            _candidates = targeted ? junk.Where(JunkManager.IsTargetedResult).ToList() : junk.ToList();
+            _candidates = junk.ToList();
+            _recommended = CleanupSelection.Recommended(_candidates);
+            _automaticRegistryBackup = automaticRegistryBackup;
+            if (!targeted) checkBoxHideLowConfidence.Checked = !showLowConfidence;
 
             AcceptButton = buttonCancel;
             if (targeted) ConfigureTargetedReview();
@@ -104,7 +109,7 @@ namespace BulkCrapUninstaller.Forms
             Enabled = false;
             try
             {
-                if (selected.Any(x => x is not FileSystemJunk))
+                if (selected.Any(x => x is not FileSystemJunk && !(_automaticRegistryBackup && x is RegistryKeyJunk)))
                 {
                     if (Settings.Default.BackupLeftovers == YesNoAsk.Ask)
                     {
@@ -259,8 +264,8 @@ namespace BulkCrapUninstaller.Forms
         private static void DisplayDetails(IJunkResult item)
         {
             var reasons = item.Confidence.ConfidenceParts
-                .Where(part => part.Reason.IsNotEmpty())
-                .ToLookup(part => part.Change > 0, part => part.Reason);
+                .Where(part => part.Change != 0 || part.Reason.IsNotEmpty())
+                .ToLookup(part => part.Change > 0, part => $"{part.Change:+0;-0;0}  {part.Reason}".TrimEnd());
             var positives = string.Join(Environment.NewLine, reasons[true].DefaultIfEmpty(Localisable.Empty));
             var negatives = string.Join(Environment.NewLine, reasons[false].DefaultIfEmpty(Localisable.Empty));
 
@@ -380,13 +385,12 @@ namespace BulkCrapUninstaller.Forms
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = false;
 
-            groupBox1.Visible = panel1.Visible = detailsToolStripMenuItem.Visible = false;
+            groupBox1.Visible = panel1.Visible = false;
             _headingFont = new Font(Font.FontFamily, 15f, FontStyle.Bold);
             headerConfTitle.Font = _headingFont;
             headerConfTitle.Padding = new Padding(0, 0, 0, 8);
             headerIntro.Text = labels.GetString("DirectCleanupIntro", CultureInfo.CurrentUICulture);
-            var hasNameHints = _candidates.Any(item => item.Source is RegistryNameHints);
-            if (hasNameHints)
+            if (_automaticRegistryBackup && _candidates.Any(item => item is RegistryKeyJunk))
                 headerIntro.Text += Environment.NewLine + labels.GetString("RegistryReviewIntro", CultureInfo.CurrentUICulture);
             headerIntro.Padding = new Padding(0, 0, 0, 12);
             foreach (var label in new[] { headerConfTitle, headerIntro })
@@ -397,17 +401,19 @@ namespace BulkCrapUninstaller.Forms
                 label.UseMnemonic = false;
             }
 
-            var nameMatch = labels.GetString("RegistryNameMatch", CultureInfo.CurrentUICulture);
-            olvColumnSafety.Value = item => item.Source is RegistryNameHints ? nameMatch : item.Source?.CategoryName ?? CommonStrings.Unknown;
-            olvColumnSafety.Text = labels.GetString("DirectCleanupType", CultureInfo.CurrentUICulture);
+            var recommended = labels.GetString("RecommendedItem", CultureInfo.CurrentUICulture);
+            var optional = labels.GetString("OptionalItem", CultureInfo.CurrentUICulture);
+            olvColumnSafety.Value = item =>
+                $"{(_recommended.Contains(item) ? recommended : optional)}  ({item.Confidence.RawConfidence:+0;-0;0})";
             olvColumnSafety.Width = LogicalToDeviceUnits(154);
-            olvColumnUninstallerName.Text = UninstallTools.Properties.Localisation.DisplayName;
             olvColumnUninstallerName.Width = LogicalToDeviceUnits(184);
             olvColumnPath.MinimumWidth = LogicalToDeviceUnits(210);
             olvColumnPath.FillsFreeSpace = true;
             objectListViewMain.AccessibleName = Text;
-            objectListViewMain.CheckOnRowClick = !hasNameHints;
+            objectListViewMain.CheckOnRowClick = false;
             objectListViewMain.GridLines = false;
+            olvColumnSafety.Text = labels.GetString("DirectCleanupType", CultureInfo.CurrentUICulture);
+            olvColumnUninstallerName.Text = UninstallTools.Properties.Localisation.DisplayName;
             objectListViewMain.RebuildColumns();
 
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 4 };
@@ -450,10 +456,7 @@ namespace BulkCrapUninstaller.Forms
             objectListViewMain.Rows.Primary = olvColumnUninstallerName;
             objectListViewMain.Rows.Direction = SortOrder.Ascending;
             objectListViewMain.SetObjects(junk);
-            if (targeted)
-                objectListViewMain.SetChecks(objectListViewMain.FilteredObjects.Where(item => item.Confidence.HasDirectEvidence));
-            else
-                SelectUpTo(ConfidenceLevel.Good);
+            objectListViewMain.SetChecks(objectListViewMain.FilteredObjects.Where(_recommended.Contains));
         }
     }
 }

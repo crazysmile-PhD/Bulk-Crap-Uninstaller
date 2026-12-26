@@ -43,7 +43,16 @@
   <data name="groupBox1.Text" xml:space="preserve">
     <value>静默卸载</value>
   </data>
-  <data name="checkBoxRegistryReview.Text" xml:space="preserve">
-    <value>卸载后高级匹配可能残留的注册表项</value>
+  <data name="checkBoxDeepCleanup.Text" xml:space="preserve">
+    <value>卸载后深度扫描残留文件夹和注册表项&#xA;仅在所有项目都符合自动清理设置时跳过确认</value>
+  </data>
+  <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
+    <value>自动将已确认的缓存、原厂默认文件和残留快捷方式移到回收站</value>
+  </data>
+  <data name="checkBoxAutoCleanVerifiedRegistry.Text" xml:space="preserve">
+    <value>自动移除已确认的残留注册表项。移除前一律自动备份&#xA;备份位置　%LOCALAPPDATA%\BCUninstaller\Registry Backups</value>
+  </data>
+  <data name="checkBoxCleanProfileData.Text" xml:space="preserve">
+    <value>深度扫描时一并列出已确认的个人设置、使用记录和扩展</value>
   </data>
 </root>

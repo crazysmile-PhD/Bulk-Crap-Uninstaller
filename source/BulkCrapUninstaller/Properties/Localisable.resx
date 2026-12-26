@@ -611,4 +611,10 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="ReportCrash" xml:space="preserve"><value>BCU encountered a fatal error and will close.</value></data>
   <data name="OpenReleasePage" xml:space="preserve"><value>Open the GitHub releases page to download the update?</value></data>
   <data name="PowerShellFileFilter" xml:space="preserve"><value>PowerShell script|*.ps1</value></data>
+  <data name="CheckingFileLocks" xml:space="preserve">
+    <value>Checking for apps using the selected files</value>
+  </data>
+  <data name="DeepCleanupResult" xml:space="preserve">
+    <value>Last deep scan · {0} found · {1} removed</value>
+  </data>
 </root>

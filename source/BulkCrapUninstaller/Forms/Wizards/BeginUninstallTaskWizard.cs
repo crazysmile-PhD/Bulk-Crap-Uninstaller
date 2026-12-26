@@ -37,6 +37,11 @@ internal sealed class BeginUninstallTaskWizard : Form
     private readonly CheckBox _restore = new() { AutoSize = true, Anchor = AnchorStyles.Left, Text = Caption("label13") };
     private readonly Button _accept = ActionButton("button2");
     private readonly Button _cancel = ActionButton("buttonExit");
+    private readonly CheckBox _profile = new()
+    {
+        Name = "checkBoxCleanProfileData", Text = Option("checkBoxCleanProfileData"),
+        Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(0, 7, 0, 3), UseVisualStyleBackColor = true
+    };
     private readonly UninstallConfirmation _confirmation = new() { Dock = DockStyle.Fill };
     private RelatedUninstallerAdder? _suggestions;
     private IReadOnlyList<ApplicationUninstallerEntry> _selected = [];
@@ -75,6 +80,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         _tabs.Padding = new Point(20, 12);
         _tabs.TabPages.AddRange([_review, _related, _options]);
         _review.Controls.Add(_confirmation);
+        _review.Controls.Add(_profile);
         _tabs.SelectedIndexChanged += ChangeTab;
         _confirmation.ChoicesChanged += (_, _) => UpdateSummary();
 
@@ -121,6 +127,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         _quiet = quiet;
         _selected = selected;
         _all = inventory;
+        _profile.Checked = Settings.Default.CleanProfileData;
         _restoreSetting = Settings.Default.MessagesRestorePoints;
         _restore.Checked = _restoreAvailable && _restoreSetting != YesNoAsk.No;
         RefreshChoices(true);
@@ -199,6 +206,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         _summary.Text = $"{Caption("label7")}  {selected.Count}     ·     {Caption("label9")}  {size}";
         _details.Text = $"{UninstallConfirmation.Caption("olvColumnQuiet")}  {quiet} / {selected.Count}     ·     " +
             $"{Caption("label17")}  {(settings.UninstallConcurrency ? settings.UninstallConcurrentMaxCount : 1)}";
+        _profile.Enabled = settings.DeepCleanup && !simulate && !_checking;
         _restore.Enabled = review && !simulate && _restoreAvailable && !_checking;
         _restore.Visible = review && !simulate;
         _accept.Text = !review ? Caption("tabPage2") : simulate ? Option("checkBoxSimulate") : Caption("button2");
@@ -217,7 +225,8 @@ internal sealed class BeginUninstallTaskWizard : Form
         if (selected.Length == 0) return;
 
         var settings = Settings.Default;
-        var options = new UninstallOptions(settings.AdvancedSimulate, _restore.Enabled && _restore.Checked, settings.ExternalEnable);
+        var options = new UninstallOptions(settings.AdvancedSimulate, _restore.Enabled && _restore.Checked, settings.ExternalEnable,
+            _profile.Enabled && _profile.Checked);
         var token = _lifetime.Token;
         _checking = true;
         _tabs.Enabled = false;
@@ -230,7 +239,7 @@ internal sealed class BeginUninstallTaskWizard : Form
                 var apps = selected.Select(row => row.UninstallerEntry).ToArray();
                 var skipSteam = !selected.Any(row => row.IsSilentPossible);
                 UseWaitCursor = true;
-                var running = await Task.Run(() => RunningApplications.Find(apps, skipSteam, token), token).ConfigureAwait(true);
+                var running = await Task.Run(() => RunningApplications.Find(apps, _all, skipSteam, token), token).ConfigureAwait(true);
                 if (token.IsCancellationRequested || !Visible) return;
                 UseWaitCursor = false;
                 if (!RunningApplications.Confirm(this, running)) return;
@@ -272,6 +281,7 @@ internal sealed class BeginUninstallTaskWizard : Form
             _lifetime.Cancel();
             _lifetime.Dispose();
             _suggestions?.Dispose();
+            _profile.Dispose();
             _confirmation.Dispose();
             _restore.Dispose();
             _accept.Dispose();
@@ -289,7 +299,8 @@ internal sealed class BeginUninstallTaskWizard : Form
     }
 }
 
-internal readonly record struct UninstallOptions(bool Simulate, bool RestoreRequested, bool ExternalEnabled)
+internal readonly record struct UninstallOptions(bool Simulate, bool RestoreRequested, bool ExternalEnabled,
+    bool CleanProfileData = false)
 {
     internal bool RunCommands => !Simulate && ExternalEnabled;
     internal bool CanBegin(Func<bool> createRestorePoint) => Simulate || !RestoreRequested || createRestorePoint();

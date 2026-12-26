@@ -54,6 +54,9 @@ internal static class RegistryRemoval
                        string.Equals(item.RegKeyName, app.RegistryKeyName, IgnoreCase);
         }
 
+        // Automatic protocol and App Paths removals require verified ownership.
+        if (item.Source is OwnedRegistry) return OwnedRegistry.Matches(item);
+
         var key = RegistryTools.StripKeyRoot(path);
         var normalized = key.Replace(@"SOFTWARE\Wow6432Node\", @"SOFTWARE\", IgnoreCase);
         foreach (var root in WindowsOwned)
@@ -61,6 +64,11 @@ internal static class RegistryRemoval
         if (!path.StartsWith(@"HKEY_CURRENT_USER\SOFTWARE\", IgnoreCase) &&
             !path.StartsWith(@"HKEY_LOCAL_MACHINE\SOFTWARE\", IgnoreCase)) return false;
         if (item.Source is FileRegistration registration) return registration.Describes(item);
+        if (item.Source is RegistryReviewHint hint)
+        {
+            if (!hint.Matches(item)) return false;
+            if (hint.Association) return true;
+        }
         return !Within(@"SOFTWARE\Classes", normalized) &&
                !Within(@"SOFTWARE\RegisteredApplications", normalized) &&
                !Within(@"SOFTWARE\Clients", normalized) &&
@@ -72,6 +80,10 @@ internal static class RegistryRemoval
 
     internal static void VerifyRegistration(RegistryKeyJunk item)
     {
+        if (item.Source is RegistryReviewHint hint && !hint.Matches(item))
+            throw new IOException($"Registry suggestion changed: {item.FullRegKeyPath}");
+        if (item.Source is OwnedRegistry && !OwnedRegistry.Matches(item))
+            throw new IOException($"Registry ownership changed: {item.FullRegKeyPath}");
         if (item.Source is RegistryNameHints)
         {
             using var leaf = item.OpenRegKey();

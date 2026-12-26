@@ -56,6 +56,8 @@ internal static class FolderProbe
         };
         var other = new ApplicationUninstallerEntry { DisplayName = "Other", InstallLocation = sibling.FullName };
         var inventory = new InventorySnapshot([other], true);
+        CleanupReview Review() => new(inventory, report =>
+            JunkManager.FindJunk([app], [other], _ => { }, [], report), afterUninstall: true);
         const int count = 100;
         for (var i = 0; i < count; i++) File.WriteAllText(Path.Combine(target.FullName, $"{i}.exe"), "fixture");
         using var current = WindowsIdentity.GetCurrent();
@@ -63,8 +65,6 @@ internal static class FolderProbe
         var permissions = target.GetAccessControl(AccessControlSections.Access);
         permissions.AddAccessRule(denyListing);
         target.SetAccessControl(permissions);
-        CleanupReview review;
-        FileSystemJunk folder;
         try
         {
             try
@@ -75,14 +75,9 @@ internal static class FolderProbe
             catch (UnauthorizedAccessException) { }
 
             new InfoAdderManager(false).AddMissingInformation(app);
-            review = new CleanupReview(inventory, report => JunkManager.FindJunk([app], [other], _ => { }, [], report));
-            if (review.Warnings.Count != 0) throw new AggregateException(review.Warnings);
-            if (app.SortedExecutables != null || review.Candidates is not [FileSystemJunk root] ||
-                root.Path is not DirectoryInfo || !string.Equals(root.Path.FullName, target.FullName, StringComparison.Ordinal) ||
-                !review.TryBeginRemoval(inventory, [root], () => { }) || review.Actions.Count != 1 || review.Actions[0] != root)
-                throw new InvalidDataException("Expected one whole-folder action with no executable index.");
-            folder = root;
-            Console.WriteLine($"Reviewed {count} executable markers as {review.Actions.Count} folder while directory listing was denied.");
+            var denied = Review();
+            if (app.SortedExecutables != null || denied.Candidates.Count != 0 || denied.Warnings.Count != 0)
+                throw new InvalidDataException("An inaccessible installation was not withheld.");
         }
         finally
         {
@@ -90,15 +85,42 @@ internal static class FolderProbe
             target.SetAccessControl(permissions);
         }
 
-        Console.WriteLine($"Interactive Windows session: {Environment.UserInteractive}");
-        try { review.Process(folder); }
+        var review = Review();
+        if (review.Warnings.Count != 0) throw new AggregateException(review.Warnings);
+        if (review.Candidates is not [FileSystemJunk folder] || folder.Path is not DirectoryInfo ||
+            !string.Equals(folder.Path.FullName, target.FullName, StringComparison.Ordinal) ||
+            !review.TryBeginRemoval(inventory, [folder], () => { }) || review.Actions.Count != 1)
+            throw new InvalidDataException("Expected one reviewed installation folder.");
+
+        var injected = Path.Combine(target.FullName, "late-link");
+        var modified = Directory.GetLastWriteTimeUtc(target.FullName);
+        Directory.CreateSymbolicLink(injected, sibling.FullName);
+        try
+        {
+            Directory.SetLastWriteTimeUtc(target.FullName, modified);
+            if (Review().Candidates.Count != 0) throw new InvalidDataException("A linked folder was offered for cleanup.");
+            try
+            {
+                review.Process(folder);
+                throw new InvalidOperationException("A link added after approval was not detected.");
+            }
+            catch (IOException) { }
+        }
+        finally { Directory.Delete(injected); }
+
+        var fresh = Review();
+        if (fresh.Candidates is not [FileSystemJunk verified] ||
+            !string.Equals(verified.GetDisplayName(), target.FullName, StringComparison.Ordinal) ||
+            !fresh.TryBeginRemoval(inventory, [verified], () => { }))
+            throw new InvalidDataException("The verified fixture folder was not offered after removing the link.");
+        try { fresh.Process(verified); }
         catch (InvalidOperationException) when (!Environment.UserInteractive && Directory.Exists(target.FullName))
         {
             Console.WriteLine($"Windows service session refused deletion of {name} without a desktop.");
             return;
         }
         if (Directory.Exists(target.FullName)) throw new InvalidDataException("The fixture was not removed.");
-        Console.WriteLine($"Windows completed the whole-folder removal of {name}.");
+        Console.WriteLine($"Windows removed the verified installation after reviewing {count} executable markers.");
     }
 
     internal static int VerifyLinkBoundary()
@@ -133,6 +155,7 @@ internal static class FolderProbe
             finally { Directory.Delete(binary); }
             CheckScoopVersionLink(root, outside);
             ShortcutProbe.Verify(root);
+            Directory.Delete(link);
             CheckRegisteredFolder(target, outside);
             if (File.ReadAllText(marker) != "keep")
                 throw new InvalidDataException("The linked file was modified.");

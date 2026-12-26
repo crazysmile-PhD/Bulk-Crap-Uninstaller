@@ -20,9 +20,13 @@ Open related applications or settings only when needed. Both tabs return to revi
 
 ## Reviewing leftovers
 
-After an uninstall, show directly related items together with their path, type and application. Each starts checked. A folder stands for its entire contents. The warning sits above the list, and the title shows the checked count. Click the check area or use Space to keep an item. Cancel has initial focus. Empty selections cannot be removed.
+After a deep scan, present the full list for review by default. Preselect strong matches and keep uncertain results visible and unchecked. A high score can recommend an item for review. Skipping review requires every result to qualify for an automatic cleanup option the user has enabled. If any item needs a decision, show all results together before removing anything.
 
-The optional extended search keeps its confidence filters. A hidden or unchecked descendant blocks removal of the enclosing folder. The conflict message identifies both paths. Windows screenshots use disposable examples and verify rendering. Only a usability study can establish how people perform the task.
+A folder stands for its entire contents. The title shows the checked count. Click a checkbox or press Space to change a selection. Cancel has initial focus. Empty selections cannot be removed.
+
+Before starting, offer the user a chance to close running programs. If a program is unresponsive, the user can pick eligible processes by name and PID. The force-close dialog starts with Cancel focused and no processes checked. Continuing without closing anything remains available. No force-close action runs in a simulation.
+
+The separate manual search keeps its confidence filters. A hidden or unchecked descendant blocks removal of the enclosing folder. The conflict message identifies both paths. Windows screenshots use disposable examples and verify rendering. Only a usability study can establish how people perform the task.
 
 ## Where to make a change
 

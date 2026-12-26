@@ -351,7 +351,7 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [STATestMethod]
-    public void DirectReviewUsesOwnershipInsteadOfScoresAndDefaultsToCancel()
+    public void ReviewListsEveryScoreAndSelectsGoodMatchesWithoutDirectEvidence()
     {
         var original = CultureInfo.CurrentUICulture;
         try
@@ -372,18 +372,23 @@ public sealed class WinFormsCleanupSafetyTests
                     @"C:\Example\Audio Studio\Audio Studio.exe"));
             link.Confidence.Add(ConfidenceRecords.ExplicitConnection);
             var other = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Studio", app, null);
-            other.Confidence.Add(100);
-            using var window = new JunkRemoveWindow([folder, link, direct, registration, other], true, targeted: true);
+            other.Confidence.Add(ConfidenceRecords.ProductNamePerfectMatch);
+            other.Confidence.Add(ConfidenceRecords.CompanyNameMatch);
+            var weak = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Audio Studio Legacy", app, null);
+            weak.Confidence.Add(ConfidenceRecords.ProductNameDodgyMatch);
+            var unknown = new RegistryKeyJunk(@"HKEY_CURRENT_USER\Software\Audio Studio Player", app, null);
+            using var window = new JunkRemoveWindow([folder, link, direct, registration, other, weak, unknown], true,
+                targeted: true, automaticRegistryBackup: true, showLowConfidence: false);
             window.Show();
             Application.DoEvents();
-            CollectionAssert.AreEquivalent(new IJunkResult[] { folder, link, direct, registration }, new List<IJunkResult>(window.SelectedJunk));
+            CollectionAssert.AreEquivalent(new IJunkResult[] { folder, link, direct, registration, other }, new List<IJunkResult>(window.SelectedJunk));
             Assert.AreSame(window.CancelButton, window.AcceptButton);
             Assert.IsFalse(window.Controls.Find("comboBoxChecker", true)[0].Visible);
             Assert.IsFalse(window.Controls.Find("checkBoxHideLowConfidence", true)[0].Visible);
             var list = (ListView)window.Controls.Find("objectListViewMain", true)[0];
-            Assert.AreEqual(4, list.Items.Count);
+            Assert.AreEqual(7, list.Items.Count);
             Assert.IsTrue(list.Height >= window.LogicalToDeviceUnits(160));
-            Assert.AreEqual("項目類型", list.Columns[1].Text);
+            Assert.AreEqual("建議與分數", list.Columns[1].Text);
             Assert.IsTrue(window.Controls.Find("buttonAccept", true)[0].Height >= window.LogicalToDeviceUnits(40));
             WindowImage.Capture(window, "Leftovers-zh-Hant.png");
         }
@@ -391,7 +396,7 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [STATestMethod]
-    public void PathlessRegistrySuggestionsAreVisibleButRequireAnExplicitCheck()
+    public void DataAndRegistrySuggestionsAreVisibleButRequireAnExplicitCheck()
     {
         var original = CultureInfo.CurrentUICulture;
         try
@@ -405,24 +410,57 @@ public sealed class WinFormsCleanupSafetyTests
                 new RegistryNameHints([app]));
             hint.Confidence.Add(0);
 
-            using var window = new JunkRemoveWindow([direct, hint], true, targeted: true);
+            var data = new FileSystemJunk(_folder, app,
+                new UninstallTools.Junk.Finders.Drive.ApplicationDataHints([app], []));
+            data.Confidence.Add(new ConfidenceRecord(0) { Ambiguous = true });
+            using var window = new JunkRemoveWindow([direct, hint, data], true, targeted: true);
             window.Show();
             Application.DoEvents();
             var list = (ModelListView<IJunkResult>)window.Controls.Find("objectListViewMain", true).Single();
-            Assert.HasCount(2, list.FilteredObjects);
+            Assert.HasCount(3, list.FilteredObjects);
             Assert.AreSame(direct, window.SelectedJunk.Single());
             Assert.IsFalse(list.CheckOnRowClick);
-            Assert.IsTrue(list.Items.Cast<ListViewItem>().Any(item => item.SubItems[1].Text == "僅名稱相符"));
+            Assert.AreEqual(2, list.Items.Cast<ListViewItem>().Count(item => item.SubItems[1].Text.StartsWith("自行決定", StringComparison.Ordinal)));
             Assert.AreSame(window.CancelButton, window.AcceptButton);
             WindowImage.Capture(window, "Registry-review-zh-Hant.png");
             list.SetChecks([hint]);
             Assert.AreSame(hint, window.SelectedJunk.Single());
 
-            using var onlyHint = new JunkRemoveWindow([hint], true, targeted: true);
+            using var onlyHint = new JunkRemoveWindow([data], true, targeted: true);
             Assert.IsEmpty(onlyHint.SelectedJunk);
             Assert.IsFalse(onlyHint.Controls.Find("buttonAccept", true).Single().Enabled);
         }
         finally { CultureInfo.CurrentUICulture = original; }
+    }
+
+    [TestMethod]
+    public void ADeepScanNeverSuppressesAnEntireListOfWeakSuggestions()
+    {
+        var source = new InventorySnapshot([_app], true);
+        var low = new Candidate(NewFile(), _app);
+        low.Confidence.Add(-3);
+        var review = new CleanupReview(source, _ => [low], afterUninstall: true);
+        Assert.IsTrue(review.ShouldPreview(false));
+        Assert.IsEmpty(review.AutomaticItems);
+        Assert.IsNull(AppUninstaller.DefaultCleanupSelection(review.AutomaticItems, review.Candidates, true, true));
+        Assert.IsTrue(review.TryBeginRemoval(source, [low], () => { }));
+    }
+
+    [TestMethod]
+    public void AnUncheckedChildKeepsItsAncestorsUncheckedAcrossBatchEntries()
+    {
+        var folder = new FileSystemJunk(_folder, _app, null);
+        var file = new Candidate(NewFile(), _app);
+        var tree = new RegistryKeyJunk(@"HKCU\Software\Audio Studio", _app, null);
+        var child = new RegistryKeyJunk(@"HKCU\Software\Audio Studio\Shell", _app, null);
+        var value = new RegistryValueJunk(@"HKCU\Software\Audio Studio\Shell", "Open", _app, null);
+        var other = new RegistryKeyJunk(@"HKCU\Software\Audio Studio Plus", _app, null);
+        foreach (var item in new IJunkResult[] { folder, tree, child, other })
+            item.Confidence.Add(ConfidenceRecords.ProductNamePerfectMatch);
+        IJunkResult[] all = [folder, file, tree, child, value, other];
+        var recommended = CleanupSelection.Recommended(all).ToList();
+        Assert.AreSame(other, recommended.Single());
+        Assert.IsFalse(CleanupSelection.HasConflict(all, recommended));
     }
 
     [STATestMethod]
@@ -461,7 +499,8 @@ public sealed class WinFormsCleanupSafetyTests
 
     private FileInfo NewFile()
     {
-        var path = Path.Combine(_folder.FullName, Path.GetRandomFileName());
+        // A random three-letter extension can accidentally designate a protected document or backup.
+        var path = Path.Combine(_folder.FullName, Guid.NewGuid().ToString("N") + ".bin");
         File.WriteAllText(path, "test");
         return new FileInfo(path);
     }

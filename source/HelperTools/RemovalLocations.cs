@@ -94,7 +94,11 @@ internal sealed class RemovalLocations
 
     internal bool IsRoot(string path) => _roots.Contains(Path.TrimEndingDirectorySeparator(path));
 
-    internal bool Allows(string? path, bool directory)
+    internal bool Allows(string? path, bool directory) => Check(path, directory, removal: true);
+
+    internal bool CanInspect(string? path, bool directory) => Check(path, directory, removal: false);
+
+    private bool Check(string? path, bool directory, bool removal)
     {
         if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path) ||
             !char.IsAsciiLetter(path[0]) || path[1] != ':' || path.AsSpan(2).Contains(':') ||
@@ -107,7 +111,7 @@ internal sealed class RemovalLocations
                 !string.Equals(path, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) return false;
             return !IsRoot(path) && !(directory && SharedNames.Contains(Path.GetFileName(path))) &&
                    !_trees.Any(root => path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) &&
-                   !InstallerFolders.Contains(directory ? path : Path.GetDirectoryName(path)!, includeParents: true);
+                   (!removal || !InstallerFolders.Contains(directory ? path : Path.GetDirectoryName(path)!, includeParents: true));
         }
         catch (Exception ex) when (ExternalFailure.Path(ex))
         {

@@ -43,7 +43,16 @@
   <data name="groupBox1.Text" xml:space="preserve">
     <value>靜默卸載</value>
   </data>
-  <data name="checkBoxRegistryReview.Text" xml:space="preserve">
-    <value>進階比對卸載後可能殘留的登錄機碼</value>
+  <data name="checkBoxDeepCleanup.Text" xml:space="preserve">
+    <value>解除安裝後深度掃描殘留資料夾與登錄機碼&#xA;僅在所有項目都符合自動清理設定時略過確認</value>
+  </data>
+  <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
+    <value>將已確認的快取、原廠預設檔和殘留捷徑自動移到資源回收筒</value>
+  </data>
+  <data name="checkBoxAutoCleanVerifiedRegistry.Text" xml:space="preserve">
+    <value>自動移除已確認的殘留登錄機碼。移除前一律自動備份&#xA;備份位置　%LOCALAPPDATA%\BCUninstaller\Registry Backups</value>
+  </data>
+  <data name="checkBoxCleanProfileData.Text" xml:space="preserve">
+    <value>深度掃描時一併列入已確認的個人設定、使用紀錄與擴充套件</value>
   </data>
 </root>
