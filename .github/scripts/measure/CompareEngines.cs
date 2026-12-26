@@ -121,6 +121,7 @@ internal static class CompareEngines
             if(selected.Length>0 && !review.TryBeginRemoval(snapshot,selected,()=>{}))throw new IOException("Review rejected.");
             var deletedKeys = new List<(RegistryKeyJunk Item,string Export,string Hash)>();
             var deletedFiles = new List<(string File,string Copy)>();
+            var deletedDirectories = new List<string>();
             foreach(var item in review.Actions)
             {
                 if(item.Application!=target)throw new IOException("Wrong application.");
@@ -139,6 +140,33 @@ internal static class CompareEngines
                     if(key.RegKeyExists() || Digest(backup)!=Digest(expected))throw new IOException("Export or removal differs.");
                     deletedKeys.Add((key,backup,Digest(expected)));
                 }
+#if ORIGINAL
+                // The original targeted review can preselect the entire confirmed
+                // installation. Snapshot exactly that tree, including empty directories.
+                else if(item is FileSystemJunk { Path: DirectoryInfo } folder &&
+                    folder.ReviewedPath.Equals(info["installDir"]!.GetValue<string>(),CI) &&
+                    roots.Contains(folder.ReviewedPath,StringComparer.OrdinalIgnoreCase) &&
+                    !FileSystemGuard.HasLink(folder.ReviewedPath))
+                {
+                    var stack = new Stack<string>();
+                    stack.Push(folder.ReviewedPath);
+                    while(stack.TryPop(out var dir))
+                    {
+                        deletedDirectories.Add(dir);
+                        foreach(var path in Directory.EnumerateFileSystemEntries(dir))
+                        {
+                            if(FileSystemGuard.HasLink(path))throw new IOException("Link in installation.");
+                            if(Directory.Exists(path)) { stack.Push(path); continue; }
+                            var copy=Path.Combine(Temp,Guid.NewGuid().ToString("N"));
+                            File.Copy(path,copy);
+                            deletedFiles.Add((path,copy));
+                        }
+                    }
+                    review.Process(item);
+                    if(Directory.Exists(folder.ReviewedPath))throw new IOException("Directory removal failed.");
+                    Report["folderRemoved"]=folder.ReviewedPath;
+                }
+#endif
                 else if(item is FileSystemJunk { Path: FileInfo } file &&
                     roots.Any(root=>file.ReviewedPath.StartsWith(root+"\\",CI)) && !FileSystemGuard.HasLink(file.ReviewedPath))
                 {
@@ -159,6 +187,7 @@ internal static class CompareEngines
             Script("repeat-evidence",Build=="original"?"Original":"New");
             // Restore the control before running the other build. Verify actual .reg imports
             // of this build's automatic backups only after recording the post-clean state.
+            foreach(var dir in deletedDirectories) Directory.CreateDirectory(dir);
             foreach(var (file,copy) in deletedFiles)File.Copy(copy,file);
 #if ORIGINAL
             Script("repeat-evidence","Restored");

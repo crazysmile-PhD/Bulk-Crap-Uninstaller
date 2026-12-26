@@ -64,6 +64,7 @@ function New-ReadingDocument([int]$Number, [string]$Path) {
 }
 
 function Invoke-UsageTrial([string]$exe,[string]$installDir,[string]$documents) {
+    Add-Type -Path "$PSScriptRoot\UninstallDialog.cs"
     $timer = [Diagnostics.Stopwatch]::StartNew()
     $reports = foreach ($i in 1..6) {
         $path = Join-Path $documents "workshop-$i.pdf"
@@ -83,17 +84,19 @@ function Invoke-UsageTrial([string]$exe,[string]$installDir,[string]$documents) 
             $start.WorkingDirectory = $installDir
             foreach ($arg in '-page',"$page",'-zoom','120',$file) { $start.ArgumentList.Add($arg) }
             $p = [Diagnostics.Process]::Start($start)
-            $title = ''
-            foreach ($tick in 1..50) {
+            # The tabbed viewer can leave MainWindowTitle blank. Verify the
+            # real viewer window and the saved reading history independently.
+            $view=$null
+            foreach ($tick in 1..48) {
                 Start-Sleep -Milliseconds 250
-                $p.Refresh()
                 if ($p.HasExited) { throw "Viewer quit before loading $name" }
-                $title = $p.MainWindowTitle
-                if ($title.Contains($name)) { break }
+                $view=[UninstallDialog]::Visible([int[]]@($p.Id)) | Where-Object TopLevel | Select-Object -First 1
+                if ($view -and (Test-Path -LiteralPath $settings) -and [IO.File]::ReadAllText($settings).Contains($name)) { break }
             }
-            if (!$title.Contains($name)) { throw "Expected $name, saw $title" }
+            if (!$view) { throw "No reader window for $name" }
+            $title = $view.Class+' '+$view.Text
             Start-Sleep -Seconds 3
-            if (!$p.CloseMainWindow() -or !$p.WaitForExit(12000) -or $p.ExitCode -ne 0) {
+            if (![UninstallDialog]::Close($view) -or !$p.WaitForExit(12000) -or $p.ExitCode -ne 0) {
                 throw "Viewer did not exit normally after reading $name"
             }
             $history = [IO.File]::ReadAllText($settings)

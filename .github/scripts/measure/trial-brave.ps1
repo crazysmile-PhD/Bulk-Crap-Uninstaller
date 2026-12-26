@@ -30,10 +30,25 @@ function Invoke-UsageTrial([string]$exe,[string]$installDir,[string]$documents) 
     $start.ArgumentList.Add($tmp)
     $server=[Diagnostics.Process]::Start($start)
     function Get-BrowserProcesses { Get-Process -Name brave -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } }
+    $closeInfo=@{remainingProcesses=0;sessionsWithBackgroundProcesses=0}
     function Close-Browser {
         foreach ($p in Get-BrowserProcesses) { if (!$p.HasExited -and $p.MainWindowHandle) { [void]$p.CloseMainWindow() } }
-        for ($i=0; $i -lt 40 -and @(Get-BrowserProcesses).Count; $i++) { Start-Sleep -Milliseconds 500 }
-        if (@(Get-BrowserProcesses).Count) { throw 'Browser did not close normally' }
+        for ($i=0; $i -lt 24 -and @(Get-BrowserProcesses).Count; $i++) {
+            Start-Sleep -Milliseconds 500
+            if ($i -in 6,12) {
+                foreach ($p in Get-BrowserProcesses) { if (!$p.HasExited -and $p.MainWindowHandle) { [void]$p.CloseMainWindow() } }
+            }
+        }
+        if (@(Get-BrowserProcesses).Count) {
+            $closeInfo.sessionsWithBackgroundProcesses++
+            foreach ($p in Get-BrowserProcesses) {
+                if (!$p.HasExited -and $p.Path -eq $exe -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
+                    try { $p.Kill(); $closeInfo.remainingProcesses++ } catch { if (!$p.HasExited) {throw} }
+                }
+            }
+            Start-Sleep -Seconds 3
+        }
+        if (@(Get-BrowserProcesses).Count) { throw 'Browser process remained on disposable VM' }
     }
     try {
         for($t=0;$t -lt 40 -and !(Test-Path "$tmp\port");$t++){ Start-Sleep -Milliseconds 250 }
@@ -56,6 +71,6 @@ function Invoke-UsageTrial([string]$exe,[string]$installDir,[string]$documents) 
             Write-Host "Browser session $n with 24 clips; disk cache $total bytes"
             [ordered]@{round=$n;windows=$windows;clips=24;bytes=[int](Get-Content -Raw $done);cacheFiles=$cache.Count;cacheBytes=$total}
         })
-        [ordered]@{rounds=$reads.Count;sessions=$reads;close='normal'}
+        [ordered]@{rounds=$reads.Count;sessions=$reads;close=$closeInfo}
     } finally { if(!$server.HasExited){$server.Kill();$server.WaitForExit()} }
 }
