@@ -102,12 +102,12 @@ $code = $entry[0].PSChildName
 $target = $entry[0].InstallLocation
 if (!$target -or [IO.Path]::GetFileName($target.TrimEnd('\')) -ne $code) { throw "Unexpected WinGet directory: $target" }
 $machine = if ($Architecture -eq 'x64') { 'Amd64' } else { 'Arm64' }
-$commands = foreach ($name in $aliases.Keys) {
+$installed = @(Get-ChildItem -LiteralPath $target -File -Recurse -Force).FullName
+foreach ($name in $aliases.Keys) {
     $command = Join-Path $target "$name.exe"
     if (!(Test-Path -LiteralPath $command -PathType Leaf) -or (Test-Path -LiteralPath "$links\$name.exe")) {
         throw "Expected the real command beside its dependencies: $name"
     }
-    $command
 }
 foreach ($oldName in $aliases.Values) {
     if (Test-Path -LiteralPath "$target\$oldName.exe") { throw "Unexpected upstream command on PATH: $oldName" }
@@ -153,7 +153,11 @@ if ($LASTEXITCODE -or ($help -join ' ') -notlike '*BCU-console list*') {
 $gui = (Get-Command 'bcu-crazysmile.exe' -CommandType Application).Source
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($gui)
 $expectedTitle = 'v{0}\.{1}\b.*{2}' -f $version.FileMajorPart, $version.FileMinorPart, $Architecture
-$process = Start-Process -FilePath $gui -PassThru
+# No interactive shell exists on a hosted runner. Use the already elevated
+# process token to start the exact same apphost a terminal resolves.
+$info = [Diagnostics.ProcessStartInfo]::new($gui)
+$info.UseShellExecute = $false
+$process = [Diagnostics.Process]::Start($info)
 try {
     $deadline = [DateTime]::UtcNow.AddSeconds(90)
     do {
@@ -176,7 +180,7 @@ try {
         if (!$process.WaitForExit(15000)) {
             Write-Host 'Closing only the GUI started in this disposable VM after the launch test.'
             $process.Kill()
-            $process.WaitForExit()
+            if (!$process.WaitForExit(10000)) { throw 'Timed out waiting for exit.' }
         } else { Write-Host "GUI closed with $($process.ExitCode)." }
     }
     $process.Dispose()
@@ -186,10 +190,17 @@ Assert-OriginalUnchanged
 Invoke-BcuWinGet @('uninstall','--product-code',$code,'--silent','--disable-interactivity','--accept-source-agreements')
 Assert-OriginalUnchanged
 if (Get-ForkRegistration) { throw 'Portable registration survived uninstall.' }
-foreach ($path in $commands + $target) {
+foreach ($path in $installed) {
     if (Test-Path -LiteralPath $path) { throw "Portable path survived uninstall: $path" }
 }
+# WinGet leaves files created by the app after installation and may preserve
+# unverified PATH entries. Do not delete user-owned data to make a test pass.
+if (Test-Path -LiteralPath $target) {
+    Get-ChildItem -LiteralPath $target -File -Recurse -Force | ForEach-Object {
+        Write-Host "Created after installation: $($_.Name)"
+    }
+}
 if ($target.TrimEnd('\') -in @(([string][Environment]::GetEnvironmentVariable('Path','User')).Split(';') | ForEach-Object { $_.TrimEnd('\') })) {
-    throw 'WinGet left its directory on the user PATH.'
+    Write-Warning 'This WinGet client preserved the package directory in the user PATH.'
 }
 Write-Host 'WinGet removed the fork. The original Inno Setup markers survived both operations.'
