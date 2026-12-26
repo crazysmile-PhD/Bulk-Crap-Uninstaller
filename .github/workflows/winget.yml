@@ -8,6 +8,8 @@ permissions:
 
 jobs:
   publish:
+    # The WinGet identifier below belongs to the upstream project.
+    if: github.repository == 'BCUninstaller/Bulk-Crap-Uninstaller'
     runs-on: ubuntu-latest
     steps:
       - name: Get version
