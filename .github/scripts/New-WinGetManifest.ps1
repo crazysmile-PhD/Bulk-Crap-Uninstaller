@@ -23,10 +23,10 @@ $version = ($Tag.Substring(1).Split('.') + @('0','0') | Select-Object -First 4) 
 $date = ([DateTimeOffset]$release.published_at).UtcDateTime.ToString('yyyy-MM-dd')
 $path = Join-Path $Destination "manifests/c/crazysmile-PhD/BulkCrapUninstaller/$version"
 
-# WinGet owns the extracted directory and registers the two aliases. Never
+# WinGet registers the extracted directory on the user PATH. Never
 # correlate with the upstream Inno setup, its product code or its install path.
 $installers = foreach ($arch in 'x64','arm64') {
-    $name = "BCUninstaller_$($version)_$($arch)_portable.zip"
+    $name = "BCUninstaller_$($version)_$($arch)_winget.zip"
     $assets = @($release.assets | Where-Object name -CEQ $name)
     $url = "$project/releases/download/$Tag/$name"
     if ($assets.Count -ne 1 -or $assets[0].browser_download_url -cne $url -or
@@ -83,10 +83,8 @@ InstallerType: zip
 NestedInstallerType: portable
 ArchiveBinariesDependOnPath: true
 NestedInstallerFiles:
-- RelativeFilePath: BCUninstaller.exe
-  PortableCommandAlias: bcu-crazysmile
-- RelativeFilePath: BCU-console.exe
-  PortableCommandAlias: bcu-crazysmile-console
+- RelativeFilePath: bcu-crazysmile.exe
+- RelativeFilePath: bcu-crazysmile-console.exe
 Commands:
 - bcu-crazysmile
 - bcu-crazysmile-console

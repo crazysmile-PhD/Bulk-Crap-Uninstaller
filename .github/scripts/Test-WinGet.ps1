@@ -149,32 +149,33 @@ $code = $entry[0].PSChildName
 $target = $entry[0].InstallLocation
 if (!$target -or [IO.Path]::GetFileName($target.TrimEnd('\')) -ne $code) { throw "Unexpected WinGet directory: $target" }
 $machine = if ($Architecture -eq 'x64') { 'Amd64' } else { 'Arm64' }
-$commands = @()
-foreach ($aliasName in $aliases.Keys) {
-    $link = "$links\$aliasName.exe"
-    if (!(Test-Path -LiteralPath $link)) { $link = "$target\$aliasName.exe" }
-    if ((Get-FileHash -LiteralPath $link).Hash -ne (Get-FileHash -LiteralPath "$target\$($aliases[$aliasName]).exe").Hash) {
-        throw "Wrong portable alias $aliasName"
+$commands = foreach ($name in $aliases.Keys) {
+    $command = Join-Path $target "$name.exe"
+    if (!(Test-Path -LiteralPath $command -PathType Leaf) -or (Test-Path -LiteralPath "$links\$name.exe")) {
+        throw "Expected the real command beside its dependencies: $name"
     }
-    if ([IO.Path]::GetDirectoryName($link) -ne $target.TrimEnd('\')) {
-        throw "A .NET apphost must run beside its managed DLLs: $link"
-    }
-    $commands += $link
+    $command
+}
+foreach ($oldName in $aliases.Values) {
+    if (Test-Path -LiteralPath "$target\$oldName.exe") { throw "Unexpected upstream command on PATH: $oldName" }
 }
 foreach ($tool in 'BCUninstaller','BCU-console','UniversalUninstaller','StoreAppHelper','OculusHelper','SteamHelper') {
-    foreach ($suffix in 'exe','dll','runtimeconfig.json','deps.json') {
+    foreach ($suffix in 'dll','runtimeconfig.json','deps.json') {
         if (!(Test-Path -LiteralPath "$target\$tool.$suffix" -PathType Leaf)) { throw "Missing $tool.$suffix" }
+    }
+    if ($tool -notin $aliases.Values -and !(Test-Path -LiteralPath "$target\$tool.exe" -PathType Leaf)) {
+        throw "Missing $tool.exe"
     }
     $deps = Get-Content -LiteralPath "$target\$tool.deps.json" -Raw | ConvertFrom-Json -AsHashtable
     if ($deps.runtimeTarget.name -notlike "*/win-$Architecture") { throw "Wrong dependencies for $tool" }
 }
-foreach ($file in 'BCUninstaller.exe','BCUninstaller.dll','BCU-console.exe','coreclr.dll','hostfxr.dll','hostpolicy.dll') {
+foreach ($file in 'bcu-crazysmile.exe','BCUninstaller.dll','bcu-crazysmile-console.exe','coreclr.dll','hostfxr.dll','hostpolicy.dll') {
     $reader = [Reflection.PortableExecutable.PEReader]::new([IO.File]::OpenRead("$target\$file"))
     try {
         if ($reader.PEHeaders.CoffHeader.Machine.ToString() -ne $machine) { throw "Wrong architecture for $file" }
     } finally { $reader.Dispose() }
 }
-Write-Host "Verified $Architecture WinGet deployment, dependencies and both aliases at $target."
+Write-Host "Verified $Architecture WinGet deployment, dependencies and both commands at $target."
 
 # Demonstrate both public entry points outside their package directory. The app's
 # normal runtime manifest requires admin, independently of the WinGet package scope.
@@ -188,7 +189,13 @@ if ($target.TrimEnd('\') -notin @($userPath.Split(';') | ForEach-Object { $_.Tri
 $cli = $commands | Where-Object { $_.EndsWith('\bcu-crazysmile-console.exe') }
 $gui = $commands | Where-Object { $_.EndsWith('\bcu-crazysmile.exe') }
 if (!$cli -or !$gui) { throw 'Could not locate both entry points.' }
-foreach ($exe in "$target\BCU-console.exe", $cli) {
+$env:Path = "$env:Path;$userPath"
+foreach ($name in $aliases.Keys) {
+    if ((Get-Command "$name.exe" -CommandType Application -ErrorAction Stop).Source -ne "$target\$name.exe") {
+        throw "Wrong command on PATH: $name"
+    }
+}
+foreach ($exe in 'bcu-crazysmile-console.exe') {
     foreach ($probe in 'no-arguments','--help') {
         $lines = if ($probe -eq 'no-arguments') { & $exe } else { & $exe --help }
         $result = $LASTEXITCODE
