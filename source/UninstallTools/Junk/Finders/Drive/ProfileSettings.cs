@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -73,15 +74,43 @@ internal static class ProfileSettings
 
     private static bool Preferences(JsonElement root) =>
         root.TryGetProperty("spellcheck", out var spelling) && spelling.ValueKind == JsonValueKind.Object &&
-        spelling.EnumerateObject().All(p => p.Name is "dictionaries" or "dictionary") &&
-        root.EnumerateObject().All(p => p.Name is "spellcheck" or "electron" or "devtools");
+        spelling.TryGetProperty("dictionaries", out var dictionaries) &&
+        dictionaries.ValueKind == JsonValueKind.Array && dictionaries.EnumerateArray().All(Language) &&
+        spelling.EnumerateObject().All(p => p.Name == "dictionaries" || p.Name == "dictionary" && Language(p.Value)) &&
+        root.EnumerateObject().All(p => p.Name == "spellcheck" || p.Name == "partition" &&
+            p.Value.ValueKind == JsonValueKind.Object && p.Value.EnumerateObject().All(item =>
+                item.Name == "per_host_zoom_levels" && item.Value.ValueKind == JsonValueKind.Object));
 
+    private static bool Language(JsonElement item) => item.ValueKind == JsonValueKind.String &&
+        item.GetString() is { Length: <= 40 } name && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
+    // draw.io desktop stores the window geometry, update checks and an allowlist of
+    // previously opened files here. Reject files containing templates or scratchpads.
     private static bool DiagramSettings(JsonElement root) =>
-        root.EnumerateObject().Any(p => p.Name is "windowBounds" or "bounds" or "recentFiles") &&
-        root.EnumerateObject().All(p => p.Name is "windowBounds" or "bounds" or "recentFiles" or "isMaximized" or "isFullScreen");
+        root.TryGetProperty("lastWinSize", out _) && root.TryGetProperty("blessedPaths", out _) &&
+        root.EnumerateObject().All(p => p.Name switch
+        {
+            "lastWinSize" => p.Value.ValueKind == JsonValueKind.String && p.Value.GetString()!.Split(',') is
+                [var width, var height, var x, var y, "true" or "false", "true" or "false"] &&
+                Integer(width) && Integer(height) && Integer(x) && Integer(y),
+            "blessedPaths" or "allowedConfigPaths" => p.Value.ValueKind == JsonValueKind.Array &&
+                p.Value.EnumerateArray().All(path => path.ValueKind == JsonValueKind.String &&
+                    Path.IsPathFullyQualified(path.GetString()!)),
+            "adaptiveColorsDefaultMigrated" => p.Value.ValueKind == JsonValueKind.String &&
+                Version.TryParse(p.Value.GetString(), out _),
+            "lastUpdateCheck" => p.Value.ValueKind == JsonValueKind.Number && p.Value.TryGetInt64(out _),
+            "blessedPathsNativeMigrated" or "blessedLibrariesLegacyMigrated" or "blessedPathsLegacyMigrated" or
+                "allowedConfigPathsMigrated" => p.Value.ValueKind is JsonValueKind.True or JsonValueKind.False,
+            _ => false
+        });
+
+    private static bool Integer(string value) =>
+        int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
 
     private static bool EditorSettings(JsonElement root) => root.EnumerateObject().All(p =>
-        p.Name.IndexOf('.', StringComparison.Ordinal) > 0 &&
+        p.Name.Split('.')[0] is "editor" or "workbench" or "terminal" or "window" or "files" or "explorer" or
+            "search" or "git" or "extensions" or "security" or "update" or "telemetry" or "breadcrumbs" or "diffEditor" &&
+        p.Name.IndexOf('.', StringComparison.Ordinal) > 0 && p.Name[^1] != '.' &&
         p.Name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_') &&
         p.Value.ValueKind is JsonValueKind.String or JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False);
 

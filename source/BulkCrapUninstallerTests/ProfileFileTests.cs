@@ -86,6 +86,19 @@ public sealed class ProfileFileTests
     }
 
     [TestMethod]
+    public void DiagramSettingsRequireRecognizedFieldsAndNeverFollowPaths()
+    {
+        _app.DisplayName = "draw.io 33.0.9";
+        _app.Publisher = "JGraph";
+        const string settings = """{"lastWinSize":"800,600,-1,0,false,false","blessedPaths":["C:\\Projects\\Plan.drawio"]}""";
+        var path = Write(@"draw.io\config.json", settings);
+        Write(@"draw.io\Plan.drawio", "<graph />");
+        Assert.AreEqual(path, Review().AutomaticItems.Single().GetDisplayName());
+        Write(@"draw.io\config.json", settings[..^1] + ",\"scratchpad\":\"work\"}");
+        Assert.IsEmpty(Review().AutomaticItems);
+    }
+
+    [TestMethod]
     public void VaultHistoryNeverSelectsTheVaultOrCustomFiles()
     {
         _app.DisplayName = "Obsidian";

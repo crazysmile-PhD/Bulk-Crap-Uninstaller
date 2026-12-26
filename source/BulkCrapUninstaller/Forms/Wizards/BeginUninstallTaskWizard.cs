@@ -281,6 +281,7 @@ internal sealed class BeginUninstallTaskWizard : Form
             _lifetime.Cancel();
             _lifetime.Dispose();
             _suggestions?.Dispose();
+            _profile.Dispose();
             _confirmation.Dispose();
             _restore.Dispose();
             _accept.Dispose();
