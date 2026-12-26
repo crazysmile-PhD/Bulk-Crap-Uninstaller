@@ -14,21 +14,29 @@ intact until you have checked the result.
 | [Installer shortcut](https://learn.microsoft.com/windows/win32/api/msi/nf-msi-msigetshortcuttargetw) | Before launch, check the product code of an advertised link. After removal, require the same file ID, metadata and content digest. The registration can disappear before Windows can decode a link again. | Ordinary links require a direct executable target under the exclusive installation. Unrelated launchers and links with extra arguments are excluded. |
 | Store and package records | The Store helper, Scoop, Chocolatey and game clients use their own identifiers and removal commands. | A successful handoff to a client alone does not confirm that the application was removed. |
 | Installation directory | Compare the recorded folder with the current application's location and all remaining owners. Check protected locations, file identity and Windows Installer folder registrations. | A guessed folder, a shared root, a junction in the path or a matching name alone cannot establish ownership. |
-| Settings and startup entries | Probe exact software keys, registered clients and existing startup references. Confirm the referenced path belongs to the selected installation. Recheck the specific value or object before acting. | A sibling program from the same vendor can keep its settings. Indirect or ambiguous references stay out of normal cleanup. |
+| Settings and startup entries | Probe exact software keys, registered clients and existing startup references. Confirm the referenced path belongs to the selected installation. Recheck the specific value or object before acting. | A sibling program from the same vendor can keep its settings. Indirect or ambiguous references require review. |
 
 ## Default desktop deep scan
 
-The uninstall wizard's **Settings** tab has **Deep scan for leftover data
+The uninstall wizard's **Settings** tab has **Deep scan for leftover
 folders and registry keys after uninstall** on by default. Turn it off for
 the narrower direct checks. An existing preference to skip leftover searches
 still takes precedence. The console, separate manual search and simulation
 do not silently opt in to additional deletions.
 
-Automatic file recycling and registry cleanup are enabled independently by
-default. When verified items qualify, the desktop processes only the enabled
-categories and leaves other matches alone. If nothing qualifies, direct
-matches remain available for manual review. Turn both options off to review
-all candidates. Name matches alone never authorize automatic removal.
+The desktop shows all candidates for review by default. A matching product
+name or publisher can raise an item's score. Evidence of another possible
+owner can lower it. Scores of 2 to 4 are Good and scores of 5 or more
+are Very Good. BCU preselects strong matches, leaving uncertain results
+visible and unchecked even if their score is high. Inspect folders and
+registry keys before confirming the selection. Cancel to keep everything
+on the list.
+
+Automatic file recycling and automatic registry cleanup are off by default.
+You can enable either one. BCU skips review only when every candidate
+qualifies for an enabled option. If one item requires a decision, you can
+review all the results together before BCU removes anything. A high score
+alone never authorizes automatic removal.
 
 Under Local AppData, BCU checks the exact product's `-updater` folder for
 `installer.exe` and `setup.exe`. It compares the PE product and company
@@ -73,9 +81,10 @@ databases do not qualify just because they are in the same folder.
   Never remove bookmarks, passwords or session history using this rule.
 
 These checks are limited to known locations under the current account.
-The review checkbox can also recycle verified preference files and usage
-records. The download folder, personal documents and unrelated profiles
-are outside these rules. Recycle Bin contents continue to occupy disk space.
+The profile checkbox includes verified preferences, usage records and
+extensions in the scan even when automatic recycling is off. The download
+folder, personal documents and unrelated profiles are outside these rules.
+Recycle Bin contents continue to occupy disk space.
 
 ### Original files in a user profile
 
@@ -114,14 +123,12 @@ database schema or an unfamiliar release can reduce the number of matches.
 
 In addition to the direct checks, BCU looks for renamed Start menu or
 desktop shortcuts and shell registrations pointing inside a confirmed
-installation. When the original registration is gone, it also looks for
-exact product folder names directly under Roaming, Local, LocalLow and
-ProgramData or one level below a known publisher. It checks the registered
-name and its version-trimmed form. Conflicting products, generic folders,
-links and overlapping installations are excluded. A match may contain
-settings, saves or personal files. **Name match only** folders start
-unchecked. Before recycling, BCU rechecks the missing registration and
-the reviewed contents. The deep scan skips inaccessible individual shell
+installation. When the original registration is gone, it also checks
+Roaming, Local, LocalLow and ProgramData for product folders, including
+those under a publisher's folder. The registered name and its version-trimmed
+form help identify possible matches. A match may contain settings, saves
+or personal files. Before recycling, BCU rechecks the missing registration
+and the reviewed contents. The deep scan skips inaccessible individual shell
 records and omits optional data folders it cannot fully review within the
 file-tree limits. This search does not cover all products with
 unrelated data folder names or data under other users' profiles.
@@ -138,7 +145,8 @@ installer without a location, a registered icon executable and a separate
 uninstaller in the same verified folder can establish the registry search
 root. This evidence cannot authorize deleting the folder.
 
-Each selected key gets its own dated Unicode `.reg` file in
+Even when you select items manually, the deep scan backs up each registry
+key before removing it. Each gets a dated Unicode `.reg` file in
 `%LOCALAPPDATA%\BCUninstaller\Registry Backups`. BCU flushes the backup,
 compares it with a fresh export and rechecks the key before removal. If any
 check fails it leaves that key alone. Overlapping ownership, unrecognized
@@ -155,17 +163,14 @@ Check for changes from a reinstallation before importing it.
 For example, after removing Northwind's ExampleEditor, BCU can show
 `HKCU\Software\ExampleEditor` or `HKCU\Software\Northwind\ExampleEd` even
 if neither key records an install path. Under the user and machine software
-roots, including their 32-bit views, BCU probes exact product names. Only
-inside a known publisher branch does it list immediate children and consider
-product prefixes of at least five characters. It reads each publisher's list
-once per batch. This lookup stays within the software roots and the publisher branches.
+roots, including their 32-bit views, BCU checks product names and looks
+under known publisher branches. The deep scan can also suggest related
+file associations for review.
 
-A name match cannot establish ownership. Keys with subkeys, recognized
-location fields or conflicting product names stay out of these suggestions.
-**Name match only** rows start unchecked. Double-click the path to inspect a
-key. Check it only if you want to remove the key and its values. Before
-removing it BCU checks the original registration is still gone and the key
-is unchanged. A name-only removal cannot delete child keys.
+Double-click the path to inspect a key. Check the values and any subkeys
+before selecting it. Removing a key removes its entire branch. BCU checks
+that the original registration is still gone and the reviewed key is
+unchanged before removal.
 
 ## Folder review and recovery files
 

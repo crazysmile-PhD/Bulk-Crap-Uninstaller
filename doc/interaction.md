@@ -20,7 +20,9 @@ Open related applications or settings only when needed. Both tabs return to revi
 
 ## Reviewing leftovers
 
-After an uninstall, show directly related items together with their path, type and application. Directly linked items start checked. App data folders and registry keys matched only by name start unchecked and require a check box or Space. A folder stands for its entire contents. The warning sits above the list, and the title shows the checked count. Click the check area or use Space to keep an item. Cancel has initial focus. Empty selections cannot be removed.
+After a deep scan, present the full list for review by default. Preselect strong matches and keep uncertain results visible and unchecked. A high score can recommend an item for review. Skipping review requires every result to qualify for an automatic cleanup option the user has enabled. If any item needs a decision, show all results together before removing anything.
+
+A folder stands for its entire contents. The title shows the checked count. Click a checkbox or press Space to change a selection. Cancel has initial focus. Empty selections cannot be removed.
 
 Before starting, offer the user a chance to close running programs. If a program is unresponsive, the user can pick eligible processes by name and PID. The force-close dialog starts with Cancel focused and no processes checked. Continuing without closing anything remains available. No force-close action runs in a simulation.
 

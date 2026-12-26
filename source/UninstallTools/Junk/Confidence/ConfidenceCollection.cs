@@ -16,14 +16,15 @@ namespace UninstallTools.Junk.Confidence
 
         public IEnumerable<ConfidenceRecord> ConfidenceParts => _items;
         public int RawConfidence { get; private set; }
+        // A direct link is a separate requirement for unattended cleanup only.
         internal bool HasDirectEvidence => _owns && !_ambiguous;
+        internal bool Recommended => Level >= ConfidenceLevel.Good && !_ambiguous;
 
         public ConfidenceLevel Level => RawConfidence switch
         {
             _ when _items.Count == 0 => ConfidenceLevel.Unknown,
             < 0 => ConfidenceLevel.Bad,
             < 2 => ConfidenceLevel.Questionable,
-            _ when !HasDirectEvidence => ConfidenceLevel.Questionable,
             < 5 => ConfidenceLevel.Good,
             _ => ConfidenceLevel.VeryGood
         };

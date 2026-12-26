@@ -113,7 +113,8 @@ public sealed class CleanupReview
     internal Func<RegistryKeyJunk, string> SaveRegistry { private get; init; } = AutomaticRegistryBackup.Save;
 
     public bool ShouldPreview(bool showLowConfidence) =>
-        Candidates.Any(x => Warnings.Count > 0 || showLowConfidence || x.Confidence.RawConfidence >= 0);
+        Candidates.Count != 0 && (_afterUninstall || Warnings.Count != 0 || showLowConfidence ||
+                Candidates.Any(x => x.Confidence.RawConfidence >= 0));
 
     public bool CanDelete(InventorySnapshot current) =>
         _selection == null && Warnings.Count == 0 && ReferenceEquals(_source, current);
@@ -168,7 +169,7 @@ public sealed class CleanupReview
                 VerifyServer(registry);
             }
         }
-        if (_afterUninstall && item is RegistryKeyJunk key && key.Source is OwnedRegistry or FileRegistration)
+        if (_afterUninstall && item is RegistryKeyJunk key)
         {
             // Export the actual deletion root. Check the reviewed snapshot and ownership
             // on both sides of the write, even if a manual backup setting is disabled.

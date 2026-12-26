@@ -206,7 +206,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         _summary.Text = $"{Caption("label7")}  {selected.Count}     ·     {Caption("label9")}  {size}";
         _details.Text = $"{UninstallConfirmation.Caption("olvColumnQuiet")}  {quiet} / {selected.Count}     ·     " +
             $"{Caption("label17")}  {(settings.UninstallConcurrency ? settings.UninstallConcurrentMaxCount : 1)}";
-        _profile.Enabled = settings.DeepCleanup && settings.AutoCleanVerifiedFiles && !simulate && !_checking;
+        _profile.Enabled = settings.DeepCleanup && !simulate && !_checking;
         _restore.Enabled = review && !simulate && _restoreAvailable && !_checking;
         _restore.Visible = review && !simulate;
         _accept.Text = !review ? Caption("tabPage2") : simulate ? Option("checkBoxSimulate") : Caption("button2");

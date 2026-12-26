@@ -13,7 +13,7 @@ internal static class RecoveryData
         ".odt", ".ods", ".odp", ".rtf", ".pdf", ".pages", ".numbers", ".keynote", ".one",
         ".sln", ".slnx", ".csproj", ".vcxproj", ".vbproj", ".fsproj", ".code-workspace",
         ".psd", ".ai", ".kra", ".blend", ".dwg", ".prproj", ".aep", ".aup", ".aup3", ".aup3-wal",
-        ".aup3-shm", ".kdbx", ".pst"
+        ".aup3-shm", ".kdbx", ".pst", ".sublime_session"
     };
 
     private static readonly HashSet<string> Names = new(StringComparer.OrdinalIgnoreCase)
