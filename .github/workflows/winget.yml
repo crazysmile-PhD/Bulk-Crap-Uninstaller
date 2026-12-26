@@ -43,7 +43,15 @@ jobs:
           "MANIFEST_DIR=$dir" >> $env:GITHUB_ENV
       - name: Validate, install and uninstall in a disposable environment
         shell: pwsh
-        run: ./.github/scripts/Test-WinGet.ps1 -ManifestDirectory $env:MANIFEST_DIR -Architecture ${{ matrix.arch }}
+        run: |
+          $p = Start-Process pwsh -ArgumentList @('-NoProfile','-File','./.github/scripts/Test-WinGet.ps1','-ManifestDirectory',$env:MANIFEST_DIR,'-Architecture',$env:RUNNER_ARCH) -NoNewWindow -PassThru
+          if (!$p.WaitForExit(235000)) {
+            Get-Process | Where-Object { $_.ProcessName -match 'winget|bcu|crazysmile|helper|werfault|pwsh' } | Format-Table Id,ProcessName,MainWindowTitle,CPU
+            Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=(Get-Date).AddMinutes(-4);Level=2} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'bcu|crazysmile' } | Select-Object -First 2 | Format-List Message
+            $p.Kill($true)
+            throw 'Test deadline exceeded.'
+          }
+          if ($p.ExitCode) { throw "WinGet test exited with $($p.ExitCode)." }
       - name: Save the tested manifest set for submission
         if: matrix.arch == 'x64'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

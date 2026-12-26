@@ -47,6 +47,7 @@ if (!(Get-Command winget.exe -ErrorAction SilentlyContinue) -or
 }
 
 function Invoke-BcuWinGet([string[]] $Arguments) {
+    Write-Host "Running winget $($Arguments[0]) at $([DateTime]::UtcNow)"
     & winget.exe @Arguments
     if ($LASTEXITCODE) { throw "winget $($Arguments[0]) failed with $LASTEXITCODE." }
 }
@@ -195,22 +196,41 @@ foreach ($name in $aliases.Keys) {
         throw "Wrong command on PATH: $name"
     }
 }
-foreach ($exe in 'bcu-crazysmile-console.exe') {
-    foreach ($probe in 'no-arguments','--help') {
-        $lines = if ($probe -eq 'no-arguments') { & $exe } else { & $exe --help }
-        $result = $LASTEXITCODE
-        if ($result -ne 0 -or ($lines -join ' ') -notlike '*BCU-console list*') { throw "Failed: $exe $probe returned $result" }
-        Write-Host "Console probe: $exe $probe returned exit code $result and printed help."
-    }
+foreach ($probe in '', '--help') {
+    Write-Host "Starting $cli $probe"
+    $info = [Diagnostics.ProcessStartInfo]::new($cli)
+    $info.UseShellExecute = $false
+    $info.RedirectStandardOutput = $true
+    $info.RedirectStandardError = $true
+    if ($probe) { $info.ArgumentList.Add($probe) }
+    $child = [Diagnostics.Process]::Start($info)
+    try {
+        $stdout = $child.StandardOutput.ReadToEndAsync()
+        $stderr = $child.StandardError.ReadToEndAsync()
+        if (!$child.WaitForExit(25000)) {
+            Write-Host "Stalled console: $($child.MainWindowTitle)"
+            $child.Kill()
+            throw "Timed out: $cli $probe"
+        }
+        $result = $child.ExitCode
+        if ($result -ne 0 -or $stdout.Result -notlike '*BCU-console list*') {
+            throw "$cli $probe returned $result. Error: $($stderr.Result)"
+        }
+        Write-Host "Console probe: $cli $probe returned exit code $result and printed help."
+    } finally { $child.Dispose() }
 }
-$process = Start-Process -FilePath $gui -PassThru
+Write-Host "Starting $gui"
+$info = [Diagnostics.ProcessStartInfo]::new($gui)
+$info.UseShellExecute = $false
+$process = [Diagnostics.Process]::Start($info)
 try {
-    $deadline = [DateTime]::UtcNow.AddSeconds(90)
+    $deadline = [DateTime]::UtcNow.AddSeconds(45)
     do {
         Start-Sleep -Milliseconds 400
         $process.Refresh()
         if ($process.HasExited) { throw "GUI exited before main window with $($process.ExitCode)." }
         $title = $process.MainWindowTitle
+        if ($title -ne $lastTitle) { Write-Host "Window title: $title"; $lastTitle = $title }
     } until (($title -match 'v6\.4\b' -and $title -match $Architecture -and $process.Responding) -or [DateTime]::UtcNow -ge $deadline)
     Write-Host "GUI probe: $gui opened '$title' (PID $($process.Id), responding = $($process.Responding))."
     if (!$process.MainWindowHandle -or $title -notmatch 'v6\.4\b' -or $title -notmatch $Architecture -or !$process.Responding) {
@@ -222,11 +242,12 @@ try {
     Write-Host "GUI remains responsive: $($process.MainWindowTitle)"
 } finally {
     if (!$process.HasExited) {
+        Write-Host "Closing $gui"
         [void]$process.CloseMainWindow()
         if (!$process.WaitForExit(15000)) {
             Write-Host 'Closing only the GUI started in this disposable VM after the launch test.'
             $process.Kill()
-            $process.WaitForExit()
+            if (!$process.WaitForExit(10000)) { throw "Timed out after closing GUI" }
         } else { Write-Host "GUI closed with $($process.ExitCode)." }
     }
     $process.Dispose()
