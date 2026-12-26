@@ -108,7 +108,12 @@ if ($Stage -eq 'Remove') {
     if (!$exe.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $exe -PathType Leaf)) {
         throw "Unverified publisher uninstaller $exe"
     }
-    Invoke-Installer $exe $App.UninstallArgs
+    if ($env:BCU_USE_DIALOG -eq '1') {
+        . "$PSScriptRoot\dialog.ps1"
+        Invoke-RegisteredDialog $exe $state.registration.uninstall
+    } else {
+        Invoke-Installer $exe $App.UninstallArgs
+    }
     for ($i=0; $i -lt 45; $i++) {
         if (!(Test-Path -LiteralPath "Registry::$($reg[0].key)") -and !(Test-Path -LiteralPath $state.exe)) { break }
         Start-Sleep -Seconds 1
@@ -125,6 +130,7 @@ if ($Stage -in 'Direct','Final') {
 
 New-Item -ItemType Directory -Path $Out,$Scratch | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot\run.ps1","$PSScriptRoot\profiles.ps1" -Destination $Out
+Copy-Item -LiteralPath "$PSScriptRoot\dialog.ps1","$PSScriptRoot\UninstallDialog.cs" -Destination $Out
 . "$PSScriptRoot\inputs.ps1"
 $pre = @(Get-Registration)
 $links = @(Get-Shortcuts)
@@ -170,6 +176,9 @@ $activity = [ordered]@{ label=$App.Name; id=$env:BCU_APP_ID; pin=$App.Version; u
     registration=$reg; installDir=$root; exe=$exe; version=(Get-Item -LiteralPath $exe).VersionInfo.ProductVersion;
     launchArgs=$App.LaunchArgs; uninstallArgs=$App.UninstallArgs; system=[Environment]::OSVersion.VersionString;
     interactive=[Environment]::UserInteractive; close=''; titles=@(); seconds=0 }
+if ($env:BCU_USE_DIALOG -eq '1') {
+    $activity.uninstallArgs = $reg.uninstall -replace '^\s*"?(.+?\.exe)"?\s*',''
+}
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $appProcess=Start-Program $exe $App.LaunchArgs
 for ($s=0; $s -lt 15; $s++) {
