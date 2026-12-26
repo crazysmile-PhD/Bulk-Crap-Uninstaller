@@ -47,7 +47,21 @@ function Measure-Leftovers([string]$Name) {
             $files = @($nodes | Where-Object { !$_.PSIsContainer })
             $total = [long]0
             foreach ($entry in $files) { $total += $entry.Length }
-            [pscustomobject]@{path=$path; files=$files.Count; bytes=$total; dirs=[int]$root.PSIsContainer+@($nodes | Where-Object PSIsContainer).Count}
+            $row = [ordered]@{path=$path; files=$files.Count; bytes=$total; dirs=[int]$root.PSIsContainer+@($nodes | Where-Object PSIsContainer).Count}
+            if ($Name -eq 'publisher') {
+                $row.largest = @($files | Sort-Object Length -Descending | Select-Object -First 8 | ForEach-Object {
+                    $detail = [ordered]@{name=[IO.Path]::GetRelativePath($root.FullName,$_.FullName); bytes=$_.Length}
+                    if ($_.Length -gt 100MB) {
+                        $detail.sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+                        $detail.sameAsSetup = $detail.sha256 -eq $App.Sha256
+                    }
+                    if ($_.Length -lt 4MB -and $_.Extension -in '.txt','.xml','.ini','.cfg','.json') {
+                        $detail.referencesSample = [bool](Select-String -LiteralPath $_.FullName -SimpleMatch -Pattern 'demo.wav','demo.pdf','demo.txt' -Quiet)
+                    }
+                    [pscustomobject]$detail
+                })
+            }
+            [pscustomobject]$row
         }
     )
     $keys = @(
@@ -120,9 +134,25 @@ $present = @($watched + $App.Keys | Where-Object { Test-Path -LiteralPath $_ })
 if ($pre.Count -or $present.Count) { throw "Pre-existing program or data in this image: $present" }
 $pkg = Join-Path $Scratch 'setup.exe'
 Write-Host "Measuring $($App.Name) $($App.Version) on $([Environment]::OSVersion)"
-Invoke-WebRequest -Uri $App.Uri -OutFile $pkg -MaximumRetryCount 2 -RetryIntervalSec 4
-$hash = (Get-FileHash -LiteralPath $pkg -Algorithm SHA256).Hash
-if ($hash -ne $App.Sha256) { throw "Installer hash mismatch $hash" }
+$sources = @($App.Uri)
+if ($env:BCU_APP_ID -eq 'keepass') {
+    $sources = @('phoenixnap','netix','twds','pilotfiber' | ForEach-Object { "$($App.Uri)?use_mirror=$_" })
+    $sources += $App.Uri.Replace('downloads.sourceforge.net','twds.dl.sourceforge.net')
+}
+$verified = $false
+foreach ($source in $sources) {
+    try {
+        Invoke-WebRequest -Uri $source -OutFile $pkg -ConnectionTimeoutSeconds 35 -MaximumRetryCount 1 -RetryIntervalSec 4
+        $hash = (Get-FileHash -LiteralPath $pkg -Algorithm SHA256).Hash
+        if ($hash -ne $App.Sha256) { throw "Installer hash mismatch $hash" }
+        $verified = $true
+        $App.Uri = $source
+        break
+    } catch {
+        Write-Warning "Rejected download from $source. $($_.Exception.Message)"
+    }
+}
+if (!$verified) { throw "No verified installer for $($App.Name)" }
 Write-Host "Verified installer $hash"
 Invoke-Installer $pkg $App.InstallArgs
 Start-Sleep -Seconds 3
