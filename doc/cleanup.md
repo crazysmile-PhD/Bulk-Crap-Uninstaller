@@ -32,7 +32,10 @@ all candidates. Name matches alone never authorize automatic removal.
 
 Under Local AppData, BCU checks the exact product's `-updater` folder for
 `installer.exe` and `setup.exe`. It compares the PE product and company
-fields with the uninstall entry without executing the file. These fields
+fields with the uninstall entry without executing the file. For updater folders
+named after a package ID, the ID must start with the previously confirmed
+executable stem (after an optional @). Only updater files are eligible through
+that alias. These fields
 are evidence of ownership, not a digital signature. Other recognized
 files include versioned Electron app archives, Chromium blockfile caches,
 SumatraPDF thumbnail images and Audacity's last run log. Each rule checks

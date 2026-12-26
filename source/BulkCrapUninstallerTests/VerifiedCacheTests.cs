@@ -135,6 +135,30 @@ public sealed class VerifiedCacheTests
     }
 
     [TestMethod]
+    public void PackageIdCanIdentifyOnlyTheMatchingInstallerAndNeverAnotherProfile()
+    {
+        var installer = MakeInstaller();
+        var stem = Path.GetFileNameWithoutExtension("BCUninstaller.exe");
+        var id = "@" + stem + "-desktop";
+        var folder = _root.CreateSubdirectory(id + "-updater");
+        var package = Path.Combine(folder.FullName, "installer.exe");
+        File.Move(installer, package);
+        File.WriteAllText(Path.Combine(folder.FullName, "setup.exe"), "not an installer");
+        var profile = _root.CreateSubdirectory(id + @"\GPUCache");
+        File.WriteAllBytes(Path.Combine(profile.FullName, "index"), [0xc3, 0xca, 0x03, 0xc1]);
+        File.WriteAllBytes(Path.Combine(profile.FullName, "data_0"), [0xc3, 0xca, 0x04, 0xc1]);
+        Assert.IsEmpty(Review().AutomaticItems);
+        _app.CapturedRegistryExecutable = Path.Combine(AppContext.BaseDirectory, "BCUninstaller.exe");
+        Assert.AreEqual(package, Review().AutomaticItems.Single().GetDisplayName());
+        Assert.IsEmpty(Review(local: false).AutomaticItems);
+        _other.DisplayName = id;
+        Assert.IsEmpty(Review().AutomaticItems);
+        _other.DisplayName = "Other Player";
+        _app.Publisher = "Unrelated publisher";
+        Assert.IsEmpty(Review().AutomaticItems);
+    }
+
+    [TestMethod]
     public void ReinstallationInvalidatesAnAlreadyScannedCache()
     {
         var path = MakeInstaller();

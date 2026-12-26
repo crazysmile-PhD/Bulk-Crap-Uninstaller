@@ -56,7 +56,7 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
     }
 
     internal static IReadOnlyList<FileSystemJunk> Find(ApplicationUninstallerEntry app, string name,
-        string root, bool local, ScanBudget budget, bool editor = false)
+        string root, bool local, ScanBudget budget, bool editor = false, bool updaterOnly = false)
     {
         var files = new List<FileSystemJunk>();
         if (string.IsNullOrWhiteSpace(app.RawDisplayName) || string.IsNullOrWhiteSpace(app.Publisher) ||
@@ -84,7 +84,7 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
                 }
             }
 
-            if (SafeFolder(profile) == null) return files;
+            if (updaterOnly || SafeFolder(profile) == null) return files;
             if (editor)
                 foreach (var path in CodeCacheFiles.Find(profile, budget)) AddValidated(path);
             foreach (var path in ChromiumCodeCache.Find(profile, budget)) AddValidated(path);
