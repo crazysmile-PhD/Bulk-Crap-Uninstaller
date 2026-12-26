@@ -96,6 +96,29 @@ public sealed class ApplicationDataFileTests
     }
 
     [TestMethod]
+    public void OptionalCacheDatabaseAndSubfoldersAreIndependentOfDrafts()
+    {
+        Create(@"Roaming\ExamplePaint\Backups\draft.txt");
+        var db = Create(@"Roaming\ExamplePaint\resourcecache.sqlite");
+        var signature = new byte[512];
+        "SQLite format 3\0"u8.CopyTo(signature);
+        File.WriteAllBytes(db, signature);
+        Create(@"Roaming\ExamplePaint\notes-cache.db");
+        var shared = Create(@"Roaming\ExamplePaint\User Data\component_cache\data");
+        var nested = Create(@"Roaming\ExamplePaint\User Data\Default\filter-cache\data");
+        var review = Review();
+        CollectionAssert.AreEquivalent(new[] { db, Path.GetDirectoryName(shared), Path.GetDirectoryName(nested) },
+            review.Candidates.Select(item => item.GetDisplayName()).ToArray());
+        Assert.IsTrue(review.Candidates.All(item => !item.Confidence.Recommended));
+        var choice = review.Candidates.Single(item => item.GetDisplayName() == db);
+        Assert.IsTrue(review.TryBeginRemoval(_snapshot, [choice], () => { }));
+        File.WriteAllText(db + "-wal", "active");
+        Assert.Throws<IOException>(() => review.Process(choice));
+        Assert.IsTrue(File.Exists(db));
+        Assert.HasCount(2, Review().Candidates);
+    }
+
+    [TestMethod]
     public void ThreeLetterExecutableMustMatchTheWholeFirstWord()
     {
         _app.DisplayName = "XYZ Media Editor";

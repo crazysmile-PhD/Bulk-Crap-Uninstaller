@@ -56,13 +56,39 @@ internal sealed partial class ApplicationDataHints
         {
             if (RecoveryData.IsProtectedPath(path) || FileSystemGuard.HasLink(path) ||
                 !FileSystemGuard.IsCanonicalPath(path) || !RemovalLocations.Default.Allows(path, directory: false)) return;
-            var hint = new FileSystemJunk(new FileInfo(path), target, this);
+            var file = new FileInfo(path);
+            if (!CanReviewFile(file)) return;
+            var hint = new FileSystemJunk(file, target, this);
             hint.Confidence.Add(evidence with { Ambiguous = true });
             files.Add(hint);
         }
     }
 
+    private static bool IsCacheDatabase(string file) =>
+        file.EndsWith("cache.sqlite", StringComparison.OrdinalIgnoreCase) ||
+        file.EndsWith("cache.sqlite3", StringComparison.OrdinalIgnoreCase) ||
+        file.EndsWith("cache.db", StringComparison.OrdinalIgnoreCase);
+
+    // Never split a database from its active journal. Recheck when applying a selection.
+    internal static bool CanReviewFile(FileInfo file)
+    {
+        if (!IsCacheDatabase(file.Name)) return true;
+        var path = file.FullName;
+        try
+        {
+            if (FileSystemGuard.HasLink(path) || File.Exists(path + "-wal") || File.Exists(path + "-shm") ||
+                File.Exists(path + "-journal")) return false;
+            using var stream = File.OpenRead(path);
+            if (stream.Length < 100) return false;
+            Span<byte> signature = stackalloc byte[16];
+            stream.ReadExactly(signature);
+            return signature.SequenceEqual("SQLite format 3\0"u8);
+        }
+        catch (Exception ex) when (ExternalFailure.Path(ex)) { return false; }
+    }
+
     private static bool IsProfileArtifact(string file, string product) =>
+        IsCacheDatabase(file) ||
         file.EndsWith(".ini", StringComparison.OrdinalIgnoreCase) ||
         file.EndsWith(".cfg", StringComparison.OrdinalIgnoreCase) ||
         file.EndsWith(".log", StringComparison.OrdinalIgnoreCase) ||
