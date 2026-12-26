@@ -9,7 +9,9 @@ $Profiles = @{}
 . "$PSScriptRoot\profiles.ps1"
 . "$PSScriptRoot\evidence.ps1"
 $ForcedRun = $env:BCU_APP_ID -eq 'audacity-forced'
-$App = if ($ForcedRun) { $Profiles['audacity'] } else { $Profiles[$env:BCU_APP_ID] }
+$CustomRun = $env:BCU_APP_ID -in 'sharex-custom','notepadplusplus-custom'
+$ProfileId = if ($ForcedRun) { 'audacity' } elseif ($CustomRun) { $env:BCU_APP_ID -replace '-custom$','' } else { $env:BCU_APP_ID }
+$App = $Profiles[$ProfileId]
 if (!$App) { throw 'Unknown app profile' }
 
 function Write-Result($Name,$Value) {
@@ -88,7 +90,19 @@ function Measure-Leftovers([string]$Name) {
         registry=[int]($keys | Measure-Object count -Sum).Sum
         values=[int]($keys | Measure-Object values -Sum).Sum
     }
-    if ($capture) { Write-Result "$Name-files" $inventory.ToArray() }
+    if ($capture) {
+        if ($CustomRun) {
+            $markers = Get-Content -Raw -LiteralPath "$Out\markers.json" | ConvertFrom-Json
+            foreach ($marker in $markers) {
+                $entry = $inventory.Find({ param($item) $item.path -eq $marker.path })
+                if ($entry) { $entry.protected = 'custom' }
+                if ($Name -eq 'publisher' -and $entry.sha256 -ne $marker.sha256) {
+                    throw "Custom file changed or missing after publisher uninstall: $($marker.path)"
+                }
+            }
+        }
+        Write-Result "$Name-files" $inventory.ToArray()
+    }
     Write-Result $Name $state
     Write-Host ("RESULT $Name " + ($state | ConvertTo-Json -Compress -Depth 6))
 }
@@ -204,7 +218,7 @@ for ($s=0; $s -lt 15; $s++) {
     }
 }
 # Reproduce the original Audacity run in a separate VM, leaving its first-run dialog open.
-if (!$ForcedRun -and !$appProcess.HasExited -and $env:BCU_APP_ID -in 'sumatrapdf','audacity','sharex') {
+if (!$ForcedRun -and !$appProcess.HasExited -and $ProfileId -in 'sumatrapdf','audacity','sharex') {
     Add-Type -Path "$PSScriptRoot\UninstallDialog.cs"
     $activity.requests = @()
     for ($step=0; $step -lt 10 -and !$appProcess.HasExited; $step++) {
@@ -216,7 +230,7 @@ if (!$ForcedRun -and !$appProcess.HasExited -and $env:BCU_APP_ID -in 'sumatrapdf
         Write-Host "APP $context"
         $window = $windows | Where-Object TopLevel | Select-Object -First 1
         $buttons = @($windows | Where-Object { $_.Button -and $_.Enabled })
-        if ($env:BCU_APP_ID -eq 'sharex' -and $step -in 1,4,7) {
+        if ($ProfileId -eq 'sharex' -and $step -in 1,4,7) {
             $quit = Start-Program $exe @('-ExitShareX')
             $activity.requests += 'ShareX -ExitShareX'
         } elseif ($window) {
@@ -255,10 +269,58 @@ Start-Sleep -Seconds 2
 Write-Result 'session' $activity
 Write-Host ("SESSION " + ($activity | ConvertTo-Json -Compress -Depth 4))
 if ($ForcedRun -ne ($activity.close -eq 'Forced in test VM')) { throw 'The actual exit mode differed from the requested scenario.' }
+if ($CustomRun) {
+    . "$PSScriptRoot\personal.ps1"
+    $markers = @(New-PersonalSamples | ForEach-Object { Get-FileEvidence (Get-Item -LiteralPath $_) })
+    if ($markers.Count -ne 4) { throw 'Missing custom test files.' }
+    Write-Result 'markers' $markers
+}
+$installedDefaults = Get-InstalledDefaults $root
+if ($env:BCU_APP_ID -in 'audacity','sharex') {
+    foreach ($folder in $App.Data) {
+        if (!(Test-Path -LiteralPath $folder)) {continue}
+        foreach ($f in Get-ChildItem -LiteralPath $folder -File -Recurse) {
+            Write-Host "SAMPLE $($f.Name) $($f.Length) $((Get-FileHash -LiteralPath $f.FullName).Hash)"
+            if ($f.Extension -eq '.db') {
+                python -c "import sqlite3, pathlib, sys; c=sqlite3.connect(pathlib.Path(sys.argv[1]).as_uri()+'?mode=ro&immutable=1',uri=True); print('TABLES', {n:c.execute('select count(*) from ['+n+']').fetchone()[0] for (n,) in c.execute('select name from sqlite_master where type=''table'''.replace('=table','='+chr(39)+'table'+chr(39))) if n.isidentifier()})" $f.FullName
+            }
+            if ($f.Name -like 'ShareX-Log-*') {Write-Host "LOG $((Get-Content -LiteralPath $f.FullName -TotalCount 3) -join '|')"}
+        }
+    }
+}
+if ($env:BCU_APP_ID -eq 'notepadplusplus') {
+    foreach ($name in 'langs','stylers') {
+        $modelPath = "$root\$name.model.xml"
+        $userPath = "$env:APPDATA\Notepad++\$name.xml"
+        $model = [xml]::new()
+        $model.Load($modelPath)
+        $user = [xml]::new()
+        $user.Load($userPath)
+        $stamp = $user.DocumentElement.GetAttribute('modelFileLastModifiedDate')
+        $user.DocumentElement.RemoveAttribute('modelFileLastModifiedDate')
+        Write-Host "MODEL $name $((Get-FileHash -LiteralPath $modelPath).Hash) $((Get-FileHash -LiteralPath $userPath).Hash) date=$stamp equal=$($model.DocumentElement.OuterXml -ceq $user.DocumentElement.OuterXml)"
+        $elementsA = $model.SelectNodes('//*')
+        $elementsB = $user.SelectNodes('//*')
+        $diff=@{}
+        if ($elementsA.Count -eq $elementsB.Count) {
+            for ($i=0;$i -lt $elementsA.Count;$i++) {
+                $a=$elementsA[$i]; $b=$elementsB[$i]
+                foreach ($attr in $a.Attributes) {
+                    if ($b.GetAttribute($attr.Name) -cne $attr.Value) { $diff["$($a.LocalName) $($attr.Name) different"]++ }
+                }
+                foreach ($attr in $b.Attributes) {
+                    if (!$a.HasAttribute($attr.Name)) { $diff["$($b.LocalName) $($attr.Name) extra"]++ }
+                }
+                if ($a.ChildNodes.Count -lt 2 -and $a.InnerText -cne $b.InnerText) { $diff["$($a.LocalName) content"]++ }
+            }
+        }
+        Write-Host "MODEL DIFF $name $($elementsA.Count) $($elementsB.Count) $($diff|ConvertTo-Json -Compress)"
+    }
+}
 Measure-Leftovers 'used'
 dotnet "$env:GITHUB_WORKSPACE\source\TestProbe\bin\TestProbe.dll" real-app-probe $reg.key "$Out\run.ps1"
 $probeExit = $LASTEXITCODE
 if (Test-Path -LiteralPath "$Out\probe.json") { Write-Host ('PROBE ' + (Get-Content "$Out\probe.json" -Raw)) }
 if ($probeExit -ne 0) { throw "Comparison failed, exit $probeExit" }
 Measure-Leftovers 'final'
-Compare-FileEvidence
+Compare-FileEvidence $installedDefaults

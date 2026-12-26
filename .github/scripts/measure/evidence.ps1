@@ -31,19 +31,43 @@ function Get-FileTypes($Files) {
     }
 }
 
-function Compare-FileEvidence {
+function Get-InstalledDefaults([string]$Root) {
+    # Keep this index in the parent process. Only matched file pairs are published.
+    $index = @{}
+    foreach ($file in Get-ChildItem -LiteralPath $Root -Recurse -File -Force) {
+        if ($file.Extension -notin '.xml','.json','.cfg','.ini','.txt') { continue }
+        $hash = (Get-FileEvidence $file).sha256
+        if (!$index.ContainsKey($hash)) { $index[$hash] = @() }
+        $index[$hash] += $file.FullName
+    }
+    return $index
+}
+
+function Compare-FileEvidence($InstalledDefaults) {
     $before = Get-Content -Raw -LiteralPath "$Out\publisher-files.json" | ConvertFrom-Json -NoEnumerate
     $after = Get-Content -Raw -LiteralPath "$Out\final-files.json" | ConvertFrom-Json -NoEnumerate
     $remaining = @{}
     foreach ($file in $after) { $remaining.Add($file.path, $file) }
     $missing = [Collections.Generic.List[object]]::new()
     $changed = [Collections.Generic.List[string]]::new()
+    $leftovers = [Collections.Generic.List[object]]::new()
+    $pairs = [Collections.Generic.List[object]]::new()
     $protected = @(
         foreach ($file in $before) {
             $current = $remaining[$file.path]
             if (!$current) { $missing.Add($file) }
             elseif ($file.sha256 -ne $current.sha256) { $changed.Add($file.path) }
             $remaining.Remove($file.path)
+            $relative = [IO.Path]::GetRelativePath($env:USERPROFILE, $file.path)
+            if ($relative.StartsWith('..\')) { $relative = [IO.Path]::GetRelativePath([IO.Path]::GetPathRoot($file.path), $file.path) }
+            $matches = @(
+                foreach ($source in $InstalledDefaults[$file.sha256]) {
+                    if (!$source -or $source -eq $file.path) { continue }
+                    $pairs.Add([pscustomobject]@{installed=$source; leftover=$file.path; sha256=$file.sha256})
+                    [IO.Path]::GetRelativePath($App.DefaultDir, $source)
+                }
+            )
+            $leftovers.Add([pscustomobject]@{path=$relative; bytes=$file.bytes; removed=(!$current); matches=$matches})
             if ($file.protected) {
                 [pscustomobject]@{
                     path=$file.path; kind=$file.protected; bytes=$file.bytes
@@ -65,6 +89,9 @@ function Compare-FileEvidence {
         protectedFiles = $protected.Count
         protectedUnchanged = @($protected | Where-Object unchanged).Count
         recovery = @($protected | Where-Object kind -eq 'recovery')
+        custom = @($protected | Where-Object kind -eq 'custom')
+        leftovers = $leftovers.ToArray()
+        identicalDefaults = $pairs.ToArray()
     }
     Write-Result 'protected' $protected
     Write-Result 'checks' $checks
