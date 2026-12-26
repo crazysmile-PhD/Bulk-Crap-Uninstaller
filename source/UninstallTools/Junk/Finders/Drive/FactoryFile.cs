@@ -22,13 +22,15 @@ internal sealed class FactoryFile : IJunkSource
     private readonly string _path;
     private readonly Snapshot _before;
     internal string Product { get; }
+    internal string? DocumentsRoot { get; }
     public string CategoryName => Localisation.Junk_Drive_GroupName;
 
-    private FactoryFile(string product, string path, Snapshot before)
+    private FactoryFile(string product, string path, Snapshot before, string? documentsRoot = null)
     {
         Product = product;
         _path = path;
         _before = before;
+        DocumentsRoot = documentsRoot;
     }
 
     private static bool NotepadPlusPlus(ApplicationUninstallerEntry app) =>
@@ -61,7 +63,7 @@ internal sealed class FactoryFile : IJunkSource
             else if (app.DisplayName.Equals("ShareX", StringComparison.OrdinalIgnoreCase) &&
                      string.Equals(app.Publisher, "ShareX Team", StringComparison.OrdinalIgnoreCase) &&
                      WindowsCommands.IsDrivePath(documents))
-                CaptureShareX(files, Path.Combine(documents, "ShareX"), app.DisplayVersion);
+                CaptureShareX(files, documents, app.DisplayVersion);
             app.FactoryFiles = files;
         }
         catch (Exception ex) when (ExternalFailure.Path(ex))
@@ -86,14 +88,14 @@ internal sealed class FactoryFile : IJunkSource
 
     private bool Unchanged()
     {
-        try { return Read(_path) == _before; }
+        try { return Read(_path, DocumentsRoot) == _before; }
         catch (Exception ex) when (ExternalFailure.Path(ex)) { return false; }
     }
 
-    private static Snapshot? Read(string path)
+    private static Snapshot? Read(string path, string? documentsRoot = null)
     {
         if (!File.Exists(path) || FileSystemGuard.HasLink(path) || !FileSystemGuard.IsCanonicalPath(path) ||
-            !RemovalLocations.Default.Allows(path, directory: false) || RecoveryData.IsProtectedPath(path) ||
+            !RemovalLocations.Default.Allows(path, directory: false) || RecoveryData.IsProtectedPath(path, documentsRoot) ||
             (path.EndsWith(".db", StringComparison.OrdinalIgnoreCase) && HasSidecar(path)) ||
             FileSystemGuard.ReadIdentity(path, false) is not { Size: > 0 and <= 2097152 } id)
             return null;
@@ -141,11 +143,12 @@ internal sealed class FactoryFile : IJunkSource
     private static bool SafeRoot(string path) => Directory.Exists(path) && !FileSystemGuard.HasLink(path) &&
         FileSystemGuard.IsCanonicalPath(path) && FolderRemoval.IsCandidate(path);
 
-    private static void MatchExact(List<FactoryFile> files, string product, string root, string leaf, string expected)
+    private static void MatchExact(List<FactoryFile> files, string product, string root, string leaf, string expected,
+        string? documentsRoot = null)
     {
         var path = Path.Combine(root, leaf);
-        if (Read(path) is { } original && original.Digest == expected)
-            files.Add(new FactoryFile(product, path, original));
+        if (Read(path, documentsRoot) is { } original && original.Digest == expected)
+            files.Add(new FactoryFile(product, path, original, documentsRoot));
     }
 
     private static bool HasSidecar(string path)
@@ -170,14 +173,15 @@ internal sealed class FactoryFile : IJunkSource
         MatchExact(files, "Audacity", profile, "audiocom_sync.db", "1433A15F8994902A6909E51E492BE554A34B5D919815ADE9E643B0834B31AE3B");
     }
 
-    private static void CaptureShareX(List<FactoryFile> files, string profile, string? version)
+    private static void CaptureShareX(List<FactoryFile> files, string documents, string? version)
     {
+        var profile = Path.Combine(documents, "ShareX");
         if (!SafeRoot(profile) || !File.Exists(Path.Combine(profile, "ApplicationConfig.json"))) return;
         if (version == "22.5.0")
         {
-            MatchExact(files, "ShareX", profile, "History.db", "9EB992C75D91828550E1CC2891B3A4EF83A23F3FFAC73D753AE9B535C0834945");
-            MatchExact(files, "ShareX", profile, "HotkeysConfig.json", "54472B70999D649FA3267581EA2A671652C8E4EBEF91E19F97A708DD5D2A565E");
-            MatchExact(files, "ShareX", profile, "UploadersConfig.json", "0D622AF7E3EA95FA716E3AE6E93C6B0650944699A5FF7F079DDEA219D1EB50AD");
+            MatchExact(files, "ShareX", profile, "History.db", "9EB992C75D91828550E1CC2891B3A4EF83A23F3FFAC73D753AE9B535C0834945", documents);
+            MatchExact(files, "ShareX", profile, "HotkeysConfig.json", "54472B70999D649FA3267581EA2A671652C8E4EBEF91E19F97A708DD5D2A565E", documents);
+            MatchExact(files, "ShareX", profile, "UploadersConfig.json", "0D622AF7E3EA95FA716E3AE6E93C6B0650944699A5FF7F079DDEA219D1EB50AD", documents);
         }
 
         var logs = Path.Combine(profile, "Logs");
@@ -185,7 +189,7 @@ internal sealed class FactoryFile : IJunkSource
         foreach (var path in Directory.EnumerateFiles(logs, "ShareX-Log-????-??.txt").Take(120))
         {
             if (!DateOnly.TryParseExact(Path.GetFileName(path), "'ShareX-Log-'yyyy-MM'.txt'",
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out _) || Read(path) is not { } original)
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out _) || Read(path, documents) is not { } original)
                 continue;
             using var reader = File.OpenText(path);
             if (!LogEntry(reader.ReadLine(), "ShareX starting.") || !LogEntry(reader.ReadLine(), "Version: ") ||
@@ -197,7 +201,7 @@ internal sealed class FactoryFile : IJunkSource
                 valid = false;
                 break;
             }
-            if (valid) files.Add(new FactoryFile("ShareX", path, original));
+            if (valid) files.Add(new FactoryFile("ShareX", path, original, documents));
         }
 
         static bool LogEntry(string? line, string prefix) => line is { Length: > 26 } &&

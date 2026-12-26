@@ -47,6 +47,6 @@
     <value>解除安裝後深度掃描殘留資料夾與登錄機碼</value>
   </data>
   <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
-    <value>深度掃描後自動將已確認的快取與殘留捷徑移到資源回收筒</value>
+    <value>將已確認的快取、原廠預設檔和殘留捷徑自動移到資源回收筒</value>
   </data>
 </root>

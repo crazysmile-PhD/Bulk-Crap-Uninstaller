@@ -24,8 +24,7 @@ the narrower direct checks. An existing preference to skip leftover searches
 still takes precedence. The console, separate manual search and simulation
 do not silently opt in to additional deletions.
 
-**Automatically recycle verified caches and leftover shortcuts after a deep
-scan** is enabled by default. It applies only to individual files following
+Automatic recycling is enabled by default. It applies only to individual files following
 a confirmed uninstall. If a registry entry, startup item or an installation
 folder needs confirmation, BCU opens the existing review and backup flow
 with direct matches preselected. Turn automatic recycling off to review
@@ -40,6 +39,41 @@ files include versioned Electron app archives, Chromium blockfile caches,
 SumatraPDF thumbnail images and Audacity's last run log. Each rule checks
 the layout and file contents. New files, backups, preferences and session
 databases do not qualify just because they are in the same folder.
+
+### Original files in a user profile
+
+Before launching a registered uninstaller, BCU records a small, local list
+of known files, their Windows file identities and SHA-256 digests. It checks
+them after uninstall and at removal time. Changed or shared copies are
+excluded. No folder is deleted by this rule. Database journals, WAL or SHM
+files block removal of the associated database.
+
+* **Notepad++** stores its language and style models in the installation
+  folder. Compare the actual user XML with those models before they vanish.
+  Allow the [generated model date](https://github.com/notepad-plus-plus/notepad-plus-plus/blob/v8.9.9.1/PowerEditor/src/Parameters.cpp#L2195-L2300)
+  and indentation, retaining user text, comments, attributes and unknown
+  nodes. Two exact model/output digest pairs account for serialization
+  differences. Other recognized files are the four shipped examples and
+  the two built-in XML defaults from the
+  [8.9.9.1 release](https://github.com/notepad-plus-plus/notepad-plus-plus/releases/tag/v8.9.9.1).
+  BCU avoids the [silent command that discards the profile](https://github.com/notepad-plus-plus/notepad-plus-plus/blob/v8.9.9.1/PowerEditor/installer/nsisInclude/uninstall.nsh#L146-L152).
+  Keep the settings in the publisher's dialog to protect session backups.
+* **Audacity 3.7.9** can leave the initial plug-in registry, an empty plug-in
+  settings file and a cloud database with only its migration metadata.
+  Any changed byte excludes the affected file, including a pending project.
+* **ShareX 22.5.0** can leave a blank history database and unchanged hotkey
+  and uploader defaults. Only these specific paths and validated program logs
+  inside the standard ShareX folder are checked. Screenshots, configuration
+  backups, actual history, personalized uploaders and credentials stay put.
+
+To refresh the digest list in `FactoryFile.cs`, use checksum-verified release
+files or independent first launches in disposable Windows environments.
+Compare the entire file, identify its role and check all tables of a new
+database for history, queued work and user content. The
+[clean reference run](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/runs/51882457430)
+records the inspected template pairs, fresh defaults and database row counts.
+Keep a modified-profile test for each rule. A changed file, a different
+database schema or an unfamiliar release can reduce the number of matches.
 
 In addition to the direct checks, BCU looks for renamed Start menu or
 desktop shortcuts and shell registrations pointing inside a confirmed

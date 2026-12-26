@@ -30,12 +30,18 @@ internal static class RecoveryData
         "未儲存", "未保存", "自動儲存", "自动保存", "自動復原", "自动恢复", "備份", "备份", "草稿"
     ];
 
-    internal static bool IsProtectedPath(string path)
+    internal static bool IsProtectedPath(string path, string? documentsRoot = null)
     {
         for (string? current = Path.TrimEndingDirectorySeparator(path); !string.IsNullOrEmpty(current);
              current = Path.GetDirectoryName(current))
         {
-            if (IsProtectedName(Path.GetFileName(current))) return true;
+            var name = Path.GetFileName(current);
+            // Only a verified individual file can supply the exact known Documents boundary.
+            // A nested Documents, Backup, recovery folder or ordinary name match still blocks cleanup.
+            if (string.Equals(current, documentsRoot, StringComparison.OrdinalIgnoreCase) &&
+                (name.Equals("Documents", StringComparison.OrdinalIgnoreCase) ||
+                 name.Equals("My Documents", StringComparison.OrdinalIgnoreCase) || name == "文件")) break;
+            if (IsProtectedName(name)) return true;
             if (RemovalLocations.Default.IsRoot(current)) break;
         }
         return false;

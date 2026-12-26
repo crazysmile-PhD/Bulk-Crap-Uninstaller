@@ -47,6 +47,6 @@
     <value>Deep scan for leftover data folders and registry keys after uninstall</value>
   </data>
   <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
-    <value>Automatically recycle verified caches and leftover shortcuts after a deep scan</value>
+    <value>Automatically recycle verified caches, defaults and leftover shortcuts</value>
   </data>
 </root>

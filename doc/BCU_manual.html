@@ -38,7 +38,8 @@ Windows 11 24H2+ · x64 / ARM64 · .NET 11
 </ol>
 <p>If a program is in use, save your work and close it. For a stuck program, select <strong>Choose processes to end…</strong>, verify the names and process IDs, check the ones you want to end and choose <strong>Force close selected processes</strong>. Unsaved work can be lost. BCU continues once the programs close. System and protected processes are excluded.</p>
 <h3>Review leftovers</h3>
-<p>After the publisher finishes and BCU confirms removal, BCU automatically recycles verified installer caches, replaceable cache files and leftover shortcuts. Other direct matches open a review. Turn off <strong>Automatically recycle verified caches and leftover shortcuts after a deep scan</strong> in uninstall settings to inspect everything first.</p>
+<p>Before uninstalling, BCU can recognize unmodified Notepad++ templates and examples, pristine Audacity and ShareX defaults, and known empty databases. It rechecks the file identity and SHA-256 digest after uninstall and again before recycling. Edits, recovery files and backups are excluded. For the Notepad++ installer, choose <strong>Yes</strong> when asked to keep your settings. The silent command can delete unsaved backups, so BCU uses the interactive command instead.</p>
+<p>After the publisher finishes and BCU confirms removal, BCU automatically recycles verified installer caches, replaceable cache files and leftover shortcuts. Other direct matches open a review. Turn off <strong>Automatically recycle verified caches, defaults and leftover shortcuts</strong> in uninstall settings to inspect everything first.</p>
 <aside><strong>Save your work first.</strong> BCU skips recognized recovery files and backups. It cannot restore changes held only in memory or protect files the publisher removes. Review any folder you select manually because recycling it includes its entire contents.</aside>
 <p>BCU skips folders it cannot fully inspect and rechecks the file list before recycling. New or changed contents invalidate the selection. A registry backup covers registry data only.</p>
 <p>Deep scanning is on by default. It also checks app data folders, registry keys and renamed shortcuts. <strong>Name match only</strong> rows start unchecked. Double-click a path to inspect it before checking it. Turn off <strong>Deep scan for leftover data folders and registry keys after uninstall</strong> in the uninstall settings for a narrower scan. The toolbar shows the last scan's counts when no apps are selected.</p>
@@ -67,7 +68,8 @@ Windows 11 24H2+ · x64 / ARM64 · .NET 11
 </ol>
 <p>若有程式正在執行或占用檔案，請先儲存工作並關閉程式。程式無回應時，按「<strong>選擇要結束的行程…</strong>」，核對名稱與行程識別碼（PID），勾選後按「<strong>強制結束所選行程</strong>」。強制結束可能造成未儲存的內容遺失。程式結束後，BCU 會繼續。系統及受保護的行程不開放強制結束。</p>
 <h3>清理殘留項目</h3>
-<p>確認原廠卸載完成後，BCU 會自動將可辨識的安裝包快取、可重建的快取檔和殘留捷徑移到資源回收筒。若有其他直接相關的項目，會先顯示審查清單。想逐項檢查，請在「卸載設定」取消勾選「<strong>深度掃描後自動將已確認的快取與殘留捷徑移到資源回收筒</strong>」。</p>
+<p>BCU 在卸載前辨識原廠範本、範例檔及已知的空白資料庫，卸載後再核對檔案身分和內容。修改過的範本、備份和復原檔會保留。Notepad++ 的靜默卸載會連同備份一起刪除，因此 BCU 會開啟原廠卸載視窗。詢問是否保留設定時，請選「是」。</p>
+<p>確認原廠卸載完成後，BCU 會自動將可辨識的原廠預設檔、安裝包快取、可重建的快取和殘留捷徑移到資源回收筒。若有其他直接相關的項目，會先顯示審查清單。想逐項檢查，請在「卸載設定」關閉自動回收。</p>
 <aside><strong>請先儲存工作。</strong>BCU 會跳過已辨識的復原檔與備份。僅存在記憶體中的變更、原廠卸載時刪除的檔案，都無法透過這項保護救回。手動勾選資料夾前請先查看內容，整個資料夾會一起移到資源回收筒。</aside>
 <p>BCU 會略過無法完整檢查的資料夾，並在移除前再比對一次檔案清單。若發現檔案新增或變更，就會跳過該資料夾。登錄備份只涵蓋登錄資料。</p>
 <p>預設會深度掃描應用程式資料夾、登錄機碼及重新命名的捷徑。「<strong>僅名稱相符</strong>」的項目預設不勾選，請按兩下路徑檢查內容後再決定。若只要基本掃描，可在「卸載設定」中取消勾選「<strong>解除安裝後深度掃描殘留資料夾與登錄機碼</strong>」。未選取任何程式時，工具列會顯示上次深度掃描找到及移除的項目數。</p>
