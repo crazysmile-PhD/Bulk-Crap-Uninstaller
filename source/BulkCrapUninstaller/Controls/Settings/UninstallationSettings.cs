@@ -21,7 +21,7 @@ namespace BulkCrapUninstaller.Controls
             AutoSize = true, Dock = DockStyle.Top, UseVisualStyleBackColor = true
         };
 
-        private static GroupBox Group(string name, params Control[] controls)
+        private static GroupBox Group(string name, params Control?[] controls)
         {
             var group = new GroupBox
             {
@@ -30,8 +30,9 @@ namespace BulkCrapUninstaller.Controls
             };
             for (var i = controls.Length - 1; i >= 0; i--)
             {
-                controls[i].TabIndex = i;
-                group.Controls.Add(controls[i]);
+                if (controls[i] is not { } control) continue;
+                control.TabIndex = i;
+                group.Controls.Add(control);
             }
             return group;
         }
@@ -63,8 +64,8 @@ namespace BulkCrapUninstaller.Controls
             limit.Controls.Add(new Label { AutoSize = true, Text = count.AccessibleName, Anchor = AnchorStyles.Left });
             limit.Controls.Add(count);
             restore.Visible = !reviewing;
-            var general = Group("groupBox2", [preventShutdown, restore, sort, deepCleanup, autoClean,
-                .. profile == null ? Array.Empty<Control>() : [profile], simulate, disableProtection]);
+            var general = Group("groupBox2", preventShutdown, restore, sort, deepCleanup, autoClean, profile,
+                simulate, disableProtection);
             var quiet = Group("groupBox1", retry, generate);
             var parallel = Group("groupBox3", concurrent, limit, oneLoud);
             general.TabIndex = 0;
@@ -96,11 +97,11 @@ namespace BulkCrapUninstaller.Controls
                 binder.BindControl(concurrent, x => x.UninstallConcurrency, this);
                 binder.BindControl(oneLoud, x => x.UninstallConcurrentOneLoud, this);
 
-                if (!reviewing)
+                if (profile != null)
                 {
-                    binder.BindControl(profile!, x => x.CleanProfileData, this);
+                    binder.BindControl(profile, x => x.CleanProfileData, this);
                     void EnableProfile(object? _, EventArgs __) =>
-                        profile!.Enabled = deepCleanup.Checked && autoClean.Checked && !simulate.Checked;
+                        profile.Enabled = deepCleanup.Checked && autoClean.Checked && !simulate.Checked;
                     autoClean.CheckedChanged += EnableProfile;
                     deepCleanup.CheckedChanged += EnableProfile;
                     simulate.CheckedChanged += EnableProfile;
