@@ -47,7 +47,6 @@ if (!(Get-Command winget.exe -ErrorAction SilentlyContinue) -or
 }
 
 function Invoke-BcuWinGet([string[]] $Arguments) {
-    Write-Host "Running winget $($Arguments[0]) at $([DateTime]::UtcNow)"
     & winget.exe @Arguments
     if ($LASTEXITCODE) { throw "winget $($Arguments[0]) failed with $LASTEXITCODE." }
 }
@@ -223,6 +222,7 @@ Write-Host "Starting $gui"
 $info = [Diagnostics.ProcessStartInfo]::new($gui)
 $info.UseShellExecute = $false
 $process = [Diagnostics.Process]::Start($info)
+Write-Host "Launched process $($process.Id) from package"
 try {
     $deadline = [DateTime]::UtcNow.AddSeconds(45)
     do {
