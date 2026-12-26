@@ -81,6 +81,7 @@ Write-ManifestFile 'installer' '.installer' @"
 MinimumOSVersion: 10.0.26100.0
 InstallerType: zip
 NestedInstallerType: portable
+ArchiveBinariesDependOnPath: true
 NestedInstallerFiles:
 - RelativeFilePath: BCUninstaller.exe
   PortableCommandAlias: bcu-crazysmile

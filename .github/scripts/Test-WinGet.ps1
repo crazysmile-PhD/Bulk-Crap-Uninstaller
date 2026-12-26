@@ -156,6 +156,9 @@ foreach ($aliasName in $aliases.Keys) {
     if ((Get-FileHash -LiteralPath $link).Hash -ne (Get-FileHash -LiteralPath "$target\$($aliases[$aliasName]).exe").Hash) {
         throw "Wrong portable alias $aliasName"
     }
+    if ([IO.Path]::GetDirectoryName($link) -ne $target.TrimEnd('\')) {
+        throw "A .NET apphost must run beside its managed DLLs: $link"
+    }
     $commands += $link
 }
 foreach ($tool in 'BCUninstaller','BCU-console','UniversalUninstaller','StoreAppHelper','OculusHelper','SteamHelper') {
@@ -178,6 +181,10 @@ Write-Host "Verified $Architecture WinGet deployment, dependencies and both alia
 $admin = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
 if (!$admin.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Expected elevated VM.' }
 Write-Host "Elevated Windows $([Environment]::OSVersion.Version) $Architecture. Working directory: $PWD"
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if ($target.TrimEnd('\') -notin @($userPath.Split(';') | ForEach-Object { $_.TrimEnd('\') })) {
+    throw 'WinGet did not register the package directory on the user PATH.'
+}
 $cli = $commands | Where-Object { $_.EndsWith('\bcu-crazysmile-console.exe') }
 $gui = $commands | Where-Object { $_.EndsWith('\bcu-crazysmile.exe') }
 if (!$cli -or !$gui) { throw 'Could not locate both entry points.' }
@@ -224,5 +231,8 @@ Assert-OriginalUnchanged
 if (Get-ForkRegistration) { throw 'Portable registration survived uninstall.' }
 foreach ($path in $commands + $target) {
     if (Test-Path -LiteralPath $path) { throw "Portable path survived uninstall: $path" }
+}
+if ($target.TrimEnd('\') -in @(([string][Environment]::GetEnvironmentVariable('Path','User')).Split(';') | ForEach-Object { $_.TrimEnd('\') })) {
+    throw 'WinGet left its directory on the user PATH.'
 }
 Write-Host 'WinGet removed the fork. The installed upstream version survived both operations.'
