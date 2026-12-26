@@ -16,6 +16,13 @@ internal static class InstallerIdentity
         if (!string.Equals(name, "setup.exe", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(name, "installer.exe", StringComparison.OrdinalIgnoreCase)) return false;
 
+        return MatchesProduct(path, target);
+    }
+
+    internal static bool MatchesProduct(string path, ApplicationUninstallerEntry target)
+    {
+        if (string.IsNullOrWhiteSpace(target.RawDisplayName) || string.IsNullOrWhiteSpace(target.Publisher))
+            return false;
         try
         {
             using var input = File.OpenRead(path);

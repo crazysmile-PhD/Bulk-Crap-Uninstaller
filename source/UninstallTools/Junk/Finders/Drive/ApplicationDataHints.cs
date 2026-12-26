@@ -24,6 +24,7 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
         .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     private readonly ScanBudget _cacheBudget = ScanBudget.FileTree();
     internal string LocalRoot { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    internal string RoamingRoot { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
     private (ApplicationUninstallerEntry App, string Product, string Publisher)[] _owners = [];
 
     public string CategoryName => Localisation.Junk_Drive_GroupName;
@@ -35,6 +36,20 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
     public IEnumerable<IJunkResult> FindJunk(ApplicationUninstallerEntry target)
     {
         if (!RemovalPolicy.CanSuggestByName(target)) yield break;
+        if (_roots.Contains(RoamingRoot, StringComparer.OrdinalIgnoreCase))
+        {
+            if (IsCode(target) && !_owners.Any(owner => owner.App != target &&
+                    (IsCode(owner.App) || owner.Product.Equals("Code", StringComparison.OrdinalIgnoreCase))))
+                foreach (var item in VerifiedCache.Find(target, "Code", RoamingRoot, false, _cacheBudget, editor: true))
+                    yield return item;
+
+            if (_roots.Contains(LocalRoot, StringComparer.OrdinalIgnoreCase) &&
+                FirefoxCache.Installation(target) is { } install &&
+                !_owners.Any(owner => owner.App != target &&
+                    string.Equals(FirefoxCache.Installation(owner.App), install, StringComparison.OrdinalIgnoreCase)))
+                foreach (var item in VerifiedCache.Browser(target, install, LocalRoot, RoamingRoot, _cacheBudget))
+                    yield return item;
+        }
         foreach (var source in target.FactoryFiles)
         {
             if (!HasOtherOwner(source.Product, target) && source.Review(target) is { } copy)
@@ -72,6 +87,11 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
             return hint;
         }
     }
+
+    private static bool IsCode(ApplicationUninstallerEntry app) =>
+        string.Equals(app.Publisher, "Microsoft Corporation", StringComparison.OrdinalIgnoreCase) &&
+        (app.DisplayName.Equals("Microsoft Visual Studio Code (User)", StringComparison.OrdinalIgnoreCase) ||
+         app.DisplayName.Equals("Microsoft Visual Studio Code", StringComparison.OrdinalIgnoreCase));
 
     private bool HasOtherOwner(string name, ApplicationUninstallerEntry target) =>
         _owners.Any(owner => owner.App != target &&
