@@ -7,18 +7,20 @@ Both packages include the .NET 11 Desktop Runtime. BCU can also remove 32-bit ap
 
 ## Get a build
 
-Open a successful [Windows build](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/workflows/ci.yaml)
-and find **Artifacts**. Sign in to GitHub to download a build. Select `x64`
-for Intel and AMD processors or `arm64` for Windows on Arm.
+Open the [latest release](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/releases/latest)
+and expand **Assets**. Select `x64` for Intel and AMD processors or `arm64`
+for Windows on Arm.
 
 - **Setup** — download `BCUninstaller_<version>_<architecture>.msi` and double-click it.
-- **Portable** — extract `BCU-<architecture>_<commit>` and open `BCUninstaller.exe`.
+- **Portable** — extract `BCUninstaller_<version>_<architecture>_portable.zip` and open `BCUninstaller.exe`.
 
 Windows handles installation, repair and removal. The MSI installs for all users in
 Program Files and adds a Start menu shortcut. If you installed an older version
 using an EXE, uninstall it in **Settings → Apps → Installed apps** first. Keep
 your settings and personal files. Portable copies need no migration.
 
+For development builds, sign in to GitHub and open **Artifacts** on a successful
+[Windows build](https://github.com/crazysmile-PhD/Bulk-Crap-Uninstaller/actions/workflows/ci.yaml).
 Builds from a pull request contain the proposed changes. Check the branch
 and commit before installing. The included Help file is available offline in
 English and Traditional Chinese.
