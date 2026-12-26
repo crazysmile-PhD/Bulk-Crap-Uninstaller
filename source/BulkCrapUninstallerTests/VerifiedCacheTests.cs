@@ -1,7 +1,10 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -55,6 +58,64 @@ public sealed class VerifiedCacheTests
         File.Copy(exe, path);
         File.WriteAllText(Path.Combine(folder.FullName, "draft.md"), "keep");
         return path;
+    }
+
+    [TestMethod]
+    public void PendingDownloadRequiresConsistentManifestProductAndHash()
+    {
+        var installer = MakeInstaller();
+        var pending = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(installer)!, "pending"));
+        var staged = Path.Combine(pending.FullName, "update-1.2.3.exe");
+        File.Copy(installer, staged);
+        var hash = Convert.ToBase64String(SHA512.HashData(File.ReadAllBytes(staged)));
+        var info = Path.Combine(pending.FullName, "update-info.json");
+        var name = Path.GetFileName(staged);
+        var valid = JsonSerializer.Serialize(new { fileName = name, sha512 = hash, isAdminRightsRequired = false });
+        foreach (var invalid in new[]
+                 {
+                     "not JSON", "{}", JsonSerializer.Serialize(new { fileName = name, sha512 = new string('x', 88) }),
+                     JsonSerializer.Serialize(new { fileName = @"..\installer.exe", sha512 = hash }),
+                     JsonSerializer.Serialize(new { fileName = name, sha512 = hash, notes = "personal" })
+                 })
+        {
+            File.WriteAllText(info, invalid);
+            Assert.AreEqual(installer, Review().AutomaticItems.Single().GetDisplayName());
+        }
+        File.WriteAllText(info, valid);
+        File.WriteAllText(Path.Combine(pending.FullName, "readme.md"), "kept");
+        var inventory = new InventorySnapshot([_other], true);
+        var review = new CleanupReview(inventory, _ => Review().Candidates, afterUninstall: true);
+        CollectionAssert.AreEquivalent(new[] { installer, staged, info },
+            review.AutomaticItems.Select(x => x.GetDisplayName()).ToArray());
+        Assert.IsTrue(review.TryBeginRemoval(inventory, review.AutomaticItems, () => { }));
+        var time = File.GetLastWriteTimeUtc(info);
+        File.WriteAllText(info, valid.Replace("1.2.3", "2.2.3", StringComparison.Ordinal));
+        File.SetLastWriteTimeUtc(info, time);
+        Assert.Throws<IOException>(() => review.Process(review.Actions.Single(x => x.GetDisplayName() == info)));
+        File.WriteAllText(info, valid);
+        _app.Publisher = "Unrelated";
+        Assert.IsEmpty(Review().AutomaticItems);
+    }
+
+    [TestMethod]
+    public void OnlyMapMatchingTheVerifiedInstallerLengthQualifies()
+    {
+        var exe = MakeInstaller();
+        var map = Path.Combine(Path.GetDirectoryName(exe)!, "current.blockmap");
+        File.WriteAllText(map, "keep my notes");
+        Assert.AreEqual(exe, Review().AutomaticItems.Single().GetDisplayName());
+        var length = new FileInfo(exe).Length;
+        foreach (var size in new[] { length + 1, length })
+        {
+            using (var gzip = new GZipStream(File.Create(map), CompressionLevel.Fastest))
+                JsonSerializer.Serialize(gzip, new
+                {
+                    version = "2",
+                    files = new[] { new { name = "file", offset = 0, sizes = new[] { size },
+                        checksums = new[] { Convert.ToBase64String(new byte[18]) } } }
+                });
+            Assert.HasCount(size == length ? 2 : 1, Review().AutomaticItems);
+        }
     }
 
     [TestMethod]
