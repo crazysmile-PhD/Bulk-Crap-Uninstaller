@@ -1,0 +1,55 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace Klocman;
+
+internal static class RecoveryData
+{
+    private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".asd", ".wbk", ".bak", ".bkp", ".bkup", ".backup", ".autosave", ".sav", ".save", ".swp", ".swo",
+        ".doc", ".docx", ".docm", ".xls", ".xlsx", ".xlsm", ".xlsb", ".ppt", ".pptx", ".pptm",
+        ".odt", ".ods", ".odp", ".rtf", ".pdf", ".pages", ".numbers", ".keynote", ".one",
+        ".sln", ".slnx", ".csproj", ".vcxproj", ".vbproj", ".fsproj", ".code-workspace",
+        ".psd", ".ai", ".kra", ".blend", ".dwg", ".prproj", ".aep", ".aup", ".aup3", ".aup3-wal",
+        ".aup3-shm", ".kdbx", ".pst"
+    };
+
+    private static readonly HashSet<string> Names = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".git", ".hg", ".svn", "Documents", "My Documents", "Project", "Projects", "Workspaces",
+        "Saved Games", "Save Games", "SaveGames", "SaveData", "Saves", "TabState", "SessionData",
+        "Session Storage", "workspaceStorage", "Session Backups", "sessionstore.jsonlz4", "sessionstore.js",
+        "文件", "專案", "项目", "存檔", "存档"
+    };
+
+    private static readonly string[] Markers =
+    [
+        "unsaved", "autorecover", "autosave", "recovery", "recovered", "backup", "draft",
+        "未儲存", "未保存", "自動儲存", "自动保存", "自動復原", "自动恢复", "備份", "备份", "草稿"
+    ];
+
+    internal static bool IsProtectedPath(string path)
+    {
+        for (string? current = Path.TrimEndingDirectorySeparator(path); !string.IsNullOrEmpty(current);
+             current = Path.GetDirectoryName(current))
+        {
+            if (IsProtectedName(Path.GetFileName(current))) return true;
+            if (RemovalLocations.Default.IsRoot(current)) break;
+        }
+        return false;
+    }
+
+    internal static bool IsProtectedName(string name)
+    {
+        if (Names.Contains(name) || Extensions.Contains(Path.GetExtension(name)) ||
+            name is [.., '~'] || name.StartsWith("~$", StringComparison.Ordinal) ||
+            name.Contains(".bak.", StringComparison.OrdinalIgnoreCase)) return true;
+        var normalized = name.Replace(" ", "", StringComparison.Ordinal).Replace("-", "", StringComparison.Ordinal)
+            .Replace("_", "", StringComparison.Ordinal).Replace(".", "", StringComparison.Ordinal);
+        foreach (var marker in Markers)
+            if (normalized.Contains(marker, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+}

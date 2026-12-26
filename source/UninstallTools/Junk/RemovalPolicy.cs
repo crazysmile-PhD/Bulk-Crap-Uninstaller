@@ -47,6 +47,8 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
             return false;
         if (item.Source is ApplicationDataHints && (item.Application == null || !CanSuggestByName(item.Application)))
             return false;
+        if (item.Source is VerifiedCache cache && (item is not FileSystemJunk residue || !cache.Describes(residue)))
+            return false;
         if (item is FileSystemJunk folder && item.Application is { ConfirmedInstallLocation: null, InstallLocation: { } guess } &&
             (PathTools.IsFilesystemPathInsideBasePath(guess, folder.ReviewedPath, true) ||
              PathTools.IsFilesystemPathInsideBasePath(folder.ReviewedPath, guess, true))) return false;

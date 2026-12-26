@@ -46,4 +46,7 @@
   <data name="checkBoxDeepCleanup.Text" xml:space="preserve">
     <value>Deep scan for leftover data folders and registry keys after uninstall</value>
   </data>
+  <data name="checkBoxAutoCleanVerifiedFiles.Text" xml:space="preserve">
+    <value>Automatically recycle verified caches and leftover shortcuts after a deep scan</value>
+  </data>
 </root>

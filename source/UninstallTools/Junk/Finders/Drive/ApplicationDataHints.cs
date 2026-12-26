@@ -22,6 +22,8 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
     };
     private readonly string[] _roots = roots.Where(WindowsCommands.IsDrivePath)
         .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    private readonly ScanBudget _cacheBudget = ScanBudget.FileTree();
+    internal string LocalRoot { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     private (ApplicationUninstallerEntry App, string Product, string Publisher)[] _owners = [];
 
     public string CategoryName => Localisation.Junk_Drive_GroupName;
@@ -48,6 +50,8 @@ internal sealed class ApplicationDataHints(IReadOnlyCollection<ApplicationUninst
 
             foreach (var root in _roots)
             {
+                foreach (var file in VerifiedCache.Find(target, name, root,
+                             PathTools.PathsEqual(root, LocalRoot), _cacheBudget)) yield return file;
                 if (Candidate(Path.Combine(root, name)) is { } direct) yield return direct;
                 foreach (var publisher in publishers)
                     if (Candidate(Path.Combine(root, publisher, name)) is { } nested) yield return nested;
