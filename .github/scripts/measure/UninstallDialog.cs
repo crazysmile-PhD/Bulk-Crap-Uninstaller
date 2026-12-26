@@ -27,6 +27,7 @@ public static class UninstallDialog
         public bool Button;
         public bool Default;
         public bool Enabled;
+        public bool TopLevel;
     }
 
     private static Element Read(IntPtr handle)
@@ -51,7 +52,9 @@ public static class UninstallDialog
         EnumWindows((parent,unused) => {
             GetWindowThreadProcessId(parent, out int pid);
             if (!allowed.Contains(pid) || !IsWindowVisible(parent) || !IsWindowEnabled(parent)) return true;
-            controls.Add(Read(parent));
+            var element=Read(parent);
+            element.TopLevel=true;
+            controls.Add(element);
             EnumChildWindows(parent, (child,unused2) => {
                 GetWindowThreadProcessId(child, out int owner);
                 if (owner == pid && IsWindowVisible(child)) controls.Add(Read(child));
@@ -60,6 +63,14 @@ public static class UninstallDialog
             return true;
         }, IntPtr.Zero);
         return controls;
+    }
+
+    public static bool Close(Element expected)
+    {
+        var handle = new IntPtr(expected.Handle);
+        GetWindowThreadProcessId(handle, out int pid);
+        return expected.TopLevel && pid == expected.Pid && IsWindowVisible(handle) &&
+            IsWindowEnabled(handle) && PostMessage(handle, 0x0010, IntPtr.Zero, IntPtr.Zero);
     }
 
     public static bool Click(Element expected)

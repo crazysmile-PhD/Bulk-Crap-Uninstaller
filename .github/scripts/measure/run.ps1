@@ -189,6 +189,37 @@ for ($s=0; $s -lt 15; $s++) {
         $activity.titles += $appProcess.MainWindowTitle
     }
 }
+if (!$appProcess.HasExited -and $env:BCU_APP_ID -in 'sumatrapdf','audacity','sharex') {
+    Add-Type -Path "$PSScriptRoot\UninstallDialog.cs"
+    $activity.requests = @()
+    for ($step=0; $step -lt 10 -and !$appProcess.HasExited; $step++) {
+        $appProcess.Refresh()
+        if ($appProcess.Path -ne $exe) { break }
+        $windows = @([UninstallDialog]::Visible([int[]]@($appProcess.Id)))
+        $text = ($windows | Where-Object { $_.Text } | ForEach-Object { $_.Text -replace '\s+',' ' }) -join ' | '
+        $context = $text.Substring(0,[math]::Min(280,$text.Length))
+        Write-Host "APP $context"
+        $window = $windows | Where-Object TopLevel | Select-Object -First 1
+        $buttons = @($windows | Where-Object { $_.Button -and $_.Enabled })
+        if ($env:BCU_APP_ID -eq 'sharex' -and $step -in 1,4,7) {
+            $quit = Start-Program $exe @('-ExitShareX')
+            $activity.requests += 'ShareX -ExitShareX'
+        } elseif ($window) {
+            $choice = $null
+            if ($env:BCU_APP_ID -eq 'audacity') {
+                # The only project on this machine was created from our generated WAV.
+                $labels = if ($text -match 'save (changes|project)|save.*before closing') { '^(No|Don.t Save)$' } else { '^(OK|Close)$' }
+                $choice = $buttons | Where-Object { $_.Text.Replace('&','') -match $labels } | Select-Object -First 1
+            }
+            if ($choice -and [UninstallDialog]::Click($choice)) {
+                $activity.requests += "Click $($choice.Text) on $($window.Text)"
+            } elseif ([UninstallDialog]::Close($window)) {
+                $activity.requests += "Close $($window.Class) $($window.Text)"
+            }
+        }
+        [void]$appProcess.WaitForExit(1800)
+    }
+}
 $activity.seconds = [math]::Round($watch.Elapsed.TotalSeconds,1)
 if ($appProcess.HasExited) {
     $activity.close = "Exited $($appProcess.ExitCode)"
