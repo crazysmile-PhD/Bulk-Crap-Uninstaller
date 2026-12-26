@@ -1,9 +1,9 @@
 # How BCU identifies leftovers
 
 Choose the application once. Its registered uninstaller handles the installed
-components. After a confirmed uninstall, BCU refreshes the inventory, then
-offers verified leftovers and optional data in a single review. Clear any
-item you want to keep. Cancelling leaves the remaining items in place.
+components. After a confirmed uninstall, BCU refreshes the inventory and
+checks which leftover files it can safely recycle. Keep the Recycle Bin
+intact until you have checked the result.
 
 ## What connects an item to an application?
 
@@ -23,6 +23,23 @@ folders and registry keys after uninstall** on by default. Turn it off for
 the narrower direct checks. An existing preference to skip leftover searches
 still takes precedence. The console, separate manual search and simulation
 do not silently opt in to additional deletions.
+
+**Automatically recycle verified caches and leftover shortcuts after a deep
+scan** is enabled by default. It applies only to individual files following
+a confirmed uninstall. If a registry entry, startup item or an installation
+folder needs confirmation, BCU opens the existing review and backup flow
+with direct matches preselected. Turn automatic recycling off to review
+every proposed change. A folder or registry key matching only by name is
+never automatically removed.
+
+Under Local AppData, BCU checks the exact product's `-updater` folder for
+`installer.exe` and `setup.exe`. It compares the PE product and company
+fields with the uninstall entry without executing the file. These fields
+are evidence of ownership, not a digital signature. Other recognized
+files include versioned Electron app archives, Chromium blockfile caches,
+SumatraPDF thumbnail images and Audacity's last run log. Each rule checks
+the layout and file contents. New files, backups, preferences and session
+databases do not qualify just because they are in the same folder.
 
 In addition to the direct checks, BCU looks for renamed Start menu or
 desktop shortcuts and shell registrations pointing inside a confirmed
@@ -55,20 +72,19 @@ key. Check it only if you want to remove the key and its values. Before
 removing it BCU checks the original registration is still gone and the key
 is unchanged. A name-only removal cannot delete child keys.
 
-## One folder per confirmed installation
+## Folder review and recovery files
 
-If the registration is gone, the installation path is confirmed and exclusive,
-and any applicable MSI removal is verified, the review shows one folder.
-BCU checks the folder identity again, rejects re-registration and asks Windows
-to recycle it as one item. It does not count executables, inspect their headers
-or open descendants for that decision. Windows or a vendor uninstaller may
-still do work proportional to the amount of data.
+BCU inspects the contents of confirmed installation folders as well as
+optional data folders. It omits folders containing recognized recovery
+files, backups, projects, common document formats or links, and skips
+trees it cannot fully inspect. It checks the registration, file identities
+and directory entries again before recycling a selected folder. Adding
+a file during review invalidates that selection.
 
-**The whole folder includes settings, saves, user-created files and changes
-made inside it while the review is open.** Clear the folder to keep them.
-Windows may display additional prompts. A registry backup covers registry
-data only. A manual selection of individual files uses a separate, bounded
-review and verifies each selected file.
+Names and extensions cannot identify every personal file. Inspect any
+folder you select manually because Windows recycles its entire contents.
+Save your work before uninstalling. BCU cannot recover edits that exist
+only in memory or protect data deleted by the publisher's own uninstaller.
 
 ### Why check an advertised shortcut before uninstalling?
 
