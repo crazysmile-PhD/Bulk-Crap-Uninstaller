@@ -173,6 +173,52 @@ foreach ($file in 'BCUninstaller.exe','BCUninstaller.dll','BCU-console.exe','cor
 }
 Write-Host "Verified $Architecture WinGet deployment, dependencies and both aliases at $target."
 
+# Demonstrate both public entry points outside their package directory. The app's
+# normal runtime manifest requires admin, independently of the WinGet package scope.
+$admin = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+if (!$admin.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Expected elevated VM.' }
+Write-Host "Elevated Windows $([Environment]::OSVersion.Version) $Architecture. Working directory: $PWD"
+$cli = $commands | Where-Object { $_.EndsWith('\bcu-crazysmile-console.exe') }
+$gui = $commands | Where-Object { $_.EndsWith('\bcu-crazysmile.exe') }
+if (!$cli -or !$gui) { throw 'Could not locate both entry points.' }
+foreach ($exe in "$target\BCU-console.exe", $cli) {
+    foreach ($probe in 'no-arguments','--help') {
+        $lines = if ($probe -eq 'no-arguments') { & $exe } else { & $exe --help }
+        $result = $LASTEXITCODE
+        if ($result -ne 0 -or ($lines -join ' ') -notlike '*BCU-console list*') { throw "Failed: $exe $probe returned $result" }
+        Write-Host "Console probe: $exe $probe returned exit code $result and printed help."
+    }
+}
+$process = Start-Process -FilePath $gui -PassThru
+try {
+    $deadline = [DateTime]::UtcNow.AddSeconds(90)
+    do {
+        Start-Sleep -Milliseconds 400
+        $process.Refresh()
+        if ($process.HasExited) { throw "GUI exited before main window with $($process.ExitCode)." }
+        $title = $process.MainWindowTitle
+    } until (($title -match 'v6\.4\b' -and $title -match $Architecture -and $process.Responding) -or [DateTime]::UtcNow -ge $deadline)
+    Write-Host "GUI probe: $gui opened '$title' (PID $($process.Id), responding = $($process.Responding))."
+    if (!$process.MainWindowHandle -or $title -notmatch 'v6\.4\b' -or $title -notmatch $Architecture -or !$process.Responding) {
+        throw 'Did not observe the expected main window.'
+    }
+    Start-Sleep -Seconds 5
+    $process.Refresh()
+    if ($process.HasExited -or !$process.Responding) { throw 'GUI lost responsiveness.' }
+    Write-Host "GUI remains responsive: $($process.MainWindowTitle)"
+} finally {
+    if (!$process.HasExited) {
+        [void]$process.CloseMainWindow()
+        if (!$process.WaitForExit(15000)) {
+            Write-Host 'Closing only the GUI started in this disposable VM after the launch test.'
+            $process.Kill()
+            $process.WaitForExit()
+        } else { Write-Host "GUI closed with $($process.ExitCode)." }
+    }
+    $process.Dispose()
+}
+Assert-OriginalUnchanged
+
 Invoke-BcuWinGet @('uninstall','--product-code',$code,'--silent','--disable-interactivity','--accept-source-agreements')
 Assert-OriginalUnchanged
 if (Get-ForkRegistration) { throw 'Portable registration survived uninstall.' }
