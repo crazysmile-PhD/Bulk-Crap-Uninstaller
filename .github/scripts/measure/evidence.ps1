@@ -9,7 +9,7 @@ function Get-FileEvidence([IO.FileInfo]$File) {
         protected = switch -Regex ($File.FullName) {
             '\.aup3unsaved(?:-.*)?$' { 'recovery'; break }
             '\\Notepad\+\+\\backup\\' { 'backup'; break }
-            '\\Documents\\ShareX\\' { 'documents'; break }
+            '\\Documents\\ShareX\\(Backup|Screenshots)\\' { 'documents'; break }
             '\.(aup3?|aup3-wal|aup3-shm)$' { 'project'; break }
             default { $null }
         }
@@ -96,4 +96,7 @@ function Compare-FileEvidence($InstalledDefaults) {
     Write-Result 'protected' $protected
     Write-Result 'checks' $checks
     Write-Host ('RESULT checks ' + ($checks | ConvertTo-Json -Compress -Depth 6))
+    if ($checks.protectedFiles -ne $checks.protectedUnchanged -or $checks.changed.Count -or $checks.added.Count) {
+        throw 'A protected file disappeared, or retained content changed.'
+    }
 }

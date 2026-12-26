@@ -53,6 +53,8 @@ internal static class RealAppProbe
                 error => startupWarnings.Add(error.Message));
             StartupManager.AssignStartupEntries(before, startup, UninstallToolsGlobalConfig.StockProgramFiles);
             new TargetedReferences().CaptureInstallerLinks(target);
+            UninstallTools.Junk.Finders.Drive.FactoryFile.Capture(target);
+            report["capturedDefaults"] = target.FactoryFiles.Count;
             Save();
             Console.WriteLine($"REALAPP {target.DisplayName} {target.DisplayVersion} | calling publisher uninstall.");
             void RunStage(string stage)

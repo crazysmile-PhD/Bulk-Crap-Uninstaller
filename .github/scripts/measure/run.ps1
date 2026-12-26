@@ -9,7 +9,7 @@ $Profiles = @{}
 . "$PSScriptRoot\profiles.ps1"
 . "$PSScriptRoot\evidence.ps1"
 $ForcedRun = $env:BCU_APP_ID -eq 'audacity-forced'
-$CustomRun = $env:BCU_APP_ID -in 'sharex-custom','notepadplusplus-custom'
+$CustomRun = $env:BCU_APP_ID -in 'sharex-custom','notepadplusplus-custom','audacity-custom'
 $ProfileId = if ($ForcedRun) { 'audacity' } elseif ($CustomRun) { $env:BCU_APP_ID -replace '-custom$','' } else { $env:BCU_APP_ID }
 $App = $Profiles[$ProfileId]
 if (!$App) { throw 'Unknown app profile' }
@@ -235,7 +235,7 @@ if (!$ForcedRun -and !$appProcess.HasExited -and $ProfileId -in 'sumatrapdf','au
             $activity.requests += 'ShareX -ExitShareX'
         } elseif ($window) {
             $choice = $null
-            if ($env:BCU_APP_ID -eq 'audacity') {
+            if ($ProfileId -eq 'audacity') {
                 # The only project on this machine was created from our generated WAV.
                 $labels = if ($text -match 'save (changes|project)|save.*before closing') { '^(No|Don.t Save)$' } else { '^(OK|Close)$' }
                 $choice = $buttons | Where-Object { $_.Text.Replace('&','') -match $labels } | Select-Object -First 1
@@ -272,51 +272,11 @@ if ($ForcedRun -ne ($activity.close -eq 'Forced in test VM')) { throw 'The actua
 if ($CustomRun) {
     . "$PSScriptRoot\personal.ps1"
     $markers = @(New-PersonalSamples | ForEach-Object { Get-FileEvidence (Get-Item -LiteralPath $_) })
-    if ($markers.Count -ne 4) { throw 'Missing custom test files.' }
+    $expected = @{sharex=6; notepadplusplus=7; audacity=3}
+    if ($markers.Count -ne $expected[$ProfileId]) { throw 'Missing custom test files.' }
     Write-Result 'markers' $markers
 }
 $installedDefaults = Get-InstalledDefaults $root
-if ($env:BCU_APP_ID -in 'audacity','sharex') {
-    foreach ($folder in $App.Data) {
-        if (!(Test-Path -LiteralPath $folder)) {continue}
-        foreach ($f in Get-ChildItem -LiteralPath $folder -File -Recurse) {
-            Write-Host "SAMPLE $($f.Name) $($f.Length) $((Get-FileHash -LiteralPath $f.FullName).Hash)"
-            if ($f.Extension -eq '.db') {
-                python -c "import sqlite3, pathlib, sys; c=sqlite3.connect(pathlib.Path(sys.argv[1]).as_uri()+'?mode=ro&immutable=1',uri=True); print('TABLES', {n:c.execute('select count(*) from ['+n+']').fetchone()[0] for (n,) in c.execute('select name from sqlite_master where type=''table'''.replace('=table','='+chr(39)+'table'+chr(39))) if n.isidentifier()})" $f.FullName
-            }
-            if ($f.Name -like 'ShareX-Log-*') {Write-Host "LOG $((Get-Content -LiteralPath $f.FullName -TotalCount 3) -join '|')"}
-        }
-    }
-}
-if ($env:BCU_APP_ID -eq 'notepadplusplus') {
-    foreach ($name in 'langs','stylers') {
-        $modelPath = "$root\$name.model.xml"
-        $userPath = "$env:APPDATA\Notepad++\$name.xml"
-        $model = [xml]::new()
-        $model.Load($modelPath)
-        $user = [xml]::new()
-        $user.Load($userPath)
-        $stamp = $user.DocumentElement.GetAttribute('modelFileLastModifiedDate')
-        $user.DocumentElement.RemoveAttribute('modelFileLastModifiedDate')
-        Write-Host "MODEL $name $((Get-FileHash -LiteralPath $modelPath).Hash) $((Get-FileHash -LiteralPath $userPath).Hash) date=$stamp equal=$($model.DocumentElement.OuterXml -ceq $user.DocumentElement.OuterXml)"
-        $elementsA = $model.SelectNodes('//*')
-        $elementsB = $user.SelectNodes('//*')
-        $diff=@{}
-        if ($elementsA.Count -eq $elementsB.Count) {
-            for ($i=0;$i -lt $elementsA.Count;$i++) {
-                $a=$elementsA[$i]; $b=$elementsB[$i]
-                foreach ($attr in $a.Attributes) {
-                    if ($b.GetAttribute($attr.Name) -cne $attr.Value) { $diff["$($a.LocalName) $($attr.Name) different"]++ }
-                }
-                foreach ($attr in $b.Attributes) {
-                    if (!$a.HasAttribute($attr.Name)) { $diff["$($b.LocalName) $($attr.Name) extra"]++ }
-                }
-                if ($a.ChildNodes.Count -lt 2 -and $a.InnerText -cne $b.InnerText) { $diff["$($a.LocalName) content"]++ }
-            }
-        }
-        Write-Host "MODEL DIFF $name $($elementsA.Count) $($elementsB.Count) $($diff|ConvertTo-Json -Compress)"
-    }
-}
 Measure-Leftovers 'used'
 dotnet "$env:GITHUB_WORKSPACE\source\TestProbe\bin\TestProbe.dll" real-app-probe $reg.key "$Out\run.ps1"
 $probeExit = $LASTEXITCODE

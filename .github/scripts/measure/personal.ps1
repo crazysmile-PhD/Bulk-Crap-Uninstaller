@@ -5,7 +5,7 @@ function New-PersonalSamples {
     switch ($env:BCU_APP_ID) {
         'notepadplusplus-custom' {
             $data = "$env:APPDATA\Notepad++"
-            foreach ($name in 'stylers.xml','langs.xml') {
+            foreach ($name in 'stylers.xml','langs.xml','shortcuts.xml','contextMenu.xml','toolbarButtonsConf_example.xml') {
                 $file = Join-Path $data $name
                 if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing $name" }
                 [IO.File]::AppendAllText($file, "<!-- Synthetic personal customization -->")
@@ -19,6 +19,15 @@ function New-PersonalSamples {
             [IO.File]::WriteAllText($language, '<NotepadPlus><UserLang name="Personal" ext="sample" udlVersion="2.1"><Settings/><KeywordLists/><Styles/></UserLang></NotepadPlus>')
             $draft
             $language
+        }
+        'audacity-custom' {
+            $data = "$env:APPDATA\audacity"
+            foreach ($name in 'pluginsettings.cfg','pluginregistry.cfg') {
+                $file = Join-Path $data $name
+                [IO.File]::AppendAllText($file, [Environment]::NewLine + '[personal]' + [Environment]::NewLine + 'enabled=0')
+                $file
+            }
+            Add-HistorySample "$data\audiocom_sync.db"
         }
         'sharex-custom' {
             $data = "$env:USERPROFILE\Documents\ShareX"
@@ -44,6 +53,17 @@ function New-PersonalSamples {
             $backup
             $uploaders
             $image
+            Add-HistorySample "$data\History.db"
+            $log = "$data\Logs\ShareX-Log-2024-05.txt"
+            [IO.File]::WriteAllText($log, 'Personal note deliberately saved under a plausible log name')
+            $log
         }
     }
+}
+
+function Add-HistorySample([string]$Path) {
+    if (!(Test-Path -LiteralPath $Path -PathType Leaf)) { throw 'Expected database missing' }
+    python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('CREATE TABLE personal (note TEXT)'); c.execute('INSERT INTO personal VALUES (?)',('synthetic record',)); c.commit(); c.close()" $Path
+    if ($LASTEXITCODE -ne 0) { throw 'Synthetic record failed' }
+    $Path
 }
