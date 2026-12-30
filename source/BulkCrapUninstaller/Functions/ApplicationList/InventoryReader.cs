@@ -75,7 +75,14 @@ internal sealed class InventoryReader<T>(string name, Action<Action> post) : IDi
             catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
-                post(ExceptionDispatchInfo.Capture(error).Throw);
+                var failure = ExceptionDispatchInfo.Capture(error);
+                if (ReferenceEquals(_current, request))
+                    post(() =>
+                    {
+                        if (ReferenceEquals(_current, request)) failure.Throw();
+                        else Trace.WriteLine(failure.SourceException);
+                    });
+                else Trace.WriteLine(error);
             }
             finally { lock (_gate) _cancelActive = null; }
         }
