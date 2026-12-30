@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
@@ -104,6 +103,8 @@ namespace BulkCrapUninstaller.Functions
                         options = wizard.Options;
                     }
 
+                    using var commands = new BatchCommands(options, _settings,
+                        static line => UninstallManager.ConfiguredCommand(line).StartAndWait());
                     var folders = taskEntries.Select(item => item.UninstallerEntry)
                         .Where(app => app.UninstallerKind == UninstallerType.SimpleDelete).ToList();
                     if (folders.Count > 0 && !CanScan(false)) return;
@@ -129,11 +130,11 @@ namespace BulkCrapUninstaller.Functions
                         _listView.InvalidateInventory();
                     }
 
-                    if (options.RunCommands && _settings.ExternalPreCommands.IsNotEmpty())
+                    if (commands.HasPreCommands)
                     {
                         var error = LoadingDialog.ShowDialog(
                             MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitlePreUninstallCommands,
-                            controller => RunExternalCommands(_settings.ExternalPreCommands, controller));
+                            commands.RunPreCommands);
                         if (error != null)
                         {
                             if (error is not null and not OperationCanceledException) PremadeDialogs.GenericError(error);
@@ -158,12 +159,12 @@ namespace BulkCrapUninstaller.Functions
                     if (!status.Aborted && !status.AllUninstallersList.Any(x => x.IsRunning))
                         OfferCleanup(status.AllUninstallersList, attempted, options.CleanProfileData);
 
-                    if (options.RunCommands && _settings.ExternalPostCommands.IsNotEmpty())
+                    if (commands.HasPostCommands)
                     {
                         _listView.InvalidateInventory();
                         var error = LoadingDialog.ShowDialog(
                             MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitlePostUninstallCommands,
-                            controller => RunExternalCommands(_settings.ExternalPostCommands, controller));
+                            commands.RunPostCommands);
                         if (error is not null and not OperationCanceledException) PremadeDialogs.GenericError(error);
                     }
                 }
@@ -519,30 +520,6 @@ namespace BulkCrapUninstaller.Functions
             var operation = _operations.TryEnter();
             if (operation == null) MessageBoxes.UninstallAlreadyRunning();
             return operation;
-        }
-
-        private static void RunExternalCommands(string commands, LoadingProgress controller)
-        {
-            var lines = commands.SplitNewlines(StringSplitOptions.RemoveEmptyEntries);
-            var failure = System.Text.CompositeFormat.Parse(Localisable.MessageBoxes_ExternalCommandFailed_Message);
-            for (var i = 0; i < lines.Length; i++)
-            {
-                controller.CancellationToken.ThrowIfCancellationRequested();
-                controller.Report(i, lines.Length);
-                var line = lines[i];
-                try
-                {
-                    var start = UninstallManager.ConfiguredCommand(line);
-                    var exit = start.StartAndWait();
-                    if (exit != 0) throw new IOException($"Exit code {exit}.");
-                }
-                catch (Exception ex) when (IsOperationFailure(ex))
-                {
-                    throw new IOException(string.Format(CultureInfo.CurrentCulture, failure, line)
-                        + Localisable.MessageBoxes_Error_details + ex.Message, ex);
-                }
-            }
-            controller.CancellationToken.ThrowIfCancellationRequested();
         }
     }
 }

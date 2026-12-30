@@ -225,7 +225,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         if (selected.Length == 0) return;
 
         var settings = Settings.Default;
-        var options = new UninstallOptions(settings.AdvancedSimulate, _restore.Enabled && _restore.Checked, settings.ExternalEnable,
+        var options = UninstallOptions.Capture(settings, _restore.Enabled && _restore.Checked,
             _profile.Enabled && _profile.Checked);
         var token = _lifetime.Token;
         _checking = true;
@@ -300,8 +300,12 @@ internal sealed class BeginUninstallTaskWizard : Form
 }
 
 internal readonly record struct UninstallOptions(bool Simulate, bool RestoreRequested, bool ExternalEnabled,
-    bool CleanProfileData = false)
+    bool CleanProfileData = false, string? PreCommands = null, string? PostCommands = null)
 {
+    internal static UninstallOptions Capture(Settings settings, bool restoreRequested, bool cleanProfileData) =>
+        new(settings.AdvancedSimulate, restoreRequested, settings.ExternalEnable, cleanProfileData,
+            settings.ExternalPreCommands, settings.ExternalPostCommands);
+
     internal bool RunCommands => !Simulate && ExternalEnabled;
     internal bool CanBegin(Func<bool> createRestorePoint) => Simulate || !RestoreRequested || createRestorePoint();
 }

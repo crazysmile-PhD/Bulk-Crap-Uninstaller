@@ -16,7 +16,7 @@ These sources motivate design decisions. They do not measure BCU. Automated test
 
 The first screen lists every chosen installation and the requested action. Use Space to include or exclude an item, Shift+Space for quiet mode and Alt+Up or Alt+Down to reorder. An unavailable action stays disabled. The count and estimated size reflect the active choices. Cancel has initial focus.
 
-Open related applications or settings only when needed. Both tabs return to review before any uninstaller can run. Suggestions begin unchecked. Returning to review preserves ordering and exclusions. An empty selection disables the start command. Simulation skips restore, external commands, automation and cleanup. Cancelling a requested restore point stops the operation.
+Open related applications or settings only when needed. Both tabs return to review before any uninstaller can run. Suggestions begin unchecked. Returning to review preserves ordering and exclusions. An empty selection disables the start command. Simulation skips restore, external commands, automation and cleanup. Cancelling a requested restore point stops the operation. The batch retains the external commands confirmed in the wizard. Editing a command skips that phase for this batch. Disabling external commands or enabling simulation cancels all remaining lines, even if re-enabled later. New commands take effect on the next confirmed batch.
 
 ## Reviewing leftovers
 
