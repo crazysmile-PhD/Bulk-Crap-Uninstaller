@@ -146,10 +146,12 @@ internal sealed partial class ModelListView<T>
     }
 
     private CellEventArgs<T>? _pressed;
+    private (CellEventArgs<T> Cell, bool Toggled)? _firstClick;
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left || e.Clicks == 1) _firstClick = null;
         var cell = HitCell(e.Location);
         ApplyPendingFilter();
         if (cell != null && Rows.IndexOf(cell.Model) < 0) cell = null;
@@ -168,6 +170,9 @@ internal sealed partial class ModelListView<T>
         if (IsRowCheck(cell) || (CheckOnRowClick && RowChecks && cell.Column.FollowLink == null &&
             cell.Column.PaintCell == null && cell.Column.SetChecked == null && ModifierKeys == Keys.None))
         {
+            // A double click includes the first mouse-up. Only undo an implicit
+            // row toggle, never a deliberate hit on the check target itself.
+            if (!IsRowCheck(cell) && CellDoubleClick != null) _firstClick = (cell, true);
             ToggleCheck(cell.Model);
         }
         else if (cell.Column.SetChecked != null)
@@ -177,6 +182,7 @@ internal sealed partial class ModelListView<T>
         }
         else if (ModifierKeys == Keys.None)
         {
+            if (CellDoubleClick != null) _firstClick = (cell, false);
             cell.Column.FollowLink?.Invoke(cell.Model);
             CellClick?.Invoke(this, cell);
         }
@@ -185,9 +191,15 @@ internal sealed partial class ModelListView<T>
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
         base.OnMouseDoubleClick(e);
+        var first = _firstClick;
+        _firstClick = null;
         if (e.Button != MouseButtons.Left || HitCell(e.Location) is not { } cell ||
             IsRowCheck(cell) || cell.Column.SetChecked != null || cell.Column.FollowLink != null ||
             cell.Column.PaintCell != null) return;
+        // A refresh may replace the row at the same mouse coordinates.
+        if (first is not { } click || !ReferenceEquals(click.Cell.Model, cell.Model) ||
+            click.Cell.Column != cell.Column) return;
+        if (click.Toggled) ToggleCheck(cell.Model);
         CellDoubleClick?.Invoke(this, cell);
     }
 

@@ -925,23 +925,26 @@ namespace BulkCrapUninstaller.Forms
 
         private void uninstallerObjectListView_CellDoubleClick(object? sender, CellEventArgs<ApplicationUninstallerEntry> e)
         {
-            if (uninstallerObjectListView.RowChecks && !uninstallerObjectListView.Rows.IsChecked(e.Model))
-                uninstallerObjectListView.SetChecks([e.Model]);
+            if (_listView.Snapshot == InventorySnapshot.Empty) return;
+            ActivateRow(uninstallerObjectListView, e.Model, Settings.Default.UninstallerListDoubleClickAction,
+                targets =>
+                {
+                    using var properties = new PropertiesWindow();
+                    properties.ShowPropertiesDialog(this, targets);
+                }, targets => _appUninstaller.RunUninstall(targets, false));
+        }
 
-            switch (Settings.Default.UninstallerListDoubleClickAction)
-            {
-                case UninstallerListDoubleClickAction.DoNothing:
-                    break;
-                case UninstallerListDoubleClickAction.OpenProperties:
-                    OpenProperties(sender, e);
-                    break;
-                case UninstallerListDoubleClickAction.Uninstall:
-                    RunLoudUninstall(sender, e);
-                    break;
-                default:
-                    return;
-            }
+        internal static void ActivateRow(ModelListView<ApplicationUninstallerEntry> list, ApplicationUninstallerEntry app,
+            UninstallerListDoubleClickAction action, Action<IReadOnlyList<ApplicationUninstallerEntry>> properties,
+            Action<IReadOnlyList<ApplicationUninstallerEntry>> uninstall)
+        {
+            if (action == UninstallerListDoubleClickAction.DoNothing) return;
+            list.ApplyPendingFilter();
+            if (list.Rows.IndexOf(app) < 0) return;
 
+            // Double click is a single-row action. Menu and toolbar commands use the batch.
+            if (action == UninstallerListDoubleClickAction.OpenProperties) properties([app]);
+            if (action == UninstallerListDoubleClickAction.Uninstall) uninstall([app]);
         }
 
         private void uninstallerObjectListView_CellRightClick(object? sender, CellEventArgs<ApplicationUninstallerEntry> e)

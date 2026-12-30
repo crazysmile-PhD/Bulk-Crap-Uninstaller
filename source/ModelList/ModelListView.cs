@@ -139,6 +139,7 @@ internal sealed partial class ModelListView<T> : ListView where T : class
 
     internal void SetObjects(IEnumerable<T> items, bool preserveState = false)
     {
+        _firstClick = null;
         Rows.Replace(items, preserveState);
         Rebuild(preserveState);
     }
@@ -300,6 +301,7 @@ internal sealed partial class ModelListView<T> : ListView where T : class
     internal void SetChecks(IEnumerable<T> items)
     {
         ApplyPendingFilter();
+        _firstClick = null;
         Rows.SetChecks(items);
         Invalidate();
         ChecksChanged?.Invoke(this, EventArgs.Empty);
