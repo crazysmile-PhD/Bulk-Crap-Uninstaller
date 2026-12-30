@@ -274,7 +274,9 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void UninstallProgressWindow_FormClosing(object? sender, FormClosingEventArgs e)
+        private void UninstallProgressWindow_FormClosing(object? sender, FormClosingEventArgs e) => HandleClosing(e);
+
+        internal void HandleClosing(FormClosingEventArgs e)
         {
             if (e.CloseReason == CloseReason.WindowsShutDown)
             {
@@ -282,16 +284,15 @@ namespace BulkCrapUninstaller.Forms
                 return;
             }
 
+            var run = _currentTargetStatus.CurrentRun;
             if (_currentTargetStatus.Finished || e.CloseReason != CloseReason.UserClosing) return;
 
             e.Cancel = true;
             if (_currentTargetStatus.Aborted) return;
-            if (MessageBoxes.TaskStopConfirmation(this) == MessageBoxes.PressedButton.Yes)
-            {
-                _currentTargetStatus.Aborted = true;
-                UpdatePowerRequest();
-                buttonClose.Enabled = false;
-            }
+            if (_actions.ConfirmStop(this)) _currentTargetStatus.TryAbort(run);
+            if (IsDisposed || Disposing) return;
+            UpdatePowerRequest();
+            RefreshProgress();
         }
 
         private void toolStripButtonSettings_Click(object? sender, EventArgs e)
@@ -397,6 +398,8 @@ namespace BulkCrapUninstaller.Forms
 
     internal sealed class ProgressActions
     {
+        internal Func<Form, bool> ConfirmStop { get; init; } =
+            owner => MessageBoxes.TaskStopConfirmation(owner) == MessageBoxes.PressedButton.Yes;
         internal Func<Form, IEnumerable<string>, bool> Retry { get; init; } = MessageBoxes.AskToRetryFailedQuietAsLoud;
         internal Action<Form> Completed { get; init; } = window =>
         {

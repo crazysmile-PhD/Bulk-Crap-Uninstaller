@@ -43,6 +43,22 @@ namespace UninstallTools.Uninstaller
             set { lock (_operationLock) { _aborted = value; Monitor.PulseAll(_operationLock); } }
         }
 
+        internal long CurrentRun
+        {
+            get { lock (_operationLock) return _run; }
+        }
+
+        internal bool TryAbort(long run)
+        {
+            lock (_operationLock)
+            {
+                if (_disposed || _finished || _aborted || _run != run) return false;
+                _aborted = true;
+                Monitor.PulseAll(_operationLock);
+                return true;
+            }
+        }
+
         public BulkUninstallConfiguration Configuration { get; }
 
         public bool Finished => _finished;
