@@ -124,4 +124,61 @@ public sealed class LoadingDialogCancellationTests
             else Assert.IsNull(result);
         }
     }
+
+    [STATestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-32")]
+    [DataRow(CloseReason.UserClosing)]
+    [DataRow(CloseReason.FormOwnerClosing)]
+    [DataRow(CloseReason.WindowsShutDown)]
+    [DataRow(CloseReason.ApplicationExitCall)]
+    [DataRow(CloseReason.TaskManagerClosing)]
+    public void AnInterruptedWorkerNeverReportsSuccess(CloseReason reason)
+    {
+        using var ready = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var done = new ManualResetEventSlim();
+        using var dialog = LoadingDialog.Show(null, "Test", progress =>
+        {
+            ready.Set();
+            try
+            {
+                if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
+                progress.CancellationToken.ThrowIfCancellationRequested();
+            }
+            finally { done.Set(); }
+        });
+        Exception? early;
+        try
+        {
+            PumpUntil(() => ready.IsSet);
+            Assert.IsTrue(ready.IsSet);
+            var closing = new FormClosingEventArgs(reason, false);
+            dialog.CancelOnClose(closing);
+            Assert.AreEqual(reason == CloseReason.UserClosing, closing.Cancel);
+            if (!closing.Cancel) dialog.Dispose();
+            early = dialog.Error;
+        }
+        finally
+        {
+            release.Set();
+            PumpUntil(() => done.IsSet && dialog.IsDisposed);
+        }
+        Assert.IsTrue(done.IsSet);
+        Assert.IsInstanceOfType<OperationCanceledException>(early);
+        Assert.IsInstanceOfType<OperationCanceledException>(dialog.Error);
+    }
+
+    [STATestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-32")]
+    public void OnlyACompletedWorkerCanCommitSuccess()
+    {
+        using var dialog = LoadingDialog.Show(null, "Test", _ => { });
+        var pending = dialog.Error;
+        PumpUntil(() => dialog.IsDisposed);
+        Assert.IsTrue(dialog.IsDisposed);
+        Assert.IsInstanceOfType<OperationCanceledException>(pending);
+        Assert.IsNull(dialog.Error);
+    }
 }
