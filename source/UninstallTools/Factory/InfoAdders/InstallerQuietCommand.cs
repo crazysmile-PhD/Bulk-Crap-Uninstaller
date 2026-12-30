@@ -8,7 +8,8 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
 {
     public void AddMissingInformation(ApplicationUninstallerEntry target)
     {
-        if (!enabled || target.QuietUninstallPossible) return;
+        if (!enabled || !string.IsNullOrWhiteSpace(target.QuietUninstallString) ||
+            Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(target)) return;
         var path = target.UninstallerFullFilename;
         var command = target.UninstallString?.Trim();
         if (string.IsNullOrEmpty(path) || string.IsNullOrEmpty(command) ||

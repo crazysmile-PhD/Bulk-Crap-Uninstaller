@@ -63,7 +63,6 @@ namespace UninstallTools.Factory.InfoAdders
             if (loadIcons) yield return new KnownNameIconGetter();
             yield return new MsiInfoAdder(cancellationToken);
             yield return new MsiUninstallStringGenerator();
-            yield return new QuietUninstallStringCopier();
             yield return new SimpleDeleteUninstallStringGenerator();
             yield return new UninstallerTypeAdder();
             yield return new VersionCleaner();
@@ -118,7 +117,8 @@ namespace UninstallTools.Factory.InfoAdders
 
         private static bool HasValidUninstaller(ApplicationUninstallerEntry target, IEnumerable<Guid> msiProducts)
         {
-            if (string.IsNullOrEmpty(target.UninstallerFullFilename))
+            if ((!target.CanUninstallInteractively && !target.QuietUninstallPossible) ||
+                string.IsNullOrEmpty(target.UninstallerFullFilename))
                 return false;
 
             bool isPathRooted;

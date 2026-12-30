@@ -60,11 +60,13 @@ namespace UninstallTools.Uninstaller
             if (entry.UninstallerKind == UninstallerType.SimpleDelete)
                 return CreateFolderStartInfo(entry, helpers, quiet);
 
+            if (!quiet && !entry.CanUninstallInteractively)
+                throw new NoWayToUninstallException(Properties.Localisation.UninstallError_NoInteractiveCommand);
             var command = quiet ? entry.QuietUninstallString : entry.UninstallString;
-            if (MsiCommand.IsHost(command) || (string.IsNullOrEmpty(command) && entry.CanGenerateMsiCommand))
+            if (MsiCommand.IsHost(command) || (string.IsNullOrWhiteSpace(command) && entry.CanGenerateMsiCommand))
             {
                 if (!entry.CanGenerateMsiCommand ||
-                    (!string.IsNullOrEmpty(command) && !MsiCommand.Targets(command, entry.BundleProviderKey)))
+                    (!string.IsNullOrWhiteSpace(command) && !MsiCommand.Targets(command, entry.BundleProviderKey)))
                     throw new NoWayToUninstallException();
                 return MsiProduct.CreateCommand(entry.BundleProviderKey, modify: false, quiet);
             }

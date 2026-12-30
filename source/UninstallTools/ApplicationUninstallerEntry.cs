@@ -64,11 +64,35 @@ namespace UninstallTools
             (!string.IsNullOrWhiteSpace(QuietUninstallString) && !Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(this));
 
         internal bool CanGenerateMsiCommand => UninstallerKind == UninstallerType.Msiexec &&
-            BundleProviderKey != Guid.Empty && (!UninstallPossible || MsiCommand.Targets(UninstallString, BundleProviderKey));
+            BundleProviderKey != Guid.Empty && (string.IsNullOrWhiteSpace(DiscoveryCommand) ||
+                MsiCommand.Targets(DiscoveryCommand, BundleProviderKey));
+
+        // A quiet-only registration still identifies the executable for discovery and merging.
+        // Never use this fallback for an interactive launch.
+        internal string? DiscoveryCommand => string.IsNullOrWhiteSpace(UninstallString) ? QuietUninstallString : UninstallString;
+
+        internal bool CanUninstallInteractively => UninstallPossible || CanGenerateMsiCommand;
 
         [XmlIgnore]
         [MemberNotNullWhen(true, nameof(UninstallString))]
-        public bool UninstallPossible => !string.IsNullOrWhiteSpace(UninstallString);
+        public bool UninstallPossible
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(UninstallString)) return false;
+                // These commands are rebuilt from their own identities at launch.
+                if (Package != null || CanGenerateMsiCommand || UninstallerKind is UninstallerType.StoreApp or
+                    UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.SimpleDelete) return true;
+                var needsPrompt = Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(this);
+                if (!needsPrompt && string.IsNullOrWhiteSpace(QuietUninstallString)) return true;
+                if (!ProcessStartCommand.TryParse(UninstallString, out var normal)) return false;
+                // Only trust the plain editor uninstaller. Do not try to strip vendor switches.
+                if (needsPrompt && normal.Arguments.Length != 0) return false;
+                return !ProcessStartCommand.TryParse(QuietUninstallString, out var silent) ||
+                    !string.Equals(normal.FileName, silent.FileName, StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(normal.Arguments, silent.Arguments, StringComparison.Ordinal);
+            }
+        }
 
         [XmlElement("AboutUrl")]
         public string? WebsiteText { get; set; }
@@ -137,7 +161,17 @@ namespace UninstallTools
 
         public string? Publisher { get; set; }
 
-        public string? QuietUninstallString { get; set; }
+        public string? QuietUninstallString
+        {
+            get;
+            set
+            {
+                if (field == value) return;
+                field = value;
+                if (string.IsNullOrWhiteSpace(UninstallString))
+                    UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(value);
+            }
+        }
 
         public string? GetCacheId()
         {
@@ -193,7 +227,7 @@ namespace UninstallTools
             {
                 if (field == value) return;
                 field = value;
-                UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(value);
+                UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(DiscoveryCommand);
             }
         }
 

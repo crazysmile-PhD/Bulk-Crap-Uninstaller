@@ -468,4 +468,7 @@
     <value>Custom Note</value>
   </data>
   <data name="UninstallStatus_Unconfirmed" xml:space="preserve"><value>Unconfirmed</value></data>
+  <data name="UninstallError_NoInteractiveCommand" xml:space="preserve">
+    <value>No verified interactive command. Use the vendor's uninstaller.</value>
+  </data>
 </root>

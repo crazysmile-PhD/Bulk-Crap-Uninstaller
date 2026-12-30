@@ -74,8 +74,8 @@ namespace UninstallTools.Factory
             target.IsProtected |= source.IsProtected;
             target.SystemComponent |= source.SystemComponent;
 
-            if ((!target.UninstallPossible || target.UninstallerKind == UninstallerType.SimpleDelete) &&
-                source.UninstallPossible && source.UninstallerKind != UninstallerType.SimpleDelete)
+            if ((string.IsNullOrWhiteSpace(target.DiscoveryCommand) || target.UninstallerKind == UninstallerType.SimpleDelete) &&
+                !string.IsNullOrWhiteSpace(source.DiscoveryCommand) && source.UninstallerKind != UninstallerType.SimpleDelete)
             {
                 target.UninstallerKind = source.UninstallerKind;
                 target.UninstallString = source.UninstallString;
@@ -85,7 +85,7 @@ namespace UninstallTools.Factory
                 target.ModifyPath = source.ModifyPath;
                 target.BundleProviderKey = source.BundleProviderKey;
             }
-            else if (!target.UninstallPossible && !source.UninstallPossible)
+            else if (string.IsNullOrWhiteSpace(target.DiscoveryCommand) && string.IsNullOrWhiteSpace(source.DiscoveryCommand))
             {
                 if (target.UninstallerKind == UninstallerType.Unknown) target.UninstallerKind = source.UninstallerKind;
                 if (target.BundleProviderKey == Guid.Empty) target.BundleProviderKey = source.BundleProviderKey;

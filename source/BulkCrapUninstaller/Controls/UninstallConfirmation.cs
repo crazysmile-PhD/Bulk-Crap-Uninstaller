@@ -28,7 +28,12 @@ internal sealed class UninstallConfirmation : UserControl
         internal bool CanUninstall => Entry.CurrentStatus == UninstallStatus.Waiting;
         internal bool CanUseQuiet => Enabled && Entry.UninstallerEntry.QuietUninstallPossible;
         internal string Caption => CanUninstall ? Entry.UninstallerEntry.DisplayName
-            : $"{Entry.UninstallerEntry.DisplayName} ({Entry.CurrentStatus.GetLocalisedName()})";
+            : $"{Entry.UninstallerEntry.DisplayName} ({Reason})";
+
+        private string Reason => Entry.CurrentStatus == UninstallStatus.Invalid &&
+            !Entry.UninstallerEntry.CanUninstallInteractively && !string.IsNullOrWhiteSpace(Entry.UninstallerEntry.QuietUninstallString)
+            ? UninstallTools.Properties.Localisation.UninstallError_NoInteractiveCommand
+            : Entry.CurrentStatus.GetLocalisedName();
     }
 
     internal event EventHandler? ChoicesChanged;
@@ -47,7 +52,8 @@ internal sealed class UninstallConfirmation : UserControl
         var quiet = new ModelColumn<Choice>
         {
             Text = Caption("olvColumnQuiet"), Width = LogicalToDeviceUnits(100),
-            Value = row => row.CanUseQuiet && row.Entry.IsSilentPossible, CanCheck = row => row.CanUseQuiet,
+            Value = row => row.CanUseQuiet && row.Entry.IsSilentPossible,
+            CanCheck = row => row.CanUseQuiet && row.Entry.UninstallerEntry.CanUninstallInteractively,
             SetChecked = (row, value) => { row.Entry.IsSilentPossible = value; ChoicesChanged?.Invoke(this, EventArgs.Empty); }
         };
         _list.AccessibleName = Caption("olvColumnName");
@@ -89,14 +95,22 @@ internal sealed class UninstallConfirmation : UserControl
             {
                 var app = previous.Entry.UninstallerEntry;
                 if (!pending.Remove(app)) continue;
-                var status = Status(app, allowProtected);
-                rows.Add(previous.Entry.CurrentStatus == status ? previous :
-                    new Choice(new BulkUninstallEntry(app, false, status)) { Enabled = false });
+                var status = Status(app, allowProtected, quiet);
+                if (previous.Entry.CurrentStatus == status)
+                {
+                    rows.Add(previous);
+                    continue;
+                }
+
+                // A change in protection requires a fresh selection. A quiet-only row
+                // cannot switch modes, so retain the explicitly requested quiet action.
+                var quietOnly = quiet && app.QuietUninstallPossible && !app.CanUninstallInteractively;
+                rows.Add(new Choice(new BulkUninstallEntry(app, quietOnly, status)) { Enabled = false });
             }
         }
         foreach (var app in pending)
         {
-            var status = Status(app, allowProtected);
+            var status = Status(app, allowProtected, quiet);
             rows.Add(new Choice(new BulkUninstallEntry(app, quiet && app.QuietUninstallPossible, status)));
         }
 
@@ -105,8 +119,8 @@ internal sealed class UninstallConfirmation : UserControl
         ChoicesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static UninstallStatus Status(ApplicationUninstallerEntry app, bool allowProtected) =>
-        !app.IsValid ? UninstallStatus.Invalid :
+    private static UninstallStatus Status(ApplicationUninstallerEntry app, bool allowProtected, bool quiet) =>
+        !app.IsValid || (!app.CanUninstallInteractively && !(quiet && app.QuietUninstallPossible)) ? UninstallStatus.Invalid :
         app.IsProtected && !allowProtected ? UninstallStatus.Protected : UninstallStatus.Waiting;
 
     private void SortByTask() =>

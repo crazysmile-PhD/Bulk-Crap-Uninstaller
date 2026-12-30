@@ -13,7 +13,8 @@ public sealed class BulkUninstallOutcomeTests
 {
     private static BulkUninstallEntry Entry(UninstallerType kind, bool quiet = false,
         UninstallStatus status = UninstallStatus.Waiting) =>
-        new(new ApplicationUninstallerEntry { UninstallerKind = kind, QuietUninstallString = "synthetic-quiet" },
+        new(new ApplicationUninstallerEntry
+            { UninstallerKind = kind, UninstallString = "synthetic.exe", QuietUninstallString = "synthetic.exe /quiet" },
             quiet, status);
 
     private static BulkUninstallEntry.RunUninstallerOptions Options(bool simulate = false, bool retry = true) =>

@@ -23,6 +23,6 @@ namespace UninstallTools.Factory.InfoAdders
 
         public bool CanRun(ApplicationUninstallerEntry entry) =>
             entry.UninstallerKind == UninstallerType.SimpleDelete && !entry.IsProtected &&
-            !string.IsNullOrEmpty(entry.ConfirmedInstallLocation) && !entry.UninstallPossible && !entry.QuietUninstallPossible;
+            !string.IsNullOrEmpty(entry.ConfirmedInstallLocation) && string.IsNullOrWhiteSpace(entry.DiscoveryCommand);
     }
 }

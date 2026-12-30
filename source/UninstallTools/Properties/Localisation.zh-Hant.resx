@@ -466,4 +466,7 @@
     <value>直接從已知的資料夾裡面尋找</value>
   </data>
   <data name="UninstallStatus_Unconfirmed" xml:space="preserve"><value>未確認</value></data>
+  <data name="UninstallError_NoInteractiveCommand" xml:space="preserve">
+    <value>無法確認互動式卸載命令，請使用原廠卸載程式。</value>
+  </data>
 </root>

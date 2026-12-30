@@ -77,7 +77,8 @@ namespace UninstallTools.Uninstaller
         }
 
         public bool CanRunInteractively =>
-            (CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Failed or UninstallStatus.Skipped) && !IsRunning;
+            (CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Failed or UninstallStatus.Skipped) &&
+            !IsRunning && UninstallerEntry.CanUninstallInteractively;
 
         public bool TryQueueInteractive()
         {

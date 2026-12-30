@@ -9,7 +9,7 @@ namespace UninstallTools.Factory.InfoAdders
             if (!target.CanGenerateMsiCommand)
                 return;
 
-            if (string.IsNullOrEmpty(target.UninstallString))
+            if (string.IsNullOrWhiteSpace(target.UninstallString))
                 target.UninstallString = UninstallManager.GetMsiString(target.BundleProviderKey,
                     MsiUninstallModes.Uninstall);
 

@@ -90,6 +90,11 @@ codes, notes, paths to remove and ownership are always obtained independently.
 sequence of adders. `CreateDefaultInfoAdders` preserves equal-priority ordering.
 The opt-in installer rule recognizes bare NSIS or Inno Setup executables and
 adds documented silent switches. Existing vendor commands take precedence.
+A quiet-only command can identify a product during discovery, but is never
+copied to the ordinary command. Review and interactive retries require a
+separate action or a command built from a validated Windows Installer product.
+For a Notepad++ registration requiring a profile prompt, accept only the plain
+interactive executable. If unavailable, use the vendor's uninstaller.
 Steam and Oculus require their own client confirmation. Ordinary lists use
 reported sizes. An explicit size request measures each eligible directory
 once per scan and skips reparse points.

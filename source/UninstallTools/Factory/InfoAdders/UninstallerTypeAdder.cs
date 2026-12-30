@@ -14,9 +14,7 @@ namespace UninstallTools.Factory.InfoAdders
             if (target.UninstallerKind != UninstallerType.Unknown)
                 return;
 
-            var uninstallString = !string.IsNullOrEmpty(target.UninstallString)
-                ? target.UninstallString
-                : target.QuietUninstallString;
+            var uninstallString = target.DiscoveryCommand;
 
             if (!string.IsNullOrEmpty(uninstallString))
             {
@@ -33,7 +31,7 @@ namespace UninstallTools.Factory.InfoAdders
 
         public bool CanRun(ApplicationUninstallerEntry entry) =>
             entry.UninstallerKind == UninstallerType.Unknown &&
-            (entry.UninstallPossible || entry.QuietUninstallPossible || !string.IsNullOrEmpty(entry.InstallLocation));
+            (!string.IsNullOrWhiteSpace(entry.DiscoveryCommand) || !string.IsNullOrEmpty(entry.InstallLocation));
 
         internal static bool IsInnoUninstaller(string file)
         {
