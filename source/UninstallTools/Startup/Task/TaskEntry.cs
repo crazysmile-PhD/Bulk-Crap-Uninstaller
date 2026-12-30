@@ -38,8 +38,10 @@ public sealed class TaskEntry : StartupEntryBase
 
     public override void CreateBackup(string backupPath)
     {
-        var name = PathTools.SanitizeFileName(ParentShortName + " - " + EntryLongName) + ".xml";
-        LocalFile.Replace(Path.Combine(backupPath, name), stream =>
+        var name = PathTools.SanitizeFileName(ParentShortName + " - " + EntryLongName);
+        // Leave room for the extension and a collision suffix within a Windows file name.
+        if (name.Length > 235) name = name[..(char.IsHighSurrogate(name[234]) ? 234 : 235)];
+        LocalFile.CreateUnique(Path.Combine(backupPath, name + ".xml"), stream =>
         {
             using var output = new StreamWriter(stream, Encoding.Unicode, leaveOpen: true);
             output.Write(_registration.Xml);
