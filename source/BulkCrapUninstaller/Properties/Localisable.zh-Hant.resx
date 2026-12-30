@@ -596,6 +596,9 @@
   <data name="CleanupNotStarted" xml:space="preserve">
     <value>尚未開始 — {0}</value>
   </data>
+  <data name="UninstallWaitingOnLocation" xml:space="preserve">
+    <value>正在等待安裝目錄內的程序。可按「略過」停止追蹤。等候超過 5 分鐘會標示為未確認。</value>
+  </data>
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>上次深度掃描找到 {0} 項，已移除 {1} 項</value>
   </data>

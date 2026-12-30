@@ -624,6 +624,9 @@
   <data name="CleanupNotStarted" xml:space="preserve">
     <value>尚未开始 — {0}</value>
   </data>
+  <data name="UninstallWaitingOnLocation" xml:space="preserve">
+    <value>正在等待安装目录内的进程。可按“跳过”停止跟踪。等待超过 5 分钟会标为未确认。</value>
+  </data>
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>上次深度扫描找到 {0} 项，已移除 {1} 项</value>
   </data>

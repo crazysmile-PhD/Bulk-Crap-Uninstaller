@@ -626,6 +626,9 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="CleanupNotStarted" xml:space="preserve">
     <value>Not started — {0}</value>
   </data>
+  <data name="UninstallWaitingOnLocation" xml:space="preserve">
+    <value>Waiting for a process in the installation folder. Skip to stop tracking. After 5 minutes the result remains unconfirmed.</value>
+  </data>
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>Last deep scan · {0} found · {1} removed</value>
   </data>

@@ -86,7 +86,9 @@ namespace BulkCrapUninstaller.Forms
             };
 
             olvColumnName.Value = entry => entry.UninstallerEntry.DisplayName;
-            olvColumnStatus.Value = entry => entry.CurrentError is { } error
+            olvColumnStatus.Value = entry => entry.WaitingOnLocation
+                ? Localisable.UninstallWaitingOnLocation
+                : entry.CurrentError is { } error
                 ? string.Concat(entry.CurrentStatus.GetLocalisedName(), " - ", error.Message)
                 : entry.CurrentStatus.GetLocalisedName();
             olvColumnIsSilent.Value = entry => entry.IsSilentPossible.ToYesNo();
@@ -221,6 +223,16 @@ namespace BulkCrapUninstaller.Forms
             SystemSounds.Exclamation.Play();
         }
 
+        internal static string ActiveProcessSummary(IList<BulkUninstallEntry> entries)
+        {
+            var names = string.Join("; ", entries.Where(entry => entry.IsRunning)
+                .Select(entry => entry.UninstallerEntry.DisplayName));
+            // The status column can be too narrow to show how to leave this wait.
+            return entries.Any(entry => entry.WaitingOnLocation)
+                ? names + Environment.NewLine + Localisable.UninstallWaitingOnLocation
+                : names;
+        }
+
         private void OnTaskUpdated()
         {
             SuspendLayout();
@@ -234,12 +246,8 @@ namespace BulkCrapUninstaller.Forms
                 sleepTimer.Stop();
 
                 var progress = uninstList.Count(x => x.CurrentStatus is not (UninstallStatus.Waiting or UninstallStatus.Uninstalling or UninstallStatus.Paused));
-                var statusString = string.Join("; ",
-                    uninstList.Where(x1 => x1.CurrentStatus == UninstallStatus.Uninstalling)
-                        .Select(x2 => x2.UninstallerEntry.DisplayName));
-
                 label1.Text = string.Format(CultureInfo.CurrentCulture, "{0} {1}/{2}: {3}",
-                    Localisable.UninstallProgressWindow_Uninstalling, progress, uninstList.Count, statusString);
+                    Localisable.UninstallProgressWindow_Uninstalling, progress, uninstList.Count, ActiveProcessSummary(uninstList));
 
                 buttonClose.Text = Buttons.ButtonCancel;
                 progressBar1.Value = progress;

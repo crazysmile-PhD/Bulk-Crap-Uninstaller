@@ -27,6 +27,8 @@ namespace UninstallTools.Uninstaller
 
         private bool _retry;
         private volatile bool _stopWaiting;
+        private volatile bool _waitingOnLocation;
+        internal bool WaitingOnLocation => _waitingOnLocation;
 
         internal event Action? Changed;
 
@@ -167,7 +169,7 @@ namespace UninstallTools.Uninstaller
 
         public bool CanSkip => CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Paused ||
             (IsRunning &&
-             UninstallerEntry.UninstallerKind != UninstallerType.Msiexec && !_stopWaiting);
+             (UninstallerEntry.UninstallerKind != UninstallerType.Msiexec || _waitingOnLocation) && !_stopWaiting);
 
         public void SkipWaiting()
         {
@@ -222,11 +224,7 @@ namespace UninstallTools.Uninstaller
                 using var launcher = UninstallerEntry.RunUninstaller(UseQuietCommand(options), simulate: false);
                 if (launcher == null) return;
                 using var watch = new UninstallProcessWatch(launcher, existing, NamesOfIgnoredProcesses);
-                while (!_stopWaiting && watch.Refresh(vendor, directory))
-                {
-                    for (var i = 0; i < 5 && !_stopWaiting; i++)
-                        if (watch.WaitForExit(200)) break;
-                }
+                WaitForProcesses(options, () => watch.Poll(vendor, directory), watch.WaitForExit, TimeProvider.System);
                 if (!_stopWaiting && launcher.HasExited) exitCode = launcher.ExitCode;
             }
             catch (Exception ex) when (ExternalFailure.Deployment(ex) ||
@@ -240,6 +238,39 @@ namespace UninstallTools.Uninstaller
                 CompleteAttempt(options, exitCode, error);
                 Changed?.Invoke();
             }
+        }
+
+        internal void WaitForProcesses(RunUninstallerOptions options, Func<ProcessWait> poll,
+            Func<int, bool> waitForExit, TimeProvider clock)
+        {
+            // A new executable under the same directory may belong to the product,
+            // but it may also be a resident unrelated to this attempt. Bound only
+            // this fallback. Never kill it or turn a detached attempt into success.
+            long? since = null;
+            try
+            {
+                while (!_stopWaiting)
+                {
+                    var state = poll();
+                    if (state == ProcessWait.Exited) return;
+                    var pathOnly = state == ProcessWait.SameDirectory;
+                    if (_waitingOnLocation != pathOnly)
+                    {
+                        _waitingOnLocation = pathOnly;
+                        since = pathOnly ? clock.GetTimestamp() : null;
+                        Changed?.Invoke();
+                    }
+                    if (since is { } start && (options.Owner?.Aborted == true ||
+                        clock.GetElapsedTime(start) >= TimeSpan.FromMinutes(5)))
+                    {
+                        _stopWaiting = true;
+                        return;
+                    }
+                    for (var i = 0; i < 5 && !_stopWaiting; i++)
+                        if (waitForExit(200)) break;
+                }
+            }
+            finally { _waitingOnLocation = false; }
         }
 
         internal void CompleteAttempt(RunUninstallerOptions options, int? exitCode, Exception? error = null,
