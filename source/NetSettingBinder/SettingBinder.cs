@@ -82,25 +82,28 @@ namespace Klocman.Binding.Settings
             ArgumentNullException.ThrowIfNull(unregisterEvent);
             var property = ReflectionTools.GetPropertyInfo(targetSetting);
 
+            var updating = false;
+
             void CheckedChanged(object? x, EventArgs y)
             {
-                property.SetValue(Settings, getter(), null);
+                if (!updating) property.SetValue(Settings, getter(), null);
             }
-
-            registerEvent(CheckedChanged);
 
             void SettingChanged(object? x, SettingChangedEventArgs<T> y)
             {
                 var remoteValue = getter();
                 if ((remoteValue != null && !remoteValue.Equals(y.NewValue)) || (remoteValue == null && y.NewValue != null))
                 {
-                    unregisterEvent(CheckedChanged);
-                    setter(y.NewValue);
-                    registerEvent(CheckedChanged);
+                    var previous = updating;
+                    updating = true;
+                    try { setter(y.NewValue); }
+                    finally { updating = previous; }
                 }
             }
 
-            Subscribe(SettingChanged, targetSetting, tag);
+            var entry = new SettingChangedHandlerEntry<T>(SettingChanged, tag, () => unregisterEvent(CheckedChanged));
+            registerEvent(CheckedChanged);
+            _eventEntries.Add(new KeyValuePair<string, ISettingChangedHandlerEntry>(property.Name, entry));
         }
 
         public void Subscribe<TProperty, TPropertyClass>(TPropertyClass targetClass,
@@ -122,7 +125,10 @@ namespace Klocman.Binding.Settings
 
         public void RemoveHandlers(object groupTag)
         {
-            _eventEntries.RemoveAll(pair => Equals(pair.Value.Tag, groupTag));
+            // Detach after removal. Control event accessors can re-enter this binder.
+            foreach (var pair in _eventEntries)
+                if (Equals(pair.Value.Tag, groupTag) && _eventEntries.Remove(pair))
+                    pair.Value.Detach();
         }
 
         public void SendUpdates()

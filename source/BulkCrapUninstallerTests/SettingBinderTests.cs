@@ -37,6 +37,64 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual(0, registrations);
         }
 
+        [TestMethod]
+        [TestCategory("P2Regression")]
+        [TestCategory("BCU-30")]
+        [DataRow(false)]
+        [DataRow(true)]
+        public void AFailedSetterRestoresWritebackExactlyOnceUnlessRemoved(bool remove)
+        {
+            var settings = new TestSettings();
+            var binder = new SettingBinder<TestSettings>(settings);
+            EventHandler? changed = null;
+            var text = string.Empty;
+            var setterCalls = 0;
+            var writes = 0;
+            settings.PropertyChanged += (_, _) => writes++;
+            binder.Bind<string>(value =>
+            {
+                if (++setterCalls == 1)
+                {
+                    if (remove) binder.RemoveHandlers(this);
+                    throw new InvalidOperationException();
+                }
+                text = value;
+                changed?.Invoke(this, EventArgs.Empty);
+            }, () => text, h => changed += h, h => changed -= h, x => x.Text, this);
+            Assert.ThrowsExactly<InvalidOperationException>(() => binder.SendUpdates(this));
+            text = "edit";
+            changed?.Invoke(this, EventArgs.Empty);
+            Assert.AreEqual(remove ? "initial" : text, settings.Text);
+            Assert.AreEqual(remove ? 0 : 1, writes);
+            settings.Text = "updated";
+            Assert.AreEqual(remove ? "edit" : "updated", text);
+            Assert.AreEqual(remove ? 1 : 2, writes);
+            Assert.AreEqual(remove ? 0 : 1, changed?.GetInvocationList().Length ?? 0);
+            binder.RemoveHandlers(this);
+            Assert.IsNull(changed);
+        }
+
+        [TestMethod]
+        [TestCategory("P2Regression")]
+        [TestCategory("BCU-30")]
+        public void RemovingATagDuringSuccessfulWritebackDoesNotResubscribe()
+        {
+            var settings = new TestSettings();
+            var binder = new SettingBinder<TestSettings>(settings);
+            EventHandler? changed = null;
+            var text = string.Empty;
+            binder.Bind<string>(value =>
+            {
+                text = value;
+                binder.RemoveHandlers(this);
+            }, () => text, h => changed += h, h => changed -= h, x => x.Text, this);
+            binder.SendUpdates(this);
+            Assert.AreEqual("initial", text);
+            Assert.IsNull(changed);
+            settings.Text = "after";
+            Assert.AreEqual("initial", text);
+        }
+
         private sealed class TestSettings : ApplicationSettingsBase
         {
             [UserScopedSetting]
