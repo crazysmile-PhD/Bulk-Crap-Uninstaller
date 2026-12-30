@@ -177,7 +177,12 @@ internal sealed partial class StartupManagerWindow : Form
         var items = Selection;
         if (_loading || !CanEdit(items, Properties.Settings.Default.AdvancedSimulate)) return;
         foreach (var item in items)
-            if (!TryAction(() => action(item))) break;
+            if (!TryAction(() => action(item)))
+            {
+                // A failed move can have been interrupted by a concurrent change.
+                ReloadItems(this, EventArgs.Empty);
+                return;
+            }
         UpdateList();
     }
 

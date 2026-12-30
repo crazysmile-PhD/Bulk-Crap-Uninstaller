@@ -471,4 +471,7 @@
   <data name="UninstallError_NoInteractiveCommand" xml:space="preserve">
     <value>No verified interactive command. Use the vendor's uninstaller.</value>
   </data>
+  <data name="Startup_MoveRollbackFailed" xml:space="preserve">
+    <value>The move of {0} failed and the destination could not be fully restored. Check the source ({1}) and destination ({2}) before retrying.</value>
+  </data>
 </root>

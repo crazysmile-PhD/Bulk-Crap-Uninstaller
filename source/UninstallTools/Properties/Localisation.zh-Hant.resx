@@ -469,4 +469,7 @@
   <data name="UninstallError_NoInteractiveCommand" xml:space="preserve">
     <value>無法確認互動式卸載命令，請使用原廠卸載程式。</value>
   </data>
+  <data name="Startup_MoveRollbackFailed" xml:space="preserve">
+    <value>無法搬移 {0}，也無法完整還原目的地。請先檢查來源（{1}）與目的地（{2}）再重試。</value>
+  </data>
 </root>

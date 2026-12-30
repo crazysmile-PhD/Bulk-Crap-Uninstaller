@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Klocman;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -14,7 +15,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class StartupSafetyTests
 {
-    private readonly string _root = @"Software\BCUStartupTests\" + Guid.NewGuid().ToString("N");
+    private readonly string _root = @"Software\BCUStartupTests." + Guid.NewGuid().ToString("N");
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("bcu-shortcut-");
     private const string Name = "Fixture";
     private const string Command = @"C:\Fixture\test.exe --test";
@@ -165,5 +166,202 @@ public sealed class StartupSafetyTests
         Assert.IsNotNull(command);
         Assert.AreEqual(@"C:\Fixture\app.exe", command.FileName);
         Assert.AreEqual("--test", command.Arguments);
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public void AFailedSourceRemovalRevertsOnlyNewRegistryValues(bool disabled, bool existingApproval)
+    {
+        var source = Point("Source");
+        var target = Point("Target");
+        using var from = RegistryTools.CreateSubKeyRecursively(source.Path);
+        from.SetValue(Name, Command, RegistryValueKind.ExpandString);
+        using var state = RegistryTools.CreateSubKeyRecursively(target.ApprovalPath);
+        byte[] prior = [3, 7, 5, 3];
+        if (existingApproval) state.SetValue(Name, prior);
+        var item = Read(source);
+        item.Disabled = disabled;
+        var failure = new IOException("source removal failed");
+        var error = Assert.Throws<IOException>(() => StartupEntryManager.Move(item, target, _ =>
+        {
+            Assert.AreEqual(disabled, Read(target).Disabled);
+            throw failure;
+        }));
+        Assert.AreSame(failure, error);
+        Assert.AreSame(source, item.Point);
+        Assert.AreEqual(Command, Read(source).RawValue);
+        using var dest = RegistryTools.OpenRegistryKey(target.Path);
+        Assert.IsNull(dest?.GetValue(Name));
+        if (existingApproval) CollectionAssert.AreEqual(prior, (byte[])state.GetValue(Name)!);
+        else Assert.IsNull(state.GetValue(Name));
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void FailedMoveNeverDeletesReplacedRegistryData(bool approvalChanged)
+    {
+        var source = Point("Source");
+        var target = Point("Target");
+        using var from = RegistryTools.CreateSubKeyRecursively(source.Path);
+        from.SetValue(Name, Command);
+        var item = Read(source);
+        item.Disabled = true;
+        using var dest = RegistryTools.CreateSubKeyRecursively(target.Path);
+        using var state = RegistryTools.CreateSubKeyRecursively(target.ApprovalPath);
+        byte[] newer = [3, 4, 5, 6];
+        var error = Assert.Throws<IOException>(() => StartupEntryManager.Move(item, target, _ =>
+        {
+            if (approvalChanged) state.SetValue(Name, newer);
+            else dest.SetValue(Name, "replacement");
+            throw new IOException("source removal failed");
+        }));
+        Assert.AreSame(source, item.Point);
+        Assert.AreEqual(Command, from.GetValue(Name));
+        if (approvalChanged)
+        {
+            CollectionAssert.AreEqual(newer, (byte[])state.GetValue(Name)!);
+            Assert.IsNull(dest.GetValue(Name));
+        }
+        else Assert.AreEqual("replacement", dest.GetValue(Name));
+        Assert.Contains(source.Path, error.Message);
+        Assert.Contains(target.Path, error.Message);
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    public void InvalidExistingApprovalIsNeverOverwritten()
+    {
+        var source = Point("Source");
+        var target = Point("Target");
+        using var from = RegistryTools.CreateSubKeyRecursively(source.Path);
+        from.SetValue(Name, Command);
+        using var state = RegistryTools.CreateSubKeyRecursively(target.ApprovalPath);
+        state.SetValue(Name, "unknown state");
+        var item = Read(source);
+        item.Disabled = true;
+        Assert.Throws<IOException>(() => StartupEntryManager.Move(item, target));
+        Assert.AreEqual("unknown state", state.GetValue(Name));
+        Assert.AreEqual(Command, from.GetValue(Name));
+    }
+
+    private (StartupEntry Item, StartupPointData Target, string From, string To) Shortcut()
+    {
+        var folder = _folder.CreateSubdirectory("left").FullName;
+        var destination = _folder.CreateSubdirectory("right").FullName;
+        var marker = Path.Combine(_folder.FullName, "empty.txt");
+        File.WriteAllText(marker, "");
+        const string name = "example.lnk";
+        var path = Path.Combine(folder, name);
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true)!)!;
+        try
+        {
+            dynamic link = shell.CreateShortcut(path);
+            try { link.TargetPath = marker; link.Save(); }
+            finally { Marshal.ReleaseComObject(link); }
+        }
+        finally { Marshal.ReleaseComObject(shell); }
+        var source = Point("Source") with { IsRegKey = false, Path = folder };
+        var target = Point("Target") with { IsRegKey = false, Path = destination };
+        return (Read(source), target, path, Path.Combine(destination, name));
+    }
+
+    [STATestMethod]
+    [TestCategory("P1Regression")]
+    public void AReadLockOnTheSourceCannotLeaveADuplicateShortcut()
+    {
+        var (item, target, from, to) = Shortcut();
+        var original = item.Point;
+        using (File.Open(from, FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.Throws<IOException>(() => StartupEntryManager.Move(item, target));
+        Assert.AreSame(original, item.Point);
+        Assert.IsTrue(item.StillExists());
+        Assert.IsFalse(File.Exists(to));
+        Assert.IsEmpty(Directory.GetFileSystemEntries(target.Path));
+
+        StartupEntryManager.Move(item, target);
+        Assert.AreSame(target, item.Point);
+        Assert.IsTrue(item.StillExists());
+        Assert.IsFalse(File.Exists(from));
+        Assert.AreEqual(item.RawValue, Read(target).RawValue);
+    }
+
+    [STATestMethod]
+    [TestCategory("P1Regression")]
+    public void VerificationFailureUndoesTheCopiedShortcutAndNewDisabledState()
+    {
+        var (item, target, from, to) = Shortcut();
+        var stale = new StartupEntry(item.Point, item.EntryLongName, "different command",
+            item.ValueKind, true, item.Shortcut);
+        Assert.Throws<IOException>(() => StartupEntryManager.Move(stale, target));
+        Assert.IsTrue(File.Exists(from));
+        Assert.IsFalse(File.Exists(to));
+        using var state = RegistryTools.OpenRegistryKey(target.ApprovalPath);
+        Assert.IsNull(state?.GetValue(item.EntryLongName));
+    }
+
+    [STATestMethod]
+    [TestCategory("P1Regression")]
+    public void RollbackNeverRemovesSomeoneElsesReplacementShortcut()
+    {
+        var (item, target, from, to) = Shortcut();
+        var original = item.Point;
+        var error = Assert.Throws<IOException>(() => StartupEntryManager.Move(item, target, _ =>
+        {
+            File.Move(to, Path.Combine(_folder.FullName, "moved.lnk"));
+            File.WriteAllText(to, "replacement");
+            throw new IOException("source removal failed");
+        }));
+        Assert.IsTrue(File.Exists(from));
+        Assert.AreSame(original, item.Point);
+        Assert.AreEqual("replacement", File.ReadAllText(to));
+        Assert.Contains(original.Path, error.Message);
+        Assert.Contains(target.Path, error.Message);
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    public void AnIndependentlyRemovedSourceCannotCostTheOnlyRemainingCopy()
+    {
+        var source = Point("Source");
+        var target = Point("Target");
+        using var from = RegistryTools.CreateSubKeyRecursively(source.Path);
+        from.SetValue(Name, Command);
+        var item = Read(source);
+        var error = Assert.Throws<IOException>(() => StartupEntryManager.Move(item, target, _ =>
+        {
+            from.DeleteValue(Name);
+            throw new IOException("source disappeared");
+        }));
+        Assert.Contains(source.Path, error.Message);
+        Assert.Contains(target.Path, error.Message);
+        Assert.AreEqual(Command, Read(target).RawValue);
+        Assert.AreSame(source, item.Point);
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    public void RollbackChecksRegistryValueTypeAsWellAsTheRawCommand()
+    {
+        var source = Point("Source");
+        var target = Point("Target");
+        using var from = RegistryTools.CreateSubKeyRecursively(source.Path);
+        from.SetValue(Name, Command, RegistryValueKind.String);
+        var item = Read(source);
+        using var dest = RegistryTools.CreateSubKeyRecursively(target.Path);
+        var error = Assert.Throws<IOException>(() => StartupEntryManager.Move(item, target, _ =>
+        {
+            dest.SetValue(Name, Command, RegistryValueKind.ExpandString);
+            throw new IOException("source removal failed");
+        }));
+        Assert.Contains(source.Path, error.Message);
+        Assert.Contains(target.Path, error.Message);
+        Assert.AreEqual(RegistryValueKind.ExpandString, dest.GetValueKind(Name));
+        Assert.AreEqual(Command, from.GetValue(Name));
+        Assert.AreSame(source, item.Point);
     }
 }
