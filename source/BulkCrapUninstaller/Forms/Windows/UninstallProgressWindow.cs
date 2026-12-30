@@ -33,7 +33,8 @@ namespace BulkCrapUninstaller.Forms
         private readonly SleepControls _sleep = new();
         private int _refreshQueued;
         private long _handledRun = -1;
-        private int _sleepTimePassed;
+        private long _countdownStarted;
+        private bool _reviewing;
         private readonly CompositeFormat _sleepCountdown =
             CompositeFormat.Parse(Localisable.UninstallProgressWindow_StatusPuttingToSleepInSeconds);
 
@@ -108,27 +109,30 @@ namespace BulkCrapUninstaller.Forms
             checkBoxFinishSleep.Enabled = !status.Configuration.Simulate;
             checkBoxFinishSleep.CheckedChanged += (_, _) => UpdateSleepCountdown();
             sleepTimer.Interval = 1000;
-            sleepTimer.Tick += (_, _) =>
+            sleepTimer.Tick += (_, _) => TickSleep();
+        }
+
+        internal void TickSleep()
+        {
+            if (!sleepTimer.Enabled) return;
+            if (!CanSleepAfterBatch())
             {
-                if (!CanSleepAfterBatch())
-                {
-                    UpdateSleepCountdown();
-                    return;
-                }
+                UpdateSleepCountdown();
+                return;
+            }
 
-                const int delay = 30;
-                _sleepTimePassed++;
-                if (_sleepTimePassed < delay)
-                {
-                    label1.Text = Localisable.UninstallProgressWindow_TaskDone + Environment.NewLine +
-                                  string.Format(CultureInfo.CurrentCulture,
-                                      _sleepCountdown, delay - _sleepTimePassed);
-                    return;
-                }
+            const int delay = 30;
+            var elapsed = _actions.Clock.GetElapsedTime(_countdownStarted);
+            if (elapsed < TimeSpan.FromSeconds(delay))
+            {
+                label1.Text = Localisable.UninstallProgressWindow_TaskDone + Environment.NewLine +
+                              string.Format(CultureInfo.CurrentCulture,
+                                  _sleepCountdown, delay - (int)elapsed.TotalSeconds);
+                return;
+            }
 
-                checkBoxFinishSleep.Checked = false;
-                if (!SleepControls.PutToSleep()) SystemSounds.Beep.Play();
-            };
+            checkBoxFinishSleep.Checked = false;
+            _actions.Sleep();
         }
 
         internal static bool ShouldDelayShutdown(BulkUninstallTask task, bool requested) =>
@@ -149,15 +153,15 @@ namespace BulkCrapUninstaller.Forms
         }
 
         internal static bool BatchSucceeded(BulkUninstallTask task) =>
-            task.Finished && !task.Aborted && !task.Configuration.Simulate &&
+            task.Finished && !task.Aborted && !task.QueuePaused && !task.Configuration.Simulate &&
             task.AllUninstallersList.All(entry => entry.CurrentStatus == UninstallStatus.Completed && !entry.IsRunning);
 
-        private bool CanSleepAfterBatch() => checkBoxFinishSleep.Checked && BatchSucceeded(_currentTargetStatus);
+        private bool CanSleepAfterBatch() => !_reviewing && checkBoxFinishSleep.Checked && BatchSucceeded(_currentTargetStatus);
 
         private void UpdateSleepCountdown()
         {
             sleepTimer.Enabled = CanSleepAfterBatch();
-            _sleepTimePassed = 0;
+            if (sleepTimer.Enabled) _countdownStarted = _actions.Clock.GetTimestamp();
             if (_currentTargetStatus.Finished && !sleepTimer.Enabled)
                 label1.Text = Localisable.UninstallProgressWindow_TaskDoneNextStep;
         }
@@ -194,6 +198,7 @@ namespace BulkCrapUninstaller.Forms
 
         internal void RefreshProgress(bool afterReview = false)
         {
+            if (_reviewing) return;
             objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
             objectListView1_SelectedIndexChanged(objectListView1, EventArgs.Empty);
             if (_currentTargetStatus.FinishedRun is { } run)
@@ -293,6 +298,11 @@ namespace BulkCrapUninstaller.Forms
             }
 
             var run = _currentTargetStatus.CurrentRun;
+            if (_reviewing)
+            {
+                e.Cancel = true;
+                return;
+            }
             if (_currentTargetStatus.Finished) return;
             if (e.CloseReason is CloseReason.ApplicationExitCall or CloseReason.FormOwnerClosing)
             {
@@ -388,10 +398,13 @@ namespace BulkCrapUninstaller.Forms
 
         internal void ReviewSelection(IReadOnlyCollection<BulkUninstallEntry> entries)
         {
-            if (_currentTargetStatus.Configuration.Simulate || _currentTargetStatus.Aborted) return;
+            if (_reviewing || _currentTargetStatus.Configuration.Simulate || _currentTargetStatus.Aborted) return;
+            _reviewing = true;
+            sleepTimer.Stop();
             try { ReviewEntries(entries); }
             finally
             {
+                _reviewing = false;
                 if (!IsDisposed && !Disposing) RefreshProgress(afterReview: true);
             }
         }
@@ -426,6 +439,8 @@ namespace BulkCrapUninstaller.Forms
 
     internal sealed class ProgressActions
     {
+        internal TimeProvider Clock { get; init; } = TimeProvider.System;
+        internal Action Sleep { get; init; } = () => { if (!SleepControls.PutToSleep()) SystemSounds.Beep.Play(); };
         internal Func<Form, bool> ConfirmStop { get; init; } =
             owner => MessageBoxes.TaskStopConfirmation(owner) == MessageBoxes.PressedButton.Yes;
         internal Func<Form, IEnumerable<string>, bool> Retry { get; init; } = MessageBoxes.AskToRetryFailedQuietAsLoud;

@@ -62,6 +62,7 @@ namespace UninstallTools.Uninstaller
         public BulkUninstallConfiguration Configuration { get; }
 
         public bool Finished => _finished;
+        internal bool QueuePaused { get { lock (_operationLock) return _queuePaused; } }
 
         internal long? FinishedRun
         {
