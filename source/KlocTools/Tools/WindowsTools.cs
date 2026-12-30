@@ -43,10 +43,14 @@ internal static class WindowsTools
     internal static void OpenExplorerFocusedOnObject(string objectPath) =>
         Process.Start(WindowsCommands.ShowInExplorer(objectPath))?.Dispose();
 
-    internal static string ResolveShortcut(string filename) => ReadShortcut(filename, false);
-    internal static string ResolveShortcutCommand(string filename) => ReadShortcut(filename, true);
+    internal static string ResolveShortcut(string filename) => ReadShortcut(filename, false).Command;
+    internal static string ResolveShortcutCommand(string filename) => ReadShortcut(filename, true).Command;
 
-    private static string ReadShortcut(string filename, bool includeArguments)
+    internal static (string Command, string WorkingDirectory) ReadStartupShortcut(string filename) =>
+        ReadShortcut(filename, true, readWorkingDirectory: true);
+
+    private static (string Command, string WorkingDirectory) ReadShortcut(string filename, bool includeArguments,
+        bool readWorkingDirectory = false)
     {
         var link = new ShellLink();
         try
@@ -59,12 +63,18 @@ internal static class WindowsTools
             if (buffer.Length >= maxCharacters - 1)
                 throw new PathTooLongException();
             var target = buffer.ToString();
-            if (!includeArguments || target.Length == 0) return target;
+            if (!includeArguments || target.Length == 0) return (target, string.Empty);
             buffer.Clear();
             shell.GetArguments(buffer, maxCharacters);
             if (buffer.Length >= maxCharacters - 1)
                 throw new InvalidDataException("Truncated shortcut arguments.");
-            return new ProcessStartCommand(target, buffer.ToString()).ToString();
+            var command = new ProcessStartCommand(target, buffer.ToString()).ToString();
+            if (!readWorkingDirectory) return (command, string.Empty);
+            buffer.Clear();
+            shell.GetWorkingDirectory(buffer, maxCharacters);
+            if (buffer.Length >= maxCharacters - 1)
+                throw new InvalidDataException("Truncated shortcut working directory.");
+            return (command, buffer.ToString());
         }
         finally { Marshal.ReleaseComObject(link); }
     }

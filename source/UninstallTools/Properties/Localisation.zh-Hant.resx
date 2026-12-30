@@ -475,4 +475,7 @@
   <data name="Startup_MoveRollbackFailed" xml:space="preserve">
     <value>無法搬移 {0}，也無法完整還原目的地。請先檢查來源（{1}）與目的地（{2}）再重試。</value>
   </data>
+  <data name="Startup_WorkingDirectory" xml:space="preserve">
+    <value>捷徑 {0} 指定了工作目錄 {1}，移至登錄後無法保留此設定。已保留原捷徑。</value>
+  </data>
 </root>

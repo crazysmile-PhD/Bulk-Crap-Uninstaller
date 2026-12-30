@@ -249,7 +249,7 @@ public sealed class StartupSafetyTests
         Assert.AreEqual(Command, from.GetValue(Name));
     }
 
-    private (StartupEntry Item, StartupPointData Target, string From, string To) Shortcut()
+    private (StartupEntry Item, StartupPointData Target, string From, string To) Shortcut(string? workingDirectory = null)
     {
         var folder = _folder.CreateSubdirectory("left").FullName;
         var destination = _folder.CreateSubdirectory("right").FullName;
@@ -261,7 +261,12 @@ public sealed class StartupSafetyTests
         try
         {
             dynamic link = shell.CreateShortcut(path);
-            try { link.TargetPath = marker; link.Save(); }
+            try
+            {
+                link.TargetPath = marker;
+                if (workingDirectory != null) link.WorkingDirectory = workingDirectory;
+                link.Save();
+            }
             finally { Marshal.ReleaseComObject(link); }
         }
         finally { Marshal.ReleaseComObject(shell); }
@@ -363,5 +368,41 @@ public sealed class StartupSafetyTests
         Assert.AreEqual(RegistryValueKind.ExpandString, dest.GetValueKind(Name));
         Assert.AreEqual(Command, from.GetValue(Name));
         Assert.AreSame(source, item.Point);
+    }
+
+    [STATestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-18")]
+    [DataRow("one")]
+    [DataRow("two")]
+    public void RegistryConversionCannotDiscardAShortcutWorkingDirectory(string subdirectory)
+    {
+        var directory = _folder.CreateSubdirectory(subdirectory).FullName;
+        var (item, folder, from, to) = Shortcut(directory);
+        var destination = Point("Registry");
+        var original = File.ReadAllBytes(from);
+        var failure = Assert.Throws<IOException>(() => StartupEntryManager.Move(item, destination));
+        StringAssert.Contains(failure.Message, directory, StringComparison.OrdinalIgnoreCase);
+        CollectionAssert.AreEqual(original, File.ReadAllBytes(from));
+        Assert.IsTrue(item.StillExists());
+        Assert.IsFalse(item.IsRegKey);
+        using var key = RegistryTools.OpenRegistryKey(destination.Path);
+        Assert.IsNull(key);
+        StartupEntryManager.Move(item, folder);
+        CollectionAssert.AreEqual(original, File.ReadAllBytes(to));
+    }
+
+    [STATestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-18")]
+    public void APlainShortcutWithoutAWorkingDirectoryCanStillMoveToARegistryFixture()
+    {
+        var (item, _, from, _) = Shortcut();
+        var target = Point("Registry");
+        var command = item.RawValue;
+        StartupEntryManager.Move(item, target);
+        Assert.IsFalse(File.Exists(from));
+        Assert.AreEqual(command, Read(target).RawValue);
+        Assert.IsTrue(item.IsRegKey);
     }
 }

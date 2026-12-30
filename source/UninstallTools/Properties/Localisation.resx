@@ -477,4 +477,7 @@
   <data name="Startup_MoveRollbackFailed" xml:space="preserve">
     <value>The move of {0} failed and the destination could not be fully restored. Check the source ({1}) and destination ({2}) before retrying.</value>
   </data>
+  <data name="Startup_WorkingDirectory" xml:space="preserve">
+    <value>Cannot move {0} to the registry because the shortcut requires the working directory {1}. The shortcut has been kept.</value>
+  </data>
 </root>

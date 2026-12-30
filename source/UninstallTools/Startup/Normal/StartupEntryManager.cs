@@ -93,6 +93,17 @@ public static class StartupEntryManager
         lock (MoveLock)
         {
             if (string.IsNullOrWhiteSpace(entry.RawValue) || !Matches(entry)) throw Changed(entry);
+            if (!entry.IsRegKey && target.IsRegKey)
+            {
+                var path = ShortcutPath(entry.Point, entry.EntryLongName);
+                using var reviewed = FileSystemGuard.OpenReviewed(path, false, entry.Shortcut ?? throw Changed(entry), false);
+                var shortcut = WindowsTools.ReadStartupShortcut(path);
+                if (!string.Equals(shortcut.Command, entry.RawValue, StringComparison.Ordinal) || !Matches(entry))
+                    throw Changed(entry);
+                if (shortcut.WorkingDirectory.Length != 0)
+                    throw new IOException(string.Format(CultureInfo.CurrentCulture,
+                        CompositeFormat.Parse(Localisation.Startup_WorkingDirectory), entry.EntryLongName, shortcut.WorkingDirectory));
+            }
             var move = new PendingMove(entry, target);
             try
             {

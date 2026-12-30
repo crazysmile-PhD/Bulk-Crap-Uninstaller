@@ -471,4 +471,7 @@
     <value>自定义备注</value>
   </data>
   <data name="UninstallStatus_Unconfirmed" xml:space="preserve"><value>未确认</value></data>
+  <data name="Startup_WorkingDirectory" xml:space="preserve">
+    <value>快捷方式 {0} 指定了工作目录 {1}，移到注册表后无法保留此设置。已保留原快捷方式。</value>
+  </data>
 </root>
