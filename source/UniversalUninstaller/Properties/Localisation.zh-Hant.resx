@@ -74,4 +74,7 @@
   <data name="UninstallSelection_Title" xml:space="preserve">
     <value>刪除「{0}」</value>
   </data>
+  <data name="UninstallSelection_DeleteProgress_Partial" xml:space="preserve">
+    <value>已取消刪除。已移除 {0:N0} 個所選項目，仍有 {1:N0} 個所選項目未移除。</value>
+  </data>
 </root>

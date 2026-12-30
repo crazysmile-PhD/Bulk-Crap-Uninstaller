@@ -136,16 +136,24 @@ internal sealed class UninstallSelection : Form
         _remove.Enabled = false;
         var result = 1;
         var error = LoadingDialog.ShowDialog(this, Localisation.UninstallSelection_DeleteProgress_Title,
-            progress => result = plan.DeleteSelected(progress.CancellationToken));
-        if (error == null) ExitCode = result;
-        Finish(error);
+            progress => result = plan.DeleteSelected((done, total) => progress.Report(done, total), progress.CancellationToken));
+        if (result == FolderRemoval.PartialExitCode && plan.RemovedCount < plan.Root.SelectedCount)
+            MessageBox.Show(this, string.Format(CultureInfo.CurrentCulture,
+                CompositeFormat.Parse(Localisation.UninstallSelection_DeleteProgress_Partial), plan.RemovedCount,
+                plan.Root.SelectedCount - plan.RemovedCount), Localisation.UninstallSelection_DeleteProgress_Title,
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        Finish(error, result);
     }
 
-    private void Finish(Exception? error)
+    internal static int RemovalExitCode(int result, Exception? error) =>
+        // A late cancellation from the progress dialog must not hide a completed worker result.
+        error is null or OperationCanceledException ? result : 161;
+
+    private void Finish(Exception? error, int result = 1)
     {
+        ExitCode = RemovalExitCode(result, error);
         if (error != null && error is not OperationCanceledException)
         {
-            ExitCode = 161;
             LogWriter.WriteExceptionToLog(error);
             MessageBox.Show(this, error.Message, Localisation.UninstallSelection_DeleteProgress_FailedTitle,
                 MessageBoxButtons.OK, MessageBoxIcon.Error);

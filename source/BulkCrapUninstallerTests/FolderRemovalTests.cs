@@ -255,4 +255,57 @@ public sealed class FolderRemovalTests
         entry.IsProtected = true;
         Assert.Throws<IOException>(() => UninstallManager.CreateFolderStartInfo(entry, _root.FullName, true));
     }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    public void CancellingBeforeTheFirstDeletionIsStillSkipped()
+    {
+        File.WriteAllText(Path.Combine(_root.FullName, "keep.txt"), "keep");
+        var plan = FolderRemoval.Review(_root.FullName);
+        using var stop = new CancellationTokenSource();
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            plan.DeleteSelected((_, _) => stop.Cancel(), stop.Token));
+        Assert.AreEqual(0, plan.RemovedCount);
+        Assert.AreEqual(1, UninstallSelection.RemovalExitCode(1, error));
+        Assert.AreEqual("keep", File.ReadAllText(Path.Combine(_root.FullName, "keep.txt")));
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void CancellationAfterOneDeletionReportsPartialRemoval(bool selectRoot)
+    {
+        File.WriteAllText(Path.Combine(_root.FullName, "one.txt"), "one");
+        File.WriteAllText(Path.Combine(_root.FullName, "two.txt"), "two");
+        var plan = FolderRemoval.Review(_root.FullName);
+        if (!selectRoot)
+        {
+            plan.Root.Select(false);
+            foreach (var child in plan.Root.Children) child.Select(true);
+        }
+        using var stop = new CancellationTokenSource();
+        var result = plan.DeleteSelected((done, total) =>
+        {
+            Assert.AreEqual(selectRoot ? 3 : 2, total);
+            if (done == 1) stop.Cancel();
+        }, stop.Token);
+        Assert.AreEqual(1, plan.RemovedCount);
+        Assert.HasCount(1, Directory.GetFiles(_root.FullName));
+        Assert.AreEqual(FolderRemoval.PartialExitCode, result);
+        Assert.AreEqual(result, UninstallSelection.RemovalExitCode(result, new OperationCanceledException(stop.Token)));
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    public void CancellationAfterTheLastDeletionPreservesSuccessAndIoErrorsStillFail()
+    {
+        File.WriteAllText(Path.Combine(_root.FullName, "one.txt"), "one");
+        var plan = FolderRemoval.Review(_root.FullName);
+        var result = plan.DeleteSelected();
+        Assert.IsFalse(Directory.Exists(_root.FullName));
+        Assert.AreEqual(plan.Root.SelectedCount, plan.RemovedCount);
+        Assert.AreEqual(0, UninstallSelection.RemovalExitCode(result, new OperationCanceledException()));
+        Assert.AreEqual(161, UninstallSelection.RemovalExitCode(result, new IOException()));
+    }
 }

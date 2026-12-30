@@ -98,8 +98,13 @@ internal sealed class RemovalPlan
         }
     }
 
-    internal int DeleteSelected(CancellationToken cancellationToken = default)
+    internal int RemovedCount { get; private set; }
+
+    internal int DeleteSelected(CancellationToken cancellationToken = default) => DeleteSelected(null, cancellationToken);
+
+    internal int DeleteSelected(Action<int, int>? reportProgress, CancellationToken cancellationToken)
     {
+        RemovedCount = 0;
         if (!HasSelection) return 1;
         if (!new RemovalLocations().Allows(Root.Info.FullName, directory: true) ||
             FileSystemGuard.HasLink(Root.Info.FullName) || !FileSystemGuard.IsCanonicalPath(Root.Info.FullName))
@@ -122,9 +127,10 @@ internal sealed class RemovalPlan
 
             for (var i = _items.Count - 1; i >= 0; i--)
             {
-                cancellationToken.ThrowIfCancellationRequested();
                 var item = _items[i];
                 if (!item.Selected) continue;
+                reportProgress?.Invoke(RemovedCount, Root.SelectedCount);
+                cancellationToken.ThrowIfCancellationRequested();
                 if (directories.Remove(item, out var directory))
                 {
                     using (directory) FileSystemGuard.DeleteReviewed(directory, item.Info.FullName);
@@ -134,7 +140,13 @@ internal sealed class RemovalPlan
                     using var file = FileSystemGuard.OpenReviewed(item.Info.FullName, false, item.Identity, true);
                     FileSystemGuard.DeleteReviewed(file, item.Info.FullName);
                 }
+                RemovedCount++;
             }
+        }
+        catch (OperationCanceledException) when (RemovedCount > 0 && cancellationToken.IsCancellationRequested)
+        {
+            // Deletions already committed cannot be represented by the "skipped" exit code.
+            return FolderRemoval.PartialExitCode;
         }
         finally
         {
