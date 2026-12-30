@@ -7,6 +7,7 @@ using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman.Extensions;
 using Klocman.Forms;
+using UninstallTools.Uninstaller;
 
 namespace BulkCrapUninstaller.Functions;
 
@@ -16,6 +17,7 @@ internal sealed class BatchCommands : IDisposable
     private readonly Func<string, int> _execute;
     private volatile string? _pre;
     private volatile string? _post;
+    private volatile bool _preCompleted;
 
     internal BatchCommands(UninstallOptions options, Settings settings, Func<string, int> execute)
     {
@@ -26,6 +28,7 @@ internal sealed class BatchCommands : IDisposable
         _post = options.PostCommands;
         settings.PropertyChanged += SettingsChanged;
         RevokeChangedCommands();
+        _preCompleted = !HasPreCommands;
     }
 
     private void SettingsChanged(object? sender, PropertyChangedEventArgs args) => RevokeChangedCommands();
@@ -51,7 +54,19 @@ internal sealed class BatchCommands : IDisposable
 
     internal bool HasPreCommands => !string.IsNullOrWhiteSpace(_pre);
     internal bool HasPostCommands => !string.IsNullOrWhiteSpace(_post);
-    internal void RunPreCommands(LoadingProgress controller) => Run(true, controller);
+
+    // Approved post commands may restore the environment after skips or failures.
+    // Aborting the batch cancels all remaining optional commands as well.
+    internal bool CanRunPostCommands(BulkUninstallTask task) =>
+        _preCompleted && HasPostCommands && task.Finished && !task.Aborted && !task.Configuration.Simulate;
+
+    internal void RunPreCommands(LoadingProgress controller)
+    {
+        _preCompleted = false;
+        Run(true, controller);
+        _preCompleted = true;
+    }
+
     internal void RunPostCommands(LoadingProgress controller) => Run(false, controller);
 
     private void Run(bool before, LoadingProgress controller)

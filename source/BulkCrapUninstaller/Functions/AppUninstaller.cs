@@ -162,7 +162,7 @@ namespace BulkCrapUninstaller.Functions
                     if (!status.Aborted && !status.AllUninstallersList.Any(x => x.IsRunning))
                         OfferCleanup(status.AllUninstallersList, attempted, options.CleanProfileData);
 
-                    if (commands.HasPostCommands)
+                    if (commands.CanRunPostCommands(status))
                     {
                         _listView.InvalidateInventory();
                         var error = LoadingDialog.ShowDialog(

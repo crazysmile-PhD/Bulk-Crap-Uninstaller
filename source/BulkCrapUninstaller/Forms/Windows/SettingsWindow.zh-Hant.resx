@@ -120,9 +120,7 @@
     <value>啟用外部應用程式的執行</value>
   </data>
   <data name="label7.Text" xml:space="preserve">
-    <value>你可以在移除前後執行的指令。一行一個指令，執行時就像使用"執行..."視窗一樣。
-
-BCU將等待目前執行的指令完成後再執行下一個指令</value>
+    <value>每行一個指令，依序執行。批次完成時，即使部分工作失敗或全數略過，仍會執行結束指令。中止批次、模擬執行或前置指令失敗時不會執行結束指令。</value>
   </data>
   <data name="groupBoxExternal.Text" xml:space="preserve">
     <value>外部應用程式</value>
