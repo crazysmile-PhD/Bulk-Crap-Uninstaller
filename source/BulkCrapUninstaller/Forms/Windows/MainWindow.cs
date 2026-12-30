@@ -172,7 +172,8 @@ namespace BulkCrapUninstaller.Forms
             _setMan.Selected.Subscribe(OnApplicationListVisibleItemsChanged, x => x.FilterShowWinFeatures, this);
             _setMan.Selected.Subscribe(OnApplicationListVisibleItemsChanged, x => x.AdvancedDisplayOrphans, this);
 
-            _setMan.Selected.Subscribe((x, y) => Program.AppInfoCache.Enabled = y.NewValue, x => x.CacheAppInfo, this);
+            _setMan.Selected.Subscribe((_, _) => Program.ApplyCacheSetting(Program.AppInfoCache,
+                _setMan.Selected.Settings, error => PremadeDialogs.GenericError(error)), x => x.CacheAppInfo, this);
 
             _setMan.Selected.Subscribe((o, args) => _listView.RefreshList(), x => x.MiscColorblind, this);
         }
@@ -213,11 +214,11 @@ namespace BulkCrapUninstaller.Forms
             {
                 if (!_setMan.Selected.Settings.CacheAppInfo)
                 {
-                    Program.AppInfoCache.Enabled = false;
-                    File.Delete(UninstallToolsGlobalConfig.AppInfoCachePath);
+                    if (Program.AppInfoCache.Enabled) Program.AppInfoCache.Enabled = false;
+                    else Program.AppInfoCache.Clear();
                 }
             }
-            catch (Exception e) when (ExternalFailure.Access(e))
+            catch (Exception e) when (ExternalFailure.Path(e))
             {
                 Trace.WriteLine(e);
             }

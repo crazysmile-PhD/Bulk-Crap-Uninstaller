@@ -11,6 +11,7 @@ namespace UninstallTools.Factory
     {
         private readonly object _sync = new();
         private ApplicationUninstallerFactoryCache? _cache;
+        private bool _deletePending;
 
         public ApplicationInfoCacheSession(string filename) => Filename = filename ?? throw new ArgumentNullException(nameof(filename));
         public string Filename { get; }
@@ -22,9 +23,16 @@ namespace UninstallTools.Factory
             {
                 lock (_sync)
                 {
-                    if (value == (_cache != null)) return;
-                    if (value) Reload();
-                    else RetireCurrent();
+                    if (!value)
+                    {
+                        if (_cache == null && _deletePending) return;
+                        // Also clean up a file left behind by a previous disabled session.
+                        RetireCurrent();
+                        return;
+                    }
+                    if (_cache != null) return;
+                    if (_deletePending) RetireCurrent();
+                    Reload();
                 }
             }
         }
@@ -41,8 +49,7 @@ namespace UninstallTools.Factory
                 var wasEnabled = _cache != null;
                 try
                 {
-                    if (wasEnabled) RetireCurrent();
-                    else File.Delete(Filename);
+                    RetireCurrent();
                 }
                 finally
                 {
@@ -55,7 +62,14 @@ namespace UninstallTools.Factory
         {
             var cache = _cache;
             _cache = null;
-            cache?.RetireAndDelete();
+            _deletePending = true;
+            try
+            {
+                if (cache == null) File.Delete(Filename);
+                else cache.RetireAndDelete();
+            }
+            catch (DirectoryNotFoundException) { }
+            _deletePending = false;
         }
 
         private void Reload()
