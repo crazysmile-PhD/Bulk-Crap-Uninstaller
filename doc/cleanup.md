@@ -80,6 +80,9 @@ databases do not qualify just because they are in the same folder.
   this component. With profile cleanup enabled, compare [installed extensions](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_where-are-extensions-installed),
   against their matching downloaded VSIX. Keep unverified or modified
   files, extensions shared by profiles, workspaces and local history.
+  Recheck the default and sibling extension registries at confirmation and
+  before recycling each installed file. If a registry changes, appears,
+  disappears or cannot be verified, the old selection requires a new scan.
 * Chromium-based apps can leave compiled JavaScript or WebAssembly files.
   Verify the [entry format](https://github.com/chromium/chromium/blob/main/net/disk_cache/simple/simple_entry_format.h)
   and the key-derived filename. Ignore incomplete files and unknown formats.

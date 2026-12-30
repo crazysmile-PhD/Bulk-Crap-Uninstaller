@@ -17,7 +17,9 @@ namespace BulkCrapUninstallerTests;
 public sealed class ReviewedSelectionTests
 {
     private readonly ReinstalledProduct _registration = new();
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-checked-");
+    // A random .bak or .pdf suffix would protect the entire fixture from cleanup review.
+    private readonly DirectoryInfo _root = Directory.CreateDirectory(
+        Path.Combine(Path.GetTempPath(), "bcu-checked-" + Guid.NewGuid().ToString("N")));
     private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "Alpha" };
     private const string Key = @"HKEY_LOCAL_MACHINE\Software\Example\Demo";
 

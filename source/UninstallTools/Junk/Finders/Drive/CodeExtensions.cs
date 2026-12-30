@@ -18,7 +18,7 @@ internal static class CodeExtensions
     // Stable VS Code uses a per-user installation directory that multiple profiles can share.
     // Never treat the whole directory as disposable. Only compare registered, unshared
     // installations with the specific Marketplace package that is still on disk.
-    internal static IEnumerable<(string Path, byte[] Digest)> Find(string profile, string home, ScanBudget budget)
+    internal static IEnumerable<(string Path, byte[] Digest, Func<bool> Ready)> Find(string profile, string home, ScanBudget budget)
     {
         if (!Path.IsPathFullyQualified(profile) || !Path.IsPathFullyQualified(home) || budget.Exhausted) return [];
         var packages = Path.Combine(profile, "CachedExtensionVSIXs");
@@ -27,20 +27,15 @@ internal static class CodeExtensions
         if (!SafeDirectory(packages) || !SafeDirectory(root) || !SafeFile(registry)) return [];
         try
         {
-            var installed = Registered(registry, budget);
-            var profiles = Path.Combine(profile, @"User\profiles");
-            if (Directory.Exists(profiles))
-            {
-                if (!SafeDirectory(profiles)) return [];
-                foreach (var sibling in FileSystemGuard.Directories(profiles, budget, includeLinks: true))
-                {
-                    var other = Path.Combine(sibling.FullName, "extensions.json");
-                    if (!SafeDirectory(sibling.FullName) || !SafeFile(other)) return [];
-                    installed.ExceptWith(Registered(other, budget));
-                }
-            }
+            var snapshots = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+            var installed = Registered(registry, budget, snapshots);
+            foreach (var other in OtherRegistries(profile, budget))
+                installed.ExceptWith(Registered(other, budget, snapshots));
 
-            var files = new List<(string Path, byte[] Digest)>();
+            // The same evidence authorizes every installed file in this scan. Check it
+            // again for each attempt without reopening or expanding the VSIX.
+            Func<bool> ready = () => StillCurrent(profile, root, registry, snapshots);
+            var files = new List<(string Path, byte[] Digest, Func<bool> Ready)>();
             long remaining = 1024L * 1024 * 1024;
             foreach (var name in installed)
             {
@@ -66,7 +61,7 @@ internal static class CodeExtensions
                 {
                     var path = Path.Combine(folder, relative.Replace('/', '\\'));
                     if (VerifiedDigest(path, entry, relative == "package.json") is { } digest)
-                        files.Add((path, digest));
+                        files.Add((path, digest, ready));
                 }
             }
             return files;
@@ -86,13 +81,57 @@ internal static class CodeExtensions
         File.Exists(path) && !FileSystemGuard.HasLink(path) && FileSystemGuard.IsCanonicalPath(path) &&
         !RecoveryData.IsProtectedPath(path) && RemovalLocations.Default.Allows(path, directory: false);
 
-    // extensionsProfileScannerService.ts resolves relativeLocation under the extension root.
-    private static HashSet<string> Registered(string path, ScanBudget budget)
+    private static IEnumerable<string> OtherRegistries(string profile, ScanBudget budget)
     {
+        var profiles = Path.Combine(profile, @"User\profiles");
+        // Directory.Exists also returns false on access errors. Only absence means
+        // that there are no other profiles to check.
+        try { _ = File.GetAttributes(profiles); }
+        catch (FileNotFoundException) { yield break; }
+        catch (DirectoryNotFoundException) { yield break; }
+        if (!SafeDirectory(profiles)) throw new InvalidDataException();
+        foreach (var sibling in FileSystemGuard.Directories(profiles, budget, includeLinks: true))
+        {
+            if (!SafeDirectory(sibling.FullName)) throw new InvalidDataException();
+            yield return Path.Combine(sibling.FullName, "extensions.json");
+        }
+    }
+
+    private static bool StillCurrent(string profile, string root, string registry,
+        Dictionary<string, byte[]> snapshots)
+    {
+        try
+        {
+            if (!SafeDirectory(profile) || !SafeDirectory(root)) return false;
+            var budget = ScanBudget.FileTree();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var path in OtherRegistries(profile, budget).Prepend(registry))
+            {
+                if (!seen.Add(path) || !snapshots.TryGetValue(path, out var expected) || !SafeFile(path)) return false;
+                using var stream = File.OpenRead(path);
+                if (stream.Length is 0 or > MaxJson || !ChromiumCodeCache.SingleLink(stream)) return false;
+                budget.Count(stream.Length);
+                if (!expected.AsSpan().SequenceEqual(SHA256.HashData(stream))) return false;
+            }
+            return seen.Count == snapshots.Count;
+        }
+        catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is InvalidDataException)
+        {
+            return false;
+        }
+    }
+
+    // extensionsProfileScannerService.ts resolves relativeLocation under the extension root.
+    private static HashSet<string> Registered(string path, ScanBudget budget, Dictionary<string, byte[]> snapshots)
+    {
+        if (!SafeFile(path)) throw new InvalidDataException();
         using var stream = File.OpenRead(path);
         if (stream.Length is 0 or > MaxJson || !ChromiumCodeCache.SingleLink(stream)) throw new InvalidDataException();
         budget.Count(stream.Length);
-        using var doc = JsonDocument.Parse(stream, Strict);
+        var bytes = new byte[(int)stream.Length];
+        stream.ReadExactly(bytes);
+        snapshots.Add(path, SHA256.HashData(bytes));
+        using var doc = JsonDocument.Parse(bytes, Strict);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var record in doc.RootElement.EnumerateArray())
         {

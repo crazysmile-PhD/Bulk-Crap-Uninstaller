@@ -58,8 +58,8 @@ internal sealed class ProfileFile : IJunkSource
             foreach (var (path, digest) in ProfileSettings.Find(profile, product, budget))
                 Add(files, app, path, digest);
             if (product == "Code")
-                foreach (var (path, digest) in CodeExtensions.Find(profile, home, budget))
-                    Add(files, app, path, digest);
+                foreach (var (path, digest, ready) in CodeExtensions.Find(profile, home, budget))
+                    Add(files, app, path, digest, ready);
             return files;
         }
         catch (Exception error) when (!budget.Exhausted && ExternalFailure.Path(error))
