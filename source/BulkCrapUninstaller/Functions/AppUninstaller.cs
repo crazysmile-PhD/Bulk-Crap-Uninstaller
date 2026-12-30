@@ -29,12 +29,15 @@ namespace BulkCrapUninstaller.Functions
         private readonly Action<bool> _lockApplication;
         private readonly Action<bool> _visibleCallback;
         private readonly Settings _settings = Settings.Default;
+        private readonly ExitGuard _exitGuard;
         private readonly UninstallGate _operations = new();
         internal string? LastDeepCleanup { get; private set; }
         internal object FileAccess => _operations.FileAccess;
 
-        internal AppUninstaller(UninstallerListViewUpdater listView, Action<bool> applicationLockCallback, Action<bool> visibleCallback)
+        internal AppUninstaller(UninstallerListViewUpdater listView, Action<bool> applicationLockCallback,
+            Action<bool> visibleCallback, ExitGuard exitGuard)
         {
+            _exitGuard = exitGuard;
             _listView = listView ?? throw new ArgumentNullException(nameof(listView));
             _lockApplication = applicationLockCallback ?? throw new ArgumentNullException(nameof(applicationLockCallback));
             _visibleCallback = visibleCallback;
@@ -153,7 +156,7 @@ namespace BulkCrapUninstaller.Functions
                     UninstallProgressWindow.ShowUninstallDialog(status, entries =>
                     {
                         if (!options.Simulate) ReviewDuringUninstall(status, entries, attempted);
-                    }, apps => CheckRunningApps(token => RunningApplications.Find(apps, inventory.Entries, true, token)));
+                    }, apps => CheckRunningApps(token => RunningApplications.Find(apps, inventory.Entries, true, token)), _exitGuard);
 
                     if (!status.Finished || options.Simulate) return;
                     if (!status.Aborted && !status.AllUninstallersList.Any(x => x.IsRunning))
@@ -500,9 +503,12 @@ namespace BulkCrapUninstaller.Functions
             if (operation == null || _settings.AdvancedSimulate || !MessageBoxes.SelfUninstallQuestion()) return;
             try
             {
-                using var uninstaller = Process.Start(Program.SelfUninstallCommand());
-                if (uninstaller == null) throw new NoWayToUninstallException();
-                Application.Exit();
+                _exitGuard.SelfUninstall(() =>
+                {
+                    using var uninstaller = Process.Start(Program.SelfUninstallCommand());
+                    if (uninstaller == null) throw new NoWayToUninstallException();
+                    Application.Exit();
+                });
             }
             catch (Exception ex) when (IsOperationFailure(ex)) { PremadeDialogs.GenericError(ex); }
         }

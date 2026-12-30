@@ -49,10 +49,13 @@ namespace BulkCrapUninstaller.Forms
         private readonly CertificateScanner _certificates;
         private readonly DirectorySizeScanner _sizes;
 
+        internal ExitGuard ExitGuard { get; }
+
         public MainWindow()
         {
             InitializeComponent();
 
+            ExitGuard = new ExitGuard(advancedFilters1.AskToSaveUnsaved, EntryPoint.Restart);
             _setMan = new SettingTools(Settings.Default.SettingBinder, this);
             ConfigureInventoryCommands();
             _setMan.LoadSettings();
@@ -70,7 +73,7 @@ namespace BulkCrapUninstaller.Forms
 
             _listView = new UninstallerListViewUpdater(this, _notes);
 
-            _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible);
+            _appUninstaller = new AppUninstaller(_listView, LockApplication, SetVisible, ExitGuard);
             _sizes = new DirectorySizeScanner(PostInventoryUpdate, ShowSizeProgress);
             _certificates = new CertificateScanner(_appUninstaller.FileAccess, PostInventoryUpdate, ShowCertificateProgress);
             _setMan.Selected.Subscribe(OnTestCertificatesChanged, x => x.AdvancedTestCertificates, this);
@@ -148,8 +151,7 @@ namespace BulkCrapUninstaller.Forms
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
-            if (!e.Cancel && e.CloseReason == CloseReason.UserClosing && !advancedFilters1.AskToSaveUnsaved())
-                e.Cancel = true;
+            ExitGuard.OnClosing(e);
         }
 
         private void SetupBasicSettingBindings()
@@ -895,9 +897,8 @@ namespace BulkCrapUninstaller.Forms
 
         private void settingsToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-            using (var sw = new SettingsWindow())
-                sw.ShowDialog(this);
-            if (!_listView.HasCurrentSources) _listView.InitiateListRefresh();
+            SettingsWindow.ShowSettings(this, ExitGuard);
+            if (!IsDisposed && !_listView.HasCurrentSources) _listView.InitiateListRefresh();
         }
 
         private void toolsToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)

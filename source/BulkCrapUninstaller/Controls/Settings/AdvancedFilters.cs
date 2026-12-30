@@ -61,17 +61,19 @@ namespace BulkCrapUninstaller.Controls
             toolStripButtonDelete.Enabled = File.Exists(DefaultUninstallListPath);
         }
 
-        internal bool AskToSaveUnsaved()
+        internal bool AskToSaveUnsaved() => AskToSaveUnsaved(MessageBoxes.AskToSaveUninstallList, ShowSaveDialog);
+
+        internal bool AskToSaveUnsaved(Func<MessageBoxes.PressedButton> ask, Func<bool> save)
         {
             if (!UnsavedChanges || uninstallListEditor1.CurrentList == null)
                 return true;
 
-            switch (MessageBoxes.AskToSaveUninstallList())
+            switch (ask())
             {
                 case MessageBoxes.PressedButton.Cancel:
                     return false;
                 case MessageBoxes.PressedButton.Yes:
-                    return ShowSaveDialog();
+                    return save();
                 case MessageBoxes.PressedButton.No:
                     return true;
                 default:
@@ -152,7 +154,7 @@ namespace BulkCrapUninstaller.Controls
             if (dialog.ShowDialog(this) == DialogResult.OK) WriteList(list, dialog.FileName);
         }
 
-        private bool Save(string path)
+        internal bool Save(string path)
         {
             if (CurrentList == null || !WriteList(CurrentList, path)) return false;
             CurrentListFileName = path;

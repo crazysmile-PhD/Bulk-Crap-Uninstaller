@@ -26,6 +26,7 @@ namespace BulkCrapUninstaller.Forms
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
 
         private readonly BulkUninstallTask _currentTargetStatus;
+        private readonly ExitGuard _exitGuard;
         private readonly Action<IReadOnlyCollection<BulkUninstallEntry>> _uninstallManuallyAction;
         private readonly Func<ApplicationUninstallerEntry[], bool> _checkBeforeRetry;
         private readonly SleepControls _sleep = new();
@@ -36,9 +37,9 @@ namespace BulkCrapUninstaller.Forms
 
         public static void ShowUninstallDialog(BulkUninstallTask status,
             Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction,
-            Func<ApplicationUninstallerEntry[], bool> checkBeforeRetry)
+            Func<ApplicationUninstallerEntry[], bool> checkBeforeRetry, ExitGuard exitGuard)
         {
-            using var window = new UninstallProgressWindow(status, uninstallManuallyAction, checkBeforeRetry);
+            using var window = new UninstallProgressWindow(status, uninstallManuallyAction, checkBeforeRetry, exitGuard);
             window.ShowDialog(MessageBoxes.DefaultOwner);
         }
 
@@ -61,11 +62,12 @@ namespace BulkCrapUninstaller.Forms
 
         private UninstallProgressWindow(BulkUninstallTask status,
             Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction,
-            Func<ApplicationUninstallerEntry[], bool> checkBeforeRetry)
+            Func<ApplicationUninstallerEntry[], bool> checkBeforeRetry, ExitGuard exitGuard)
         {
             _currentTargetStatus = status;
             _uninstallManuallyAction = uninstallManuallyAction;
             _checkBeforeRetry = checkBeforeRetry;
+            _exitGuard = exitGuard;
             InitializeComponent();
 
             Text += " - Bulk Crap Uninstaller";
@@ -271,11 +273,8 @@ namespace BulkCrapUninstaller.Forms
 
         private void toolStripButtonSettings_Click(object? sender, EventArgs e)
         {
-            using (var sw = new SettingsWindow())
-            {
-                sw.OpenedTab = 1;
-                sw.ShowDialog();
-            }
+            SettingsWindow.ShowSettings(this, _exitGuard, 1);
+            if (IsDisposed) return;
 
             _currentTargetStatus.OneLoudLimit = _settings.Settings.UninstallConcurrentOneLoud;
             _currentTargetStatus.ConcurrentUninstallerCount = _settings.Settings.UninstallConcurrency

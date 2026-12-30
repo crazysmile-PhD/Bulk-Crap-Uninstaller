@@ -16,6 +16,15 @@ namespace BulkCrapUninstaller.Forms
     {
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
         private bool _restartNeeded;
+        private bool _restartRequested;
+
+        internal static void ShowSettings(Form owner, ExitGuard exitGuard, int? tab = null)
+        {
+            using var settings = new SettingsWindow();
+            if (tab is { } index) settings.OpenedTab = index;
+            settings.ShowDialog(owner);
+            if (settings._restartRequested) exitGuard.Restart();
+        }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int OpenedTab { get { return tabControl.SelectedIndex; } set { tabControl.SelectedIndex = value; } }
@@ -102,10 +111,7 @@ namespace BulkCrapUninstaller.Forms
         {
             Close();
 
-            if (_restartNeeded && MessageBoxes.RestartNeededForSettingChangeQuestion())
-            {
-                EntryPoint.Restart();
-            }
+            _restartRequested = _restartNeeded && MessageBoxes.RestartNeededForSettingChangeQuestion();
         }
 
         private void checkBoxEnableExternal_CheckedChanged(object sender, EventArgs e)

@@ -13,7 +13,6 @@ namespace BulkCrapUninstaller.Functions.Tools
     internal sealed class SettingTools
     {
         private readonly MainWindow _mainWindow;
-        private bool _resetSettings;
 
         public SettingTools(SettingBinder<Settings> settingSet, MainWindow mainWindow)
         {
@@ -50,15 +49,12 @@ namespace BulkCrapUninstaller.Functions.Tools
         public void ResetSettingsDialog()
         {
             if (MessageBoxes.ResetSettingsConfirmation() == MessageBoxes.PressedButton.Yes)
-            {
-                _resetSettings = true;
-                EntryPoint.Restart();
-            }
+                _mainWindow.ExitGuard.Restart(resetSettings: true);
         }
 
         public void SaveSettings()
         {
-            if (_resetSettings)
+            if (_mainWindow.ExitGuard.ResetSettingsRequested)
             {
                 try
                 {
