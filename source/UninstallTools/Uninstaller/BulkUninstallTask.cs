@@ -161,17 +161,19 @@ namespace UninstallTools.Uninstaller
             }
         }
 
-        internal bool AdvanceQueue()
+        internal bool AdvanceQueue() => AdvanceQueue(null);
+
+        internal bool AdvanceQueue(Action<BulkUninstallEntry>? beforeDispatch)
         {
             QueueState state;
-            lock (_operationLock) state = AdvanceLocked();
+            lock (_operationLock) state = AdvanceLocked(beforeDispatch);
             if (state == QueueState.Dispatched) OnStatusChanged?.Invoke(this, EventArgs.Empty);
             return state != QueueState.Drained;
         }
 
         private enum QueueState { Blocked, Dispatched, Drained }
 
-        private QueueState AdvanceLocked()
+        private QueueState AdvanceLocked(Action<BulkUninstallEntry>? beforeDispatch = null)
         {
             if (_queuePaused) return QueueState.Blocked;
             if (_aborted || _disposed)
@@ -184,19 +186,19 @@ namespace UninstallTools.Uninstaller
 
             var running = AllUninstallersList.Where(entry => entry.IsRunning).ToList();
             if (running.Count >= _concurrentUninstallerCount) return QueueState.Blocked;
-            var loudBlocked = _oneLoudLimit && running.Any(entry => !entry.IsSilentPossible);
+            var options = new BulkUninstallEntry.RunUninstallerOptions(
+                Configuration.RetryFailedQuiet, Configuration.PreferQuiet, Configuration.Simulate, this);
+            var loudBlocked = _oneLoudLimit && running.Any(entry => !entry.UseQuietCommand(options));
             var pending = running.Count > 0;
             foreach (var entry in AllUninstallersList)
             {
                 if (entry.CurrentStatus == UninstallStatus.Paused) pending = true;
                 if (entry.CurrentStatus != UninstallStatus.Waiting) continue;
                 pending = true;
-                if (entry.IsRunning || (loudBlocked && !entry.IsSilentPossible) ||
-                    running.Any(other => Collide(entry.UninstallerEntry, other.UninstallerEntry))) continue;
+                if (running.Any(other => Collide(entry.UninstallerEntry, other.UninstallerEntry))) continue;
 
-                entry.RunUninstaller(new BulkUninstallEntry.RunUninstallerOptions(
-                    Configuration.RetryFailedQuiet, Configuration.PreferQuiet, Configuration.Simulate, this));
-                return QueueState.Dispatched;
+                beforeDispatch?.Invoke(entry);
+                if (entry.TryRunUninstaller(options, loudBlocked)) return QueueState.Dispatched;
             }
             return pending ? QueueState.Blocked : QueueState.Drained;
         }

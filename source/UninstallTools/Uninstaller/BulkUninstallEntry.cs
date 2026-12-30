@@ -34,7 +34,7 @@ namespace UninstallTools.Uninstaller
             UninstallStatus startingStatus)
         {
             CurrentStatus = startingStatus;
-            IsSilentPossible = isSilentPossible;
+            _silent = isSilentPossible;
             UninstallerEntry = uninstallerEntry;
         }
 
@@ -59,7 +59,17 @@ namespace UninstallTools.Uninstaller
 
         public bool IsRunning => _status == UninstallStatus.Uninstalling;
 
-        public bool IsSilentPossible { get; set; }
+        private volatile bool _silent;
+
+        public bool IsSilentPossible
+        {
+            get => _silent;
+            set
+            {
+                lock (_operationLock)
+                    if (!IsRunning) _silent = value;
+            }
+        }
 
         public ApplicationUninstallerEntry UninstallerEntry { get; }
 
@@ -85,7 +95,7 @@ namespace UninstallTools.Uninstaller
             lock (_operationLock)
             {
                 if (!CanRunInteractively) return false;
-                IsSilentPossible = false;
+                _silent = false;
                 Reset();
             }
             Changed?.Invoke();
@@ -120,21 +130,23 @@ namespace UninstallTools.Uninstaller
             return true;
         }
 
-        internal void RunUninstaller(RunUninstallerOptions options)
+        internal bool TryRunUninstaller(RunUninstallerOptions options, bool requireQuiet)
         {
             lock (_operationLock)
             {
-                if (Finished || IsRunning || CurrentStatus != UninstallStatus.Waiting)
-                    return;
+                // TryQueueInteractive uses the same lock. Admit the actual mode and
+                // transition to running atomically, even if the UI just changed it.
+                if (Finished || CurrentStatus != UninstallStatus.Waiting ||
+                    (requireQuiet && !UseQuietCommand(options))) return false;
 
                 if (options.Simulate)
                 {
                     CompleteAttempt(options, 0);
-                    return;
+                    return true;
                 }
                 if (FinishIfAlreadyMissing(options, UninstallerEntry.IsRegistryKeyDefinitelyMissing(),
                         MsiProduct.IsMissing))
-                    return;
+                    return true;
 
                 CurrentError = null;
                 CurrentStatus = UninstallStatus.Uninstalling;
@@ -142,6 +154,7 @@ namespace UninstallTools.Uninstaller
                 try
                 {
                     new Thread(() => UninstallThread(options)) { Name = "BCU uninstaller" }.Start();
+                    return true;
                 }
                 catch
                 {
