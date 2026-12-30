@@ -65,9 +65,7 @@ namespace UninstallTools.Uninstaller
             var command = quiet ? entry.QuietUninstallString : entry.UninstallString;
             if (MsiCommand.IsHost(command) || (string.IsNullOrWhiteSpace(command) && entry.CanGenerateMsiCommand))
             {
-                if (!entry.CanGenerateMsiCommand ||
-                    (!string.IsNullOrWhiteSpace(command) && !MsiCommand.Targets(command, entry.BundleProviderKey)))
-                    throw new NoWayToUninstallException();
+                if (!MatchesMsiProduct(entry, command)) throw new NoWayToUninstallException();
                 return MsiProduct.CreateCommand(entry.BundleProviderKey, modify: false, quiet);
             }
 
@@ -84,25 +82,37 @@ namespace UninstallTools.Uninstaller
             return start;
         }
 
-        private static ProcessStartInfo ExecutableCommand(string? command, bool allowSystemAliases = true)
+        private static ProcessStartInfo ExecutableCommand(string? command, bool allowSystemAliases = true) =>
+            ResolveExecutable(command, allowSystemAliases) ?? throw new NoWayToUninstallException();
+
+        private static bool MatchesMsiProduct(ApplicationUninstallerEntry entry, string? command) =>
+            entry.CanGenerateMsiCommand && (string.IsNullOrWhiteSpace(command) ||
+                MsiCommand.Targets(command, entry.BundleProviderKey));
+
+        internal static bool CanResolveCommand(ApplicationUninstallerEntry entry, string? command) =>
+            MsiCommand.IsHost(command) || string.IsNullOrWhiteSpace(command)
+                ? MatchesMsiProduct(entry, command)
+                : ResolveExecutable(command, allowSystemAliases: true) is { } start && File.Exists(start.FileName);
+
+        private static ProcessStartInfo? ResolveExecutable(string? command, bool allowSystemAliases)
         {
             if (!ProcessStartCommand.TryParse(command, out var parsed) || MsiCommand.IsHostName(parsed.FileName))
-                throw new NoWayToUninstallException();
+                return null;
             var file = parsed.FileName;
             if (!Path.IsPathFullyQualified(file))
             {
-                if (!allowSystemAliases) throw new NoWayToUninstallException();
+                if (!allowSystemAliases) return null;
                 file = file.ToUpperInvariant() switch
                 {
                     "CMD" or "CMD.EXE" => Path.Combine(Environment.SystemDirectory, "cmd.exe"),
                     "RUNDLL32" or "RUNDLL32.EXE" => Path.Combine(Environment.SystemDirectory, "rundll32.exe"),
                     "POWERSHELL" or "POWERSHELL.EXE" => WindowsCommands.PowerShell,
-                    _ => throw new NoWayToUninstallException()
+                    _ => null
                 };
             }
-            if (!file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+            if (file == null || !file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
                 !WindowsCommands.IsDrivePath(file) ||
-                PathTools.HasInvalidPathCharacters(file)) throw new NoWayToUninstallException();
+                PathTools.HasInvalidPathCharacters(file)) return null;
             return new ProcessStartInfo(file, parsed.Arguments) { UseShellExecute = false };
         }
 

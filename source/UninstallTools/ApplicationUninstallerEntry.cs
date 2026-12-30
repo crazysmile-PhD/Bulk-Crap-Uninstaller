@@ -59,9 +59,14 @@ namespace UninstallTools
         [XmlIgnore]
         public string PublisherTrimmed => StringTools.PublisherName(Publisher);
 
+        // Discovery checks both modes once, without overwriting the original registration
+        // or performing file I/O every time a row is painted.
+        internal bool InteractiveCommandRejected { get; set; }
+        internal bool QuietCommandRejected { get; set; }
+
         [XmlIgnore]
-        public bool QuietUninstallPossible => CanGenerateMsiCommand ||
-            (!string.IsNullOrWhiteSpace(QuietUninstallString) && !Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(this));
+        public bool QuietUninstallPossible => !QuietCommandRejected && (CanGenerateMsiCommand ||
+            (!string.IsNullOrWhiteSpace(QuietUninstallString) && !Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(this)));
 
         internal bool CanGenerateMsiCommand => UninstallerKind == UninstallerType.Msiexec &&
             BundleProviderKey != Guid.Empty && (string.IsNullOrWhiteSpace(DiscoveryCommand) ||
@@ -79,7 +84,7 @@ namespace UninstallTools
         {
             get
             {
-                if (string.IsNullOrWhiteSpace(UninstallString)) return false;
+                if (InteractiveCommandRejected || string.IsNullOrWhiteSpace(UninstallString)) return false;
                 // These commands are rebuilt from their own identities at launch.
                 if (Package != null || CanGenerateMsiCommand || UninstallerKind is UninstallerType.StoreApp or
                     UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.SimpleDelete) return true;
@@ -168,6 +173,7 @@ namespace UninstallTools
             {
                 if (field == value) return;
                 field = value;
+                QuietCommandRejected = false;
                 if (string.IsNullOrWhiteSpace(UninstallString))
                     UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(value);
             }
@@ -227,6 +233,7 @@ namespace UninstallTools
             {
                 if (field == value) return;
                 field = value;
+                InteractiveCommandRejected = false;
                 UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(DiscoveryCommand);
             }
         }

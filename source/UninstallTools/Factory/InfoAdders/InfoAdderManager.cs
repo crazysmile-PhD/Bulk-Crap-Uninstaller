@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using UninstallTools.Uninstaller;
 
 namespace UninstallTools.Factory.InfoAdders
 {
@@ -117,27 +118,21 @@ namespace UninstallTools.Factory.InfoAdders
 
         private static bool HasValidUninstaller(ApplicationUninstallerEntry target, IEnumerable<Guid> msiProducts)
         {
-            if ((!target.CanUninstallInteractively && !target.QuietUninstallPossible) ||
-                string.IsNullOrEmpty(target.UninstallerFullFilename))
-                return false;
-
-            bool isPathRooted;
-            try
+            // Store, package and folder actions are reconstructed from an identity at launch.
+            // Their display command is not the executable to validate.
+            if (target.Package != null || target.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus
+                or UninstallerType.StoreApp or UninstallerType.SimpleDelete)
             {
-                isPathRooted = Path.IsPathRooted(target.UninstallerFullFilename);
-            }
-            catch (ArgumentException)
-            {
-                isPathRooted = false;
+                target.InteractiveCommandRejected = target.QuietCommandRejected = false;
+                if (!target.CanUninstallInteractively && !target.QuietUninstallPossible) return false;
+                var file = target.UninstallerFullFilename;
+                return !string.IsNullOrEmpty(file) && (!Path.IsPathRooted(file) || File.Exists(file));
             }
 
-            if (isPathRooted && File.Exists(target.UninstallerFullFilename))
-                return true;
-
-            if (target.UninstallerKind == UninstallerType.Msiexec)
-                return msiProducts.Contains(target.BundleProviderKey);
-
-            return !isPathRooted;
+            target.InteractiveCommandRejected = !UninstallManager.CanResolveCommand(target, target.UninstallString);
+            target.QuietCommandRejected = !UninstallManager.CanResolveCommand(target, target.QuietUninstallString);
+            if (target.CanGenerateMsiCommand) return msiProducts.Contains(target.BundleProviderKey);
+            return target.CanUninstallInteractively || target.QuietUninstallPossible;
         }
     }
 }
