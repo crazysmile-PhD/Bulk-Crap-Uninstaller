@@ -26,8 +26,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 
     private static readonly HashSet<string> DirectoryValues = new(StringComparer.OrdinalIgnoreCase)
     {
-        "InstallDir", "Install_Dir", "Install Directory", "InstDir", "ApplicationPath", "Install folder",
-        "Last Stable Install Path", "TARGETDIR", "JavaHome", "Path", "Path64", "pth", "PlayerPath", "AppPath", ""
+        "ApplicationPath", "JavaHome", "Path", "Path64", "pth", "PlayerPath", "AppPath", ""
     };
 
     private static readonly HashSet<string> ExecutableValues = new(StringComparer.OrdinalIgnoreCase)
@@ -35,9 +34,27 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         "exe64", "exe32", "Executable", "PathToExe", "ExePath"
     };
 
-    private sealed record Entry(string Path, string Name, int Depth, string[] Locations, Lazy<string[]>? Extra)
+    private static readonly HashSet<string> CommandValues = new(StringComparer.OrdinalIgnoreCase)
     {
-        internal IEnumerable<string> CoveredLocations => Extra == null ? Locations : Locations.Concat(Extra.Value);
+        "UninstallString", "QuietUninstallString"
+    };
+
+    private static readonly HashSet<string> InstallRoots = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "InstallDir", "InstallPath", "InstallLocation", "Install_Dir", "Install Directory", "InstDir",
+        "Install folder", "Last Stable Install Path", "TARGETDIR"
+    };
+
+    internal readonly record struct Location(string? Path, bool Command, bool InstallRoot)
+    {
+        internal bool Within(string? root) => InstallRoot
+            ? root != null && string.Equals(root, Path, StringComparison.OrdinalIgnoreCase)
+            : PathTools.ContainsNormalizedPath(root, Path, true);
+    }
+
+    private sealed record Entry(string Path, string Name, int Depth, Location[] Locations, Lazy<Location[]>? Extra)
+    {
+        internal IEnumerable<Location> CoveredLocations => Extra == null ? Locations : Locations.Concat(Extra.Value);
     }
     private readonly string[] _roots;
     private readonly string[] _programRoots;
@@ -98,7 +115,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             if (depth >= 0)
             {
                 var skipped = depth == 2 ? children : children.Where(Excluded.Contains).ToArray();
-                var extra = skipped.Length == 0 ? null : new Lazy<string[]>(() => ReadCoveredLocations(path, skipped));
+                var extra = skipped.Length == 0 ? null : new Lazy<Location[]>(() => ReadCoveredLocations(path, skipped));
                 entries.Add(new Entry(path, path[(path.LastIndexOf('\\', StringComparison.Ordinal) + 1)..],
                     depth, ReadLocations(key).ToArray(), extra));
             }
@@ -115,9 +132,9 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
                 Read(path + "\\" + child, depth + 1, entries, reportError);
     }
 
-    private string[] ReadCoveredLocations(string parent, string[] children)
+    private Location[] ReadCoveredLocations(string parent, string[] children)
     {
-        var locations = new List<string>();
+        var locations = new List<Location>();
         foreach (var name in children)
         {
             var path = parent + "\\" + name;
@@ -132,28 +149,33 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         return locations.ToArray();
     }
 
-    internal static bool HasLocationField(RegistryKey key) =>
-        key.GetValueNames().Any(name => DirectoryValues.Contains(name) || ExecutableValues.Contains(name) ||
-            name.Equals("InstallLocation", StringComparison.OrdinalIgnoreCase) ||
-            name.Equals("InstallPath", StringComparison.OrdinalIgnoreCase) ||
-            name.Equals("UninstallString", StringComparison.OrdinalIgnoreCase) ||
-            name.Equals("QuietUninstallString", StringComparison.OrdinalIgnoreCase));
+    private static bool IsLocation(string name) =>
+        InstallRoots.Contains(name) || DirectoryValues.Contains(name) || ExecutableValues.Contains(name) || CommandValues.Contains(name);
 
-    internal static IEnumerable<string> ReadLocations(RegistryKey key)
+    internal static bool HasLocationField(RegistryKey key) => key.GetValueNames().Any(IsLocation);
+
+    internal static IEnumerable<Location> ReadLocations(RegistryKey key)
     {
         foreach (var name in key.GetValueNames())
         {
-            var executable = ExecutableValues.Contains(name);
-            if (!executable && !DirectoryValues.Contains(name)) continue;
-            var path = PathTools.NormalizeFilesystemPathForComparison(key.GetStringSafe(name));
-            if (path == null) continue;
-            if (executable)
+            if (!IsLocation(name)) continue;
+            string? value;
+            try { value = key.GetStringSafe(name); }
+            catch (InvalidDataException) { value = null; }
+            var command = CommandValues.Contains(name);
+            if (command)
+                value = ProcessStartCommand.TryParse(value, out var parsed) &&
+                    parsed.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? parsed.FileName : null;
+            var path = PathTools.NormalizeFilesystemPathForComparison(value);
+            if (path != null && (command || ExecutableValues.Contains(name)))
             {
                 var separator = path.LastIndexOf('/', StringComparison.Ordinal);
-                if (separator <= 0) continue;
-                path = path[..separator];
+                path = separator > 0 ? path[..separator] : null;
             }
-            yield return path;
+
+            // Unknown values must veto a whole-tree recommendation too. A command
+            // on its own is not proof that an application owns the containing key.
+            yield return new Location(path, command, InstallRoots.Contains(name));
         }
     }
 
@@ -186,17 +208,22 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             var entry = entries[i];
             _progress(entry.Path);
             var score = matcher.Match(entry.Name);
-            var direct = entry.Locations.Length != 0 && entry.Locations.Any(MatchesTarget);
+            var direct = entry.Locations.Any(x => !x.Command && x.Path != null && MatchesTarget(x.Path));
             if (score < 0 && !direct) continue;
 
             var foreignOwner = false;
             var conflictingLocation = false;
             for (var j = i; j < entries.Count && (j == i || entries[j].Depth > entry.Depth); j++)
             {
-                foreach (var path in entries[j].CoveredLocations)
+                foreach (var value in entries[j].CoveredLocations)
                 {
+                    if (value.Path is not { } path)
+                    {
+                        conflictingLocation = true;
+                        continue;
+                    }
                     var matches = MatchesTarget(path);
-                    if (!matches) conflictingLocation = true;
+                    if (!value.Within(location)) conflictingLocation = true;
                     if (_installations.HasOtherOwnerAbove(path, target, out var host) &&
                         !(matches && PathTools.ContainsNormalizedPath(host, location, false)))
                         foreignOwner = true;

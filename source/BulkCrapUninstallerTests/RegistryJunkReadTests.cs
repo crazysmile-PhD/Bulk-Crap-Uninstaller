@@ -486,6 +486,85 @@ public sealed class RegistryJunkReadTests
     }
 
     [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-19")]
+    [DataRow("InstallDir", "InstallLocation", "")]
+    [DataRow("InstallLocation", "InstallPath", "")]
+    [DataRow("InstallPath", "InstallDir", "Component")]
+    [DataRow("InstallDir", "InstallPath", "Component")]
+    [DataRow("InstallDir", "InstallLocation", @"Sub\Other\Nested")]
+    [DataRow("InstallLocation", "InstallPath", @"Sub\Other\Nested")]
+    [DataRow("InstallDir", "InstallPath", @"Classes\Skipped")]
+    [DataRow("InstallDir", "QuietUninstallString", "Component")]
+    [DataRow("InstallDir", "UninstallString", "")]
+    public void ConflictingLocationsVetoBothRegistryRecommendations(string own, string field, string descendant)
+    {
+        using var parent = Create("ExampleEditor");
+        using var child = Create(string.IsNullOrEmpty(descendant) ? "ExampleEditor" : @"ExampleEditor\" + descendant);
+        parent.SetValue(own, InstallDirectory);
+        child.SetValue(field, field is "QuietUninstallString" or "UninstallString"
+            ? "\"C:\\Other App\\remove.exe\" /quiet" : @"C:\Other App");
+        Assert.IsFalse(TargetedReferences.ReferencesOnly(parent, InstallDirectory));
+        Assert.IsTrue(SoftwareRegKeyScanner.HasLocationField(child));
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app]);
+        var candidate = scanner.FindJunk(_app).Single(item => item.GetDisplayName() == parent.Name);
+        Assert.IsFalse(candidate.Confidence.Recommended);
+    }
+
+    [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-19")]
+    [DataRow("InstallPath", "relative")]
+    [DataRow("UninstallString", "unknown.exe /remove")]
+    [DataRow("ExePath", "")]
+    public void UnknownLocationIsNotEvidenceOfOwnership(string name, string value)
+    {
+        using var key = Create("ExampleEditor");
+        key.SetValue("InstallDir", InstallDirectory);
+        key.SetValue(name, value);
+        Assert.IsFalse(TargetedReferences.ReferencesOnly(key, InstallDirectory));
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app]);
+        Assert.IsFalse(scanner.FindJunk(_app).Single().Confidence.Recommended);
+    }
+
+    [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-19")]
+    public void AChangedCommandInvalidatesAnOtherwiseConsistentProductTree()
+    {
+        using var key = Create("ExampleEditor");
+        key.SetValue("InstallDir", InstallDirectory);
+        key.SetValue("InstallLocation", InstallDirectory);
+        key.SetValue("UninstallString", $"\"{InstallDirectory}\\uninstall.exe\" /uninstall");
+        Assert.IsTrue(TargetedReferences.ReferencesOnly(key, InstallDirectory));
+        using var child = Create(@"ExampleEditor\Extensions\Packages\Tools");
+        child.SetValue("UninstallString", "\"C:\\Other Product\\remove.exe\" /uninstall");
+        Assert.IsFalse(TargetedReferences.ReferencesOnly(key, InstallDirectory));
+    }
+
+    [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-19")]
+    public void ASecondInstallRootInsideTheFirstVetoesPreselectionAndRevalidation()
+    {
+        using var parent = Create(_app.DisplayName);
+        parent.SetValue("InstallLocation", InstallDirectory);
+        var targeted = Targeted(_app);
+        var original = (RegistryKeyJunk)targeted.FindJunk(_app).Single();
+        RegistryRemoval.VerifyRegistration(original);
+        using var child = Create(_app.DisplayName + @"\Sub\Nested\Plugin");
+        child.SetValue("InstallPath", InstallDirectory + @"\NewProduct");
+        Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(original));
+        Assert.IsEmpty(targeted.FindJunk(_app));
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app]);
+        var candidate = scanner.FindJunk(_app).Single(item => item.GetDisplayName() == parent.Name);
+        Assert.IsFalse(candidate.Confidence.Recommended);
+    }
+
+    [TestMethod]
     public void ConflictingUnattributedDescendantPreventsPreselectionOfParent()
     {
         using var parent = Create("ExampleEditor");
