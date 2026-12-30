@@ -47,6 +47,7 @@ namespace BulkCrapUninstaller.Forms
         private ApplicationCategories _categories;
 
         private readonly CertificateScanner _certificates;
+        private bool _applyingCertificates;
         private readonly DirectorySizeScanner _sizes;
 
         internal ExitGuard ExitGuard { get; }
@@ -81,7 +82,7 @@ namespace BulkCrapUninstaller.Forms
             _uninstallerListConfigurator = new UninstallerListConfigurator(this);
             _uninstallerListConfigurator.ViewChanged += (_, _) =>
             {
-                if (Settings.Default.AdvancedTestCertificates)
+                if (!_applyingCertificates && Settings.Default.AdvancedTestCertificates)
                     _certificates.Scan(_listView.FilteredUninstallers);
             };
             _uninstallerListConfigurator.ViewChanged += RefreshStatusbarTotalLabel;
@@ -180,11 +181,7 @@ namespace BulkCrapUninstaller.Forms
         private void ShowSizeProgress(IReadOnlyList<ApplicationUninstallerEntry> changed, int remaining)
         {
             if (_listView.CheckIsAppDisposed() || _listView.Snapshot == InventorySnapshot.Empty) return;
-            var rows = uninstallerObjectListView.Rows;
-            if (remaining == 0 && (rows.Primary == olvColumnSize || rows.Secondary == olvColumnSize))
-                uninstallerObjectListView.Rebuild();
-            else if (changed.Count != 0)
-                uninstallerObjectListView.RefreshObjects(changed);
+            if (changed.Count != 0) uninstallerObjectListView.RefreshColumns(changed, olvColumnSize);
             RefreshStatusbarTotalLabel(this, EventArgs.Empty);
             if (remaining == 0 && treeMap1.Visible) UpdateTreeMap(this, EventArgs.Empty);
         }
@@ -194,7 +191,10 @@ namespace BulkCrapUninstaller.Forms
             if (_listView.CheckIsAppDisposed()) return;
             if (items.Count != 0)
             {
-                uninstallerObjectListView.RefreshObjects(items);
+                // Do not replace the active reader while rebuilding its own result batch.
+                _applyingCertificates = true;
+                try { uninstallerObjectListView.RefreshColumns(items, olvColumnCertificate, olvColumnIntegrity); }
+                finally { _applyingCertificates = false; }
                 if (treeMap1.Visible) treeMap1.Invalidate();
             }
             toolStripLabelStatus.Text = remaining == 0 ? string.Empty
@@ -1072,7 +1072,7 @@ namespace BulkCrapUninstaller.Forms
         {
             using var operation = _appUninstaller.TryBeginOperation();
             if (operation == null) return;
-            foreach (var uninstaller in _listView.SelectedUninstallers)
+            foreach (var uninstaller in _listView.SelectedUninstallers.ToArray())
             {
                 foreach (var entry in uninstaller.StartupEntries)
                 {

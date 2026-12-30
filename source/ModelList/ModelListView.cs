@@ -216,6 +216,20 @@ internal sealed partial class ModelListView<T> : ListView where T : class
 
     internal void RefreshObjects(IEnumerable<T> items)
     {
+        // A changed value can bring an invisible row back or remove a checked one.
+        if (Rows.DependsOnValues) Rebuild();
+        else Repaint(items);
+    }
+
+    // For background values not read by the free-text/advanced search predicate.
+    internal void RefreshColumns(IEnumerable<T> items, params ModelColumn<T>[] columns)
+    {
+        if (columns.Any(Rows.UsesColumn)) Rebuild();
+        else Repaint(items);
+    }
+
+    private void Repaint(IEnumerable<T> items)
+    {
         if (VirtualMode)
         {
             _cache.Clear();
