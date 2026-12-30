@@ -192,13 +192,17 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        internal void RefreshProgress()
+        internal void RefreshProgress(bool afterReview = false)
         {
             objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
             objectListView1_SelectedIndexChanged(objectListView1, EventArgs.Empty);
             if (_currentTargetStatus.FinishedRun is { } run)
             {
-                if (_handledRun == run) return;
+                if (_handledRun == run)
+                {
+                    if (afterReview) RenderFinished();
+                    return;
+                }
                 // A retry prompt pumps messages, including already queued refreshes.
                 _handledRun = run;
                 OnTaskFinished(run);
@@ -226,6 +230,12 @@ namespace BulkCrapUninstaller.Forms
             }
 
             if (IsDisposed || _currentTargetStatus.FinishedRun != run) return;
+            RenderFinished();
+            _actions.Completed(this);
+        }
+
+        private void RenderFinished()
+        {
             label1.Text = Localisable.UninstallProgressWindow_TaskDoneNextStep;
             checkBoxFinishSleep.Enabled = BatchSucceeded(_currentTargetStatus);
             if (!checkBoxFinishSleep.Enabled) checkBoxFinishSleep.Checked = false;
@@ -234,8 +244,6 @@ namespace BulkCrapUninstaller.Forms
             buttonClose.Text = Buttons.ButtonClose;
             pictureBox1.Image = Resources.check;
             buttonClose.Enabled = true;
-
-            _actions.Completed(this);
         }
 
         internal static string ActiveProcessSummary(IList<BulkUninstallEntry> entries)
@@ -360,6 +368,8 @@ namespace BulkCrapUninstaller.Forms
 
             toolStripButtonRun.Enabled = !_currentTargetStatus.Aborted && ste.Any(x => x.CanRunInteractively);
 
+            toolStripButtonManualUninstall.Enabled = manualUninstallToolStripMenuItem.Enabled =
+                !_currentTargetStatus.Configuration.Simulate && !_currentTargetStatus.Aborted && ste.Any(x => !x.IsRunning);
             toolStripButtonSkip.Enabled = skipToolStripMenuItem.Enabled = ste.Any(entry => entry.CanSkip);
         }
 
@@ -373,9 +383,22 @@ namespace BulkCrapUninstaller.Forms
             MessageBoxes.DisplayHelp();
         }
 
-        private void toolStripButtonManualUninstall_Click(object? sender, EventArgs e)
+        private void toolStripButtonManualUninstall_Click(object? sender, EventArgs e) =>
+            ReviewSelection(SelectedTaskEntries.ToArray());
+
+        internal void ReviewSelection(IReadOnlyCollection<BulkUninstallEntry> entries)
         {
-            var targetGroups = SelectedTaskEntries.GroupBy(x => x.IsRunning).ToList();
+            if (_currentTargetStatus.Configuration.Simulate || _currentTargetStatus.Aborted) return;
+            try { ReviewEntries(entries); }
+            finally
+            {
+                if (!IsDisposed && !Disposing) RefreshProgress(afterReview: true);
+            }
+        }
+
+        private void ReviewEntries(IReadOnlyCollection<BulkUninstallEntry> entries)
+        {
+            var targetGroups = entries.GroupBy(x => x.IsRunning).ToList();
             var running = targetGroups.SingleOrDefault(x => x.Key);
             var notRunning = targetGroups.SingleOrDefault(x => !x.Key);
 
@@ -392,7 +415,6 @@ namespace BulkCrapUninstaller.Forms
             if (selected.Count == 0) return;
 
             _uninstallManuallyAction(selected);
-            OnTaskUpdated();
         }
 
         private void contextMenuStrip1_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
