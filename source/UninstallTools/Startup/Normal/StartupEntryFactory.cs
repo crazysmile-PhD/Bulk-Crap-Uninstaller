@@ -81,6 +81,5 @@ public static class StartupEntryFactory
         }
     }
 
-    private static bool ReadState(RegistryKey? key, string name) =>
-        key?.GetValue(name) is byte[] { Length: > 0 } state && (state[0] & 1) != 0;
+    private static byte[]? ReadState(RegistryKey? key, string name) => key?.GetValue(name) as byte[];
 }

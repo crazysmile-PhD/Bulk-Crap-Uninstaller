@@ -11,6 +11,13 @@ public sealed class StartupEntry : StartupEntryBase
 {
     private bool _disabled;
 
+    internal StartupEntry(StartupPointData point, string name, string value, RegistryValueKind kind, byte[]? approval,
+        FileSystemGuard.Identity? shortcut = null)
+        : this(point, name, value, kind, approval is { Length: > 0 } && (approval[0] & 1) != 0, shortcut)
+    {
+        Approval = approval;
+    }
+
     internal StartupEntry(StartupPointData point, string name, string value, RegistryValueKind kind, bool disabled,
         FileSystemGuard.Identity? shortcut = null)
     {
@@ -33,6 +40,7 @@ public sealed class StartupEntry : StartupEntryBase
     internal string RawValue { get; }
     internal RegistryValueKind ValueKind { get; }
     internal FileSystemGuard.Identity? Shortcut { get; private set; }
+    internal byte[]? Approval { get; private set; }
     public bool IsRegKey => Point.IsRegKey;
     public bool IsRunOnce => Point.IsRunOnce;
 
@@ -42,7 +50,7 @@ public sealed class StartupEntry : StartupEntryBase
         set
         {
             if (value == _disabled) return;
-            StartupEntryManager.SetDisabled(this, value);
+            Approval = StartupEntryManager.SetDisabled(this, value);
             _disabled = value;
         }
     }
@@ -56,8 +64,9 @@ public sealed class StartupEntry : StartupEntryBase
         }
     }
 
-    internal void Moved(StartupPointData point, FileSystemGuard.Identity? shortcut)
+    internal void Moved(StartupPointData point, FileSystemGuard.Identity? shortcut, byte[]? approval)
     {
+        Approval = approval;
         Point = point;
         Shortcut = shortcut;
         ParentLongName = point.Path;

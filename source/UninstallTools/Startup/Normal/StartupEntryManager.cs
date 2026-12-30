@@ -59,10 +59,10 @@ public static class StartupEntryManager
         }
     }
 
-    internal static void SetDisabled(StartupEntry entry, bool disabled)
+    internal static byte[] SetDisabled(StartupEntry entry, bool disabled)
     {
         if (!Matches(entry)) throw Changed(entry);
-        SetState(entry.Point, entry.EntryLongName, disabled);
+        return SetState(entry.Point, entry.EntryLongName, disabled);
     }
 
     private static byte[] SetState(StartupPointData point, string name, bool disabled, bool createOnly = false)
@@ -104,10 +104,12 @@ public static class StartupEntryManager
                     throw new IOException(string.Format(CultureInfo.CurrentCulture,
                         CompositeFormat.Parse(Localisation.Startup_WorkingDirectory), entry.EntryLongName, shortcut.WorkingDirectory));
             }
+            VerifySourceApproval(entry);
             var move = new PendingMove(entry, target);
             try
             {
                 move.CreateAndVerify();
+                VerifySourceApproval(entry);
                 removeSource(entry);
             }
             catch (Exception failure)
@@ -122,8 +124,47 @@ public static class StartupEntryManager
                 }
                 throw;
             }
-            entry.Moved(target, move.Shortcut);
+            // The original has already been removed. Failure to retire its state must
+            // never roll back the surviving copy.
+            try { RetireSourceApproval(entry, target); }
+            finally { entry.Moved(target, move.Shortcut, move.Approval); }
         }
+    }
+
+    private static bool SameApproval(RegistryKey key, string name, byte[] reviewed) =>
+        reviewed.Length != 0 && key.GetValue(name) is byte[] current &&
+        key.GetValueKind(name) == RegistryValueKind.Binary && current.AsSpan().SequenceEqual(reviewed);
+
+    private static void VerifySourceApproval(StartupEntry source)
+    {
+        using var key = RegistryTools.OpenRegistryKey(source.Point.ApprovalPath);
+        var name = source.EntryLongName;
+        if (HasValue(key, name)
+            ? source.Approval == null || !SameApproval(key!, name, source.Approval)
+            : source.Approval != null) throw Changed(source);
+    }
+
+    private static void RetireSourceApproval(StartupEntry source, StartupPointData target)
+    {
+        if (source.Approval == null ||
+            string.Equals(source.Point.ApprovalPath, target.ApprovalPath, StringComparison.OrdinalIgnoreCase)) return;
+        var name = source.EntryLongName;
+        using var approval = RegistryTools.OpenRegistryKey(source.Point.ApprovalPath, writable: true);
+        if (!HasValue(approval, name)) return;
+        if (source.IsRegKey)
+        {
+            using var run = RegistryTools.OpenRegistryKey(source.Point.Path);
+            if (HasValue(run, name)) return; // Another item now owns the name.
+        }
+        else
+        {
+            var path = ShortcutPath(source.Point, name);
+            try { File.GetAttributes(path); return; }
+            catch (FileNotFoundException) { }
+            catch (DirectoryNotFoundException) { }
+        }
+        if (!SameApproval(approval!, name, source.Approval)) throw Changed(source);
+        approval!.DeleteValue(name, throwOnMissingValue: false);
     }
 
     private static bool HasValue(RegistryKey? key, string name) =>
@@ -137,6 +178,7 @@ public static class StartupEntryManager
         private byte[]? _newApproval;
         private bool _created;
         internal FileSystemGuard.Identity? Shortcut { get; private set; }
+        internal byte[]? Approval { get; private set; }
 
         internal void CreateAndVerify()
         {
@@ -165,7 +207,13 @@ public static class StartupEntryManager
             }
 
             using var approval = RegistryTools.OpenRegistryKey(target.ApprovalPath);
-            if (HasValue(approval, _name) ? !StateMatches(approval!) : source.Disabled) throw Changed(source);
+            if (HasValue(approval, _name))
+            {
+                Approval = approval!.GetValue(_name) as byte[];
+                if (Approval is not { Length: > 0 } || ((Approval[0] & 1) != 0) != source.Disabled ||
+                    approval.GetValueKind(_name) != RegistryValueKind.Binary) throw Changed(source);
+            }
+            else if (source.Disabled) throw Changed(source);
         }
 
         private void CopyShortcut(string from, string to)
