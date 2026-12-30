@@ -363,31 +363,63 @@ namespace BulkCrapUninstaller.Functions
             if (!review.TryBeginRemoval(_listView.Snapshot, selectedJunk, _listView.InvalidateInventory)) return [];
             ActivityHistory.Current.Record(ReportActivity.RemoveLeftovers);
 
-            var cleanupError = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk, controller =>
-            {
-                var failures = new List<Exception>();
-                var top = review.Actions.Count;
-                var itemsRemoved = 0;
-
-                foreach (var junkNode in review.Actions)
-                {
-                    controller.Report(itemsRemoved++, top, junkNode.GetDisplayName());
-                    controller.CancellationToken.ThrowIfCancellationRequested();
-                    try { review.Process(junkNode); }
-                    catch (Exception ex) when (IsOperationFailure(ex))
-                    {
-                        failures.Add(new IOException(junkNode.GetDisplayName(), ex));
-                    }
-                }
-                if (failures.Count > 0)
-                    throw new AggregateException("Some selected items could not be removed.", failures);
-                controller.CancellationToken.ThrowIfCancellationRequested();
-            });
-            if (mode == JunkSearchMode.Deep)
-                LastDeepCleanup = UiText.Format(Localisable.DeepCleanupResult, review.Candidates.Count, review.RemovedCount);
+            CleanupOutcome? outcome = null;
+            var cleanupError = LoadingDialog.ShowDialog(MessageBoxes.DefaultOwner, Localisable.LoadingDialogTitleRemovingJunk,
+                controller => outcome = RemoveSelected(review, controller));
             if (cleanupError != null && cleanupError is not OperationCanceledException)
                 PremadeDialogs.GenericError(cleanupError);
+            // An owner or system close may return while the worker still owns the review.
+            if (outcome == null) return [];
+            if (mode == JunkSearchMode.Deep)
+                LastDeepCleanup = UiText.Format(Localisable.DeepCleanupResult, review.Candidates.Count, review.RemovedCount);
+            if (outcome.Failures.Count != 0) PremadeDialogs.GenericError(outcome.Summary, outcome.Details);
             return review.VerifiedManualRemovals(targets);
+        }
+
+        internal sealed record CleanupOutcome(IReadOnlyList<IJunkResult> Completed,
+            IReadOnlyList<(IJunkResult Item, Exception Error)> Failures, IJunkResult? Interrupted,
+            IReadOnlyList<IJunkResult> NotStarted, bool Cancelled)
+        {
+            internal string Summary => UiText.Format(Cancelled ? Localisable.CleanupCancelled : Localisable.CleanupFailed,
+                Completed.Count, Failures.Count, NotStarted.Count);
+
+            internal string Details => string.Join(Environment.NewLine,
+                Failures.Select(f => f.Item.GetDisplayName() + Environment.NewLine + f.Error.Message)
+                    .Concat(Interrupted == null ? [] : [UiText.Format(Localisable.CleanupInterrupted, Interrupted.GetDisplayName())])
+                    .Concat(NotStarted.Select(x => UiText.Format(Localisable.CleanupNotStarted, x.GetDisplayName()))));
+        }
+
+        internal static CleanupOutcome RemoveSelected(CleanupReview review, LoadingProgress controller)
+        {
+            var completed = new List<IJunkResult>();
+            var failures = new List<(IJunkResult, Exception)>();
+            var token = controller.CancellationToken;
+            var actions = review.Actions;
+            var next = 0;
+            IJunkResult? interrupted = null;
+            try
+            {
+                while (next < actions.Count)
+                {
+                    var item = actions[next];
+                    controller.Report(next, actions.Count, item.GetDisplayName());
+                    token.ThrowIfCancellationRequested();
+                    interrupted = item;
+                    next++;
+                    try
+                    {
+                        review.Process(item);
+                        completed.Add(item);
+                    }
+                    catch (Exception ex) when (IsOperationFailure(ex)) { failures.Add((item, ex)); }
+                    interrupted = null;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                return new CleanupOutcome(completed, failures, interrupted, actions.Skip(next).ToArray(), true);
+            }
+            return new CleanupOutcome(completed, failures, null, [], token.IsCancellationRequested);
         }
 
         // Never let one verified file suppress the review of unrelated suggestions.

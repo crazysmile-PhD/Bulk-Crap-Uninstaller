@@ -584,6 +584,18 @@
   <data name="CheckingFileLocks" xml:space="preserve">
     <value>正在檢查哪些程式占用所選檔案</value>
   </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>清理已取消。完成 {0} 項，失敗 {1} 項，尚未開始 {2} 項。</value>
+  </data>
+  <data name="CleanupFailed" xml:space="preserve">
+    <value>清理未全部完成。完成 {0} 項，失敗 {1} 項，尚未開始 {2} 項。</value>
+  </data>
+  <data name="CleanupInterrupted" xml:space="preserve">
+    <value>處理時中斷 — {0}</value>
+  </data>
+  <data name="CleanupNotStarted" xml:space="preserve">
+    <value>尚未開始 — {0}</value>
+  </data>
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>上次深度掃描找到 {0} 項，已移除 {1} 項</value>
   </data>
