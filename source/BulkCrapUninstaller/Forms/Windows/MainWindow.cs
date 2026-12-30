@@ -1068,7 +1068,12 @@ namespace BulkCrapUninstaller.Forms
             using var operation = _appUninstaller.TryBeginOperation();
             if (operation == null) return;
             var results = StartupManagerWindow.ShowManagerDialog(this);
-            if (results == null) return;
+            if (results == null)
+            {
+                _listView.ReassignStartupEntries(true, []);
+                _listView.InvalidateInventory();
+                return;
+            }
             toolStripLabelStatus.Text = Localisable.MainWindow_Statusbar_RefreshingStartup;
 
             Cursor = Cursors.WaitCursor;

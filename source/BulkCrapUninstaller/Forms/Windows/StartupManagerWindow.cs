@@ -28,14 +28,17 @@ internal sealed partial class StartupManagerWindow : Form
     private readonly CancellationTokenSource _lifetime = new();
     private StartupListData? _data;
     private bool _loading;
+    private readonly Action<string> _reportError;
+    internal IReadOnlyList<StartupEntryBase>? CurrentItems => _loading ? null : _data?.Items;
     private readonly IReadOnlyList<StartupDiscoverySource> _sources;
 
     private static string GetText(string key) => TextResources.GetString(key, CultureInfo.CurrentUICulture)
         ?? throw new InvalidOperationException($"Missing startup manager text: {key}");
 
-    internal StartupManagerWindow(IReadOnlyList<StartupDiscoverySource>? sources = null)
+    internal StartupManagerWindow(IReadOnlyList<StartupDiscoverySource>? sources = null, Action<string>? reportError = null)
     {
         _sources = sources ?? StartupManager.CreateDefaultSources();
+        _reportError = reportError ?? (message => PremadeDialogs.GenericError(message));
         ActivityHistory.Current.Record(ReportActivity.StartupManager);
         InitializeComponent();
         Icon = Properties.Resources.Icon_Logo;
@@ -52,23 +55,28 @@ internal sealed partial class StartupManagerWindow : Form
             item.ForeColor = entry.Disabled ? SystemColors.GrayText : SystemColors.ControlText;
     }
 
-    private IReadOnlyList<StartupEntryBase> Selection => listView1.SelectedObjects;
+    private IReadOnlyList<StartupEntryBase> Selection => CurrentItems == null ? [] : listView1.SelectedObjects;
 
     internal static IReadOnlyList<StartupEntryBase>? ShowManagerDialog(Form owner)
     {
         using var window = new StartupManagerWindow { StartPosition = FormStartPosition.CenterParent, Icon = owner.Icon };
         window.ShowDialog(owner);
-        return window._loading ? null : window._data?.Items;
+        return window.CurrentItems;
     }
 
     internal static StartupManagerWindow ShowManagerWindow() => new();
 
-    private async void ReloadItems(object? sender, EventArgs e)
+    private async void ReloadItems(object? sender, EventArgs e) => await ReloadAsync().ConfigureAwait(true);
+
+    internal async Task ReloadAsync()
     {
         if (_loading || IsDisposed) return;
         _loading = true;
         var cancellation = _lifetime.Token;
         buttonRefresh.Enabled = listView1.Enabled = false;
+        // The previous inventory is no longer authoritative, even if a provider fails.
+        ClearItems();
+        string? failure = null;
         RefreshSelection();
         listView1.EmptyListMsg = GetText("StartupManager_Loading");
         try
@@ -80,27 +88,37 @@ internal sealed partial class StartupManagerWindow : Form
                 next.Dispose();
                 return;
             }
-            var previous = _data;
             _data = next;
             listView1.RowImages = next.Images;
-            previous?.Dispose();
             UpdateList();
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         catch (Exception ex) when (StartupManager.IsAccessFailure(ex))
         {
-            if (!IsDisposed && !Disposing) PremadeDialogs.GenericError(ex.Message);
+            if (IsDisposed || Disposing) return;
+            ClearItems();
+            failure = ex.Message;
+            _reportError(failure);
         }
         finally
         {
             _loading = false;
             if (!IsDisposed && !Disposing)
             {
-                buttonRefresh.Enabled = listView1.Enabled = true;
+                buttonRefresh.Enabled = true;
+                listView1.Enabled = _data != null;
                 RefreshSelection();
-                listView1.EmptyListMsg = null;
+                listView1.EmptyListMsg = failure;
             }
         }
+    }
+
+    private void ClearItems()
+    {
+        listView1.SetObjects([]);
+        listView1.RowImages = null;
+        _data?.Dispose();
+        _data = null;
     }
 
     private void UpdateList()
@@ -229,7 +247,10 @@ internal sealed partial class StartupManagerWindow : Form
             TryAction(() => Clipboard.SetText(string.Join(Environment.NewLine, items.Select(data.Export))));
     }
 
-    private void buttonExport_Click(object? sender, EventArgs e) => exportDialog.ShowDialog(this);
+    private void buttonExport_Click(object? sender, EventArgs e)
+    {
+        if (Selection.Count > 0) exportDialog.ShowDialog(this);
+    }
 
     private void saveFileDialog1_FileOk(object? sender, CancelEventArgs e)
     {
@@ -243,6 +264,7 @@ internal sealed partial class StartupManagerWindow : Form
 
     private void createBackupToolStripMenuItem_Click(object? sender, EventArgs e)
     {
+        if (Selection.Count == 0) return;
         if (folderBrowserDialog.ShowDialog(this) != DialogResult.OK || !Directory.Exists(folderBrowserDialog.SelectedPath)) return;
         var folder = folderBrowserDialog.SelectedPath;
         foreach (var item in Selection)
