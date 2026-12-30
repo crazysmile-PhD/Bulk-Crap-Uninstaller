@@ -14,6 +14,7 @@ namespace UninstallTools.Uninstaller
         private int _concurrentUninstallerCount = 1;
         private bool _oneLoudLimit = true;
         private volatile bool _finished;
+        private long _run;
         private bool _aborted;
         private bool _disposed;
         private bool _queuePaused;
@@ -45,6 +46,11 @@ namespace UninstallTools.Uninstaller
         public BulkUninstallConfiguration Configuration { get; }
 
         public bool Finished => _finished;
+
+        internal long? FinishedRun
+        {
+            get { lock (_operationLock) return _finished && !_disposed ? _run : null; }
+        }
 
         public IList<BulkUninstallEntry> AllUninstallersList { get; }
 
@@ -135,6 +141,7 @@ namespace UninstallTools.Uninstaller
 
                 _aborted = false;
                 restarting = _finished;
+                _run++;
                 _finished = false;
                 _workerThread = wait ? Thread.CurrentThread :
                     new Thread(UninstallWorkerThread) { Name = "RunBulkUninstall_Worker" };

@@ -27,10 +27,12 @@ namespace BulkCrapUninstaller.Forms
 
         private readonly BulkUninstallTask _currentTargetStatus;
         private readonly ExitGuard _exitGuard;
+        private readonly ProgressActions _actions;
         private readonly Action<IReadOnlyCollection<BulkUninstallEntry>> _uninstallManuallyAction;
         private readonly Func<ApplicationUninstallerEntry[], bool> _checkBeforeRetry;
         private readonly SleepControls _sleep = new();
         private int _refreshQueued;
+        private long _handledRun = -1;
         private int _sleepTimePassed;
         private readonly CompositeFormat _sleepCountdown =
             CompositeFormat.Parse(Localisable.UninstallProgressWindow_StatusPuttingToSleepInSeconds);
@@ -47,7 +49,6 @@ namespace BulkCrapUninstaller.Forms
         {
             base.OnShown(e);
 
-            progressBar1.Maximum = _currentTargetStatus.AllUninstallersList.Count;
             _currentTargetStatus.OnStatusChanged += currentTargetStatus_OnCurrentTaskChanged;
             _settings.Subscribe((_, _) => UpdatePowerRequest(), settings => settings.UninstallPreventShutdown, this);
             UpdatePowerRequest();
@@ -60,15 +61,18 @@ namespace BulkCrapUninstaller.Forms
             Opacity = 1;
         }
 
-        private UninstallProgressWindow(BulkUninstallTask status,
+        internal UninstallProgressWindow(BulkUninstallTask status,
             Action<IReadOnlyCollection<BulkUninstallEntry>> uninstallManuallyAction,
-            Func<ApplicationUninstallerEntry[], bool> checkBeforeRetry, ExitGuard exitGuard)
+            Func<ApplicationUninstallerEntry[], bool> checkBeforeRetry, ExitGuard exitGuard,
+            ProgressActions? actions = null)
         {
+            _actions = actions ?? new ProgressActions();
             _currentTargetStatus = status;
             _uninstallManuallyAction = uninstallManuallyAction;
             _checkBeforeRetry = checkBeforeRetry;
             _exitGuard = exitGuard;
             InitializeComponent();
+            progressBar1.Maximum = status.AllUninstallersList.Count;
 
             Text += " - Bulk Crap Uninstaller";
 
@@ -179,10 +183,7 @@ namespace BulkCrapUninstaller.Forms
                     Interlocked.Exchange(ref _refreshQueued, 0);
                     if (IsDisposed || Disposing) return;
                     UpdatePowerRequest();
-                    objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
-                    objectListView1_SelectedIndexChanged(objectListView1, EventArgs.Empty);
-                    if (_currentTargetStatus.Finished) OnTaskFinished();
-                    else OnTaskUpdated();
+                    RefreshProgress();
                 });
             }
             catch (InvalidOperationException) when (!IsHandleCreated || IsDisposed || Disposing)
@@ -191,7 +192,21 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void OnTaskFinished()
+        internal void RefreshProgress()
+        {
+            objectListView1.SetObjects(_currentTargetStatus.AllUninstallersList, true);
+            objectListView1_SelectedIndexChanged(objectListView1, EventArgs.Empty);
+            if (_currentTargetStatus.FinishedRun is { } run)
+            {
+                if (_handledRun == run) return;
+                // A retry prompt pumps messages, including already queued refreshes.
+                _handledRun = run;
+                OnTaskFinished(run);
+            }
+            else if (!_currentTargetStatus.Finished) OnTaskUpdated();
+        }
+
+        private void OnTaskFinished(long run)
         {
             if (!_currentTargetStatus.Aborted && _currentTargetStatus.Configuration.PreferQuiet)
             {
@@ -199,9 +214,9 @@ namespace BulkCrapUninstaller.Forms
                     .Where(x => x.CurrentStatus == UninstallStatus.Failed && x.IsSilentPossible &&
                                 x.UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus))
                     .ToList();
-                if (failedSilent.Count > 0 && MessageBoxes.AskToRetryFailedQuietAsLoud(this, failedSilent.Select(x => x.UninstallerEntry.DisplayName)))
+                if (failedSilent.Count > 0 && _actions.Retry(this, failedSilent.Select(x => x.UninstallerEntry.DisplayName)))
                 {
-                    if (QueueInteractive(failedSilent))
+                    if (!IsDisposed && _currentTargetStatus.FinishedRun == run && QueueInteractive(failedSilent))
                     {
                         objectListView1.Rebuild();
                         _currentTargetStatus.Start();
@@ -210,6 +225,7 @@ namespace BulkCrapUninstaller.Forms
                 }
             }
 
+            if (IsDisposed || _currentTargetStatus.FinishedRun != run) return;
             label1.Text = Localisable.UninstallProgressWindow_TaskDoneNextStep;
             checkBoxFinishSleep.Enabled = BatchSucceeded(_currentTargetStatus);
             if (!checkBoxFinishSleep.Enabled) checkBoxFinishSleep.Checked = false;
@@ -219,8 +235,7 @@ namespace BulkCrapUninstaller.Forms
             pictureBox1.Image = Resources.check;
             buttonClose.Enabled = true;
 
-            WindowsTools.FlashTaskbar(this);
-            SystemSounds.Exclamation.Play();
+            _actions.Completed(this);
         }
 
         internal static string ActiveProcessSummary(IList<BulkUninstallEntry> entries)
@@ -378,5 +393,15 @@ namespace BulkCrapUninstaller.Forms
             if (objectListView1.SelectedObjects.Count == 0)
                 e.Cancel = true;
         }
+    }
+
+    internal sealed class ProgressActions
+    {
+        internal Func<Form, IEnumerable<string>, bool> Retry { get; init; } = MessageBoxes.AskToRetryFailedQuietAsLoud;
+        internal Action<Form> Completed { get; init; } = window =>
+        {
+            WindowsTools.FlashTaskbar(window);
+            SystemSounds.Exclamation.Play();
+        };
     }
 }
