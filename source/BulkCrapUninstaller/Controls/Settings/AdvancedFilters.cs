@@ -25,6 +25,8 @@ namespace BulkCrapUninstaller.Controls
 
         public UninstallList? CurrentList => uninstallListEditor1.CurrentList;
 
+        internal void ShowValidation() => uninstallListEditor1.ShowValidation();
+
         public bool UnsavedChanges
         {
             get { return _unsavedChanges; }

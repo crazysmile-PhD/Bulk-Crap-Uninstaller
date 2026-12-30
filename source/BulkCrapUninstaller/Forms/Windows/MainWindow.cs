@@ -85,6 +85,11 @@ namespace BulkCrapUninstaller.Forms
                 if (!_applyingCertificates && Settings.Default.AdvancedTestCertificates)
                     _certificates.Scan(_listView.FilteredUninstallers);
             };
+            _uninstallerListConfigurator.ViewChanged += (_, _) =>
+            {
+                filterEditor1.ShowValidation();
+                advancedFilters1.ShowValidation();
+            };
             _uninstallerListConfigurator.ViewChanged += RefreshStatusbarTotalLabel;
 
             toolStripButtonSelAll.Click += _listView.SelectAllItems;

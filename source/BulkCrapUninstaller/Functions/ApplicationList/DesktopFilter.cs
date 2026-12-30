@@ -16,7 +16,16 @@ internal sealed class DesktopFilter(Settings settings)
     internal void Attach(RowProjection<ApplicationUninstallerEntry> rows)
     {
         rows.Filter = Matches;
+        rows.FilterIsValid = IsValid;
     }
+
+    private bool IsValid() =>
+        (string.IsNullOrEmpty(Search.FilterText) || Search.IsValid) &&
+        (Advanced == null || !Advanced.Enabled || Advanced.Filters.TrueForAll(f => !f.Enabled || f.IsValid));
+
+    internal string? EmptyMessage(bool anyUninstallers) => !IsValid()
+        ? UninstallTools.Properties.Localisation.UninstallListEditor_InvalidFilter
+        : anyUninstallers ? Localisable.SearchNothingFoundMessage : null;
 
     internal IEnumerable<Filter> GenerateEquivalentFilter()
     {

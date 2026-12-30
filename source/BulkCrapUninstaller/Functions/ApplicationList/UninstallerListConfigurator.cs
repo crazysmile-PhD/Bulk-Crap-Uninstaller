@@ -19,6 +19,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
     internal class UninstallerListConfigurator : IDisposable
     {
         private readonly DesktopFilter _filter;
+        private bool _anyUninstallers;
         private readonly ModelListView<ApplicationUninstallerEntry> _listView;
         private readonly MainWindow _reference;
 
@@ -152,15 +153,16 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _filter.Attach(_listView.Rows);
 
             _listView.FormatRow = (entry, item) => item.BackColor = ApplicationListConstants.GetApplicationBackColor(entry);
-            _listView.ViewChanged += (sender, args) => ViewChanged?.Invoke(sender, args);
+            _listView.ViewChanged += (sender, args) =>
+            {
+                _listView.EmptyListMsg = _filter.EmptyMessage(_anyUninstallers);
+                ViewChanged?.Invoke(sender, args);
+            };
         }
 
         public void UpdateColumnFiltering(bool anyUninstallers)
         {
-            _listView.EmptyListMsg = anyUninstallers
-                ? Localisable.SearchNothingFoundMessage
-                : null;
-
+            _anyUninstallers = anyUninstallers;
             _listView.ScheduleFilterRefresh();
         }
     }

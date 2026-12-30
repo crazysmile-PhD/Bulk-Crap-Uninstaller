@@ -26,7 +26,16 @@ public sealed class FilterCondition : ITestEntry, ICloneable
 
     public bool Enabled { get; set; } = true;
     public bool InvertResults { get; set; }
-    public ComparisonMethod ComparisonMethod { get; set; }
+    public ComparisonMethod ComparisonMethod
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            _patternFailed = false;
+        }
+    }
 
     [AllowNull]
     public string FilterText
@@ -48,12 +57,14 @@ public sealed class FilterCondition : ITestEntry, ICloneable
         get => _target?.Id ?? string.Empty;
         set
         {
+            if (TargetPropertyId == (value ?? string.Empty)) return;
             if (string.IsNullOrEmpty(value))
                 _target = null;
             else if (ApplicationProperty.FilterTargets.TryGetValue(value, out var property))
                 _target = property;
             else
                 throw new ArgumentException($"Unknown uninstall list field '{value}'.", nameof(value));
+            _patternFailed = false;
         }
     }
 

@@ -50,7 +50,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
             }
         }
 
-        private void ShowValidation()
+        internal void ShowValidation()
         {
             var message = _targetFilterCondition is { Enabled: true, IsValid: false } filter &&
                 !string.IsNullOrEmpty(filter.FilterText)

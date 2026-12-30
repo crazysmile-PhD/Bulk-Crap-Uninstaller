@@ -42,6 +42,8 @@ namespace BulkCrapUninstaller.Controls.Filtering
             }
         }
 
+        internal void ShowValidation() => filterEditor.ShowValidation();
+
         private Filter? CurrentlySelected
         {
             get

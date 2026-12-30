@@ -18,6 +18,7 @@ internal sealed class RowProjection<T> where T : class
     internal bool UsesColumn(ModelColumn<T> column) =>
         column == Primary || column == Secondary || _filters.ContainsKey(column);
     internal Func<T, bool>? Filter { get; set; }
+    internal Func<bool>? FilterIsValid { get; set; }
     internal ModelColumn<T>? Primary { get; set; }
     internal ModelColumn<T>? Secondary { get; set; }
     internal SortOrder Direction { get; set; } = SortOrder.Ascending;
@@ -43,7 +44,9 @@ internal sealed class RowProjection<T> where T : class
             query = Secondary is { } next && next != sort ? ordered.ThenBy(next.SortValue) : ordered;
         }
 
-        Visible = query as IReadOnlyList<T> ?? query.ToList();
+        var results = query as IReadOnlyList<T> ?? query.ToList();
+        // A later row can invalidate the pass (e.g. a regex timeout).
+        Visible = FilterIsValid?.Invoke() == false ? [] : results;
         _positions.Clear();
         for (var i = 0; i < Visible.Count; i++) _positions.Add(Visible[i], i);
         _checked.RemoveWhere(row => !_positions.ContainsKey(row));
