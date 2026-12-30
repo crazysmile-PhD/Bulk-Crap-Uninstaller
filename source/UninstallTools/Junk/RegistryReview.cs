@@ -39,11 +39,13 @@ internal sealed record RegistryReview(uint Kind, object Data)
         return new RegistryReview(uint.MaxValue, stamps.ToArray());
     }
 
+    internal bool Matches(RegistryReview? other) =>
+        other != null && Kind == other.Kind && StructuralComparisons.StructuralEqualityComparer.Equals(Data, other.Data);
+
     internal static void Validate(RegistryKeyJunk item, RegistryReview? reviewed)
     {
         var current = Capture(item);
-        if (reviewed == null || current == null || reviewed.Kind != current.Kind ||
-            !StructuralComparisons.StructuralEqualityComparer.Equals(reviewed.Data, current.Data))
+        if (reviewed?.Matches(current) != true)
             throw new IOException($"Registry cleanup target changed or cannot be verified: {item.GetDisplayName()}");
     }
 

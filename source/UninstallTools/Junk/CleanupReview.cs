@@ -187,7 +187,8 @@ public sealed class CleanupReview
             VerifyServer(key);
         }
         if (_attempted != null)
-            foreach (var member in group) _attempted.Record(member);
+            foreach (var member in group)
+                _attempted.Record(member, member is RegistryKeyJunk registry ? _registry[registry] : null);
         ((JunkResultBase)item).Delete();
         _removed.UnionWith(group);
     }
@@ -237,20 +238,57 @@ public sealed class CleanupReview
 public sealed class BatchCleanupHistory
 {
     private readonly HashSet<IJunkResult> _items = new(ReferenceEqualityComparer.Instance);
-    private readonly HashSet<(Type, string)> _manualFiles = new();
+    private readonly record struct Target(Type Kind, Type? Source, string Path, string? Value = null);
 
-    private static bool IsManualFile(IJunkResult item) =>
-        item.Source == null && item is FileSystemJunk;
+    private readonly HashSet<(Target, FileSystemGuard.Identity)> _files = [];
+    private readonly Dictionary<Target, List<RegistryReview>> _registry = [];
+    private readonly HashSet<(Target, Type, string)> _startup = [];
+
+    private static Target Key(IJunkResult item, string path, string? value = null) =>
+        new(item.GetType(), item.Source?.GetType(), path.ToUpperInvariant(), value?.ToUpperInvariant());
+
+    private static Target Key(RegistryKeyJunk registry) =>
+        Key(registry, registry.FullRegKeyPath, (registry as RegistryValueJunk)?.ValueName);
 
     public bool Contains(IJunkResult item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return _items.Contains(item) || IsManualFile(item) && _manualFiles.Contains((item.GetType(), item.GetDisplayName()));
+        if (_items.Contains(item)) return true;
+        switch (item)
+        {
+            case FileSystemJunk { ReviewedIdentity: { } identity } file:
+                return _files.Contains((Key(file, file.ReviewedPath), identity));
+            case RegistryKeyJunk registry when _registry.TryGetValue(Key(registry), out var versions):
+                // If the version cannot be read, leave it to normal review validation.
+                try
+                {
+                    var current = RegistryReview.Capture(registry);
+                    return versions.Exists(x => x.Matches(current));
+                }
+                catch (Exception error) when (ExternalFailure.Path(error)) { return false; }
+            case StartupJunkNode startup when startup.Entry.FullLongName is { Length: > 0 } name:
+                return _startup.Contains((Key(item, name), startup.Entry.GetType(), startup.Entry.Command));
+            default:
+                return false;
+        }
     }
 
-    internal void Record(IJunkResult item)
+    internal void Record(IJunkResult item, RegistryReview? snapshot = null)
     {
         _items.Add(item);
-        if (IsManualFile(item)) _manualFiles.Add((item.GetType(), item.GetDisplayName()));
+        switch (item)
+        {
+            case FileSystemJunk { ReviewedIdentity: { } identity } file:
+                _files.Add((Key(file, file.ReviewedPath), identity));
+                break;
+            case RegistryKeyJunk registry when snapshot != null:
+                var key = Key(registry);
+                if (!_registry.TryGetValue(key, out var versions)) _registry.Add(key, versions = []);
+                versions.Add(snapshot);
+                break;
+            case StartupJunkNode startup when startup.Entry.FullLongName is { Length: > 0 } name:
+                _startup.Add((Key(item, name), startup.Entry.GetType(), startup.Entry.Command));
+                break;
+        }
     }
 }
