@@ -141,9 +141,27 @@ namespace BulkCrapUninstaller.Functions
                 SystemIcons.Error, Buttons.ButtonOk));
         }
 
-        internal static string GetSystemRestoreDescription(int count)
+        internal static string GetSystemRestoreDescription(int count) =>
+            FormatRestoreDescription(Localisable.MessageBoxes_GetSystemRestoreDescription, count);
+
+        internal static string FormatRestoreDescription(string? text, int count)
         {
-            return UiText.Format(Localisable.MessageBoxes_GetSystemRestoreDescription, count);
+            if (!string.IsNullOrEmpty(text))
+            {
+                try
+                {
+                    var format = UiText.Template(text);
+                    if (format.MinimumArgumentCount == 1)
+                        return string.Format(CultureInfo.CurrentCulture, format, count);
+                }
+                catch (FormatException)
+                {
+                    // A broken translation must not prevent creating a restore point.
+                }
+            }
+            var fallback = Localisable.ResourceManager.GetString(
+                nameof(Localisable.MessageBoxes_GetSystemRestoreDescription), CultureInfo.InvariantCulture);
+            return UiText.Format(fallback!, count);
         }
 
         internal static void InvalidNewEntryName()

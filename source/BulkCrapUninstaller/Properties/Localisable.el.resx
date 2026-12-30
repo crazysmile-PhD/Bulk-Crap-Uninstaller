@@ -194,7 +194,7 @@
     <value> DEBUG</value>
   </data>
   <data name="MessageBoxes_GetSystemRestoreDescription" xml:space="preserve">
-    <value>Το BCUninstaller απεγκαθιστά {0) εφαρμογή/ες</value>
+    <value>Το BCUninstaller απεγκαθιστά {0} εφαρμογή/ες</value>
   </data>
   <data name="MessageBoxes_InvalidNewEntryName_Details" xml:space="preserve">
     <value>Σιγουρευτείτε ότι δεν έχετε συμπεριλάβει κανέναν από τους ακόλουθους χαρακτήρες:
