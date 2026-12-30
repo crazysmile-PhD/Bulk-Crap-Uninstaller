@@ -627,6 +627,9 @@
   <data name="UninstallWaitingOnLocation" xml:space="preserve">
     <value>正在等待安装目录内的进程。可按“跳过”停止跟踪。等待超过 5 分钟会标为未确认。</value>
   </data>
+  <data name="BatchRestartDeferred" xml:space="preserve">
+    <value>更改将在下次启动 BCU 时生效。当前批次将继续进行。</value>
+  </data>
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>上次深度扫描找到 {0} 项，已移除 {1} 项</value>
   </data>

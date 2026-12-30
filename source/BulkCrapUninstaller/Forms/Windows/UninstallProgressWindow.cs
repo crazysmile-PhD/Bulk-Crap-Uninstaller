@@ -285,7 +285,13 @@ namespace BulkCrapUninstaller.Forms
             }
 
             var run = _currentTargetStatus.CurrentRun;
-            if (_currentTargetStatus.Finished || e.CloseReason != CloseReason.UserClosing) return;
+            if (_currentTargetStatus.Finished) return;
+            if (e.CloseReason is CloseReason.ApplicationExitCall or CloseReason.FormOwnerClosing)
+            {
+                e.Cancel = true;
+                return;
+            }
+            if (e.CloseReason != CloseReason.UserClosing) return;
 
             e.Cancel = true;
             if (_currentTargetStatus.Aborted) return;
@@ -297,7 +303,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void toolStripButtonSettings_Click(object? sender, EventArgs e)
         {
-            SettingsWindow.ShowSettings(this, _exitGuard, 1);
+            SettingsWindow.ShowSettings(this, _exitGuard, 1, batchOpen: true);
             if (IsDisposed) return;
 
             _currentTargetStatus.OneLoudLimit = _settings.Settings.UninstallConcurrentOneLoud;

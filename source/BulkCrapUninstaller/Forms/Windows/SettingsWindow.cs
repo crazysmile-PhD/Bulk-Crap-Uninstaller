@@ -18,12 +18,24 @@ namespace BulkCrapUninstaller.Forms
         private bool _restartNeeded;
         private bool _restartRequested;
 
-        internal static void ShowSettings(Form owner, ExitGuard exitGuard, int? tab = null)
+        internal static void ShowSettings(Form owner, ExitGuard exitGuard, int? tab = null, bool batchOpen = false)
         {
             using var settings = new SettingsWindow();
             if (tab is { } index) settings.OpenedTab = index;
             settings.ShowDialog(owner);
-            if (settings._restartRequested) exitGuard.Restart();
+            if (settings._restartRequested)
+                RequestRestart(batchOpen, exitGuard, MessageBoxes.RestartNeededForSettingChangeQuestion, () =>
+                    MessageBox.Show(owner, Localisable.BatchRestartDeferred,
+                        Localisable.MessageBoxes_RestartNeededForSettingChangeQuestion_Title,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information));
+        }
+
+        internal static void RequestRestart(bool batchOpen, ExitGuard guard, Func<bool> confirm, Action defer)
+        {
+            // The progress dialog also owns the transition to cleanup and post commands.
+            // Changing a language must not dispose the task or skip those steps.
+            if (batchOpen) defer();
+            else if (confirm()) guard.Restart();
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -111,7 +123,7 @@ namespace BulkCrapUninstaller.Forms
         {
             Close();
 
-            _restartRequested = _restartNeeded && MessageBoxes.RestartNeededForSettingChangeQuestion();
+            _restartRequested = _restartNeeded;
         }
 
         private void checkBoxEnableExternal_CheckedChanged(object sender, EventArgs e)
