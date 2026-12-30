@@ -415,7 +415,7 @@ namespace BulkCrapUninstaller.Forms
             msiUninstalltoolStripMenuItem.Enabled = selectionCount == 1;
 
             var autostart = _listView.SelectedUninstallers.Any(
-                u => u.StartupEntries.Any(se => se.BelongsTo(u) && se.CanModify && !se.Disabled));
+                u => u.StartupEntries.Any(se => se.BelongsTo(u) && se.CanModify && se.StartsAutomatically));
             disableAutostartToolStripMenuItem.Enabled = autostart;
         }
 
@@ -1092,7 +1092,7 @@ namespace BulkCrapUninstaller.Forms
             {
                 foreach (var entry in uninstaller.StartupEntries)
                 {
-                    if (!entry.BelongsTo(uninstaller) || !entry.CanModify || entry.Disabled) continue;
+                    if (!entry.BelongsTo(uninstaller) || !entry.CanModify || !entry.StartsAutomatically) continue;
                     try
                     {
                         if (!_setMan.Selected.Settings.AdvancedSimulate) entry.Disabled = true;

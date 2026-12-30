@@ -22,6 +22,8 @@ namespace UninstallTools.Startup
 
         public abstract bool Disabled { get; set; }
 
+        internal virtual bool StartsAutomatically => !Disabled;
+
         public virtual string ProgramName { get; protected set; } = string.Empty;
 
         public virtual string ParentShortName { get; protected set; } = string.Empty;

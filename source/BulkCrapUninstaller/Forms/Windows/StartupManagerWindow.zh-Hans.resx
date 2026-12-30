@@ -83,8 +83,20 @@
   <data name="columnHeader1.Text" xml:space="preserve">
     <value>程序名称</value>
   </data>
+  <data name="ServiceMode" xml:space="preserve">
+    <value>启动类型</value>
+  </data>
+  <data name="ServiceAutomatic" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="ServiceManual" xml:space="preserve">
+    <value>手动</value>
+  </data>
+  <data name="ServiceDisabled" xml:space="preserve">
+    <value>禁用</value>
+  </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>启用</value>
+    <value>状态</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
     <value>发布者</value>

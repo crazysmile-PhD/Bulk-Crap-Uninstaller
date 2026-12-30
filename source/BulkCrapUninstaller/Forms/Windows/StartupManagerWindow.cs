@@ -45,7 +45,7 @@ internal sealed partial class StartupManagerWindow : Form
         comboBoxFilter.SelectedIndex = 0;
         var program = Column("columnHeader1.Text", 195, entry => entry.ProgramName);
         program.ImageIndexFor = entry => _data?.ImageIndex(entry) ?? -1;
-        Column("columnHeader5.Text", 95, entry => entry.Disabled).Format = value => (value is false).ToYesNo();
+        Column("columnHeader5.Text", 115, StatusText);
         Column("columnHeader2.Text", 165, entry => _data?.Publisher(entry));
         Column("columnHeader3.Text", 144, entry => entry.ParentShortName);
         Column("columnHeader4.Text", 332, entry => entry.Command);
@@ -54,6 +54,17 @@ internal sealed partial class StartupManagerWindow : Form
         listView1.FormatRow = (entry, item) =>
             item.ForeColor = entry.Disabled ? SystemColors.GrayText : SystemColors.ControlText;
     }
+
+    internal static string StatusText(StartupEntryBase entry) => entry is ServiceEntry service
+        ? ModeText(service.Mode) : (!entry.Disabled).ToYesNo();
+
+    private static string ModeText(StartMode mode) => mode switch
+    {
+        StartMode.Automatic => GetText("ServiceAutomatic"),
+        StartMode.Manual => GetText("ServiceManual"),
+        StartMode.Disabled => GetText("ServiceDisabled"),
+        _ => mode.ToString()
+    };
 
     private IReadOnlyList<StartupEntryBase> Selection => CurrentItems == null ? [] : listView1.SelectedObjects;
 
@@ -155,6 +166,10 @@ internal sealed partial class StartupManagerWindow : Form
         if (e.Cancel) return;
         var normal = items.OfType<StartupEntry>().ToArray();
         var mutable = CanEdit(items, Properties.Settings.Default.AdvancedSimulate);
+        _serviceModes.Visible = items.All(item => item is ServiceEntry);
+        _serviceModes.Enabled = mutable;
+        foreach (ToolStripMenuItem choice in _serviceModes.DropDownItems)
+            choice.Checked = items.All(item => item is ServiceEntry service && service.Mode == (StartMode)choice.Tag!);
         RefreshSelection();
         deleteToolStripMenuItem.Enabled = mutable;
         runForAllUsersToolStripMenuItem.Enabled = mutable && normal.Length == items.Count;
