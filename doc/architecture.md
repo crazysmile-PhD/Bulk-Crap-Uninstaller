@@ -171,15 +171,14 @@ does not change the uninstall worker's process tracking.
 
 ## Notes, identity and persistence
 
-The desktop and console construct a `CustomNotesManager` for the existing
-`CustomNotes.xml` location and pass it to discovery. `CustomNote` is an in-memory
-value: getting or setting the property does not access a file. The optional store
-loads a snapshot at the start of a scan. Merges explicitly record transfers at
-the previous note-copy position, after name copying and before subsequent fields
-can change an entry's ID. A successful scan commits those transfers in order,
-then populates the returned entries from the stored notes. A cancelled or failed
-scan does not commit its pending transfers; previously each merge wrote them
-immediately.
+The desktop passes a `CustomNotesManager` for `CustomNotes.xml` to discovery.
+`CustomNote` holds an in-memory value. The optional store loads a snapshot at
+the start of a scan. Merges record transfers using the final entry ID. The
+desktop keeps these transfers pending through icon loading and commits them
+only when accepting the result for publication. Cancellation, failure or
+invalidation before publication discards them. Direct discovery callers
+commit at the end of discovery and can cancel while waiting for the write
+lock. The final file replacement is the commit point.
 
 The file format and existing IDs remain unchanged. If a factory provides a
 transient note, a saved user note for the same ID takes precedence; if there is

@@ -59,12 +59,14 @@ namespace UninstallTools
 
         internal NoteTransferSession BeginTransferSession() => new(this, ReadNotes());
 
-        private Dictionary<string, string> CommitTransfers(IReadOnlyList<NoteTransfer> transfers)
+        private Dictionary<string, string> CommitTransfers(IReadOnlyList<NoteTransfer> transfers, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (transfers.Count == 0) return ReadNotes();
 
-            using (AcquireWriteLock())
+            using (AcquireWriteLock(cancellationToken))
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var notes = ReadNotes();
                 var changed = false;
                 foreach (var transfer in transfers)
@@ -76,7 +78,8 @@ namespace UninstallTools
                     notes[transfer.Target] = sourceValue;
                     changed = true;
                 }
-                if (changed) Save(notes);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (changed) Save(notes, cancellationToken);
                 return notes;
             }
         }
@@ -114,12 +117,29 @@ namespace UninstallTools
                 }
             }
 
-            internal IReadOnlyDictionary<string, string> Commit()
+            internal IReadOnlyDictionary<string, string> Commit(CancellationToken cancellationToken = default)
             {
                 NoteTransfer[] transfers;
                 lock (_sync)
                     transfers = _transfers.ToArray();
-                return _store.CommitTransfers(transfers);
+                return _store.CommitTransfers(transfers, cancellationToken);
+            }
+
+            internal void Apply(IEnumerable<ApplicationUninstallerEntry> entries, Action<Exception> reportError,
+                CancellationToken cancellationToken)
+            {
+                IReadOnlyDictionary<string, string> snapshot;
+                try
+                {
+                    snapshot = Commit(cancellationToken);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    reportError(ex);
+                    snapshot = InitialSnapshot;
+                }
+                ApplySnapshot(entries, snapshot);
             }
         }
 
@@ -142,31 +162,32 @@ namespace UninstallTools
             }
         }
 
-        private FileStream AcquireWriteLock()
+        private FileStream AcquireWriteLock(CancellationToken cancellationToken = default)
         {
             var elapsed = Stopwatch.StartNew();
             while (true)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
-
                     return new FileStream(_filename + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
                 }
                 catch (IOException) when (elapsed.Elapsed < TimeSpan.FromSeconds(5))
                 {
-                    Thread.Sleep(25);
+                    if (cancellationToken.CanBeCanceled) cancellationToken.WaitHandle.WaitOne(25);
+                    else Thread.Sleep(25);
                 }
             }
         }
 
-        private void Save(Dictionary<string, string> notes)
+        private void Save(Dictionary<string, string> notes, CancellationToken cancellationToken = default)
         {
             var entries = notes.Select(x => new NoteEntry { CacheId = x.Key, Note = x.Value }).ToList();
-            WriteToFile(_filename, entries);
+            WriteToFile(_filename, entries, cancellationToken);
         }
 
-        internal static void WriteToFile(string filename, List<NoteEntry> entries) =>
-            SerializationTools.SerializeToXml(filename, entries);
+        internal static void WriteToFile(string filename, List<NoteEntry> entries, CancellationToken cancellationToken = default) =>
+            SerializationTools.SerializeToXml(filename, entries, cancellationToken);
 
     }
 

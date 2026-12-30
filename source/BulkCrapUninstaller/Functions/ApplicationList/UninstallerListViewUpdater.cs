@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using ModelList;
 using BulkCrapUninstaller.Forms;
@@ -162,7 +163,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             var list = _listView;
             list.SuspendLayout();
-            InventorySnapshot? result = null;
+            PendingInventory result = default;
             void Discover(LoadingProgress controller) => result = ListRefreshThread(controller);
 
             void Finish(Exception? error)
@@ -170,7 +171,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 if (CheckIsAppDisposed()) return;
                 try
                 {
-                    Snapshot = InventorySnapshot.ForPublication(result, error, RefreshRequired);
+                    Snapshot = result.Publish(error, RefreshRequired, PremadeDialogs.GenericError);
                     ActivityHistory.Current.Record(Snapshot.Complete ? ReportActivity.ScanComplete : ReportActivity.ScanIncomplete);
                     if (Snapshot != InventorySnapshot.Empty)
                     {
@@ -230,7 +231,18 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             ChangeSelection(inverted);
         }
 
-        private InventorySnapshot ListRefreshThread(LoadingProgress dialogInterface)
+        internal readonly record struct PendingInventory(InventorySnapshot? Inventory, CustomNotesManager.NoteTransferSession? Transfers)
+        {
+            internal InventorySnapshot Publish(Exception? error, bool invalidated, Action<Exception> reportNoteError)
+            {
+                var accepted = InventorySnapshot.ForPublication(Inventory, error, invalidated);
+                if (accepted != InventorySnapshot.Empty)
+                    Transfers?.Apply(accepted.Entries, reportNoteError, CancellationToken.None);
+                return accepted;
+            }
+        }
+
+        private PendingInventory ListRefreshThread(LoadingProgress dialogInterface)
         {
             var progressMax = 0;
             var options = DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture(), _notes,
@@ -242,9 +254,12 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     x.Inner?.CurrentCount ?? 0, x.Inner?.TotalCount ?? 0, x.Inner?.Message);
             }
 
+            CustomNotesManager.NoteTransferSession? transfers = null;
             var snapshot = InventorySnapshot.Discover(options, Program.AssemblyLocation.FullName, reportError =>
             {
-                var entries = ApplicationUninstallerFactory.GetUninstallerEntries(ReportProgress, options, reportError, dialogInterface.CancellationToken);
+                var entries = ApplicationUninstallerFactory.DiscoverEntries(ReportProgress, options,
+                    ApplicationUninstallerFactory.CreateDefaultIndependentFactories(options), reportError,
+                    dialogInterface.CancellationToken, out transfers);
                 if (Program.IsInstalled)
                     entries.RemoveAll(x => Guid.TryParse(x.RegistryKeyName, out var product) && product == Program.InstalledProduct);
                 return entries;
@@ -261,7 +276,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             }
 
             dialogInterface.CancellationToken.ThrowIfCancellationRequested();
-            return snapshot;
+            return new PendingInventory(snapshot, transfers);
         }
 
         internal void ReassignStartupEntries(bool refreshListView, IEnumerable<StartupEntryBase> items)

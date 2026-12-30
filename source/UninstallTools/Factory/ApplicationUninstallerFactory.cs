@@ -36,6 +36,17 @@ namespace UninstallTools.Factory
             ApplicationDiscoveryOptions options, IEnumerable<IIndependantUninstallerFactory> independentFactories,
             Action<Exception> reportError, CancellationToken cancellationToken)
         {
+            ArgumentNullException.ThrowIfNull(options);
+            var results = DiscoverEntries(callback, options, independentFactories, reportError, cancellationToken, out var notes);
+            notes?.Apply(results, options.ReportNoteError ?? reportError, cancellationToken);
+            return results;
+        }
+
+        // Callers with more cancellable work must publish the transfers only after accepting the scan.
+        internal static IList<ApplicationUninstallerEntry> DiscoverEntries(ListGenerationProgress.ListGenerationCallback callback,
+            ApplicationDiscoveryOptions options, IEnumerable<IIndependantUninstallerFactory> independentFactories,
+            Action<Exception> reportError, CancellationToken cancellationToken, out CustomNotesManager.NoteTransferSession? noteSession)
+        {
             cancellationToken.ThrowIfCancellationRequested();
             ArgumentNullException.ThrowIfNull(callback);
             ArgumentNullException.ThrowIfNull(options);
@@ -54,7 +65,7 @@ namespace UninstallTools.Factory
             var drives = new PhysicalDriveMap();
             var appInfoCache = options.AppInfoCache;
             var notes = options.CustomNotes;
-            CustomNotesManager.NoteTransferSession? noteSession = null;
+            noteSession = null;
             if (notes != null)
             {
                 try { noteSession = notes.BeginTransferSession(); }
@@ -214,6 +225,7 @@ namespace UninstallTools.Factory
 
                 startupsProgress.Inner = new ListGenerationProgress(1, 1, Localisation.Progress_Merging);
                 callback(startupsProgress);
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
                     AttachStartupEntries(results, startupEntries,
@@ -224,20 +236,7 @@ namespace UninstallTools.Factory
                     reportError(ex);
                 }
 
-                if (noteSession != null)
-                {
-                    IReadOnlyDictionary<string, string> snapshot;
-                    try
-                    {
-                        snapshot = noteSession.Commit();
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        (options.ReportNoteError ?? reportError)(ex);
-                        snapshot = noteSession.InitialSnapshot;
-                    }
-                    CustomNotesManager.ApplySnapshot(results, snapshot);
-                }
+                cancellationToken.ThrowIfCancellationRequested();
                 return results;
             }
         }
