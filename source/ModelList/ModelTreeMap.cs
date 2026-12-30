@@ -23,6 +23,7 @@ internal sealed class ModelTreeMap<T> : Control where T : class
     internal Func<T, string> NameFor { get; set; } = static item => item.ToString() ?? string.Empty;
 
     internal event Action<T>? Highlighted;
+    internal event Action? HighlightCleared;
     internal event Action<T, bool, Point?>? Activated;
 
     internal ModelTreeMap()
@@ -37,12 +38,14 @@ internal sealed class ModelTreeMap<T> : Control where T : class
 
     internal void Populate(IEnumerable<T> models)
     {
+        var previous = ActiveModel;
         _layout.Load(models, SizeFor);
-        Arrange();
+        Arrange(previous);
     }
 
     internal void Clear()
     {
+        Highlight(-1);
         _layout.Clear();
         _regions.Clear();
         _labels.Clear();
@@ -58,17 +61,30 @@ internal sealed class ModelTreeMap<T> : Control where T : class
         Invalidate();
     }
 
-    private void Arrange()
+    private T? ActiveModel => _active >= 0 ? _layout.Tiles[_active].Model : null;
+
+    private void Arrange(T? previous)
     {
         _active = -1;
         _layout.Arrange(ClientRectangle);
+        if (previous != null)
+        {
+            var tiles = _layout.Tiles;
+            for (var i = 0; i < tiles.Length; i++)
+            {
+                if (!ReferenceEquals(previous, tiles[i].Model)) continue;
+                Highlight(i);
+                break;
+            }
+            if (_active < 0) HighlightCleared?.Invoke();
+        }
         Invalidate();
     }
 
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
-        Arrange();
+        Arrange(ActiveModel);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -120,7 +136,11 @@ internal sealed class ModelTreeMap<T> : Control where T : class
         var tiles = _layout.Tiles;
         if (_active >= 0) Invalidate(tiles[_active].Bounds);
         _active = index;
-        if (index < 0) return;
+        if (index < 0)
+        {
+            HighlightCleared?.Invoke();
+            return;
+        }
         Invalidate(tiles[index].Bounds);
         Highlighted?.Invoke(tiles[index].Model);
     }
@@ -165,6 +185,14 @@ internal sealed class ModelTreeMap<T> : Control where T : class
         base.OnKeyDown(e);
         var tiles = _layout.Tiles;
         if (e.Handled || tiles.IsEmpty) return;
+        if (_active < 0 && (e.KeyCode is Keys.Enter or Keys.Space or Keys.Apps ||
+                            (e.KeyCode == Keys.F10 && e.Shift)))
+        {
+            // A replacement tile must be announced before it can be activated.
+            Highlight(0);
+            e.SuppressKeyPress = true;
+            return;
+        }
         var index = Math.Max(0, _active);
         switch (e.KeyCode)
         {

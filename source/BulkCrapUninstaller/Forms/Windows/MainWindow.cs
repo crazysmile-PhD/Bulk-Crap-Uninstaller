@@ -133,6 +133,7 @@ namespace BulkCrapUninstaller.Forms
             treeMap1.ColorFor = ApplicationListConstants.GetApplicationTreemapColor;
             treeMap1.AccessibleName = showTreemapToolStripMenuItem.Text?.Replace("&", string.Empty, StringComparison.Ordinal);
             treeMap1.Activated += OnTreeMapActivated;
+            treeMap1.HighlightCleared += () => uninstallerObjectListView_SelectedChanged(treeMap1, EventArgs.Empty);
             treeMap1.Highlighted += app =>
             {
                 toolStripLabelStatus.Text = app.DisplayName;
