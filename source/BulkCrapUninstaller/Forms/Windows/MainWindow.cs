@@ -56,7 +56,8 @@ namespace BulkCrapUninstaller.Forms
         {
             InitializeComponent();
 
-            ExitGuard = new ExitGuard(advancedFilters1.AskToSaveUnsaved, EntryPoint.Restart);
+            ExitGuard = new ExitGuard(advancedFilters1.AskToSaveUnsaved, EntryPoint.Restart,
+                error => PremadeDialogs.GenericError(error));
             _setMan = new SettingTools(Settings.Default.SettingBinder, this);
             ConfigureInventoryCommands();
             _setMan.LoadSettings();

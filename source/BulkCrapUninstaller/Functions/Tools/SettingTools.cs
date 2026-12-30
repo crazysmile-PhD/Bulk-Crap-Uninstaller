@@ -54,37 +54,27 @@ namespace BulkCrapUninstaller.Functions.Tools
 
         public void SaveSettings()
         {
-            if (_mainWindow.ExitGuard.ResetSettingsRequested)
+            try
             {
-                try
-                {
-                    File.Delete(Program.ConfigFileFullname);
-                }
-                catch (Exception ex) when (Klocman.ExternalFailure.Access(ex) || ex is System.Xml.XmlException or ArgumentException or System.Configuration.ConfigurationErrorsException)
-                {
-                    PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
-                }
+                _mainWindow.ExitGuard.PersistSettings(SaveCurrentSettings, () => File.Delete(Program.ConfigFileFullname));
             }
-            else
+            catch (Exception ex) when (Klocman.ExternalFailure.Access(ex) || ex is System.Xml.XmlException or ArgumentException or System.Configuration.ConfigurationErrorsException)
             {
-                Selected.Settings.WindowState = _mainWindow.WindowState;
-                if (_mainWindow.WindowState == FormWindowState.Normal)
-                {
-                    Selected.Settings.WindowSize = _mainWindow.Size;
-                    Selected.Settings.WindowPosition = _mainWindow.Location;
-                }
-
-                Selected.Settings.UninstallerListViewState = _mainWindow.uninstallerObjectListView.SaveState();
-
-                try
-                {
-                    Selected.Settings.Save();
-                }
-                catch (Exception ex) when (Klocman.ExternalFailure.Access(ex) || ex is System.Xml.XmlException or ArgumentException or System.Configuration.ConfigurationErrorsException)
-                {
-                    PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
-                }
+                PremadeDialogs.GenericError(new IOException(Localisable.Error_SaveSettingsFailed, ex));
             }
+        }
+
+        private void SaveCurrentSettings()
+        {
+            Selected.Settings.WindowState = _mainWindow.WindowState;
+            if (_mainWindow.WindowState == FormWindowState.Normal)
+            {
+                Selected.Settings.WindowSize = _mainWindow.Size;
+                Selected.Settings.WindowPosition = _mainWindow.Location;
+            }
+
+            Selected.Settings.UninstallerListViewState = _mainWindow.uninstallerObjectListView.SaveState();
+            Selected.Settings.Save();
         }
     }
 }
