@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 
@@ -12,17 +13,22 @@ namespace BulkCrapUninstaller.Forms
             set => txtNote.Text = value;
         }
 
-        public CustomNoteDialog(string appName, string existingNote) : this()
-        {
+        private readonly Func<string, bool> _save;
 
+        public CustomNoteDialog(string appName, string existingNote, Func<string, bool> save)
+        {
+            InitializeComponent();
+            _save = save;
             this.Text = this.Text + appName;
             this.NoteText = existingNote;
             this.StartPosition = FormStartPosition.CenterParent;
         }
 
-        private CustomNoteDialog()
+        protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            InitializeComponent();
+            base.OnFormClosing(e);
+            if (!e.Cancel && DialogResult == DialogResult.OK)
+                e.Cancel = !_save(NoteText);
         }
     }
 }

@@ -148,8 +148,10 @@ namespace UninstallTools
             try
             {
 
-                return SerializationTools.DeserializeFromXml<List<NoteEntry>>(_filename)
-                    .Where(x => !string.IsNullOrEmpty(x.CacheId) && !string.IsNullOrEmpty(x.Note))
+                var entries = SerializationTools.DeserializeFromXml<List<NoteEntry>>(_filename);
+                if (entries.Exists(static entry => entry == null))
+                    throw new InvalidDataException("The notes document contains a null entry.");
+                return entries.Where(x => !string.IsNullOrEmpty(x.CacheId) && !string.IsNullOrEmpty(x.Note))
                     .ToDictionary(x => x.CacheId, x => x.Note, StringComparer.Ordinal);
             }
             catch (FileNotFoundException)

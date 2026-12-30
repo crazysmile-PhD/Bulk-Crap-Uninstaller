@@ -587,4 +587,7 @@
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>上次深度掃描找到 {0} 項，已移除 {1} 項</value>
   </data>
+  <data name="CustomNoteSaveError" xml:space="preserve">
+    <value>無法儲存附註，草稿仍留在編輯視窗中。請檢查文字和 CustomNotes.xml，再試一次。</value>
+  </data>
 </root>

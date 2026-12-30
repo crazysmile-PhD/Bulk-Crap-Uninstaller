@@ -617,4 +617,7 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>Last deep scan · {0} found · {1} removed</value>
   </data>
+  <data name="CustomNoteSaveError" xml:space="preserve">
+    <value>The note could not be saved. Check the text and CustomNotes.xml, then try again. Your draft is still open.</value>
+  </data>
 </root>

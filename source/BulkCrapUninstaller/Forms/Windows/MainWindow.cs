@@ -1357,25 +1357,14 @@ namespace BulkCrapUninstaller.Forms
                 }
             }
 
-            using (var dialog = new BulkCrapUninstaller.Forms.CustomNoteDialog(title, existingNote))
-            {
-                if (dialog.ShowDialog(this) == DialogResult.OK)
-                {
-                    try
-                    {
-                        var editedIds = selectedUninstallers.Select(x => x.GetCacheId())
-                            .OfType<string>().Where(id => id.Length > 0).ToHashSet(StringComparer.Ordinal);
-                        var snapshot = _notes.SetNotes(editedIds, dialog.NoteText);
-                        var allEntries = _listView.AllUninstallers.ToList();
-                        DesktopNoteUpdates.ApplyEditedSnapshot(allEntries, snapshot, editedIds);
-                        uninstallerObjectListView.RefreshObjects(allEntries);
-                    }
-                    catch (Exception ex) when (ExternalFailure.Path(ex) || ex is InvalidDataException or System.Xml.XmlException)
-                    {
-                        PremadeDialogs.GenericError(ex);
-                    }
-                }
-            }
+            var editedIds = selectedUninstallers.Select(x => x.GetCacheId())
+                .OfType<string>().Where(id => id.Length > 0).ToHashSet(StringComparer.Ordinal);
+            var allEntries = _listView.AllUninstallers.ToList();
+            using var dialog = new CustomNoteDialog(title, existingNote, text =>
+                DesktopNoteUpdates.TrySave(_notes, editedIds, text, allEntries,
+                    error => PremadeDialogs.GenericError(Localisable.CustomNoteSaveError, error.Message)));
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+                uninstallerObjectListView.RefreshObjects(allEntries);
         }
     }
 }
