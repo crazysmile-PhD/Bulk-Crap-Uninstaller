@@ -24,6 +24,25 @@ internal sealed partial class ModelListView<T> : ListView where T : class
     };
     private bool _updating;
     private bool _pendingSelection;
+    private Timer? _filterTimer;
+
+    internal void ScheduleFilterRefresh()
+    {
+        if (Disposing || IsDisposed) return;
+        if (_filterTimer == null)
+        {
+            _filterTimer = new Timer { Interval = 150 };
+            _filterTimer.Tick += (_, _) => ApplyPendingFilter();
+        }
+        _filterTimer.Stop();
+        _filterTimer.Start();
+    }
+
+    internal void ApplyPendingFilter()
+    {
+        if (_updating || Disposing || IsDisposed || _filterTimer?.Enabled != true) return;
+        Rebuild();
+    }
 
     public ModelListView()
     {
@@ -50,12 +69,21 @@ internal sealed partial class ModelListView<T> : ListView where T : class
     internal RowProjection<T> Rows { get; } = new();
     internal List<ModelColumn<T>> AllColumns { get; } = [];
     internal IReadOnlyList<T> Objects => Rows.Source;
-    internal IReadOnlyList<T> FilteredObjects => Rows.Visible;
-    internal IReadOnlyCollection<T> CheckedObjects => Rows.Checked;
+    // Commands may run before the next Windows Forms timer tick.
+    internal IReadOnlyList<T> FilteredObjects
+    {
+        get { ApplyPendingFilter(); return Rows.Visible; }
+    }
+
+    internal IReadOnlyCollection<T> CheckedObjects
+    {
+        get { ApplyPendingFilter(); return Rows.Checked; }
+    }
     internal IReadOnlyList<T> SelectedObjects
     {
         get
         {
+            ApplyPendingFilter();
             var result = new List<T>(SelectedIndices.Count);
             foreach (int index in SelectedIndices)
                 if ((uint)index < (uint)Rows.Visible.Count) result.Add(Rows.Visible[index]);
@@ -118,6 +146,7 @@ internal sealed partial class ModelListView<T> : ListView where T : class
     internal void Rebuild(bool preserveState = true)
     {
         if (_updating || IsDisposed) return;
+        _filterTimer?.Stop();
         var selection = preserveState ? SelectedObjects : [];
         var top = preserveState && IsHandleCreated && Items.Count > 0 ? TopItem?.Tag as T : null;
         _updating = true;
@@ -250,6 +279,7 @@ internal sealed partial class ModelListView<T> : ListView where T : class
 
     internal void SelectObjects(IEnumerable<T> items)
     {
+        ApplyPendingFilter();
         var indexes = items.Select(Rows.IndexOf).Where(index => index >= 0).ToArray();
         _updating = true;
         try
@@ -269,6 +299,7 @@ internal sealed partial class ModelListView<T> : ListView where T : class
 
     internal void SetChecks(IEnumerable<T> items)
     {
+        ApplyPendingFilter();
         Rows.SetChecks(items);
         Invalidate();
         ChecksChanged?.Invoke(this, EventArgs.Empty);

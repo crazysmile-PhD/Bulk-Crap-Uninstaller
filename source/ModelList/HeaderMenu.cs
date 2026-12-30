@@ -48,6 +48,8 @@ internal sealed partial class ModelListView<T>
     {
         if (disposing)
         {
+            _filterTimer?.Dispose();
+            _filterTimer = null;
             _menu?.Dispose();
             _choices?.Dispose();
             foreach (var column in AllColumns) column.Dispose();

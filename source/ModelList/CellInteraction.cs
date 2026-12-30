@@ -151,6 +151,8 @@ internal sealed partial class ModelListView<T>
     {
         base.OnMouseDown(e);
         var cell = HitCell(e.Location);
+        ApplyPendingFilter();
+        if (cell != null && Rows.IndexOf(cell.Model) < 0) cell = null;
         _pressed = e.Button == MouseButtons.Left && e.Clicks == 1 ? cell : null;
         if (e.Button == MouseButtons.Right && cell != null) CellRightClick?.Invoke(this, cell);
     }
@@ -198,6 +200,7 @@ internal sealed partial class ModelListView<T>
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        ApplyPendingFilter();
         base.OnKeyDown(e);
         if (e.Handled) return;
         if (e.KeyData == Keys.Space && RowChecks && SelectedIndices.Count > 0)

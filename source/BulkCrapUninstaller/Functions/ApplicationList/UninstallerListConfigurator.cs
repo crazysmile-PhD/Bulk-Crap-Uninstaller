@@ -22,8 +22,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         private readonly ModelListView<ApplicationUninstallerEntry> _listView;
         private readonly MainWindow _reference;
 
-        private readonly Timer _updateThrottleTimer;
-
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
 
         public UninstallerListConfigurator(MainWindow reference)
@@ -32,13 +30,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _listView = reference.uninstallerObjectListView;
 
             _reference.filterEditor1.TargetFilterCondition = _filteringFilterCondition;
-
-            _updateThrottleTimer = new Timer { Interval = 150 };
-            _updateThrottleTimer.Tick += (sender, args) =>
-            {
-                _updateThrottleTimer.Stop();
-                _listView.Rebuild();
-            };
 
             SetupListView();
 
@@ -54,7 +45,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         public void Dispose()
         {
-            _updateThrottleTimer.Dispose();
+            _settings.RemoveHandlers(this);
         }
 
         public event EventHandler? ViewChanged;
@@ -233,8 +224,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 ? Localisable.SearchNothingFoundMessage
                 : null;
 
-            _updateThrottleTimer.Stop();
-            _updateThrottleTimer.Start();
+            _listView.ScheduleFilterRefresh();
         }
     }
 }
