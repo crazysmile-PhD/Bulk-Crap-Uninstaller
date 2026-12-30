@@ -212,6 +212,9 @@
   <data name="UninstallerType_InnoSetup" xml:space="preserve">
     <value>Inno Setup</value>
   </data>
+  <data name="Steam_ConflictingLibraries" xml:space="preserve">
+    <value>多个 Steam 库，请确认安装位置</value>
+  </data>
   <data name="UninstallerType_Steam" xml:space="preserve">
     <value>Steam</value>
   </data>

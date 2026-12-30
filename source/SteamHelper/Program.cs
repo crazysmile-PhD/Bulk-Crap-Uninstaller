@@ -48,7 +48,7 @@ namespace SteamHelper
                                     where info != null
                                     orderby info.AppId
                                     select info;
-                        HelperRecordWriter.WriteAll(Console.Out, query);
+                        HelperRecordWriter.WriteAll(Console.Out, SteamApplicationInfo.UniqueApps(query));
                     }
 
                     break;
