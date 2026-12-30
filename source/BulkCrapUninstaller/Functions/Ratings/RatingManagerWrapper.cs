@@ -14,7 +14,7 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Functions.Ratings;
 
-internal sealed class RatingManagerWrapper
+internal sealed class RatingManagerWrapper(Action<ApplicationUninstallerEntry[], Point>? rate = null)
 {
     private UninstallerRatingManager? _ratings;
     private ModelListView<ApplicationUninstallerEntry>? _list;
@@ -52,12 +52,13 @@ internal sealed class RatingManagerWrapper
     internal void InitializeRatingColumn(ModelColumn<ApplicationUninstallerEntry> column, ModelListView<ApplicationUninstallerEntry> list)
     {
         _list = list;
+        column.HandlesClick = true;
         column.Value = entry => Read(entry);
         column.Format = Title;
         column.GroupTitle = Title;
         list.CellClick += (_, cell) =>
         {
-            if (cell.Column == column) RateEntries([cell.Model], list.PointToScreen(cell.Location));
+            if (cell.Column == column) (rate ?? RateEntries)([cell.Model], list.PointToScreen(cell.Location));
         };
     }
 

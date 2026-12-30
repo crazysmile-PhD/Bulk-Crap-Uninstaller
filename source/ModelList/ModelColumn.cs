@@ -31,6 +31,8 @@ internal sealed class ModelColumn<T> : ColumnHeader where T : class
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Action<Graphics, Rectangle, T, Color>? PaintCell { get; set; }
     [DefaultValue(false)]
+    internal bool HandlesClick { get; set; }
+    [DefaultValue(false)]
     internal bool FillsFreeSpace { get; set; }
     [DefaultValue(true)]
     internal bool Hideable { get; set; } = true;

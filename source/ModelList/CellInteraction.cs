@@ -167,7 +167,8 @@ internal sealed partial class ModelListView<T>
         if (e.Button != MouseButtons.Left || pressed == null || HitCell(e.Location) is not { } cell ||
             !ReferenceEquals(pressed.Model, cell.Model) || pressed.Column != cell.Column ||
             IsRowCheck(cell) != IsRowCheck(pressed)) return;
-        if (IsRowCheck(cell) || (CheckOnRowClick && RowChecks && cell.Column.FollowLink == null &&
+        if (IsRowCheck(cell) || (CheckOnRowClick && RowChecks && !cell.Column.HandlesClick &&
+            cell.Column.FollowLink == null &&
             cell.Column.PaintCell == null && cell.Column.SetChecked == null && ModifierKeys == Keys.None))
         {
             // A double click includes the first mouse-up. Only undo an implicit
@@ -194,7 +195,7 @@ internal sealed partial class ModelListView<T>
         var first = _firstClick;
         _firstClick = null;
         if (e.Button != MouseButtons.Left || HitCell(e.Location) is not { } cell ||
-            IsRowCheck(cell) || cell.Column.SetChecked != null || cell.Column.FollowLink != null ||
+            IsRowCheck(cell) || cell.Column.HandlesClick || cell.Column.SetChecked != null || cell.Column.FollowLink != null ||
             cell.Column.PaintCell != null) return;
         // A refresh may replace the row at the same mouse coordinates.
         if (first is not { } click || !ReferenceEquals(click.Cell.Model, cell.Model) ||
