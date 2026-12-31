@@ -110,6 +110,7 @@ namespace BulkCrapUninstaller.Forms
             checkBoxFinishSleep.CheckedChanged += (_, _) => UpdateSleepCountdown();
             sleepTimer.Interval = 1000;
             sleepTimer.Tick += (_, _) => TickSleep();
+            objectListView1_SelectedIndexChanged(objectListView1, EventArgs.Empty);
         }
 
         internal void TickSleep()
@@ -376,7 +377,8 @@ namespace BulkCrapUninstaller.Forms
             toolStripButtonFolderOpen.Enabled = ste.Any(x => x.UninstallerEntry.InstallLocation.IsNotEmpty());
             toolStripButtonProperties.Enabled = ste.Count > 0;
 
-            toolStripButtonRun.Enabled = !_currentTargetStatus.Aborted && ste.Any(x => x.CanRunInteractively);
+            toolStripButtonRun.Enabled = runNowToolStripMenuItem.Enabled =
+                !_currentTargetStatus.Aborted && ste.Any(x => x.CanRunInteractively);
 
             toolStripButtonManualUninstall.Enabled = manualUninstallToolStripMenuItem.Enabled =
                 !_currentTargetStatus.Configuration.Simulate && !_currentTargetStatus.Aborted && ste.Any(x => !x.IsRunning);
@@ -434,6 +436,8 @@ namespace BulkCrapUninstaller.Forms
         {
             if (objectListView1.SelectedObjects.Count == 0)
                 e.Cancel = true;
+            else
+                objectListView1_SelectedIndexChanged(objectListView1, EventArgs.Empty);
         }
     }
 
