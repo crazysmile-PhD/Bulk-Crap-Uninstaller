@@ -17,8 +17,14 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
             path.AsSpan().IndexOfAny('"', '\r', '\n') >= 0 ||
             !(command.Equals(path, StringComparison.OrdinalIgnoreCase) ||
               command.Equals($"\"{path}\"", StringComparison.OrdinalIgnoreCase))) return;
-        if (target.UninstallerKind == UninstallerType.Unknown && UninstallerTypeAdder.IsNsisUninstaller(path))
-            target.UninstallerKind = UninstallerType.Nsis;
+        if (target.UninstallerKind == UninstallerType.Unknown)
+        {
+            // This rule runs before the final classifier and only runs once.
+            if (UninstallerTypeAdder.IsNsisUninstaller(path))
+                target.UninstallerKind = UninstallerType.Nsis;
+            else if (UninstallerTypeAdder.GetUninstallerType(command) == UninstallerType.InnoSetup)
+                target.UninstallerKind = UninstallerType.InnoSetup;
+        }
         var switches = target.UninstallerKind switch
         {
             UninstallerType.Nsis => "/S",
