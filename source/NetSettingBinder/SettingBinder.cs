@@ -83,15 +83,19 @@ namespace Klocman.Binding.Settings
             var property = ReflectionTools.GetPropertyInfo(targetSetting);
 
             var updating = false;
+            var attached = true;
 
             void CheckedChanged(object? x, EventArgs y)
             {
-                if (!updating) property.SetValue(Settings, getter(), null);
+                if (!attached || updating) return;
+                var value = getter();
+                if (attached) property.SetValue(Settings, value, null);
             }
 
             void SettingChanged(object? x, SettingChangedEventArgs<T> y)
             {
                 var remoteValue = getter();
+                if (!attached) return;
                 if ((remoteValue != null && !remoteValue.Equals(y.NewValue)) || (remoteValue == null && y.NewValue != null))
                 {
                     var previous = updating;
@@ -101,7 +105,12 @@ namespace Klocman.Binding.Settings
                 }
             }
 
-            var entry = new SettingChangedHandlerEntry<T>(SettingChanged, tag, () => unregisterEvent(CheckedChanged));
+            var entry = new SettingChangedHandlerEntry<T>(SettingChanged, tag, () =>
+            {
+                // An event already being dispatched may still contain this delegate.
+                attached = false;
+                unregisterEvent(CheckedChanged);
+            });
             registerEvent(CheckedChanged);
             _eventEntries.Add(new KeyValuePair<string, ISettingChangedHandlerEntry>(property.Name, entry));
         }
