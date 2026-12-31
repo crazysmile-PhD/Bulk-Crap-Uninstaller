@@ -93,8 +93,8 @@
     <value>Chi tiết</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Các bộ gỡ cài đặt được chọn sẽ lần lượt được thực thi theo thứ tự.
-Nếu quá trình có vẻ bị treo, bạn có thể nhấp vào nút "Bỏ qua" để tránh phải chờ đợi tốn thời gian. Điều này có thể xảy ra nếu bộ gỡ cài đặt bị lỗi (crash) hoặc khởi chạy một tiến trình mới mà không tự đóng lại.</value>
+    <value>Giới hạn chạy đồng thời  {0}   ·   Số mục đã chọn có thể bỏ qua  {1}
+Bỏ qua tác vụ đang chạy chỉ dừng việc chờ đợi. Phải chờ các thao tác MSI đang chạy hoàn tất.</value>
   </data>
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>Chạy trình gỡ cài đặt</value>

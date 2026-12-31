@@ -75,8 +75,8 @@
     <value>Nom</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Les désinstalleurs sélectionnés vont  maintenant être exécutés un à la fois.
-Si le processus semble bloqué, vous pouvez cliquer sur le bouton "Passer" pour éviter d'attendre qu'il se termine. Cela peut arriver si le désinstalleur plante ou démarre un nouveau processus et ne le ferme pas.</value>
+    <value>Maximum en parallèle  {0}   ·   Éléments sélectionnés pouvant être ignorés  {1}
+Ignorer une tâche en cours met seulement fin à l’attente. Les opérations MSI en cours doivent se terminer.</value>
   </data>
   <data name="groupBox1.Text" xml:space="preserve">
     <value>Liste de désinstalleurs</value>

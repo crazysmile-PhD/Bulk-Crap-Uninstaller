@@ -93,8 +93,8 @@
     <value>屬性</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>選中的移除程式現在將一次執行一個。
-如果過程似乎被卡住了，你可以點擊"略過"按鈕，以避免等待它完成。如果移除程式當機或啟動新程序但未關閉它，則可能發生這種情況。</value>
+    <value>最多同時執行 {0} 項   ·   已選項目中有 {1} 項可略過
+略過執行中的項目只會停止等待。請等候執行中的 MSI 作業完成。</value>
   </data>
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>執行移除程式</value>

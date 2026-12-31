@@ -13,7 +13,7 @@ namespace BulkCrapUninstallerTests;
 internal static class CompiledFormats
 {
     internal static IEnumerable<(CultureInfo Culture, CompositeFormat Template)> Read(
-        Assembly assembly, ResourceManager resources, string key, string requiredCulture)
+        Assembly assembly, ResourceManager resources, string key, string requiredCulture, int arguments = 1)
     {
         var file = assembly.GetName().Name + ".resources.dll";
         var cultures = new List<CultureInfo> { CultureInfo.InvariantCulture };
@@ -27,7 +27,7 @@ internal static class CompiledFormats
             var value = resources.GetResourceSet(culture, true, false)?.GetString(key);
             Assert.IsNotNull(value, culture.Name);
             var template = CompositeFormat.Parse(value);
-            Assert.AreEqual(1, template.MinimumArgumentCount, culture.Name);
+            Assert.AreEqual(arguments, template.MinimumArgumentCount, culture.Name);
             yield return (culture, template);
         }
     }

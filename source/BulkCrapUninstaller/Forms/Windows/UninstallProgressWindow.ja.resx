@@ -93,8 +93,8 @@
     <value>プロパティ</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>選択したアンインストーラーは、1つずつ実行されます。
-プロセスがハングしているように見える場合は、「スキップ」ボタンをクリックして完了を待たずに進むことができます。これは、アンインストーラーがクラッシュしたり、新しいプロセスを開始して閉じない場合に発生することがあります。</value>
+    <value>同時実行の上限 {0} 件   ·   選択中でスキップ可能 {1} 件
+実行中の項目をスキップすると待機だけが終了します。実行中の MSI 処理は完了までお待ちください。</value>
   </data>
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>アンインストーラーを実行</value>

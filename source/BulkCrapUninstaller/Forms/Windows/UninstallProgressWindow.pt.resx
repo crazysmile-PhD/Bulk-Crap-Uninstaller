@@ -78,8 +78,8 @@
     <value>Id</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Os desinstaladores selecionadas serão executados um de cada vez.
-Se o processo lhe parecer ter bloqueado, pode clicar no botão "Ignorar" para evitar de esperar pela sua conclusão. Isto pode acontecer se o desinstalador falhar ou iniciar um novo processo e não o fechar. </value>
+    <value>Máximo em simultâneo  {0}   ·   Itens selecionados que pode ignorar  {1}
+Ignorar uma tarefa em curso apenas termina a espera. As operações MSI em curso têm de terminar.</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
     <value>O conteúdo desta lista será desinstalado desde o topo à base.</value>

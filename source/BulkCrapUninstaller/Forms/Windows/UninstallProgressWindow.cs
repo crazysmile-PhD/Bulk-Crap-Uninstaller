@@ -35,6 +35,7 @@ namespace BulkCrapUninstaller.Forms
         private long _handledRun = -1;
         private long _countdownStarted;
         private bool _reviewing;
+        private readonly CompositeFormat _instructions;
         private readonly CompositeFormat _sleepCountdown =
             CompositeFormat.Parse(Localisable.UninstallProgressWindow_StatusPuttingToSleepInSeconds);
 
@@ -73,6 +74,7 @@ namespace BulkCrapUninstaller.Forms
             _checkBeforeRetry = checkBeforeRetry;
             _exitGuard = exitGuard;
             InitializeComponent();
+            _instructions = CompositeFormat.Parse(label3.Text);
             progressBar1.Maximum = status.AllUninstallersList.Count;
 
             Text += " - Bulk Crap Uninstaller";
@@ -329,6 +331,7 @@ namespace BulkCrapUninstaller.Forms
             _currentTargetStatus.ConcurrentUninstallerCount = _settings.Settings.UninstallConcurrency
                 ? _settings.Settings.UninstallConcurrentMaxCount
                 : 1;
+            objectListView1_SelectedIndexChanged(objectListView1, EventArgs.Empty);
         }
 
         private void toolStripButtonProperties_Click(object? sender, EventArgs e)
@@ -382,7 +385,10 @@ namespace BulkCrapUninstaller.Forms
 
             toolStripButtonManualUninstall.Enabled = manualUninstallToolStripMenuItem.Enabled =
                 !_currentTargetStatus.Configuration.Simulate && !_currentTargetStatus.Aborted && ste.Any(x => !x.IsRunning);
-            toolStripButtonSkip.Enabled = skipToolStripMenuItem.Enabled = ste.Any(entry => entry.CanSkip);
+            var skippable = ste.Count(entry => entry.CanSkip);
+            toolStripButtonSkip.Enabled = skipToolStripMenuItem.Enabled = skippable > 0;
+            label3.Text = string.Format(CultureInfo.CurrentCulture, _instructions,
+                _currentTargetStatus.ConcurrentUninstallerCount, skippable);
         }
 
         private void toolStripButtonSkip_Click(object? sender, EventArgs e)

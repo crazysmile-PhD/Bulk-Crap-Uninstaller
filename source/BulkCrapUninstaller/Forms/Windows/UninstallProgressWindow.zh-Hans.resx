@@ -93,8 +93,8 @@
     <value>属性</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>选中的卸载程序现在将一次执行一个。
-如果进程似乎被卡住了，你可以点击“跳过”按钮，以避免等待它完成。如果卸载程序崩溃或启动新进程但未关闭它，则可能发生这种情况。</value>
+    <value>最多同时运行 {0} 项   ·   已选项目中有 {1} 项可跳过
+跳过正在运行的项目只会停止等待。请等正在运行的 MSI 操作完成。</value>
   </data>
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>运行卸载程序</value>
