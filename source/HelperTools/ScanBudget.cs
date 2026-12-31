@@ -4,11 +4,11 @@ using System.Threading;
 
 namespace Klocman;
 
-internal sealed class ScanBudget(int maxItems, long maxBytes = long.MaxValue)
+internal sealed class ScanBudget(int maxItems, long maxBytes = long.MaxValue, int maxDirectories = 2048)
 {
     internal const int MaxDepth = 32;
     internal static ScanBudget FileTree() => new(100_000, 32L * 1024 * 1024);
-    private int _directories = 2048;
+    private int _directories = maxDirectories;
 
     internal void EnterDirectory(int depth)
     {
