@@ -30,10 +30,14 @@ public sealed class StartupEntry : StartupEntryBase
         _disabled = disabled;
         Shortcut = shortcut;
         Command = kind == RegistryValueKind.ExpandString ? Environment.ExpandEnvironmentVariables(value) : value;
-        ProgramName = point.IsRegKey ? name : Path.GetFileNameWithoutExtension(name);
         CommandFilePath = ProcessCommandString(Command);
-        if (string.IsNullOrWhiteSpace(ProgramName))
-            ProgramName = Path.GetFileNameWithoutExtension(CommandFilePath) ?? name;
+        ProgramName = DisplayNameAt(point);
+    }
+
+    private string DisplayNameAt(StartupPointData point)
+    {
+        var name = point.IsRegKey ? EntryLongName : Path.GetFileNameWithoutExtension(EntryLongName);
+        return string.IsNullOrWhiteSpace(name) ? Path.GetFileNameWithoutExtension(CommandFilePath) ?? EntryLongName : name;
     }
 
     internal StartupPointData Point { get; private set; }
@@ -68,6 +72,7 @@ public sealed class StartupEntry : StartupEntryBase
     {
         Approval = approval;
         Point = point;
+        ProgramName = DisplayNameAt(point);
         Shortcut = shortcut;
         ParentLongName = point.Path;
         ParentShortName = point.Name;
