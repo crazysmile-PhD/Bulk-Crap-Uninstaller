@@ -43,7 +43,7 @@ namespace BulkCrapUninstaller.Forms
 
         private readonly ListLegendWindow _listLegendWindow = new();
 
-        private bool _previousListLegendState = true;
+        private readonly LegendVisibility _legendVisibility = new();
         private ApplicationCategories _categories;
 
         private readonly CertificateScanner _certificates;
@@ -360,25 +360,32 @@ namespace BulkCrapUninstaller.Forms
             });
         }
 
+        internal sealed class LegendVisibility
+        {
+            internal bool Hidden { get; private set; }
+
+            internal void SetVisible(bool visible, Settings settings, Action<bool> setMain, Action<bool> setLegend)
+            {
+                // Cancellation can call FinishOperation before the main window was hidden.
+                if (visible != Hidden) return;
+                Hidden = !visible;
+                setMain(visible);
+                setLegend(visible && settings.UninstallerListShowLegend);
+            }
+
+            internal void LegendHidden(Settings settings)
+            {
+                if (!Hidden && settings.UninstallerListShowLegend) settings.UninstallerListShowLegend = false;
+            }
+        }
+
         private void SetVisible(bool val)
         {
             this.SafeInvoke(() =>
             {
-                Visible = val;
+                _legendVisibility.SetVisible(val, _setMan.Selected.Settings,
+                    visible => Visible = visible, visible => _listLegendWindow.Visible = visible);
                 if (val) RefreshSelectionSummary();
-                if (_listLegendWindow != null)
-                {
-                    if (val)
-                    {
-                        _setMan.Selected.Settings.UninstallerListShowLegend = _previousListLegendState;
-
-                    }
-                    else
-                    {
-                        _previousListLegendState = _setMan.Selected.Settings.UninstallerListShowLegend;
-                        _listLegendWindow.Visible = false;
-                    }
-                }
             });
         }
 
@@ -713,11 +720,11 @@ namespace BulkCrapUninstaller.Forms
             Controls[0].EnabledChanged += (o, args) => _listLegendWindow.Enabled = Controls[0].Enabled;
 
             var settings = _setMan.Selected;
-            settings.Subscribe((x, y) => _listLegendWindow.Visible = y.NewValue, x => x.UninstallerListShowLegend, this);
+            settings.Subscribe((x, y) => _listLegendWindow.Visible = !_legendVisibility.Hidden && y.NewValue,
+                x => x.UninstallerListShowLegend, this);
             _listLegendWindow.VisibleChanged += (x, y) =>
             {
-                if (!_listLegendWindow.Visible && settings.Settings.UninstallerListShowLegend)
-                    settings.Settings.UninstallerListShowLegend = false;
+                if (!_listLegendWindow.Visible) _legendVisibility.LegendHidden(settings.Settings);
             };
         }
 
