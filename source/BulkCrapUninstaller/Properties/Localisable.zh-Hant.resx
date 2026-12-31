@@ -408,7 +408,7 @@
     <value>還原點未建立，你將無法還原變更！繼續移除嗎？</value>
   </data>
   <data name="MainWindow_Rename_Description" xml:space="preserve">
-    <value>重新命名"0"</value>
+    <value>重新命名"{0}"</value>
   </data>
   <data name="MainWindow_Rename_Title" xml:space="preserve">
     <value>重新命名選中項目</value>

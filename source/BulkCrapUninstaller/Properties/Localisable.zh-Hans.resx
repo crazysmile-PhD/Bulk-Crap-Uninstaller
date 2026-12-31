@@ -403,7 +403,7 @@
     <value>还原点未创建，你将无法还原更改！继续卸载吗?</value>
   </data>
   <data name="MainWindow_Rename_Description" xml:space="preserve">
-    <value>重命名"0"</value>
+    <value>重命名"{0}"</value>
   </data>
   <data name="MainWindow_Rename_Title" xml:space="preserve">
     <value>重命名选中条目</value>
