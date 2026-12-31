@@ -14,7 +14,7 @@ namespace BulkCrapUninstaller.Forms
 {
     internal partial class SettingsWindow : Form
     {
-        private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
+        private readonly SettingBinder<Settings> _settings;
         private bool _restartNeeded;
         private bool _restartRequested;
 
@@ -41,8 +41,11 @@ namespace BulkCrapUninstaller.Forms
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int OpenedTab { get { return tabControl.SelectedIndex; } set { tabControl.SelectedIndex = value; } }
 
-        public SettingsWindow()
+        public SettingsWindow() : this(Settings.Default) { }
+
+        internal SettingsWindow(Settings settings)
         {
+            _settings = settings.SettingBinder;
             InitializeComponent();
         }
 
@@ -141,18 +144,18 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void comboBoxLanguage_SelectedIndexChanged(object sender, EventArgs e)
+        private void comboBoxLanguage_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            if (comboBoxLanguage.SelectedItem is Choice<CultureInfo> wrapper)
+            // A programmatic selection may only reflect the closest installed translation.
+            var chosen = comboBoxLanguage.SelectedItem switch
             {
-                _settings.Settings.Language = wrapper.Value.Name;
-                _restartNeeded = true;
-            }
-            else if (comboBoxLanguage.SelectedItem is string)
-            {
-                _settings.Settings.Language = string.Empty;
-                _restartNeeded = true;
-            }
+                Choice<CultureInfo> language => language.Value.Name,
+                string => string.Empty,
+                _ => null
+            };
+            if (chosen == null || chosen == _settings.Settings.Language) return;
+            _settings.Settings.Language = chosen;
+            _restartNeeded = true;
         }
 
         private void comboBoxRestore_SelectedIndexChanged(object sender, EventArgs e)

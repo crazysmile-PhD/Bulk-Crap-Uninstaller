@@ -203,7 +203,7 @@ namespace BulkCrapUninstaller.Forms
             comboBoxLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxLanguage.FormattingEnabled = true;
             comboBoxLanguage.Name = "comboBoxLanguage";
-            comboBoxLanguage.SelectedIndexChanged += comboBoxLanguage_SelectedIndexChanged;
+            comboBoxLanguage.SelectionChangeCommitted += comboBoxLanguage_SelectionChangeCommitted;
 
             resources.ApplyResources(label9, "label9");
             label9.Name = "label9";
