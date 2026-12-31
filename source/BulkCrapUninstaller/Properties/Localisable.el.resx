@@ -436,7 +436,8 @@
     <value>{0} εφαρμογές</value>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Message" xml:space="preserve">
-    <value>Τα ακόλουθα προγράμματα απεγκατάστασης απέτυχαν να εκτελεστούν, πιθανότατα λόγω διένεξης. Περιμένετε να ολοκληρωθούν οι άλλοι απεγκαταστάτες και δοκιμάστε ξανά.</value>
+    <value>Τα ακόλουθα προγράμματα απεγκατάστασης απέτυχαν να εκτελεστούν, πιθανότατα λόγω διένεξης. Περιμένετε να ολοκληρωθούν οι άλλοι απεγκαταστάτες και δοκιμάστε ξανά.
+{0}</value>
   </data>
   <data name="MessageBoxes_ForceRunUninstallFailedError_Title" xml:space="preserve">
     <value>Υποχρεωτική απεγκατάσταση</value>
