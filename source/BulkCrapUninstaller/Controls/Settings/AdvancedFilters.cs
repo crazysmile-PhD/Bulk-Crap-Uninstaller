@@ -224,8 +224,7 @@ namespace BulkCrapUninstaller.Controls
 
         internal void AddSelected(IEnumerable<ApplicationUninstallerEntry> entries, bool exclude)
         {
-            if (CurrentList == null) return;
-            CurrentList.AddApplications(entries, exclude);
+            if (CurrentList?.AddApplications(entries, exclude) != true) return;
             uninstallListEditor1.PopulateList();
             OnFiltersChanged(this, EventArgs.Empty);
         }
