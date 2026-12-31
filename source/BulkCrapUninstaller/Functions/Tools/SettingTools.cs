@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -26,24 +27,26 @@ namespace BulkCrapUninstaller.Functions.Tools
         {
             if (Selected.Settings.MiscFirstRun) return;
 
-            if (Selected.Settings.WindowSize.Width >= _mainWindow.MinimumSize.Width &&
-                Selected.Settings.WindowSize.Height >= _mainWindow.MinimumSize.Height &&
-                !Selected.Settings.WindowPosition.IsEmpty)
-            {
-                var targetRect = new Rectangle(Selected.Settings.WindowPosition, Selected.Settings.WindowSize);
-                if (Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(targetRect)))
-                {
-                    _mainWindow.Size = Selected.Settings.WindowSize;
-                    _mainWindow.Location = Selected.Settings.WindowPosition;
-
-                    _mainWindow.StartPosition = FormStartPosition.Manual;
-
-                    if (Selected.Settings.WindowState != FormWindowState.Minimized)
-                        _mainWindow.WindowState = Selected.Settings.WindowState;
-                }
-            }
-
+            RestoreWindow(_mainWindow, Selected.Settings, Screen.AllScreens.Select(s => s.WorkingArea));
             _mainWindow.uninstallerObjectListView.RestoreState(Selected.Settings.UninstallerListViewState);
+        }
+
+        internal static void RestoreWindow(Form window, Settings settings, IEnumerable<Rectangle> workAreas)
+        {
+            var size = settings.WindowSize;
+            if (settings.MiscFirstRun || size.Width <= 0 || size.Height <= 0 ||
+                size.Width < window.MinimumSize.Width || size.Height < window.MinimumSize.Height) return;
+
+            window.Size = size;
+            // The origin is a valid saved position. Keep default placement if a monitor was removed.
+            var target = new Rectangle(settings.WindowPosition, size);
+            if (workAreas.Any(area => area.IntersectsWith(target)))
+            {
+                window.StartPosition = FormStartPosition.Manual;
+                window.Location = target.Location;
+            }
+            if (settings.WindowState is FormWindowState.Normal or FormWindowState.Maximized)
+                window.WindowState = settings.WindowState;
         }
 
         public void ResetSettingsDialog()
