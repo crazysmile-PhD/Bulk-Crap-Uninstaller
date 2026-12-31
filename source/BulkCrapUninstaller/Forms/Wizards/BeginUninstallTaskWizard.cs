@@ -44,6 +44,8 @@ internal sealed class BeginUninstallTaskWizard : Form
     };
     private readonly UninstallConfirmation _confirmation = new() { Dock = DockStyle.Fill };
     private RelatedUninstallerAdder? _suggestions;
+    private bool _loadingRelated;
+    private Button? _retryRelated;
     private IReadOnlyList<ApplicationUninstallerEntry> _selected = [];
     private IReadOnlyList<ApplicationUninstallerEntry> _all = [];
     private bool _quiet;
@@ -61,8 +63,16 @@ internal sealed class BeginUninstallTaskWizard : Form
         MinimumSize = new Size(112, 44), Anchor = AnchorStyles.Right
     };
 
-    internal BeginUninstallTaskWizard()
+    private readonly Func<CancellationToken, Task<List<RelatedUninstallerAdder.Candidate>>> _findRelated;
+    private readonly Action<Exception> _reportRelatedError;
+
+    internal BeginUninstallTaskWizard() : this(null, PremadeDialogs.GenericError) { }
+
+    internal BeginUninstallTaskWizard(Func<CancellationToken, Task<List<RelatedUninstallerAdder.Candidate>>>? findRelated,
+        Action<Exception> reportRelatedError)
     {
+        _findRelated = findRelated ?? (token => Task.Run(() => RelatedUninstallerAdder.Find(_selected, _all, token), token));
+        _reportRelatedError = reportRelatedError;
         SuspendLayout();
         Text = Caption("$this");
         Font = _bodyFont;
@@ -173,24 +183,40 @@ internal sealed class BeginUninstallTaskWizard : Form
             _options.AutoScroll = true;
             _options.Controls.Add(new UninstallationSettings(true) { Dock = DockStyle.Top, AutoSize = true });
         }
-        if (_tabs.SelectedTab != _related || _suggestions != null) return;
+        if (_tabs.SelectedTab == _related) await LoadRelated().ConfigureAwait(true);
+    }
 
-        _suggestions = new RelatedUninstallerAdder { Dock = DockStyle.Fill };
-        _related.Controls.Add(_suggestions);
-        _related.UseWaitCursor = true;
+    private async Task LoadRelated()
+    {
+        if (_suggestions != null || _loadingRelated || _lifetime.IsCancellationRequested) return;
         var token = _lifetime.Token;
+        _loadingRelated = true;
+        _retryRelated?.Dispose();
+        _retryRelated = null;
+        _related.UseWaitCursor = true;
+        RelatedUninstallerAdder? page = null;
         try
         {
-            var candidates = await Task.Run(() => RelatedUninstallerAdder.Find(_selected, _all, token), token).ConfigureAwait(true);
-            if (!token.IsCancellationRequested) _suggestions.LoadCandidates(candidates);
+            var candidates = await _findRelated(token).ConfigureAwait(true);
+            if (token.IsCancellationRequested) return;
+            page = new RelatedUninstallerAdder { Dock = DockStyle.Fill };
+            page.LoadCandidates(candidates);
+            _related.Controls.Add(page);
+            _suggestions = page;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) when (ExternalFailure.Deployment(error))
         {
-            if (!token.IsCancellationRequested) PremadeDialogs.GenericError(error);
+            page?.Dispose();
+            if (token.IsCancellationRequested) return;
+            _retryRelated = new Button { AutoSize = true, Text = Localisable.RetryRelated, Dock = DockStyle.Top };
+            _retryRelated.Click += async (_, _) => await LoadRelated().ConfigureAwait(true);
+            _related.Controls.Add(_retryRelated);
+            _reportRelatedError(error);
         }
         finally
         {
+            _loadingRelated = false;
             if (!token.IsCancellationRequested) _related.UseWaitCursor = false;
         }
     }
@@ -280,6 +306,7 @@ internal sealed class BeginUninstallTaskWizard : Form
             _tabs.SelectedIndexChanged -= ChangeTab;
             _lifetime.Cancel();
             _lifetime.Dispose();
+            _retryRelated?.Dispose();
             _suggestions?.Dispose();
             _profile.Dispose();
             _confirmation.Dispose();

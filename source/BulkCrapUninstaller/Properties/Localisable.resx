@@ -644,4 +644,7 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="HiddenLeftoversHelp" xml:space="preserve">
     <value>Enable “Always show junk with low confidence” in Settings and search again to review these items.</value>
   </data>
+  <data name="RetryRelated" xml:space="preserve">
+    <value>Retry finding related applications</value>
+  </data>
 </root>

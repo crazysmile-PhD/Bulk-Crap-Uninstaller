@@ -614,4 +614,7 @@
   <data name="HiddenLeftoversHelp" xml:space="preserve">
     <value>若要檢視這些項目，請在設定中啟用「總是顯示低信任度」後重新搜尋。</value>
   </data>
+  <data name="RetryRelated" xml:space="preserve">
+    <value>重新查找相關程式</value>
+  </data>
 </root>

@@ -639,4 +639,7 @@
   <data name="HiddenLeftoversHelp" xml:space="preserve">
     <value>若要查看这些项目，请在设置中启用“总是显示低置信度垃圾”后重新搜索。</value>
   </data>
+  <data name="RetryRelated" xml:space="preserve">
+    <value>重新查找相关程序</value>
+  </data>
 </root>
