@@ -1,14 +1,37 @@
 using System;
-using System.IO;
-using System.Xml;
-using Klocman;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Xml;
+using BulkCrapUninstaller.Forms;
+using BulkCrapUninstaller.Properties;
+using Klocman;
 using UninstallTools;
 
 namespace BulkCrapUninstaller.Functions.ApplicationList
 {
     internal static class DesktopNoteUpdates
     {
+        internal static CustomNoteDialog CreateEditor(IReadOnlyList<ApplicationUninstallerEntry> selectedUninstallers,
+            Func<IReadOnlySet<string>, string, bool> save)
+        {
+            var writable = selectedUninstallers.Select(entry => (Entry: entry, Id: entry.GetCacheId()))
+                .Where(row => !string.IsNullOrEmpty(row.Id)).ToArray();
+            var ids = writable.Select(row => row.Id!).ToHashSet(StringComparer.Ordinal);
+            var first = writable.FirstOrDefault().Entry?.CustomNote ?? string.Empty;
+            var note = writable.All(row => (row.Entry.CustomNote ?? string.Empty) == first) ? first : string.Empty;
+
+            // Count selected rows, even when several rows share a single persisted ID.
+            var coverage = string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Localisable.NoteCoverage),
+                writable.Length, selectedUninstallers.Count);
+            var title = selectedUninstallers.Count == 1 ? selectedUninstallers[0].DisplayName : Localisable.NoteSelectedItems;
+            if (writable.Length != selectedUninstallers.Count)
+                coverage += Environment.NewLine + Localisable.NoteNoIdentifier;
+            return new CustomNoteDialog(title, note, text => save(ids, text), coverage, ids.Count != 0);
+        }
+
         internal static bool TrySave(CustomNotesManager store, IReadOnlySet<string> editedIds, string text,
             IEnumerable<ApplicationUninstallerEntry> entries, Action<Exception> reportError)
         {

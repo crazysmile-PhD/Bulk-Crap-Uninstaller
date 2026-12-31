@@ -617,4 +617,13 @@
   <data name="RetryRelated" xml:space="preserve">
     <value>重新查找相關程式</value>
   </data>
+  <data name="NoteSelectedItems" xml:space="preserve">
+    <value>所選項目</value>
+  </data>
+  <data name="NoteCoverage" xml:space="preserve">
+    <value>可儲存附註的項目共 {0} / {1} 筆</value>
+  </data>
+  <data name="NoteNoIdentifier" xml:space="preserve">
+    <value>缺少固定識別碼的項目無法儲存附註。</value>
+  </data>
 </root>

@@ -647,4 +647,13 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="RetryRelated" xml:space="preserve">
     <value>Retry finding related applications</value>
   </data>
+  <data name="NoteSelectedItems" xml:space="preserve">
+    <value>selected items</value>
+  </data>
+  <data name="NoteCoverage" xml:space="preserve">
+    <value>Can save notes for {0} / {1} selected items</value>
+  </data>
+  <data name="NoteNoIdentifier" xml:space="preserve">
+    <value>Items without a persistent ID cannot store a note.</value>
+  </data>
 </root>

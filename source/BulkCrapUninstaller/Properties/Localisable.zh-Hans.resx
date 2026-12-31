@@ -642,4 +642,13 @@
   <data name="RetryRelated" xml:space="preserve">
     <value>重新查找相关程序</value>
   </data>
+  <data name="NoteSelectedItems" xml:space="preserve">
+    <value>所选项目</value>
+  </data>
+  <data name="NoteCoverage" xml:space="preserve">
+    <value>可保存备注的项目共 {0} / {1} 项</value>
+  </data>
+  <data name="NoteNoIdentifier" xml:space="preserve">
+    <value>缺少固定标识符的项目无法保存备注。</value>
+  </data>
 </root>

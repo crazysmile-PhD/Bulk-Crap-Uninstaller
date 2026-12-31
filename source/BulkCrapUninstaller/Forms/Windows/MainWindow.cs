@@ -1353,29 +1353,8 @@ namespace BulkCrapUninstaller.Forms
             var selectedUninstallers = _listView.SelectedUninstallers.ToList();
             if (selectedUninstallers.Count == 0) return;
 
-            string title;
-            string existingNote = string.Empty;
-
-            if (selectedUninstallers.Count == 1)
-            {
-                var entry = selectedUninstallers[0];
-                title = entry.DisplayName;
-                existingNote = entry.CustomNote;
-            }
-            else
-            {
-                title = $"{selectedUninstallers.Count} items";
-                var firstNote = selectedUninstallers[0].CustomNote ?? string.Empty;
-                if (selectedUninstallers.All(x => (x.CustomNote ?? string.Empty) == firstNote))
-                {
-                    existingNote = firstNote;
-                }
-            }
-
-            var editedIds = selectedUninstallers.Select(x => x.GetCacheId())
-                .OfType<string>().Where(id => id.Length > 0).ToHashSet(StringComparer.Ordinal);
             var allEntries = _listView.AllUninstallers.ToList();
-            using var dialog = new CustomNoteDialog(title, existingNote, text =>
+            using var dialog = DesktopNoteUpdates.CreateEditor(selectedUninstallers, (editedIds, text) =>
                 DesktopNoteUpdates.TrySave(_notes, editedIds, text, allEntries,
                     error => PremadeDialogs.GenericError(Localisable.CustomNoteSaveError, error.Message)));
             if (dialog.ShowDialog(this) == DialogResult.OK)
