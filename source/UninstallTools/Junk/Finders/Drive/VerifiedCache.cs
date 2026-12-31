@@ -20,15 +20,46 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
     private static readonly SearchValues<char> Hex = SearchValues.Create("0123456789abcdefABCDEF");
     public string CategoryName => Localisation.Junk_Drive_GroupName;
 
-    internal bool Describes(FileSystemJunk item) =>
-        item.Path is FileInfo && item.Application is { } app && RemovalPolicy.CanSuggestByName(app) &&
-        string.Equals(item.ReviewedPath, path, StringComparison.OrdinalIgnoreCase) &&
-        (!installer || (!FileSystemGuard.HasLink(path) && InstallerIdentity.Matches(path, app))) &&
-        StillValid();
+    private Evidence[] Proofs { get; init; } = [];
 
-    private bool StillValid()
+    private sealed record Evidence(string FileName, FileSystemGuard.Identity Identity, Func<bool>? Recheck)
     {
-        try { return recheck == null || recheck(); }
+        internal static Evidence Capture(string file, Func<bool>? recheck = null)
+        {
+            if (!SafeFile(file) || FileSystemGuard.ReadIdentity(file, false) is not { } identity)
+                throw new IOException($"Cannot verify cache evidence: {file}");
+            return new Evidence(file, identity, recheck);
+        }
+
+        internal bool Valid(IReadOnlyDictionary<string, FileSystemGuard.Identity>? removed)
+        {
+            if (removed != null && removed.TryGetValue(FileName, out var prior) && prior == Identity)
+            {
+                // File.Exists also returns false for access errors. Require definite absence,
+                // and never accept a replacement or a redirected parent.
+                if (FileSystemGuard.HasLink(FileName)) return false;
+                try { File.GetAttributes(FileName); }
+                catch (FileNotFoundException) { return true; }
+                catch (DirectoryNotFoundException) { return true; }
+                return false;
+            }
+            return SafeFile(FileName) && FileSystemGuard.ReadIdentity(FileName, false) == Identity &&
+                   (Recheck == null || Recheck());
+        }
+    }
+
+    internal bool Describes(FileSystemJunk item, IReadOnlyDictionary<string, FileSystemGuard.Identity>? removed = null)
+    {
+        if (item.Path is not FileInfo || item.Application is not { } app || !RemovalPolicy.CanSuggestByName(app) ||
+            !string.Equals(item.ReviewedPath, path, StringComparison.OrdinalIgnoreCase)) return false;
+        try
+        {
+            item.ValidateForRemoval();
+            if (installer && !InstallerIdentity.Matches(path, app)) return false;
+            foreach (var proof in Proofs)
+                if (!proof.Valid(removed)) return false;
+            return recheck == null || recheck();
+        }
         catch (Exception ex) when (ExternalFailure.Path(ex)) { return false; }
     }
 
@@ -75,15 +106,23 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
                     if (SafeFile(package) && InstallerIdentity.Matches(package, app))
                     {
                         Add(package, true);
-                        if (filename == "installer.exe") AddMap(updater, package);
+                        if (filename == "installer.exe")
+                            AddMap(updater, package, [Evidence.Capture(package, () => InstallerIdentity.Matches(package, app))]);
                     }
                 }
                 if (SafeFolder(Path.Combine(updater, "pending")) is { } pending &&
                     UpdaterFiles.Pending(Path.Combine(pending, "update-info.json"), app) is { } staged)
                 {
-                    AddValidated(staged);
-                    AddMap(pending, staged);
-                    AddValidated(Path.Combine(pending, "update-info.json"));
+                    var manifest = Path.Combine(pending, "update-info.json");
+                    var downloadValid = Unchanged(staged);
+                    Evidence[] pair =
+                    [
+                        Evidence.Capture(staged, () => downloadValid() && InstallerIdentity.MatchesProduct(staged, app)),
+                        Evidence.Capture(manifest, Unchanged(manifest))
+                    ];
+                    Add(staged, proofs: pair);
+                    AddMap(pending, staged, pair);
+                    Add(manifest, proofs: pair);
                 }
             }
 
@@ -95,19 +134,25 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
             {
                 if (SafeFolder(Path.Combine(profile, folder)) is not { } cache) continue;
                 var index = Path.Combine(cache, "index");
+                var data = Path.Combine(cache, "data_0");
                 // Chromium blockfile format, net/disk_cache/blockfile/disk_format{,_base}.h.
-                if (!StartsWith(index, [0xc3, 0xca, 0x03, 0xc1]) ||
-                    !StartsWith(Path.Combine(cache, "data_0"), [0xc3, 0xca, 0x04, 0xc1])) continue;
+                if (!IsIndex(index) || !IsData(data)) continue;
+                Evidence[] headers =
+                [
+                    Evidence.Capture(index, () => IsIndex(index)),
+                    Evidence.Capture(data, () => IsData(data))
+                ];
                 foreach (var file in Entries(cache))
                 {
                     var leaf = Path.GetFileName(file);
-                    if ((leaf.Length == 6 && leaf.StartsWith("data_", StringComparison.Ordinal) &&
-                         char.IsAsciiDigit(leaf[^1]) && StartsWith(file, [0xc3, 0xca, 0x04, 0xc1])) ||
-                        (leaf.Length == 8 && leaf.StartsWith("f_", StringComparison.Ordinal) &&
-                         leaf.AsSpan(2).IndexOfAnyExcept(Hex) < 0 && SafeFile(file)))
-                        Add(file);
+                    if (leaf.Length == 6 && leaf.StartsWith("data_", StringComparison.Ordinal) &&
+                        char.IsAsciiDigit(leaf[^1]) && IsData(file))
+                        Add(file, recheck: () => IsData(file), proofs: headers);
+                    else if (leaf.Length == 8 && leaf.StartsWith("f_", StringComparison.Ordinal) &&
+                             leaf.AsSpan(2).IndexOfAnyExcept(Hex) < 0 && SafeFile(file))
+                        Add(file, proofs: headers);
                 }
-                Add(index);
+                Add(index, proofs: headers);
             }
 
             // Electron app updates have a versioned ASAR and a Chromium pickle header.
@@ -117,26 +162,32 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
                 if (leaf.Length > name.Length + 6 && leaf.StartsWith(name + "-", StringComparison.OrdinalIgnoreCase) &&
                     leaf.EndsWith(".asar", StringComparison.OrdinalIgnoreCase) &&
                     Version.TryParse(leaf.AsSpan(name.Length + 1, leaf.Length - name.Length - 6), out _) &&
-                    SafeFile(file) && IsAppArchive(file)) Add(file);
+                    SafeFile(file) && IsAppArchive(file)) Add(file, recheck: () => IsAppArchive(file));
             }
 
             if (name.Equals("SumatraPDF", StringComparison.OrdinalIgnoreCase) &&
                 SafeFile(Path.Combine(profile, "SumatraPDF-settings.txt")) &&
                 SafeFolder(Path.Combine(profile, "sumatrapdfcache")) is { } thumbnails)
             {
+                Evidence[] settings = [Evidence.Capture(Path.Combine(profile, "SumatraPDF-settings.txt"))];
                 foreach (var file in Entries(thumbnails))
                 {
                     var leaf = Path.GetFileName(file);
                     if (leaf.Length == 36 && leaf.EndsWith(".png", StringComparison.OrdinalIgnoreCase) &&
                         leaf.AsSpan(0, 32).IndexOfAnyExcept(Hex) < 0 &&
-                        StartsWith(file, [137, 80, 78, 71, 13, 10, 26, 10])) Add(file);
+                        IsThumbnail(file)) Add(file, recheck: () => IsThumbnail(file), proofs: settings);
                 }
             }
             if (name.Equals("Audacity", StringComparison.OrdinalIgnoreCase) &&
                 SafeFile(Path.Combine(profile, "audacity.cfg")) && SafeFile(Path.Combine(profile, "pluginregistry.cfg")))
             {
                 var log = Path.Combine(profile, "lastlog.txt");
-                if (SafeFile(log) && IsAudacityLog(log)) Add(log);
+                if (SafeFile(log) && IsAudacityLog(log))
+                    Add(log, recheck: () => IsAudacityLog(log), proofs:
+                    [
+                        Evidence.Capture(Path.Combine(profile, "audacity.cfg")),
+                        Evidence.Capture(Path.Combine(profile, "pluginregistry.cfg"))
+                    ]);
             }
         }
         catch (Exception ex) when (!budget.Exhausted && ExternalFailure.Path(ex))
@@ -161,32 +212,41 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
             }
         }
 
-        void AddMap(string directory, string package)
+        void AddMap(string directory, string package, Evidence[] proofs)
         {
             var map = Path.Combine(directory, "current.blockmap");
-            if (UpdaterFiles.BlockMap(map, new FileInfo(package).Length)) AddValidated(map);
+            if (UpdaterFiles.BlockMap(map, new FileInfo(package).Length)) AddValidated(map, proofs);
         }
 
-        void AddValidated(string file)
+        void AddValidated(string file, Evidence[]? proofs = null)
         {
-            if (!SafeFile(file)) return;
-            using var input = File.OpenRead(file);
-            var digest = SHA256.HashData(input);
-            Add(file, recheck: () =>
-            {
-                if (!SafeFile(file)) return false;
-                using var current = File.OpenRead(file);
-                return digest.AsSpan().SequenceEqual(SHA256.HashData(current));
-            });
+            if (SafeFile(file)) Add(file, recheck: Unchanged(file), proofs: proofs);
         }
 
-        void Add(string file, bool package = false, Func<bool>? recheck = null)
+        void Add(string file, bool package = false, Func<bool>? recheck = null, Evidence[]? proofs = null)
         {
-            var item = new FileSystemJunk(new FileInfo(file), app, new VerifiedCache(file, package, recheck));
+            var source = new VerifiedCache(file, package, recheck) { Proofs = proofs ?? [] };
+            var item = new FileSystemJunk(new FileInfo(file), app, source);
             item.Confidence.Add(ConfidenceRecords.ExplicitConnection);
             files.Add(item);
         }
     }
+
+    private static Func<bool> Unchanged(string file)
+    {
+        using var input = File.OpenRead(file);
+        var digest = SHA256.HashData(input);
+        return () =>
+        {
+            if (!SafeFile(file)) return false;
+            using var current = File.OpenRead(file);
+            return digest.AsSpan().SequenceEqual(SHA256.HashData(current));
+        };
+    }
+
+    private static bool IsIndex(string path) => StartsWith(path, [0xc3, 0xca, 0x03, 0xc1]);
+    private static bool IsData(string path) => StartsWith(path, [0xc3, 0xca, 0x04, 0xc1]);
+    private static bool IsThumbnail(string path) => StartsWith(path, [137, 80, 78, 71, 13, 10, 26, 10]);
 
     private static bool SafeFile(string path) =>
         File.Exists(path) && !FileSystemGuard.HasLink(path) && FileSystemGuard.IsCanonicalPath(path) &&

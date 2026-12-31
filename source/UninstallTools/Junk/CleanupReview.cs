@@ -27,6 +27,7 @@ public sealed class CleanupReview
     public IReadOnlyList<IJunkResult> Actions { get; private set; } = [];
     internal int RemovedCount => _removed.Count;
     private readonly HashSet<IJunkResult> _removed = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, FileSystemGuard.Identity> _removedFiles = new(StringComparer.OrdinalIgnoreCase);
 
     public CleanupReview(InventorySnapshot source, Func<Action<Exception>, IEnumerable<IJunkResult>> scan,
         BatchCleanupHistory? attempted = null, bool afterUninstall = false)
@@ -136,7 +137,7 @@ public sealed class CleanupReview
         if (!selected.All(available.Remove)) return false;
         var selection = CleanupSelection.Group(Candidates, selected);
         if (selection == null) return false;
-        var execution = new RemovalPolicy(current.Entries, current.CustomProgramFiles, _afterUninstall);
+        var execution = new RemovalPolicy(current.Entries, current.CustomProgramFiles, _afterUninstall, _removedFiles);
         if (!selected.All(execution.Allows)) return false;
         _execution = execution;
         _selection = selected.ToArray();
@@ -191,6 +192,10 @@ public sealed class CleanupReview
                 _attempted.Record(member, member is RegistryKeyJunk registry ? _registry[registry] : null);
         ((JunkResultBase)item).Delete();
         _removed.UnionWith(group);
+        // Only a completed action can account for evidence missing from a later action.
+        foreach (var member in group)
+            if (member is FileSystemJunk { Path: FileInfo, ReviewedIdentity: { } identity } file)
+                _removedFiles[file.ReviewedPath] = identity;
     }
 
     private void VerifyServer(RegistryKeyJunk key)
