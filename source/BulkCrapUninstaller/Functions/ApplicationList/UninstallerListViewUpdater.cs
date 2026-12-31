@@ -29,7 +29,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         private readonly MainWindow _reference;
         private readonly CustomNotesManager _notes;
         readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
-        private bool _firstRefresh = true;
+        private readonly RefreshState _refresh = new();
         private bool _listRefreshIsRunning;
 
         internal UninstallerListViewUpdater(MainWindow reference, CustomNotesManager notes)
@@ -45,7 +45,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             {
                 if (CheckIsAppDisposed()) return;
 
-                if (!_firstRefresh)
+                if (FirstRefreshCompleted)
                     _listView.RefreshObjects(AllUninstallers.Where(u => !u.IsValid).ToList());
             }, x => x.AdvancedTestInvalid, this);
 
@@ -53,7 +53,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             {
                 if (CheckIsAppDisposed()) return;
 
-                if (!_firstRefresh)
+                if (FirstRefreshCompleted)
                     _listView.Rebuild();
             }, x => x.AdvancedDisplayOrphans, this);
 
@@ -77,7 +77,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     ? AllUninstallers
                     : _listView.FilteredObjects;
 
-        public bool FirstRefreshCompleted => !_firstRefresh;
+        public bool FirstRefreshCompleted => _refresh.HasInventory;
 
         public bool ListRefreshIsRunning
         {
@@ -87,7 +87,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 if (value != _listRefreshIsRunning)
                 {
                     _listRefreshIsRunning = value;
-                    ListRefreshIsRunningChanged?.Invoke(this, new ListRefreshEventArgs(value, !FirstRefreshCompleted));
+                    var change = value ? new ListRefreshEventArgs(true, false, false) : _refresh.Finish(Snapshot);
+                    ListRefreshIsRunningChanged?.Invoke(this, change);
                 }
             }
         }
@@ -196,7 +197,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                         _reference.LockApplication(false);
                     }
                     ListRefreshIsRunning = false;
-                    _firstRefresh = false;
                 }
 
                 if (error != null && error is not OperationCanceledException)
@@ -327,14 +327,32 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             return false;
         }
 
+        internal sealed class RefreshState
+        {
+            private bool _attempted;
+            internal bool HasInventory { get; private set; }
+
+            internal ListRefreshEventArgs Finish(InventorySnapshot snapshot)
+            {
+                // An empty completed scan is valid. A failed scan with no entries is not.
+                var firstInventory = !HasInventory && (snapshot.Complete || snapshot.Entries.Count != 0);
+                var change = new ListRefreshEventArgs(false, !_attempted, firstInventory);
+                _attempted = true;
+                HasInventory |= firstInventory;
+                return change;
+            }
+        }
+
         internal sealed class ListRefreshEventArgs : EventArgs
         {
-            public ListRefreshEventArgs(bool refreshIsRunning, bool firstRefresh)
+            public ListRefreshEventArgs(bool refreshIsRunning, bool firstAttempt, bool firstRefresh)
             {
                 RefreshIsRunning = refreshIsRunning;
+                FirstAttempt = firstAttempt;
                 FirstRefresh = firstRefresh;
             }
 
+            public bool FirstAttempt { get; }
             public bool FirstRefresh { get; }
 
             public bool RefreshIsRunning { get; }

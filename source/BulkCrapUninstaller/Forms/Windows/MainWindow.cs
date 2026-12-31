@@ -1037,8 +1037,9 @@ namespace BulkCrapUninstaller.Forms
             propertiesSidebar.UpdatesEnabled = _categories.Updates;
             propertiesSidebar.InvalidEnabled = _categories.Invalid;
 
-            if (e.FirstRefresh)
+            if (e.FirstAttempt)
             {
+                // Loading a rule file is independent of inventory. A later retry must preserve edits.
                 advancedFilters1.LoadStartupList(StartupArgumentTools.GetStartupUninstallListPath(Environment.GetCommandLineArgs()),
                     _setMan.Selected.Settings.MiscAutoLoadDefaultList);
 
@@ -1047,7 +1048,10 @@ namespace BulkCrapUninstaller.Forms
 
                 _listLegendWindow.UpdatePosition(uninstallerObjectListView);
                 _listLegendWindow.Visible = _setMan.Selected.Settings.UninstallerListShowLegend;
+            }
 
+            if (e.FirstRefresh)
+            {
                 if (!_setMan.Selected.Settings.MiscFirstRun && _setMan.Selected.Settings.MiscCheckForUpdates)
                     _ = CheckForUpdatesAsync(false);
                 _setMan.Selected.Settings.MiscFirstRun = false;
@@ -1055,7 +1059,7 @@ namespace BulkCrapUninstaller.Forms
 
             OnApplicationListVisibleItemsChanged(sender, e);
 
-            if (e.FirstRefresh) filterEditor1.FocusSearchbox();
+            if (e.FirstAttempt) filterEditor1.FocusSearchbox();
         }
 
         private void openStartupManagerToolStripMenuItem_Click(object? sender, EventArgs e)
