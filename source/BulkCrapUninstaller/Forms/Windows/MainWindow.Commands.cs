@@ -87,13 +87,16 @@ internal sealed partial class MainWindow
         ModelColumn<ApplicationUninstallerEntry>[] defaults =
         [
             olvColumnDisplayName, olvColumnPublisher, olvColumnSize, olvColumnDisplayVersion,
-            olvColumnInstallDate, olvColumnCertificate
+            olvColumnInstallDate, olvColumnCertificate, olvColumnRating
         ];
         foreach (var column in list.AllColumns)
         {
             column.IsVisible = defaults.Contains(column);
             column.LastPosition = Array.IndexOf(defaults, column);
         }
+
+        olvColumnRating.IsAvailable = Settings.Default.MiscUserRatings;
+        olvColumnCertificate.IsAvailable = Settings.Default.AdvancedTestCertificates;
 
         olvColumnDisplayName.Width = LogicalToDeviceUnits(300);
         olvColumnDisplayName.FillsFreeSpace = true;

@@ -96,7 +96,7 @@ internal sealed partial class ModelListView<T>
             {
                 Padding = new Padding(Pixels(6)),
                 Checked = column.IsVisible,
-                Enabled = column.Hideable && column != AllColumns[0]
+                Enabled = column.IsAvailable && column.Hideable && column != AllColumns[0]
             };
             item.Click += (_, _) =>
             {

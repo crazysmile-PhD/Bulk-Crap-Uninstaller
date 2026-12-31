@@ -19,17 +19,25 @@ internal sealed partial class ModelListView<T>
 
     internal void RememberOrder()
     {
-        foreach (ModelColumn<T> column in Columns) column.LastPosition = column.DisplayIndex;
+        var order = Columns.Cast<ModelColumn<T>>().OrderBy(c => c.DisplayIndex).ToList();
+        // The native header only knows about active features. Reserve the other saved slots.
+        foreach (var column in AllColumns.Where(c => !c.IsAvailable && c.PreferredVisible).OrderBy(c => c.LastPosition))
+        {
+            var position = column.LastPosition;
+            order.Insert(position < 0 ? order.Count : Math.Min(position, order.Count), column);
+        }
+        for (var i = 0; i < order.Count; i++) order[i].LastPosition = i;
     }
 
     internal string SaveState()
     {
+        RememberOrder();
         var layout = new ColumnState[AllColumns.Count];
         for (var i = 0; i < layout.Length; i++)
         {
             var column = AllColumns[i];
             var logicalWidth = (int)Math.Round(column.Width * 96d / DeviceDpi);
-            layout[i] = new ColumnState(column.IsVisible ? column.DisplayIndex : -1, logicalWidth, column.FillsFreeSpace);
+            layout[i] = new ColumnState(column.PreferredVisible ? column.LastPosition : -1, logicalWidth, column.FillsFreeSpace);
         }
         var sort = Rows.Primary == null ? -1 : AllColumns.IndexOf(Rows.Primary);
         return JsonSerializer.Serialize(new ColumnLayout(sort, Rows.Direction, layout), LayoutJson.Default.ColumnLayout);
@@ -78,6 +86,14 @@ internal sealed partial class ModelListView<T>
         Rows.Direction = layout.Direction;
         RebuildColumns();
         return true;
+    }
+
+    internal void SetColumnAvailable(ModelColumn<T> column, bool available)
+    {
+        if (column.IsAvailable == available) return;
+        RememberOrder();
+        column.IsAvailable = available;
+        RebuildColumns();
     }
 
     internal void RebuildColumns()

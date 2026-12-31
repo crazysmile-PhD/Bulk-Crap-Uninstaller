@@ -226,20 +226,9 @@ namespace BulkCrapUninstaller.Forms
 
         }
 
-        private bool _certificateColumnWasEnabled = true;
         private void OnTestCertificatesChanged(object? x, SettingChangedEventArgs<bool> y)
         {
-            if (!y.NewValue)
-            {
-                _certificateColumnWasEnabled = olvColumnCertificate.IsVisible;
-                olvColumnCertificate.IsVisible = false;
-                uninstallerObjectListView.RebuildColumns();
-            }
-            else
-            {
-                olvColumnCertificate.IsVisible = _certificateColumnWasEnabled;
-                uninstallerObjectListView.RebuildColumns();
-            }
+            uninstallerObjectListView.SetColumnAvailable(olvColumnCertificate, y.NewValue);
 
             if (!_listView.FirstRefreshCompleted)
                 return;
@@ -484,8 +473,7 @@ namespace BulkCrapUninstaller.Forms
             {
                 if (_listView.CheckIsAppDisposed()) return;
 
-                olvColumnRating.IsVisible = args.NewValue;
-                uninstallerObjectListView.RebuildColumns();
+                uninstallerObjectListView.SetColumnAvailable(olvColumnRating, args.NewValue);
             }, x => x.MiscUserRatings, this);
         }
 

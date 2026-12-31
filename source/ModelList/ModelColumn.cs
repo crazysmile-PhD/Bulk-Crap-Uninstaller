@@ -37,7 +37,15 @@ internal sealed class ModelColumn<T> : ColumnHeader where T : class
     [DefaultValue(true)]
     internal bool Hideable { get; set; } = true;
     [DefaultValue(true)]
-    internal bool IsVisible { get; set; } = true;
+    internal bool IsAvailable { get; set; } = true;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool PreferredVisible { get; private set; } = true;
+    [DefaultValue(true)]
+    internal bool IsVisible
+    {
+        get => IsAvailable && PreferredVisible;
+        set => PreferredVisible = value;
+    }
     [DefaultValue(20)]
     internal int MinimumWidth { get; set; } = 20;
     [DefaultValue(8192)]
