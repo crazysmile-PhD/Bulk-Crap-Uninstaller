@@ -39,7 +39,7 @@ namespace BulkCrapUninstaller.Controls
 
         public UninstallationSettings() : this(false) { }
 
-        internal UninstallationSettings(bool reviewing)
+        internal UninstallationSettings(bool reviewing, Properties.Settings? settings = null)
         {
             SuspendLayout();
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -82,7 +82,7 @@ namespace BulkCrapUninstaller.Controls
             {
                 Load -= BindSettings;
                 if (DesignMode) return;
-                var binder = Properties.Settings.Default.SettingBinder;
+                var binder = (settings ?? Properties.Settings.Default).SettingBinder;
                 Disposed += (_, _) => binder.RemoveHandlers(this);
 
                 binder.BindControl(preventShutdown, x => x.UninstallPreventShutdown, this);
