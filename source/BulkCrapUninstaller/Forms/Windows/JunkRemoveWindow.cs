@@ -181,7 +181,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void CreateBackup(string backupPath)
         {
-            var dir = Path.Combine(backupPath, GetUniqueBackupName());
+            var dir = Path.Combine(backupPath, GetUniqueBackupName(DateTime.Now));
             if (string.IsNullOrEmpty(backupPath) || !Directory.Exists(backupPath))
             {
                 PremadeDialogs.GenericError($"The parent directory does not exist:\n{backupPath}\n\nPlease choose a different backup location.");
@@ -291,9 +291,10 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private static string GetUniqueBackupName()
+        internal static string GetUniqueBackupName(DateTime time)
         {
-            return "BCU Backup " + DateTime.Now.ToString(BackupDateFormat, CultureInfo.InvariantCulture);
+            return "BCU Backup " + time.ToString(BackupDateFormat, CultureInfo.InvariantCulture)
+                + " " + Guid.NewGuid().ToString("N");
         }
 
         private bool JunkListFilter(IJunkResult item) =>
