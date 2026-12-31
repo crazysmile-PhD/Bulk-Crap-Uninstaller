@@ -118,6 +118,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
         public void Search(string? searchStr, ComparisonMethod method, string? targetPropertyName = null, bool negate = false)
         {
             if (_targetFilterCondition == null) return;
+            _targetFilterCondition.BeginSearch();
             _targetFilterCondition.ComparisonMethod = method;
             _targetFilterCondition.InvertResults = negate;
             _targetFilterCondition.FilterText = searchStr;

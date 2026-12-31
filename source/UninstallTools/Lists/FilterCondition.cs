@@ -11,7 +11,12 @@ public sealed class FilterCondition : ITestEntry, ICloneable
     private ApplicationProperty? _target;
     private string[]? _words;
     private Regex? _pattern;
-    private bool _patternFailed;
+    private bool _invalidPattern;
+    private bool _timedOut;
+
+    // Repainting the current result must not retry a pathological input.
+    // Only a new query can clear a timeout. Syntax errors belong to the text.
+    internal void BeginSearch() => _timedOut = false;
 
     public FilterCondition() : this(string.Empty) { }
 
@@ -33,7 +38,7 @@ public sealed class FilterCondition : ITestEntry, ICloneable
         {
             if (field == value) return;
             field = value;
-            _patternFailed = false;
+            BeginSearch();
         }
     }
 
@@ -47,7 +52,8 @@ public sealed class FilterCondition : ITestEntry, ICloneable
             field = value ?? string.Empty;
             _words = null;
             _pattern = null;
-            _patternFailed = false;
+            _invalidPattern = false;
+            BeginSearch();
         }
     } = string.Empty;
 
@@ -64,7 +70,7 @@ public sealed class FilterCondition : ITestEntry, ICloneable
                 _target = property;
             else
                 throw new ArgumentException($"Unknown uninstall list field '{value}'.", nameof(value));
-            _patternFailed = false;
+            BeginSearch();
         }
     }
 
@@ -89,14 +95,14 @@ public sealed class FilterCondition : ITestEntry, ICloneable
 
     private Regex? GetPattern()
     {
-        if (_patternFailed) return null;
+        if (_invalidPattern || _timedOut) return null;
         try
         {
             return _pattern ??= new Regex(FilterText, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
         }
         catch (RegexParseException)
         {
-            _patternFailed = true;
+            _invalidPattern = true;
             return null;
         }
     }
@@ -124,7 +130,7 @@ public sealed class FilterCondition : ITestEntry, ICloneable
         }
         catch (RegexMatchTimeoutException)
         {
-            _patternFailed = true;
+            _timedOut = true;
             return null;
         }
     }
