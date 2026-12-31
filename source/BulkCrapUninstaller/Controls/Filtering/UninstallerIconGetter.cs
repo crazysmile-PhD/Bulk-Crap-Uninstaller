@@ -12,16 +12,39 @@ namespace BulkCrapUninstaller.Controls.Filtering;
 
 internal sealed class UninstallerIconGetter : IDisposable
 {
-    private Dictionary<ApplicationUninstallerEntry, int> _icons = new(ReferenceEqualityComparer.Instance);
-    internal ImageList? IconList { get; private set; }
+    private sealed record IconSet(ImageList Images, Dictionary<ApplicationUninstallerEntry, int> Index);
 
-    internal int ColumnImageGetter(ApplicationUninstallerEntry entry) => _icons.GetValueOrDefault(entry, -1);
+    private readonly object _gate = new();
+    private IconSet? _icons;
+    private bool _disposed;
+
+    internal ImageList? IconList => _icons?.Images;
+    internal int ColumnImageGetter(ApplicationUninstallerEntry entry) => _icons?.Index.GetValueOrDefault(entry, -1) ?? -1;
+
+    // Closing the owner can race a worker that is still preparing the next list.
+    private IconSet? Exchange(IconSet? next)
+    {
+        lock (_gate)
+        {
+            if (_disposed) return next;
+            var previous = _icons;
+            _icons = next;
+            return previous;
+        }
+    }
+
+    internal void TakeFrom(UninstallerIconGetter pending)
+    {
+        var next = pending.Exchange(null);
+        Exchange(next)?.Images.Dispose();
+    }
 
     internal void UpdateIconList(IReadOnlyList<ApplicationUninstallerEntry> entries)
     {
-        var images = new ImageList { ColorDepth = ColorDepth.Depth32Bit };
+        ImageList? images = null;
         try
         {
+            images = new ImageList { ColorDepth = ColorDepth.Depth32Bit };
             var map = new Dictionary<ApplicationUninstallerEntry, int>(entries.Count, ReferenceEqualityComparer.Instance);
             var names = new Dictionary<string, int>(StringComparer.Ordinal);
             images.Images.Add(SystemIcons.Application);
@@ -51,20 +74,22 @@ internal sealed class UninstallerIconGetter : IDisposable
                     : entry.ParentKeyName == "OperatingSystem" || entry.IsUpdate || entry.UninstallerKind == UninstallerType.WindowsFeature
                         ? 2 : entry.UninstallerKind is UninstallerType.Msiexec or UninstallerType.SdbInst ? 3 : entry.IsValid ? 0 : 1;
             }
-            _icons = map;
-            IconList = images;
+            var next = new IconSet(images, map);
+            images = null;
+            Exchange(next)?.Images.Dispose();
         }
-        catch
-        {
-            images.Dispose();
-            throw;
-        }
+        finally { images?.Dispose(); }
     }
 
     public void Dispose()
     {
-        IconList?.Dispose();
-        IconList = null;
-        _icons.Clear();
+        IconSet? previous;
+        lock (_gate)
+        {
+            _disposed = true;
+            previous = _icons;
+            _icons = null;
+        }
+        previous?.Images.Dispose();
     }
 }

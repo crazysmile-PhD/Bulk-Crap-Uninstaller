@@ -165,7 +165,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             var list = _listView;
             list.SuspendLayout();
             PendingInventory result = default;
-            void Discover(LoadingProgress controller) => result = ListRefreshThread(controller);
+            UninstallerIconGetter pendingIcons;
 
             void Finish(Exception? error)
             {
@@ -174,14 +174,13 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 {
                     Snapshot = result.Publish(error, RefreshRequired, PremadeDialogs.GenericError);
                     ActivityHistory.Current.Record(Snapshot.Complete ? ReportActivity.ScanComplete : ReportActivity.ScanIncomplete);
+                    list.SetObjects(Snapshot.Entries);
                     if (Snapshot != InventorySnapshot.Empty)
                     {
-                        var previous = list.RowImages;
+                        _iconGetter.TakeFrom(pendingIcons);
                         list.RowImages = _iconGetter.IconList;
-                        if (previous != list.RowImages) previous?.Dispose();
+                        list.Invalidate();
                     }
-
-                    list.SetObjects(Snapshot.Entries);
                 }
                 catch
                 {
@@ -205,23 +204,33 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     MessageBoxes.IncompleteScan(true, Snapshot.Warnings);
             }
 
-            if (waitForCompletion)
+            UninstallerIconGetter? owned = null;
+            try
             {
-                var error = LoadingDialog.ShowDialog(Form.ActiveForm ?? _reference,
-                    Localisable.LoadingDialogTitlePopulatingList, Discover);
-                Finish(error);
-                return error == null;
-            }
+                owned = new UninstallerIconGetter();
+                pendingIcons = owned;
+                void Discover(LoadingProgress controller) => result = ListRefreshThread(controller, pendingIcons);
 
-            var dialog = LoadingDialog.Show(_reference, Localisable.LoadingDialogTitlePopulatingList,
-                Discover);
-            dialog.FormClosed += (_, args) =>
-            {
-                if (args.CloseReason is CloseReason.WindowsShutDown or CloseReason.ApplicationExitCall
-                    or CloseReason.FormOwnerClosing or CloseReason.TaskManagerClosing) return;
-                Finish(dialog.Error);
-            };
-            return true;
+                if (waitForCompletion)
+                {
+                    var error = LoadingDialog.ShowDialog(Form.ActiveForm ?? _reference,
+                        Localisable.LoadingDialogTitlePopulatingList, Discover);
+                    Finish(error);
+                    return error == null;
+                }
+
+                var dialog = LoadingDialog.Show(_reference, Localisable.LoadingDialogTitlePopulatingList, Discover);
+                dialog.Disposed += (_, _) => pendingIcons.Dispose();
+                owned = null; // The modeless dialog now owns the pending set, even on owner shutdown.
+                dialog.FormClosed += (_, args) =>
+                {
+                    if (args.CloseReason is CloseReason.WindowsShutDown or CloseReason.ApplicationExitCall
+                        or CloseReason.FormOwnerClosing or CloseReason.TaskManagerClosing) return;
+                    Finish(dialog.Error);
+                };
+                return true;
+            }
+            finally { owned?.Dispose(); }
         }
 
         public void InvertSelectedItems(object? sender, EventArgs e)
@@ -244,7 +253,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         internal static int IncludingIconStep(ListGenerationProgress stage) => stage.TotalCount + 1;
 
-        private PendingInventory ListRefreshThread(LoadingProgress dialogInterface)
+        private PendingInventory ListRefreshThread(LoadingProgress dialogInterface, UninstallerIconGetter pendingIcons)
         {
             var progressMax = 0;
             var options = DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture(), _notes,
@@ -270,7 +279,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 detail: Localisable.Progress_Finishing_Icons);
             try
             {
-                _iconGetter.UpdateIconList(snapshot.Entries);
+                pendingIcons.UpdateIconList(snapshot.Entries);
             }
             catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is System.Runtime.InteropServices.ExternalException)
             {
