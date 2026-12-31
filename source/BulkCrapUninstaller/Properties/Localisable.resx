@@ -638,4 +638,10 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="CustomNoteSaveError" xml:space="preserve">
     <value>The note could not be saved. Check the text and CustomNotes.xml, then try again. Your draft is still open.</value>
   </data>
+  <data name="HiddenLeftoversCount" xml:space="preserve">
+    <value>All {0} results are hidden by your confidence filter</value>
+  </data>
+  <data name="HiddenLeftoversHelp" xml:space="preserve">
+    <value>Enable “Always show junk with low confidence” in Settings and search again to review these items.</value>
+  </data>
 </root>

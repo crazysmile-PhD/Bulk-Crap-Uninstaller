@@ -200,12 +200,16 @@ namespace BulkCrapUninstaller.Functions
             return result == CustomMessageBox.PressedButton.Middle;
         }
 
-        internal static void NoJunkFoundInfo()
+        internal static (string Message, string Details) NoVisibleJunkText(int count) =>
+            count > 0
+                ? (UiText.Format(Localisable.HiddenLeftoversCount, count), Localisable.HiddenLeftoversHelp)
+                : (Localisable.MessageBoxes_NoJunkFoundInfo_Message, Localisable.MessageBoxes_NoJunkFoundInfo_Details);
+
+        internal static void NoVisibleJunkInfo(int count)
         {
+            var text = NoVisibleJunkText(count);
             CustomMessageBox.ShowDialog(DefaultOwner,
-                new CmbBasicSettings(Localisable.MessageBoxes_Title_Leftover_removal,
-                    Localisable.MessageBoxes_NoJunkFoundInfo_Message,
-                    Localisable.MessageBoxes_NoJunkFoundInfo_Details,
+                new CmbBasicSettings(Localisable.MessageBoxes_Title_Leftover_removal, text.Message, text.Details,
                     SystemIcons.Information, Buttons.ButtonOk));
         }
 

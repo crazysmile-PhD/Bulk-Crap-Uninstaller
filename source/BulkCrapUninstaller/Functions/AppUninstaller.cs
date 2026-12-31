@@ -338,7 +338,7 @@ namespace BulkCrapUninstaller.Functions
                 LastDeepCleanup = UiText.Format(Localisable.DeepCleanupResult, review.Candidates.Count, 0);
             if (!review.ShouldPreview(_settings.MessagesShowAllBadJunk))
             {
-                if (complete && attempted == null) MessageBoxes.NoJunkFoundInfo();
+                if (complete && attempted == null) MessageBoxes.NoVisibleJunkInfo(review.Candidates.Count);
                 return [];
             }
 

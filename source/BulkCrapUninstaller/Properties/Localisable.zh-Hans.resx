@@ -633,4 +633,10 @@
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>上次深度扫描找到 {0} 项，已移除 {1} 项</value>
   </data>
+  <data name="HiddenLeftoversCount" xml:space="preserve">
+    <value>置信度筛选设置隐藏了全部 {0} 条结果</value>
+  </data>
+  <data name="HiddenLeftoversHelp" xml:space="preserve">
+    <value>若要查看这些项目，请在设置中启用“总是显示低置信度垃圾”后重新搜索。</value>
+  </data>
 </root>

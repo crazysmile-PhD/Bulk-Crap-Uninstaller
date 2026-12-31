@@ -608,4 +608,10 @@
   <data name="CustomNoteSaveError" xml:space="preserve">
     <value>無法儲存附註，草稿仍留在編輯視窗中。請檢查文字和 CustomNotes.xml，再試一次。</value>
   </data>
+  <data name="HiddenLeftoversCount" xml:space="preserve">
+    <value>信任度篩選設定隱藏了全部 {0} 筆結果</value>
+  </data>
+  <data name="HiddenLeftoversHelp" xml:space="preserve">
+    <value>若要檢視這些項目，請在設定中啟用「總是顯示低信任度」後重新搜尋。</value>
+  </data>
 </root>
