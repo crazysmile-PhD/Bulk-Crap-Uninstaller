@@ -35,6 +35,9 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
     internal static IReadOnlyList<FileSystemJunk> Browser(ApplicationUninstallerEntry app, string install,
         string local, string roaming, ScanBudget budget)
     {
+        // The call which consumes the shared budget reports the incomplete scan.
+        // Later targets must neither traverse again nor repeat the warning.
+        if (budget.Exhausted) return [];
         var files = new List<FileSystemJunk>();
         try
         {
@@ -47,7 +50,7 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
                 files.Add(item);
             }
         }
-        catch (Exception ex) when (ExternalFailure.Path(ex))
+        catch (Exception ex) when (!budget.Exhausted && ExternalFailure.Path(ex))
         {
             Trace.WriteLine(ex);
             return [];
@@ -136,7 +139,7 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
                 if (SafeFile(log) && IsAudacityLog(log)) Add(log);
             }
         }
-        catch (Exception ex) when (ExternalFailure.Path(ex))
+        catch (Exception ex) when (!budget.Exhausted && ExternalFailure.Path(ex))
         {
             Trace.WriteLine(ex);
             return [];
