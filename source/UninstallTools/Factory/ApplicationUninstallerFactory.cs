@@ -53,7 +53,8 @@ namespace UninstallTools.Factory
             ArgumentNullException.ThrowIfNull(independentFactories);
             ArgumentNullException.ThrowIfNull(reportError);
 
-            const int totalStepCount = 8;
+            // MSI, independent sources, merging, enrichment and startup always run.
+            var totalStepCount = 5 + (options.ScanRegistry ? 2 : 0) + (options.ScanDrives ? 1 : 0);
             var currentStep = 1;
             var customProgramFiles = options.CustomProgramFiles?.ToArray()
                 ?? throw new ArgumentException("Custom program directories are required; use an empty collection when there are none", nameof(options));

@@ -242,6 +242,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             }
         }
 
+        internal static int IncludingIconStep(ListGenerationProgress stage) => stage.TotalCount + 1;
+
         private PendingInventory ListRefreshThread(LoadingProgress dialogInterface)
         {
             var progressMax = 0;
@@ -249,7 +251,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 PremadeDialogs.GenericError);
             void ReportProgress(ListGenerationProgress x)
             {
-                progressMax = x.TotalCount + 1;
+                progressMax = IncludingIconStep(x);
                 dialogInterface.Report(x.CurrentCount, progressMax, x.Message,
                     x.Inner?.CurrentCount ?? 0, x.Inner?.TotalCount ?? 0, x.Inner?.Message);
             }
