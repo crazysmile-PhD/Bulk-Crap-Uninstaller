@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
@@ -158,8 +159,42 @@ internal sealed class TargetList : UserControl
     {
         _descending = _sortBySize == bySize ? !_descending : bySize;
         _sortBySize = bySize;
-        if (_tree.Nodes.Count != 0 && _tree.Nodes[0].Tag is RemovalItem root)
-            Populate(root);
+        if (_tree.Nodes.Count == 0 || _tree.Nodes[0].Tag is not RemovalItem root) return;
+
+        var expanded = new HashSet<RemovalItem>(ReferenceEqualityComparer.Instance);
+        var selection = _tree.SelectedNode?.Tag;
+        var top = _tree.TopNode?.Tag;
+        TreeNode? selectedNode = null, topNode = null;
+
+        void Capture(TreeNode node)
+        {
+            if (!node.IsExpanded || node.Tag is not RemovalItem item) return;
+            expanded.Add(item);
+            foreach (TreeNode child in node.Nodes) Capture(child);
+        }
+
+        void Restore(TreeNode node)
+        {
+            if (node.Tag is not RemovalItem item) return;
+            if (ReferenceEquals(selection, item)) selectedNode = node;
+            if (ReferenceEquals(top, item)) topNode = node;
+            if (!expanded.Contains(item)) return;
+            node.Expand(); // BeforeExpand materializes just the branches that were open.
+            foreach (TreeNode child in node.Nodes) Restore(child);
+        }
+
+        Capture(_tree.Nodes[0]);
+        _tree.BeginUpdate();
+        try
+        {
+            _tree.Nodes.Clear();
+            var node = MakeNode(root);
+            _tree.Nodes.Add(node);
+            Restore(node);
+            _tree.SelectedNode = selectedNode;
+            if (topNode != null) _tree.TopNode = topNode;
+        }
+        finally { _tree.EndUpdate(); }
     }
 
     private void DrawEntry(object? sender, DrawTreeNodeEventArgs e)
