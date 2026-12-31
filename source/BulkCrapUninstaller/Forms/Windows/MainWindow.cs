@@ -136,6 +136,7 @@ namespace BulkCrapUninstaller.Forms
 
             treeMap1.NameFor = static app => app.DisplayName;
             treeMap1.SizeFor = static app => app.EstimatedSize.GetKbSize();
+            treeMap1.EmptyMessage = Localisable.TreeMapSizesUnavailable;
             treeMap1.ColorFor = ApplicationListConstants.GetApplicationTreemapColor;
             treeMap1.AccessibleName = showTreemapToolStripMenuItem.Text?.Replace("&", string.Empty, StringComparison.Ordinal);
             treeMap1.Activated += OnTreeMapActivated;

@@ -651,4 +651,7 @@
   <data name="NoteNoIdentifier" xml:space="preserve">
     <value>缺少固定标识符的项目无法保存备注。</value>
   </data>
+  <data name="TreeMapSizesUnavailable" xml:space="preserve">
+    <value>当前显示的项目暂无可用的大小估算。</value>
+  </data>
 </root>

@@ -656,4 +656,7 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="NoteNoIdentifier" xml:space="preserve">
     <value>Items without a persistent ID cannot store a note.</value>
   </data>
+  <data name="TreeMapSizesUnavailable" xml:space="preserve">
+    <value>No size estimates are available for the items shown.</value>
+  </data>
 </root>

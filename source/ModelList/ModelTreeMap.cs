@@ -18,6 +18,8 @@ internal sealed class ModelTreeMap<T> : Control where T : class
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Func<T, long> SizeFor { get; set; } = static _ => 0;
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal string EmptyMessage { get; set; } = string.Empty;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Func<T, Color> ColorFor { get; set; } = static _ => SystemColors.Window;
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal Func<T, string> NameFor { get; set; } = static item => item.ToString() ?? string.Empty;
@@ -29,7 +31,7 @@ internal sealed class ModelTreeMap<T> : Control where T : class
     internal ModelTreeMap()
     {
         SetStyle(ControlStyles.Selectable, true);
-        TabStop = true;
+        TabStop = false;
         DoubleBuffered = true;
         ResizeRedraw = true;
         BackColor = SystemColors.ControlDarkDark;
@@ -50,6 +52,8 @@ internal sealed class ModelTreeMap<T> : Control where T : class
         _regions.Clear();
         _labels.Clear();
         _selected.Clear();
+        TabStop = false;
+        AccessibleDescription = null;
         _active = -1;
         Invalidate();
     }
@@ -67,6 +71,8 @@ internal sealed class ModelTreeMap<T> : Control where T : class
     {
         _active = -1;
         _layout.Arrange(ClientRectangle);
+        TabStop = !_layout.Tiles.IsEmpty;
+        AccessibleDescription = TabStop ? null : EmptyMessage;
         if (previous != null)
         {
             var tiles = _layout.Tiles;
@@ -94,6 +100,14 @@ internal sealed class ModelTreeMap<T> : Control where T : class
         foreach (var region in _regions.Values) region.Clear();
         _labels.Clear();
         var tiles = _layout.Tiles;
+        if (tiles.IsEmpty && !string.IsNullOrEmpty(EmptyMessage))
+        {
+            e.Graphics.Clear(SystemColors.Window);
+            TextRenderer.DrawText(e.Graphics, EmptyMessage, Font, ClientRectangle, SystemColors.WindowText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak |
+                TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            return;
+        }
         var highContrast = SystemInformation.HighContrast;
         var labelWidth = LogicalToDeviceUnits(86);
         var labelHeight = Font.Height + 4;
