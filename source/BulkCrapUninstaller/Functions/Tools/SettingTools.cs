@@ -1,4 +1,5 @@
-﻿using System;
+﻿#nullable enable
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -8,12 +9,15 @@ using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
+using ModelList;
 
 namespace BulkCrapUninstaller.Functions.Tools
 {
     internal sealed class SettingTools
     {
         private readonly MainWindow _mainWindow;
+        private sealed record Layout(FormWindowState State, Size Size, Point Location, ColumnLayout Columns);
+        private Layout? _fallback;
 
         public SettingTools(SettingBinder<Settings> settingSet, MainWindow mainWindow)
         {
@@ -25,10 +29,22 @@ namespace BulkCrapUninstaller.Functions.Tools
 
         public void LoadSettings()
         {
-            if (Selected.Settings.MiscFirstRun) return;
+            var firstRun = Selected.Settings.MiscFirstRun;
+            RememberInitialLayout();
+            if (firstRun || _fallback != null) return;
 
             RestoreWindow(_mainWindow, Selected.Settings, Screen.AllScreens.Select(s => s.WorkingArea));
             _mainWindow.uninstallerObjectListView.RestoreState(Selected.Settings.UninstallerListViewState);
+        }
+
+        // Startup configures the sort column and Windows places the form after LoadSettings.
+        // Neither those defaults nor the first inventory refresh constitute a layout edit.
+        internal void RememberInitialLayout()
+        {
+            _fallback = PortableSettingsProvider.IsFallback(Selected.Settings.PropertyValues[nameof(Settings.WindowSize)])
+                ? new Layout(_mainWindow.WindowState, _mainWindow.Size, _mainWindow.Location,
+                    _mainWindow.uninstallerObjectListView.CaptureLayout())
+                : null;
         }
 
         internal static void RestoreWindow(Form window, Settings settings, IEnumerable<Rectangle> workAreas)
@@ -75,15 +91,32 @@ namespace BulkCrapUninstaller.Functions.Tools
 
         private void SaveCurrentSettings()
         {
-            Selected.Settings.WindowState = _mainWindow.WindowState;
+            var settings = Selected.Settings;
+            var list = _mainWindow.uninstallerObjectListView;
+            if (_fallback?.State != _mainWindow.WindowState)
+                settings.WindowState = _mainWindow.WindowState;
             if (_mainWindow.WindowState == FormWindowState.Normal)
             {
-                Selected.Settings.WindowSize = _mainWindow.Size;
-                Selected.Settings.WindowPosition = _mainWindow.Location;
+                if (_fallback?.Size != _mainWindow.Size) settings.WindowSize = _mainWindow.Size;
+                if (_fallback?.Location != _mainWindow.Location) settings.WindowPosition = _mainWindow.Location;
             }
 
-            Selected.Settings.UninstallerListViewState = _mainWindow.uninstallerObjectListView.SaveState();
-            Selected.Settings.Save();
+            if (_fallback == null) settings.UninstallerListViewState = list.SaveState();
+            else if (list.SaveChanges(_fallback.Columns, ReadSavedColumns) is { } changes)
+                settings.UninstallerListViewState = changes;
+
+            settings.Save();
+            if (_fallback != null) RememberInitialLayout();
+        }
+
+        private static string ReadSavedColumns()
+        {
+            // Read the recovered file separately so other pending settings remain untouched.
+            var recovered = new Settings();
+            var layout = recovered.UninstallerListViewState;
+            if (PortableSettingsProvider.IsFallback(recovered.PropertyValues[nameof(Settings.UninstallerListViewState)]))
+                throw new IOException(Localisable.Error_SaveSettingsFailed);
+            return layout;
         }
     }
 }

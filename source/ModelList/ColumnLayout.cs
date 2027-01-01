@@ -29,7 +29,11 @@ internal sealed partial class ModelListView<T>
         for (var i = 0; i < order.Count; i++) order[i].LastPosition = i;
     }
 
-    internal string SaveState()
+    internal string SaveState() => Serialize(CaptureLayout());
+
+    private static string Serialize(ColumnLayout layout) => JsonSerializer.Serialize(layout, LayoutJson.Default.ColumnLayout);
+
+    internal ColumnLayout CaptureLayout()
     {
         RememberOrder();
         var layout = new ColumnState[AllColumns.Count];
@@ -40,18 +44,64 @@ internal sealed partial class ModelListView<T>
             layout[i] = new ColumnState(column.PreferredVisible ? column.LastPosition : -1, logicalWidth, column.FillsFreeSpace);
         }
         var sort = Rows.Primary == null ? -1 : AllColumns.IndexOf(Rows.Primary);
-        return JsonSerializer.Serialize(new ColumnLayout(sort, Rows.Direction, layout), LayoutJson.Default.ColumnLayout);
+        return new ColumnLayout(sort, Rows.Direction, layout);
     }
 
-    internal bool RestoreState(string? state)
+    // When startup could not restore the layout, only apply edits relative to the
+    // initial view. In particular, a fill column changes width on every window resize.
+    internal string? SaveChanges(ColumnLayout initial, Func<string> readSaved)
+    {
+        var current = CaptureLayout();
+        var sortChanged = initial.Sort != current.Sort || initial.Direction != current.Direction;
+        var indices = Enumerable.Range(0, AllColumns.Count).ToArray();
+        bool Resized(int i) => !current.Columns[i].Fill &&
+            (initial.Columns[i].Fill || initial.Columns[i].Width != current.Columns[i].Width);
+        var newFill = indices.Any(i => current.Columns[i].Fill && !initial.Columns[i].Fill);
+        if (!sortChanged && !newFill && !indices.Any(i => Resized(i) ||
+            initial.Columns[i].Position != current.Columns[i].Position)) return null;
+
+        var saved = ReadLayout(readSaved());
+        if (saved == null) return Serialize(current);
+
+        int[] Order(ColumnLayout layout) => indices.Where(i => layout.Columns[i].Position >= 0)
+            .OrderBy(i => layout.Columns[i].Position).ToArray();
+        var before = Order(initial);
+        var after = Order(current);
+        var order = Order(saved).ToList();
+        order.RemoveAll(i => before.Contains(i) && !after.Contains(i));
+        foreach (var i in after.Except(before))
+            if (!order.Contains(i)) order.Insert(Math.Min(current.Columns[i].Position, order.Count), i);
+
+        // Reorder only if the user moved surviving columns. Keep slots belonging
+        // to columns present only in the recovered layout.
+        if (!before.Intersect(after).SequenceEqual(after.Intersect(before)))
+        {
+            var moved = after.Intersect(order).ToArray();
+            var next = 0;
+            for (var slot = 0; slot < order.Count; slot++)
+                if (after.Contains(order[slot])) order[slot] = moved[next++];
+        }
+
+        foreach (var i in indices)
+        {
+            var original = saved.Columns[i];
+            saved.Columns[i] = new ColumnState(order.IndexOf(i),
+                Resized(i) ? current.Columns[i].Width : original.Width,
+                newFill ? current.Columns[i].Fill : original.Fill && !Resized(i));
+        }
+        if (sortChanged) saved = saved with { Sort = current.Sort, Direction = current.Direction };
+        return Serialize(saved);
+    }
+
+    private ColumnLayout? ReadLayout(string? state)
     {
         var count = AllColumns.Count;
-        if (state is null or { Length: 0 or > 65536 } || count == 0) return false;
+        if (state is null or { Length: 0 or > 65536 } || count == 0) return null;
         ColumnLayout? layout;
         try { layout = JsonSerializer.Deserialize(state, LayoutJson.Default.ColumnLayout); }
-        catch (JsonException) { return false; }
+        catch (JsonException) { return null; }
         if (layout?.Columns == null || layout.Columns.Length != count ||
-            layout.Sort < -1 || layout.Sort >= count || !Enum.IsDefined(layout.Direction)) return false;
+            layout.Sort < -1 || layout.Sort >= count || !Enum.IsDefined(layout.Direction)) return null;
 
         var visible = layout.Columns.Count(static c => c.Position >= 0);
         var positions = new bool[visible];
@@ -61,13 +111,20 @@ internal sealed partial class ModelListView<T>
             var item = layout.Columns[i];
             if (item.Width is < 0 or > 32768 || item.Position < -1 || item.Position >= visible ||
                 (item.Position < 0 && (i == 0 || !AllColumns[i].Hideable)) ||
-                (item.Fill && hasFill)) return false;
+                (item.Fill && hasFill)) return null;
             hasFill |= item.Fill;
             if (item.Position < 0) continue;
-            if (positions[item.Position]) return false;
+            if (positions[item.Position]) return null;
             positions[item.Position] = true;
         }
+        return layout;
+    }
 
+    internal bool RestoreState(string? state)
+    {
+        var layout = ReadLayout(state);
+        if (layout == null) return false;
+        var count = AllColumns.Count;
         _resizing = true;
         try
         {

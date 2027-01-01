@@ -155,6 +155,7 @@ namespace BulkCrapUninstaller.Forms
             _setMan.Selected.Subscribe((_, _) => UpdateTreeMap(this, EventArgs.Empty), settings => settings.ShowTreeMap, this);
 
             uninstallerObjectListView.ContextMenuStrip = uninstallListContextMenuStrip;
+            _setMan.RememberInitialLayout();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -687,6 +688,7 @@ namespace BulkCrapUninstaller.Forms
             _listView.InitiateListRefresh();
 
             settingsSidebarPanel.Width = Math.Min(Width / 2, propertiesSidebar.GetSuggestedWidth() + settingsSidebarPanel.Padding.Horizontal);
+            _setMan.RememberInitialLayout();
         }
 
         private void SetupAndShowLegendWindow()

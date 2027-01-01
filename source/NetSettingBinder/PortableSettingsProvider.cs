@@ -53,6 +53,8 @@ namespace Klocman.Binding.Settings
             internal string Baseline { get; set; } = initial;
         }
 
+        public static bool IsFallback(SettingsPropertyValue? value) => value is FallbackValue;
+
         private static XmlElement LoadSettings(string filename, out bool fallback, bool forSave = false)
         {
             fallback = false;
