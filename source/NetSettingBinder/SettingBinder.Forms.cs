@@ -12,11 +12,25 @@ namespace Klocman.Binding.Settings
             object tag, bool clickingChangesChecked = true)
         {
             ArgumentNullException.ThrowIfNull(sourceControl);
-            Bind(x => sourceControl.Checked = x, () => sourceControl.Checked,
-                eh => sourceControl.CheckedChanged += eh, eh => sourceControl.CheckedChanged -= eh,
-                targetSetting, tag);
+            void Toggle(object? sender, EventArgs args)
+            {
+                // A previous Click subscriber may have removed this binding during dispatch.
+                if (clickingChangesChecked && !sourceControl.CheckOnClick)
+                    sourceControl.Checked = !sourceControl.Checked;
+            }
 
-            sourceControl.Click += (x, y) => sourceControl.Checked = !sourceControl.Checked;
+            Bind(x => sourceControl.Checked = x, () => sourceControl.Checked,
+                eh =>
+                {
+                    sourceControl.CheckedChanged += eh;
+                    if (clickingChangesChecked) sourceControl.Click += Toggle;
+                },
+                eh =>
+                {
+                    clickingChangesChecked = false;
+                    sourceControl.Click -= Toggle;
+                    sourceControl.CheckedChanged -= eh;
+                }, targetSetting, tag);
         }
 
         public void BindControl(ToolStripButton sourceControl, Expression<Func<TSettingClass, bool>> targetSetting,

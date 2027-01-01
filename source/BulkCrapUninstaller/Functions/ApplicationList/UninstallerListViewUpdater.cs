@@ -103,6 +103,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         public void Dispose()
         {
+            _settings.RemoveHandlers(this);
             _iconGetter?.Dispose();
         }
 

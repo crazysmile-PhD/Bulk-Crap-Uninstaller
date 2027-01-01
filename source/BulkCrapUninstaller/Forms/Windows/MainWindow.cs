@@ -320,6 +320,7 @@ namespace BulkCrapUninstaller.Forms
             if (disposing && !IsDisposed)
             {
                 if (ReferenceEquals(PremadeDialogs.DefaultOwner, this)) PremadeDialogs.DefaultOwner = null;
+                _setMan?.Selected.RemoveHandlers(this);
                 _sizes?.Dispose();
                 _certificates?.Dispose();
                 _uninstallerListConfigurator?.Dispose();
