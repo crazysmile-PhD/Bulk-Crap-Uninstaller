@@ -101,7 +101,21 @@ namespace UninstallTools.Uninstaller
         {
             if (!ProcessStartCommand.TryParse(command, out var parsed) || MsiCommand.IsHostName(parsed.FileName))
                 return null;
-            var file = parsed.FileName;
+            var file = ResolveExecutablePath(parsed.FileName, allowSystemAliases);
+            return file == null ? null : new ProcessStartInfo(file, parsed.Arguments) { UseShellExecute = false };
+        }
+
+        internal static bool SameExecutable(string left, string right)
+        {
+            if (string.Equals(left, right, StringComparison.OrdinalIgnoreCase)) return true;
+            var first = PathTools.NormalizeFilesystemPathForComparison(ResolveExecutablePath(left, true));
+            var second = PathTools.NormalizeFilesystemPathForComparison(ResolveExecutablePath(right, true));
+            return first != null && string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string? ResolveExecutablePath(string name, bool allowSystemAliases)
+        {
+            string? file = name;
             if (!Path.IsPathFullyQualified(file))
             {
                 if (!allowSystemAliases) return null;
@@ -116,7 +130,7 @@ namespace UninstallTools.Uninstaller
             if (file == null || !file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
                 !WindowsCommands.IsDrivePath(file) ||
                 PathTools.HasInvalidPathCharacters(file)) return null;
-            return new ProcessStartInfo(file, parsed.Arguments) { UseShellExecute = false };
+            return file;
         }
 
         internal static ProcessStartInfo CreateFolderStartInfo(ApplicationUninstallerEntry entry, string directory, bool quiet)

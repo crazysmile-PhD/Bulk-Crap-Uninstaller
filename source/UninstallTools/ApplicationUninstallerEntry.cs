@@ -94,8 +94,8 @@ namespace UninstallTools
                 // Only trust the plain editor uninstaller. Do not try to strip vendor switches.
                 if (needsPrompt && normal.Arguments.Length != 0) return false;
                 return !ProcessStartCommand.TryParse(QuietUninstallString, out var silent) ||
-                    !string.Equals(normal.FileName, silent.FileName, StringComparison.OrdinalIgnoreCase) ||
-                    !string.Equals(normal.Arguments, silent.Arguments, StringComparison.Ordinal);
+                    !string.Equals(normal.Arguments, silent.Arguments, StringComparison.Ordinal) ||
+                    !Uninstaller.UninstallManager.SameExecutable(normal.FileName, silent.FileName);
             }
         }
 

@@ -165,6 +165,39 @@ public sealed class InteractiveCommandTests
     }
 
     [TestMethod]
+    [TestCategory("BCU-112")]
+    [DataRow(@".\inert.exe", "/quiet", false)]
+    [DataRow(@"sub\..\Inert.exe", "/quiet", false)]
+    [DataRow(@"./inert.exe", "/QUIET", true)]
+    [DataRow(@"other.exe", "/quiet", true)]
+    public void InteractiveRetryComparesResolvedPathsAndExactArguments(string alternate, string arguments, bool distinct)
+    {
+        var app = Discover(false, "/quiet", "/quiet");
+        File.WriteAllText(Path.Combine(_root.FullName, "other.exe"), string.Empty);
+        app.QuietUninstallString = $"\"{Path.Combine(_root.FullName, alternate)}\" {arguments}";
+        new InfoAdderManager([]).AddMissingInformation(app, msiProducts: []);
+        Assert.IsTrue(app.QuietUninstallPossible);
+        Assert.AreEqual(arguments, UninstallManager.CreateStartInfo(app, true, "").Arguments);
+        var row = new BulkUninstallEntry(app, true, UninstallStatus.Failed);
+        Assert.AreEqual(distinct, row.CanRetryInDifferentMode);
+        Assert.AreEqual(distinct, row.TryQueueInteractive());
+        Assert.AreEqual(distinct ? UninstallStatus.Waiting : UninstallStatus.Failed, row.CurrentStatus);
+    }
+
+    [TestMethod]
+    [TestCategory("BCU-112")]
+    public void SystemAliasAndItsExecutableAreOneMode()
+    {
+        var app = new ApplicationUninstallerEntry
+        {
+            UninstallString = "cmd /c example",
+            QuietUninstallString = $"\"{Path.Combine(Environment.SystemDirectory, "cmd.exe")}\" /c example"
+        };
+        Assert.IsFalse(app.CanUninstallInteractively);
+        Assert.IsTrue(app.QuietUninstallPossible);
+    }
+
+    [TestMethod]
     public void ASeparateInteractiveRetryUsesOnlyTheOrdinaryArguments()
     {
         var app = Discover(false, "/remove", "/quiet");
