@@ -9,6 +9,7 @@ using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
+using UninstallTools.Properties;
 
 namespace BulkCrapUninstallerTests;
 
@@ -128,6 +129,33 @@ public sealed class ContendedPublicationTests
     {
         public string DisplayName => "Fixture";
         public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback) => [entry];
+    }
+
+    [TestMethod]
+    [TestCategory("BCU-110")]
+    public void CancellationAtFinalDiscoveryReportPreservesThePreviousCache()
+    {
+        var previous = new ApplicationUninstallerEntry { CacheIdOverride = "old" };
+        var incoming = new ApplicationUninstallerEntry { CacheIdOverride = "new", DisplayName = "Fixture" };
+        var cache = new ApplicationUninstallerFactoryCache(Target);
+        cache.Save([previous]);
+        var original = File.ReadAllBytes(Target);
+        using var cancel = new CancellationTokenSource();
+        void Report(ListGenerationProgress stage)
+        {
+            if (stage.Message == Localisation.Progress_Startup && stage.Inner is { CurrentCount: 1, TotalCount: 1 })
+                cancel.Cancel();
+        }
+
+        var options = new ApplicationDiscoveryOptions
+        {
+            AppInfoCache = cache, LoadIcons = false, ScanRegistry = false, ScanDrives = false, StartupSources = []
+        };
+        Assert.Throws<OperationCanceledException>(() => ApplicationUninstallerFactory.GetUninstallerEntries(
+            Report, options, [new InventorySource(incoming)], error => throw error, cancel.Token));
+        CollectionAssert.AreEqual(original, File.ReadAllBytes(Target));
+        Assert.IsTrue(cache.TryApply(previous));
+        Assert.IsFalse(cache.TryApply(incoming));
     }
 
     [TestMethod]

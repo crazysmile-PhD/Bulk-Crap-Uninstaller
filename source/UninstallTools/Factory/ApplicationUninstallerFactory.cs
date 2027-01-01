@@ -192,28 +192,16 @@ namespace UninstallTools.Factory
                     callback(infoAddProgress);
                 });
 
-
-                if (appInfoCache != null)
-                {
-                    try
-                    {
-                        appInfoCache.Save(results, cancellationToken);
-                    }
-                    catch (SystemException e) when (e is not OperationCanceledException)
-                    {
-                        Trace.WriteLine(@"Failed to save cache: " + e);
-                    }
-                }
-
-
                 var startupsProgress = new ListGenerationProgress(currentStep, totalStepCount, Localisation.Progress_Startup);
                 callback(startupsProgress);
                 var i = 0;
                 var startupEntries = new List<StartupEntryBase>();
                 foreach (var source in startupSources)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     startupsProgress.Inner = new ListGenerationProgress(i++, startupSources.Length, source.Name);
                     callback(startupsProgress);
+                    cancellationToken.ThrowIfCancellationRequested();
                     try
                     {
                         startupEntries.AddRange(source.GetEntries(reportError));
@@ -238,6 +226,17 @@ namespace UninstallTools.Factory
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
+                if (appInfoCache != null)
+                {
+                    try
+                    {
+                        appInfoCache.Save(results, cancellationToken);
+                    }
+                    catch (SystemException e) when (e is not OperationCanceledException)
+                    {
+                        Trace.WriteLine(@"Failed to save cache: " + e);
+                    }
+                }
                 return results;
             }
         }
@@ -295,6 +294,7 @@ namespace UninstallTools.Factory
                 cancellationToken.ThrowIfCancellationRequested();
                 var sourceProgress = new ListGenerationProgress(progress++, miscFactories.Count, factory.DisplayName);
                 progressCallback(sourceProgress);
+                cancellationToken.ThrowIfCancellationRequested();
                 ExceptionDispatchInfo? progressFailure = null;
 
                 void ReportNestedProgress(ListGenerationProgress report)
