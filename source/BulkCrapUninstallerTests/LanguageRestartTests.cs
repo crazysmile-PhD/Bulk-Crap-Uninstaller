@@ -14,31 +14,42 @@ namespace BulkCrapUninstallerTests;
 public sealed class LanguageRestartTests
 {
     [TestMethod]
-    [DataRow("", "fr", "", false)]
-    [DataRow("fr", "", "fr", false)]
-    [DataRow("fr", "el", "en-US", true)]
-    [DataRow("", "fr", "fr", true)]
-    [DataRow("fr-CA", "", "fr", true)]
-    public void RestartDependsOnTheFinalPreference(string original, string intermediate, string final, bool restart)
+    [TestCategory("BCU-114")]
+    [DataRow("", "fr", "", false, true)]
+    [DataRow("fr", "", "fr", false, false)]
+    [DataRow("fr", "el", "en-US", true, true)]
+    [DataRow("", "fr", "fr", true, true)]
+    [DataRow("", "fr", "fr", true, false)]
+    [DataRow("fr-CA", "", "fr", true, false)]
+    public void RestartDependsOnTheFinalPreference(string original, string intermediate, string final,
+        bool restart, bool closeByButton)
     {
         var settings = new Settings { Language = original };
-        using var window = new SettingsWindow(settings);
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        typeof(SettingsWindow).GetMethod("OnLoad", flags)!.Invoke(window, new object[] { EventArgs.Empty });
+        using var window = new SettingsWindow(settings) { Opacity = 0, ShowInTaskbar = false };
         var language = (ComboBox)window.Controls.Find("comboBoxLanguage", true).Single();
-        Assert.AreEqual(original, settings.Language);
+        string? initial = null;
+        string? changed = null;
+        window.Shown += (_, _) =>
+        {
+            initial = settings.Language;
+            Commit(intermediate);
+            changed = settings.Language;
+            settings.SettingBinder.SendUpdates(window);
+            Commit(final);
+            if (closeByButton) window.CancelButton!.PerformClick();
+            else window.Close();
+        };
+        window.ShowDialog();
+        Assert.AreEqual(original, initial);
+        Assert.AreEqual(intermediate, changed);
+        Assert.AreEqual(final, settings.Language);
+        Assert.AreEqual(restart, window.LanguageChanged);
 
         void Commit(string name)
         {
             SettingsChoices.SelectLanguage(language, name);
-            typeof(ComboBox).GetMethod("OnSelectionChangeCommitted", flags)!.Invoke(language, [EventArgs.Empty]);
-            Assert.AreEqual(name, settings.Language);
+            typeof(ComboBox).GetMethod("OnSelectionChangeCommitted", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(language, [EventArgs.Empty]);
         }
-
-        Commit(intermediate);
-        settings.SettingBinder.SendUpdates(window);
-        Commit(final);
-        typeof(SettingsWindow).GetMethod("button2_Click", flags)!.Invoke(window, [window, EventArgs.Empty]);
-        Assert.AreEqual(restart, (bool)typeof(SettingsWindow).GetField("_restartRequested", flags)!.GetValue(window)!);
     }
 }

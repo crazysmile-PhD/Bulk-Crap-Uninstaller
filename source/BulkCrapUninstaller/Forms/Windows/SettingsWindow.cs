@@ -16,14 +16,15 @@ namespace BulkCrapUninstaller.Forms
     {
         private readonly SettingBinder<Settings> _settings;
         private string _initialLanguage = string.Empty;
-        private bool _restartRequested;
+        internal bool LanguageChanged =>
+            !string.Equals(_initialLanguage, _settings.Settings.Language, StringComparison.OrdinalIgnoreCase);
 
         internal static void ShowSettings(Form owner, ExitGuard exitGuard, int? tab = null, bool batchOpen = false)
         {
             using var settings = new SettingsWindow();
             if (tab is { } index) settings.OpenedTab = index;
             settings.ShowDialog(owner);
-            if (settings._restartRequested)
+            if (settings.LanguageChanged)
                 RequestRestart(batchOpen, exitGuard, MessageBoxes.RestartNeededForSettingChangeQuestion, () =>
                     MessageBox.Show(owner, Localisable.BatchRestartDeferred,
                         Localisable.MessageBoxes_RestartNeededForSettingChangeQuestion_Title,
@@ -122,18 +123,9 @@ namespace BulkCrapUninstaller.Forms
             _settings.SendUpdates(this);
         }
 
-        private void button2_Click(object sender, EventArgs e)
-        {
-            Close();
-
-            _restartRequested = !string.Equals(_initialLanguage, _settings.Settings.Language, StringComparison.OrdinalIgnoreCase);
-        }
-
         private void checkBoxEnableExternal_CheckedChanged(object sender, EventArgs e)
         {
             splitContainer1.Enabled = checkBoxEnableExternal.Checked;
-
-
         }
 
         private void comboBoxJunk_SelectedIndexChanged(object sender, EventArgs e)
@@ -165,13 +157,9 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void SettingsWindow_FormClosing(object sender, FormClosingEventArgs e)
+        private void SettingsWindow_FormClosed(object sender, FormClosedEventArgs e)
         {
             _settings.RemoveHandlers(this);
-        }
-
-        private void tabControl_SelectedIndexChanged(object sender, EventArgs e)
-        {
         }
 
         private void radioButtonBackup_CheckedChanged(object sender, EventArgs e)

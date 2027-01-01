@@ -322,7 +322,6 @@ namespace BulkCrapUninstaller.Forms
             button2.DialogResult = DialogResult.Cancel;
             button2.Name = "button2";
             button2.UseVisualStyleBackColor = true;
-            button2.Click += button2_Click;
 
             tabControl.Controls.Add(tabPageGeneral);
             tabControl.Controls.Add(tabPageInterface);
@@ -336,7 +335,6 @@ namespace BulkCrapUninstaller.Forms
             tabControl.Name = "tabControl";
             tabControl.SelectedIndex = 0;
             tabControl.SizeMode = TabSizeMode.FillToRight;
-            tabControl.SelectedIndexChanged += tabControl_SelectedIndexChanged;
 
             tabPageGeneral.Controls.Add(propertiesSidebar1);
             resources.ApplyResources(tabPageGeneral, "tabPageGeneral");
@@ -506,7 +504,7 @@ namespace BulkCrapUninstaller.Forms
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "SettingsWindow";
-            FormClosing += SettingsWindow_FormClosing;
+            FormClosed += SettingsWindow_FormClosed;
             splitContainer1.Panel1.ResumeLayout(false);
             splitContainer1.Panel1.PerformLayout();
             splitContainer1.Panel2.ResumeLayout(false);
