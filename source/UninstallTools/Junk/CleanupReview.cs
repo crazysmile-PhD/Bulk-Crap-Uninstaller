@@ -21,6 +21,7 @@ public sealed class CleanupReview
     private RemovalPolicy? _execution;
     private readonly Dictionary<FileSystemJunk, (RemovalPlan Plan, bool WholeInstallation)> _directories =
         new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, Func<bool>> _cacheFiles = new(StringComparer.Ordinal);
     private readonly Dictionary<RegistryKeyJunk, RegistryReview?> _registry = new(ReferenceEqualityComparer.Instance);
     private readonly BatchCleanupHistory? _attempted;
     private IJunkResult[]? _selection;
@@ -74,8 +75,11 @@ public sealed class CleanupReview
                         var limit = folder.Source is not ApplicationDataHints ? budget :
                             ApplicationDataHints.IsCacheDirectory(folder.Path.Name) ? cacheBudget : dataBudget;
                         var plan = FolderRemoval.Review(folder.ReviewedPath, limit, forCleanup: true);
-                        if (folder.Source is ApplicationDataHints && !ApplicationDataHints.CanReviewContents(plan, limit))
-                            continue;
+                        if (folder.Source is ApplicationDataHints or CommonDriveJunkScanner)
+                        {
+                            foreach (var entry in plan.Entries)
+                                if (entry.Info is FileInfo file) ReviewFile(folder, file);
+                        }
                         _directories.Add(folder, (plan, whole));
                     }
                     catch (Exception ex) when (ExternalFailure.Path(ex))
@@ -83,6 +87,8 @@ public sealed class CleanupReview
                         System.Diagnostics.Trace.WriteLine(ex);
                     }
                 }
+                else if (item is FileSystemJunk { Path: FileInfo file, Source: ApplicationDataHints } hint)
+                    ReviewFile(hint, file);
             }
             catch (SystemException ex) when (ex is not OperationCanceledException)
             {
@@ -94,6 +100,23 @@ public sealed class CleanupReview
             !_directories.ContainsKey(folder));
         Candidates = candidates;
         Warnings = warnings;
+    }
+
+    // A cache name is a hint, not evidence of ownership. Remember the reviewed
+    // bytes once even if a file also appears under several candidate directories.
+    private void ReviewFile(FileSystemJunk item, FileInfo file)
+    {
+        if (!ApplicationDataHints.IsCacheData(file)) return;
+        if (!_cacheFiles.ContainsKey(file.FullName))
+            _cacheFiles.Add(file.FullName, VerifiedCache.Unchanged(file.FullName));
+        if (item.Confidence.Recommended)
+            item.Confidence.Add(ConfidenceRecords.FilesArePresent with { Ambiguous = true });
+    }
+
+    private void CheckCacheFile(string path)
+    {
+        if (_cacheFiles.TryGetValue(path, out var unchanged) && !unchanged())
+            throw new IOException($"The cache file changed. Scan again: {path}");
     }
 
     public static CleanupReview ForRegistrations(InventorySnapshot source, IReadOnlyList<ApplicationUninstallerEntry> targets)
@@ -149,8 +172,8 @@ public sealed class CleanupReview
             {
                 if (item is SoftwareRegKeyScanner.ScoredKey key)
                     RegistryReview.Validate(key, _registry[key]);
-                else if (item is FileSystemJunk { Path: DirectoryInfo, Source: ApplicationDataHints } folder)
-                    ValidateFolder(folder, execution);
+                else if (item is FileSystemJunk { Source: ApplicationDataHints or CommonDriveJunkScanner } hint)
+                    ValidatePath(hint, execution);
             }
         }
         catch (Exception error) when (ExternalFailure.Path(error) || error is InvalidDataException) { return false; }
@@ -162,15 +185,25 @@ public sealed class CleanupReview
         return true;
     }
 
-    private void ValidateFolder(FileSystemJunk folder, RemovalPolicy policy)
+    private void ValidatePath(FileSystemJunk path, RemovalPolicy policy)
     {
-        var (plan, whole) = _directories[folder];
-        if (whole && !policy.IsWholeInstallation(folder))
-            throw new IOException($"The installation was registered again: {folder.ReviewedPath}");
+        path.ValidateForRemoval();
+        if (ProtectedPath(path))
+            throw new IOException($"This item may contain personal data: {path.ReviewedPath}");
+        if (path.Source is ShortcutTarget shortcut) shortcut.Verify(path);
+        if (path.Path is not DirectoryInfo)
+        {
+            CheckCacheFile(path.ReviewedPath);
+            return;
+        }
+
+        var (plan, whole) = _directories[path];
+        if (whole && !policy.IsWholeInstallation(path))
+            throw new IOException($"The installation was registered again: {path.ReviewedPath}");
         plan.ValidateContents();
-        // A file can retain its identity while becoming locked or losing its expected header.
-        if (folder.Source is ApplicationDataHints && !ApplicationDataHints.CanReviewContents(plan, ScanBudget.FileTree()))
-            throw new IOException($"Cannot verify the profile folder. Scan again: {folder.ReviewedPath}");
+        if (_cacheFiles.Count != 0)
+            foreach (var entry in plan.Entries)
+                if (entry.Info is FileInfo file) CheckCacheFile(file.FullName);
     }
 
     public void Process(IJunkResult item)
@@ -188,13 +221,7 @@ public sealed class CleanupReview
                 throw new IOException($"This item is shared or protected: {member.GetDisplayName()}");
             }
             if (member is FileSystemJunk path)
-            {
-                path.ValidateForRemoval();
-                if (ProtectedPath(path))
-                    throw new IOException($"This item may contain personal data: {path.ReviewedPath}");
-                if (member.Source is ShortcutTarget shortcut) shortcut.Verify(path);
-                if (path.Path is DirectoryInfo) ValidateFolder(path, _execution);
-            }
+                ValidatePath(path, _execution);
             else if (member is RegistryKeyJunk registry)
             {
                 RegistryRemoval.VerifyRegistration(registry);

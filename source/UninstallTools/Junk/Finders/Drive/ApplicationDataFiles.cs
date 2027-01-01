@@ -69,28 +69,33 @@ internal sealed partial class ApplicationDataHints
         file.EndsWith("cache.sqlite3", StringComparison.OrdinalIgnoreCase) ||
         file.EndsWith("cache.db", StringComparison.OrdinalIgnoreCase);
 
-    internal static bool CanReviewContents(RemovalPlan plan, ScanBudget budget)
+    private static readonly string[] Journals = ["-wal", "-shm", "-journal"];
+
+    internal static bool IsCacheData(FileInfo file)
     {
-        foreach (var entry in plan.Entries)
-            if (entry.Info is FileInfo file && (!CanReviewFile(file) || !ChromiumCodeCache.CanReviewFile(file, budget)))
-                return false;
-        return true;
+        var name = file.Name;
+        if (IsCacheDatabase(name) || ChromiumCodeCache.IsRecord(file)) return true;
+        foreach (var suffix in Journals)
+            if (name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) && IsCacheDatabase(name[..^suffix.Length]))
+                return true;
+        return false;
     }
 
-    // Never split a database from its active journal. Recheck when applying a selection.
+    // A malformed database is still a manual choice. A database with a journal
+    // may only be reviewed as part of the directory containing both.
     internal static bool CanReviewFile(FileInfo file)
     {
         if (!IsCacheDatabase(file.Name)) return true;
-        var path = file.FullName;
         try
         {
-            if (FileSystemGuard.HasLink(path) || File.Exists(path + "-wal") || File.Exists(path + "-shm") ||
-                File.Exists(path + "-journal")) return false;
-            using var stream = File.OpenRead(path);
-            if (stream.Length < 100) return false;
-            Span<byte> signature = stackalloc byte[16];
-            stream.ReadExactly(signature);
-            return signature.SequenceEqual("SQLite format 3\0"u8);
+            if (FileSystemGuard.HasLink(file.FullName)) return false;
+            foreach (var suffix in Journals)
+            {
+                try { File.GetAttributes(file.FullName + suffix); return false; }
+                catch (FileNotFoundException) { }
+            }
+            using var stream = File.OpenRead(file.FullName);
+            return ChromiumCodeCache.SingleLink(stream);
         }
         catch (Exception ex) when (ExternalFailure.Path(ex)) { return false; }
     }

@@ -14,7 +14,6 @@ namespace UninstallTools.Junk.Finders.Drive;
 internal static class ChromiumCodeCache
 {
     private static readonly SearchValues<char> Hex = SearchValues.Create("0123456789abcdefABCDEF");
-    private static readonly SearchValues<char> LowerHex = SearchValues.Create("0123456789abcdef");
 
     internal static IEnumerable<string> Find(string profile, ScanBudget budget) =>
         SafeFolder(profile) ? Scan(Path.Combine(profile, "Code Cache"), budget) : [];
@@ -59,19 +58,13 @@ internal static class ChromiumCodeCache
 
     private static bool IsRecordName(string name) =>
         name.Length == 18 && name[16] == '_' && name[17] is '0' or '1' &&
-        name.AsSpan(0, 16).IndexOfAnyExcept(LowerHex) < 0;
+        name.AsSpan(0, 16).IndexOfAnyExcept(Hex) < 0;
 
-    // An unrecognized record can be a personal file given a cache-like name.
-    // Do not offer to remove it indirectly by selecting its directory.
-    internal static bool CanReviewFile(FileInfo file, ScanBudget budget)
-    {
-        if (!IsRecordName(file.Name) || file.Directory is not { } language ||
-            (!language.Name.Equals("js", StringComparison.OrdinalIgnoreCase) &&
-             !language.Name.Equals("wasm", StringComparison.OrdinalIgnoreCase)) ||
-            !string.Equals(language.Parent?.Name, "Code Cache", StringComparison.OrdinalIgnoreCase)) return true;
-
-        return !FileSystemGuard.HasLink(file.FullName) && Committed(file.FullName, file.Name, budget);
-    }
+    internal static bool IsRecord(FileInfo file) =>
+        IsRecordName(file.Name) && file.Directory is { } language &&
+        (language.Name.Equals("js", StringComparison.OrdinalIgnoreCase) ||
+         language.Name.Equals("wasm", StringComparison.OrdinalIgnoreCase)) &&
+        string.Equals(language.Parent?.Name, "Code Cache", StringComparison.OrdinalIgnoreCase);
 
     // Chromium net/disk_cache/simple/{simple_entry_format.h,simple_backend_version.h,simple_util.cc}.
     // Only the key and fixed-length records are read. The potentially large payload is skipped.

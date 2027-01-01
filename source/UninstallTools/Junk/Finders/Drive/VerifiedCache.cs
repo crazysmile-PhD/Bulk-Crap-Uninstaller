@@ -232,15 +232,16 @@ internal sealed class VerifiedCache(string path, bool installer, Func<bool>? rec
         }
     }
 
-    private static Func<bool> Unchanged(string file)
+    internal static Func<bool> Unchanged(string file)
     {
         using var input = File.OpenRead(file);
+        if (!ChromiumCodeCache.SingleLink(input)) throw new IOException($"Cannot verify this cache file: {file}");
         var digest = SHA256.HashData(input);
         return () =>
         {
             if (!SafeFile(file)) return false;
             using var current = File.OpenRead(file);
-            return digest.AsSpan().SequenceEqual(SHA256.HashData(current));
+            return ChromiumCodeCache.SingleLink(current) && digest.AsSpan().SequenceEqual(SHA256.HashData(current));
         };
     }
 

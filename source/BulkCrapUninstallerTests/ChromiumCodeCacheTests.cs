@@ -91,8 +91,27 @@ public sealed class ChromiumCodeCacheTests
         File.WriteAllBytes(path, bytes);
         File.SetLastWriteTimeUtc(path, timestamp);
         Assert.IsFalse(pending.TryBeginRemoval(snapshot, pending.Candidates, () => Assert.Fail()));
-        Assert.IsEmpty(Review().Candidates);
+        var fresh = Review();
+        Assert.HasCount(2, fresh.Candidates);
+        Assert.IsEmpty(CleanupSelection.Recommended(fresh.Candidates));
+        Assert.IsEmpty(fresh.AutomaticItems);
         Assert.IsEmpty(FindFiles());
+    }
+
+    [TestMethod]
+    [TestCategory("BCU-102")]
+    [DataRow(true, "01AB7E6BB2205D9D_0")]
+    [DataRow(false, "01Ab7e6bB2205D9D_1")]
+    public void HexCaseAffectsNeitherRecognitionNorVerification(bool paired, string name)
+    {
+        var path = Entry(@"Code Cache\js", paired);
+        var renamed = Path.Combine(Path.GetDirectoryName(path)!, name);
+        File.Move(path, path + ".tmp");
+        File.Move(path + ".tmp", renamed);
+        Assert.AreEqual(renamed, Find().Single());
+        File.WriteAllText(renamed, "unknown");
+        Assert.IsTrue(ChromiumCodeCache.IsRecord(new FileInfo(renamed)));
+        Assert.IsEmpty(Find());
     }
 
     [TestMethod]
