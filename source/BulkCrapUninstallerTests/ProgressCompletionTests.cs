@@ -64,7 +64,10 @@ public sealed class ProgressCompletionTests
     [TestMethod]
     public void NestedRefreshDuringTheRetryDialogCannotPromptTwice()
     {
-        var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry { DisplayName = "fixture" },
+        var entry = new BulkUninstallEntry(new ApplicationUninstallerEntry
+        {
+            DisplayName = "fixture", UninstallString = "fixture.exe", QuietUninstallString = "fixture.exe /s"
+        },
             true, UninstallStatus.Failed);
         using var task = UninstallManager.CreateBulkUninstallTask([entry], new(true, false, false));
         task.RunToCompletion();
