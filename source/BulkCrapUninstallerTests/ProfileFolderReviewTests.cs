@@ -193,4 +193,66 @@ public sealed class ProfileFolderReviewTests
         Assert.Throws<IOException>(() => approved.Process(action));
         Assert.AreEqual(0, action.Calls);
     }
+
+    [TestMethod, TestCategory("BCU-101")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void BothScannerOrdersRetainTheConfirmedInstallation(bool locationFirst)
+    {
+        _app.InstallLocation = Profile.FullName;
+        var location = new InstallLocationScanner([]);
+        var name = new CommonDriveJunkScanner([_root.FullName]);
+        var review = new CleanupReview(_snapshot, report => JunkManager.ScanWith(
+            [_app], _snapshot.Entries.ToList(), _ => { }, locationFirst ? [location, name] : [name, location], report));
+
+        Assert.IsEmpty(review.Warnings);
+        var item = review.Candidates.Single();
+        Assert.AreSame(location, item.Source);
+        Assert.AreSame(item, CleanupSelection.Recommended(review.Candidates).Single());
+        _app.InstallLocation = _root.CreateSubdirectory("Relocated").FullName;
+        Assert.IsFalse(review.TryBeginRemoval(_snapshot, [item], () => Assert.Fail()));
+    }
+
+    [TestMethod, TestCategory("BCU-101")]
+    [DataRow("added")]
+    [DataRow("restored timestamp")]
+    [DataRow("locked")]
+    public void InstallationChangesBlockApprovalAndExecution(string change)
+    {
+        var folder = Profile;
+        _app.InstallLocation = folder.FullName;
+        var path = Path.Combine(folder.FullName, "images-cache.db");
+        File.WriteAllText(path, "initial");
+        var counter = new FolderAction(folder, _app, new InstallLocationScanner([]));
+        var pending = new CleanupReview(_snapshot, _ => [counter]);
+        var approved = new CleanupReview(_snapshot, _ => [counter]);
+        Assert.IsTrue(approved.TryBeginRemoval(_snapshot, [counter], () => { }));
+        if (change == "added") File.WriteAllText(path + "-wal", "pending");
+        if (change == "restored timestamp")
+        {
+            var stamp = File.GetLastWriteTimeUtc(path);
+            File.WriteAllText(path, "altered");
+            File.SetLastWriteTimeUtc(path, stamp);
+        }
+        using var writer = change == "locked" ? File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None) : null;
+        var accepted = pending.TryBeginRemoval(_snapshot, [counter], () => { });
+        Assert.Throws<IOException>(() => approved.Process(counter));
+        Assert.AreEqual(0, counter.Calls);
+        Assert.IsFalse(accepted);
+    }
+
+    [TestMethod, TestCategory("BCU-101")]
+    public void AReplacedFileBlocksTheBatchBeforeInvalidation()
+    {
+        var path = Path.Combine(Profile.FullName, "state.bin");
+        File.WriteAllText(path, "initial");
+        var item = new FileSystemJunk(new FileInfo(path), _app, null);
+        var sibling = new FolderAction(_root.CreateSubdirectory("OtherFolder"), _app, new CommonDriveJunkScanner([]));
+        var review = new CleanupReview(_snapshot, _ => [sibling, item]);
+        Assert.HasCount(2, review.Candidates);
+        File.Copy(path, path + ".tmp");
+        File.Move(path + ".tmp", path, true);
+        Assert.IsFalse(review.TryBeginRemoval(_snapshot, [sibling, item], () => Assert.Fail()));
+        Assert.IsTrue(review.TryBeginRemoval(_snapshot, [sibling], () => { }));
+    }
 }

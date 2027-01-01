@@ -75,11 +75,8 @@ public sealed class CleanupReview
                         var limit = folder.Source is not ApplicationDataHints ? budget :
                             ApplicationDataHints.IsCacheDirectory(folder.Path.Name) ? cacheBudget : dataBudget;
                         var plan = FolderRemoval.Review(folder.ReviewedPath, limit, forCleanup: true);
-                        if (folder.Source is ApplicationDataHints or CommonDriveJunkScanner)
-                        {
-                            foreach (var entry in plan.Entries)
-                                if (entry.Info is FileInfo file) TrackCacheFile(file);
-                        }
+                        foreach (var entry in plan.Entries)
+                            if (entry.Info is FileInfo file) TrackCacheFile(file);
                         _directories.Add(folder, (plan, whole));
                     }
                     catch (Exception ex) when (ExternalFailure.Path(ex))
@@ -170,8 +167,8 @@ public sealed class CleanupReview
             {
                 if (item is SoftwareRegKeyScanner.ScoredKey key)
                     RegistryReview.Validate(key, _registry[key]);
-                else if (item is FileSystemJunk { Source: ApplicationDataHints or CommonDriveJunkScanner } hint)
-                    ValidatePath(hint, execution);
+                else if (item is FileSystemJunk path)
+                    ValidatePath(path, execution);
             }
         }
         catch (Exception error) when (ExternalFailure.Path(error) || error is InvalidDataException) { return false; }
