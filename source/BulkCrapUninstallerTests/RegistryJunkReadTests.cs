@@ -639,4 +639,45 @@ public sealed class RegistryJunkReadTests
         foreach (var item in review.Actions) review.Process(item);
         CollectionAssert.AreEqual((string[])["Keep"], key.GetValueNames());
     }
+
+    private sealed class RecordingKey(string path, ApplicationUninstallerEntry application)
+        : RegistryKeyJunk(path, application, null)
+    {
+        internal int Calls { get; private set; }
+        internal override void Delete() => Calls++;
+    }
+
+    [TestMethod, TestCategory("RefactorRegression")]
+    [DataRow("protected")]
+    [DataRow("registration")]
+    [DataRow("unchanged")]
+    public void BackupMustPreserveOwnershipOfEveryCoveredRegistryItem(string change)
+    {
+        using var parent = Create("Northwind");
+        using var leaf = Create(@"Northwind\ExampleEd");
+        var child = NameHints().FindJunk(_app).Single();
+        var root = new RecordingKey(parent.Name, new ApplicationUninstallerEntry { DisplayName = "Northwind" });
+        root.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => [root, child], afterUninstall: true)
+        {
+            SaveRegistry = _ =>
+            {
+                if (change == "protected") _app.IsProtected = true;
+                if (change == "registration") _app.IsRegistered = false;
+                return "fixture.reg";
+            }
+        };
+        Assert.IsEmpty(CleanupSelection.Recommended(review.Candidates));
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [root], () => Assert.Fail()));
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, [root, child], () => { }));
+        Assert.AreSame(root, review.Actions.Single());
+        var valid = change == "unchanged";
+        if (valid) review.Process(root);
+        else Assert.Throws<IOException>(() => review.Process(root));
+        Assert.AreEqual("fixture.reg", review.RegistryBackups.Single());
+        Assert.AreEqual(valid ? 1 : 0, root.Calls);
+        Assert.AreEqual(valid ? 2 : 0, review.RemovedCount);
+        Assert.IsTrue(root.RegKeyExists());
+    }
 }
