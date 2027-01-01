@@ -28,6 +28,9 @@ public sealed class FallbackLayoutTests
     public void ClosingAfterALockedReadPreservesEveryUneditedPreference(string edit)
     {
         using var window = new MainWindow();
+        // On small desktops the initial window can already be at the system size limit.
+        window.MaximumSize = window.Size;
+        var resized = window.Size - new Size(77, 38);
         var directory = Directory.CreateTempSubdirectory("bcu-layout-");
         var oldPath = PortableSettingsProvider.AppSettingsPathOverride;
         var oldName = PortableSettingsProvider.ApplicationNameOverride;
@@ -53,7 +56,7 @@ public sealed class FallbackLayoutTests
 
             var preset = new Settings
             {
-                Language = "fr", MiscFirstRun = false, WindowSize = window.Size + new Size(55, 17),
+                Language = "fr", MiscFirstRun = false, WindowSize = window.Size - new Size(55, 17),
                 WindowPosition = new Point(41, 53), UninstallerListViewState = custom
             };
             preset.Save();
@@ -89,7 +92,7 @@ public sealed class FallbackLayoutTests
                     list.Rows.Direction = SortOrder.Ascending;
                     break;
                 case "move": edited.DisplayIndex = 0; break;
-                case "resize": window.Size += new Size(77, 38); break;
+                case "resize": window.Size = resized; break;
             }
             var expectedWidth = edited.Width;
             manager.SaveSettings();
@@ -97,7 +100,7 @@ public sealed class FallbackLayoutTests
             var reopened = new Settings();
             Assert.AreEqual(edit == "language" ? "de" : "fr", reopened.Language);
             Assert.AreEqual(preset.WindowPosition, reopened.WindowPosition);
-            Assert.AreEqual(edit == "resize" ? window.Size : preset.WindowSize, reopened.WindowSize);
+            Assert.AreEqual(edit == "resize" ? resized : preset.WindowSize, reopened.WindowSize);
             if (edit is "none" or "language" or "resize") Assert.AreEqual(custom, reopened.UninstallerListViewState);
 
             settings.Reload();
