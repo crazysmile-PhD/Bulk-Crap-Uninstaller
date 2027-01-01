@@ -50,7 +50,16 @@ namespace Klocman.Binding.Settings
         // Keep the serialized baseline on the affected value until that instance is reloaded.
         private sealed class FallbackValue(SettingsProperty property, string initial) : SettingsPropertyValue(property)
         {
-            internal string Baseline { get; set; } = initial;
+            internal string? Baseline { get; set; } = initial;
+        }
+
+        // A control can distinguish an explicit edit back to the default from a
+        // read of that default. The next successful save establishes a new baseline.
+        public static void SetEditedValue(ApplicationSettingsBase settings, string name, object value)
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+            settings[name] = value;
+            if (settings.PropertyValues[name] is FallbackValue fallback) fallback.Baseline = null;
         }
 
         public static bool IsFallback(SettingsPropertyValue? value) => value is FallbackValue;

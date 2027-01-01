@@ -94,16 +94,18 @@ namespace BulkCrapUninstaller.Functions.Tools
             var settings = Selected.Settings;
             var list = _mainWindow.uninstallerObjectListView;
             if (_fallback?.State != _mainWindow.WindowState)
-                settings.WindowState = _mainWindow.WindowState;
+                PortableSettingsProvider.SetEditedValue(settings, nameof(Settings.WindowState), _mainWindow.WindowState);
             if (_mainWindow.WindowState == FormWindowState.Normal)
             {
-                if (_fallback?.Size != _mainWindow.Size) settings.WindowSize = _mainWindow.Size;
-                if (_fallback?.Location != _mainWindow.Location) settings.WindowPosition = _mainWindow.Location;
+                if (_fallback?.Size != _mainWindow.Size)
+                    PortableSettingsProvider.SetEditedValue(settings, nameof(Settings.WindowSize), _mainWindow.Size);
+                if (_fallback?.Location != _mainWindow.Location)
+                    PortableSettingsProvider.SetEditedValue(settings, nameof(Settings.WindowPosition), _mainWindow.Location);
             }
 
-            if (_fallback == null) settings.UninstallerListViewState = list.SaveState();
-            else if (list.SaveChanges(_fallback.Columns, ReadSavedColumns) is { } changes)
-                settings.UninstallerListViewState = changes;
+            var columns = _fallback == null ? list.SaveState() : list.SaveChanges(_fallback.Columns, ReadSavedColumns);
+            if (columns != null)
+                PortableSettingsProvider.SetEditedValue(settings, nameof(Settings.UninstallerListViewState), columns);
 
             settings.Save();
             if (_fallback != null) RememberInitialLayout();
