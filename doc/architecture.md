@@ -185,7 +185,14 @@ invalidation before publication discards them. Direct discovery callers
 commit at the end of discovery and can cancel while waiting for the write
 lock. The final file replacement is the commit point.
 
-The file format and existing IDs remain unchanged. If a factory provides a
+The existing XML list and IDs remain readable. On first merge, the longest
+factory or legacy value wins. Desktop edits and replacements of stored
+notes set the optional UserEdited attribute. A clear retains only the ID
+and this marker, never the deleted text. Neither later merges nor pending
+transfers can overwrite these choices. Load omits cleared IDs. Older
+writers can discard the marker when rewriting the XML.
+
+If a factory provides a
 transient note, a saved user note for the same ID takes precedence; if there is
 no saved note, the factory value remains visible. Cache enrichment never copies
 an old note value. After a saved note is deleted, a factory value hidden by it

@@ -1,10 +1,12 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Xml.Serialization;
 using Klocman.Tools;
 
 namespace UninstallTools
@@ -32,7 +34,10 @@ namespace UninstallTools
             }
         }
 
-        public IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string?> ids, string? note)
+        public IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string?> ids, string? note) =>
+            SetNotes(ids, note, userEdit: false);
+
+        internal IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string?> ids, string? note, bool userEdit)
         {
             ArgumentNullException.ThrowIfNull(ids);
             var keys = ids.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).Distinct(StringComparer.Ordinal).ToArray();
@@ -40,24 +45,34 @@ namespace UninstallTools
 
             using (AcquireWriteLock())
             {
-                var notes = ReadNotes();
+                var notes = ReadNotes(out var edits);
                 var changed = false;
                 foreach (var key in keys)
                 {
+                    // An explicit batch replacement covers every selected ID, even when
+                    // its value already matches or the user cleared an empty target.
+                    if (userEdit && keys.Length > 1) changed |= edits.Add(key);
                     if (string.IsNullOrEmpty(note))
-                        changed |= notes.Remove(key);
+                    {
+                        if (!notes.Remove(key)) continue;
+                        // Remember the clear, but never keep the deleted text.
+                        edits.Add(key);
+                        changed = true;
+                    }
                     else if (!notes.TryGetValue(key, out var existing) || existing != note)
                     {
+                        // Fresh factory values still participate in longest-note migration.
+                        if (userEdit || existing != null) edits.Add(key);
                         notes[key] = note;
                         changed = true;
                     }
                 }
-                if (changed) Save(notes);
+                if (changed) Save(notes, edits);
                 return notes;
             }
         }
 
-        internal NoteTransferSession BeginTransferSession() => new(this, ReadNotes());
+        internal NoteTransferSession BeginTransferSession() => new(this, ReadNotes(out var edits), edits);
 
         private Dictionary<string, string> CommitTransfers(IReadOnlyList<NoteTransfer> transfers, CancellationToken cancellationToken)
         {
@@ -67,10 +82,12 @@ namespace UninstallTools
             using (AcquireWriteLock(cancellationToken))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var notes = ReadNotes();
+                var notes = ReadNotes(out var edits);
                 var changed = false;
                 foreach (var transfer in transfers)
                 {
+                    // An edit followed by a clear may look identical to a missing target.
+                    if (edits.Contains(transfer.Target)) continue;
                     if (!notes.TryGetValue(transfer.Source, out var sourceValue) || sourceValue != transfer.SourceValue) continue;
                     var targetExists = notes.TryGetValue(transfer.Target, out var targetValue);
                     if (targetExists != transfer.TargetExisted || targetExists && targetValue != transfer.TargetValue) continue;
@@ -79,7 +96,7 @@ namespace UninstallTools
                     changed = true;
                 }
                 cancellationToken.ThrowIfCancellationRequested();
-                if (changed) Save(notes, cancellationToken);
+                if (changed) Save(notes, edits, cancellationToken);
                 return notes;
             }
         }
@@ -92,13 +109,15 @@ namespace UninstallTools
             private readonly CustomNotesManager _store;
             private readonly Dictionary<string, string> _original;
             private readonly Dictionary<string, string> _working;
+            private readonly HashSet<string> _edits;
             private readonly List<NoteTransfer> _transfers = new();
             private readonly Lock _sync = new();
 
-            internal NoteTransferSession(CustomNotesManager store, Dictionary<string, string> original)
+            internal NoteTransferSession(CustomNotesManager store, Dictionary<string, string> original, HashSet<string> edits)
             {
                 _store = store;
                 _original = original;
+                _edits = edits;
                 _working = new Dictionary<string, string>(original, StringComparer.Ordinal);
             }
 
@@ -109,6 +128,7 @@ namespace UninstallTools
                 if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(target)) return;
                 lock (_sync)
                 {
+                    if (_edits.Contains(target)) return;
                     if (!_working.TryGetValue(source, out var incoming) || string.IsNullOrEmpty(incoming)) return;
                     var existed = _working.TryGetValue(target, out var existing);
                     if (existing != null && incoming.Length <= existing.Length) return;
@@ -143,25 +163,27 @@ namespace UninstallTools
             }
         }
 
-        private Dictionary<string, string> ReadNotes()
+        private Dictionary<string, string> ReadNotes() => ReadNotes(out _);
+
+        private Dictionary<string, string> ReadNotes(out HashSet<string> edits)
         {
+            edits = new(StringComparer.Ordinal);
+            var notes = new Dictionary<string, string>(StringComparer.Ordinal);
             try
             {
-
                 var entries = SerializationTools.DeserializeFromXml<List<NoteEntry>>(_filename);
                 if (entries.Exists(static entry => entry == null))
                     throw new InvalidDataException("The notes document contains a null entry.");
-                return entries.Where(x => !string.IsNullOrEmpty(x.CacheId) && !string.IsNullOrEmpty(x.Note))
-                    .ToDictionary(x => x.CacheId, x => x.Note, StringComparer.Ordinal);
+                foreach (var entry in entries)
+                {
+                    if (string.IsNullOrEmpty(entry.CacheId)) continue;
+                    if (entry.UserEdited) edits.Add(entry.CacheId);
+                    if (!string.IsNullOrEmpty(entry.Note)) notes.Add(entry.CacheId, entry.Note);
+                }
             }
-            catch (FileNotFoundException)
-            {
-                return new Dictionary<string, string>(StringComparer.Ordinal);
-            }
-            catch (DirectoryNotFoundException)
-            {
-                return new Dictionary<string, string>(StringComparer.Ordinal);
-            }
+            catch (FileNotFoundException) { }
+            catch (DirectoryNotFoundException) { }
+            return notes;
         }
 
         private FileStream AcquireWriteLock(CancellationToken cancellationToken = default)
@@ -182,9 +204,14 @@ namespace UninstallTools
             }
         }
 
-        private void Save(Dictionary<string, string> notes, CancellationToken cancellationToken = default)
+        private void Save(Dictionary<string, string> notes, HashSet<string> edits, CancellationToken cancellationToken = default)
         {
-            var entries = notes.Select(x => new NoteEntry { CacheId = x.Key, Note = x.Value }).ToList();
+            var entries = notes.Select(x => new NoteEntry
+            {
+                CacheId = x.Key, Note = x.Value, UserEdited = edits.Contains(x.Key)
+            }).ToList();
+            foreach (var key in edits)
+                if (!notes.ContainsKey(key)) entries.Add(new NoteEntry { CacheId = key, UserEdited = true });
             WriteToFile(_filename, entries, cancellationToken);
         }
 
@@ -197,5 +224,8 @@ namespace UninstallTools
     {
         public string CacheId { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
+
+        [XmlAttribute, DefaultValue(false)]
+        public bool UserEdited { get; set; }
     }
 }
