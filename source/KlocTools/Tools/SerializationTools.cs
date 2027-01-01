@@ -46,10 +46,7 @@ namespace Klocman.Tools
         }
 
         public static void SerializeToXml<T>(string fullFilename, T input, CancellationToken cancellationToken = default) =>
-            LocalFile.Replace(fullFilename, stream =>
-            {
-                new XmlSerializer(typeof(T)).Serialize(stream, input);
-                cancellationToken.ThrowIfCancellationRequested();
-            });
+            LocalFile.Replace(fullFilename, stream => new XmlSerializer(typeof(T)).Serialize(stream, input),
+                cancellationToken);
     }
 }
