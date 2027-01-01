@@ -42,7 +42,12 @@ namespace UninstallTools.Lists
             Add(nameof(app.InstallLocation), app.InstallLocation);
             Add(nameof(app.Publisher), app.Publisher);
             if (string.IsNullOrWhiteSpace(app.RegistryPath) && string.IsNullOrWhiteSpace(app.InstallLocation))
-                Add(nameof(app.UninstallString), app.UninstallString);
+            {
+                if (string.IsNullOrWhiteSpace(app.UninstallString))
+                    Add(nameof(app.QuietUninstallString), app.QuietUninstallString);
+                else
+                    Add(nameof(app.UninstallString), app.UninstallString);
+            }
             return filter;
 
             void Add(string id, string? value)

@@ -109,6 +109,37 @@ public sealed class BatchFilterSafetyTests
     }
 
     [TestMethod]
+    [TestCategory("BCU-103")]
+    [DataRow(null)]
+    [DataRow("  ")]
+    public void QuietOnlySelectionsKeepSameNameApplicationsSeparate(string? ordinary)
+    {
+        var first = App();
+        first.UninstallString = ordinary;
+        first.QuietUninstallString = @"C:\One\remove.exe /quiet";
+        var other = App();
+        other.QuietUninstallString = @"C:\Two\remove.exe /quiet";
+        var list = new UninstallList();
+        list.AddApplications([first], false);
+
+        var path = Path.GetTempFileName();
+        try
+        {
+            list.SaveToFile(path);
+            var saved = UninstallList.ReadFromFile(path);
+            Assert.IsTrue(saved.CanUninstall);
+            Assert.AreEqual(true, saved.TestEntry(first));
+            Assert.AreEqual(false, saved.TestEntry(other));
+            saved.AddApplications([other], true);
+            Assert.HasCount(2, saved.Filters);
+            Assert.AreEqual(true, saved.TestEntry(first));
+            Assert.AreEqual(false, saved.TestEntry(other));
+            Assert.IsFalse(UninstallList.CanExport(first));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [TestMethod]
     public void RegistryScopeIsPartOfAnExplicitSelection()
     {
         var one = App();
