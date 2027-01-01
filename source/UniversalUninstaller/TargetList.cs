@@ -147,7 +147,12 @@ internal sealed class TargetList : UserControl
 
     private void TreeBeforeExpand(object? sender, TreeViewCancelEventArgs e)
     {
-        if (e.Node is not { Tag: RemovalItem item } node || node.Nodes.Count != 1 || node.Nodes[0].Tag != null) return;
+        if (e.Node is { Tag: RemovalItem item } node) LoadChildren(node, item);
+    }
+
+    private void LoadChildren(TreeNode node, RemovalItem item)
+    {
+        if (node.Nodes.Count != 1 || node.Nodes[0].Tag != null) return;
         node.Nodes.Clear();
         var ordered = _sortBySize
             ? item.Children.OrderBy(x => x.Bytes).ThenBy(x => x.Info.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -161,15 +166,17 @@ internal sealed class TargetList : UserControl
         _sortBySize = bySize;
         if (_tree.Nodes.Count == 0 || _tree.Nodes[0].Tag is not RemovalItem root) return;
 
-        var expanded = new HashSet<RemovalItem>(ReferenceEqualityComparer.Instance);
+        var loaded = new Dictionary<RemovalItem, bool>(ReferenceEqualityComparer.Instance);
         var selection = _tree.SelectedNode?.Tag;
         var top = _tree.TopNode?.Tag;
         TreeNode? selectedNode = null, topNode = null;
 
         void Capture(TreeNode node)
         {
-            if (!node.IsExpanded || node.Tag is not RemovalItem item) return;
-            expanded.Add(item);
+            // A collapsed parent may still contain expanded descendants. Stop only
+            // at leaves or a placeholder that has never been materialized.
+            if (node.Tag is not RemovalItem item || node.Nodes.Count == 0 || node.Nodes[0].Tag == null) return;
+            loaded.Add(item, node.IsExpanded);
             foreach (TreeNode child in node.Nodes) Capture(child);
         }
 
@@ -178,8 +185,9 @@ internal sealed class TargetList : UserControl
             if (node.Tag is not RemovalItem item) return;
             if (ReferenceEquals(selection, item)) selectedNode = node;
             if (ReferenceEquals(top, item)) topNode = node;
-            if (!expanded.Contains(item)) return;
-            node.Expand(); // BeforeExpand materializes just the branches that were open.
+            if (!loaded.TryGetValue(item, out var expanded)) return;
+            if (expanded) node.Expand();
+            else LoadChildren(node, item);
             foreach (TreeNode child in node.Nodes) Restore(child);
         }
 
