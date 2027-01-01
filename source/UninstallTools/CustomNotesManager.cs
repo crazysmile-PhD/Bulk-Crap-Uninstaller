@@ -35,9 +35,9 @@ namespace UninstallTools
             foreach (var entry in entries)
             {
                 var id = entry.GetCacheId();
-                if (id == null) continue;
-                if (notes.TryGetValue(id, out var note)) entry.CustomNote = note;
-                else if (edited?.ContainsKey(id) == true) entry.CustomNote = string.Empty;
+                if (id != null && edited?.ContainsKey(id) == true && !notes.ContainsKey(id))
+                    entry.CustomNote = string.Empty;
+                entry.StoredNote = id == null ? null : notes.GetValueOrDefault(id, string.Empty);
             }
         }
 
@@ -61,7 +61,7 @@ namespace UninstallTools
                 foreach (var key in keys)
                 {
                     var old = notes.GetValueOrDefault(key);
-                    if (old != default && expected != null && expected.TryGetValue(key, out var before) &&
+                    if (expected != null && expected.TryGetValue(key, out var before) &&
                         (old.Text ?? string.Empty) != before && old.Text != note)
                         throw new IOException("The note changed while editing. Refresh the list before saving.");
 
@@ -103,24 +103,11 @@ namespace UninstallTools
                 lock (_sync) _merges.Add((source, target));
             }
 
-            internal IReadOnlyDictionary<string, string> Commit(CancellationToken cancellationToken = default) =>
-                Commit([], cancellationToken);
-
-            private IReadOnlyDictionary<string, string> Commit(IEnumerable<ApplicationUninstallerEntry> entries,
-                CancellationToken token)
+            internal IReadOnlyDictionary<string, string> Commit(CancellationToken cancellationToken = default)
             {
-                token.ThrowIfCancellationRequested();
-                // Older XML used the leaf name across all registry hives. Only copy an unambiguous
-                // legacy value into an absent destination. Retain the original for older readers.
-                var merges = new List<(string Source, string Target)>();
-                foreach (var group in entries.Where(e => !string.IsNullOrEmpty(e.RegistryPath) &&
-                             string.IsNullOrEmpty(e.CacheIdOverride) && e.RatingId != null && original.ContainsKey(e.RatingId))
-                         .GroupBy(e => e.RatingId!, StringComparer.Ordinal))
-                {
-                    var targets = group.Select(e => e.GetCacheId()!).Distinct(StringComparer.Ordinal).Take(2).ToArray();
-                    if (targets.Length == 1 && !original.ContainsKey(targets[0])) merges.Add((group.Key, targets[0]));
-                }
-                lock (_sync) merges.AddRange(_merges);
+                cancellationToken.ThrowIfCancellationRequested();
+                (string Source, string Target)[] merges;
+                lock (_sync) merges = _merges.ToArray();
                 if (!merges.Any(p => original.ContainsKey(p.Source))) return store.Load();
 
                 return store.Update(current =>
@@ -140,14 +127,14 @@ namespace UninstallTools
                         changed = true;
                     }
                     return changed;
-                }, token);
+                }, cancellationToken);
             }
 
             internal void Apply(IEnumerable<ApplicationUninstallerEntry> entries, Action<Exception> reportError,
                 CancellationToken cancellationToken)
             {
                 IReadOnlyDictionary<string, string> snapshot;
-                try { snapshot = Commit(entries, cancellationToken); }
+                try { snapshot = Commit(cancellationToken); }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     cancellationToken.ThrowIfCancellationRequested();

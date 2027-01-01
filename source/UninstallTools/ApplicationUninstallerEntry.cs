@@ -106,8 +106,16 @@ namespace UninstallTools
 
         public string? Comment { get; set; }
 
+        // Sources supply a fallback. A stored note only overlays it for the current inventory.
+        internal string FactoryNote { get; private set; } = string.Empty;
+        internal string? StoredNote { get; set; }
+
         [XmlIgnore]
-        public string CustomNote { get; set; } = string.Empty;
+        public string CustomNote
+        {
+            get => string.IsNullOrEmpty(StoredNote) ? FactoryNote : StoredNote;
+            set { FactoryNote = value; StoredNote = null; }
+        }
 
         public string? DisplayIcon
         {

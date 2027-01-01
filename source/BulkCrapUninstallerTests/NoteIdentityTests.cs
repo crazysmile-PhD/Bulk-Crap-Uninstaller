@@ -66,11 +66,11 @@ public sealed class NoteIdentityTests
     }
 
     [TestMethod, TestCategory("BCU-81")]
-    public void UniqueLegacyImportCannotUndoAClearOrChangeAnExplicitSharedId()
+    public void AnExplicitSharedIdStillWorksAfterAClear()
     {
         var store = new CustomNotesManager(FileName);
-        store.SetNotes(["Sample_is1"], "old");
         var row = Registration("HKEY_CURRENT_USER");
+        store.SetNotes([row.GetCacheId()], "old");
         Publish(store, row);
         Assert.AreEqual("old", row.CustomNote);
         store.SetNotes([row.GetCacheId()], null);
@@ -141,5 +141,44 @@ public sealed class NoteIdentityTests
         var next = store.BeginTransferSession();
         next.Record("other", "stable");
         Assert.AreEqual(edit, next.Commit().GetValueOrDefault("stable", ""));
+    }
+
+    [TestMethod, TestCategory("BCU-81")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ScanningOneOrBothHivesNeverReassignsAnUnscopedKey(bool ambiguous)
+    {
+        var store = new CustomNotesManager(FileName);
+        store.SetNotes(["Sample_is1"], "old");
+        var before = File.ReadAllBytes(FileName);
+        var first = Registration("HKEY_CURRENT_USER");
+        if (ambiguous) Publish(store, first, Registration("HKEY_LOCAL_MACHINE"));
+        else Publish(store, first);
+        Assert.AreEqual("", first.CustomNote);
+        var other = Registration("HKEY_LOCAL_MACHINE");
+        Publish(new CustomNotesManager(FileName), other);
+        Assert.AreEqual("", other.CustomNote);
+        CollectionAssert.AreEqual(before, File.ReadAllBytes(FileName));
+    }
+
+    [TestMethod, TestCategory("BCU-83")]
+    [DataRow("")]
+    [DataRow("factory text")]
+    public void ReusedRowsLoseTheStoredOverlayAfterAnotherWriterClearsIt(string supplied)
+    {
+        var store = new CustomNotesManager(FileName);
+        var row = new App { CacheIdOverride = "x", CustomNote = supplied };
+        store.SetNotes(["x"], "persisted");
+        Publish(store, row);
+        Assert.AreEqual("persisted", row.CustomNote);
+        new CustomNotesManager(FileName).SetNotes(["x"], null);
+        Publish(store, row);
+        Assert.AreEqual(supplied, row.CustomNote);
+        using var editor = DesktopNoteUpdates.CreateEditor([row], (_, _) => throw new AssertFailedException());
+        editor.Opacity = 0;
+        editor.Show();
+        ((Button)editor.AcceptButton!).PerformClick();
+        editor.Close();
+        Assert.IsFalse(store.Load().ContainsKey("x"));
     }
 }

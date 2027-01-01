@@ -44,6 +44,7 @@ public sealed class NoteEligibilityTests
         StringAssert.Contains(message.Text, $"{writable} / {entries.Count}", StringComparison.Ordinal);
         Assert.AreEqual(missing > 0, message.Text.Contains(Localisable.NoteNoIdentifier, StringComparison.Ordinal));
         Assert.IsFalse(message.Bounds.IntersectsWith(text.Bounds));
+        if (writable > 0) dialog.NoteText = "updated";
         ok.PerformClick();
         dialog.Close();
         if (writable > 0)

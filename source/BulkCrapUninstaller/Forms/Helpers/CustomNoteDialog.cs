@@ -15,8 +15,8 @@ namespace BulkCrapUninstaller.Forms
         }
 
         private readonly Func<string, bool> _save;
-        private readonly bool _mixed;
-        private bool _clearAll;
+        private readonly string _original;
+        private readonly CheckBox? _clearAll;
 
         public CustomNoteDialog(string appName, string existingNote, Func<string, bool> save,
             string? coverage = null, bool canSave = true, string? clearAllLabel = null)
@@ -24,7 +24,8 @@ namespace BulkCrapUninstaller.Forms
             InitializeComponent();
             _save = save;
             this.Text = this.Text + appName;
-            this.NoteText = existingNote;
+            NoteText = existingNote;
+            _original = NoteText;
             this.StartPosition = FormStartPosition.CenterParent;
             btnOk.Enabled = canSave;
             txtNote.ReadOnly = !canSave;
@@ -41,8 +42,7 @@ namespace BulkCrapUninstaller.Forms
                 var offset = message.PreferredSize.Height + gap;
                 if (clearAllLabel != null && canSave)
                 {
-                    _mixed = true;
-                    var clearAll = new CheckBox
+                    _clearAll = new CheckBox
                     {
                         AutoSize = true, UseMnemonic = false, Text = clearAllLabel, TabIndex = 1,
                         Location = new Point(txtNote.Left, txtNote.Top + offset),
@@ -50,13 +50,9 @@ namespace BulkCrapUninstaller.Forms
                     };
                     btnOk.TabIndex = 2;
                     btnCancel.TabIndex = 3;
-                    clearAll.CheckedChanged += (_, _) =>
-                    {
-                        _clearAll = clearAll.Checked;
-                        txtNote.ReadOnly = _clearAll;
-                    };
-                    Controls.Add(clearAll);
-                    offset += clearAll.PreferredSize.Height + gap;
+                    _clearAll.CheckedChanged += (_, _) => txtNote.ReadOnly = _clearAll.Checked;
+                    Controls.Add(_clearAll);
+                    offset += _clearAll.PreferredSize.Height + gap;
                 }
                 Height += offset;
                 txtNote.Top += offset;
@@ -70,9 +66,10 @@ namespace BulkCrapUninstaller.Forms
             base.OnFormClosing(e);
             if (e.Cancel || DialogResult != DialogResult.OK) return;
 
-            // A blank mixed selection means leave each note alone, even after undo.
-            if (_mixed && !_clearAll && NoteText.Length == 0) return;
-            e.Cancel = !btnOk.Enabled || !_save(_clearAll ? string.Empty : NoteText);
+            // An unchanged selection, including the empty mixed editor, has nothing to save.
+            var clear = _clearAll?.Checked == true;
+            if (!clear && NoteText == _original) return;
+            e.Cancel = !btnOk.Enabled || !_save(clear ? string.Empty : NoteText);
         }
     }
 }

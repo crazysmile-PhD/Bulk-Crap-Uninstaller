@@ -40,7 +40,9 @@ Directories named with a cache suffix can appear alongside known cache
 folders. An individual cache database must have a SQLite header and no
 associated journal, shared memory or write-ahead log. An unrecognized
 Chromium code cache record blocks removal of the containing data folder
-through a name suggestion.
+through a name suggestion. The same checks run at selection and again immediately before
+the folder action. Chromium cache folder names are compared without case.
+Conflicting Firefox extension records disqualify the affected package.
 
 Automatic file recycling and automatic registry cleanup are off by default.
 Upgrading from an earlier build also starts with review enabled. The new

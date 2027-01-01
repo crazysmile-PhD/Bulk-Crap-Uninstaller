@@ -119,7 +119,9 @@ Program roots are supplied to install-location validation, startup assignment
 and leftover scanners. They include the user's custom program directories:
 protecting a shared program root is necessary to avoid treating it as an
 individual application's install directory. Directory discovery receives its
-own custom-directory snapshot. The legacy `UninstallToolsGlobalConfig` name now
+own custom-directory snapshot. The inventory also captures the source options
+and a read-only copy of the roots so later caller changes cannot weaken an
+existing review. The legacy `UninstallToolsGlobalConfig` name now
 holds environment paths and safety policies rather than mutable UI settings.
 Known folders and leftover-search locations are initialized independently when
 needed; obtaining settings or program roots does not enumerate leftover paths.
@@ -178,15 +180,18 @@ does not change the uninstall worker's process tracking.
 
 The desktop passes a `CustomNotesManager` for `CustomNotes.xml` to discovery.
 `CustomNote` holds an in-memory value. The optional store loads a snapshot at
-the start of a scan. Merges record transfers using the final entry ID. The
+the start of a scan. Merges record both input identities against the final entry ID. The
 desktop keeps these transfers pending through icon loading and commits them
 only when accepting the result for publication. Cancellation, failure or
 invalidation before publication discards them. Direct discovery callers
 commit at the end of discovery and can cancel while waiting for the write
 lock. The final file replacement is the commit point.
 
-The existing XML list and IDs remain readable. On first merge, the longest
-factory or legacy value wins. Desktop edits and replacements of stored
+A registration uses its complete case-normalized registry path for the cache
+and note key. An explicit CacheIdOverride still takes precedence. A leaf name
+alone cannot identify an owner across hives or registry views. Unscoped XML
+records stay in the store without automatic reassignment. During a scan the
+longest unedited value wins on the first merge. Desktop edits and replacements of stored
 notes set the optional UserEdited attribute. A clear retains only the ID
 and this marker, never the deleted text. Neither later merges nor pending
 transfers can overwrite these choices. Load omits cleared IDs. Older
@@ -201,6 +206,10 @@ explicitly through the store. `GetCacheId` can return null when there is not
 enough information for an ID; such entries cannot have persisted notes until an
 ID is available. Passing a null or empty note to `SetNotes` removes it.
 
+An unchanged editor performs no write. An explicit edit checks the selected
+values again under the writer lock. A conflict leaves the draft open and
+prevents the entire selection from being committed.
+
 Writers using this version coordinate with a persistent `.lock` file, reload the
 latest XML under that lock, and replace the file only after successful
 serialization. Before applying a queued transfer, both the source and target
@@ -208,7 +217,12 @@ must still have the values seen by that transfer; a later edit or deletion wins,
 and a dependent transfer cannot copy the old value. Locking does not coordinate
 with older versions or other writers that ignore the lock. Comparing values also
 cannot detect a change that was later reverted to the exact original value.
-Malformed existing XML is reported rather than overwritten. XML export skips
+The writer holds the temporary file through the rename. A blocked replacement
+can retry only while the destination identity and contents still match. A
+cancelled size measurement uses the same check before publishing its cache.
+The file check and rename cannot exclude a separate uncoordinated writer
+in the interval between them.
+Malformed existing XML is reported without overwriting it. XML export skips
 properties marked `XmlIgnore`.
 
 ## Migration notes

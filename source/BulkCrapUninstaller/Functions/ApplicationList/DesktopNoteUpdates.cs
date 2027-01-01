@@ -20,7 +20,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             var writable = selectedUninstallers.Select(entry => (Entry: entry, Id: entry.GetCacheId()))
                 .Where(row => !string.IsNullOrEmpty(row.Id)).ToArray();
             var original = writable.DistinctBy(row => row.Id)
-                .ToDictionary(row => row.Id!, row => row.Entry.CustomNote ?? string.Empty, StringComparer.Ordinal);
+                .ToDictionary(row => row.Id!, row => row.Entry.StoredNote ?? row.Entry.CustomNote, StringComparer.Ordinal);
             var first = writable.FirstOrDefault().Entry?.CustomNote ?? string.Empty;
             var mixed = writable.Any(row => (row.Entry.CustomNote ?? string.Empty) != first);
 
@@ -38,8 +38,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         internal static bool TrySave(CustomNotesManager store, IReadOnlyDictionary<string, string> original, string text,
             IEnumerable<ApplicationUninstallerEntry> entries, Action<Exception> reportError)
         {
-            if (original.Values.All(value => value == text)) return true;
-
             IReadOnlyDictionary<string, string> snapshot;
             try { snapshot = store.EditNotes(original, text); }
             // XmlSerializer wraps malformed documents and unrepresentable characters

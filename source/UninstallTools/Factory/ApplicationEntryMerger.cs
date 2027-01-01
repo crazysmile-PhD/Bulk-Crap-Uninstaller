@@ -46,7 +46,7 @@ namespace UninstallTools.Factory
             if (Longer(source.Comment, target.Comment)) target.Comment = source.Comment;
             if (Longer(source.Publisher, target.Publisher)) target.Publisher = source.Publisher;
             if (Longer(source.DisplayVersion, target.DisplayVersion)) target.DisplayVersion = source.DisplayVersion;
-            if (string.IsNullOrEmpty(target.CustomNote)) target.CustomNote = source.CustomNote;
+            if (string.IsNullOrEmpty(target.FactoryNote)) target.CustomNote = source.FactoryNote;
             target.WebsiteText ??= source.WebsiteText;
             target.IconBitmap ??= source.IconBitmap;
             target.SortedExecutables ??= source.SortedExecutables;
