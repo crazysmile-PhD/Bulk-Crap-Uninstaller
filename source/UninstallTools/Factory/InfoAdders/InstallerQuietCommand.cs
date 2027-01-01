@@ -8,12 +8,7 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
 {
     public void AddMissingInformation(ApplicationUninstallerEntry target)
     {
-        if (!enabled)
-        {
-            if (target.HasGeneratedQuietCommand) target.QuietUninstallString = null;
-            return;
-        }
-        if (!string.IsNullOrWhiteSpace(target.QuietUninstallString) ||
+        if (!enabled || !string.IsNullOrWhiteSpace(target.QuietUninstallString) ||
             Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(target)) return;
         var path = target.UninstallerFullFilename;
         var command = target.UninstallString?.Trim();
@@ -26,9 +21,9 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
         {
             // This rule runs before the final classifier and only runs once.
             if (UninstallerTypeAdder.IsNsisUninstaller(path))
-                target.SetInstallerKind(UninstallerType.Nsis, inferred: true);
+                target.InferInstallerKind(UninstallerType.Nsis);
             else if (UninstallerTypeAdder.GetUninstallerType(command) == UninstallerType.InnoSetup)
-                target.SetInstallerKind(UninstallerType.InnoSetup, inferred: true);
+                target.InferInstallerKind(UninstallerType.InnoSetup);
         }
         var switches = target.UninstallerKind switch
         {
@@ -37,13 +32,12 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
             _ => null
         };
         if (switches == null) return;
-        target.SetQuietCommand($"\"{path}\" {switches}", generated: true);
+        target.GenerateCommands(null, $"\"{path}\" {switches}");
     }
 
     public InfoAdderPriority Priority => InfoAdderPriority.Normal;
 
     public bool CanRun(ApplicationUninstallerEntry entry) =>
-        !enabled ? entry.HasGeneratedQuietCommand :
-        entry.UninstallerKind is UninstallerType.Nsis or UninstallerType.InnoSetup or UninstallerType.Unknown &&
+        enabled && entry.UninstallerKind is UninstallerType.Nsis or UninstallerType.InnoSetup or UninstallerType.Unknown &&
         !entry.QuietUninstallPossible && entry.UninstallPossible;
 }

@@ -75,6 +75,14 @@ namespace UninstallTools.Factory.InfoAdders
             IEnumerable<Guid>? msiProducts = null)
         {
             ArgumentNullException.ThrowIfNull(target);
+            target.BeginDiscovery();
+            ApplyRules(target, skipRunLast, msiProducts);
+        }
+
+        // Bulk discovery starts with fresh registry rows and resets reusable sources
+        // before merging. Preserve the first pass when running the second pass.
+        private void ApplyRules(ApplicationUninstallerEntry target, bool skipRunLast, IEnumerable<Guid>? msiProducts)
+        {
             Span<bool> completed = _infoAdders.Length <= 64 ? stackalloc bool[_infoAdders.Length] : new bool[_infoAdders.Length];
             completed.Clear();
 
@@ -105,7 +113,7 @@ namespace UninstallTools.Factory.InfoAdders
 
             void Enrich(ApplicationUninstallerEntry entry, object? _)
             {
-                AddMissingInformation(entry, skipRunLast, msiProducts);
+                ApplyRules(entry, skipRunLast, msiProducts);
             }
 
             string GetRoot(ApplicationUninstallerEntry entry)

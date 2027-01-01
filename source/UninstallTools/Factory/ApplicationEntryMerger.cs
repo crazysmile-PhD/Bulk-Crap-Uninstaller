@@ -59,7 +59,7 @@ namespace UninstallTools.Factory
                 !target.IsRegistered && Longer(source.InstallLocation, target.InstallLocation)))
             {
                 if (source.ConfirmedInstallLocation == null || (source.IsOrphaned && target.IsRegistered))
-                    target.InferInstallLocation(source.InstallLocation);
+                    target.InferInstallLocation(source.InstallLocation, source.LocationFromCommand);
                 else target.InstallLocation = source.InstallLocation;
             }
             if (target.InstallSource == null && source.InstallSource != null) target.InstallSource = source.InstallSource;
@@ -78,11 +78,7 @@ namespace UninstallTools.Factory
             if ((string.IsNullOrWhiteSpace(target.DiscoveryCommand) || target.UninstallerKind == UninstallerType.SimpleDelete) &&
                 !string.IsNullOrWhiteSpace(source.DiscoveryCommand) && source.UninstallerKind != UninstallerType.SimpleDelete)
             {
-                target.UninstallString = source.UninstallString;
-                target.SetInstallerKind(source.UninstallerKind, source.InstallerKindInferred);
-                target.SetQuietCommand(source.QuietUninstallString, source.HasGeneratedQuietCommand);
-                target.UninstallerFullFilename = source.UninstallerFullFilename;
-                target.UninstallerLocation = source.UninstallerLocation;
+                target.CopyCommandsFrom(source);
                 target.ModifyPath = source.ModifyPath;
                 target.BundleProviderKey = source.BundleProviderKey;
             }

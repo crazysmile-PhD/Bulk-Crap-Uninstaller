@@ -4,11 +4,7 @@ namespace UninstallTools.Factory.InfoAdders
     {
         public void AddMissingInformation(ApplicationUninstallerEntry target)
         {
-            if (target.UninstallerKind == UninstallerType.Nsis || target.UninstallerKind == UninstallerType.InnoSetup)
-            {
-                if(!string.IsNullOrEmpty(target.UninstallerLocation))
-                    target.InferInstallLocation(target.UninstallerLocation);
-            }
+            if (CanRun(target)) target.InferInstallLocation(target.UninstallerLocation, fromCommand: true);
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunFirst;

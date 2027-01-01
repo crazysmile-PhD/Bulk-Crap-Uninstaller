@@ -14,17 +14,10 @@ namespace UninstallTools.Factory.InfoAdders
             if (target.UninstallerKind != UninstallerType.Unknown)
                 return;
 
-            var uninstallString = target.DiscoveryCommand;
-
-            if (!string.IsNullOrEmpty(uninstallString))
-            {
-                target.SetInstallerKind(GetUninstallerType(uninstallString), inferred: true);
-            }
+            if (!string.IsNullOrEmpty(target.DiscoveryCommand))
+                target.InferInstallerKind(GetUninstallerType(target.DiscoveryCommand));
             else if (!string.IsNullOrEmpty(target.InstallLocation))
-            {
-
-                target.UninstallerKind = UninstallerType.SimpleDelete;
-            }
+                target.InferInstallerKind(UninstallerType.SimpleDelete);
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunLast;

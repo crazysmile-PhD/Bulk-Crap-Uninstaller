@@ -325,6 +325,9 @@ namespace UninstallTools.Factory
                         : factory.GetUninstallerEntries(ReportNestedProgress, cancellationToken);
                     progressFailure?.Throw();
                     cancellationToken.ThrowIfCancellationRequested();
+                    // Independent sources can return a previously enriched object. Merge
+                    // and cache lookup must see this scan's inputs, before enrichment runs.
+                    foreach (var entry in entries) entry.BeginDiscovery();
                     ApplicationEntryMerger.MergeResults(otherResults, entries, null, recordNoteTransfer);
                     Trace.WriteLine($"[Performance] Factory {factory.GetType().Name} took {sw.ElapsedMilliseconds}ms to finish");
                 }
