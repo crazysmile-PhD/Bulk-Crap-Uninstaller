@@ -38,9 +38,15 @@ namespace BulkCrapUninstaller.Functions.Tools
                 size.Width < window.MinimumSize.Width || size.Height < window.MinimumSize.Height) return;
 
             window.Size = size;
-            // The origin is a valid saved position. Keep default placement if a monitor was removed.
+            // Leave placement to Windows if no screen includes a usable drag area.
+            // The window body or just the caption buttons may still be visible.
             var target = new Rectangle(settings.WindowPosition, size);
-            if (workAreas.Any(area => area.IntersectsWith(target)))
+            var titleLeft = (long)target.Left + SystemInformation.SmallIconSize.Width;
+            var titleRight = (long)target.Left + size.Width - SystemInformation.CaptionButtonSize.Width * 3;
+            var dragWidth = window.LogicalToDeviceUnits(64);
+            if (workAreas.Any(area => area.Top <= target.Top &&
+                (long)target.Top + SystemInformation.CaptionHeight <= area.Bottom &&
+                Math.Min(titleRight, area.Right) - Math.Max(titleLeft, area.Left) >= dragWidth))
             {
                 window.StartPosition = FormStartPosition.Manual;
                 window.Location = target.Location;
