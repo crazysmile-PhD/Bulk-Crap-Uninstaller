@@ -18,7 +18,7 @@ namespace UninstallTools.Factory.InfoAdders
 
             if (!string.IsNullOrEmpty(uninstallString))
             {
-                target.UninstallerKind = GetUninstallerType(uninstallString);
+                target.SetInstallerKind(GetUninstallerType(uninstallString), inferred: true);
             }
             else if (!string.IsNullOrEmpty(target.InstallLocation))
             {

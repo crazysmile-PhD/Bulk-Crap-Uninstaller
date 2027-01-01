@@ -78,8 +78,8 @@ namespace UninstallTools.Factory
             if ((string.IsNullOrWhiteSpace(target.DiscoveryCommand) || target.UninstallerKind == UninstallerType.SimpleDelete) &&
                 !string.IsNullOrWhiteSpace(source.DiscoveryCommand) && source.UninstallerKind != UninstallerType.SimpleDelete)
             {
-                target.UninstallerKind = source.UninstallerKind;
                 target.UninstallString = source.UninstallString;
+                target.SetInstallerKind(source.UninstallerKind, source.InstallerKindInferred);
                 target.SetQuietCommand(source.QuietUninstallString, source.HasGeneratedQuietCommand);
                 target.UninstallerFullFilename = source.UninstallerFullFilename;
                 target.UninstallerLocation = source.UninstallerLocation;

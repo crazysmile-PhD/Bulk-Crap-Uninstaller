@@ -240,7 +240,26 @@ namespace UninstallTools
             }
         }
 
-        public UninstallerType UninstallerKind { get; set; }
+        internal bool InstallerKindInferred { get; private set; }
+
+        internal void SetInstallerKind(UninstallerType kind, bool inferred)
+        {
+            UninstallerKind = kind;
+            InstallerKindInferred = inferred && kind is UninstallerType.Nsis or UninstallerType.InnoSetup;
+        }
+
+        public UninstallerType UninstallerKind
+        {
+            get;
+            set
+            {
+                InstallerKindInferred = false;
+                if (field == value) return;
+                if (HasGeneratedQuietCommand) QuietUninstallString = null;
+                field = value;
+            }
+        }
+
         public string? UninstallerLocation { get; set; }
 
         public string? UninstallString
@@ -249,6 +268,12 @@ namespace UninstallTools
             set
             {
                 if (field == value) return;
+                // A reused discovery row must not carry an earlier installer's switches
+                // or classifier into the next enrichment pass. Preserve explicit values.
+                if (HasGeneratedQuietCommand) QuietUninstallString = null;
+                if (InstallerKindInferred) UninstallerKind = UninstallerType.Unknown;
+                if (_locationInferred && string.Equals(InstallLocation, UninstallerLocation, StringComparison.OrdinalIgnoreCase))
+                    InstallLocation = null;
                 field = value;
                 InteractiveCommandRejected = false;
                 UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(DiscoveryCommand);
