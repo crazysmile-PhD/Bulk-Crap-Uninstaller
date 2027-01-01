@@ -74,7 +74,7 @@ public sealed class MixedNoteTests
         string? saved = null;
         using var dialog = DesktopNoteUpdates.CreateEditor(rows, (ids, text) =>
         {
-            Assert.IsTrue(ids.SetEquals(["a", "b"]));
+            Assert.IsTrue(ids.Keys.ToHashSet().SetEquals(["a", "b"]));
             saved = text;
             return true;
         });

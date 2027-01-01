@@ -40,6 +40,7 @@ namespace UninstallTools.Factory
         internal static void CopyMissingInformation(ApplicationUninstallerEntry target, ApplicationUninstallerEntry source,
             Action<string?, string?>? recordNoteTransfer = null)
         {
+            var previousId = recordNoteTransfer == null ? null : target.GetCacheId();
             if (Longer(source.RawDisplayName, target.RawDisplayName)) target.RawDisplayName = source.RawDisplayName;
             else if (target.DisplayName.Length == 0) target.DisplayName = source.DisplayName;
             if (Longer(source.Comment, target.Comment)) target.Comment = source.Comment;
@@ -92,7 +93,11 @@ namespace UninstallTools.Factory
             }
 
 
-            recordNoteTransfer?.Invoke(source.GetCacheId(), target.GetCacheId());
+            if (recordNoteTransfer == null) return;
+            var finalId = target.GetCacheId();
+            var sourceId = source.GetCacheId();
+            if (previousId != finalId && previousId != sourceId) recordNoteTransfer(previousId, finalId);
+            if (sourceId != finalId) recordNoteTransfer(sourceId, finalId);
         }
 
         private static bool Longer(string? value, string? current) =>

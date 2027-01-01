@@ -30,8 +30,8 @@ public sealed class NoteEligibilityTests
             CacheIdOverride = i < writable ? "shared-id" : null,
             CustomNote = i < writable ? "original" : "no identifier"
         }).ToList();
-        IReadOnlySet<string>? saved = null;
-        using var dialog = DesktopNoteUpdates.CreateEditor(entries, (ids, _) => { saved = ids; return true; });
+        HashSet<string>? saved = null;
+        using var dialog = DesktopNoteUpdates.CreateEditor(entries, (ids, _) => { saved = ids.Keys.ToHashSet(); return true; });
         dialog.Opacity = 0;
         dialog.Show();
         var ok = (Button)dialog.Controls.Find("btnOk", true).Single();

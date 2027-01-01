@@ -1369,8 +1369,8 @@ namespace BulkCrapUninstaller.Forms
             if (selectedUninstallers.Count == 0) return;
 
             var allEntries = _listView.AllUninstallers.ToList();
-            using var dialog = DesktopNoteUpdates.CreateEditor(selectedUninstallers, (editedIds, text) =>
-                DesktopNoteUpdates.TrySave(_notes, editedIds, text, allEntries,
+            using var dialog = DesktopNoteUpdates.CreateEditor(selectedUninstallers, (original, text) =>
+                DesktopNoteUpdates.TrySave(_notes, original, text, allEntries,
                     error => PremadeDialogs.GenericError(Localisable.CustomNoteSaveError, error.Message)));
             if (dialog.ShowDialog(this) == DialogResult.OK)
                 uninstallerObjectListView.RefreshObjects(allEntries);

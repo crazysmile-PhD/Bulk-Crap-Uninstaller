@@ -22,163 +22,153 @@ namespace UninstallTools
             _filename = Path.GetFullPath(filename);
         }
 
-        public IReadOnlyDictionary<string, string> Load() => ReadNotes();
+        // An empty edited value is a deliberate clear. Keep it with its key, never in a second index.
+        internal readonly record struct Note(string? Text, bool Edited);
+        public IReadOnlyDictionary<string, string> Load() => Visible(ReadNotes());
+
+        private static Dictionary<string, string> Visible(Dictionary<string, Note> notes) =>
+            notes.Where(p => p.Value.Text != null).ToDictionary(p => p.Key, p => p.Value.Text!, StringComparer.Ordinal);
 
         internal static void ApplySnapshot(IEnumerable<ApplicationUninstallerEntry> entries,
-            IReadOnlyDictionary<string, string> notes)
+            IReadOnlyDictionary<string, string> notes, IReadOnlyDictionary<string, string>? edited = null)
         {
             foreach (var entry in entries)
             {
                 var id = entry.GetCacheId();
-                if (id != null && notes.TryGetValue(id, out var note)) entry.CustomNote = note;
+                if (id == null) continue;
+                if (notes.TryGetValue(id, out var note)) entry.CustomNote = note;
+                else if (edited?.ContainsKey(id) == true) entry.CustomNote = string.Empty;
             }
         }
 
         public IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string?> ids, string? note) =>
-            SetNotes(ids, note, userEdit: false);
+            WriteNotes(ids, note, null);
 
-        internal IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string?> ids, string? note, bool userEdit)
+        internal IReadOnlyDictionary<string, string> EditNotes(IReadOnlyDictionary<string, string> original, string note) =>
+            WriteNotes(original.Keys, note, original);
+
+        private IReadOnlyDictionary<string, string> WriteNotes(IEnumerable<string?> ids, string? note,
+            IReadOnlyDictionary<string, string>? expected)
         {
             ArgumentNullException.ThrowIfNull(ids);
-            var keys = ids.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).Distinct(StringComparer.Ordinal).ToArray();
-            if (keys.Length == 0) return ReadNotes();
+            var keys = ids.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).ToHashSet(StringComparer.Ordinal);
+            if (keys.Count == 0) return Load();
+            if (string.IsNullOrEmpty(note)) note = null;
 
-            using (AcquireWriteLock())
+            return Update(notes =>
             {
-                var notes = ReadNotes(out var edits);
                 var changed = false;
                 foreach (var key in keys)
                 {
-                    // An explicit batch replacement covers every selected ID, even when
-                    // its value already matches or the user cleared an empty target.
-                    if (userEdit && keys.Length > 1) changed |= edits.Add(key);
-                    if (string.IsNullOrEmpty(note))
-                    {
-                        if (!notes.Remove(key)) continue;
-                        // Remember the clear, but never keep the deleted text.
-                        edits.Add(key);
-                        changed = true;
-                    }
-                    else if (!notes.TryGetValue(key, out var existing) || existing != note)
-                    {
-                        // Fresh factory values still participate in longest-note migration.
-                        if (userEdit || existing != null) edits.Add(key);
-                        notes[key] = note;
-                        changed = true;
-                    }
-                }
-                if (changed) Save(notes, edits);
-                return notes;
-            }
-        }
+                    var old = notes.GetValueOrDefault(key);
+                    if (old != default && expected != null && expected.TryGetValue(key, out var before) &&
+                        (old.Text ?? string.Empty) != before && old.Text != note)
+                        throw new IOException("The note changed while editing. Refresh the list before saving.");
 
-        internal NoteTransferSession BeginTransferSession() => new(this, ReadNotes(out var edits), edits);
-
-        private Dictionary<string, string> CommitTransfers(IReadOnlyList<NoteTransfer> transfers, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (transfers.Count == 0) return ReadNotes();
-
-            using (AcquireWriteLock(cancellationToken))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var notes = ReadNotes(out var edits);
-                var changed = false;
-                foreach (var transfer in transfers)
-                {
-                    // An edit followed by a clear may look identical to a missing target.
-                    if (edits.Contains(transfer.Target)) continue;
-                    if (!notes.TryGetValue(transfer.Source, out var sourceValue) || sourceValue != transfer.SourceValue) continue;
-                    var targetExists = notes.TryGetValue(transfer.Target, out var targetValue);
-                    if (targetExists != transfer.TargetExisted || targetExists && targetValue != transfer.TargetValue) continue;
-                    if (targetExists && targetValue == sourceValue) continue;
-                    notes[transfer.Target] = sourceValue;
+                    // A batch replacement also protects selected values already equal to the new text.
+                    if (old.Text == note && !(expected != null && keys.Count > 1 && !old.Edited)) continue;
+                    notes[key] = new Note(note, expected != null || old.Edited || old.Text != null);
                     changed = true;
                 }
-                cancellationToken.ThrowIfCancellationRequested();
-                if (changed) Save(notes, edits, cancellationToken);
-                return notes;
-            }
+                return changed;
+            }, CancellationToken.None);
         }
 
-        private readonly record struct NoteTransfer(string Source, string Target, string SourceValue,
-            bool TargetExisted, string? TargetValue);
-
-        internal sealed class NoteTransferSession
+        // Both user edits and scan transfers publish one validated document while holding the same lock.
+        private Dictionary<string, string> Update(Func<Dictionary<string, Note>, bool> change, CancellationToken token)
         {
-            private readonly CustomNotesManager _store;
-            private readonly Dictionary<string, string> _original;
-            private readonly Dictionary<string, string> _working;
-            private readonly HashSet<string> _edits;
-            private readonly List<NoteTransfer> _transfers = new();
+            using var writeLock = AcquireWriteLock(token);
+            token.ThrowIfCancellationRequested();
+            var notes = ReadNotes();
+            var changed = change(notes);
+            token.ThrowIfCancellationRequested();
+            if (changed)
+                WriteToFile(_filename, notes.Select(p => new NoteEntry
+                {
+                    CacheId = p.Key, Note = p.Value.Text ?? string.Empty, UserEdited = p.Value.Edited
+                }).ToList(), token);
+            return Visible(notes);
+        }
+
+        internal NoteTransferSession BeginTransferSession() => new(this, ReadNotes());
+
+        internal sealed class NoteTransferSession(CustomNotesManager store, Dictionary<string, Note> original)
+        {
             private readonly Lock _sync = new();
-
-            internal NoteTransferSession(CustomNotesManager store, Dictionary<string, string> original, HashSet<string> edits)
-            {
-                _store = store;
-                _original = original;
-                _edits = edits;
-                _working = new Dictionary<string, string>(original, StringComparer.Ordinal);
-            }
-
-            internal IReadOnlyDictionary<string, string> InitialSnapshot => _original;
+            private readonly List<(string Source, string Target)> _merges = [];
 
             internal void Record(string? source, string? target)
             {
-                if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(target)) return;
-                lock (_sync)
-                {
-                    if (_edits.Contains(target)) return;
-                    if (!_working.TryGetValue(source, out var incoming) || string.IsNullOrEmpty(incoming)) return;
-                    var existed = _working.TryGetValue(target, out var existing);
-                    if (existing != null && incoming.Length <= existing.Length) return;
-                    _transfers.Add(new NoteTransfer(source, target, incoming, existed, existing));
-                    _working[target] = incoming;
-                }
+                if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(target) || source == target) return;
+                lock (_sync) _merges.Add((source, target));
             }
 
-            internal IReadOnlyDictionary<string, string> Commit(CancellationToken cancellationToken = default)
+            internal IReadOnlyDictionary<string, string> Commit(CancellationToken cancellationToken = default) =>
+                Commit([], cancellationToken);
+
+            private IReadOnlyDictionary<string, string> Commit(IEnumerable<ApplicationUninstallerEntry> entries,
+                CancellationToken token)
             {
-                NoteTransfer[] transfers;
-                lock (_sync)
-                    transfers = _transfers.ToArray();
-                return _store.CommitTransfers(transfers, cancellationToken);
+                token.ThrowIfCancellationRequested();
+                // Older XML used the leaf name across all registry hives. Only copy an unambiguous
+                // legacy value into an absent destination. Retain the original for older readers.
+                var merges = new List<(string Source, string Target)>();
+                foreach (var group in entries.Where(e => !string.IsNullOrEmpty(e.RegistryPath) &&
+                             string.IsNullOrEmpty(e.CacheIdOverride) && e.RatingId != null && original.ContainsKey(e.RatingId))
+                         .GroupBy(e => e.RatingId!, StringComparer.Ordinal))
+                {
+                    var targets = group.Select(e => e.GetCacheId()!).Distinct(StringComparer.Ordinal).Take(2).ToArray();
+                    if (targets.Length == 1 && !original.ContainsKey(targets[0])) merges.Add((group.Key, targets[0]));
+                }
+                lock (_sync) merges.AddRange(_merges);
+                if (!merges.Any(p => original.ContainsKey(p.Source))) return store.Load();
+
+                return store.Update(current =>
+                {
+                    // Replay the same ordered merges against the scan and disk versions. If another
+                    // writer changed either endpoint, dependent transfers must not carry stale text.
+                    var expected = new Dictionary<string, Note>(original, StringComparer.Ordinal);
+                    var changed = false;
+                    foreach (var (source, target) in merges)
+                    {
+                        if (!expected.TryGetValue(source, out var incoming)) continue;
+                        var prior = expected.GetValueOrDefault(target);
+                        if (prior.Edited || (prior.Text != null && (incoming.Text?.Length ?? 0) <= prior.Text.Length)) continue;
+                        expected[target] = incoming;
+                        if (current.GetValueOrDefault(source) != incoming || current.GetValueOrDefault(target) != prior) continue;
+                        current[target] = incoming;
+                        changed = true;
+                    }
+                    return changed;
+                }, token);
             }
 
             internal void Apply(IEnumerable<ApplicationUninstallerEntry> entries, Action<Exception> reportError,
                 CancellationToken cancellationToken)
             {
                 IReadOnlyDictionary<string, string> snapshot;
-                try
-                {
-                    snapshot = Commit(cancellationToken);
-                }
+                try { snapshot = Commit(entries, cancellationToken); }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     reportError(ex);
-                    snapshot = InitialSnapshot;
+                    snapshot = Visible(original);
                 }
                 ApplySnapshot(entries, snapshot);
             }
         }
 
-        private Dictionary<string, string> ReadNotes() => ReadNotes(out _);
-
-        private Dictionary<string, string> ReadNotes(out HashSet<string> edits)
+        private Dictionary<string, Note> ReadNotes()
         {
-            edits = new(StringComparer.Ordinal);
-            var notes = new Dictionary<string, string>(StringComparer.Ordinal);
+            var notes = new Dictionary<string, Note>(StringComparer.Ordinal);
             try
             {
-                var entries = SerializationTools.DeserializeFromXml<List<NoteEntry>>(_filename);
-                if (entries.Exists(static entry => entry == null))
-                    throw new InvalidDataException("The notes document contains a null entry.");
-                foreach (var entry in entries)
+                foreach (var entry in SerializationTools.DeserializeFromXml<List<NoteEntry>>(_filename))
                 {
+                    if (entry == null) throw new InvalidDataException("The notes document contains a null entry.");
                     if (string.IsNullOrEmpty(entry.CacheId)) continue;
-                    if (entry.UserEdited) edits.Add(entry.CacheId);
-                    if (!string.IsNullOrEmpty(entry.Note)) notes.Add(entry.CacheId, entry.Note);
+                    var text = string.IsNullOrEmpty(entry.Note) ? null : entry.Note;
+                    if (entry.UserEdited || text != null) notes.Add(entry.CacheId, new Note(text, entry.UserEdited));
                 }
             }
             catch (FileNotFoundException) { }
@@ -202,17 +192,6 @@ namespace UninstallTools
                     else Thread.Sleep(25);
                 }
             }
-        }
-
-        private void Save(Dictionary<string, string> notes, HashSet<string> edits, CancellationToken cancellationToken = default)
-        {
-            var entries = notes.Select(x => new NoteEntry
-            {
-                CacheId = x.Key, Note = x.Value, UserEdited = edits.Contains(x.Key)
-            }).ToList();
-            foreach (var key in edits)
-                if (!notes.ContainsKey(key)) entries.Add(new NoteEntry { CacheId = key, UserEdited = true });
-            WriteToFile(_filename, entries, cancellationToken);
         }
 
         internal static void WriteToFile(string filename, List<NoteEntry> entries, CancellationToken cancellationToken = default) =>

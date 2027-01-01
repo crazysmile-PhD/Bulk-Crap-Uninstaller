@@ -55,7 +55,7 @@ public sealed class MergedNoteTests
         store.SetNotes(["source"], Original);
         var app = Scan();
         Assert.AreEqual(Original, app.CustomNote);
-        Assert.IsTrue(DesktopNoteUpdates.TrySave(store, new HashSet<string> { "target" }, edit, [app], e => throw e));
+        Assert.IsTrue(DesktopNoteUpdates.TrySave(store, new Dictionary<string, string> { ["target"] = app.CustomNote }, edit, [app], e => throw e));
         new CustomNotesManager(Filename).SetNotes(["unrelated"], "keep");
         var saved = File.ReadAllBytes(Filename);
         for (var i = 0; i < 2; i++)
@@ -114,7 +114,7 @@ public sealed class MergedNoteTests
     {
         var store = new CustomNotesManager(Filename);
         var app = Scan();
-        Assert.IsTrue(DesktopNoteUpdates.TrySave(store, new HashSet<string> { "target" }, "mine", [app], e => throw e));
+        Assert.IsTrue(DesktopNoteUpdates.TrySave(store, new Dictionary<string, string> { ["target"] = app.CustomNote }, "mine", [app], e => throw e));
         store.SetNotes(["source"], Original);
         Assert.AreEqual("mine", Scan().CustomNote);
         Assert.AreEqual(Original, store.Load()["source"]);
@@ -132,7 +132,7 @@ public sealed class MergedNoteTests
         var pending = store.BeginTransferSession();
         pending.Record("source", "a");
 
-        Assert.IsTrue(DesktopNoteUpdates.TrySave(store, new HashSet<string> { "a", "b" }, edit, [], e => throw e));
+        Assert.IsTrue(DesktopNoteUpdates.TrySave(store, new Dictionary<string, string> { ["a"] = edit, ["b"] = "different" }, edit, [], e => throw e));
         Assert.AreEqual(edit, pending.Commit().GetValueOrDefault("a", string.Empty));
 
         var next = new CustomNotesManager(Filename).BeginTransferSession();

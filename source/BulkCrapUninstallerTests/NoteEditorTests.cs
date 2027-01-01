@@ -57,7 +57,7 @@ public sealed class NoteEditorTests
         }
         var original = File.ReadAllBytes(path);
         var reports = new List<Exception>();
-        var ids = new HashSet<string>(StringComparer.Ordinal) { "target" };
+        var ids = new Dictionary<string, string> { ["target"] = app.CustomNote };
         using var editor = new Editor(value => DesktopNoteUpdates.TrySave(store, ids, value,
             [app, other], reports.Add));
         var draft = error == "invalid text" ? "draft\u0001text" : "draft";

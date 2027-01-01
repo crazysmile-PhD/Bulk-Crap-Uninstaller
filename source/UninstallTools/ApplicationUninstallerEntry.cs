@@ -197,6 +197,10 @@ namespace UninstallTools
             if (!string.IsNullOrEmpty(CacheIdOverride))
                 return CacheIdOverride;
 
+            // Different hives and registry views can contain identical leaf names.
+            if (!string.IsNullOrEmpty(RegistryPath))
+                return "registry:" + RegistryPath.ToUpperInvariant();
+
             var rid = RatingId;
             if (!string.IsNullOrEmpty(rid))
                 return rid;
