@@ -45,11 +45,22 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
         "Install folder", "Last Stable Install Path", "TARGETDIR"
     };
 
-    internal readonly record struct Location(string? Path, bool Command, bool InstallRoot)
+    internal readonly record struct Location(string Key, string Name, string? Path, bool Command, bool InstallRoot)
     {
         internal bool Within(string? root) => InstallRoot
             ? root != null && string.Equals(root, Path, StringComparison.OrdinalIgnoreCase)
             : PathTools.ContainsNormalizedPath(root, Path, true);
+    }
+
+    // Keep the inputs that justified this particular score, including locations in
+    // skipped branches. A new review must never attach an old score to a changed tree.
+    internal sealed class ScoredKey(string path, ApplicationUninstallerEntry target, SoftwareRegKeyScanner scanner,
+        string? directory, HashSet<Location> evidence) : RegistryKeyJunk(path, target, scanner)
+    {
+        internal bool Matches(HashSet<Location> current) =>
+            Source is SoftwareRegKeyScanner owner && Application is { } app &&
+            string.Equals(owner.GetProductDirectory(app), directory, StringComparison.OrdinalIgnoreCase) &&
+            evidence.SetEquals(current);
     }
 
     private sealed record Entry(string Path, string Name, int Depth, Location[] Locations, Lazy<Location[]>? Extra)
@@ -175,7 +186,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
 
             // Unknown values must veto a whole-tree recommendation too. A command
             // on its own is not proof that an application owns the containing key.
-            yield return new Location(path, command, InstallRoots.Contains(name));
+            yield return new Location(key.Name, name, path, command, InstallRoots.Contains(name));
         }
     }
 
@@ -211,12 +222,14 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             var direct = entry.Locations.Any(x => !x.Command && x.Path != null && MatchesTarget(x.Path));
             if (score < 0 && !direct) continue;
 
+            var evidence = new HashSet<Location>();
             var foreignOwner = false;
             var conflictingLocation = false;
             for (var j = i; j < entries.Count && (j == i || entries[j].Depth > entry.Depth); j++)
             {
                 foreach (var value in entries[j].CoveredLocations)
                 {
+                    evidence.Add(value);
                     if (value.Path is not { } path)
                     {
                         conflictingLocation = true;
@@ -232,7 +245,7 @@ public class SoftwareRegKeyScanner : JunkCreatorBase, IReportingJunkCreator
             }
             if (foreignOwner) continue;
 
-            var node = new RegistryKeyJunk(entry.Path, target, this);
+            var node = new ScoredKey(entry.Path, target, this, location, evidence);
             node.Confidence.AddRange(ConfidenceGenerators.GenerateConfidence(entry.Name, score,
                 node.RegKeyParentPath, entry.Depth, target));
             if (direct) node.Confidence.Add(ConfidenceRecords.ExplicitConnection);

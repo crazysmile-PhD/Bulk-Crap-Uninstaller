@@ -6,6 +6,7 @@ using System.Linq;
 using Klocman;
 using Klocman.Tools;
 using UninstallTools.Factory;
+using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Junk.Finders.Misc;
@@ -84,7 +85,11 @@ public sealed class CleanupReview
                     }
                 }
             }
-            catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }
+            catch (SystemException ex) when (ex is not OperationCanceledException)
+            {
+                if (item is SoftwareRegKeyScanner.ScoredKey) item.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
+                warnings.Add(ex);
+            }
         }
         candidates.RemoveAll(item => item is FileSystemJunk { Path: DirectoryInfo } folder &&
             !_directories.ContainsKey(folder));
@@ -139,6 +144,12 @@ public sealed class CleanupReview
         if (selection == null) return false;
         var execution = new RemovalPolicy(current.Entries, current.CustomProgramFiles, _afterUninstall, _removedFiles);
         if (!selected.All(execution.Allows)) return false;
+        try
+        {
+            foreach (var key in selected.OfType<SoftwareRegKeyScanner.ScoredKey>())
+                RegistryReview.Validate(key, _registry[key]);
+        }
+        catch (Exception error) when (ExternalFailure.Path(error) || error is InvalidDataException) { return false; }
         _execution = execution;
         _selection = selected.ToArray();
         _pending = selection;

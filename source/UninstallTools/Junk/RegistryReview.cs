@@ -9,6 +9,7 @@ using Klocman.Tools;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 using UninstallTools.Junk.Containers;
+using UninstallTools.Junk.Finders.Registry;
 
 namespace UninstallTools.Junk;
 
@@ -19,6 +20,8 @@ internal sealed record RegistryReview(uint Kind, object Data)
     internal static RegistryReview? Capture(RegistryKeyJunk item)
     {
         using var key = item.OpenRegKey();
+        if (key == null && item is SoftwareRegKeyScanner.ScoredKey)
+            throw new IOException($"Registry key disappeared during review: {item.FullRegKeyPath}");
         if (key == null) return null;
         if (item is RegistryValueJunk value)
         {
@@ -28,6 +31,7 @@ internal sealed record RegistryReview(uint Kind, object Data)
         }
 
         var stamps = new List<KeyStamp>();
+        HashSet<SoftwareRegKeyScanner.Location>? evidence = item is SoftwareRegKeyScanner.ScoredKey ? [] : null;
         RegistryTree.Visit(key, node =>
         {
             var result = RegQueryInfoKeyW(node.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out var children,
@@ -35,7 +39,10 @@ internal sealed record RegistryReview(uint Kind, object Data)
             if (result != 0)
                 throw new IOException($"Cannot verify registry key {node.Name}.", new Win32Exception(result));
             stamps.Add(new KeyStamp(node.Name, children, values, written));
+            evidence?.UnionWith(SoftwareRegKeyScanner.ReadLocations(node));
         });
+        if (item is SoftwareRegKeyScanner.ScoredKey scored && !scored.Matches(evidence!))
+            throw new IOException($"Registry locations changed during review: {item.FullRegKeyPath}");
         return new RegistryReview(uint.MaxValue, stamps.ToArray());
     }
 
