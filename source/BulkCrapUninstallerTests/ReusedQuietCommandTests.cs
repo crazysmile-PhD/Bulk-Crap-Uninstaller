@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Klocman.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
 using UninstallTools.Factory;
@@ -205,5 +206,61 @@ public sealed class ReusedQuietCommandTests
         source.QuietUninstallString = merged.QuietUninstallString;
         Assert.AreEqual(Path.Combine(_root.FullName, "original"), source.InstallLocation);
         Assert.IsNull(source.ConfirmedInstallLocation);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void CacheLookupUsesTheFinalInferredLocation(bool matchingCache)
+    {
+        var command = Marker("current");
+        var location = Path.GetDirectoryName(command.Trim('"'));
+        var cache = new ApplicationUninstallerFactoryCache(Path.Combine(_root.FullName, "inventory.json"));
+        var stored = new ApplicationUninstallerEntry
+        {
+            CacheIdOverride = "fixture", InstallLocation = matchingCache ? location : null,
+            EstimatedSize = new FileSize(321)
+        };
+        cache.Save([stored]);
+        var source = new ApplicationUninstallerEntry
+        {
+            CacheIdOverride = stored.CacheIdOverride, DisplayName = "Fixture", UninstallString = command
+        };
+        var result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, new ApplicationDiscoveryOptions
+        {
+            AppInfoCache = cache, LoadIcons = false, ScanRegistry = false, ScanDrives = false, StartupSources = []
+        }, [new Source(source)], error => throw error).Single();
+
+        Assert.AreEqual(location, result.InstallLocation);
+        Assert.AreEqual(matchingCache ? 321L : 0L, result.EstimatedSize.GetKbSize());
+        var reloaded = new ApplicationUninstallerEntry { CacheIdOverride = stored.CacheIdOverride, InstallLocation = location };
+        Assert.IsTrue(cache.TryApply(reloaded));
+        Assert.AreEqual(result.EstimatedSize, reloaded.EstimatedSize);
+    }
+
+    [TestMethod]
+    public void NormalizedVersionMatchesBeforeOptionalSizeMeasurement()
+    {
+        var command = Marker("installed", false);
+        var location = Path.GetDirectoryName(command.Trim('"'))!;
+        File.WriteAllBytes(Path.Combine(location, "data.bin"), new byte[16384]);
+        var cache = new ApplicationUninstallerFactoryCache(Path.Combine(_root.FullName, "inventory.json"));
+        cache.Save([new ApplicationUninstallerEntry
+        {
+            CacheIdOverride = "fixture", InstallLocation = location, DisplayVersion = "1.2",
+            EstimatedSize = new FileSize(321)
+        }]);
+        var source = new ApplicationUninstallerEntry
+        {
+            CacheIdOverride = "fixture", DisplayName = "Fixture", InstallLocation = location,
+            UninstallString = command, DisplayVersion = "1, 2"
+        };
+        var result = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, new ApplicationDiscoveryOptions
+        {
+            AppInfoCache = cache, LoadIcons = false, ScanRegistry = false, ScanDrives = false,
+            StartupSources = [], MeasureMissingSizes = true
+        }, [new Source(source)], error => throw error).Single();
+        Assert.AreEqual("1.2", result.DisplayVersion);
+        Assert.AreEqual(321L, result.EstimatedSize.GetKbSize());
     }
 }

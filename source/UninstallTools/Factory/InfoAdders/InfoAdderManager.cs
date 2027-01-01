@@ -48,11 +48,24 @@ namespace UninstallTools.Factory.InfoAdders
             }
         }
 
+        private sealed class CachedMetadata(IApplicationInfoCache cache) : IMissingInfoAdder
+        {
+            // Providers previously received serial calls, even during parallel discovery.
+            private readonly Lock _gate = new();
+            public InfoAdderPriority Priority => InfoAdderPriority.RunDeadLast;
+            public bool CanRun(ApplicationUninstallerEntry entry) => true;
+            public void AddMissingInformation(ApplicationUninstallerEntry target)
+            {
+                lock (_gate) cache.TryApply(target);
+            }
+        }
+
         public static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands)
             => CreateDefaultInfoAdders(generateQuietCommands, CancellationToken.None);
 
         internal static IEnumerable<IMissingInfoAdder> CreateDefaultInfoAdders(bool generateQuietCommands,
-            CancellationToken cancellationToken, bool measureMissingSizes = false, bool loadIcons = true)
+            CancellationToken cancellationToken, bool measureMissingSizes = false, bool loadIcons = true,
+            IApplicationInfoCache? cache = null)
         {
             if (loadIcons) yield return new BasicIconGetter();
             yield return new ExecutableAttributeExtractor();
@@ -68,6 +81,9 @@ namespace UninstallTools.Factory.InfoAdders
             yield return new UninstallerTypeAdder();
             yield return new VersionCleaner();
             yield return new WebBrowserMarker();
+            // The cache key requires the final merged identity, version and location.
+            // Restore display values once, before measuring any remaining missing sizes.
+            if (cache != null) yield return new CachedMetadata(cache);
             if (measureMissingSizes) yield return new FastSizeGenerator(cancellationToken);
         }
 

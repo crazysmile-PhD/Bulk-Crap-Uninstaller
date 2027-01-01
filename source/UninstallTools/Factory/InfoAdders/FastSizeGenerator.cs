@@ -39,7 +39,7 @@ namespace UninstallTools.Factory.InfoAdders
         internal FileSize? Measure(string path) => !string.IsNullOrWhiteSpace(path) && _canMeasure(path)
             ? _sizeProvider.Value(path) : null;
 
-        public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
+        public InfoAdderPriority Priority => InfoAdderPriority.RunDeadLast;
 
         public bool CanRun(ApplicationUninstallerEntry entry) =>
             entry.EstimatedSize == default && !string.IsNullOrEmpty(entry.ConfirmedInstallLocation);
