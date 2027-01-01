@@ -96,43 +96,38 @@ internal sealed class UninstallConfirmation : UserControl
             foreach (var previous in Choices)
             {
                 var app = previous.Entry.UninstallerEntry;
-                if (!pending.Remove(app)) continue;
-                var requestQuiet = quiet && app.CanUseQuietCommand(allowGeneratedQuiet);
-                var status = Status(app, allowProtected, requestQuiet);
-                if (previous.Entry.CurrentStatus == status)
-                {
-                    rows.Add(previous);
-                    continue;
-                }
-
-                // A change in protection requires a fresh selection. A quiet-only row
-                // cannot switch modes, so retain the explicitly requested quiet action.
-                var quietOnly = requestQuiet && !app.CanUninstallInteractively;
-                rows.Add(new Choice(new BulkUninstallEntry(app, quietOnly, status)) { Enabled = false });
+                if (pending.Remove(app)) AddRow(app, previous);
             }
         }
-        foreach (var app in pending)
-        {
-            var requestQuiet = quiet && app.CanUseQuietCommand(allowGeneratedQuiet);
-            var status = Status(app, allowProtected, requestQuiet);
-            rows.Add(new Choice(new BulkUninstallEntry(app, requestQuiet, status)));
-        }
-
-        foreach (var row in rows)
-        {
-            row.AllowGeneratedQuiet = allowGeneratedQuiet;
-            if (!row.Entry.UninstallerEntry.CanUseQuietCommand(allowGeneratedQuiet))
-                row.Entry.IsSilentPossible = false;
-        }
+        foreach (var app in pending) AddRow(app, null);
 
         if (initialize && sort) rows = AppUninstaller.SortIntelligently(rows, row => row.Entry).ToList();
         _list.SetObjects(rows);
         ChoicesChanged?.Invoke(this, EventArgs.Empty);
-    }
 
-    private static UninstallStatus Status(ApplicationUninstallerEntry app, bool allowProtected, bool requestQuiet) =>
-        !app.IsValid || (!app.CanUninstallInteractively && !requestQuiet) ? UninstallStatus.Invalid :
-        app.IsProtected && !allowProtected ? UninstallStatus.Protected : UninstallStatus.Waiting;
+        void AddRow(ApplicationUninstallerEntry app, Choice? row)
+        {
+            var canUseQuiet = app.CanUseQuietCommand(allowGeneratedQuiet);
+            var requestQuiet = quiet && canUseQuiet;
+            var interactive = app.CanUninstallInteractively;
+            var status = !app.IsValid || (!interactive && !requestQuiet) ? UninstallStatus.Invalid :
+                app.IsProtected && !allowProtected ? UninstallStatus.Protected : UninstallStatus.Waiting;
+
+            if (row == null)
+                row = new Choice(new BulkUninstallEntry(app, requestQuiet, status));
+            else if (row.Entry.CurrentStatus != status)
+            {
+                // Require a fresh selection after eligibility changes. A quiet-only row
+                // still needs its requested mode when the user selects it again.
+                var quietOnly = requestQuiet && !interactive;
+                row = new Choice(new BulkUninstallEntry(app, quietOnly, status)) { Enabled = false };
+            }
+            else if (!canUseQuiet)
+                row.Entry.IsSilentPossible = false;
+            row.AllowGeneratedQuiet = allowGeneratedQuiet;
+            rows.Add(row);
+        }
+    }
 
     private void SortByTask() =>
         _list.SetObjects(AppUninstaller.SortIntelligently(Choices, row => row.Entry).ToList());
