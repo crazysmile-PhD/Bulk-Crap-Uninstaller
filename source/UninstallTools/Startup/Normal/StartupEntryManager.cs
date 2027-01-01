@@ -14,7 +14,7 @@ namespace UninstallTools.Startup.Normal;
 
 public static class StartupEntryManager
 {
-    private static readonly Lock MoveLock = new();
+    private static readonly Lock EditLock = new();
 
     internal static bool Matches(StartupEntry entry)
     {
@@ -61,14 +61,20 @@ public static class StartupEntryManager
 
     internal static byte[] SetDisabled(StartupEntry entry, bool disabled)
     {
-        if (!Matches(entry)) throw Changed(entry);
-        return SetState(entry.Point, entry.EntryLongName, disabled);
+        lock (EditLock)
+        {
+            if (!Matches(entry)) throw Changed(entry);
+            // A removed approval must not be recreated. Compare on the same handle we write to.
+            using var key = entry.Approval == null
+                ? RegistryTools.CreateSubKeyRecursively(entry.Point.ApprovalPath)
+                : RegistryTools.OpenRegistryKey(entry.Point.ApprovalPath, writable: true) ?? throw Changed(entry);
+            VerifyApproval(entry, key);
+            return WriteState(key, entry.EntryLongName, disabled);
+        }
     }
 
-    private static byte[] SetState(StartupPointData point, string name, bool disabled, bool createOnly = false)
+    private static byte[] WriteState(RegistryKey key, string name, bool disabled)
     {
-        using var key = RegistryTools.CreateSubKeyRecursively(point.ApprovalPath);
-        if (createOnly && HasValue(key, name)) throw Conflict(name);
         var state = new byte[12];
         state[0] = disabled ? (byte)3 : (byte)2;
         key.SetValue(name, state, RegistryValueKind.Binary);
@@ -90,7 +96,7 @@ public static class StartupEntryManager
 
     internal static void Move(StartupEntry entry, StartupPointData target, Action<StartupEntry> removeSource)
     {
-        lock (MoveLock)
+        lock (EditLock)
         {
             if (string.IsNullOrWhiteSpace(entry.RawValue) || !Matches(entry)) throw Changed(entry);
             if (!entry.IsRegKey && target.IsRegKey)
@@ -138,6 +144,11 @@ public static class StartupEntryManager
     private static void VerifySourceApproval(StartupEntry source)
     {
         using var key = RegistryTools.OpenRegistryKey(source.Point.ApprovalPath);
+        VerifyApproval(source, key);
+    }
+
+    private static void VerifyApproval(StartupEntry source, RegistryKey? key)
+    {
         var name = source.EntryLongName;
         if (HasValue(key, name)
             ? source.Approval == null || !SameApproval(key!, name, source.Approval)
@@ -256,7 +267,11 @@ public static class StartupEntryManager
                 if (!StateMatches(approval!)) throw Conflict(_name);
             }
             else if (source.Disabled)
-                _newApproval = SetState(target, _name, true, createOnly: true);
+            {
+                using var writable = RegistryTools.CreateSubKeyRecursively(target.ApprovalPath);
+                if (HasValue(writable, _name)) throw Conflict(_name);
+                _newApproval = WriteState(writable, _name, true);
+            }
         }
 
         internal void RollBack()

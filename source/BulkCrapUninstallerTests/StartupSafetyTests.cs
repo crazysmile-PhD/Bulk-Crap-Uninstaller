@@ -34,6 +34,48 @@ public sealed class StartupSafetyTests
         StartupEntryFactory.Read([point], ex => Assert.Fail(ex.Message)).Single();
 
     [TestMethod]
+    [TestCategory("RefactorRegression")]
+    [TestCategory("BCU-89")]
+    [DataRow("appeared", false)]
+    [DataRow("removed", true)]
+    [DataRow("type", false)]
+    [DataRow("content", false)]
+    [DataRow("content", true)]
+    [DataRow("unchanged", false)]
+    [DataRow("absent", false)]
+    public void TogglingAnItemMustPreserveAChangedApproval(string change, bool disabled)
+    {
+        var point = Point("Fixture");
+        using var run = RegistryTools.CreateSubKeyRecursively(point.Path);
+        using var flags = RegistryTools.CreateSubKeyRecursively(point.ApprovalPath);
+        run.SetValue(Name, Command);
+        var bytes = new byte[12];
+        bytes[0] = disabled ? (byte)3 : (byte)2;
+        if (change is not ("appeared" or "absent")) flags.SetValue(Name, bytes);
+        var entry = Read(point);
+        Assert.AreEqual(disabled, entry.Disabled);
+        switch (change)
+        {
+            case "appeared": flags.SetValue(Name, bytes); break;
+            case "removed": flags.DeleteValue(Name); break;
+            case "type": flags.SetValue(Name, "external"); break;
+            case "content": bytes[^1] = 7; flags.SetValue(Name, bytes); break;
+            default:
+                entry.Disabled = !disabled;
+                Assert.AreEqual(!disabled, Read(point).Disabled);
+                entry.Disabled = disabled;
+                Assert.AreEqual(disabled, Read(point).Disabled);
+                return;
+        }
+        Assert.Throws<IOException>(() => entry.Disabled = !disabled);
+        Assert.AreEqual(disabled, entry.Disabled);
+        if (change == "removed") Assert.IsNull(flags.GetValue(Name));
+        else if (change == "type") Assert.AreEqual("external", flags.GetValue(Name));
+        else CollectionAssert.AreEqual(bytes, (byte[])flags.GetValue(Name)!);
+        Assert.AreEqual(Command, run.GetValue(Name));
+    }
+
+    [TestMethod]
     public void DiscoveryDoesNotCreateMissingRunOrApprovalKeys()
     {
         var point = Point("Source");
