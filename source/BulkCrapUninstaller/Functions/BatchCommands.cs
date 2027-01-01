@@ -73,7 +73,9 @@ internal sealed class BatchCommands : IDisposable
     {
         var commands = before ? _pre : _post;
         if (string.IsNullOrWhiteSpace(commands)) return;
-        var lines = commands.SplitNewlines(StringSplitOptions.RemoveEmptyEntries);
+        // Progress and execution must count the same commands. Keep each approved line verbatim.
+        var lines = Array.FindAll(commands.SplitNewlines(StringSplitOptions.None),
+            static line => !string.IsNullOrWhiteSpace(line));
         var failure = System.Text.CompositeFormat.Parse(Localisable.MessageBoxes_ExternalCommandFailed_Message);
         for (var i = 0; i < lines.Length; i++)
         {
