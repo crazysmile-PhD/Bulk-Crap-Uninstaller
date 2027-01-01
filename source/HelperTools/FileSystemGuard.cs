@@ -92,7 +92,7 @@ internal static class FileSystemGuard
             openExisting, backupSemantics | openReparsePoint, IntPtr.Zero);
     }
 
-    private static Identity? ReadIdentity(SafeFileHandle handle, string path, bool directory)
+    internal static Identity? ReadIdentity(SafeFileHandle handle, string path, bool directory)
     {
         if (handle.IsInvalid || !GetFileInformationByHandle(handle, out var info))
         {

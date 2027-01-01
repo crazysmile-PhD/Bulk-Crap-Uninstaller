@@ -1,5 +1,7 @@
 using System;
+using System.Diagnostics;
 using System.IO;
+using System.Security.Cryptography;
 using System.Threading;
 
 namespace Klocman;
@@ -21,21 +23,53 @@ internal static class LocalFile
         var directory = Path.GetDirectoryName(fullPath) ?? throw new ArgumentException("Missing parent directory.", nameof(path));
         Directory.CreateDirectory(directory);
         var temp = Path.Combine(directory, Path.GetRandomFileName());
-        var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        // Allow the rename, but keep uncommitted data closed to readers throughout
+        // serialization and every retry. Writers borrow this stream and must leave it open.
+        using var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.Delete);
         try
         {
-            using (stream) write(stream);
-            if (overwrite) PublishReplacement(temp, fullPath, cancellationToken);
-            else PublishUnique(temp, directory, fullPath);
+            write(stream);
+            stream.Flush();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (overwrite) PublishReplacement(stream, fullPath, cancellationToken);
+            else PublishUnique(stream, directory, fullPath);
         }
         catch
         {
-            File.Delete(temp);
+            Discard(stream, temp);
             throw;
         }
     }
 
-    private static void PublishReplacement(string temp, string path, CancellationToken cancellationToken)
+    private static void Discard(FileStream staged, string temp)
+    {
+        try
+        {
+            if (!OperatingSystem.IsWindows()) File.Delete(temp);
+            else if (FileSystemGuard.ReadIdentity(staged.SafeFileHandle, temp, false) is { } identity)
+            {
+                // FileShare.Delete also permits a rename. Never delete another file
+                // substituted at our old name while publication was blocked.
+                using var held = FileSystemGuard.OpenReviewed(temp, false, identity, removing: true);
+                FileSystemGuard.DeleteReviewed(held, temp);
+            }
+        }
+        catch (Exception error) when (ExternalFailure.Deployment(error))
+        {
+            Trace.TraceWarning("Could not discard temporary file {0}: {1}", temp, error);
+        }
+    }
+
+    private static void Move(FileStream staged, string path, bool overwrite)
+    {
+        if (OperatingSystem.IsWindows() &&
+            (FileSystemGuard.ReadIdentity(staged.SafeFileHandle, staged.Name, false) is not { } identity ||
+             FileSystemGuard.ReadIdentity(staged.Name, false) != identity))
+            throw new IOException($"The temporary file changed: {staged.Name}");
+        File.Move(staged.Name, path, overwrite);
+    }
+
+    private static void PublishReplacement(FileStream staged, string path, CancellationToken cancellationToken)
     {
         // Windows can refuse to replace a file while a reader still holds it, even when
         // the reader allows delete sharing. Never rerun the writer or remove the old file.
@@ -45,7 +79,7 @@ internal static class LocalFile
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                File.Move(temp, path, overwrite: true);
+                Move(staged, path, overwrite: true);
                 return;
             }
             catch (Exception error) when (delay <= 80 && original != null &&
@@ -57,24 +91,31 @@ internal static class LocalFile
                 if (cancellationToken.CanBeCanceled) cancellationToken.WaitHandle.WaitOne(delay);
                 else Thread.Sleep(delay);
                 cancellationToken.ThrowIfCancellationRequested();
-                if (ReplacementTarget(path) != original) throw;
+                if (ReplacementTarget(path) != original)
+                    throw new IOException($"The destination changed or could not be verified: {path}", error.HResult);
             }
         }
     }
 
-    private static FileSystemGuard.Identity? ReplacementTarget(string path)
+    private readonly record struct Version(FileSystemGuard.Identity Identity, string Digest);
+
+    private static Version? ReplacementTarget(string path)
     {
         // Failure to observe the target disables retries, not the initial atomic move.
         if (!OperatingSystem.IsWindows() || !File.Exists(path)) return null;
         try
         {
             if ((File.GetAttributes(path) & (FileAttributes.ReadOnly | FileAttributes.ReparsePoint)) != 0) return null;
-            return FileSystemGuard.ReadIdentity(path, directory: false);
+            // Length and timestamps alone cannot identify in-place edits. Read the
+            // contents and metadata from the same handle, excluding concurrent writers.
+            using var input = File.OpenRead(path);
+            if (FileSystemGuard.ReadIdentity(input.SafeFileHandle, path, directory: false) is not { } identity) return null;
+            return new Version(identity, Convert.ToHexString(SHA256.HashData(input)));
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
+        catch (Exception error) when (ExternalFailure.Path(error)) { return null; }
     }
 
-    private static void PublishUnique(string temp, string directory, string path)
+    private static void PublishUnique(FileStream staged, string directory, string path)
     {
         var stem = Path.GetFileNameWithoutExtension(path);
         var extension = Path.GetExtension(path);
@@ -84,7 +125,7 @@ internal static class LocalFile
             try
             {
                 // The non-replacing move reserves the name even for concurrent writers.
-                File.Move(temp, candidate, overwrite: false);
+                Move(staged, candidate, overwrite: false);
                 return;
             }
             catch (IOException error) when ((error.HResult & 0xffff) is 80 or 183)

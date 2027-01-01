@@ -243,7 +243,7 @@ internal sealed class PropertiesWindow : Form
             var text = content.GetText();
             LocalFile.Replace(dialog.FileName, stream =>
             {
-                using var writer = new StreamWriter(stream);
+                using var writer = new StreamWriter(stream, leaveOpen: true);
                 writer.Write(text);
             });
         }

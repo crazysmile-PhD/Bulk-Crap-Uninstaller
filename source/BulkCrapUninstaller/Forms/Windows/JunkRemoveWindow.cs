@@ -280,7 +280,7 @@ namespace BulkCrapUninstaller.Forms
             {
                 LocalFile.Replace(exportDialog.FileName, stream =>
                 {
-                    using var writer = new StreamWriter(stream);
+                    using var writer = new StreamWriter(stream, leaveOpen: true);
                     foreach (var item in objectListViewMain.FilteredObjects) writer.WriteLine(item.ToLongString());
                 });
             }
