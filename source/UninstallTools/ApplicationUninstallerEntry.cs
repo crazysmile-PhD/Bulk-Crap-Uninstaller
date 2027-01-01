@@ -109,6 +109,7 @@ namespace UninstallTools
         // Sources supply a fallback. A stored note only overlays it for the current inventory.
         internal string FactoryNote { get; private set; } = string.Empty;
         internal string? StoredNote { get; set; }
+        internal string? MergedNoteId { get; set; }
 
         [XmlIgnore]
         public string CustomNote
@@ -209,15 +210,11 @@ namespace UninstallTools
             if (!string.IsNullOrEmpty(RegistryPath))
                 return "registry:" + RegistryPath.ToUpperInvariant();
 
-            var rid = RatingId;
-            if (!string.IsNullOrEmpty(rid))
-                return rid;
-
-            if (!string.IsNullOrEmpty(DisplayName) && !string.IsNullOrEmpty(InstallLocation))
-                return DisplayName + InstallLocation;
-
-            return null;
+            return !string.IsNullOrEmpty(RatingId) ? RatingId : FallbackId;
         }
+
+        internal string? FallbackId => !string.IsNullOrEmpty(DisplayName) && !string.IsNullOrEmpty(InstallLocation)
+            ? DisplayName + InstallLocation : null;
 
         public string? CacheIdOverride { get; set; }
 

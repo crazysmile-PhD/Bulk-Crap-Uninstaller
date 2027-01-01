@@ -22,12 +22,10 @@ namespace UninstallTools
             _filename = Path.GetFullPath(filename);
         }
 
-        // An empty edited value is a deliberate clear. Keep it with its key, never in a second index.
-        internal readonly record struct Note(string? Text, bool Edited);
         public IReadOnlyDictionary<string, string> Load() => Visible(ReadNotes());
 
-        private static Dictionary<string, string> Visible(Dictionary<string, Note> notes) =>
-            notes.Where(p => p.Value.Text != null).ToDictionary(p => p.Key, p => p.Value.Text!, StringComparer.Ordinal);
+        private static Dictionary<string, string> Visible(Dictionary<string, NoteEntry> notes) =>
+            notes.Where(p => p.Value.Note.Length != 0).ToDictionary(p => p.Key, p => p.Value.Note, StringComparer.Ordinal);
 
         internal static void ApplySnapshot(IEnumerable<ApplicationUninstallerEntry> entries,
             IReadOnlyDictionary<string, string> notes, IReadOnlyDictionary<string, string>? edited = null)
@@ -44,38 +42,56 @@ namespace UninstallTools
         public IReadOnlyDictionary<string, string> SetNotes(IEnumerable<string?> ids, string? note) =>
             WriteNotes(ids, note, null);
 
-        internal IReadOnlyDictionary<string, string> EditNotes(IReadOnlyDictionary<string, string> original, string note) =>
-            WriteNotes(original.Keys, note, original);
+        internal IReadOnlyDictionary<string, string> EditNotes(IReadOnlyDictionary<string, string> original, string note,
+            IEnumerable<ApplicationUninstallerEntry>? entries = null) =>
+            WriteNotes(original.Keys, note, original, entries);
 
         private IReadOnlyDictionary<string, string> WriteNotes(IEnumerable<string?> ids, string? note,
-            IReadOnlyDictionary<string, string>? expected)
+            IReadOnlyDictionary<string, string>? expected, IEnumerable<ApplicationUninstallerEntry>? entries = null)
         {
             ArgumentNullException.ThrowIfNull(ids);
             var keys = ids.Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).ToHashSet(StringComparer.Ordinal);
             if (keys.Count == 0) return Load();
-            if (string.IsNullOrEmpty(note)) note = null;
+            var text = NoteEntry.Normalize(note);
 
             return Update(notes =>
             {
+                // Several keys can refer to one record. Check the whole selection before changing it.
+                if (expected != null)
+                {
+                    foreach (var key in keys)
+                    {
+                        var current = notes.GetValueOrDefault(key)?.Note ?? string.Empty;
+                        if (current != text && current != NoteEntry.Normalize(expected[key]))
+                            throw new IOException("The note changed while editing. Refresh the list before saving.");
+                    }
+                }
+
                 var changed = false;
                 foreach (var key in keys)
                 {
-                    var old = notes.GetValueOrDefault(key);
-                    if (expected != null && expected.TryGetValue(key, out var before) &&
-                        (old.Text ?? string.Empty) != before && old.Text != note)
-                        throw new IOException("The note changed while editing. Refresh the list before saving.");
-
-                    // A batch replacement also protects selected values already equal to the new text.
-                    if (old.Text == note && !(expected != null && keys.Count > 1 && !old.Edited)) continue;
-                    notes[key] = new Note(note, expected != null || old.Edited || old.Text != null);
+                    var old = notes.GetValueOrDefault(key) ?? new NoteEntry { CacheId = key };
+                    // The editor skips untouched drafts. An explicit save also claims a matching import.
+                    if (old.Note == text && (expected == null || old.UserEdited)) continue;
+                    old.UserEdited |= expected != null || old.Note.Length != 0;
+                    old.Note = text;
+                    notes[key] = old;
                     changed = true;
                 }
-                return changed;
+                // A first edit can happen after the two sources have already been merged.
+                if (!changed || entries == null) return changed;
+                foreach (var row in entries)
+                {
+                    if (row.MergedNoteId is { } alias && row.GetCacheId() is { } id && keys.Contains(id)
+                        && !notes.ContainsKey(alias) && notes[id].Alias == null)
+                        notes[alias] = notes[id] = notes[id] with { Alias = alias };
+                }
+                return true;
             }, CancellationToken.None);
         }
 
         // Both user edits and scan transfers publish one validated document while holding the same lock.
-        private Dictionary<string, string> Update(Func<Dictionary<string, Note>, bool> change, CancellationToken token)
+        private Dictionary<string, string> Update(Func<Dictionary<string, NoteEntry>, bool> change, CancellationToken token)
         {
             using var writeLock = AcquireWriteLock(token);
             token.ThrowIfCancellationRequested();
@@ -83,16 +99,13 @@ namespace UninstallTools
             var changed = change(notes);
             token.ThrowIfCancellationRequested();
             if (changed)
-                WriteToFile(_filename, notes.Select(p => new NoteEntry
-                {
-                    CacheId = p.Key, Note = p.Value.Text ?? string.Empty, UserEdited = p.Value.Edited
-                }).ToList(), token);
+                WriteToFile(_filename, notes.Values.Distinct().ToList(), token);
             return Visible(notes);
         }
 
         internal NoteTransferSession BeginTransferSession() => new(this, ReadNotes());
 
-        internal sealed class NoteTransferSession(CustomNotesManager store, Dictionary<string, Note> original)
+        internal sealed class NoteTransferSession(CustomNotesManager store, Dictionary<string, NoteEntry> original)
         {
             private readonly Lock _sync = new();
             private readonly List<(string Source, string Target)> _merges = [];
@@ -103,27 +116,54 @@ namespace UninstallTools
                 lock (_sync) _merges.Add((source, target));
             }
 
-            internal IReadOnlyDictionary<string, string> Commit(CancellationToken cancellationToken = default)
+            internal IReadOnlyDictionary<string, string> Commit(CancellationToken cancellationToken = default) =>
+                Commit([], cancellationToken);
+
+            private IReadOnlyDictionary<string, string> Commit(IEnumerable<ApplicationUninstallerEntry> entries, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 (string Source, string Target)[] merges;
                 lock (_sync) merges = _merges.ToArray();
-                if (!merges.Any(p => original.ContainsKey(p.Source))) return store.Load();
+                // A name and location can be shared across registry hives. Only link a
+                // fallback ID if a real merge and exactly one final row agree on its owner.
+                var owners = new Dictionary<string, ApplicationUninstallerEntry?>(StringComparer.Ordinal);
+                foreach (var row in entries)
+                {
+                    row.MergedNoteId = null;
+                    if (merges.Length != 0 && row.FallbackId is { } fallback && !owners.TryAdd(fallback, row))
+                        owners[fallback] = null;
+                }
+                foreach (var (source, target) in merges)
+                    if (owners.GetValueOrDefault(source) is { } row && row.GetCacheId() == target)
+                        row.MergedNoteId = source;
+
+                if (!merges.Any(p => original.ContainsKey(p.Source) || original.ContainsKey(p.Target))) return store.Load();
 
                 return store.Update(current =>
                 {
                     // Replay the same ordered merges against the scan and disk versions. If another
                     // writer changed either endpoint, dependent transfers must not carry stale text.
-                    var expected = new Dictionary<string, Note>(original, StringComparer.Ordinal);
+                    var expected = new Dictionary<string, NoteEntry>(original, StringComparer.Ordinal);
                     var changed = false;
                     foreach (var (source, target) in merges)
                     {
-                        if (!expected.TryGetValue(source, out var incoming)) continue;
+                        var shared = owners.TryGetValue(source, out var owner);
+                        if (shared && owner?.GetCacheId() != target) continue;
+
+                        var incoming = expected.GetValueOrDefault(source);
                         var prior = expected.GetValueOrDefault(target);
-                        if (prior.Edited || (prior.Text != null && (incoming.Text?.Length ?? 0) <= prior.Text.Length)) continue;
-                        expected[target] = incoming;
+                        // Never reassign an alias or overwrite an independent user choice.
+                        if (incoming?.Alias == source || prior?.Alias == target) continue;
+                        shared &= prior?.Alias == null && incoming?.Alias == null;
+                        var winner = NoteEntry.Preferred(prior, incoming);
+                        if (winner == null || (winner == prior && !shared)) continue;
+
+                        var merged = winner with { CacheId = target, Alias = shared ? source : prior?.Alias };
+                        expected[target] = merged;
+                        if (merged.Alias != null) expected[merged.Alias] = merged;
                         if (current.GetValueOrDefault(source) != incoming || current.GetValueOrDefault(target) != prior) continue;
-                        current[target] = incoming;
+                        current[target] = merged;
+                        if (merged.Alias != null) current[merged.Alias] = merged;
                         changed = true;
                     }
                     return changed;
@@ -134,7 +174,7 @@ namespace UninstallTools
                 CancellationToken cancellationToken)
             {
                 IReadOnlyDictionary<string, string> snapshot;
-                try { snapshot = Commit(cancellationToken); }
+                try { snapshot = Commit(entries, cancellationToken); }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
@@ -145,17 +185,18 @@ namespace UninstallTools
             }
         }
 
-        private Dictionary<string, Note> ReadNotes()
+        private Dictionary<string, NoteEntry> ReadNotes()
         {
-            var notes = new Dictionary<string, Note>(StringComparer.Ordinal);
+            var notes = new Dictionary<string, NoteEntry>(StringComparer.Ordinal);
             try
             {
                 foreach (var entry in SerializationTools.DeserializeFromXml<List<NoteEntry>>(_filename))
                 {
                     if (entry == null) throw new InvalidDataException("The notes document contains a null entry.");
                     if (string.IsNullOrEmpty(entry.CacheId)) continue;
-                    var text = string.IsNullOrEmpty(entry.Note) ? null : entry.Note;
-                    if (entry.UserEdited || text != null) notes.Add(entry.CacheId, new Note(text, entry.UserEdited));
+                    if (!entry.UserEdited && entry.Note.Length == 0) continue;
+                    notes.Add(entry.CacheId, entry);
+                    if (!string.IsNullOrEmpty(entry.Alias)) notes.Add(entry.Alias, entry);
                 }
             }
             catch (FileNotFoundException) { }
@@ -186,10 +227,29 @@ namespace UninstallTools
 
     }
 
-    public sealed class NoteEntry
+    public sealed record NoteEntry
     {
         public string CacheId { get; set; } = string.Empty;
-        public string Note { get; set; } = string.Empty;
+        public string Note
+        {
+            get;
+            set => field = Normalize(value);
+        } = string.Empty;
+
+        internal static string Normalize(string? text) =>
+            text?.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n') ?? string.Empty;
+
+        internal static NoteEntry? Preferred(NoteEntry? current, NoteEntry? incoming)
+        {
+            if (current == null) return incoming;
+            if (incoming == null) return current;
+            if (current.UserEdited && incoming.UserEdited && current.Note != incoming.Note) return null;
+            if (current.UserEdited != incoming.UserEdited) return current.UserEdited ? current : incoming;
+            return incoming.Note.Length > current.Note.Length ? incoming : current;
+        }
+
+        [XmlAttribute]
+        public string? Alias { get; init; }
 
         [XmlAttribute, DefaultValue(false)]
         public bool UserEdited { get; set; }

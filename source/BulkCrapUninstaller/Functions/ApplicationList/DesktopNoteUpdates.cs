@@ -39,7 +39,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             IEnumerable<ApplicationUninstallerEntry> entries, Action<Exception> reportError)
         {
             IReadOnlyDictionary<string, string> snapshot;
-            try { snapshot = store.EditNotes(original, text); }
+            try { snapshot = store.EditNotes(original, text, entries); }
             // XmlSerializer wraps malformed documents and unrepresentable characters
             // in InvalidOperationException. Keep this handler limited to the store call.
             catch (Exception ex) when (ExternalFailure.Path(ex) ||
