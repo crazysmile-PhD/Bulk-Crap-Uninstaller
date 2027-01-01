@@ -32,6 +32,8 @@ public sealed class TaskEntry : StartupEntryBase
         }
     }
 
+    internal override object ReviewVersion => _registration;
+
     internal override void DeleteCore() => ScheduledTasks.Delete(_registration);
 
     public override bool StillExists() => ScheduledTasks.Matches(_registration);

@@ -45,6 +45,9 @@ public sealed class StartupEntry : StartupEntryBase
     internal RegistryValueKind ValueKind { get; }
     internal FileSystemGuard.Identity? Shortcut { get; private set; }
     internal byte[]? Approval { get; private set; }
+    internal override object ReviewVersion => (ValueKind, RawValue, Shortcut, Disabled,
+        Approval == null ? null : Convert.ToHexString(Approval));
+
     public bool IsRegKey => Point.IsRegKey;
     public bool IsRunOnce => Point.IsRunOnce;
 

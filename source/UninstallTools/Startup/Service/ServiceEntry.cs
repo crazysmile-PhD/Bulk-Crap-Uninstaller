@@ -51,6 +51,8 @@ public sealed class ServiceEntry : StartupEntryBase
         if (mode == StartMode.Disabled) _resumeMode = previous;
     }
 
+    internal override object ReviewVersion => _registration;
+
     internal override void DeleteCore() => ServiceControlManager.Delete(_registration);
 
     public override bool StillExists() => ServiceControlManager.Matches(_registration);

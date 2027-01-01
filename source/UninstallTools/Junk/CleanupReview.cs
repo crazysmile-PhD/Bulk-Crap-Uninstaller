@@ -263,7 +263,10 @@ public sealed class BatchCleanupHistory
 
     private readonly HashSet<(Target, FileSystemGuard.Identity)> _files = [];
     private readonly Dictionary<Target, List<RegistryReview>> _registry = [];
-    private readonly HashSet<(Target, Type, string)> _startup = [];
+    private readonly HashSet<(Target, Type, string, object?)> _startup = [];
+
+    private static (Target, Type, string, object?) StartupKey(StartupJunkNode item, string name) =>
+        (Key(item, name), item.Entry.GetType(), item.Entry.Command, item.Entry.ReviewVersion);
 
     private static Target Key(IJunkResult item, string path, string? value = null) =>
         new(item.GetType(), item.Source?.GetType(), path.ToUpperInvariant(), value?.ToUpperInvariant());
@@ -288,7 +291,7 @@ public sealed class BatchCleanupHistory
                 }
                 catch (Exception error) when (ExternalFailure.Path(error)) { return false; }
             case StartupJunkNode startup when startup.Entry.FullLongName is { Length: > 0 } name:
-                return _startup.Contains((Key(item, name), startup.Entry.GetType(), startup.Entry.Command));
+                return _startup.Contains(StartupKey(startup, name));
             default:
                 return false;
         }
@@ -296,6 +299,12 @@ public sealed class BatchCleanupHistory
 
     internal void Record(IJunkResult item, RegistryReview? snapshot = null)
     {
+        // The same startup model can be moved or edited between scans.
+        if (item is StartupJunkNode startup && startup.Entry.FullLongName is { Length: > 0 } name)
+        {
+            _startup.Add(StartupKey(startup, name));
+            return;
+        }
         _items.Add(item);
         switch (item)
         {
@@ -306,9 +315,6 @@ public sealed class BatchCleanupHistory
                 var key = Key(registry);
                 if (!_registry.TryGetValue(key, out var versions)) _registry.Add(key, versions = []);
                 versions.Add(snapshot);
-                break;
-            case StartupJunkNode startup when startup.Entry.FullLongName is { Length: > 0 } name:
-                _startup.Add((Key(item, name), startup.Entry.GetType(), startup.Entry.Command));
                 break;
         }
     }
