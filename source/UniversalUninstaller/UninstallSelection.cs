@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Windows.Forms;
 using Klocman;
 using Klocman.Forms;
@@ -134,10 +135,11 @@ internal sealed class UninstallSelection : Form
         var plan = _plan;
         if (plan == null || !plan.HasSelection) return;
         _remove.Enabled = false;
-        var result = 1;
+        var attempt = new RemovalAttempt(plan);
         var error = LoadingDialog.ShowDialog(this, Localisation.UninstallSelection_DeleteProgress_Title,
-            progress => result = plan.DeleteSelected((done, total) => progress.Report(done, total), progress.CancellationToken));
-        if (result == FolderRemoval.PartialExitCode && plan.RemovedCount < plan.Root.SelectedCount)
+            progress => attempt.Run((done, total) => progress.Report(done, total), progress.CancellationToken));
+        var result = attempt.Result;
+        if (result == FolderRemoval.PartialExitCode && plan.RemovedCount < plan.Root.SelectedCount && !IsDisposed)
             MessageBox.Show(this, string.Format(CultureInfo.CurrentCulture,
                 CompositeFormat.Parse(Localisation.UninstallSelection_DeleteProgress_Partial), plan.RemovedCount,
                 plan.Root.SelectedCount - plan.RemovedCount), Localisation.UninstallSelection_DeleteProgress_Title,
@@ -145,13 +147,41 @@ internal sealed class UninstallSelection : Form
         Finish(error, result);
     }
 
-    internal static int RemovalExitCode(int result, Exception? error) =>
-        // A late cancellation from the progress dialog must not hide a completed worker result.
-        error is null or OperationCanceledException ? result : 161;
+    // An owner/system close can return before the worker. Publish the uncertain
+    // state before DeleteSelected checks cancellation and starts the first write.
+    internal sealed class RemovalAttempt(RemovalPlan plan)
+    {
+        private const int InProgress = -1;
+        private volatile int _result = 1;
 
-    private void Finish(Exception? error, int result = 1)
+        internal int? Result => _result switch { InProgress => null, var result => result };
+
+        internal void Run(Action<int, int> report, CancellationToken token)
+        {
+            try
+            {
+                _result = plan.DeleteSelected((done, total) =>
+                {
+                    report(done, total);
+                    if (done == 0) _result = InProgress;
+                }, token);
+            }
+            catch (OperationCanceledException) when (plan.RemovedCount == 0)
+            {
+                _result = 1;
+                throw;
+            }
+        }
+    }
+
+    internal static int RemovalExitCode(int? result, Exception? error) =>
+        // A late cancellation from the progress dialog must not hide a completed worker result.
+        error is null or OperationCanceledException ? result ?? FolderRemoval.PartialExitCode : 161;
+
+    private void Finish(Exception? error, int? result = 1)
     {
         ExitCode = RemovalExitCode(result, error);
+        if (IsDisposed || Disposing) return;
         if (error != null && error is not OperationCanceledException)
         {
             LogWriter.WriteExceptionToLog(error);
