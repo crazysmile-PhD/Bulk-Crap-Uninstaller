@@ -351,7 +351,7 @@ public sealed class WinFormsCleanupSafetyTests
     }
 
     [STATestMethod]
-    public void ReviewListsEveryScoreAndSelectsGoodMatchesWithoutDirectEvidence()
+    public void ReviewListsEveryScoreButPreselectsOnlyConfirmedOwners()
     {
         var original = CultureInfo.CurrentUICulture;
         try
@@ -381,7 +381,7 @@ public sealed class WinFormsCleanupSafetyTests
                 targeted: true, automaticRegistryBackup: true, showLowConfidence: false);
             window.Show();
             Application.DoEvents();
-            CollectionAssert.AreEquivalent(new IJunkResult[] { folder, link, direct, registration, other }, new List<IJunkResult>(window.SelectedJunk));
+            CollectionAssert.AreEquivalent(new IJunkResult[] { folder, link, direct, registration }, new List<IJunkResult>(window.SelectedJunk));
             Assert.AreSame(window.CancelButton, window.AcceptButton);
             Assert.IsFalse(window.Controls.Find("comboBoxChecker", true)[0].Visible);
             Assert.IsFalse(window.Controls.Find("checkBoxHideLowConfidence", true)[0].Visible);
@@ -456,7 +456,7 @@ public sealed class WinFormsCleanupSafetyTests
         var value = new RegistryValueJunk(@"HKCU\Software\Audio Studio\Shell", "Open", _app, null);
         var other = new RegistryKeyJunk(@"HKCU\Software\Audio Studio Plus", _app, null);
         foreach (var item in new IJunkResult[] { folder, tree, child, other })
-            item.Confidence.Add(ConfidenceRecords.ProductNamePerfectMatch);
+            item.Confidence.Add(ConfidenceRecords.ExplicitConnection);
         IJunkResult[] all = [folder, file, tree, child, value, other];
         var recommended = CleanupSelection.Recommended(all).ToList();
         Assert.AreSame(other, recommended.Single());

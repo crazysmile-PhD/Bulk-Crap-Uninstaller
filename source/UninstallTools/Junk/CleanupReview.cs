@@ -78,7 +78,7 @@ public sealed class CleanupReview
                         if (folder.Source is ApplicationDataHints or CommonDriveJunkScanner)
                         {
                             foreach (var entry in plan.Entries)
-                                if (entry.Info is FileInfo file) ReviewFile(folder, file);
+                                if (entry.Info is FileInfo file) TrackCacheFile(file);
                         }
                         _directories.Add(folder, (plan, whole));
                     }
@@ -87,8 +87,8 @@ public sealed class CleanupReview
                         System.Diagnostics.Trace.WriteLine(ex);
                     }
                 }
-                else if (item is FileSystemJunk { Path: FileInfo file, Source: ApplicationDataHints } hint)
-                    ReviewFile(hint, file);
+                else if (item is FileSystemJunk { Path: FileInfo file, Source: ApplicationDataHints })
+                    TrackCacheFile(file);
             }
             catch (SystemException ex) when (ex is not OperationCanceledException)
             {
@@ -104,13 +104,11 @@ public sealed class CleanupReview
 
     // A cache name is a hint, not evidence of ownership. Remember the reviewed
     // bytes once even if a file also appears under several candidate directories.
-    private void ReviewFile(FileSystemJunk item, FileInfo file)
+    private void TrackCacheFile(FileInfo file)
     {
         if (!ApplicationDataHints.IsCacheData(file)) return;
         if (!_cacheFiles.ContainsKey(file.FullName))
             _cacheFiles.Add(file.FullName, VerifiedCache.Unchanged(file.FullName));
-        if (item.Confidence.Recommended)
-            item.Confidence.Add(ConfidenceRecords.FilesArePresent with { Ambiguous = true });
     }
 
     private void CheckCacheFile(string path)

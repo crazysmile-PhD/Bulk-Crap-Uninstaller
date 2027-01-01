@@ -40,6 +40,19 @@ public sealed class ProfileFolderReviewTests
             extended ? [new CommonDriveJunkScanner([_root.FullName])] :
                 [new ApplicationDataHints([_app], [_root.FullName])], report), afterUninstall: !extended);
 
+    [TestMethod, TestCategory("BCU-101")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void AnExactNameAloneLeavesTheWholeDirectoryAvailableButUnchecked(bool extended)
+    {
+        File.WriteAllText(Path.Combine(Profile.FullName, "other.txt"), "unknown origin");
+        var review = Review(extended);
+        var folder = review.Candidates.Single();
+        Assert.IsEmpty(CleanupSelection.Recommended(review.Candidates));
+        Assert.IsEmpty(review.AutomaticItems);
+        Assert.IsTrue(review.TryBeginRemoval(_snapshot, [folder], () => { }));
+    }
+
     [TestMethod]
     [TestCategory("BCU-87")]
     [DataRow("Code Cache", "js")]
