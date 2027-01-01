@@ -18,13 +18,8 @@ namespace BulkCrapUninstaller.Controls.Filtering
         {
             InitializeComponent();
 
-            comboBoxFilterType.SelectedIndex = 0;
-
+            BindFilter(null);
             filterEditor.ComparisonMethodChanged += OnFiltersChanged;
-
-            groupBoxFilterSettings.Enabled = false;
-            splitContainer1.Panel2.Enabled = false;
-            filterEditor.TargetFilterCondition = null;
         }
 
         [ReadOnly(true)]
@@ -62,9 +57,9 @@ namespace BulkCrapUninstaller.Controls.Filtering
             var filter = new Filter();
             filter.ComparisonEntries.Add(new FilterCondition());
             CurrentList.Add(filter);
-            PopulateList();
-            listView1.Items[^1].Selected = true;
-            listView1.Items[^1].EnsureVisible();
+            var row = listView1.Items.Add(CreateRow(filter));
+            row.Selected = true;
+            row.EnsureVisible();
             filterEditor.FocusSearchbox();
             OnFiltersChanged(sender, e);
         }
@@ -84,43 +79,24 @@ namespace BulkCrapUninstaller.Controls.Filtering
             OnFiltersChanged(sender, e);
         }
 
-        private void OnSelectedFilterChanged(object? sender, EventArgs e)
+        private void OnSelectedFilterChanged(object? sender, EventArgs e) => BindFilter(CurrentlySelected);
+
+        private void BindFilter(Filter? selection)
         {
-            var selection = CurrentlySelected;
-            if (selection != null)
-            {
-                textBoxFilterName.Text = selection.Name;
-                comboBoxFilterType.SelectedIndex = selection.Exclude ? 1 : 0;
-
-                splitContainer1.Panel2.Enabled = true;
-                groupBoxFilterSettings.Enabled = true;
-            }
-            else
-            {
-                groupBoxFilterSettings.Enabled = false;
-                splitContainer1.Panel2.Enabled = false;
-            }
-
-            PopulateConditions();
+            groupBoxFilterSettings.Enabled = splitContainer1.Panel2.Enabled = selection != null;
+            textBoxFilterName.Text = selection?.Name ?? string.Empty;
+            comboBoxFilterType.SelectedIndex = selection?.Exclude == true ? 1 : 0;
+            PopulateConditions(selection);
         }
 
-        private void PopulateConditions()
+        private void PopulateConditions(Filter? selection)
         {
             filterEditor.TargetFilterCondition = null;
-            listBoxConditions.SelectedItem = null;
             listBoxConditions.Items.Clear();
+            if (selection == null) return;
 
-            var selection = CurrentlySelected;
-            if (selection?.ComparisonEntries != null)
-            {
-                groupBoxConditions.Enabled = true;
-                listBoxConditions.Items.AddRange(selection.ComparisonEntries.AsEnumerable().Reverse().ToArray());
-                if (listBoxConditions.Items.Count > 0) listBoxConditions.SelectedIndex = 0;
-            }
-            else
-            {
-                groupBoxConditions.Enabled = false;
-            }
+            listBoxConditions.Items.AddRange(selection.ComparisonEntries.AsEnumerable().Reverse().ToArray());
+            if (listBoxConditions.Items.Count > 0) listBoxConditions.SelectedIndex = 0;
         }
 
         private void openFileDialog_FileOk(object? sender, CancelEventArgs e)
@@ -143,25 +119,20 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
         private string FilterType(bool exclude) => comboBoxFilterType.GetItemText(comboBoxFilterType.Items[exclude ? 1 : 0]) ?? string.Empty;
 
+        private ListViewItem CreateRow(Filter filter) => new(new[]
+        {
+            filter.Name,
+            FilterType(filter.Exclude),
+            filter.ComparisonEntries.Count.ToString(CultureInfo.CurrentCulture)
+        }) { Tag = filter };
+
         public void PopulateList()
         {
-            groupBoxConditions.Enabled = false;
+            // Clearing a ListView can drop its selection without raising SelectedIndexChanged.
             listView1.Items.Clear();
-
-            textBoxFilterName.Text = string.Empty;
-            comboBoxFilterType.SelectedIndex = 0;
-
-            if (CurrentList == null)
-                return;
-
-            listView1.Items.AddRange(CurrentList.Filters.Select(x => new ListViewItem(
-                new[]
-                {
-                    x.Name,
-                    FilterType(x.Exclude),
-                    x.ComparisonEntries.Count.ToString(CultureInfo.CurrentCulture)
-                })
-            { Tag = x }).ToArray());
+            BindFilter(null);
+            if (CurrentList != null)
+                listView1.Items.AddRange(CurrentList.Filters.Select(CreateRow).ToArray());
         }
 
         private void OnFiltersChanged(object? sender, EventArgs e)
@@ -203,10 +174,8 @@ namespace BulkCrapUninstaller.Controls.Filtering
         private void toolStripButtonAddCondition_Click(object? sender, EventArgs e)
         {
             if (CurrentlySelected is not { } selection) return;
-            filterEditor.TargetFilterCondition = null;
             selection.ComparisonEntries.Add(new FilterCondition());
-
-            PopulateConditions();
+            PopulateConditions(selection);
             OnFiltersChanged(sender, e);
         }
 
@@ -214,9 +183,8 @@ namespace BulkCrapUninstaller.Controls.Filtering
         {
             if (listBoxConditions.SelectedItem is not FilterCondition item) return;
             if (CurrentlySelected is not { } selection) return;
-            filterEditor.TargetFilterCondition = null;
             selection.ComparisonEntries.Remove(item);
-            PopulateConditions();
+            PopulateConditions(selection);
             OnFiltersChanged(sender, e);
         }
 
