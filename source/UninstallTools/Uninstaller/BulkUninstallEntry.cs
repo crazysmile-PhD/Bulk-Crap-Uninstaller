@@ -92,6 +92,12 @@ namespace UninstallTools.Uninstaller
             (CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Failed or UninstallStatus.Skipped) &&
             !IsRunning && UninstallerEntry.CanUninstallInteractively;
 
+        // Manual "Run now" can repeat an ordinary command. The interactive retry
+        // prompt promises an alternative, which single-mode helpers cannot supply.
+        internal bool CanRetryInDifferentMode =>
+            CurrentStatus == UninstallStatus.Failed && IsSilentPossible && CanRunInteractively &&
+            UninstallerEntry.Package == null && !UninstallManager.UsesStoreHelper(UninstallerEntry.UninstallerKind);
+
         public bool TryQueueInteractive()
         {
             lock (_operationLock)

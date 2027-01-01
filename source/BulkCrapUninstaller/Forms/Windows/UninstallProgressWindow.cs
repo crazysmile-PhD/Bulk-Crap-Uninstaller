@@ -223,12 +223,12 @@ namespace BulkCrapUninstaller.Forms
             if (!_currentTargetStatus.Aborted && _currentTargetStatus.Configuration.PreferQuiet)
             {
                 var failedSilent = _currentTargetStatus.AllUninstallersList
-                    .Where(x => x.CurrentStatus == UninstallStatus.Failed && x.IsSilentPossible && x.CanRunInteractively &&
-                                x.UninstallerEntry.UninstallerKind is not (UninstallerType.Steam or UninstallerType.Oculus))
+                    .Where(x => x.CanRetryInDifferentMode)
                     .ToList();
                 if (failedSilent.Count > 0 && _actions.Retry(this, failedSilent.Select(x => x.UninstallerEntry.DisplayName)))
                 {
-                    if (!IsDisposed && _currentTargetStatus.FinishedRun == run && QueueInteractive(failedSilent))
+                    if (!IsDisposed && _currentTargetStatus.FinishedRun == run &&
+                        QueueInteractive(failedSilent.Where(x => x.CanRetryInDifferentMode)))
                     {
                         objectListView1.Rebuild();
                         _currentTargetStatus.Start();

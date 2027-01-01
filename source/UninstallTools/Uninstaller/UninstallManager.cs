@@ -44,6 +44,9 @@ namespace UninstallTools.Uninstaller
             return Process.Start(start);
         }
 
+        internal static bool UsesStoreHelper(UninstallerType kind) =>
+            kind is UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.StoreApp;
+
         internal static ProcessStartInfo CreateStartInfo(ApplicationUninstallerEntry entry, bool preferQuiet, string helpers)
         {
             ArgumentNullException.ThrowIfNull(entry);
@@ -55,7 +58,7 @@ namespace UninstallTools.Uninstaller
             if (entry.UninstallerKind == UninstallerType.Chocolatey)
                 throw new InvalidOperationException("Missing Chocolatey package identity.");
             var quiet = preferQuiet && entry.QuietUninstallPossible;
-            if (entry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.StoreApp)
+            if (UsesStoreHelper(entry.UninstallerKind))
                 return CreateStoreStartInfo(entry, helpers);
             if (entry.UninstallerKind == UninstallerType.SimpleDelete)
                 return CreateFolderStartInfo(entry, helpers, quiet);
