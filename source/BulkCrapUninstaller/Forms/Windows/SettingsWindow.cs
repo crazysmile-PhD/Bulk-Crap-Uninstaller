@@ -15,7 +15,7 @@ namespace BulkCrapUninstaller.Forms
     internal partial class SettingsWindow : Form
     {
         private readonly SettingBinder<Settings> _settings;
-        private bool _restartNeeded;
+        private string _initialLanguage = string.Empty;
         private bool _restartRequested;
 
         internal static void ShowSettings(Form owner, ExitGuard exitGuard, int? tab = null, bool batchOpen = false)
@@ -117,16 +117,16 @@ namespace BulkCrapUninstaller.Forms
                 box => box.DirectoryPath, nameof(directorySelectBoxBackup.DirectoryPathChanged),
                 settings => settings.BackupLeftoversDirectory, this);
 
+            // The displayed language may be a fallback for a more specific saved locale.
+            _initialLanguage = _settings.Settings.Language;
             _settings.SendUpdates(this);
-
-            _restartNeeded = false;
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
             Close();
 
-            _restartRequested = _restartNeeded;
+            _restartRequested = !string.Equals(_initialLanguage, _settings.Settings.Language, StringComparison.OrdinalIgnoreCase);
         }
 
         private void checkBoxEnableExternal_CheckedChanged(object sender, EventArgs e)
@@ -155,7 +155,6 @@ namespace BulkCrapUninstaller.Forms
             };
             if (chosen == null || chosen == _settings.Settings.Language) return;
             _settings.Settings.Language = chosen;
-            _restartNeeded = true;
         }
 
         private void comboBoxRestore_SelectedIndexChanged(object sender, EventArgs e)
