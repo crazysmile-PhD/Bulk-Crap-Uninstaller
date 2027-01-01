@@ -166,11 +166,24 @@ namespace UninstallTools
 
         public string? Publisher { get; set; }
 
+        internal bool HasGeneratedQuietCommand { get; private set; }
+
+        internal bool CanUseQuietCommand(bool allowGenerated) =>
+            (allowGenerated || !HasGeneratedQuietCommand) && QuietUninstallPossible;
+
+        internal void SetQuietCommand(string? command, bool generated)
+        {
+            QuietUninstallString = command;
+            HasGeneratedQuietCommand = generated;
+        }
+
         public string? QuietUninstallString
         {
             get;
             set
             {
+                // A vendor command can have exactly the same switches as our generated one.
+                HasGeneratedQuietCommand = false;
                 if (field == value) return;
                 field = value;
                 QuietCommandRejected = false;

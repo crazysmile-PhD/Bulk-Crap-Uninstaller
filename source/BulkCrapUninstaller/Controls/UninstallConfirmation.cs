@@ -26,7 +26,8 @@ internal sealed class UninstallConfirmation : UserControl
         internal BulkUninstallEntry Entry { get; } = entry;
         internal bool Enabled { get; set; } = entry.CurrentStatus == UninstallStatus.Waiting;
         internal bool CanUninstall => Entry.CurrentStatus == UninstallStatus.Waiting;
-        internal bool CanUseQuiet => Enabled && Entry.UninstallerEntry.QuietUninstallPossible;
+        internal bool AllowGeneratedQuiet { get; set; }
+        internal bool CanUseQuiet => Enabled && Entry.UninstallerEntry.CanUseQuietCommand(AllowGeneratedQuiet);
         internal string Caption => CanUninstall ? Entry.UninstallerEntry.DisplayName
             : $"{Entry.UninstallerEntry.DisplayName} ({Reason})";
 
@@ -85,7 +86,8 @@ internal sealed class UninstallConfirmation : UserControl
     internal IReadOnlyList<Choice> Choices => _list.Objects;
     internal IEnumerable<BulkUninstallEntry> Selected => Choices.Where(row => row.Enabled && row.CanUninstall).Select(row => row.Entry);
 
-    internal void SetEntries(IEnumerable<ApplicationUninstallerEntry> targets, bool quiet, bool allowProtected, bool initialize, bool sort)
+    internal void SetEntries(IEnumerable<ApplicationUninstallerEntry> targets, bool quiet, bool allowProtected,
+        bool initialize, bool sort, bool allowGeneratedQuiet = true)
     {
         var pending = new HashSet<ApplicationUninstallerEntry>(targets, ReferenceEqualityComparer.Instance);
         var rows = new List<Choice>(pending.Count);
@@ -95,7 +97,8 @@ internal sealed class UninstallConfirmation : UserControl
             {
                 var app = previous.Entry.UninstallerEntry;
                 if (!pending.Remove(app)) continue;
-                var status = Status(app, allowProtected, quiet);
+                var requestQuiet = quiet && app.CanUseQuietCommand(allowGeneratedQuiet);
+                var status = Status(app, allowProtected, requestQuiet);
                 if (previous.Entry.CurrentStatus == status)
                 {
                     rows.Add(previous);
@@ -104,14 +107,22 @@ internal sealed class UninstallConfirmation : UserControl
 
                 // A change in protection requires a fresh selection. A quiet-only row
                 // cannot switch modes, so retain the explicitly requested quiet action.
-                var quietOnly = quiet && app.QuietUninstallPossible && !app.CanUninstallInteractively;
+                var quietOnly = requestQuiet && !app.CanUninstallInteractively;
                 rows.Add(new Choice(new BulkUninstallEntry(app, quietOnly, status)) { Enabled = false });
             }
         }
         foreach (var app in pending)
         {
-            var status = Status(app, allowProtected, quiet);
-            rows.Add(new Choice(new BulkUninstallEntry(app, quiet && app.QuietUninstallPossible, status)));
+            var requestQuiet = quiet && app.CanUseQuietCommand(allowGeneratedQuiet);
+            var status = Status(app, allowProtected, requestQuiet);
+            rows.Add(new Choice(new BulkUninstallEntry(app, requestQuiet, status)));
+        }
+
+        foreach (var row in rows)
+        {
+            row.AllowGeneratedQuiet = allowGeneratedQuiet;
+            if (!row.Entry.UninstallerEntry.CanUseQuietCommand(allowGeneratedQuiet))
+                row.Entry.IsSilentPossible = false;
         }
 
         if (initialize && sort) rows = AppUninstaller.SortIntelligently(rows, row => row.Entry).ToList();
@@ -119,8 +130,8 @@ internal sealed class UninstallConfirmation : UserControl
         ChoicesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static UninstallStatus Status(ApplicationUninstallerEntry app, bool allowProtected, bool quiet) =>
-        !app.IsValid || (!app.CanUninstallInteractively && !(quiet && app.QuietUninstallPossible)) ? UninstallStatus.Invalid :
+    private static UninstallStatus Status(ApplicationUninstallerEntry app, bool allowProtected, bool requestQuiet) =>
+        !app.IsValid || (!app.CanUninstallInteractively && !requestQuiet) ? UninstallStatus.Invalid :
         app.IsProtected && !allowProtected ? UninstallStatus.Protected : UninstallStatus.Waiting;
 
     private void SortByTask() =>

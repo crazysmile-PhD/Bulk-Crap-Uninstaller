@@ -76,6 +76,7 @@ public sealed class InventorySnapshot
         current != null && Sources != null &&
         Sources.ScanRegistry == current.ScanRegistry && Sources.ScanDrives == current.ScanDrives &&
         Sources.ScanWinFeatures == current.ScanWinFeatures &&
+        Sources.GenerateQuietCommands == current.GenerateQuietCommands &&
         ApplicationUninstallerFactory.GetRequiredHelperFileNames(Sources)
             .SequenceEqual(ApplicationUninstallerFactory.GetRequiredHelperFileNames(current)) &&
         Sources.ScanChocolatey == current.ScanChocolatey && Sources.ScanScoop == current.ScanScoop &&

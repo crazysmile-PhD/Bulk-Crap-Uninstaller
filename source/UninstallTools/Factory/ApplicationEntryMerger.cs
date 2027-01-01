@@ -79,7 +79,7 @@ namespace UninstallTools.Factory
             {
                 target.UninstallerKind = source.UninstallerKind;
                 target.UninstallString = source.UninstallString;
-                target.QuietUninstallString = source.QuietUninstallString;
+                target.SetQuietCommand(source.QuietUninstallString, source.HasGeneratedQuietCommand);
                 target.UninstallerFullFilename = source.UninstallerFullFilename;
                 target.UninstallerLocation = source.UninstallerLocation;
                 target.ModifyPath = source.ModifyPath;

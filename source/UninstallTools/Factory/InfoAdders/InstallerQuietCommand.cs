@@ -32,7 +32,7 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
             _ => null
         };
         if (switches == null) return;
-        target.QuietUninstallString = $"\"{path}\" {switches}";
+        target.SetQuietCommand($"\"{path}\" {switches}", generated: true);
     }
 
     public InfoAdderPriority Priority => InfoAdderPriority.Normal;

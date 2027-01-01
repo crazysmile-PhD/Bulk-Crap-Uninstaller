@@ -168,7 +168,8 @@ internal sealed class BeginUninstallTaskWizard : Form
             _restore.Checked = _restoreAvailable && _restoreSetting != YesNoAsk.No;
         }
         _confirmation.SetEntries(_selected.Concat(_suggestions?.Selected ?? []), _quiet,
-            settings.AdvancedDisableProtection, initialize, settings.AdvancedIntelligentUninstallerSorting);
+            settings.AdvancedDisableProtection, initialize, settings.AdvancedIntelligentUninstallerSorting,
+            settings.GenerateQuietCommands);
     }
 
     private async void ChangeTab(object? sender, EventArgs args)
@@ -226,6 +227,7 @@ internal sealed class BeginUninstallTaskWizard : Form
 
     private void OptionsChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(Settings.GenerateQuietCommands)) RefreshChoices(false);
         if (args.PropertyName is nameof(Settings.UninstallConcurrency) or nameof(Settings.UninstallConcurrentMaxCount)
             or nameof(Settings.AdvancedSimulate) or nameof(Settings.DeepCleanup))
             UpdateSummary();
@@ -261,6 +263,7 @@ internal sealed class BeginUninstallTaskWizard : Form
         if (selected.Length == 0) return;
 
         var settings = _settings;
+        var generateQuietCommands = settings.GenerateQuietCommands;
         var options = UninstallOptions.Capture(settings, _restore.Enabled && _restore.Checked,
             _profile.Enabled && _profile.Checked);
         var token = _lifetime.Token;
@@ -280,7 +283,7 @@ internal sealed class BeginUninstallTaskWizard : Form
                 UseWaitCursor = false;
                 if (!RunningApplications.Confirm(this, running)) return;
             }
-            if (token.IsCancellationRequested || !Visible) return;
+            if (token.IsCancellationRequested || !Visible || generateQuietCommands != settings.GenerateQuietCommands) return;
             Results = selected;
             Options = options;
             DialogResult = DialogResult.OK;

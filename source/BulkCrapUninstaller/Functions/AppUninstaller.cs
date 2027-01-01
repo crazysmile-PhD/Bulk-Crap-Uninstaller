@@ -72,6 +72,7 @@ namespace BulkCrapUninstaller.Functions
             using var operation = TryBeginOperation();
             if (operation == null) return;
 
+            var generateQuietCommands = _settings.GenerateQuietCommands;
             try
             {
                 var targetList = new List<ApplicationUninstallerEntry>(selectedUninstallers);
@@ -183,6 +184,9 @@ namespace BulkCrapUninstaller.Functions
             }
             finally
             {
+                // Wizard settings are live even if the task is cancelled or simulated.
+                if (generateQuietCommands != _settings.GenerateQuietCommands && !_listView.RefreshRequired)
+                    _listView.InvalidateInventory();
                 FinishOperation(true);
             }
         }
