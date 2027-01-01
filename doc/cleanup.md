@@ -27,8 +27,10 @@ do not silently opt in to additional deletions.
 The desktop shows all candidates for review by default. A matching product
 name or publisher can raise an item's score. Evidence of another possible
 owner can lower it. Scores of 2 to 4 are Good and scores of 5 or more
-are Very Good. BCU preselects strong matches, leaving uncertain results
-visible and unchecked even if their score is high. Inspect folders and
+are Very Good. BCU preselects an item only when it scores at least Good
+and has direct ownership evidence without conflicting claims. A name match
+alone stays unchecked even when the score is high. An unchecked child
+also keeps its parent directories and registry keys unchecked. Inspect folders and
 registry keys before confirming the selection. Cancel to keep everything
 on the list.
 
@@ -37,12 +39,15 @@ its separate cache folders, configuration files, logs and named default
 resource bundles. These suggestions stay unchecked. Inspect their contents
 before selecting them, as folders can include files you put there yourself.
 Directories named with a cache suffix can appear alongside known cache
-folders. An individual cache database must have a SQLite header and no
-associated journal, shared memory or write-ahead log. An unrecognized
-Chromium code cache record blocks removal of the containing data folder
-through a name suggestion. The same checks run at selection and again immediately before
-the folder action. Chromium cache folder names are compared without case.
-Conflicting Firefox extension records disqualify the affected package.
+folders. Extended and deep review both allow manual selection of suspected
+cache data, including a damaged database or unrecognized Chromium record.
+When a database has a journal, shared memory or write-ahead log, select
+the whole group through its parent folder. The file cannot be removed
+individually. Both reviews recheck cache contents before accepting and
+executing a selection. Locked files and changed contents invalidate that review.
+Chromium record names and folders are matched without regard to case.
+Conflicting Firefox registrations, including alternate paths to the same
+package, require manual selection even when one registration is valid.
 
 Automatic file recycling and automatic registry cleanup are off by default.
 Upgrading from an earlier build also starts with review enabled. The new

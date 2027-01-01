@@ -85,11 +85,17 @@ without switching off the user's setting. The cache is an atomic JSON snapshot o
 last inventory. Only display metadata can be restored. A matching ID, location
 and version are required. Duplicate identities are rejected. Commands, product
 codes, notes, paths to remove and ownership are always obtained independently.
+Full scans and background size updates both check cancellation before publishing
+the built-in cache. The desktop scans at startup and on refresh (F5).
 
 `InfoAdderManager` accepts a per-scan `GenerateQuietCommands` choice or a supplied
 sequence of adders. `CreateDefaultInfoAdders` preserves equal-priority ordering.
 The opt-in installer rule recognizes bare NSIS or Inno Setup executables and
-adds documented silent switches. Existing vendor commands take precedence.
+adds documented silent switches. Each independent source contributes a working
+copy so a merge cannot change the factory's input for the next scan. Every scan
+recomputes inferred commands, installer types and command-derived locations.
+Existing vendor commands and confirmed installation paths take precedence.
+Retry compares resolved executable paths and preserves argument spelling.
 A quiet-only command can identify a product during discovery, but is never
 copied to the ordinary command. Review and interactive retries require a
 separate action or a command built from a validated Windows Installer product.
@@ -139,8 +145,8 @@ names, shell registrations and shortcuts. `FindProgramFilesJunk` is a separate
 orphan search. Scanners propose candidates. `RemovalPolicy` checks protected
 paths and the current inventory before showing or executing them.
 
-Confidence scores guide the initial checkboxes. The review includes uncertain
-matches even when the scan also finds verified items. Automatic cleanup is
+Preselection requires direct ownership evidence, a good score and no conflict.
+The review includes uncertain matches even when the scan also finds verified items. Automatic cleanup is
 opt-in and can skip review only when every candidate qualifies for an enabled
 category. A high score alone never authorizes unattended removal.
 
@@ -190,16 +196,17 @@ lock. The final file replacement is the commit point.
 A registration uses its complete case-normalized registry path for the cache
 and note key. An explicit CacheIdOverride still takes precedence. A leaf name
 alone cannot identify an owner across hives or registry views. Unscoped XML
-records stay in the store without automatic reassignment. During a scan the
-longest unedited value wins on the first merge. Desktop edits and replacements of stored
-notes set the optional UserEdited attribute. A clear retains only the ID
-and this marker, never the deleted text. Neither later merges nor pending
-transfers can overwrite these choices. Load omits cleared IDs. Older
-writers can discard the marker when rewriting the XML.
+records stay in the store without automatic reassignment. When an actual merge
+connects a name-and-location fallback to one unique final entry, the XML can
+store both IDs on a single note using the optional Alias attribute. Subsequent
+edits through either ID update the same record. Conflicting manual notes stay
+separate. The UserEdited attribute protects edits and explicit clears. Only
+unedited values compete by length. A cleared record keeps its identifiers
+and marker. Load omits it. The store normalizes CRLF and CR to LF before
+comparing or writing text.
 
-If a factory provides a
-transient note, a saved user note for the same ID takes precedence; if there is
-no saved note, the factory value remains visible. Cache enrichment never copies
+A saved user note takes precedence over a transient factory note for the
+same ID. If there is no saved note, the factory value remains visible. Cache enrichment never copies
 an old note value. After a saved note is deleted, a factory value hidden by it
 may reappear on the next scan. A factory that wants to persist a note must do so
 explicitly through the store. `GetCacheId` can return null when there is not

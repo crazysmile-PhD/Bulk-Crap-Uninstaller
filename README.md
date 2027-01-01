@@ -36,8 +36,9 @@ English and Traditional Chinese.
    the names and process IDs, and check only the processes you intend to end.
    **Force closing can lose unsaved work.** BCU continues when they exit.
 4. After a confirmed removal the desktop app runs a [deep scan](doc/cleanup.md)
-   by default. Review all results before removal. BCU preselects strong
-   matches and leaves uncertain items visible and unchecked. Double-click
+   by default. Review the results before removal. BCU preselects strong
+   matches with direct evidence of ownership. Name-only matches stay
+   visible and unchecked. Double-click
    a path to inspect it. The profile option includes recognized settings,
    usage records and extensions in the scan.
    BCU exports each selected registry key to a separate `.reg` file

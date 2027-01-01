@@ -20,7 +20,7 @@ Open related applications or settings only when needed. Both tabs return to revi
 
 ## Reviewing leftovers
 
-After a deep scan, present the full list for review by default. Preselect strong matches and keep uncertain results visible and unchecked. A high score can recommend an item for review. Skipping review requires every result to qualify for an automatic cleanup option the user has enabled. If any item needs a decision, show all results together before removing anything.
+After a deep scan, present the full list for review by default. Preselect strong matches with direct ownership evidence. Keep uncertain results visible and unchecked, even when their score is high. Skipping review requires every result to qualify for an automatic cleanup option the user has enabled. If any item needs a decision, show all results together before removing anything.
 
 A folder stands for its entire contents. The title shows the checked count. Click a checkbox or press Space to change a selection. Cancel has initial focus. Empty selections cannot be removed.
 

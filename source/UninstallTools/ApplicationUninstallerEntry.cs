@@ -241,6 +241,17 @@ namespace UninstallTools
             }
         }
 
+        // A factory may return the same object every time. Merging another source
+        // into it would turn that source's fields into inputs of the next scan.
+        internal ApplicationUninstallerEntry ForDiscovery()
+        {
+            var row = (ApplicationUninstallerEntry)MemberwiseClone();
+            row.StoredNote = row.MergedNoteId = null;
+            row.StartupEntries = [];
+            row.BeginDiscovery();
+            return row;
+        }
+
         internal void BeginDiscovery()
         {
             ResetDerivedCommands();

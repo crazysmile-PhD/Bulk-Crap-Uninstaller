@@ -71,9 +71,9 @@ public sealed class ReusedQuietCommandTests
     {
         var row = Scan(new() { DisplayName = "Fixture", UninstallerKind = UninstallerType.Nsis, UninstallString = Marker("a", false) });
         Assert.IsTrue(row.HasGeneratedQuietCommand);
-        Scan(row, false);
+        row = Scan(row, false);
         Assert.IsNull(row.QuietUninstallString);
-        Scan(row);
+        row = Scan(row);
         var vendorCommand = row.QuietUninstallString;
         Assert.IsNotNull(vendorCommand);
         row.QuietUninstallString = vendorCommand;
@@ -111,6 +111,27 @@ public sealed class ReusedQuietCommandTests
         Assert.IsEmpty(start.ArgumentList);
     }
 
+    [TestMethod, TestCategory("BCU-99")]
+    public void RemovedSourceCannotLeaveItsCommandOnTheRemainingApplication()
+    {
+        var directory = _root.CreateSubdirectory("shared").FullName;
+        var first = new ApplicationUninstallerEntry { DisplayName = "Product", InstallLocation = directory };
+        var second = new ApplicationUninstallerEntry
+        {
+            DisplayName = first.DisplayName, InstallLocation = directory, UninstallString = Marker("shared"), RatingId = "secondary"
+        };
+        var merged = ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, new ApplicationDiscoveryOptions
+        {
+            LoadIcons = false, ScanRegistry = false, ScanDrives = false, StartupSources = []
+        }, [new Source(first), new Source(second)], e => throw e).Single();
+        Assert.AreEqual(second.UninstallString, merged.UninstallString);
+        Assert.IsNull(first.UninstallString);
+        var remaining = Scan(first);
+        Assert.AreNotEqual(second.UninstallString, remaining.UninstallString);
+        Assert.AreNotEqual(second.GetCacheId(), remaining.GetCacheId());
+        Assert.AreEqual(second.UninstallString, merged.UninstallString);
+    }
+
     [TestMethod]
     [TestCategory("BCU-99")]
     public void AllInferredKindsExpireWithTheirCommand()
@@ -118,7 +139,8 @@ public sealed class ReusedQuietCommandTests
         var app = Scan(new() { DisplayName = "Fixture", UninstallString = "powershell.exe -NoProfile" });
         Assert.AreEqual(UninstallerType.PowerShell, app.UninstallerKind);
         app.UninstallString = Marker("new");
-        Assert.AreEqual(UninstallerType.InnoSetup, Scan(app).UninstallerKind);
+        app = Scan(app);
+        Assert.AreEqual(UninstallerType.InnoSetup, app.UninstallerKind);
         Assert.IsTrue(app.HasGeneratedQuietCommand);
     }
 
@@ -135,14 +157,15 @@ public sealed class ReusedQuietCommandTests
         if (vendor) app.QuietUninstallString = quiet;
         var marker = Path.ChangeExtension(command.Trim('"'), ".dat");
         File.Delete(marker);
-        Scan(app);
+        app = Scan(app);
         Assert.AreEqual(UninstallerType.Unknown, app.UninstallerKind);
         Assert.IsFalse(app.HasGeneratedQuietCommand);
         Assert.AreEqual(vendor ? quiet : null, app.QuietUninstallString);
         Assert.AreEqual(vendor, app.QuietUninstallPossible);
         Assert.IsNull(app.InstallLocation);
         File.WriteAllText(marker, "");
-        Assert.AreEqual(UninstallerType.InnoSetup, Scan(app).UninstallerKind);
+        app = Scan(app);
+        Assert.AreEqual(UninstallerType.InnoSetup, app.UninstallerKind);
         Assert.AreEqual(!vendor, app.HasGeneratedQuietCommand);
     }
 
@@ -160,7 +183,7 @@ public sealed class ReusedQuietCommandTests
         Assert.AreEqual(original, app.InstallLocation);
         app.QuietUninstallString = second;
         Assert.AreEqual(confirmed ? original : null, app.InstallLocation);
-        Scan(app);
+        app = Scan(app);
         Assert.AreEqual(confirmed ? original : Path.GetDirectoryName(second.Trim('"')), app.InstallLocation);
         Assert.AreEqual(confirmed ? original : null, app.ConfirmedInstallLocation);
         Assert.IsFalse(app.CanUninstallInteractively);
