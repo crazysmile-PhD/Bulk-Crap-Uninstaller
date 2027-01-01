@@ -103,7 +103,6 @@ namespace BulkCrapUninstaller.Controls
 
                 CurrentListFileName = fileName;
                 uninstallListEditor1.CurrentList = result;
-                UnsavedChanges = false;
             }
             catch (Exception ex) when (Klocman.ExternalFailure.Path(ex) || ex is InvalidDataException)
             {

@@ -39,15 +39,8 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
         internal void ShowValidation() => filterEditor.ShowValidation();
 
-        private Filter? CurrentlySelected
-        {
-            get
-            {
-                if (listView1.SelectedItems.Count <= 0)
-                    return null;
-                return listView1.SelectedItems[0].Tag as Filter;
-            }
-        }
+        private ListViewItem? SelectedRow => listView1.SelectedItems.Count == 0 ? null : listView1.SelectedItems[0];
+        private Filter? CurrentlySelected => SelectedRow?.Tag as Filter;
 
         public event EventHandler? CurrentListChanged;
 
@@ -147,11 +140,7 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
         private void RefreshSelectedFilter()
         {
-            if (listView1.SelectedItems.Count <= 0)
-                return;
-
-            var item = listView1.SelectedItems[0];
-            if (CurrentlySelected is not { } tag) return;
+            if (SelectedRow is not { Tag: Filter tag } item) return;
 
             item.SubItems[0].Text = tag.Name;
             item.SubItems[1].Text = FilterType(tag.Exclude);
@@ -161,14 +150,9 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
         private void listBox1_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (listBoxConditions.SelectedItem is not FilterCondition item)
-            {
-                filterEditor.TargetFilterCondition = null;
-            }
-            else if (!ReferenceEquals(filterEditor.TargetFilterCondition, item))
-            {
-                filterEditor.TargetFilterCondition = item;
-            }
+            var condition = listBoxConditions.SelectedItem as FilterCondition;
+            if (!ReferenceEquals(filterEditor.TargetFilterCondition, condition))
+                filterEditor.TargetFilterCondition = condition;
         }
 
         private void toolStripButtonAddCondition_Click(object? sender, EventArgs e)

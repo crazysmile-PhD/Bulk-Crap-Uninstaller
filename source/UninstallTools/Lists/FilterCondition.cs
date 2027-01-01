@@ -145,8 +145,8 @@ public sealed class FilterCondition : ITestEntry, ICloneable
             return text.Equals(FilterText, StringComparison.OrdinalIgnoreCase);
 
         return ProcessStartCommand.TryParse(FilterText, out var rule) &&
-            ProcessStartCommand.TryParse(text, out var candidate) && rule.Arguments == candidate.Arguments &&
-            Uninstaller.UninstallManager.SameExecutable(rule.FileName, candidate.FileName);
+            ProcessStartCommand.TryParse(text, out var candidate) &&
+            Uninstaller.UninstallManager.SameCommand(rule, candidate);
     }
 
     private bool Matches(string text)

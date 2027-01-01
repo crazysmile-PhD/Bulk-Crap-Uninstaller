@@ -105,11 +105,12 @@ namespace UninstallTools.Uninstaller
             return file == null ? null : new ProcessStartInfo(file, parsed.Arguments) { UseShellExecute = false };
         }
 
-        internal static bool SameExecutable(string left, string right)
+        internal static bool SameCommand(ProcessStartCommand left, ProcessStartCommand right)
         {
-            if (string.Equals(left, right, StringComparison.OrdinalIgnoreCase)) return true;
-            var first = PathTools.NormalizeFilesystemPathForComparison(ResolveExecutablePath(left, true));
-            var second = PathTools.NormalizeFilesystemPathForComparison(ResolveExecutablePath(right, true));
+            if (left.Arguments != right.Arguments) return false;
+            if (string.Equals(left.FileName, right.FileName, StringComparison.OrdinalIgnoreCase)) return true;
+            var first = PathTools.NormalizeFilesystemPathForComparison(ResolveExecutablePath(left.FileName, true));
+            var second = PathTools.NormalizeFilesystemPathForComparison(ResolveExecutablePath(right.FileName, true));
             return first != null && string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
         }
 
