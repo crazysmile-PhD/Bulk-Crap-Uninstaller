@@ -75,8 +75,8 @@ internal sealed class ProfileFile : IJunkSource
         try
         {
             var files = new List<FileSystemJunk>();
-            foreach (var (path, config, digest) in FirefoxProfile.Find(install, local, roaming, budget))
-                Add(files, app, path, digest, () => FirefoxProfile.Ready(config, install, path));
+            foreach (var (path, config, digest, registry) in FirefoxProfile.Find(install, local, roaming, budget))
+                Add(files, app, path, digest, () => FirefoxProfile.Ready(config, install, path, registry));
             return files;
         }
         catch (Exception error) when (!budget.Exhausted && ExternalFailure.Path(error))

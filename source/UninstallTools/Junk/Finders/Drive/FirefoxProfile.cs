@@ -16,8 +16,24 @@ internal static class FirefoxProfile
     private const string RemoteSettings = @"storage\permanent\chrome\idb\3870112724rsegmnoittet-es.sqlite";
     private static readonly JsonDocumentOptions Strict = new() { MaxDepth = 32, AllowDuplicateProperties = false };
 
-    internal static IEnumerable<(string Path, string Config, byte[] Digest)> Find(string install, string local, string roaming,
-        ScanBudget budget)
+    private const int MaxRegistryBytes = 4 * 1024 * 1024;
+
+    // One snapshot per profile. The digest binds every package to the exact registration
+    // (including id, path, version and signed state) that passed the scanner's checks.
+    internal sealed class ExtensionRegistry(string path, FileSystemGuard.Identity identity, byte[] digest)
+    {
+        internal bool Matches()
+        {
+            if (!Eligible(path, MaxRegistryBytes)) return false;
+            using var held = File.OpenRead(path);
+            return held.Length is > 0 and <= MaxRegistryBytes && ChromiumCodeCache.SingleLink(held) &&
+                   FileSystemGuard.ReadIdentity(path, false) == identity &&
+                   digest.AsSpan().SequenceEqual(SHA256.HashData(held));
+        }
+    }
+
+    internal static IEnumerable<(string Path, string Config, byte[] Digest, ExtensionRegistry? Registry)> Find(
+        string install, string local, string roaming, ScanBudget budget)
     {
         var profiles = Path.Combine(roaming, @"Mozilla\Firefox\Profiles");
         if (!Directory.Exists(profiles) || FileSystemGuard.HasLink(profiles)) yield break;
@@ -26,12 +42,18 @@ internal static class FirefoxProfile
             var root = profile.FullName;
             var config = Path.Combine(root, "compatibility.ini");
             if (!FirefoxCache.Owned(config, install) || !Idle(root)) continue;
-            foreach (var file in Files(root, budget)) yield return (file.Path, config, file.Digest);
+            foreach (var file in Files(root, budget)) yield return (file.Path, config, file.Digest, null);
+
+            var registry = Path.Combine(root, "extensions.json");
+            if (Eligible(registry, MaxRegistryBytes))
+                foreach (var file in Extensions(registry, root, budget))
+                    yield return (file.Path, config, file.Digest, file.Registry);
         }
     }
 
-    internal static bool Ready(string config, string install, string path) =>
+    internal static bool Ready(string config, string install, string path, ExtensionRegistry? registry = null) =>
         FirefoxCache.Owned(config, install) && Idle(Path.GetDirectoryName(config)!) &&
+        (!path.EndsWith(".xpi", StringComparison.OrdinalIgnoreCase) || registry?.Matches() == true) &&
         (!path.EndsWith(".sqlite", StringComparison.OrdinalIgnoreCase) || NoWrites(path));
 
     private static bool Idle(string root)
@@ -105,10 +127,6 @@ internal static class FirefoxProfile
                     yield return (path, digest);
             }
         }
-
-        var registry = Path.Combine(root, "extensions.json");
-        if (Eligible(registry, 4 * 1024 * 1024))
-            foreach (var file in Extensions(registry, root, budget)) yield return file;
     }
 
     private static bool Preferences(string path)
@@ -145,13 +163,17 @@ internal static class FirefoxProfile
         row.TryGetProperty(name, out var property) && property.ValueKind == JsonValueKind.String
             ? property.GetString() : null;
 
-    private static List<(string Path, byte[] Digest)> Extensions(string registry, string root, ScanBudget budget)
+    private static List<(string Path, byte[] Digest, ExtensionRegistry Registry)> Extensions(
+        string registry, string root, ScanBudget budget)
     {
-        List<(string Path, byte[] Digest)> result = [];
+        List<(string Path, byte[] Digest, ExtensionRegistry Registry)> result = [];
         try
         {
             using var held = File.OpenRead(registry);
-            if (held.Length > 4 * 1024 * 1024) return [];
+            if (held.Length is <= 0 or > MaxRegistryBytes || !ChromiumCodeCache.SingleLink(held) ||
+                FileSystemGuard.ReadIdentity(registry, false) is not { } identity) return [];
+            var snapshot = new ExtensionRegistry(registry, identity, SHA256.HashData(held));
+            held.Position = 0;
             using var doc = JsonDocument.Parse(held, Strict);
             if (doc.RootElement.ValueKind != JsonValueKind.Object ||
                 !doc.RootElement.TryGetProperty("addons", out var addons) || addons.ValueKind != JsonValueKind.Array) return [];
@@ -167,7 +189,7 @@ internal static class FirefoxProfile
                     !Eligible(path, 16 * 1024 * 1024)) continue;
                 budget.Count(new FileInfo(path).Length);
                 if (Validated(path, 16 * 1024 * 1024, p => PackagedExtension(p, id, version)) is { } digest)
-                    result.Add((path, digest));
+                    result.Add((path, digest, snapshot));
             }
         }
         catch (Exception ex) when (!budget.Exhausted && (ExternalFailure.Path(ex) || ex is JsonException or InvalidDataException))

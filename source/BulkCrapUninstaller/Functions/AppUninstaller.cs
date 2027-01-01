@@ -360,7 +360,12 @@ namespace BulkCrapUninstaller.Functions
             if (selectedJunk.Count == 0) return [];
             var paths = selectedJunk.OfType<FileSystemJunk>().Select(item => item.Path.FullName).ToArray();
             if (paths.Length != 0 && !CheckRunningApps(token => RunningApplications.Find(paths, false, token))) return [];
-            if (!review.TryBeginRemoval(_listView.Snapshot, selectedJunk, _listView.InvalidateInventory)) return [];
+            if (!review.TryBeginRemoval(_listView.Snapshot, selectedJunk, _listView.InvalidateInventory))
+            {
+                // Evidence can change while the selection or running apps are being reviewed.
+                MessageBoxes.IncompleteScan(false, review.Warnings);
+                return [];
+            }
             ActivityHistory.Current.Record(ReportActivity.RemoveLeftovers);
 
             CleanupOutcome? outcome = null;

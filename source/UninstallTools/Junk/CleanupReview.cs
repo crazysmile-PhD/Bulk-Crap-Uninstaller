@@ -166,7 +166,12 @@ public sealed class CleanupReview
 
         foreach (var member in group)
         {
-            if (!_execution.Allows(member)) throw new IOException($"This item is shared or protected: {member.GetDisplayName()}");
+            if (!_execution.Allows(member))
+            {
+                if (member.Source is ProfileFile)
+                    throw new IOException($"Cannot verify this profile file. Scan again: {member.GetDisplayName()}");
+                throw new IOException($"This item is shared or protected: {member.GetDisplayName()}");
+            }
             if (member is FileSystemJunk path)
             {
                 path.ValidateForRemoval();
