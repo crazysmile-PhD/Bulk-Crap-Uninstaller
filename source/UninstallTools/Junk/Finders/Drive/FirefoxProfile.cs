@@ -177,16 +177,9 @@ internal static class FirefoxProfile
             using var doc = JsonDocument.Parse(held, Strict);
             if (doc.RootElement.ValueKind != JsonValueKind.Object ||
                 !doc.RootElement.TryGetProperty("addons", out var addons) || addons.ValueKind != JsonValueKind.Array) return [];
-            foreach (var addOn in addons.EnumerateArray())
+            foreach (var (path, id, version) in RegisteredExtensions(root, addons))
             {
-                if (Text(addOn, "type") != "extension" || Text(addOn, "location") != "app-profile" ||
-                    Text(addOn, "id") is not { Length: > 0 and < 200 } id || Path.GetFileName(id) != id ||
-                    id.Contains(':', StringComparison.Ordinal) ||
-                    !addOn.TryGetProperty("signedState", out var signed) || signed.ValueKind != JsonValueKind.Number ||
-                    !signed.TryGetInt32(out var state) || state != 2 || Text(addOn, "version") is not { } version) continue;
-                var path = Path.Combine(root, "extensions", id + ".xpi");
-                if (!string.Equals(Text(addOn, "path"), path, StringComparison.OrdinalIgnoreCase) ||
-                    !Eligible(path, 16 * 1024 * 1024)) continue;
+                if (!Eligible(path, 16 * 1024 * 1024)) continue;
                 budget.Count(new FileInfo(path).Length);
                 if (Validated(path, 16 * 1024 * 1024, p => PackagedExtension(p, id, version)) is { } digest)
                     result.Add((path, digest, snapshot));
@@ -197,6 +190,41 @@ internal static class FirefoxProfile
             return [];
         }
         return result;
+    }
+
+    // Resolve all claims before opening any XPI. Keep conflicts in the map so a later
+    // matching row cannot restore eligibility. Unrelated installations may share an id.
+    private static IEnumerable<(string Path, string Id, string Version)> RegisteredExtensions(
+        string root, JsonElement addons)
+    {
+        var packages = new Dictionary<string, (string Id, string Version)?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var addOn in addons.EnumerateArray())
+        {
+            var claimed = Text(addOn, "path");
+            if (Text(addOn, "location") != "app-profile" ||
+                Text(addOn, "id") is not { Length: > 0 and < 200 } id || Path.GetFileName(id) != id ||
+                id.Contains(':', StringComparison.Ordinal))
+            {
+                if (claimed != null) packages[claimed] = null;
+                continue;
+            }
+
+            var path = Path.Combine(root, "extensions", id + ".xpi");
+            if (!string.Equals(claimed, path, StringComparison.OrdinalIgnoreCase) ||
+                Text(addOn, "type") != "extension" || Text(addOn, "version") is not { } version ||
+                !addOn.TryGetProperty("signedState", out var signed) || signed.ValueKind != JsonValueKind.Number ||
+                !signed.TryGetInt32(out var state) || state != 2 ||
+                (packages.TryGetValue(path, out var prior) && prior != (id, version)))
+            {
+                packages[path] = null;
+                if (claimed != null) packages[claimed] = null;
+                continue;
+            }
+            packages[path] = (id, version);
+        }
+
+        foreach (var (path, package) in packages)
+            if (package is { } valid) yield return (path, valid.Id, valid.Version);
     }
 
     private static bool PackagedExtension(string path, string id, string version)

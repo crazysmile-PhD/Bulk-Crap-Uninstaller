@@ -87,10 +87,9 @@ public sealed class FirefoxProfileTests
         Assert.IsEmpty(Find());
     }
 
-    private string CreateRegisteredPackage()
+    private string CreateRegisteredPackage(string id = "sample@example.test")
     {
         var folder = Directory.CreateDirectory(Path.Combine(Profile, "extensions"));
-        const string id = "sample@example.test";
         var path = Path.Combine(folder.FullName, id + ".xpi");
         var registration = new { id, path, location = "app-profile", type = "extension", version = "1", signedState = 2 };
         File.WriteAllText(Path.Combine(Profile, "extensions.json"), JsonSerializer.Serialize(new { addons = new[] { registration } }));
@@ -105,6 +104,48 @@ public sealed class FirefoxProfileTests
                 "Manifest-Version: 1.0\n\nName: manifest.json\nSHA256-Digest: " + hash + "\n\n"));
         }
         return path;
+    }
+
+    [TestMethod]
+    [TestCategory("RefactorRegression")]
+    [TestCategory("BCU-85")]
+    [DataRow("unsigned", true)]
+    [DataRow("unsigned", false)]
+    [DataRow("version", false)]
+    [DataRow("path", false)]
+    [DataRow("alias", false)]
+    [DataRow("duplicate", false)]
+    [DataRow("other location", false)]
+    public void ResolveAllClaimsForEachPackageBeforeOfferingIt(string conflict, bool reverse)
+    {
+        const string id = "sample@example.test";
+        var path = CreateRegisteredPackage(id);
+        var other = CreateRegisteredPackage("other@example.test");
+        var original = new { id, path, location = "app-profile", type = "extension", version = "1", signedState = 2 };
+        var peer = original with { id = "other@example.test", path = other };
+        var extra = conflict switch
+        {
+            "unsigned" => original with { signedState = 0 },
+            "version" => original with { version = "2" },
+            "path" => original with { path = path + ".old" },
+            "alias" => original with { id = "alias@example.test" },
+            "duplicate" => original with { path = path.ToUpperInvariant() },
+            _ => original with { location = "app-system-defaults", path = path + ".system" }
+        };
+        var addons = reverse ? new[] { extra, peer, original } : [original, peer, extra];
+        File.WriteAllText(Path.Combine(Profile, "extensions.json"), JsonSerializer.Serialize(new { addons }));
+
+        var app = new ApplicationUninstallerEntry
+        {
+            DisplayName = "Firefox", IsRegistered = true, RegistryPath = new ReinstalledProduct().FullName
+        };
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => ProfileFile.Firefox(app, Install, _root.FullName,
+            _root.FullName, ScanBudget.FileTree()), afterUninstall: true);
+        var expected = conflict is "duplicate" or "other location" ? new[] { path, other } : [other];
+        CollectionAssert.AreEquivalent(expected, review.AutomaticItems.Select(i => i.GetDisplayName()).ToArray());
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, review.AutomaticItems, () => { }));
+        Assert.IsTrue(File.Exists(path));
     }
 
     [TestMethod]
