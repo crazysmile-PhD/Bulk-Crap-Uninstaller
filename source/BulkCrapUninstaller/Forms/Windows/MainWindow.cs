@@ -470,13 +470,6 @@ namespace BulkCrapUninstaller.Forms
             settings.Subscribe(RefreshList, x => x.FilterShowProtected, this);
             settings.Subscribe(RefreshList, x => x.FilterShowStoreApps, this);
             settings.Subscribe(RefreshList, x => x.FilterShowWinFeatures, this);
-
-            settings.Subscribe((sender, args) =>
-            {
-                if (_listView.CheckIsAppDisposed()) return;
-
-                uninstallerObjectListView.SetColumnAvailable(olvColumnRating, args.NewValue);
-            }, x => x.MiscUserRatings, this);
         }
 
         private void RefreshSidebarVisibility(object? sender, EventArgs e)

@@ -36,9 +36,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             SetupListView();
 
             RatingManagerWrapper = new RatingManagerWrapper();
-            RatingManagerWrapper.InitializeRatingColumn(_reference.olvColumnRating, _reference.uninstallerObjectListView);
-
-            _settings.Subscribe((sender, args) => RatingManagerWrapper.InitializeRatings(), x => x.MiscUserRatings, this);
+            RatingManagerWrapper.BindRatingColumn(_reference.olvColumnRating, _listView, _settings, this);
         }
 
         public UninstallList? FilteringOverride
