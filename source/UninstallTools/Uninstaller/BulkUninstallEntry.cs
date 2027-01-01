@@ -75,19 +75,6 @@ namespace UninstallTools.Uninstaller
 
         public ApplicationUninstallerEntry UninstallerEntry { get; }
 
-        private void Reset()
-        {
-            lock (_operationLock)
-            {
-                if (IsRunning) return;
-                CurrentError = null;
-                _stopWaiting = false;
-                _retry = false;
-                Finished = false;
-                CurrentStatus = UninstallStatus.Waiting;
-            }
-        }
-
         public bool CanRunInteractively =>
             (CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Failed or UninstallStatus.Skipped) &&
             !IsRunning && UninstallerEntry.CanUninstallInteractively;
@@ -98,13 +85,19 @@ namespace UninstallTools.Uninstaller
             CurrentStatus == UninstallStatus.Failed && IsSilentPossible && CanRunInteractively &&
             UninstallerEntry.Package == null && !UninstallManager.UsesStoreHelper(UninstallerEntry.UninstallerKind);
 
-        public bool TryQueueInteractive()
+        public bool TryQueueInteractive() => TryQueueInteractive(requireAlternative: false);
+
+        internal bool TryQueueInteractive(bool requireAlternative)
         {
             lock (_operationLock)
             {
-                if (!CanRunInteractively) return false;
+                if (requireAlternative ? !CanRetryInDifferentMode : !CanRunInteractively) return false;
                 _silent = false;
-                Reset();
+                _retry = false;
+                _stopWaiting = false;
+                CurrentError = null;
+                Finished = false;
+                CurrentStatus = UninstallStatus.Waiting;
             }
             Changed?.Invoke();
             return true;

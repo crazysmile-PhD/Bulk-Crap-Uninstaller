@@ -225,15 +225,12 @@ namespace BulkCrapUninstaller.Forms
                 var failedSilent = _currentTargetStatus.AllUninstallersList
                     .Where(x => x.CanRetryInDifferentMode)
                     .ToList();
-                if (failedSilent.Count > 0 && _actions.Retry(this, failedSilent.Select(x => x.UninstallerEntry.DisplayName)))
+                if (failedSilent.Count > 0 && _actions.Retry(this, failedSilent.Select(x => x.UninstallerEntry.DisplayName))
+                    && !IsDisposed && _currentTargetStatus.FinishedRun == run && QueueInteractive(failedSilent, run))
                 {
-                    if (!IsDisposed && _currentTargetStatus.FinishedRun == run &&
-                        QueueInteractive(failedSilent.Where(x => x.CanRetryInDifferentMode)))
-                    {
-                        objectListView1.Rebuild();
-                        _currentTargetStatus.Start();
-                        return;
-                    }
+                    objectListView1.Rebuild();
+                    _currentTargetStatus.Start();
+                    return;
                 }
             }
 
@@ -345,28 +342,35 @@ namespace BulkCrapUninstaller.Forms
         private void toolStripButtonFolderOpen_Click(object? sender, EventArgs e) =>
             InventoryFolders.Open(SelectedUninstallerEntries.Select(x => x.InstallLocation));
 
-        private bool QueueInteractive(IEnumerable<BulkUninstallEntry> entries)
+        private bool QueueInteractive(IEnumerable<BulkUninstallEntry> entries, long? retryRun = null)
         {
-            if (_currentTargetStatus.Aborted) return false;
-            var ready = entries.Where(entry => entry.CanRunInteractively).ToArray();
+            var task = _currentTargetStatus;
+            if (task.Aborted) return false;
+            var run = retryRun ?? task.CurrentRun;
+            var ready = entries.Where(entry => retryRun.HasValue
+                ? entry.CanRetryInDifferentMode : entry.CanRunInteractively).ToArray();
             if (ready.Length == 0) return false;
-            if (_currentTargetStatus.Finished && !_currentTargetStatus.Configuration.Simulate &&
+            if (task.Finished && !task.Configuration.Simulate &&
                 !_checkBeforeRetry(ready.Select(entry => entry.UninstallerEntry).ToArray())) return false;
-            var queued = false;
-            foreach (var entry in ready)
-                queued |= entry.TryQueueInteractive();
-            return queued;
+            return !IsDisposed && !Disposing && task.TryQueueInteractive(run, ready, retryRun.HasValue);
+        }
+
+        private List<BulkUninstallEntry> NonRunningEntries(IEnumerable<BulkUninstallEntry> entries)
+        {
+            var selected = new List<BulkUninstallEntry>();
+            var running = new List<string>();
+            foreach (var entry in entries)
+            {
+                if (entry.IsRunning) running.Add(entry.UninstallerEntry.DisplayName);
+                else selected.Add(entry);
+            }
+            if (running.Count > 0) MessageBoxes.ForceRunUninstallFailedError(this, running.Order());
+            return selected;
         }
 
         private void toolStripButtonRun_Click(object? sender, EventArgs e)
         {
-            var selected = SelectedTaskEntries.ToList();
-            var running = selected.Where(x => x.IsRunning).ToList();
-            if (running.Count != 0)
-                MessageBoxes.ForceRunUninstallFailedError(this,
-                    running.Select(x => x.UninstallerEntry.DisplayName).OrderBy(x => x));
-
-            if (!QueueInteractive(selected.Except(running))) return;
+            if (!QueueInteractive(NonRunningEntries(SelectedTaskEntries))) return;
             OnTaskUpdated();
 
             if (_currentTargetStatus.Finished)
@@ -419,16 +423,7 @@ namespace BulkCrapUninstaller.Forms
 
         private void ReviewEntries(IReadOnlyCollection<BulkUninstallEntry> entries)
         {
-            var targetGroups = entries.GroupBy(x => x.IsRunning).ToList();
-            var running = targetGroups.SingleOrDefault(x => x.Key);
-            var notRunning = targetGroups.SingleOrDefault(x => !x.Key);
-
-            if (running != null && running.Any())
-                MessageBoxes.ForceRunUninstallFailedError(this,
-                    running.Select(x => x.UninstallerEntry.DisplayName).OrderBy(x => x));
-
-            if (notRunning == null || !notRunning.Any()) return;
-            var selected = notRunning.ToList();
+            var selected = NonRunningEntries(entries);
             var vendorEntries = selected.Where(entry => entry.UninstallerEntry.UninstallerKind is
                 UninstallerType.Steam or UninstallerType.Oculus).ToList();
             if (vendorEntries.Count > 0 && !MessageBoxes.ConfirmVendorCleanup(vendorEntries))

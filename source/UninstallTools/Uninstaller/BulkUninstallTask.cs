@@ -59,6 +59,20 @@ namespace UninstallTools.Uninstaller
             }
         }
 
+        // A retry approval belongs to the run that prompted it. The process check can
+        // pump messages, so recheck the run and the actual mode at queue admission.
+        internal bool TryQueueInteractive(long run, BulkUninstallEntry[] entries, bool requireAlternative)
+        {
+            lock (_operationLock)
+            {
+                if (_disposed || _aborted || _queuePaused || _run != run) return false;
+                var queued = false;
+                foreach (var entry in entries)
+                    queued |= entry.TryQueueInteractive(requireAlternative);
+                return queued;
+            }
+        }
+
         public BulkUninstallConfiguration Configuration { get; }
 
         public bool Finished => _finished;
