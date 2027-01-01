@@ -192,7 +192,9 @@ public sealed class FolderRemovalTests
     }
 
     [TestMethod]
-    public void ExcludedFilesArePreservedAndPartialRemovalIsNotSuccess()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ExcludedFilesArePreservedAndPartialRemovalIsNotSuccess(bool sharedReader)
     {
         var folder = _root.CreateSubdirectory("data");
         var keep = Path.Combine(folder.FullName, "personal.txt");
@@ -203,9 +205,23 @@ public sealed class FolderRemovalTests
         Assert.AreEqual(10L, plan.Root.Bytes);
         plan.Root.Children.Single().Children.Single(x => x.Info.FullName == keep).Select(false);
         Assert.IsFalse(plan.Root.Selected);
+        using var held = sharedReader
+            ? new StreamReader(File.Open(remove, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            : null;
         Assert.AreEqual(FolderRemoval.PartialExitCode, plan.DeleteSelected());
-        Assert.IsTrue(File.Exists(keep));
-        Assert.IsFalse(File.Exists(remove));
+        Assert.AreEqual(1, plan.RemovedCount);
+        Assert.AreEqual("keep", File.ReadAllText(keep));
+        if (held != null) Assert.AreEqual("delete", held.ReadToEnd());
+
+        // A shared reader can keep the name visible while deletion is pending.
+        // Neither a deleted nor a pending file should admit a new reader.
+        try
+        {
+            using var reopened = File.OpenRead(remove);
+            Assert.Fail("The selected file can still be opened.");
+        }
+        catch (FileNotFoundException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     [TestMethod]
