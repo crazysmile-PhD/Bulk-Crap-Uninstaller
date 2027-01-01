@@ -78,13 +78,16 @@ public sealed class ApplicationUninstallerFactoryCache(string filename) : IAppli
         }
     }
 
-    public void Save(IEnumerable<ApplicationUninstallerEntry> inventory)
+    public void Save(IEnumerable<ApplicationUninstallerEntry> inventory) => Save(inventory, CancellationToken.None);
+
+    public void Save(IEnumerable<ApplicationUninstallerEntry> inventory, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(inventory);
         lock (_sync)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (_retired) return;
-            Write(Index(Snapshot(inventory)));
+            Write(Index(Snapshot(inventory)), cancellationToken);
         }
     }
 
@@ -105,7 +108,7 @@ public sealed class ApplicationUninstallerFactoryCache(string filename) : IAppli
         }
     }
 
-    private void Write(Dictionary<CacheKey, DisplayMetadata> next, CancellationToken token = default)
+    private void Write(Dictionary<CacheKey, DisplayMetadata> next, CancellationToken token)
     {
         LocalFile.Replace(filename, file =>
         {

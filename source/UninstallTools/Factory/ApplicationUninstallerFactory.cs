@@ -197,7 +197,7 @@ namespace UninstallTools.Factory
                 {
                     try
                     {
-                        appInfoCache.Save(results);
+                        appInfoCache.Save(results, cancellationToken);
                     }
                     catch (SystemException e) when (e is not OperationCanceledException)
                     {

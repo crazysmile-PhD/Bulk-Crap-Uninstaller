@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
@@ -121,6 +122,43 @@ public sealed class ContendedPublicationTests
         Assert.IsNotNull(replaced);
         Assert.AreEqual("independent file", File.ReadAllText(replaced));
         Assert.AreEqual("original", new CustomNotesManager(Target).Load()["id"]);
+    }
+
+    private sealed class InventorySource(ApplicationUninstallerEntry entry) : IIndependantUninstallerFactory
+    {
+        public string DisplayName => "Fixture";
+        public IList<ApplicationUninstallerEntry> GetUninstallerEntries(ListGenerationProgress.ListGenerationCallback callback) => [entry];
+    }
+
+    [TestMethod]
+    [TestCategory("BCU-110")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void FullDiscoveryPublishesOnlyAnAcceptedCacheReplacement(bool stop)
+    {
+        var cache = new ApplicationUninstallerFactoryCache(Target);
+        var original = new ApplicationUninstallerEntry { CacheIdOverride = "old" };
+        var incoming = new ApplicationUninstallerEntry { CacheIdOverride = "new", DisplayName = "Fixture" };
+        cache.Save([original]);
+        using var cancel = new CancellationTokenSource();
+        var options = new ApplicationDiscoveryOptions
+        {
+            AppInfoCache = cache, LoadIcons = false, ScanRegistry = false, ScanDrives = false, StartupSources = []
+        };
+        void Update() => Publish(() => ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, options,
+            [new InventorySource(incoming)], e => throw e, cancel.Token), () => { if (stop) cancel.Cancel(); });
+
+        if (stop) Assert.AreEqual(cancel.Token, Assert.Throws<OperationCanceledException>(Update).CancellationToken);
+        else Update();
+
+        var reopened = new ApplicationUninstallerFactoryCache(Target);
+        reopened.Read();
+        foreach (var source in new[] { cache, reopened })
+        {
+            Assert.AreEqual(stop, source.TryApply(original));
+            Assert.AreEqual(!stop, source.TryApply(incoming));
+        }
+        Assert.HasCount(1, _root.GetFiles());
     }
 
     [TestMethod]
