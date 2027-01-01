@@ -68,6 +68,43 @@ public sealed class DesktopFilterTests
     }
 
     [TestMethod]
+    public void BasicExclusionsAreIndependentOfEveryEditableCopy()
+    {
+        var settings = new Settings();
+        ListFilterPreset.Everything.ApplyTo(settings);
+        var filter = new DesktopFilter(settings);
+        App[] rows =
+        [
+            new() { Publisher = "MICROSOFT Corp" },
+            new() { UninstallerKind = UninstallerType.StoreApp },
+            new() { UninstallerKind = UninstallerType.WindowsFeature },
+            new() { IsOrphaned = true },
+            new() { IsProtected = true },
+            new() { SystemComponent = true },
+            new() { IsUpdate = true }
+        ];
+        for (var mask = 0; mask < 128; mask++)
+        {
+            settings.FilterHideMicrosoft = (mask & 1) != 0;
+            settings.FilterShowStoreApps = (mask & 2) == 0;
+            settings.FilterShowWinFeatures = (mask & 4) == 0;
+            settings.AdvancedDisplayOrphans = (mask & 8) == 0;
+            settings.FilterShowProtected = (mask & 16) == 0;
+            settings.FilterShowSystemComponents = (mask & 32) == 0;
+            settings.FilterShowUpdates = (mask & 64) == 0;
+            var advanced = new DesktopFilter(settings) { Advanced = new UninstallList(filter.GenerateEquivalentFilter()) };
+            for (var i = 0; i < rows.Length; i++)
+            {
+                var show = (mask & (1 << i)) == 0;
+                Assert.AreEqual(show, filter.Matches(rows[i]));
+                Assert.AreEqual(show, advanced.Matches(rows[i]));
+            }
+            foreach (var rule in advanced.Advanced.Filters)
+                rule.ComparisonEntries.Single().InvertResults = true;
+        }
+    }
+
+    [TestMethod]
     public void OnlyAnEnabledEmptyEditorIsUnrestrictedAndItNeverAuthorizesAnUninstallList()
     {
         var app = new App { DisplayName = "visible" };

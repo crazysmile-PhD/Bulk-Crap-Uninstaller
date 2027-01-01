@@ -47,6 +47,35 @@ public sealed class ModelListTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void AStaleMenuCannotFilterAHiddenColumnOrReplacementInventory(bool replace)
+    {
+        using var form = new Form { ShowInTaskbar = false, Opacity = 0 };
+        using var list = new ModelListView<App> { Dock = DockStyle.Fill, ShowGroups = false };
+        var column = new ModelColumn<App> { Text = Klocman.Properties.Localisation.FileInfo_ProductName, Value = app => app.Name };
+        list.AllColumns.Add(new ModelColumn<App> { Value = app => app.Size });
+        list.AllColumns.Add(column);
+        list.RebuildColumns();
+        form.Controls.Add(list);
+        form.Show();
+        list.SetObjects([new App("A"), new App("B")]);
+        using var menu = list.CreateHeaderMenu(column);
+        menu.Show(list, new Point(10, 10));
+        var filter = (ToolStripMenuItem)menu.Items[0];
+        filter.ShowDropDown();
+        var choices = (CheckedListBox)filter.DropDownItems.OfType<ToolStripControlHost>().Single().Control;
+        choices.SetItemChecked(1, false);
+        if (replace) list.SetObjects([new App("C"), new App("D")]);
+        else list.SetColumnAvailable(column, false);
+        filter.DropDownItems[2].PerformClick();
+        Assert.IsNull(list.Rows.GetFilter(column));
+        Assert.HasCount(2, list.Rows.Visible);
+        list.Dispose();
+        Assert.IsTrue(choices.IsDisposed);
+    }
+
+    [TestMethod]
     public void ClearingSearchNeverRechecksHiddenApplications()
     {
         var first = new App("Audacity");

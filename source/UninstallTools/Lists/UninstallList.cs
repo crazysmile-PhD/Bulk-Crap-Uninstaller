@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,8 +18,9 @@ public sealed class UninstallList : ITestEntry
 
     internal List<Filter> Filters { get; } = [];
 
-    public bool CanUninstall => Enabled && Filters.Exists(static filter => filter.Enabled && !filter.Exclude)
-        && Filters.TrueForAll(static filter => !filter.Enabled || filter.IsValid);
+    internal bool HasValidFilters => Filters.TrueForAll(static filter => !filter.Enabled || filter.IsValid);
+
+    public bool CanUninstall => Enabled && Filters.Exists(static filter => filter.Enabled && !filter.Exclude) && HasValidFilters;
 
     public bool? TestEntry(ApplicationUninstallerEntry input)
     {
