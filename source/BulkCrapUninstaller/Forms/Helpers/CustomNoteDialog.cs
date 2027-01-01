@@ -16,7 +16,7 @@ namespace BulkCrapUninstaller.Forms
 
         private readonly Func<string, bool> _save;
         private readonly string _original;
-        private readonly CheckBox? _clearAll;
+        private bool _clearAll;
 
         public CustomNoteDialog(string appName, string existingNote, Func<string, bool> save,
             string? coverage = null, bool canSave = true, string? clearAllLabel = null)
@@ -42,7 +42,7 @@ namespace BulkCrapUninstaller.Forms
                 var offset = message.PreferredSize.Height + gap;
                 if (clearAllLabel != null && canSave)
                 {
-                    _clearAll = new CheckBox
+                    var clearAll = new CheckBox
                     {
                         AutoSize = true, UseMnemonic = false, Text = clearAllLabel, TabIndex = 1,
                         Location = new Point(txtNote.Left, txtNote.Top + offset),
@@ -50,9 +50,13 @@ namespace BulkCrapUninstaller.Forms
                     };
                     btnOk.TabIndex = 2;
                     btnCancel.TabIndex = 3;
-                    _clearAll.CheckedChanged += (_, _) => txtNote.ReadOnly = _clearAll.Checked;
-                    Controls.Add(_clearAll);
-                    offset += _clearAll.PreferredSize.Height + gap;
+                    clearAll.CheckedChanged += (_, _) =>
+                    {
+                        _clearAll = clearAll.Checked;
+                        txtNote.ReadOnly = _clearAll;
+                    };
+                    Controls.Add(clearAll);
+                    offset += clearAll.PreferredSize.Height + gap;
                 }
                 Height += offset;
                 txtNote.Top += offset;
@@ -67,9 +71,8 @@ namespace BulkCrapUninstaller.Forms
             if (e.Cancel || DialogResult != DialogResult.OK) return;
 
             // An unchanged selection, including the empty mixed editor, has nothing to save.
-            var clear = _clearAll?.Checked == true;
-            if (!clear && NoteText == _original) return;
-            e.Cancel = !btnOk.Enabled || !_save(clear ? string.Empty : NoteText);
+            if (!_clearAll && NoteText == _original) return;
+            e.Cancel = !btnOk.Enabled || !_save(_clearAll ? string.Empty : NoteText);
         }
     }
 }
