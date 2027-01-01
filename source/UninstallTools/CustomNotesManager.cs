@@ -129,9 +129,14 @@ namespace UninstallTools
                 var owners = new Dictionary<string, ApplicationUninstallerEntry?>(StringComparer.Ordinal);
                 foreach (var row in entries)
                 {
+                    if (merges.Length != 0)
+                    {
+                        var fallback = row.FallbackId;
+                        if (fallback != null && !owners.TryAdd(fallback, row)) owners[fallback] = null;
+                        if (row.MergedNoteId is { } alias && alias != fallback && !owners.TryAdd(alias, row))
+                            owners[alias] = null;
+                    }
                     row.MergedNoteId = null;
-                    if (merges.Length != 0 && row.FallbackId is { } fallback && !owners.TryAdd(fallback, row))
-                        owners[fallback] = null;
                 }
                 foreach (var (source, target) in merges)
                     if (owners.GetValueOrDefault(source) is { } row && row.GetCacheId() == target)

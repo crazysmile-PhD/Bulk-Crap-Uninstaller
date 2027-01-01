@@ -220,7 +220,11 @@ internal static class FirefoxProfile
 
             if (path != null) conflicts.Add(path);
             if (PathTools.NormalizeFilesystemPathForComparison(claimed) is { } alias)
+            {
+                // Treat device-prefixed drive paths as conflicts only, never as trusted input.
+                if (alias is ['/', '/', '?' or '.', '/', _, ':', '/', ..]) alias = alias[4..];
                 conflicts.Add(alias.Replace('/', '\\'));
+            }
         }
 
         foreach (var (path, claims) in packages)

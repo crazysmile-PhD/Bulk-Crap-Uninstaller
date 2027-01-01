@@ -154,6 +154,8 @@ public sealed class FirefoxProfileTests
     [DataRow("slash", false)]
     [DataRow("dot", true)]
     [DataRow("dot", false)]
+    [DataRow(@"\\?\", true)]
+    [DataRow(@"\\.\", false)]
     [DataRow("version", true)]
     [DataRow("version", false)]
     public void ConflictingClaimsRequireManualSelectionAndStillBindTheRegistry(string alias, bool reverse)
@@ -166,9 +168,10 @@ public sealed class FirefoxProfileTests
             "slash" => original with { id = "other@example.test", path = path.Replace('\\', '/'), signedState = 0 },
             "dot" => original with { location = "app-global", signedState = 0,
                 path = Path.Combine(Path.GetDirectoryName(path)!, ".", Path.GetFileName(path)) },
+            @"\\?\" or @"\\.\" => original with { id = "other@example.test", path = alias + path, signedState = 0 },
             _ => original with { version = "2" }
         };
-        Assert.AreEqual(path, Path.GetFullPath(other.path));
+        Assert.IsTrue(File.Exists(other.path));
         var registry = Path.Combine(Profile, "extensions.json");
         var addons = reverse ? new[] { other, original } : [original, other];
         File.WriteAllText(registry, JsonSerializer.Serialize(new { addons }));

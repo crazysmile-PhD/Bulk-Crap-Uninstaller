@@ -41,6 +41,16 @@ namespace UninstallTools.Factory
             Action<string?, string?>? recordNoteTransfer = null)
         {
             var previousId = recordNoteTransfer == null ? null : target.GetCacheId();
+            var sourceId = recordNoteTransfer == null ? null : source.GetCacheId();
+            // A confirmed match may have different names. Remember the actual fallback
+            // key before the longer display name replaces it.
+            if (recordNoteTransfer != null &&
+                (target.BundleProviderKey != Guid.Empty && target.BundleProviderKey == source.BundleProviderKey ||
+                 !string.IsNullOrWhiteSpace(target.DiscoveryCommand) && target.DiscoveryCommand == source.DiscoveryCommand))
+            {
+                if (previousId == target.FallbackId) target.MergedNoteId = previousId;
+                else if (sourceId == source.FallbackId) target.MergedNoteId = sourceId;
+            }
             if (Longer(source.RawDisplayName, target.RawDisplayName)) target.RawDisplayName = source.RawDisplayName;
             else if (target.DisplayName.Length == 0) target.DisplayName = source.DisplayName;
             if (Longer(source.Comment, target.Comment)) target.Comment = source.Comment;
@@ -91,7 +101,6 @@ namespace UninstallTools.Factory
 
             if (recordNoteTransfer == null) return;
             var finalId = target.GetCacheId();
-            var sourceId = source.GetCacheId();
             if (previousId != finalId && previousId != sourceId) recordNoteTransfer(previousId, finalId);
             if (sourceId != finalId) recordNoteTransfer(sourceId, finalId);
         }

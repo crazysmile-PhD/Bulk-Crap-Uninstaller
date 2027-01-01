@@ -131,6 +131,30 @@ public sealed class NoteRoundTripTests
     }
 
     [TestMethod, TestCategory("BCU-106")]
+    [DataRow(true, "")]
+    [DataRow(false, "revised")]
+    public void ALongerRegisteredNameKeepsTheOriginalFallbackKey(bool stableFirst, string edit)
+    {
+        var product = Guid.NewGuid();
+        App Merge()
+        {
+            var session = OpenStore().BeginTransferSession();
+            App fallback = new() { DisplayName = "Product", InstallLocation = _root.FullName, BundleProviderKey = product };
+            App stable = new() { DisplayName = "Product 1.0", InstallLocation = _root.FullName, RatingId = "stable", BundleProviderKey = product };
+            var rows = new List<App> { stableFirst ? stable : fallback };
+            ApplicationEntryMerger.MergeResults(rows, [stableFirst ? fallback : stable], null, session.Record);
+            session.Apply(rows, e => throw e, default);
+            return rows.Single();
+        }
+
+        Save([Scan(false)], "initial");
+        Assert.AreEqual("initial", Merge().CustomNote);
+        Save([Scan(false)], edit);
+        Assert.AreEqual(edit, Merge().CustomNote);
+        Assert.AreEqual(edit, Scan(true).CustomNote);
+    }
+
+    [TestMethod, TestCategory("BCU-106")]
     public void AmbiguousFallbackDoesNotBelongToEitherRegistryHive()
     {
         var fallback = Scan(false);
