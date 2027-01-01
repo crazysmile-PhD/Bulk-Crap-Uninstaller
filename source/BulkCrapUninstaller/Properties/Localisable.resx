@@ -653,6 +653,12 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="NoteCoverage" xml:space="preserve">
     <value>Can save notes for {0} / {1} selected items</value>
   </data>
+  <data name="NoteMixed" xml:space="preserve">
+    <value>These notes differ. Leave the field blank to keep each note.</value>
+  </data>
+  <data name="NoteClearAll" xml:space="preserve">
+    <value>Clear all notes for the selected items</value>
+  </data>
   <data name="NoteNoIdentifier" xml:space="preserve">
     <value>Items without a persistent ID cannot store a note.</value>
   </data>

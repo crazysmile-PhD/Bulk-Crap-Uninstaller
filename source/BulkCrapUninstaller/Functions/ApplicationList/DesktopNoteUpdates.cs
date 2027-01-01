@@ -21,7 +21,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 .Where(row => !string.IsNullOrEmpty(row.Id)).ToArray();
             var ids = writable.Select(row => row.Id!).ToHashSet(StringComparer.Ordinal);
             var first = writable.FirstOrDefault().Entry?.CustomNote ?? string.Empty;
-            var note = writable.All(row => (row.Entry.CustomNote ?? string.Empty) == first) ? first : string.Empty;
+            var mixed = writable.Any(row => (row.Entry.CustomNote ?? string.Empty) != first);
 
             // Count selected rows, even when several rows share a single persisted ID.
             var coverage = string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Localisable.NoteCoverage),
@@ -29,7 +29,9 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             var title = selectedUninstallers.Count == 1 ? selectedUninstallers[0].DisplayName : Localisable.NoteSelectedItems;
             if (writable.Length != selectedUninstallers.Count)
                 coverage += Environment.NewLine + Localisable.NoteNoIdentifier;
-            return new CustomNoteDialog(title, note, text => save(ids, text), coverage, ids.Count != 0);
+            if (mixed) coverage += Environment.NewLine + Localisable.NoteMixed;
+            return new CustomNoteDialog(title, mixed ? string.Empty : first, text => save(ids, text),
+                coverage, ids.Count != 0, mixed ? Localisable.NoteClearAll : null);
         }
 
         internal static bool TrySave(CustomNotesManager store, IReadOnlySet<string> editedIds, string text,

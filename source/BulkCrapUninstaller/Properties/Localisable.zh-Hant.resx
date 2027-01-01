@@ -623,6 +623,12 @@
   <data name="NoteCoverage" xml:space="preserve">
     <value>可儲存附註的項目共 {0} / {1} 筆</value>
   </data>
+  <data name="NoteMixed" xml:space="preserve">
+    <value>所選附註內容不同。留空即可保留各筆原文。</value>
+  </data>
+  <data name="NoteClearAll" xml:space="preserve">
+    <value>清除所選項目的全部附註</value>
+  </data>
   <data name="NoteNoIdentifier" xml:space="preserve">
     <value>缺少固定識別碼的項目無法儲存附註。</value>
   </data>

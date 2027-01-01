@@ -648,6 +648,12 @@
   <data name="NoteCoverage" xml:space="preserve">
     <value>可保存备注的项目共 {0} / {1} 项</value>
   </data>
+  <data name="NoteMixed" xml:space="preserve">
+    <value>所选备注内容不同。留空即可保留各条原文。</value>
+  </data>
+  <data name="NoteClearAll" xml:space="preserve">
+    <value>清除所选项目的全部备注</value>
+  </data>
   <data name="NoteNoIdentifier" xml:space="preserve">
     <value>缺少固定标识符的项目无法保存备注。</value>
   </data>
