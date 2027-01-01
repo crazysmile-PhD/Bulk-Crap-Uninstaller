@@ -158,6 +158,26 @@ public sealed class FolderRemovalTests
         Assert.Throws<OperationCanceledException>(() => FolderRemoval.Review(_root.FullName, new CancellationToken(true)));
     }
 
+    [TestMethod, TestCategory("RefactorRegression")]
+    public void RecheckingTheLeafCannotImplicitlySelectItsAncestorsAtTheDepthLimit()
+    {
+        var folder = _root;
+        for (var i = 0; i < ScanBudget.MaxDepth; i++) folder = folder.CreateSubdirectory("a");
+        File.WriteAllText(Path.Combine(folder.FullName, "keep"), "a");
+        var plan = FolderRemoval.Review(_root.FullName);
+        var leaf = plan.Entries[^1];
+        leaf.Select(false);
+        Assert.IsFalse(plan.HasSelection);
+        leaf.Select(true);
+        Assert.AreSame(leaf, plan.Entries.Single(item => item.Selected));
+        Assert.AreEqual(1, plan.Root.SelectedCount);
+        plan.Root.Select(true);
+        Assert.IsTrue(plan.Entries.All(item => item.Selected));
+        Assert.AreEqual(plan.Entries.Count, plan.Root.SelectedCount);
+        plan.Root.Select(false);
+        Assert.IsFalse(plan.Entries.Any(item => item.Selected));
+    }
+
     [TestMethod]
     public void ReviewTotalsMatchThePlanAfterPartialSelectionWithoutDoubleCountingFolders()
     {

@@ -173,7 +173,9 @@ internal sealed class RemovalItem
     internal FileSystemGuard.Identity Identity { get; }
     internal RemovalItem? Parent { get; }
     internal List<RemovalItem> Children { get; } = [];
-    internal bool Selected { get; private set; } = true;
+    // Count includes the directory itself. Checking all its files does not
+    // implicitly authorize removal of the directory.
+    internal bool Selected => SelectedCount == Count;
     internal long Bytes { get; private set; }
     internal long SelectedBytes { get; private set; }
     internal int Count { get; private set; } = 1;
@@ -190,25 +192,11 @@ internal sealed class RemovalItem
         var countDelta = (selected ? Count : 0) - SelectedCount;
         if (countDelta == 0) return;
         var byteDelta = (selected ? Bytes : 0) - SelectedBytes;
-        if (Children.Count == 0) SelectSubtree(selected);
-        else
-        {
-            var pending = new Stack<RemovalItem>();
-            pending.Push(this);
-            while (pending.TryPop(out var item))
-            {
-                item.SelectSubtree(selected);
-                foreach (var child in item.Children) pending.Push(child);
-            }
-        }
+        SelectSubtree(selected);
 
         for (var ancestor = Parent; ancestor != null; ancestor = ancestor.Parent)
         {
-            if (!selected && ancestor.Selected)
-            {
-                ancestor.Selected = false;
-                countDelta--;
-            }
+            if (!selected && ancestor.Selected) countDelta--;
             ancestor.SelectedCount += countDelta;
             ancestor.SelectedBytes += byteDelta;
         }
@@ -216,8 +204,9 @@ internal sealed class RemovalItem
 
     private void SelectSubtree(bool selected)
     {
-        Selected = selected;
         SelectedCount = selected ? Count : 0;
         SelectedBytes = selected ? Bytes : 0;
+        // Plan construction already bounds the depth by ScanBudget.MaxDepth.
+        foreach (var child in Children) child.SelectSubtree(selected);
     }
 }
