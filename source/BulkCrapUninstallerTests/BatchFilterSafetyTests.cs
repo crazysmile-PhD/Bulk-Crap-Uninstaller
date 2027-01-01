@@ -139,6 +139,66 @@ public sealed class BatchFilterSafetyTests
         finally { File.Delete(path); }
     }
 
+    [TestMethod, TestCategory("BCU-103")]
+    [DataRow("product")]
+    [DataRow("location")]
+    [DataRow("normal")]
+    [DataRow("quiet")]
+    public void SavedSelectionOnlyMatchesTheSelectedProduct(string identity)
+    {
+        var directory = identity is "product" or "location" ? @"C:\Shared" : null;
+        var first = App(directory);
+        var other = App(directory);
+        if (identity == "product")
+        {
+            first.BundleProviderKey = Guid.NewGuid();
+            other.BundleProviderKey = Guid.NewGuid();
+        }
+        else
+        {
+            const string command = @"C:\Shared\remove.exe /app ";
+            if (identity == "quiet")
+            {
+                first.QuietUninstallString = command + "Editor";
+                other.QuietUninstallString = command + "editor";
+            }
+            else
+            {
+                first.UninstallString = command + "Editor";
+                other.UninstallString = command + (directory == null ? "editor" : "Viewer");
+            }
+        }
+
+        var list = new UninstallList();
+        list.AddApplications([first], false);
+        var path = Path.GetTempFileName();
+        try
+        {
+            list.SaveToFile(path);
+            var restored = UninstallList.ReadFromFile(path);
+            Assert.AreEqual(true, restored.TestEntry(first));
+            Assert.AreEqual(false, restored.TestEntry(other));
+            Assert.IsTrue(restored.AddApplications([other], true));
+            Assert.HasCount(2, restored.Filters);
+            Assert.AreEqual(true, restored.TestEntry(first));
+            Assert.AreEqual(false, restored.TestEntry(other));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [TestMethod, TestCategory("BCU-103")]
+    public void CommandPathSpellingDoesNotCreateAnExtraRule()
+    {
+        var app = App();
+        app.QuietUninstallString = @"C:\Shared\Remove.exe /app Editor";
+        var list = new UninstallList();
+        Assert.IsTrue(list.AddApplications([app], false));
+        app.QuietUninstallString = "\"c:\\shared\\remove.exe\" /app Editor";
+        Assert.AreEqual(true, list.TestEntry(app));
+        Assert.IsFalse(list.AddApplications([app], false));
+        Assert.HasCount(1, list.Filters);
+    }
+
     [TestMethod]
     public void RegistryScopeIsPartOfAnExplicitSelection()
     {

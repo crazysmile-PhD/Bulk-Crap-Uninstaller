@@ -2,6 +2,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using Klocman.Tools;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Lists;
@@ -135,12 +136,25 @@ public sealed class FilterCondition : ITestEntry, ICloneable
         }
     }
 
+    // Match and deduplicate using the same rule. Only the executable path is case-insensitive.
+    internal bool EqualValue(string text)
+    {
+        if (text == FilterText) return true;
+        if (TargetPropertyId is not (nameof(ApplicationUninstallerEntry.UninstallString) or
+            nameof(ApplicationUninstallerEntry.QuietUninstallString)))
+            return text.Equals(FilterText, StringComparison.OrdinalIgnoreCase);
+
+        return ProcessStartCommand.TryParse(FilterText, out var rule) &&
+            ProcessStartCommand.TryParse(text, out var candidate) && rule.Arguments == candidate.Arguments &&
+            Uninstaller.UninstallManager.SameExecutable(rule.FileName, candidate.FileName);
+    }
+
     private bool Matches(string text)
     {
         const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
         switch (ComparisonMethod)
         {
-            case ComparisonMethod.Equals: return text.Equals(FilterText, comparison);
+            case ComparisonMethod.Equals: return EqualValue(text);
             case ComparisonMethod.StartsWith: return text.StartsWith(FilterText, comparison);
             case ComparisonMethod.EndsWith: return text.EndsWith(FilterText, comparison);
             case ComparisonMethod.Contains: return text.Contains(FilterText, comparison);
