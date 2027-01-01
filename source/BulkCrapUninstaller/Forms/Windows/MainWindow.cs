@@ -1065,23 +1065,41 @@ namespace BulkCrapUninstaller.Forms
 
         private void openStartupManagerToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-            using var operation = _appUninstaller.TryBeginOperation();
-            if (operation == null) return;
-            var results = StartupManagerWindow.ShowManagerDialog(this);
-            if (results == null)
+            RunStartupManager(StartupManagerWindow.ShowManagerDialog, _listView.InitiateListRefresh);
+        }
+
+        internal void RunStartupManager(Func<Form, IReadOnlyList<StartupEntryBase>?> show, Action refresh)
+        {
+            using (var operation = _appUninstaller.TryBeginOperation())
             {
-                _listView.ReassignStartupEntries(true, []);
+                if (operation == null) return;
+                var results = show(this);
+                if (_listView.CheckIsAppDisposed()) return;
+                if (results != null)
+                {
+                    toolStripLabelStatus.Text = Localisable.MainWindow_Statusbar_RefreshingStartup;
+                    Cursor = Cursors.WaitCursor;
+                    try
+                    {
+                        statusStrip1.Refresh();
+                        _listView.ReassignStartupEntries(true, results);
+                    }
+                    finally
+                    {
+                        toolStripLabelStatus.Text = string.Empty;
+                        Cursor = DefaultCursor;
+                    }
+                    return;
+                }
+
+                // The manager may have made changes before a failed or unfinished reload.
+                _listView.ReassignStartupEntries(false, []);
                 _listView.InvalidateInventory();
-                return;
+                uninstallerObjectListView.SetObjects([]);
             }
-            toolStripLabelStatus.Text = Localisable.MainWindow_Statusbar_RefreshingStartup;
 
-            Cursor = Cursors.WaitCursor;
-            statusStrip1.Refresh();
-
-            _listView.ReassignStartupEntries(true, results);
-            toolStripLabelStatus.Text = string.Empty;
-            Cursor = DefaultCursor;
+            // Release the operation gate before starting discovery, even if it fails immediately.
+            refresh();
         }
 
         private void disableAutostartToolStripMenuItem_Click(object? sender, EventArgs e)
