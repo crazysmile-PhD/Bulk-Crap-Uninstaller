@@ -51,8 +51,7 @@ internal static class ChromiumCodeCache
                 if (!IsRecordName(name) ||
                     !File.Exists(path) || FileSystemGuard.HasLink(path) || !FileSystemGuard.IsCanonicalPath(path) ||
                     !RemovalLocations.Default.Allows(path, directory: false)) continue;
-                var hash = ulong.Parse(name.AsSpan(0, 16), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-                if (Committed(path, hash, name[17] == '0', budget)) files.Add(path);
+                if (Committed(path, name, budget)) files.Add(path);
             }
         }
         return files;
@@ -64,25 +63,22 @@ internal static class ChromiumCodeCache
 
     // An unrecognized record can be a personal file given a cache-like name.
     // Do not offer to remove it indirectly by selecting its directory.
-    internal static bool ContainsInvalidRecord(RemovalPlan plan, ScanBudget budget)
+    internal static bool CanReviewFile(FileInfo file, ScanBudget budget)
     {
-        foreach (var entry in plan.Entries)
-        {
-            if (entry.Info is not FileInfo file || entry.Parent?.Info.Name is not ("js" or "wasm") ||
-                entry.Parent.Parent?.Info.Name != "Code Cache") continue;
-            var name = file.Name;
-            if (!IsRecordName(name)) continue;
-            var hash = ulong.Parse(name.AsSpan(0, 16), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-            if (FileSystemGuard.HasLink(file.FullName) || !Committed(file.FullName, hash, name[17] == '0', budget))
-                return true;
-        }
-        return false;
+        if (!IsRecordName(file.Name) || file.Directory is not { } language ||
+            (!language.Name.Equals("js", StringComparison.OrdinalIgnoreCase) &&
+             !language.Name.Equals("wasm", StringComparison.OrdinalIgnoreCase)) ||
+            !string.Equals(language.Parent?.Name, "Code Cache", StringComparison.OrdinalIgnoreCase)) return true;
+
+        return !FileSystemGuard.HasLink(file.FullName) && Committed(file.FullName, file.Name, budget);
     }
 
     // Chromium net/disk_cache/simple/{simple_entry_format.h,simple_backend_version.h,simple_util.cc}.
     // Only the key and fixed-length records are read. The potentially large payload is skipped.
-    private static bool Committed(string path, ulong hash, bool paired, ScanBudget budget)
+    private static bool Committed(string path, string name, ScanBudget budget)
     {
+        var hash = ulong.Parse(name.AsSpan(0, 16), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        var paired = name[17] == '0';
         const int recordSize = 24;
         using var stream = File.OpenRead(path);
         if (!SingleLink(stream) || stream.Length < 2 * recordSize) return false;

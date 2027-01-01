@@ -69,6 +69,14 @@ internal sealed partial class ApplicationDataHints
         file.EndsWith("cache.sqlite3", StringComparison.OrdinalIgnoreCase) ||
         file.EndsWith("cache.db", StringComparison.OrdinalIgnoreCase);
 
+    internal static bool CanReviewContents(RemovalPlan plan, ScanBudget budget)
+    {
+        foreach (var entry in plan.Entries)
+            if (entry.Info is FileInfo file && (!CanReviewFile(file) || !ChromiumCodeCache.CanReviewFile(file, budget)))
+                return false;
+        return true;
+    }
+
     // Never split a database from its active journal. Recheck when applying a selection.
     internal static bool CanReviewFile(FileInfo file)
     {

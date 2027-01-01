@@ -74,8 +74,7 @@ public sealed class CleanupReview
                         var limit = folder.Source is not ApplicationDataHints ? budget :
                             ApplicationDataHints.IsCacheDirectory(folder.Path.Name) ? cacheBudget : dataBudget;
                         var plan = FolderRemoval.Review(folder.ReviewedPath, limit, forCleanup: true);
-                        if (folder.Source is ApplicationDataHints && (ChromiumCodeCache.ContainsInvalidRecord(plan, limit) ||
-                            plan.Entries.Any(entry => entry.Info is FileInfo data && !ApplicationDataHints.CanReviewFile(data))))
+                        if (folder.Source is ApplicationDataHints && !ApplicationDataHints.CanReviewContents(plan, limit))
                             continue;
                         _directories.Add(folder, (plan, whole));
                     }
@@ -146,8 +145,13 @@ public sealed class CleanupReview
         if (!selected.All(execution.Allows)) return false;
         try
         {
-            foreach (var key in selected.OfType<SoftwareRegKeyScanner.ScoredKey>())
-                RegistryReview.Validate(key, _registry[key]);
+            foreach (var item in selected)
+            {
+                if (item is SoftwareRegKeyScanner.ScoredKey key)
+                    RegistryReview.Validate(key, _registry[key]);
+                else if (item is FileSystemJunk { Path: DirectoryInfo, Source: ApplicationDataHints } folder)
+                    ValidateFolder(folder, execution);
+            }
         }
         catch (Exception error) when (ExternalFailure.Path(error) || error is InvalidDataException) { return false; }
         _execution = execution;
@@ -156,6 +160,17 @@ public sealed class CleanupReview
         Actions = selection.Keys.OrderByDescending(x => x is StartupJunkNode).ToArray();
         invalidate();
         return true;
+    }
+
+    private void ValidateFolder(FileSystemJunk folder, RemovalPolicy policy)
+    {
+        var (plan, whole) = _directories[folder];
+        if (whole && !policy.IsWholeInstallation(folder))
+            throw new IOException($"The installation was registered again: {folder.ReviewedPath}");
+        plan.ValidateContents();
+        // A file can retain its identity while becoming locked or losing its expected header.
+        if (folder.Source is ApplicationDataHints && !ApplicationDataHints.CanReviewContents(plan, ScanBudget.FileTree()))
+            throw new IOException($"Cannot verify the profile folder. Scan again: {folder.ReviewedPath}");
     }
 
     public void Process(IJunkResult item)
@@ -178,13 +193,7 @@ public sealed class CleanupReview
                 if (ProtectedPath(path))
                     throw new IOException($"This item may contain personal data: {path.ReviewedPath}");
                 if (member.Source is ShortcutTarget shortcut) shortcut.Verify(path);
-                if (path.Path is DirectoryInfo)
-                {
-                    var (plan, whole) = _directories[path];
-                    if (whole && !_execution.IsWholeInstallation(path))
-                        throw new IOException($"The installation was registered again: {path.ReviewedPath}");
-                    plan.ValidateContents();
-                }
+                if (path.Path is DirectoryInfo) ValidateFolder(path, _execution);
             }
             else if (member is RegistryKeyJunk registry)
             {
