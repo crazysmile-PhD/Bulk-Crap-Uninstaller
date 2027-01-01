@@ -14,14 +14,16 @@ namespace BulkCrapUninstallerTests;
 public sealed class BatchCommandWhitespaceTests
 {
     [TestMethod]
-    [DataRow(false, true)]
-    [DataRow(false, false)]
-    [DataRow(true, true)]
-    [DataRow(true, false)]
-    public void OnlyNonblankLinesAreCountedAndRunVerbatim(bool post, bool windowsLineBreak)
+    [TestCategory("BCU-113")]
+    [DataRow(false, "\r\n")]
+    [DataRow(false, "\n")]
+    [DataRow(false, "\r")]
+    [DataRow(true, "\r\n")]
+    [DataRow(true, "\n")]
+    [DataRow(true, "\r")]
+    public void OnlyNonblankLinesAreCountedAndRunVerbatim(bool post, string newline)
     {
-        var newline = windowsLineBreak ? "\r\n" : "\n";
-        const string first = "  \"fixture path.exe\" \"a  b\"  ";
+        const string first = "  \"fixture path.exe\" \"a  b\u2028c\u0085d\u2029e\"  ";
         const string second = "fixture.exe\t\" c \"";
         var script = string.Join(newline, "\t", first, "", "  ", "\t \t", "\u3000", second, " ");
         var settings = new Settings
