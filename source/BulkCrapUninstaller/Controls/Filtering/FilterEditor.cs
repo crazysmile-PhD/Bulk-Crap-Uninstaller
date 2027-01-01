@@ -155,13 +155,14 @@ namespace BulkCrapUninstaller.Controls.Filtering
 
         private void comboBox1_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (_targetFilterCondition == null)
-                return;
+            // Clearing a binding selects the all-fields item before a new rule is
+            // assigned. The next rule can keep that index without raising this event.
+            var suggestions = textBoxFilterText.AutoCompleteCustomSource;
+            suggestions.Clear();
+            if (_targetFilterCondition == null) return;
 
-            textBoxFilterText.AutoCompleteCustomSource.Clear();
             var target = comboBox1.SelectedItem as ApplicationProperty;
-            if (target?.PossibleStrings is { } choices)
-                textBoxFilterText.AutoCompleteCustomSource.AddRange(choices);
+            if (target?.PossibleStrings is { } choices) suggestions.AddRange(choices);
 
             var id = target?.Id ?? string.Empty;
             if (_targetFilterCondition.TargetPropertyId == id) return;
