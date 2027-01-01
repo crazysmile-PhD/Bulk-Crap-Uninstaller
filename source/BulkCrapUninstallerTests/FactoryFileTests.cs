@@ -13,7 +13,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class FactoryFileTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-originals-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-originals-");
     private readonly ReinstalledProduct _registration = new();
     private readonly ApplicationUninstallerEntry _other = new() { DisplayName = "Something else" };
     private readonly ApplicationUninstallerEntry _app = new()

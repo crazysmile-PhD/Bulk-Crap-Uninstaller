@@ -22,7 +22,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class WinFormsCleanupSafetyTests
 {
-    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("bcu-review-");
+    private readonly DirectoryInfo _folder = CleanupFixture.Create("bcu-review-");
     private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "Example" };
 
     [TestCleanup]

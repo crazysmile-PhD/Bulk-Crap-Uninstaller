@@ -11,7 +11,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class ChromiumCodeCacheTests
 {
-    private readonly DirectoryInfo _profile = Directory.CreateTempSubdirectory("bcu-simple-");
+    private readonly DirectoryInfo _profile = CleanupFixture.Create("bcu-simple-");
 
     [TestCleanup]
     public void Cleanup() => _profile.Delete(true);

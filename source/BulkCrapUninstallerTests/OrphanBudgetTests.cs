@@ -17,7 +17,7 @@ namespace BulkCrapUninstallerTests;
 [TestCategory("BCU-54")]
 public sealed class OrphanBudgetTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-orphan-limit-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-orphan-limit-");
 
     [TestCleanup]
     public void Cleanup() => _root.Delete(true);

@@ -23,7 +23,7 @@ namespace BulkCrapUninstallerTests;
 [TestCategory("BCU-67")]
 public sealed class CacheEvidenceTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-cache-evidence-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-cache-evidence-");
     private readonly InventorySnapshot _inventory = new([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
     private readonly ApplicationUninstallerEntry _app = new()
     {

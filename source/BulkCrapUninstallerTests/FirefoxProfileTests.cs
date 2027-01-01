@@ -20,7 +20,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class FirefoxProfileTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-ff-clean-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-ff-clean-");
     private string Profile => Path.Combine(_root.FullName, @"Mozilla\Firefox\Profiles\example.default");
     private string Install => Path.Combine(_root.FullName, "Firefox");
     private string Config => Path.Combine(Profile, "compatibility.ini");

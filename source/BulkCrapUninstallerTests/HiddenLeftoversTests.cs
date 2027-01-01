@@ -26,7 +26,7 @@ public sealed class HiddenLeftoversTests
     public void ManualReviewDistinguishesEmptyHiddenAndIncompleteScans(int lowCount,
         bool addVisible, bool incomplete, bool preview)
     {
-        var root = Directory.CreateTempSubdirectory("bcu-hidden-");
+        var root = CleanupFixture.Create("bcu-hidden-");
         try
         {
             var app = new ApplicationUninstallerEntry { DisplayName = "Fixture" };

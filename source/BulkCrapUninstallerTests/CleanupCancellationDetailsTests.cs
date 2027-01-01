@@ -37,7 +37,7 @@ public sealed class CleanupCancellationDetailsTests
     public void ShowEveryItemAfterAnAttemptedActionEvenWithoutFailures(string cancel, bool show)
     {
         using var stop = new CancellationTokenSource();
-        var root = Directory.CreateTempSubdirectory("bcu-details-");
+        var root = CleanupFixture.Create("bcu-details-");
         try
         {
             var app = new ApplicationUninstallerEntry { DisplayName = "Fixture" };

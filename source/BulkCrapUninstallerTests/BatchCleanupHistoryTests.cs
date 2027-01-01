@@ -14,7 +14,7 @@ namespace BulkCrapUninstallerTests;
 [TestCategory("BCU-35")]
 public sealed class BatchCleanupHistoryTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-rescan-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-rescan-");
 
     [TestCleanup]
     public void Cleanup() => _root.Delete(true);

@@ -31,7 +31,7 @@ public sealed class UninstallScanContextTests
     [TestMethod]
     public void FreshInventoryStillProtectsSharedLeftoversOfAnUnselectedPortableApp()
     {
-        var directory = Directory.CreateTempSubdirectory("bcu-context-");
+        var directory = CleanupFixture.Create("bcu-context-");
         try
         {
             var first = Registered("first", directory.FullName);

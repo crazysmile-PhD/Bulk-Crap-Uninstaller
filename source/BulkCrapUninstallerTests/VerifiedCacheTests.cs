@@ -17,7 +17,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class VerifiedCacheTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-verified-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-verified-");
     private readonly ReinstalledProduct _registration = new();
     private readonly ApplicationUninstallerEntry _app = new() { DisplayName = "ExampleEditor", Publisher = "Northwind" };
     private readonly ApplicationUninstallerEntry _other = new() { DisplayName = "Other Player" };

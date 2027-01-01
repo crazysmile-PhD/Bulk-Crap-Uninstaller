@@ -30,7 +30,7 @@ public sealed class CleanupOutcomeTests
     public void PartialFailuresSurviveCancellationIncludingAtTheNextProgressReport(string cancel)
     {
         using var stop = new CancellationTokenSource();
-        var root = Directory.CreateTempSubdirectory("bcu-outcome-");
+        var root = CleanupFixture.Create("bcu-outcome-");
         try
         {
             var app = new ApplicationUninstallerEntry { DisplayName = "Fixture" };

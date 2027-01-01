@@ -14,7 +14,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class FirefoxCacheTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-browser-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-browser-");
     private readonly ReinstalledProduct _registration = new();
     private readonly ApplicationUninstallerEntry _app = new()
     {

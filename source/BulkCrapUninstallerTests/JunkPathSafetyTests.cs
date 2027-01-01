@@ -19,7 +19,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class JunkPathSafetyTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-junk-path-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-junk-path-");
     private readonly ApplicationUninstallerEntry _first = new() { DisplayName = "ExampleEditor" };
     private readonly ApplicationUninstallerEntry _second = new() { DisplayName = "FictionalBrowser" };
 

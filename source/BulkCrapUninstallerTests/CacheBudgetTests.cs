@@ -17,7 +17,7 @@ namespace BulkCrapUninstallerTests;
 [TestCategory("BCU-66")]
 public sealed class CacheBudgetTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-cache-budget-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-cache-budget-");
 
     [TestCleanup]
     public void Cleanup() => _root.Delete(true);
