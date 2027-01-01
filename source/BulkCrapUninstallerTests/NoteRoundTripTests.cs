@@ -59,15 +59,15 @@ public sealed class NoteRoundTripTests
         Assert.AreEqual("line\nchanged", OpenStore().Load()["a"]);
     }
 
-    private App Scan(params bool[] sources)
+    private App Scan(params bool[] sources) => Merge(sources.Select(stable =>
+        new App { DisplayName = "Product", InstallLocation = _root.FullName, RatingId = stable ? "stable" : null }));
+
+    private App Merge(IEnumerable<App> sources)
     {
         var session = OpenStore().BeginTransferSession();
         var rows = new List<App>();
-        foreach (var stable in sources)
-        {
-            App next = new() { DisplayName = "Product", InstallLocation = _root.FullName, RatingId = stable ? "stable" : null };
+        foreach (var next in sources)
             ApplicationEntryMerger.MergeResults(rows, [next], null, session.Record);
-        }
         session.Apply(rows, e => throw e, default);
         return rows.Single();
     }
@@ -131,27 +131,49 @@ public sealed class NoteRoundTripTests
     }
 
     [TestMethod, TestCategory("BCU-106")]
-    [DataRow(true, "")]
-    [DataRow(false, "revised")]
-    public void ALongerRegisteredNameKeepsTheOriginalFallbackKey(bool stableFirst, string edit)
+    [DataRow(true, true, "")]
+    [DataRow(false, true, "revised")]
+    [DataRow(true, false, "")]
+    [DataRow(true, false, "revised")]
+    [DataRow(false, false, "revised")]
+    public void ALongerNameKeepsTheOriginalFallbackKey(bool longerFirst, bool registered, string edit)
     {
         var product = Guid.NewGuid();
-        App Merge()
+        App ScanNames(params bool[] names) => Merge(names.Select(longer => new App
         {
-            var session = OpenStore().BeginTransferSession();
-            App fallback = new() { DisplayName = "Product", InstallLocation = _root.FullName, BundleProviderKey = product };
-            App stable = new() { DisplayName = "Product 1.0", InstallLocation = _root.FullName, RatingId = "stable", BundleProviderKey = product };
-            var rows = new List<App> { stableFirst ? stable : fallback };
-            ApplicationEntryMerger.MergeResults(rows, [stableFirst ? fallback : stable], null, session.Record);
-            session.Apply(rows, e => throw e, default);
-            return rows.Single();
-        }
+            DisplayName = longer ? "Product 1.0" : "Product",
+            InstallLocation = _root.FullName,
+            RatingId = longer && registered ? "stable" : null,
+            BundleProviderKey = product
+        }));
 
-        Save([Scan(false)], "initial");
-        Assert.AreEqual("initial", Merge().CustomNote);
-        Save([Scan(false)], edit);
-        Assert.AreEqual(edit, Merge().CustomNote);
-        Assert.AreEqual(edit, Scan(true).CustomNote);
+        Save([ScanNames(false)], "initial");
+        Assert.AreEqual("initial", ScanNames(longerFirst, !longerFirst).CustomNote);
+        Save([ScanNames(false)], edit);
+        Assert.AreEqual(edit, ScanNames(longerFirst, !longerFirst).CustomNote);
+        Assert.AreEqual(edit, ScanNames(true).CustomNote);
+    }
+
+    [TestMethod, TestCategory("BCU-106")]
+    public void ChangingTheFallbackDuringTheFirstMergedEditDoesNotCreateConflictingCopies()
+    {
+        var merged = Scan(true, false);
+        Save([Scan(false)], "newer");
+        var original = new Dictionary<string, string> { [merged.GetCacheId()!] = merged.CustomNote };
+        Assert.Throws<IOException>(() => OpenStore().EditNotes(original, "draft", [merged]));
+        Assert.IsFalse(OpenStore().Load().ContainsKey("stable"));
+        Assert.AreEqual("newer", Scan(false, true).CustomNote);
+        Assert.AreEqual("newer", Scan(false).CustomNote);
+    }
+
+    [TestMethod, TestCategory("BCU-106")]
+    public void TheSameConcurrentFirstEditStillLinksBothKeys()
+    {
+        var merged = Scan(true, false);
+        Save([Scan(false)], "same");
+        Save([merged], "same");
+        Save([merged], "next");
+        Assert.AreEqual("next", Scan(false).CustomNote);
     }
 
     [TestMethod, TestCategory("BCU-106")]

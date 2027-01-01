@@ -56,6 +56,25 @@ namespace UninstallTools
 
             return Update(notes =>
             {
+                var changed = false;
+                // Either key may have received the first note while the merged row was open.
+                // Resolve it under the lock so the usual conflict check sees that edit too.
+                if (entries != null)
+                {
+                    foreach (var row in entries)
+                    {
+                        if (row.MergedNoteId is not { } alias || row.GetCacheId() is not { } id || !keys.Contains(id))
+                            continue;
+                        var primary = notes.GetValueOrDefault(id);
+                        var fallback = notes.GetValueOrDefault(alias);
+                        if (primary != null && fallback != null) continue;
+                        var existing = primary ?? fallback ?? new NoteEntry();
+                        if (existing.Alias != null) continue;
+                        notes[alias] = notes[id] = existing with { CacheId = id, Alias = alias };
+                        changed = true;
+                    }
+                }
+
                 // Several keys can refer to one record. Check the whole selection before changing it.
                 if (expected != null)
                 {
@@ -67,7 +86,6 @@ namespace UninstallTools
                     }
                 }
 
-                var changed = false;
                 foreach (var key in keys)
                 {
                     var old = notes.GetValueOrDefault(key) ?? new NoteEntry { CacheId = key };
@@ -78,15 +96,7 @@ namespace UninstallTools
                     notes[key] = old;
                     changed = true;
                 }
-                // A first edit can happen after the two sources have already been merged.
-                if (!changed || entries == null) return changed;
-                foreach (var row in entries)
-                {
-                    if (row.MergedNoteId is { } alias && row.GetCacheId() is { } id && keys.Contains(id)
-                        && !notes.ContainsKey(alias) && notes[id].Alias == null)
-                        notes[alias] = notes[id] = notes[id] with { Alias = alias };
-                }
-                return true;
+                return changed;
             }, CancellationToken.None);
         }
 
