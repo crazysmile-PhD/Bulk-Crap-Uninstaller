@@ -95,6 +95,47 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual("initial", text);
         }
 
+        [TestMethod]
+        public void RemovingAGroupStopsEveryBindingBeforeUnhookingTheFirstControl()
+        {
+            var settings = new TestSettings();
+            var binder = new SettingBinder<TestSettings>(settings);
+            var first = new object();
+            var second = new object();
+            var staleCalls = 0;
+            var currentCalls = 0;
+            EventHandler changed = null!;
+            binder.Bind<string>(_ => { }, () => "", _ => { }, _ =>
+            {
+                // Removing one control can synchronously notify others on the same form.
+                changed(this, EventArgs.Empty);
+                binder.SendUpdates();
+            }, s => s.Text, first);
+            binder.Bind<string>(_ => staleCalls++, () => "stale", h => changed = h, _ => { }, s => s.Text, first);
+            binder.Subscribe((_, _) => currentCalls++, s => s.Text, second);
+            binder.RemoveHandlers(first);
+            Assert.AreEqual("initial", settings.Text);
+            Assert.AreEqual(0, staleCalls);
+            Assert.AreEqual(1, currentCalls);
+        }
+
+        [TestMethod]
+        [DataRow(null)]
+        [DataRow("")]
+        public void PropertyBindingHandlesAChangeToAllProperties(string propertyName)
+        {
+            var settings = new TestSettings();
+            var target = new TestTarget();
+            var binder = new SettingBinder<TestSettings>(settings);
+            binder.BindProperty(target, x => x.Text, x => x.Text, this);
+            binder.SendUpdates();
+            target.ReplaceAll("replacement", propertyName);
+            Assert.AreEqual("replacement", settings.Text);
+            binder.RemoveHandlers(this);
+            target.ReplaceAll("detached", propertyName);
+            Assert.AreEqual("replacement", settings.Text);
+        }
+
         private sealed class TestSettings : ApplicationSettingsBase
         {
             [UserScopedSetting]
@@ -109,6 +150,12 @@ namespace BulkCrapUninstallerTests
         private sealed class TestTarget : INotifyPropertyChanged
         {
             private string _text = string.Empty;
+            public void ReplaceAll(string text, string propertyName)
+            {
+                _text = text;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            }
+
 #nullable enable annotations
             public event PropertyChangedEventHandler? PropertyChanged;
 #nullable restore annotations
