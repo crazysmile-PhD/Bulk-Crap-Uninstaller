@@ -535,9 +535,6 @@
   <data name="groupBoxConditions.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Fill</value>
   </data>
-  <data name="groupBoxConditions.Enabled" type="System.Boolean, mscorlib">
-    <value>False</value>
-  </data>
   <data name="groupBoxConditions.Location" type="System.Drawing.Point, System.Drawing">
     <value>0, 0</value>
   </data>

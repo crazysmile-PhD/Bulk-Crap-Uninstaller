@@ -41,8 +41,15 @@ namespace UninstallTools.Lists
             Add(nameof(app.RegistryPath), app.RegistryPath);
             Add(nameof(app.InstallLocation), app.InstallLocation);
             Add(nameof(app.Publisher), app.Publisher);
-            if (string.IsNullOrWhiteSpace(app.RegistryPath) && string.IsNullOrWhiteSpace(app.InstallLocation))
-                Add(nameof(app.UninstallString), app.UninstallString);
+            // Different products can share one directory and a common uninstaller.
+            if (string.IsNullOrWhiteSpace(app.RegistryPath))
+            {
+                if (app.BundleProviderKey != Guid.Empty)
+                    Add(nameof(app.BundleProviderKey), app.BundleProviderKey.ToString());
+                else if (app.UninstallerKind != UninstallerType.SimpleDelete)
+                    Add(string.IsNullOrWhiteSpace(app.UninstallString) ? nameof(app.QuietUninstallString) :
+                        nameof(app.UninstallString), app.DiscoveryCommand);
+            }
             return filter;
 
             void Add(string id, string? value)
@@ -61,7 +68,7 @@ namespace UninstallTools.Lists
                 var right = other.ComparisonEntries[i];
                 if (left.TargetPropertyId != right.TargetPropertyId || left.ComparisonMethod != right.ComparisonMethod ||
                     left.InvertResults != right.InvertResults || left.Enabled != right.Enabled ||
-                    !left.FilterText.Equals(right.FilterText, StringComparison.OrdinalIgnoreCase)) return false;
+                    !left.EqualValue(right.FilterText)) return false;
             }
             return true;
         }

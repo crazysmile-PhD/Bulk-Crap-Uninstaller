@@ -17,7 +17,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class RemovalPolicyTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-policy-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-policy-");
     private readonly string _name = "BCU-isolated-test-" + Guid.NewGuid().ToString("N");
     private const string Parent = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
     private string Subkey => Parent + "\\" + _name;

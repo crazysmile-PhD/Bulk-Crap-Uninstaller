@@ -13,7 +13,18 @@ namespace UninstallTools.Factory;
 public sealed class InventorySnapshot
 {
     public static readonly InventorySnapshot Empty = new([], false);
-    private ApplicationDiscoveryOptions? Sources { get; init; }
+    // Retain the settings that determine inventory membership, not the live options,
+    // their callbacks or caller-owned collections.
+    private readonly record struct SourceFlags(bool Registry, bool Drives, bool WinFeatures, bool QuietCommands,
+        bool Chocolatey, bool Scoop, bool AutoDetectRoots, bool Removable, bool Steam, bool Oculus, bool Store)
+    {
+        internal static SourceFlags Capture(ApplicationDiscoveryOptions options) => new(
+            options.ScanRegistry, options.ScanDrives, options.ScanWinFeatures, options.GenerateQuietCommands,
+            options.ScanChocolatey, options.ScanScoop, options.AutoDetectCustomProgramFiles,
+            options.AutoDetectScanRemovable, options.ScanSteam, options.ScanOculus, options.ScanStoreApps);
+    }
+
+    private SourceFlags? Sources { get; init; }
 
     internal InventorySnapshot(IEnumerable<ApplicationUninstallerEntry> entries, bool complete)
     {
@@ -26,7 +37,7 @@ public sealed class InventorySnapshot
     public bool Complete => _complete && Warnings.Count == 0;
     public bool CanClean => Complete && Entries.Count != 0;
     public IReadOnlyList<Exception> Warnings { get; private init; } = [];
-    public IReadOnlyCollection<string> CustomProgramFiles => Sources?.CustomProgramFiles ?? [];
+    public IReadOnlyCollection<string> CustomProgramFiles { get; private init; } = [];
 
     public static InventorySnapshot ForPublication(InventorySnapshot? result, Exception? error, bool invalidated) =>
         error == null && !invalidated && result != null ? result : Empty;
@@ -70,23 +81,23 @@ public sealed class InventorySnapshot
     }
 
     internal InventorySnapshot IncludingPickedApplications(IEnumerable<ApplicationUninstallerEntry> picked) =>
-        new(Entries.Concat(picked).Distinct(), CanClean) { Sources = Sources, Warnings = Warnings };
+        new(Entries.Concat(picked).Distinct(), CanClean)
+        {
+            Sources = Sources, CustomProgramFiles = CustomProgramFiles, Warnings = Warnings
+        };
 
     public bool Matches(ApplicationDiscoveryOptions current) =>
-        current != null && Sources != null &&
-        Sources.ScanRegistry == current.ScanRegistry && Sources.ScanDrives == current.ScanDrives &&
-        Sources.ScanWinFeatures == current.ScanWinFeatures &&
-        ApplicationUninstallerFactory.GetRequiredHelperFileNames(Sources)
-            .SequenceEqual(ApplicationUninstallerFactory.GetRequiredHelperFileNames(current)) &&
-        Sources.ScanChocolatey == current.ScanChocolatey && Sources.ScanScoop == current.ScanScoop &&
-        Sources.AutoDetectCustomProgramFiles == current.AutoDetectCustomProgramFiles &&
-        Sources.AutoDetectScanRemovable == current.AutoDetectScanRemovable &&
+        current?.CustomProgramFiles != null && Sources == SourceFlags.Capture(current) &&
         CustomProgramFiles.SequenceEqual(current.CustomProgramFiles, StringComparer.OrdinalIgnoreCase);
 
     public static InventorySnapshot Discover(ApplicationDiscoveryOptions options, string directory,
         Func<Action<Exception>, IEnumerable<ApplicationUninstallerEntry>> discover)
     {
+        ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(discover);
+        var sources = SourceFlags.Capture(options);
+        var roots = Array.AsReadOnly(options.CustomProgramFiles?.ToArray() ??
+            throw new ArgumentException("Custom program directories are required", nameof(options)));
         var warnings = new ConcurrentQueue<Exception>();
         var helpers = ApplicationUninstallerFactory.GetRequiredHelperFileNames(options).ToArray();
         var available = helpers.Where(file => File.Exists(Path.Combine(directory, file))).ToArray();
@@ -96,10 +107,11 @@ public sealed class InventorySnapshot
             if (!available.Contains(file) || !File.Exists(Path.Combine(directory, file)))
                 warnings.Enqueue(new FileNotFoundException(file, file));
 
-        return new InventorySnapshot(entries, options.ScanRegistry)
+        return new InventorySnapshot(entries, sources.Registry)
         {
-            Sources = options,
-            Warnings = warnings.ToArray()
+            Sources = sources,
+            CustomProgramFiles = roots,
+            Warnings = Array.AsReadOnly(warnings.ToArray())
         };
     }
 }

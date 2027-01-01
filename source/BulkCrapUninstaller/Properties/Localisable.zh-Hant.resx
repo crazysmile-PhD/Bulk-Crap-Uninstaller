@@ -408,7 +408,7 @@
     <value>還原點未建立，你將無法還原變更！繼續移除嗎？</value>
   </data>
   <data name="MainWindow_Rename_Description" xml:space="preserve">
-    <value>重新命名"0"</value>
+    <value>重新命名"{0}"</value>
   </data>
   <data name="MainWindow_Rename_Title" xml:space="preserve">
     <value>重新命名選中項目</value>
@@ -584,7 +584,55 @@
   <data name="CheckingFileLocks" xml:space="preserve">
     <value>正在檢查哪些程式占用所選檔案</value>
   </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>清理已取消。完成 {0} 項，失敗 {1} 項，尚未開始 {2} 項。</value>
+  </data>
+  <data name="CleanupFailed" xml:space="preserve">
+    <value>清理未全部完成。完成 {0} 項，失敗 {1} 項，尚未開始 {2} 項。</value>
+  </data>
+  <data name="CleanupInterrupted" xml:space="preserve">
+    <value>處理時中斷 — {0}</value>
+  </data>
+  <data name="CleanupNotStarted" xml:space="preserve">
+    <value>尚未開始 — {0}</value>
+  </data>
+  <data name="UninstallWaitingOnLocation" xml:space="preserve">
+    <value>正在等待安裝目錄內的程序。可按「略過」停止追蹤。等候超過 5 分鐘會標示為未確認。</value>
+  </data>
+  <data name="BatchRestartDeferred" xml:space="preserve">
+    <value>變更會在下次啟動 BCU 時生效。目前的批次將繼續進行。</value>
+  </data>
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>上次深度掃描找到 {0} 項，已移除 {1} 項</value>
+  </data>
+  <data name="CustomNoteSaveError" xml:space="preserve">
+    <value>無法儲存附註，草稿仍留在編輯視窗中。請檢查文字和 CustomNotes.xml，再試一次。</value>
+  </data>
+  <data name="HiddenLeftoversCount" xml:space="preserve">
+    <value>信任度篩選設定隱藏了全部 {0} 筆結果</value>
+  </data>
+  <data name="HiddenLeftoversHelp" xml:space="preserve">
+    <value>若要檢視這些項目，請在設定中啟用「總是顯示低信任度」後重新搜尋。</value>
+  </data>
+  <data name="RetryRelated" xml:space="preserve">
+    <value>重新查找相關程式</value>
+  </data>
+  <data name="NoteSelectedItems" xml:space="preserve">
+    <value>所選項目</value>
+  </data>
+  <data name="NoteCoverage" xml:space="preserve">
+    <value>可儲存附註的項目共 {0} / {1} 筆</value>
+  </data>
+  <data name="NoteMixed" xml:space="preserve">
+    <value>所選附註內容不同。留空即可保留各筆原文。</value>
+  </data>
+  <data name="NoteClearAll" xml:space="preserve">
+    <value>清除所選項目的全部附註</value>
+  </data>
+  <data name="NoteNoIdentifier" xml:space="preserve">
+    <value>缺少固定識別碼的項目無法儲存附註。</value>
+  </data>
+  <data name="TreeMapSizesUnavailable" xml:space="preserve">
+    <value>目前顯示的項目尚無可用的大小估算。</value>
   </data>
 </root>

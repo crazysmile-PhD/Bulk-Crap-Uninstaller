@@ -19,7 +19,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class JunkPathSafetyTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-junk-path-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-junk-path-");
     private readonly ApplicationUninstallerEntry _first = new() { DisplayName = "ExampleEditor" };
     private readonly ApplicationUninstallerEntry _second = new() { DisplayName = "FictionalBrowser" };
 
@@ -203,7 +203,7 @@ public sealed class JunkPathSafetyTests
     }
 
     [TestMethod]
-    public void ScoresRecommendWithoutGrantingUnattendedOwnership()
+    public void HighScoresStillRequireOwnershipBeforePreselection()
     {
         var score = new ConfidenceCollection();
         score.Add(ConfidenceRecords.ProductNamePerfectMatch);
@@ -212,9 +212,10 @@ public sealed class JunkPathSafetyTests
         score.Add(new ConfidenceRecord(4, ConfidenceRecords.ExplicitConnection.Reason));
         Assert.IsTrue(score.RawConfidence > 5);
         Assert.AreEqual(ConfidenceLevel.VeryGood, score.Level);
-        Assert.IsTrue(score.Recommended);
+        Assert.IsFalse(score.Recommended);
         Assert.IsFalse(score.HasDirectEvidence);
         score.Add(ConfidenceRecords.ExplicitConnection);
+        Assert.IsTrue(score.Recommended);
         Assert.AreEqual(ConfidenceLevel.VeryGood, score.Level);
         score.Add(ConfidenceRecords.UsedBySimilarNamedApp);
         Assert.AreEqual(ConfidenceLevel.VeryGood, score.Level);
@@ -241,7 +242,7 @@ public sealed class JunkPathSafetyTests
         Assert.AreEqual(product.FullName, item.GetDisplayName());
         Assert.IsTrue(item.Confidence.ConfidenceParts.Contains(ConfidenceRecords.ProductNamePerfectMatch));
         Assert.AreEqual(ConfidenceLevel.VeryGood, item.Confidence.Level);
-        Assert.IsTrue(item.Confidence.Recommended);
+        Assert.IsFalse(item.Confidence.Recommended);
     }
 
     [TestMethod]

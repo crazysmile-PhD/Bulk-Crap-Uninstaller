@@ -213,6 +213,9 @@
   <data name="UninstallerType_InnoSetup" xml:space="preserve">
     <value>Inno Setup</value>
   </data>
+  <data name="Steam_ConflictingLibraries" xml:space="preserve">
+    <value>多個 Steam 程式庫，請確認安裝位置</value>
+  </data>
   <data name="UninstallerType_Steam" xml:space="preserve">
     <value>Steam</value>
   </data>
@@ -361,7 +364,7 @@
     <value>掃瞄已安裝的MSI產品</value>
   </data>
   <data name="Progress_MSI_sub" xml:space="preserve">
-    <value>尋找應用程式GUID</value>
+    <value>已找到 {0} 個應用程式 GUID</value>
   </data>
   <data name="Progress_Registry" xml:space="preserve">
     <value>掃描註冊表以尋找移除程式...</value>
@@ -466,4 +469,13 @@
     <value>直接從已知的資料夾裡面尋找</value>
   </data>
   <data name="UninstallStatus_Unconfirmed" xml:space="preserve"><value>未確認</value></data>
+  <data name="UninstallError_NoInteractiveCommand" xml:space="preserve">
+    <value>無法確認互動式卸載命令，請使用原廠卸載程式。</value>
+  </data>
+  <data name="Startup_MoveRollbackFailed" xml:space="preserve">
+    <value>無法搬移 {0}，也無法完整還原目的地。請先檢查來源（{1}）與目的地（{2}）再重試。</value>
+  </data>
+  <data name="Startup_WorkingDirectory" xml:space="preserve">
+    <value>捷徑 {0} 指定了工作目錄 {1}，移至登錄後無法保留此設定。已保留原捷徑。</value>
+  </data>
 </root>

@@ -93,8 +93,8 @@
     <value>Egenskaper</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Valda avinstallationsprogram kommer nu att köras en åt gången.
-Om processen verkar fastna kan du klicka på knappen "Hoppa över" för att undvika att vänta på att den ska slutföras. Detta kan hända om avinstallationsprogrammet kraschar eller startar en ny process och inte stänger den.</value>
+    <value>Högst {0} samtidigt   ·   Markerade objekt som kan hoppas över  {1}
+Om du hoppar över en pågående uppgift avbryts bara väntan. Aktiva MSI-åtgärder måste slutföras.</value>
   </data>
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>Kör avinstallation</value>

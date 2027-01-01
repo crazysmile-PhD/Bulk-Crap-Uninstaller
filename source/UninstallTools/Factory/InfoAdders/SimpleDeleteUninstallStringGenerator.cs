@@ -15,14 +15,13 @@ namespace UninstallTools.Factory.InfoAdders
             var helper = FolderRemoval.FindHelper(UninstallToolsGlobalConfig.AssemblyLocation);
             if (helper == null) return;
             var folder = Path.TrimEndingDirectorySeparator(target.ConfirmedInstallLocation);
-            target.UninstallString = $"\"{helper}\" \"{folder}\"";
-            target.QuietUninstallString = $"\"{helper}\" /Q \"{folder}\"";
+            target.GenerateCommands($"\"{helper}\" \"{folder}\"", $"\"{helper}\" /Q \"{folder}\"");
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunDeadLast;
 
         public bool CanRun(ApplicationUninstallerEntry entry) =>
             entry.UninstallerKind == UninstallerType.SimpleDelete && !entry.IsProtected &&
-            !string.IsNullOrEmpty(entry.ConfirmedInstallLocation) && !entry.UninstallPossible && !entry.QuietUninstallPossible;
+            !string.IsNullOrEmpty(entry.ConfirmedInstallLocation) && string.IsNullOrWhiteSpace(entry.DiscoveryCommand);
     }
 }

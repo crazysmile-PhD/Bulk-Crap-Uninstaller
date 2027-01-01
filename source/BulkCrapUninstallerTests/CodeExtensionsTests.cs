@@ -5,6 +5,11 @@ using System.Linq;
 using System.Security.Cryptography;
 using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using UninstallTools;
+using UninstallTools.Factory;
+using UninstallTools.Junk;
+using UninstallTools.Junk.Confidence;
+using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Drive;
 
 namespace BulkCrapUninstallerTests;
@@ -12,7 +17,9 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class CodeExtensionsTests
 {
-    private readonly DirectoryInfo _home = Directory.CreateTempSubdirectory("bcu-gallery-");
+    // A random .bak or .pdf suffix would protect the entire fixture from cleanup review.
+    private readonly DirectoryInfo _home = Directory.CreateDirectory(
+        Path.Combine(Path.GetTempPath(), "bcu-gallery-" + Guid.NewGuid().ToString("N")));
     private const string Key = "example.tools-1.2.3";
     private const string Registry = """[{"identifier":{"id":"example.tools"},"version":"1.2.3","relativeLocation":"example.tools-1.2.3"}]""";
     private const string Package = """{"name":"tools","publisher":"Example","version":"1.2.3"}""";
@@ -54,7 +61,8 @@ public sealed class CodeExtensionsTests
     public void Cleanup() => _home.Delete(true);
 
     private (string Path, byte[] Digest)[] Find() =>
-        CodeExtensions.Find(Profile, _home.FullName, ScanBudget.FileTree()).ToArray();
+        CodeExtensions.Find(Profile, _home.FullName, ScanBudget.FileTree())
+            .Select(file => (file.Path, file.Digest)).ToArray();
 
     [TestMethod]
     public void AcceptOnlyUnchangedPackageContentsAndRecognizedInstallationMetadata()
@@ -117,5 +125,85 @@ public sealed class CodeExtensionsTests
         Assert.IsEmpty(Find());
         File.Delete(path);
         Assert.IsEmpty(Find());
+    }
+
+    private sealed class RecordingFile(FileInfo file, ApplicationUninstallerEntry app, IJunkSource source)
+        : FileSystemJunk(file, app, source)
+    {
+        internal int Calls { get; private set; }
+        internal override void Delete() => Calls++;
+    }
+
+    private (InventorySnapshot Inventory, CleanupReview Review, RecordingFile File) ReviewScript()
+    {
+        var app = new ApplicationUninstallerEntry
+        {
+            DisplayName = "Microsoft Visual Studio Code", Publisher = "Microsoft Corporation", IsRegistered = true,
+            RegistryPath = $@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\BCU-test-{Guid.NewGuid():N}"
+        };
+        var script = Path.Combine(Installed, "lib", "index.js");
+        var source = ProfileFile.Electron(app, "Code", _home.FullName, _home.FullName, ScanBudget.FileTree())
+            .Single(item => item.Path.FullName == script);
+        var file = new RecordingFile(new FileInfo(script), app, source.Source!);
+        file.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+        var inventory = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(inventory, _ => [file], afterUninstall: true);
+        Assert.AreSame(file, review.AutomaticItems.Single());
+        return (inventory, review, file);
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    [DataRow("shared")]
+    [DataRow("changed")]
+    [DataRow("missing")]
+    [DataRow("unregistered")]
+    [DataRow("invalid")]
+    [DataRow("locked")]
+    [DataRow("siblingMissing")]
+    [DataRow("siblingAdded")]
+    public void ChangedExtensionOwnershipInvalidatesAReviewedFile(string change)
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(Profile, @"User\profiles\other"));
+        var sibling = Path.Combine(dir.FullName, "extensions.json");
+        File.WriteAllText(sibling, "[]");
+        var (inventory, review, file) = ReviewScript();
+        var changedFile = change == "locked" ? Registration : null;
+        using var held = changedFile == null ? null : File.Open(changedFile, FileMode.Open, FileAccess.Read, FileShare.None);
+        switch (change)
+        {
+            case "shared": File.WriteAllText(sibling, Registry); break;
+            case "changed": File.WriteAllText(Registration, Registry + " "); break;
+            case "missing": File.Delete(Registration); break;
+            case "unregistered": File.WriteAllText(Registration, "[]"); break;
+            case "invalid": File.WriteAllText(sibling, "{"); break;
+            case "siblingMissing": Directory.Delete(dir.FullName, true); break;
+            case "siblingAdded":
+                var second = Directory.CreateDirectory(Path.Combine(Profile, @"User\profiles\new"));
+                File.WriteAllText(Path.Combine(second.FullName, "extensions.json"), Registry);
+                break;
+        }
+        Assert.IsFalse(review.TryBeginRemoval(inventory, [file], () => Assert.Fail("Invalidation ran for a stale selection.")));
+        Assert.AreEqual(0, file.Calls);
+        Assert.IsTrue(File.Exists(file.ReviewedPath));
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ExtensionOwnershipIsRecheckedEvenAfterAdmission(bool shared)
+    {
+        var (inventory, review, file) = ReviewScript();
+        Assert.IsTrue(review.TryBeginRemoval(inventory, [file], () => { }));
+        if (shared)
+        {
+            var dir = Directory.CreateDirectory(Path.Combine(Profile, @"User\profiles\new"));
+            File.WriteAllText(Path.Combine(dir.FullName, "extensions.json"), Registry);
+            Assert.Throws<IOException>(() => review.Process(file));
+        }
+        else review.Process(file);
+        Assert.AreEqual(shared ? 0 : 1, file.Calls);
+        Assert.IsTrue(File.Exists(file.ReviewedPath));
     }
 }

@@ -8,7 +8,8 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
 {
     public void AddMissingInformation(ApplicationUninstallerEntry target)
     {
-        if (!enabled || target.QuietUninstallPossible) return;
+        if (!enabled || !string.IsNullOrWhiteSpace(target.QuietUninstallString) ||
+            Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(target)) return;
         var path = target.UninstallerFullFilename;
         var command = target.UninstallString?.Trim();
         if (string.IsNullOrEmpty(path) || string.IsNullOrEmpty(command) ||
@@ -16,8 +17,14 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
             path.AsSpan().IndexOfAny('"', '\r', '\n') >= 0 ||
             !(command.Equals(path, StringComparison.OrdinalIgnoreCase) ||
               command.Equals($"\"{path}\"", StringComparison.OrdinalIgnoreCase))) return;
-        if (target.UninstallerKind == UninstallerType.Unknown && UninstallerTypeAdder.IsNsisUninstaller(path))
-            target.UninstallerKind = UninstallerType.Nsis;
+        if (target.UninstallerKind == UninstallerType.Unknown)
+        {
+            // This rule runs before the final classifier and only runs once.
+            if (UninstallerTypeAdder.IsNsisUninstaller(path))
+                target.InferInstallerKind(UninstallerType.Nsis);
+            else if (UninstallerTypeAdder.GetUninstallerType(command) == UninstallerType.InnoSetup)
+                target.InferInstallerKind(UninstallerType.InnoSetup);
+        }
         var switches = target.UninstallerKind switch
         {
             UninstallerType.Nsis => "/S",
@@ -25,7 +32,7 @@ internal sealed class InstallerQuietCommand(bool enabled) : IMissingInfoAdder
             _ => null
         };
         if (switches == null) return;
-        target.QuietUninstallString = $"\"{path}\" {switches}";
+        target.GenerateCommands(null, $"\"{path}\" {switches}");
     }
 
     public InfoAdderPriority Priority => InfoAdderPriority.Normal;

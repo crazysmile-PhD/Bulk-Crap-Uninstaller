@@ -22,6 +22,7 @@ namespace UninstallTools.Junk.Containers
         private readonly FileSystemGuard.Identity? _identity;
         internal bool CanReview { get; }
         internal string ReviewedPath => _reviewedPath;
+        internal FileSystemGuard.Identity? ReviewedIdentity => _identity;
         public FileSystemInfo Path { get; }
 
         public static bool Covers(FileSystemJunk parent, FileSystemJunk item)

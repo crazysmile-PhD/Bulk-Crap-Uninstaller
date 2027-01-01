@@ -78,8 +78,8 @@
     <value>ID</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>A kijelölt eltávolítók, egyesével kerülnek végrehajtásra.
-Ha úgy tűnik, hogy egy folyamat beragadt kattintson a "Kihagyás" gombra, hogy elkerülje a felesleges várakozást. Ez akkor fordulhat elő, ha egy eltávolító összeomlik, vagy úgy indul el egy új folyamat, hogy az előző nem záródott be.</value>
+    <value>Párhuzamos feladatok felső határa  {0}   ·   Kihagyható kijelölt elemek  {1}
+A futó feladat kihagyása csak a várakozást állítja le. Meg kell várni az aktív MSI-műveletek végét.</value>
   </data>
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>Eltávolító futtatása most</value>

@@ -10,7 +10,7 @@ internal static class UiText
 {
     private static readonly ConcurrentDictionary<string, CompositeFormat> Formats = new(StringComparer.Ordinal);
 
-    private static CompositeFormat Template(string text) => Formats.GetOrAdd(text, CompositeFormat.Parse);
+    internal static CompositeFormat Template(string text) => Formats.GetOrAdd(text, CompositeFormat.Parse);
 
     internal static string Format<T>(string template, T value) =>
         string.Format(CultureInfo.CurrentCulture, Template(template), value);

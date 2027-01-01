@@ -169,6 +169,99 @@ namespace BulkCrapUninstallerTests
             Assert.AreEqual("en", provider.Read(language));
         }
 
+        [SettingsProvider(typeof(Provider))]
+        private sealed class UserSettings : ApplicationSettingsBase
+        {
+            [UserScopedSetting, DefaultSettingValue("default")]
+            public string Theme { get => (string)this[nameof(Theme)]; set => this[nameof(Theme)] = value; }
+
+            [UserScopedSetting, DefaultSettingValue("initial"), SettingsManageability(SettingsManageability.Roaming)]
+            public string WindowData { get => (string)this[nameof(WindowData)]; set => this[nameof(WindowData)] = value; }
+
+            [UserScopedSetting, DefaultSettingValue("0, 0")]
+            public System.Drawing.Point Position
+            {
+                get => (System.Drawing.Point)this[nameof(Position)];
+                set => this[nameof(Position)] = value;
+            }
+        }
+
+        private void WithLockedSettings(Action<UserSettings> verify)
+        {
+            var oldPath = Provider.AppSettingsPathOverride;
+            var oldName = Provider.ApplicationNameOverride;
+            try
+            {
+                Provider.AppSettingsPathOverride = _folder.FullName;
+                Provider.ApplicationNameOverride = "test";
+                new UserSettings { Theme = "saved", WindowData = "roaming", Position = new(4, 9) }.Save();
+                var session = new UserSettings();
+                using (File.Open(SettingsFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Assert.AreEqual("default", session.Theme);
+                    Assert.AreEqual("initial", session.WindowData);
+                    Assert.AreEqual(System.Drawing.Point.Empty, session.Position);
+                }
+                verify(session);
+            }
+            finally
+            {
+                Provider.AppSettingsPathOverride = oldPath;
+                Provider.ApplicationNameOverride = oldName;
+            }
+        }
+
+        [TestMethod]
+        [TestCategory("P1Regression")]
+        public void ATransientReadFailureCannotOverwriteUntouchedSettingsOnSave() => WithLockedSettings(session =>
+        {
+            session.WindowData = "last position";
+            session.Save();
+            var read = new UserSettings();
+            Assert.AreEqual("last position", read.WindowData);
+            Assert.AreEqual("saved", read.Theme);
+            Assert.AreEqual(new System.Drawing.Point(4, 9), read.Position);
+
+            session.Save();
+            Assert.AreEqual("saved", new UserSettings().Theme);
+            session.Theme = "edited";
+            session.Save();
+            Assert.AreEqual("edited", new UserSettings().Theme);
+            session.Theme = "default";
+            session.Save();
+            Assert.AreEqual("default", new UserSettings().Theme);
+        });
+
+        [TestMethod]
+        [TestCategory("P1Regression")]
+        public void SavingFallbacksAloneDoesNotRewriteTheRecoveredDocument() => WithLockedSettings(session =>
+        {
+            var bytes = File.ReadAllBytes(SettingsFile);
+            session.Save();
+            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(SettingsFile));
+            session.Reload();
+            Assert.AreEqual("saved", session.Theme);
+            Assert.AreEqual("roaming", session.WindowData);
+            Assert.AreEqual(new System.Drawing.Point(4, 9), session.Position);
+        });
+
+        [TestMethod]
+        [TestCategory("P1Regression")]
+        public void FallbackEditsSurviveASecondReadFailureAndRetry() => WithLockedSettings(session =>
+        {
+            var original = File.ReadAllBytes(SettingsFile);
+            session.Theme = "edited";
+            session.Position = new(12, 17);
+            using (File.Open(SettingsFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Assert.Throws<IOException>(session.Save);
+            CollectionAssert.AreEqual(original, File.ReadAllBytes(SettingsFile));
+            session.Save();
+            var read = new UserSettings();
+            Assert.AreEqual("edited", read.Theme);
+            Assert.AreEqual("roaming", read.WindowData);
+            Assert.AreEqual(new System.Drawing.Point(12, 17), read.Position);
+        });
+
         private sealed class FolderSettingsProvider(string folder) : Provider
         {
             public override string GetAppSettingsPath() => folder;

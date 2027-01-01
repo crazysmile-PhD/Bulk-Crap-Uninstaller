@@ -34,8 +34,8 @@ internal sealed class EntryMatchIndex
             if (entry.IsOrphaned && DirectoryKey(entry.InstallLocation) is { } path)
                 Probe(_uninstallerParents, path);
         }
-        if (!string.IsNullOrEmpty(entry.UninstallString))
-            Probe(_commands, PathTools.NormalizePath(entry.UninstallString));
+        if (!string.IsNullOrEmpty(entry.DiscoveryCommand))
+            Probe(_commands, PathTools.NormalizePath(entry.DiscoveryCommand));
         if (first != int.MaxValue) return first;
         if (entry.IsOrphaned && !string.IsNullOrEmpty(entry.InstallLocation)) return -1;
 
@@ -76,10 +76,10 @@ internal sealed class EntryMatchIndex
         if (haveKeys && !string.Equals(left.RegistryPath, right.RegistryPath, StringComparison.OrdinalIgnoreCase)) return false;
         if (haveKeys || haveProducts) return true;
 
-        if (left.UninstallPossible && right.UninstallPossible)
-            return string.Equals(left.UninstallString, right.UninstallString, StringComparison.Ordinal);
+        if (!string.IsNullOrWhiteSpace(left.DiscoveryCommand) && !string.IsNullOrWhiteSpace(right.DiscoveryCommand))
+            return string.Equals(left.DiscoveryCommand, right.DiscoveryCommand, StringComparison.Ordinal);
 
-        return exactMatch || (!left.UninstallPossible && !right.UninstallPossible &&
+        return exactMatch || (string.IsNullOrWhiteSpace(left.DiscoveryCommand) && string.IsNullOrWhiteSpace(right.DiscoveryCommand) &&
             !left.IsRegistered && !right.IsRegistered);
     }
 
@@ -89,8 +89,8 @@ internal sealed class EntryMatchIndex
         if (entry.Package != null) return;
         if (!string.IsNullOrEmpty(entry.InstallLocation))
             Change(_locations, PathTools.NormalizePath(entry.InstallLocation));
-        if (!string.IsNullOrEmpty(entry.UninstallString))
-            Change(_commands, PathTools.NormalizePath(entry.UninstallString));
+        if (!string.IsNullOrEmpty(entry.DiscoveryCommand))
+            Change(_commands, PathTools.NormalizePath(entry.DiscoveryCommand));
         if (!_includeParents) return;
         foreach (var parent in UninstallerParents(entry)) Change(_uninstallerParents, parent);
 

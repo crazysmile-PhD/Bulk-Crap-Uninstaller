@@ -16,11 +16,11 @@ These sources motivate design decisions. They do not measure BCU. Automated test
 
 The first screen lists every chosen installation and the requested action. Use Space to include or exclude an item, Shift+Space for quiet mode and Alt+Up or Alt+Down to reorder. An unavailable action stays disabled. The count and estimated size reflect the active choices. Cancel has initial focus.
 
-Open related applications or settings only when needed. Both tabs return to review before any uninstaller can run. Suggestions begin unchecked. Returning to review preserves ordering and exclusions. An empty selection disables the start command. Simulation skips restore, external commands, automation and cleanup. Cancelling a requested restore point stops the operation.
+Open related applications or settings only when needed. Both tabs return to review before any uninstaller can run. Suggestions begin unchecked. Returning to review preserves ordering and exclusions. An empty selection disables the start command. Simulation skips restore, external commands, automation and cleanup. Cancelling a requested restore point stops the operation. The batch retains the external commands confirmed in the wizard. Editing a command skips that phase for this batch. Disabling external commands or enabling simulation cancels all remaining lines, even if re-enabled later. New commands take effect on the next confirmed batch.
 
 ## Reviewing leftovers
 
-After a deep scan, present the full list for review by default. Preselect strong matches and keep uncertain results visible and unchecked. A high score can recommend an item for review. Skipping review requires every result to qualify for an automatic cleanup option the user has enabled. If any item needs a decision, show all results together before removing anything.
+After a deep scan, present the full list for review by default. Preselect strong matches with direct ownership evidence. Keep uncertain results visible and unchecked, even when their score is high. Skipping review requires every result to qualify for an automatic cleanup option the user has enabled. If any item needs a decision, show all results together before removing anything.
 
 A folder stands for its entire contents. The title shows the checked count. Click a checkbox or press Space to change a selection. Cancel has initial focus. Empty selections cannot be removed.
 

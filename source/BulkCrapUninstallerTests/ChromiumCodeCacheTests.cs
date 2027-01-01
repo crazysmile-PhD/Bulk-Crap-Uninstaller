@@ -4,6 +4,9 @@ using System.Linq;
 using System.Security.Cryptography;
 using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using UninstallTools;
+using UninstallTools.Factory;
+using UninstallTools.Junk;
 using UninstallTools.Junk.Finders.Drive;
 
 namespace BulkCrapUninstallerTests;
@@ -11,7 +14,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class ChromiumCodeCacheTests
 {
-    private readonly DirectoryInfo _profile = Directory.CreateTempSubdirectory("bcu-simple-");
+    private readonly DirectoryInfo _profile = CleanupFixture.Create("bcu-simple-");
 
     [TestCleanup]
     public void Cleanup() => _profile.Delete(true);
@@ -60,6 +63,55 @@ public sealed class ChromiumCodeCacheTests
         File.Copy(js, Path.Combine(dir, "0000000000000000_0"));
         File.Copy(js, Path.Combine(dir, "01ab7e6bb2205d9d_s"));
         CollectionAssert.AreEquivalent(new[] { js, wasm }, Find());
+    }
+
+    [TestMethod]
+    [TestCategory("RefactorRegression")]
+    [TestCategory("BCU-87")]
+    public void MixedCaseFoldersUseTheSameRecordValidationAsIndividualFiles()
+    {
+        var path = Entry(@"FixturePaint\cOdE CaChe\Js");
+        var app = new ApplicationUninstallerEntry
+        {
+            DisplayName = "FixturePaint", IsRegistered = true, RegistryPath = new ReinstalledProduct().FullName
+        };
+        var source = new ApplicationDataHints([app], [_profile.FullName]);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        CleanupReview Review() => new(snapshot, report => JunkManager.ScanWith(
+            [app], snapshot.Entries.ToList(), _ => { }, [source], report), afterUninstall: true);
+        string[] FindFiles() => ChromiumCodeCache.Find(Path.Combine(_profile.FullName, app.DisplayName),
+            ScanBudget.FileTree()).ToArray();
+        var pending = Review();
+        Assert.HasCount(2, pending.Candidates);
+        Assert.AreEqual(path, FindFiles().Single(), true);
+
+        var timestamp = File.GetLastWriteTimeUtc(path);
+        var bytes = File.ReadAllBytes(path);
+        bytes[0] ^= 0xff;
+        File.WriteAllBytes(path, bytes);
+        File.SetLastWriteTimeUtc(path, timestamp);
+        Assert.IsFalse(pending.TryBeginRemoval(snapshot, pending.Candidates, () => Assert.Fail()));
+        var fresh = Review();
+        Assert.HasCount(2, fresh.Candidates);
+        Assert.IsEmpty(CleanupSelection.Recommended(fresh.Candidates));
+        Assert.IsEmpty(fresh.AutomaticItems);
+        Assert.IsEmpty(FindFiles());
+    }
+
+    [TestMethod]
+    [TestCategory("BCU-102")]
+    [DataRow(true, "01AB7E6BB2205D9D_0")]
+    [DataRow(false, "01Ab7e6bB2205D9D_1")]
+    public void HexCaseAffectsNeitherRecognitionNorVerification(bool paired, string name)
+    {
+        var path = Entry(@"Code Cache\js", paired);
+        var renamed = Path.Combine(Path.GetDirectoryName(path)!, name);
+        File.Move(path, path + ".tmp");
+        File.Move(path + ".tmp", renamed);
+        Assert.AreEqual(renamed, Find().Single());
+        File.WriteAllText(renamed, "unknown");
+        Assert.IsTrue(ChromiumCodeCache.IsRecord(new FileInfo(renamed)));
+        Assert.IsEmpty(Find());
     }
 
     [TestMethod]

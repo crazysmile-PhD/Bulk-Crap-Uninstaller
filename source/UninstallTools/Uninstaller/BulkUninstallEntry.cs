@@ -27,6 +27,8 @@ namespace UninstallTools.Uninstaller
 
         private bool _retry;
         private volatile bool _stopWaiting;
+        private volatile bool _waitingOnLocation;
+        internal bool WaitingOnLocation => _waitingOnLocation;
 
         internal event Action? Changed;
 
@@ -34,7 +36,7 @@ namespace UninstallTools.Uninstaller
             UninstallStatus startingStatus)
         {
             CurrentStatus = startingStatus;
-            IsSilentPossible = isSilentPossible;
+            _silent = isSilentPossible;
             UninstallerEntry = uninstallerEntry;
         }
 
@@ -59,33 +61,43 @@ namespace UninstallTools.Uninstaller
 
         public bool IsRunning => _status == UninstallStatus.Uninstalling;
 
-        public bool IsSilentPossible { get; set; }
+        private volatile bool _silent;
 
-        public ApplicationUninstallerEntry UninstallerEntry { get; }
-
-        private void Reset()
+        public bool IsSilentPossible
         {
-            lock (_operationLock)
+            get => _silent;
+            set
             {
-                if (IsRunning) return;
-                CurrentError = null;
-                _stopWaiting = false;
-                _retry = false;
-                Finished = false;
-                CurrentStatus = UninstallStatus.Waiting;
+                lock (_operationLock)
+                    if (!IsRunning) _silent = value;
             }
         }
 
-        public bool CanRunInteractively =>
-            (CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Failed or UninstallStatus.Skipped) && !IsRunning;
+        public ApplicationUninstallerEntry UninstallerEntry { get; }
 
-        public bool TryQueueInteractive()
+        public bool CanRunInteractively =>
+            (CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Failed or UninstallStatus.Skipped) &&
+            !IsRunning && UninstallerEntry.CanUninstallInteractively;
+
+        // Manual "Run now" can repeat an ordinary command. The interactive retry
+        // prompt promises an alternative, which single-mode helpers cannot supply.
+        internal bool CanRetryInDifferentMode =>
+            CurrentStatus == UninstallStatus.Failed && IsSilentPossible && CanRunInteractively &&
+            UninstallerEntry.Package == null && !UninstallManager.UsesStoreHelper(UninstallerEntry.UninstallerKind);
+
+        public bool TryQueueInteractive() => TryQueueInteractive(requireAlternative: false);
+
+        internal bool TryQueueInteractive(bool requireAlternative)
         {
             lock (_operationLock)
             {
-                if (!CanRunInteractively) return false;
-                IsSilentPossible = false;
-                Reset();
+                if (requireAlternative ? !CanRetryInDifferentMode : !CanRunInteractively) return false;
+                _silent = false;
+                _retry = false;
+                _stopWaiting = false;
+                CurrentError = null;
+                Finished = false;
+                CurrentStatus = UninstallStatus.Waiting;
             }
             Changed?.Invoke();
             return true;
@@ -119,21 +131,23 @@ namespace UninstallTools.Uninstaller
             return true;
         }
 
-        internal void RunUninstaller(RunUninstallerOptions options)
+        internal bool TryRunUninstaller(RunUninstallerOptions options, bool requireQuiet)
         {
             lock (_operationLock)
             {
-                if (Finished || IsRunning || CurrentStatus != UninstallStatus.Waiting)
-                    return;
+                // TryQueueInteractive uses the same lock. Admit the actual mode and
+                // transition to running atomically, even if the UI just changed it.
+                if (Finished || CurrentStatus != UninstallStatus.Waiting ||
+                    (requireQuiet && !UseQuietCommand(options))) return false;
 
                 if (options.Simulate)
                 {
                     CompleteAttempt(options, 0);
-                    return;
+                    return true;
                 }
                 if (FinishIfAlreadyMissing(options, UninstallerEntry.IsRegistryKeyDefinitelyMissing(),
                         MsiProduct.IsMissing))
-                    return;
+                    return true;
 
                 CurrentError = null;
                 CurrentStatus = UninstallStatus.Uninstalling;
@@ -141,6 +155,7 @@ namespace UninstallTools.Uninstaller
                 try
                 {
                     new Thread(() => UninstallThread(options)) { Name = "BCU uninstaller" }.Start();
+                    return true;
                 }
                 catch
                 {
@@ -153,7 +168,7 @@ namespace UninstallTools.Uninstaller
 
         public bool CanSkip => CurrentStatus is UninstallStatus.Waiting or UninstallStatus.Paused ||
             (IsRunning &&
-             UninstallerEntry.UninstallerKind != UninstallerType.Msiexec && !_stopWaiting);
+             (UninstallerEntry.UninstallerKind != UninstallerType.Msiexec || _waitingOnLocation) && !_stopWaiting);
 
         public void SkipWaiting()
         {
@@ -208,11 +223,7 @@ namespace UninstallTools.Uninstaller
                 using var launcher = UninstallerEntry.RunUninstaller(UseQuietCommand(options), simulate: false);
                 if (launcher == null) return;
                 using var watch = new UninstallProcessWatch(launcher, existing, NamesOfIgnoredProcesses);
-                while (!_stopWaiting && watch.Refresh(vendor, directory))
-                {
-                    for (var i = 0; i < 5 && !_stopWaiting; i++)
-                        if (watch.WaitForExit(200)) break;
-                }
+                WaitForProcesses(options, () => watch.Poll(vendor, directory), watch.WaitForExit, TimeProvider.System);
                 if (!_stopWaiting && launcher.HasExited) exitCode = launcher.ExitCode;
             }
             catch (Exception ex) when (ExternalFailure.Deployment(ex) ||
@@ -226,6 +237,39 @@ namespace UninstallTools.Uninstaller
                 CompleteAttempt(options, exitCode, error);
                 Changed?.Invoke();
             }
+        }
+
+        internal void WaitForProcesses(RunUninstallerOptions options, Func<ProcessWait> poll,
+            Func<int, bool> waitForExit, TimeProvider clock)
+        {
+            // A new executable under the same directory may belong to the product,
+            // but it may also be a resident unrelated to this attempt. Bound only
+            // this fallback. Never kill it or turn a detached attempt into success.
+            long? since = null;
+            try
+            {
+                while (!_stopWaiting)
+                {
+                    var state = poll();
+                    if (state == ProcessWait.Exited) return;
+                    var pathOnly = state == ProcessWait.SameDirectory;
+                    if (_waitingOnLocation != pathOnly)
+                    {
+                        _waitingOnLocation = pathOnly;
+                        since = pathOnly ? clock.GetTimestamp() : null;
+                        Changed?.Invoke();
+                    }
+                    if (since is { } start && (options.Owner?.Aborted == true ||
+                        clock.GetElapsedTime(start) >= TimeSpan.FromMinutes(5)))
+                    {
+                        _stopWaiting = true;
+                        return;
+                    }
+                    for (var i = 0; i < 5 && !_stopWaiting; i++)
+                        if (waitForExit(200)) break;
+                }
+            }
+            finally { _waitingOnLocation = false; }
         }
 
         internal void CompleteAttempt(RunUninstallerOptions options, int? exitCode, Exception? error = null,

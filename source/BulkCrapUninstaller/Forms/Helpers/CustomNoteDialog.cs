@@ -1,4 +1,6 @@
+using System;
 using System.ComponentModel;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace BulkCrapUninstaller.Forms
@@ -12,17 +14,65 @@ namespace BulkCrapUninstaller.Forms
             set => txtNote.Text = value;
         }
 
-        public CustomNoteDialog(string appName, string existingNote) : this()
-        {
+        private readonly Func<string, bool> _save;
+        private readonly string _original;
+        private bool _clearAll;
 
-            this.Text = this.Text + appName;
-            this.NoteText = existingNote;
-            this.StartPosition = FormStartPosition.CenterParent;
-        }
-
-        private CustomNoteDialog()
+        public CustomNoteDialog(string appName, string existingNote, Func<string, bool> save,
+            string? coverage = null, bool canSave = true, string? clearAllLabel = null)
         {
             InitializeComponent();
+            _save = save;
+            this.Text = this.Text + appName;
+            NoteText = existingNote;
+            _original = NoteText;
+            this.StartPosition = FormStartPosition.CenterParent;
+            btnOk.Enabled = canSave;
+            txtNote.ReadOnly = !canSave;
+            if (!canSave) AcceptButton = null;
+            if (!string.IsNullOrEmpty(coverage))
+            {
+                var message = new Label
+                {
+                    AutoSize = true, UseMnemonic = false, Text = coverage, Location = txtNote.Location,
+                    MaximumSize = new Size(txtNote.Width, 0)
+                };
+                Controls.Add(message);
+                var gap = LogicalToDeviceUnits(8);
+                var offset = message.PreferredSize.Height + gap;
+                if (clearAllLabel != null && canSave)
+                {
+                    var clearAll = new CheckBox
+                    {
+                        AutoSize = true, UseMnemonic = false, Text = clearAllLabel, TabIndex = 1,
+                        Location = new Point(txtNote.Left, txtNote.Top + offset),
+                        MaximumSize = new Size(txtNote.Width, 0)
+                    };
+                    btnOk.TabIndex = 2;
+                    btnCancel.TabIndex = 3;
+                    clearAll.CheckedChanged += (_, _) =>
+                    {
+                        _clearAll = clearAll.Checked;
+                        txtNote.ReadOnly = _clearAll;
+                    };
+                    Controls.Add(clearAll);
+                    offset += clearAll.PreferredSize.Height + gap;
+                }
+                Height += offset;
+                txtNote.Top += offset;
+                txtNote.Height -= offset;
+                MinimumSize = Size;
+            }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (e.Cancel || DialogResult != DialogResult.OK) return;
+
+            // An unchanged selection, including the empty mixed editor, has nothing to save.
+            if (!_clearAll && NoteText == _original) return;
+            e.Cancel = !btnOk.Enabled || !_save(_clearAll ? string.Empty : NoteText);
         }
     }
 }

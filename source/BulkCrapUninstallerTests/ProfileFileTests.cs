@@ -13,7 +13,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class ProfileFileTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-profile-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-profile-");
     private readonly ReinstalledProduct _registration = new();
     private readonly ApplicationUninstallerEntry _app = new()
     {

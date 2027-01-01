@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
@@ -146,7 +147,12 @@ internal sealed class TargetList : UserControl
 
     private void TreeBeforeExpand(object? sender, TreeViewCancelEventArgs e)
     {
-        if (e.Node is not { Tag: RemovalItem item } node || node.Nodes.Count != 1 || node.Nodes[0].Tag != null) return;
+        if (e.Node is { Tag: RemovalItem item } node) LoadChildren(node, item);
+    }
+
+    private void LoadChildren(TreeNode node, RemovalItem item)
+    {
+        if (node.Nodes.Count != 1 || node.Nodes[0].Tag != null) return;
         node.Nodes.Clear();
         var ordered = _sortBySize
             ? item.Children.OrderBy(x => x.Bytes).ThenBy(x => x.Info.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -158,8 +164,45 @@ internal sealed class TargetList : UserControl
     {
         _descending = _sortBySize == bySize ? !_descending : bySize;
         _sortBySize = bySize;
-        if (_tree.Nodes.Count != 0 && _tree.Nodes[0].Tag is RemovalItem root)
-            Populate(root);
+        if (_tree.Nodes.Count == 0 || _tree.Nodes[0].Tag is not RemovalItem root) return;
+
+        var loaded = new Dictionary<RemovalItem, bool>(ReferenceEqualityComparer.Instance);
+        var selection = _tree.SelectedNode?.Tag;
+        var top = _tree.TopNode?.Tag;
+        TreeNode? selectedNode = null, topNode = null;
+
+        void Capture(TreeNode node)
+        {
+            // A collapsed parent may still contain expanded descendants. Stop only
+            // at leaves or a placeholder that has never been materialized.
+            if (node.Tag is not RemovalItem item || node.Nodes.Count == 0 || node.Nodes[0].Tag == null) return;
+            loaded.Add(item, node.IsExpanded);
+            foreach (TreeNode child in node.Nodes) Capture(child);
+        }
+
+        void Restore(TreeNode node)
+        {
+            if (node.Tag is not RemovalItem item) return;
+            if (ReferenceEquals(selection, item)) selectedNode = node;
+            if (ReferenceEquals(top, item)) topNode = node;
+            if (!loaded.TryGetValue(item, out var expanded)) return;
+            if (expanded) node.Expand();
+            else LoadChildren(node, item);
+            foreach (TreeNode child in node.Nodes) Restore(child);
+        }
+
+        Capture(_tree.Nodes[0]);
+        _tree.BeginUpdate();
+        try
+        {
+            _tree.Nodes.Clear();
+            var node = MakeNode(root);
+            _tree.Nodes.Add(node);
+            Restore(node);
+            _tree.SelectedNode = selectedNode;
+            if (topNode != null) _tree.TopNode = topNode;
+        }
+        finally { _tree.EndUpdate(); }
     }
 
     private void DrawEntry(object? sender, DrawTreeNodeEventArgs e)

@@ -98,8 +98,13 @@ internal sealed class RemovalPlan
         }
     }
 
-    internal int DeleteSelected(CancellationToken cancellationToken = default)
+    internal int RemovedCount { get; private set; }
+
+    internal int DeleteSelected(CancellationToken cancellationToken = default) => DeleteSelected(null, cancellationToken);
+
+    internal int DeleteSelected(Action<int, int>? reportProgress, CancellationToken cancellationToken)
     {
+        RemovedCount = 0;
         if (!HasSelection) return 1;
         if (!new RemovalLocations().Allows(Root.Info.FullName, directory: true) ||
             FileSystemGuard.HasLink(Root.Info.FullName) || !FileSystemGuard.IsCanonicalPath(Root.Info.FullName))
@@ -122,9 +127,10 @@ internal sealed class RemovalPlan
 
             for (var i = _items.Count - 1; i >= 0; i--)
             {
-                cancellationToken.ThrowIfCancellationRequested();
                 var item = _items[i];
                 if (!item.Selected) continue;
+                reportProgress?.Invoke(RemovedCount, Root.SelectedCount);
+                cancellationToken.ThrowIfCancellationRequested();
                 if (directories.Remove(item, out var directory))
                 {
                     using (directory) FileSystemGuard.DeleteReviewed(directory, item.Info.FullName);
@@ -134,7 +140,13 @@ internal sealed class RemovalPlan
                     using var file = FileSystemGuard.OpenReviewed(item.Info.FullName, false, item.Identity, true);
                     FileSystemGuard.DeleteReviewed(file, item.Info.FullName);
                 }
+                RemovedCount++;
             }
+        }
+        catch (OperationCanceledException) when (RemovedCount > 0 && cancellationToken.IsCancellationRequested)
+        {
+            // Deletions already committed cannot be represented by the "skipped" exit code.
+            return FolderRemoval.PartialExitCode;
         }
         finally
         {
@@ -161,7 +173,9 @@ internal sealed class RemovalItem
     internal FileSystemGuard.Identity Identity { get; }
     internal RemovalItem? Parent { get; }
     internal List<RemovalItem> Children { get; } = [];
-    internal bool Selected { get; private set; } = true;
+    // Count includes the directory itself. Checking all its files does not
+    // implicitly authorize removal of the directory.
+    internal bool Selected => SelectedCount == Count;
     internal long Bytes { get; private set; }
     internal long SelectedBytes { get; private set; }
     internal int Count { get; private set; } = 1;
@@ -178,25 +192,11 @@ internal sealed class RemovalItem
         var countDelta = (selected ? Count : 0) - SelectedCount;
         if (countDelta == 0) return;
         var byteDelta = (selected ? Bytes : 0) - SelectedBytes;
-        if (Children.Count == 0) SelectSubtree(selected);
-        else
-        {
-            var pending = new Stack<RemovalItem>();
-            pending.Push(this);
-            while (pending.TryPop(out var item))
-            {
-                item.SelectSubtree(selected);
-                foreach (var child in item.Children) pending.Push(child);
-            }
-        }
+        SelectSubtree(selected);
 
         for (var ancestor = Parent; ancestor != null; ancestor = ancestor.Parent)
         {
-            if (!selected && ancestor.Selected)
-            {
-                ancestor.Selected = false;
-                countDelta--;
-            }
+            if (!selected && ancestor.Selected) countDelta--;
             ancestor.SelectedCount += countDelta;
             ancestor.SelectedBytes += byteDelta;
         }
@@ -204,8 +204,9 @@ internal sealed class RemovalItem
 
     private void SelectSubtree(bool selected)
     {
-        Selected = selected;
         SelectedCount = selected ? Count : 0;
         SelectedBytes = selected ? Bytes : 0;
+        // Plan construction already bounds the depth by ScanBudget.MaxDepth.
+        foreach (var child in Children) child.SelectSubtree(selected);
     }
 }

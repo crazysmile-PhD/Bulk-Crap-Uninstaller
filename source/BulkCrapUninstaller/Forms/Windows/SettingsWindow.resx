@@ -1336,9 +1336,7 @@
     <value>0</value>
   </data>
   <data name="label7.Text" xml:space="preserve">
-    <value>You can specify commands that will run before and after uninstallation. One line equals to one command and will be executed as if you used the "Run..." dialog. 
-
-BCU will wait until the currently running command completes before executing the next one.</value>
+    <value>One command per line. BCU waits for each to finish. Post commands also run after failed or skipped items. They are skipped on batch abort, simulation or a failed pre-command.</value>
   </data>
   <data name="&gt;&gt;label7.Name" xml:space="preserve">
     <value>label7</value>

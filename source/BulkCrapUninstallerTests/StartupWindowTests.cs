@@ -108,4 +108,67 @@ public sealed class StartupWindowTests
             using var snapshot = StartupListData.Read([source], new CancellationToken(true));
         });
     }
+
+    [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-39")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void FailedReloadClearsStaleSelectionsAndRetriesEverySource(bool throws)
+    {
+        var original = App("Original");
+        var current = App("Current");
+        var round = 0;
+        var reads = 0;
+        var sources = new[]
+        {
+            new StartupDiscoverySource("first", _ => [round == 0 ? original : current]),
+            new StartupDiscoverySource("second", report =>
+            {
+                if (round == 1)
+                {
+                    var failure = new System.IO.IOException("fixture");
+                    if (throws) throw failure;
+                    report(failure);
+                }
+                return [];
+            }),
+            new StartupDiscoverySource("third", _ => { reads++; return []; })
+        };
+        string? error = null;
+        using var window = new StartupManagerWindow(sources, message => error = message);
+        window.Show();
+        var list = window.Controls.OfType<ModelListView<StartupEntryBase>>().Single();
+        Pump(() => window.CurrentItems != null);
+        Assert.AreSame(original, window.CurrentItems!.Single());
+        list.SelectObjects([original]);
+        Assert.IsNotEmpty(list.SelectedObjects);
+        round++;
+        var failed = window.ReloadAsync();
+        Assert.IsNull(window.CurrentItems);
+        Pump(() => failed.IsCompleted);
+        Assert.IsTrue(failed.IsCompletedSuccessfully);
+        Assert.IsNull(window.CurrentItems);
+        Assert.IsFalse(list.Enabled);
+        Assert.IsEmpty(list.Objects);
+        Assert.IsEmpty(list.SelectedObjects);
+        Assert.IsNotNull(error);
+        StringAssert.Contains(error, "second", StringComparison.Ordinal);
+        Assert.AreEqual(2, reads);
+        round++;
+        var recovered = window.ReloadAsync();
+        Pump(() => recovered.IsCompleted);
+        Assert.IsTrue(recovered.IsCompletedSuccessfully);
+        Assert.AreSame(current, window.CurrentItems!.Single());
+        Assert.IsTrue(list.Enabled);
+        Assert.IsEmpty(list.SelectedObjects);
+        Assert.AreEqual(3, reads);
+
+        static void Pump(Func<bool> done)
+        {
+            var deadline = Stopwatch.StartNew();
+            while (!done() && deadline.Elapsed < TimeSpan.FromSeconds(10)) Application.DoEvents();
+            Assert.IsTrue(done());
+        }
+    }
 }

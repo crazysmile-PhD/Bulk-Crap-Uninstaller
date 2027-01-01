@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Configuration;
 using System.IO;
@@ -45,8 +46,27 @@ namespace Klocman.Binding.Settings
 
         public virtual string GetAppSettingsFilename() => ApplicationName + ".settings";
 
-        private static XmlElement LoadSettings(string filename, bool forSave = false)
+        // SettingsBase saves the entire collection and even reading a struct can set IsDirty.
+        // Keep the serialized baseline on the affected value until that instance is reloaded.
+        private sealed class FallbackValue(SettingsProperty property, string initial) : SettingsPropertyValue(property)
         {
+            internal string? Baseline { get; set; } = initial;
+        }
+
+        // A control can distinguish an explicit edit back to the default from a
+        // read of that default. The next successful save establishes a new baseline.
+        public static void SetEditedValue(ApplicationSettingsBase settings, string name, object value)
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+            settings[name] = value;
+            if (settings.PropertyValues[name] is FallbackValue fallback) fallback.Baseline = null;
+        }
+
+        public static bool IsFallback(SettingsPropertyValue? value) => value is FallbackValue;
+
+        private static XmlElement LoadSettings(string filename, out bool fallback, bool forSave = false)
+        {
+            fallback = false;
             var document = new XmlDocument { XmlResolver = null };
             try
             {
@@ -67,6 +87,7 @@ namespace Klocman.Binding.Settings
             }
             catch (Exception ex) when (!forSave && ex is IOException or UnauthorizedAccessException or XmlException)
             {
+                fallback = true;
                 Console.Error.WriteLine("Could not read settings. Using defaults for this session. " + ex.Message);
             }
 
@@ -79,17 +100,17 @@ namespace Klocman.Binding.Settings
         public override SettingsPropertyValueCollection GetPropertyValues(SettingsContext context, SettingsPropertyCollection collection)
         {
             ArgumentNullException.ThrowIfNull(collection);
-            var root = LoadSettings(Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename()));
+            var root = LoadSettings(Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename()), out var fallback);
             var machine = root[_localMachineName, string.Empty];
             var values = new SettingsPropertyValueCollection();
             foreach (SettingsProperty setting in collection)
             {
                 var parent = IsRoaming(setting) ? root : machine;
-                values.Add(new SettingsPropertyValue(setting)
-                {
-                    IsDirty = false,
-                    SerializedValue = parent?[setting.Name, string.Empty]?.InnerText ?? setting.DefaultValue?.ToString() ?? string.Empty
-                });
+                var text = parent?[setting.Name, string.Empty]?.InnerText ?? setting.DefaultValue?.ToString() ?? string.Empty;
+                var value = fallback ? new FallbackValue(setting, text) : new SettingsPropertyValue(setting);
+                value.SerializedValue = text;
+                value.IsDirty = false;
+                values.Add(value);
             }
             return values;
         }
@@ -100,14 +121,24 @@ namespace Klocman.Binding.Settings
             lock (SaveLock)
             {
                 var filename = Path.Combine(GetAppSettingsPath(), GetAppSettingsFilename());
-                var root = LoadSettings(filename, forSave: true);
+                var root = LoadSettings(filename, out _, forSave: true);
+                var changed = false;
+                List<(FallbackValue Value, string Text)>? updates = null;
 
                 foreach (SettingsPropertyValue value in collection)
                 {
                     var serialized = value.SerializedValue ?? throw new ArgumentException("The serialized value must not be null.", nameof(collection));
+                    var text = serialized.ToString() ?? string.Empty;
+                    if (value is FallbackValue recovered)
+                    {
+                        if (text == recovered.Baseline) continue;
+                        (updates ??= []).Add((recovered, text));
+                    }
+                    changed = true;
                     var parent = IsRoaming(value.Property) ? root : GetOrCreateChild(root, _localMachineName);
-                    GetOrCreateChild(parent, value.Name).InnerText = serialized.ToString() ?? string.Empty;
+                    GetOrCreateChild(parent, value.Name).InnerText = text;
                 }
+                if (!changed) return;
 
                 LocalFile.Replace(filename, stream =>
                 {
@@ -118,6 +149,8 @@ namespace Klocman.Binding.Settings
                     });
                     root.OwnerDocument.Save(writer);
                 });
+                if (updates != null)
+                    foreach (var (value, text) in updates) value.Baseline = text;
             }
         }
 

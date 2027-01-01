@@ -117,9 +117,7 @@
     <value>启用外部应用程序的执行</value>
   </data>
   <data name="label7.Text" xml:space="preserve">
-    <value>你可以指定将在卸载前后运行的命令。一行一个命令，执行时就像使用"运行..."对话框一样。
-
-BCU将等待当前运行的命令完成后再执行下一个命令。</value>
+    <value>每行一个命令，依次执行。批次完成时，即使部分任务失败或全部跳过，仍会执行结束命令。中止批次、模拟执行或前置命令失败时不会执行结束命令。</value>
   </data>
   <data name="groupBoxExternal.Text" xml:space="preserve">
     <value>外部应用程序</value>

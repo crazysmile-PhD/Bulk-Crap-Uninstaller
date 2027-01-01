@@ -212,6 +212,9 @@
   <data name="UninstallerType_InnoSetup" xml:space="preserve">
     <value>Inno Setup</value>
   </data>
+  <data name="Steam_ConflictingLibraries" xml:space="preserve">
+    <value>多个 Steam 库，请确认安装位置</value>
+  </data>
   <data name="UninstallerType_Steam" xml:space="preserve">
     <value>Steam</value>
   </data>
@@ -468,4 +471,7 @@
     <value>自定义备注</value>
   </data>
   <data name="UninstallStatus_Unconfirmed" xml:space="preserve"><value>未确认</value></data>
+  <data name="Startup_WorkingDirectory" xml:space="preserve">
+    <value>快捷方式 {0} 指定了工作目录 {1}，移到注册表后无法保留此设置。已保留原快捷方式。</value>
+  </data>
 </root>

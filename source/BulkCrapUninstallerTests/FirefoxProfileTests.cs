@@ -8,6 +8,11 @@ using System.Text;
 using System.Text.Json;
 using Klocman;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using UninstallTools;
+using UninstallTools.Factory;
+using UninstallTools.Junk;
+using UninstallTools.Junk.Confidence;
+using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Drive;
 
 namespace BulkCrapUninstallerTests;
@@ -15,7 +20,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class FirefoxProfileTests
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("bcu-ff-clean-");
+    private readonly DirectoryInfo _root = CleanupFixture.Create("bcu-ff-clean-");
     private string Profile => Path.Combine(_root.FullName, @"Mozilla\Firefox\Profiles\example.default");
     private string Install => Path.Combine(_root.FullName, "Firefox");
     private string Config => Path.Combine(Profile, "compatibility.ini");
@@ -82,11 +87,9 @@ public sealed class FirefoxProfileTests
         Assert.IsEmpty(Find());
     }
 
-    [TestMethod]
-    public void RegisteredPackageMustMatchEveryManifestDigest()
+    private string CreateRegisteredPackage(string id = "sample@example.test")
     {
         var folder = Directory.CreateDirectory(Path.Combine(Profile, "extensions"));
-        const string id = "sample@example.test";
         var path = Path.Combine(folder.FullName, id + ".xpi");
         var registration = new { id, path, location = "app-profile", type = "extension", version = "1", signedState = 2 };
         File.WriteAllText(Path.Combine(Profile, "extensions.json"), JsonSerializer.Serialize(new { addons = new[] { registration } }));
@@ -100,18 +103,190 @@ public sealed class FirefoxProfileTests
             Write(archive, "META-INF/manifest.mf", Encoding.UTF8.GetBytes(
                 "Manifest-Version: 1.0\n\nName: manifest.json\nSHA256-Digest: " + hash + "\n\n"));
         }
+        return path;
+    }
+
+    [TestMethod]
+    [TestCategory("RefactorRegression")]
+    [TestCategory("BCU-85")]
+    [DataRow("unsigned", true)]
+    [DataRow("unsigned", false)]
+    [DataRow("version", false)]
+    [DataRow("path", false)]
+    [DataRow("alias", false)]
+    [DataRow("duplicate", false)]
+    [DataRow("other location", false)]
+    public void ResolveAllClaimsForEachPackageBeforeOfferingIt(string conflict, bool reverse)
+    {
+        const string id = "sample@example.test";
+        var path = CreateRegisteredPackage(id);
+        var other = CreateRegisteredPackage("other@example.test");
+        var original = new { id, path, location = "app-profile", type = "extension", version = "1", signedState = 2 };
+        var peer = original with { id = "other@example.test", path = other };
+        var extra = conflict switch
+        {
+            "unsigned" => original with { signedState = 0 },
+            "version" => original with { version = "2" },
+            "path" => original with { path = path + ".old" },
+            "alias" => original with { id = "alias@example.test" },
+            "duplicate" => original with { path = path.ToUpperInvariant() },
+            _ => original with { location = "app-system-defaults", path = path + ".system" }
+        };
+        var addons = reverse ? new[] { extra, peer, original } : [original, peer, extra];
+        File.WriteAllText(Path.Combine(Profile, "extensions.json"), JsonSerializer.Serialize(new { addons }));
+
+        var app = new ApplicationUninstallerEntry
+        {
+            DisplayName = "Firefox", IsRegistered = true, RegistryPath = new ReinstalledProduct().FullName
+        };
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => ProfileFile.Firefox(app, Install, _root.FullName,
+            _root.FullName, ScanBudget.FileTree()), afterUninstall: true);
+        var expected = conflict is "duplicate" or "other location" ? new[] { path, other } : [other];
+        CollectionAssert.AreEquivalent(expected, review.AutomaticItems.Select(i => i.GetDisplayName()).ToArray());
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, review.AutomaticItems, () => { }));
+        Assert.IsTrue(File.Exists(path));
+    }
+
+    [TestMethod]
+    [TestCategory("BCU-100")]
+    [DataRow("slash", true)]
+    [DataRow("slash", false)]
+    [DataRow("dot", true)]
+    [DataRow("dot", false)]
+    [DataRow(@"\\?\", true)]
+    [DataRow(@"\\.\", false)]
+    [DataRow("version", true)]
+    [DataRow("version", false)]
+    public void ConflictingClaimsRequireManualSelectionAndStillBindTheRegistry(string alias, bool reverse)
+    {
+        const string id = "sample@example.test";
+        var path = CreateRegisteredPackage(id);
+        var original = new { id, path, location = "app-profile", type = "extension", version = "1", signedState = 2 };
+        var other = alias switch
+        {
+            "slash" => original with { id = "other@example.test", path = path.Replace('\\', '/'), signedState = 0 },
+            "dot" => original with { location = "app-global", signedState = 0,
+                path = Path.Combine(Path.GetDirectoryName(path)!, ".", Path.GetFileName(path)) },
+            @"\\?\" or @"\\.\" => original with { id = "other@example.test", path = alias + path, signedState = 0 },
+            _ => original with { version = "2" }
+        };
+        Assert.IsTrue(File.Exists(other.path));
+        var registry = Path.Combine(Profile, "extensions.json");
+        var addons = reverse ? new[] { other, original } : [original, other];
+        File.WriteAllText(registry, JsonSerializer.Serialize(new { addons }));
+        var app = new ApplicationUninstallerEntry
+        {
+            DisplayName = "Firefox", IsRegistered = true, RegistryPath = new ReinstalledProduct().FullName
+        };
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => ProfileFile.Firefox(app, Install, _root.FullName,
+            _root.FullName, ScanBudget.FileTree()), afterUninstall: true);
+
+        Assert.IsEmpty(review.Warnings);
+        Assert.AreEqual(path, review.Candidates.Single().GetDisplayName());
+        Assert.IsEmpty(review.AutomaticItems);
+        Assert.IsEmpty(CleanupSelection.Recommended(review.Candidates));
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, review.Candidates, () => { }));
+        var item = (FileSystemJunk)review.Candidates.Single();
+        var counter = new RecordingAction((FileInfo)item.Path, app, item.Source!);
+        var approved = new CleanupReview(snapshot, _ => [counter], afterUninstall: true);
+        Assert.IsTrue(approved.TryBeginRemoval(snapshot, [counter], () => { }));
+        File.AppendAllText(registry, " ");
+        Assert.Throws<IOException>(() => approved.Process(counter));
+        Assert.AreEqual(0, counter.Calls);
+        Assert.IsTrue(File.Exists(path));
+    }
+
+    [TestMethod]
+    public void RegisteredPackageMustMatchEveryManifestDigest()
+    {
+        var path = CreateRegisteredPackage();
         var item = FirefoxProfile.Find(Install, _root.FullName, _root.FullName, ScanBudget.FileTree()).Single();
         Assert.AreEqual(path, item.Path);
         CollectionAssert.AreEqual(SHA256.HashData(File.ReadAllBytes(path)), item.Digest);
         using (var archive = ZipFile.Open(path, ZipArchiveMode.Update))
             Write(archive, "my_notes.txt", "written by the user"u8.ToArray());
         Assert.IsEmpty(Find());
+    }
 
-        static void Write(ZipArchive archive, string name, byte[] bytes)
+    private static void Write(ZipArchive archive, string name, byte[] bytes)
+    {
+        using var entry = archive.CreateEntry(name).Open();
+        entry.Write(bytes);
+    }
+
+    private sealed class RecordingAction(FileInfo file, ApplicationUninstallerEntry app, IJunkSource source)
+        : FileSystemJunk(file, app, source)
+    {
+        internal int Calls { get; private set; }
+        internal override void Delete() => Calls++;
+    }
+
+    [TestMethod]
+    [TestCategory("ReauditRegression")]
+    [TestCategory("BCU-70")]
+    [DataRow("removed")]
+    [DataRow("missing")]
+    [DataRow("locked")]
+    [DataRow("replaced")]
+    [DataRow("version")]
+    [DataRow("signedState")]
+    [DataRow("id")]
+    [DataRow("path")]
+    [DataRow("unchanged")]
+    public void RequireTheReviewedExtensionRegistrationAtApprovalAndExecution(string change)
+    {
+        var package = CreateRegisteredPackage();
+        var registry = Path.Combine(Profile, "extensions.json");
+        var app = new ApplicationUninstallerEntry
         {
-            using var entry = archive.CreateEntry(name).Open();
-            entry.Write(bytes);
+            DisplayName = "Firefox", IsRegistered = true, RegistryPath = new ReinstalledProduct().FullName
+        };
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var original = ProfileFile.Firefox(app, Install, _root.FullName, _root.FullName, ScanBudget.FileTree()).Single();
+        var source = Assert.IsInstanceOfType<ProfileFile>(original.Source);
+        var action = new RecordingAction((FileInfo)original.Path, app, source);
+        action.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+        var approved = new CleanupReview(snapshot, _ => [action], afterUninstall: true);
+        var pending = new CleanupReview(snapshot, _ => [original], afterUninstall: true);
+        Assert.IsTrue(approved.TryBeginRemoval(snapshot, [action], () => { }));
+
+        var lastWrite = File.GetLastWriteTimeUtc(registry);
+        var contents = File.ReadAllText(registry);
+        switch (change)
+        {
+            case "removed": File.WriteAllText(registry, """{"addons":[]}"""); break;
+            case "missing": File.Delete(registry); break;
+            case "replaced":
+                File.Copy(registry, registry + ".tmp");
+                File.Move(registry + ".tmp", registry, true);
+                break;
+            case "locked" or "unchanged": break;
+            default:
+                // Same size and timestamp must not be accepted if any matching field changed.
+                var altered = change switch
+                {
+                    "version" => contents.Replace("\"version\":\"1\"", "\"version\":\"2\"", StringComparison.Ordinal),
+                    "signedState" => contents.Replace("\"signedState\":2", "\"signedState\":0", StringComparison.Ordinal),
+                    "id" => contents.Replace("\"id\":\"sample", "\"id\":\"xample", StringComparison.Ordinal),
+                    "path" => contents.Replace(".xpi", ".txt", StringComparison.Ordinal),
+                    _ => throw new ArgumentOutOfRangeException(nameof(change))
+                };
+                Assert.AreNotEqual(contents, altered);
+                File.WriteAllText(registry, altered);
+                File.SetLastWriteTimeUtc(registry, lastWrite);
+                break;
         }
+
+        using var locked = change == "locked" ? File.Open(registry, FileMode.Open, FileAccess.Read, FileShare.None) : null;
+        var valid = change == "unchanged";
+        Assert.AreEqual(valid, source.Describes(original));
+        Assert.AreEqual(valid, pending.TryBeginRemoval(snapshot, [original], () => { }));
+        if (valid) approved.Process(action);
+        else Assert.Throws<IOException>(() => approved.Process(action));
+        Assert.AreEqual(valid ? 1 : 0, action.Calls);
+        Assert.IsTrue(File.Exists(package));
     }
 
     [TestMethod]

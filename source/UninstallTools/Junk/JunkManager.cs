@@ -111,7 +111,8 @@ namespace UninstallTools.Junk
         internal static bool IsTargetedResult(IJunkResult item) =>
             item.Confidence.HasDirectEvidence || IsNameHint(item);
 
-        internal static bool IsNameHint(IJunkResult item) => item.Source is RegistryNameHints or RegistryReviewHint or ApplicationDataHints;
+        internal static bool IsNameHint(IJunkResult item) =>
+            item.Source is RegistryNameHints or RegistryReviewHint or ApplicationDataHints or CommonDriveJunkScanner;
 
 
         public static IEnumerable<IJunkCreator> CreateDefaultJunkScanners(IReadOnlyCollection<string> programFileRoots)

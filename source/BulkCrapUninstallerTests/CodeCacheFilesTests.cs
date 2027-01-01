@@ -10,7 +10,7 @@ namespace BulkCrapUninstallerTests;
 [TestClass]
 public sealed class CodeCacheFilesTests
 {
-    private readonly DirectoryInfo _profile = Directory.CreateTempSubdirectory("bcu-code-");
+    private readonly DirectoryInfo _profile = CleanupFixture.Create("bcu-code-");
     private const string Id = "example.language-tools-1.2.3";
     private const string Package = """{"name":"language-tools","publisher":"Example","version":"1.2.3"}""";
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
@@ -103,6 +104,19 @@ namespace SteamHelper
             return null;
         }
 
+        internal static IEnumerable<SteamApplicationInfo> UniqueApps(IEnumerable<SteamApplicationInfo> apps)
+        {
+            foreach (var (app, conflict) in GameClient.UniqueSteamApps(apps, x => x.AppId, x => x.InstallDirectory))
+            {
+                if (!conflict) yield return app;
+                else yield return new SteamApplicationInfo(app.AppId, string.Empty, app.UninstallString)
+                {
+                    Name = app.Name, ConflictingLibraries = true
+                };
+            }
+        }
+
+        private bool ConflictingLibraries { get; init; }
         public int AppId { get; }
         public string? Name { get; private set; }
         public string? SizeOnDisk { get; private set; }
@@ -126,6 +140,7 @@ namespace SteamHelper
             writer.Field(nameof(DownloadDirectory), DownloadDirectory);
             writer.Field(nameof(WorkshopManifestPath), WorkshopManifestPath);
             writer.Field(nameof(WorkshopDirectory), WorkshopDirectory);
+            if (ConflictingLibraries) writer.Field(nameof(ConflictingLibraries), true);
         }
     }
 #nullable restore annotations

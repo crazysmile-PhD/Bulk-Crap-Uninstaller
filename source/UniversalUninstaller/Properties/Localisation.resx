@@ -74,4 +74,7 @@
   <data name="UninstallSelection_Title" xml:space="preserve">
     <value>Delete "{0}"</value>
   </data>
+  <data name="UninstallSelection_DeleteProgress_Partial" xml:space="preserve">
+    <value>Deletion canceled. {0:N0} selected items were removed. {1:N0} selected items remain.</value>
+  </data>
 </root>

@@ -66,9 +66,8 @@
     <value>Uninstaller Liste</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Ausgewählte Uninstaller werden nacheinander ausgeführt.
-Wenn der Prozess stecken zu bleiben scheint, klicken Sie auf "Weiter", um zu vermeiden, dass Sie bis zum Abschluss der Ausführung warten müssen.
-Dies kann passieren, wenn der Uninstaller abstürzt oder einen neuen Prozess startet und diesen nicht abschließt.</value>
+    <value>Maximal gleichzeitig  {0}   ·   Überspringbar in der Auswahl  {1}
+Bei laufenden Vorgängen endet nur das Warten. Aktive MSI-Vorgänge müssen abgeschlossen werden.</value>
   </data>
   <data name="buttonClose.Text" xml:space="preserve">
     <value>Abbrechen</value>

@@ -32,14 +32,18 @@ public sealed class TaskEntry : StartupEntryBase
         }
     }
 
+    internal override object ReviewVersion => _registration;
+
     internal override void DeleteCore() => ScheduledTasks.Delete(_registration);
 
     public override bool StillExists() => ScheduledTasks.Matches(_registration);
 
     public override void CreateBackup(string backupPath)
     {
-        var name = PathTools.SanitizeFileName(ParentShortName + " - " + EntryLongName) + ".xml";
-        LocalFile.Replace(Path.Combine(backupPath, name), stream =>
+        var name = PathTools.SanitizeFileName(ParentShortName + " - " + EntryLongName);
+        // Leave room for the extension and a collision suffix within a Windows file name.
+        if (name.Length > 235) name = name[..(char.IsHighSurrogate(name[234]) ? 234 : 235)];
+        LocalFile.CreateUnique(Path.Combine(backupPath, name + ".xml"), stream =>
         {
             using var output = new StreamWriter(stream, Encoding.Unicode, leaveOpen: true);
             output.Write(_registration.Xml);

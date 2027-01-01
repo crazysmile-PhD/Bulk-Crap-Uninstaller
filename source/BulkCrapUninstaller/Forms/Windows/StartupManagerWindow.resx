@@ -83,8 +83,20 @@
   <data name="columnHeader1.Text" xml:space="preserve">
     <value>Program name</value>
   </data>
+  <data name="ServiceMode" xml:space="preserve">
+    <value>Startup mode</value>
+  </data>
+  <data name="ServiceAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="ServiceManual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="ServiceDisabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
   <data name="columnHeader5.Text" xml:space="preserve">
-    <value>Enabled</value>
+    <value>Status</value>
   </data>
   <data name="columnHeader2.Text" xml:space="preserve">
     <value>Publisher</value>

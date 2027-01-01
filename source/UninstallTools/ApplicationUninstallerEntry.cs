@@ -59,16 +59,44 @@ namespace UninstallTools
         [XmlIgnore]
         public string PublisherTrimmed => StringTools.PublisherName(Publisher);
 
+        // Discovery checks both modes once, without overwriting the original registration
+        // or performing file I/O every time a row is painted.
+        internal bool InteractiveCommandRejected { get; set; }
+        internal bool QuietCommandRejected { get; set; }
+
         [XmlIgnore]
-        public bool QuietUninstallPossible => CanGenerateMsiCommand ||
-            (!string.IsNullOrWhiteSpace(QuietUninstallString) && !Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(this));
+        public bool QuietUninstallPossible => !QuietCommandRejected && (CanGenerateMsiCommand ||
+            (!string.IsNullOrWhiteSpace(QuietUninstallString) && !Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(this)));
 
         internal bool CanGenerateMsiCommand => UninstallerKind == UninstallerType.Msiexec &&
-            BundleProviderKey != Guid.Empty && (!UninstallPossible || MsiCommand.Targets(UninstallString, BundleProviderKey));
+            BundleProviderKey != Guid.Empty && (string.IsNullOrWhiteSpace(DiscoveryCommand) ||
+                MsiCommand.Targets(DiscoveryCommand, BundleProviderKey));
+
+        // A quiet-only registration still identifies the executable for discovery and merging.
+        // Never use this fallback for an interactive launch.
+        internal string? DiscoveryCommand => string.IsNullOrWhiteSpace(UninstallString) ? QuietUninstallString : UninstallString;
+
+        internal bool CanUninstallInteractively => UninstallPossible || CanGenerateMsiCommand;
 
         [XmlIgnore]
         [MemberNotNullWhen(true, nameof(UninstallString))]
-        public bool UninstallPossible => !string.IsNullOrWhiteSpace(UninstallString);
+        public bool UninstallPossible
+        {
+            get
+            {
+                if (InteractiveCommandRejected || string.IsNullOrWhiteSpace(UninstallString)) return false;
+                // These commands are rebuilt from their own identities at launch.
+                if (Package != null || CanGenerateMsiCommand || UninstallerKind is UninstallerType.StoreApp or
+                    UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.SimpleDelete) return true;
+                var needsPrompt = Junk.Finders.Drive.FactoryFile.RequiresProfilePrompt(this);
+                if (!needsPrompt && string.IsNullOrWhiteSpace(QuietUninstallString)) return true;
+                if (!ProcessStartCommand.TryParse(UninstallString, out var normal)) return false;
+                // Only trust the plain editor uninstaller. Do not try to strip vendor switches.
+                if (needsPrompt && normal.Arguments.Length != 0) return false;
+                return !ProcessStartCommand.TryParse(QuietUninstallString, out var silent) ||
+                    !Uninstaller.UninstallManager.SameCommand(normal, silent);
+            }
+        }
 
         [XmlElement("AboutUrl")]
         public string? WebsiteText { get; set; }
@@ -77,8 +105,17 @@ namespace UninstallTools
 
         public string? Comment { get; set; }
 
+        // Sources supply a fallback. A stored note only overlays it for the current inventory.
+        internal string FactoryNote { get; private set; } = string.Empty;
+        internal string? StoredNote { get; set; }
+        internal string? MergedNoteId { get; set; }
+
         [XmlIgnore]
-        public string CustomNote { get; set; } = string.Empty;
+        public string CustomNote
+        {
+            get => string.IsNullOrEmpty(StoredNote) ? FactoryNote : StoredNote;
+            set { FactoryNote = value; StoredNote = null; }
+        }
 
         public string? DisplayIcon
         {
@@ -98,17 +135,19 @@ namespace UninstallTools
             set
             {
                 field = DirectoryPath(value);
-                _locationInferred = false;
+                _locationSource = LocationSource.Explicit;
             }
         }
 
-        private bool _locationInferred;
-        internal string? ConfirmedInstallLocation => _locationInferred ? null : InstallLocation;
+        private enum LocationSource { Explicit, Merged, Command }
+        private LocationSource _locationSource;
+        internal bool LocationFromCommand => _locationSource == LocationSource.Command;
+        internal string? ConfirmedInstallLocation => _locationSource == LocationSource.Explicit ? InstallLocation : null;
 
-        internal void InferInstallLocation(string? directory)
+        internal void InferInstallLocation(string? directory, bool fromCommand = false)
         {
             InstallLocation = directory;
-            _locationInferred = true;
+            _locationSource = fromCommand ? LocationSource.Command : LocationSource.Merged;
         }
 
         public string? InstallSource
@@ -137,22 +176,124 @@ namespace UninstallTools
 
         public string? Publisher { get; set; }
 
-        public string? QuietUninstallString { get; set; }
+        // Source values survive scans, even when a vendor supplies exactly the same
+        // command as a previous suggestion. Derived values belong to one scan only.
+        private (UninstallerType Kind, string? Command, string? Quiet) _source, _derived;
+
+        internal bool HasGeneratedQuietCommand => _derived.Quiet != null &&
+            UninstallerKind is UninstallerType.Nsis or UninstallerType.InnoSetup;
+
+        internal bool CanUseQuietCommand(bool allowGenerated) =>
+            (allowGenerated || !HasGeneratedQuietCommand) && QuietUninstallPossible;
+
+        public UninstallerType UninstallerKind
+        {
+            get => _source.Kind != UninstallerType.Unknown ? _source.Kind : _derived.Kind;
+            set
+            {
+                if (UninstallerKind != value) ResetDerivedCommands();
+                _source.Kind = value;
+                _derived.Kind = UninstallerType.Unknown;
+            }
+        }
+
+        public string? UninstallString
+        {
+            get => _derived.Command ?? _source.Command;
+            set
+            {
+                if (_source.Command == value && _derived.Command == null) return;
+                _source.Command = value;
+                ResetDerivedCommands(commandChanged: true);
+            }
+        }
+
+        public string? QuietUninstallString
+        {
+            get => _derived.Quiet ?? _source.Quiet;
+            set
+            {
+                if (_source.Quiet == value && _derived.Quiet == null) return;
+                _source.Quiet = value;
+                QuietCommandRejected = false;
+                if (string.IsNullOrWhiteSpace(_source.Command))
+                    ResetDerivedCommands(commandChanged: true);
+                else
+                    _derived.Quiet = null;
+            }
+        }
+
+        internal void InferInstallerKind(UninstallerType kind) => _derived.Kind = kind;
+
+        internal void GenerateCommands(string? command, string? quiet)
+        {
+            if (command != null)
+            {
+                _derived.Command = command;
+                InteractiveCommandRejected = false;
+                UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(command);
+            }
+            if (quiet != null)
+            {
+                _derived.Quiet = quiet;
+                QuietCommandRejected = false;
+            }
+        }
+
+        // A factory may return the same object every time. Merging another source
+        // into it would turn that source's fields into inputs of the next scan.
+        internal ApplicationUninstallerEntry ForDiscovery()
+        {
+            var row = (ApplicationUninstallerEntry)MemberwiseClone();
+            row.StoredNote = row.MergedNoteId = null;
+            row.StartupEntries = [];
+            row.BeginDiscovery();
+            return row;
+        }
+
+        internal void BeginDiscovery()
+        {
+            ResetDerivedCommands();
+            InteractiveCommandRejected = QuietCommandRejected = false;
+        }
+
+        private void ResetDerivedCommands(bool commandChanged = false)
+        {
+            if (LocationFromCommand) InstallLocation = null;
+            var refreshPath = commandChanged || _derived.Command != null;
+            if (_derived.Quiet != null) QuietCommandRejected = false;
+            _derived = default;
+            if (refreshPath)
+            {
+                InteractiveCommandRejected = false;
+                UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(DiscoveryCommand);
+            }
+        }
+
+        internal void CopyCommandsFrom(ApplicationUninstallerEntry source)
+        {
+            _source = source._source;
+            _derived = source._derived;
+            InteractiveCommandRejected = source.InteractiveCommandRejected;
+            QuietCommandRejected = source.QuietCommandRejected;
+            UninstallerFullFilename = source.UninstallerFullFilename;
+            UninstallerLocation = source.UninstallerLocation;
+        }
 
         public string? GetCacheId()
         {
             if (!string.IsNullOrEmpty(CacheIdOverride))
                 return CacheIdOverride;
 
-            var rid = RatingId;
-            if (!string.IsNullOrEmpty(rid))
-                return rid;
+            // Different hives and registry views can contain identical leaf names.
+            if (!string.IsNullOrEmpty(RegistryPath))
+                return "registry:" + RegistryPath.ToUpperInvariant();
 
-            if (!string.IsNullOrEmpty(DisplayName) && !string.IsNullOrEmpty(InstallLocation))
-                return DisplayName + InstallLocation;
-
-            return null;
+            return !string.IsNullOrEmpty(RatingId) ? RatingId : FallbackId;
         }
+
+        internal string? FallbackId => !string.IsNullOrEmpty(DisplayName) && !string.IsNullOrEmpty(InstallLocation)
+            ? DisplayName + InstallLocation : null;
 
         public string? CacheIdOverride { get; set; }
 
@@ -183,19 +324,7 @@ namespace UninstallTools
             }
         }
 
-        public UninstallerType UninstallerKind { get; set; }
         public string? UninstallerLocation { get; set; }
-
-        public string? UninstallString
-        {
-            get;
-            set
-            {
-                if (field == value) return;
-                field = value;
-                UninstallerFullFilename = ApplicationEntryTools.ExtractFullFilename(value);
-            }
-        }
 
         internal string? CapturedRegistryRoot { get; set; }
         internal string? CapturedRegistryExecutable { get; set; }

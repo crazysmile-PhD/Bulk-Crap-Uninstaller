@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
+using Klocman.Binding.Settings;
 using Klocman.Forms.Tools;
 using Klocman.Resources;
 using ModelList;
@@ -14,27 +15,41 @@ using UninstallTools;
 
 namespace BulkCrapUninstaller.Functions.Ratings;
 
-internal sealed class RatingManagerWrapper
+internal sealed class RatingManagerWrapper(Action<ApplicationUninstallerEntry[], Point>? rate = null,
+    Func<UninstallerRatingManager>? load = null, Action<Exception>? report = null)
 {
     private UninstallerRatingManager? _ratings;
     private ModelListView<ApplicationUninstallerEntry>? _list;
 
-    internal void InitializeRatings()
+    internal void BindRatingColumn(ModelColumn<ApplicationUninstallerEntry> column, ModelListView<ApplicationUninstallerEntry> list,
+        SettingBinder<Settings> settings, object tag)
     {
-        if (!Settings.Default.MiscUserRatings)
+        InitializeRatingColumn(column, list);
+        settings.Subscribe((_, args) =>
         {
-            _ratings = null;
-            return;
-        }
-        try
-        {
-            _ratings ??= new UninstallerRatingManager(Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BCUninstaller"));
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
-        {
-            PremadeDialogs.GenericError(error);
-        }
+            if (list.IsDisposed || list.Disposing) return;
+            var previous = _ratings;
+            Exception? failure = null;
+            try
+            {
+                if (!args.NewValue) _ratings = null;
+                else _ratings ??= load?.Invoke() ?? new UninstallerRatingManager(Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BCUninstaller"));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+            {
+                failure = error;
+            }
+
+            // Rebuilding columns also rebuilds cached rows, groups and sort order.
+            // A successful retry may replace the data without changing availability.
+            if (column.IsAvailable != args.NewValue) list.SetColumnAvailable(column, args.NewValue);
+            else if (previous != _ratings) list.Rebuild();
+
+            if (failure == null) return;
+            if (report != null) report(failure);
+            else PremadeDialogs.GenericError(failure);
+        }, s => s.MiscUserRatings, tag);
     }
 
     private UninstallerRating? Read(ApplicationUninstallerEntry entry) =>
@@ -52,12 +67,13 @@ internal sealed class RatingManagerWrapper
     internal void InitializeRatingColumn(ModelColumn<ApplicationUninstallerEntry> column, ModelListView<ApplicationUninstallerEntry> list)
     {
         _list = list;
+        column.HandlesClick = true;
         column.Value = entry => Read(entry);
         column.Format = Title;
         column.GroupTitle = Title;
         list.CellClick += (_, cell) =>
         {
-            if (cell.Column == column) RateEntries([cell.Model], list.PointToScreen(cell.Location));
+            if (cell.Column == column) (rate ?? RateEntries)([cell.Model], list.PointToScreen(cell.Location));
         };
     }
 

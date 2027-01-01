@@ -2,6 +2,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using Klocman.Tools;
 using UninstallTools.Properties;
 
 namespace UninstallTools.Lists;
@@ -11,7 +12,12 @@ public sealed class FilterCondition : ITestEntry, ICloneable
     private ApplicationProperty? _target;
     private string[]? _words;
     private Regex? _pattern;
-    private bool _patternFailed;
+    private bool _invalidPattern;
+    private bool _timedOut;
+
+    // Repainting the current result must not retry a pathological input.
+    // Only a new query can clear a timeout. Syntax errors belong to the text.
+    internal void BeginSearch() => _timedOut = false;
 
     public FilterCondition() : this(string.Empty) { }
 
@@ -26,7 +32,16 @@ public sealed class FilterCondition : ITestEntry, ICloneable
 
     public bool Enabled { get; set; } = true;
     public bool InvertResults { get; set; }
-    public ComparisonMethod ComparisonMethod { get; set; }
+    public ComparisonMethod ComparisonMethod
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            BeginSearch();
+        }
+    }
 
     [AllowNull]
     public string FilterText
@@ -38,7 +53,8 @@ public sealed class FilterCondition : ITestEntry, ICloneable
             field = value ?? string.Empty;
             _words = null;
             _pattern = null;
-            _patternFailed = false;
+            _invalidPattern = false;
+            BeginSearch();
         }
     } = string.Empty;
 
@@ -48,12 +64,14 @@ public sealed class FilterCondition : ITestEntry, ICloneable
         get => _target?.Id ?? string.Empty;
         set
         {
+            if (TargetPropertyId == (value ?? string.Empty)) return;
             if (string.IsNullOrEmpty(value))
                 _target = null;
             else if (ApplicationProperty.FilterTargets.TryGetValue(value, out var property))
                 _target = property;
             else
                 throw new ArgumentException($"Unknown uninstall list field '{value}'.", nameof(value));
+            BeginSearch();
         }
     }
 
@@ -78,14 +96,14 @@ public sealed class FilterCondition : ITestEntry, ICloneable
 
     private Regex? GetPattern()
     {
-        if (_patternFailed) return null;
+        if (_invalidPattern || _timedOut) return null;
         try
         {
             return _pattern ??= new Regex(FilterText, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
         }
         catch (RegexParseException)
         {
-            _patternFailed = true;
+            _invalidPattern = true;
             return null;
         }
     }
@@ -113,9 +131,22 @@ public sealed class FilterCondition : ITestEntry, ICloneable
         }
         catch (RegexMatchTimeoutException)
         {
-            _patternFailed = true;
+            _timedOut = true;
             return null;
         }
+    }
+
+    // Match and deduplicate using the same rule. Only the executable path is case-insensitive.
+    internal bool EqualValue(string text)
+    {
+        if (text == FilterText) return true;
+        if (TargetPropertyId is not (nameof(ApplicationUninstallerEntry.UninstallString) or
+            nameof(ApplicationUninstallerEntry.QuietUninstallString)))
+            return text.Equals(FilterText, StringComparison.OrdinalIgnoreCase);
+
+        return ProcessStartCommand.TryParse(FilterText, out var rule) &&
+            ProcessStartCommand.TryParse(text, out var candidate) &&
+            Uninstaller.UninstallManager.SameCommand(rule, candidate);
     }
 
     private bool Matches(string text)
@@ -123,7 +154,7 @@ public sealed class FilterCondition : ITestEntry, ICloneable
         const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
         switch (ComparisonMethod)
         {
-            case ComparisonMethod.Equals: return text.Equals(FilterText, comparison);
+            case ComparisonMethod.Equals: return EqualValue(text);
             case ComparisonMethod.StartsWith: return text.StartsWith(FilterText, comparison);
             case ComparisonMethod.EndsWith: return text.EndsWith(FilterText, comparison);
             case ComparisonMethod.Contains: return text.Contains(FilterText, comparison);

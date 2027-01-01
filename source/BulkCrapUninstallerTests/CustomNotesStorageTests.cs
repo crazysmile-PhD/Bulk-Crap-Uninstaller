@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using BulkCrapUninstaller.Functions.ApplicationList;
 using Klocman.Tools;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UninstallTools;
@@ -34,6 +33,7 @@ namespace BulkCrapUninstallerTests
                 var source = new ApplicationUninstallerEntry { DisplayName = "Longer product name", InstallLocation = @"C:\A much longer location", CacheIdOverride = "source" };
                 var target = new ApplicationUninstallerEntry { DisplayName = "Short", InstallLocation = @"C:\Old" };
                 var sourceId = source.GetCacheId() ?? throw new InvalidOperationException("The fixture requires an ID");
+                var previousId = target.GetCacheId();
                 var intermediateId = source.DisplayName + target.InstallLocation;
                 store.SetNotes(new[] { sourceId }, "source note");
                 var before = File.ReadAllBytes(filename);
@@ -48,7 +48,9 @@ namespace BulkCrapUninstallerTests
 
                 CollectionAssert.AreEqual(before, File.ReadAllBytes(filename));
                 var finalId = target.GetCacheId() ?? throw new InvalidOperationException("The merged entry requires an ID");
-                Assert.AreEqual((sourceId, finalId), transfers.Single());
+                Assert.HasCount(2, transfers);
+                Assert.AreEqual((previousId, finalId), transfers[0]);
+                Assert.AreEqual((sourceId, finalId), transfers[1]);
                 Assert.AreNotEqual(intermediateId, finalId);
                 var notes = session.Commit();
                 Assert.IsFalse(notes.ContainsKey(intermediateId));
@@ -201,12 +203,12 @@ namespace BulkCrapUninstallerTests
             var duplicate = new ApplicationUninstallerEntry { CacheIdOverride = "edited", CustomNote = "old" };
             var supplied = new ApplicationUninstallerEntry { CacheIdOverride = "supplied", CustomNote = "factory" };
             var entries = new[] { first, duplicate, supplied };
-            var edited = new HashSet<string> { "edited" };
-            DesktopNoteUpdates.ApplyEditedSnapshot(entries, new Dictionary<string, string> { ["edited"] = "new" }, edited);
+            var edited = new Dictionary<string, string> { ["edited"] = "old" };
+            CustomNotesManager.ApplySnapshot(entries, new Dictionary<string, string> { ["edited"] = "new" }, edited);
             Assert.AreEqual("new", first.CustomNote);
             Assert.AreEqual("new", duplicate.CustomNote);
             Assert.AreEqual("factory", supplied.CustomNote);
-            DesktopNoteUpdates.ApplyEditedSnapshot(entries, new Dictionary<string, string>(), edited);
+            CustomNotesManager.ApplySnapshot(entries, new Dictionary<string, string>(), edited);
             Assert.AreEqual(string.Empty, first.CustomNote);
             Assert.AreEqual(string.Empty, duplicate.CustomNote);
             Assert.AreEqual("factory", supplied.CustomNote);

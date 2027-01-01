@@ -10,7 +10,7 @@ using UninstallTools.Properties;
 namespace UninstallTools.Junk.Finders.Drive;
 
 internal sealed partial class ApplicationDataHints(IReadOnlyCollection<ApplicationUninstallerEntry> batch,
-    IEnumerable<string> roots) : IJunkCreator
+    IEnumerable<string> roots, Func<ScanBudget>? createCacheBudget = null) : IJunkCreator
 {
     private static readonly HashSet<string> SharedNames = new(UninstallToolsGlobalConfig.QuestionableDirectoryNames,
         StringComparer.OrdinalIgnoreCase)
@@ -21,7 +21,7 @@ internal sealed partial class ApplicationDataHints(IReadOnlyCollection<Applicati
     };
     private readonly string[] _roots = roots.Where(WindowsCommands.IsDrivePath)
         .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-    private readonly ScanBudget _cacheBudget = ScanBudget.FileTree();
+    private ScanBudget _cacheBudget = ScanBudget.FileTree();
     private readonly ScanBudget _profileBudget = new(100_000, 2L * 1024 * 1024 * 1024);
     internal bool IncludeProfileData { get; init; }
     internal string HomeRoot { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -35,6 +35,7 @@ internal sealed partial class ApplicationDataHints(IReadOnlyCollection<Applicati
     {
         _folders.Clear();
         _folderBudget = ScanBudget.FileTree();
+        _cacheBudget = createCacheBudget?.Invoke() ?? ScanBudget.FileTree();
         _owners = allUninstallers.Concat(batch).Distinct()
             .Select(app => (app, Normalize(app.DisplayName), Normalize(app.PublisherTrimmed))).ToArray();
     }

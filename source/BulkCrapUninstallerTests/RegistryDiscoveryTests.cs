@@ -178,6 +178,33 @@ public sealed class RegistryDiscoveryTests
         });
     }
 
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    public void AQuietOnlyRegistrationDoesNotSupplyAnOrdinaryAction()
+    {
+        WithTemporaryRoot(root =>
+        {
+            WriteEntry(root, @"Apps\QuietOnly", "Example");
+            using var key = root.OpenSubKey(@"Apps\QuietOnly", true) ?? throw new InvalidOperationException();
+            const string quiet = @"C:\Example\remove.exe /quiet";
+            key.SetValue(RegistryFactory.RegistryNameQuietUninstallString, quiet);
+            var factory = new RegistryFactory([]);
+            var entry = factory.TryCreateFromRegistry(key, false)!;
+            Assert.IsNull(entry.UninstallString);
+            Assert.IsFalse(entry.UninstallPossible);
+            Assert.IsTrue(entry.QuietUninstallPossible);
+            Assert.AreEqual(quiet, entry.QuietUninstallString);
+            Assert.AreEqual(@"C:\Example\remove.exe", entry.UninstallerFullFilename);
+
+            var id = Guid.NewGuid();
+            key.SetValue(RegistryFactory.RegistryNameQuietUninstallString, $"msiexec.exe /X{id:B} /qn");
+            var msi = factory.TryCreateFromRegistry(key, false)!;
+            Assert.AreEqual(id, msi.BundleProviderKey);
+            Assert.IsTrue(msi.CanGenerateMsiCommand);
+            Assert.IsNull(msi.UninstallString);
+        });
+    }
+
     private static void WriteEntry(RegistryKey root, string path, string name)
     {
         using var key = root.CreateSubKey(path, true, RegistryOptions.Volatile);

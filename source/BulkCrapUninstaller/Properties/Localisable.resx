@@ -614,7 +614,55 @@ You can try disabling collision detection in the settings, but it is not recomme
   <data name="CheckingFileLocks" xml:space="preserve">
     <value>Checking for apps using the selected files</value>
   </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>Cleanup cancelled. {0} completed, {1} failed, {2} not started.</value>
+  </data>
+  <data name="CleanupFailed" xml:space="preserve">
+    <value>Cleanup incomplete. {0} completed, {1} failed, {2} not started.</value>
+  </data>
+  <data name="CleanupInterrupted" xml:space="preserve">
+    <value>Interrupted while processing {0}</value>
+  </data>
+  <data name="CleanupNotStarted" xml:space="preserve">
+    <value>Not started — {0}</value>
+  </data>
+  <data name="UninstallWaitingOnLocation" xml:space="preserve">
+    <value>Waiting for a process in the installation folder. Skip to stop tracking. After 5 minutes the result remains unconfirmed.</value>
+  </data>
+  <data name="BatchRestartDeferred" xml:space="preserve">
+    <value>Your changes will take effect the next time you start BCU. The current batch will continue.</value>
+  </data>
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>Last deep scan · {0} found · {1} removed</value>
+  </data>
+  <data name="CustomNoteSaveError" xml:space="preserve">
+    <value>The note could not be saved. Check the text and CustomNotes.xml, then try again. Your draft is still open.</value>
+  </data>
+  <data name="HiddenLeftoversCount" xml:space="preserve">
+    <value>All {0} results are hidden by your confidence filter</value>
+  </data>
+  <data name="HiddenLeftoversHelp" xml:space="preserve">
+    <value>Enable “Always show junk with low confidence” in Settings and search again to review these items.</value>
+  </data>
+  <data name="RetryRelated" xml:space="preserve">
+    <value>Retry finding related applications</value>
+  </data>
+  <data name="NoteSelectedItems" xml:space="preserve">
+    <value>selected items</value>
+  </data>
+  <data name="NoteCoverage" xml:space="preserve">
+    <value>Can save notes for {0} / {1} selected items</value>
+  </data>
+  <data name="NoteMixed" xml:space="preserve">
+    <value>These notes differ. Leave the field blank to keep each note.</value>
+  </data>
+  <data name="NoteClearAll" xml:space="preserve">
+    <value>Clear all notes for the selected items</value>
+  </data>
+  <data name="NoteNoIdentifier" xml:space="preserve">
+    <value>Items without a persistent ID cannot store a note.</value>
+  </data>
+  <data name="TreeMapSizesUnavailable" xml:space="preserve">
+    <value>No size estimates are available for the items shown.</value>
   </data>
 </root>

@@ -7,6 +7,8 @@ using Klocman.Tools;
 
 namespace UninstallTools.Uninstaller;
 
+internal enum ProcessWait { Exited, Related, SameDirectory }
+
 internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> existing,
     HashSet<string> ignoredNames) : IDisposable
 {
@@ -14,6 +16,12 @@ internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> exist
     private readonly HashSet<int> _known = [launcher.Id];
 
     internal static HashSet<int> CaptureRunningIds() => [.. ProcessSnapshot.Capture().ProcessIds];
+
+    private bool _pathOnly;
+
+    internal ProcessWait Poll(bool vendor, string? installLocation) =>
+        !Refresh(vendor, installLocation) ? ProcessWait.Exited :
+        _pathOnly ? ProcessWait.SameDirectory : ProcessWait.Related;
 
     internal bool Refresh(bool vendor, string? installLocation)
     {
@@ -46,6 +54,9 @@ internal sealed class UninstallProcessWatch(Process launcher, HashSet<int> exist
         if (_processes.Count > 0) return true;
         if (snapshot == null || string.IsNullOrEmpty(installLocation)) return false;
 
+        // All related processes are gone. Any further candidates (including their
+        // children) were identified only by location.
+        _pathOnly = true;
         foreach (var id in snapshot.ProcessIds)
         {
             if (existing.Contains(id) || id == launcher.Id) continue;

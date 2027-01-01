@@ -143,8 +143,8 @@ internal sealed class TargetedReferences : IJunkCreator
         var direct = false;
         foreach (var location in SoftwareRegKeyScanner.ReadLocations(key))
         {
-            if (!string.Equals(location, root, StringComparison.OrdinalIgnoreCase)) return false;
-            direct = true;
+            if (!string.Equals(location.Path, root, StringComparison.OrdinalIgnoreCase)) return false;
+            if (!location.Command) direct = true;
         }
         if (!direct) return false;
 
@@ -152,7 +152,7 @@ internal sealed class TargetedReferences : IJunkCreator
         RegistryTree.Visit(key, child =>
         {
             if (child != key && SoftwareRegKeyScanner.ReadLocations(child)
-                    .Any(path => !PathTools.ContainsNormalizedPath(root, path, true)))
+                    .Any(location => !location.Within(root)))
                 conflict = true;
         });
         return !conflict;

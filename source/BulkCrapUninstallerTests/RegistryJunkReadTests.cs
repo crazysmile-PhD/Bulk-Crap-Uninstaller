@@ -486,6 +486,85 @@ public sealed class RegistryJunkReadTests
     }
 
     [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-19")]
+    [DataRow("InstallDir", "InstallLocation", "")]
+    [DataRow("InstallLocation", "InstallPath", "")]
+    [DataRow("InstallPath", "InstallDir", "Component")]
+    [DataRow("InstallDir", "InstallPath", "Component")]
+    [DataRow("InstallDir", "InstallLocation", @"Sub\Other\Nested")]
+    [DataRow("InstallLocation", "InstallPath", @"Sub\Other\Nested")]
+    [DataRow("InstallDir", "InstallPath", @"Classes\Skipped")]
+    [DataRow("InstallDir", "QuietUninstallString", "Component")]
+    [DataRow("InstallDir", "UninstallString", "")]
+    public void ConflictingLocationsVetoBothRegistryRecommendations(string own, string field, string descendant)
+    {
+        using var parent = Create("ExampleEditor");
+        using var child = Create(string.IsNullOrEmpty(descendant) ? "ExampleEditor" : @"ExampleEditor\" + descendant);
+        parent.SetValue(own, InstallDirectory);
+        child.SetValue(field, field is "QuietUninstallString" or "UninstallString"
+            ? "\"C:\\Other App\\remove.exe\" /quiet" : @"C:\Other App");
+        Assert.IsFalse(TargetedReferences.ReferencesOnly(parent, InstallDirectory));
+        Assert.IsTrue(SoftwareRegKeyScanner.HasLocationField(child));
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app]);
+        var candidate = scanner.FindJunk(_app).Single(item => item.GetDisplayName() == parent.Name);
+        Assert.IsFalse(candidate.Confidence.Recommended);
+    }
+
+    [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-19")]
+    [DataRow("InstallPath", "relative")]
+    [DataRow("UninstallString", "unknown.exe /remove")]
+    [DataRow("ExePath", "")]
+    public void UnknownLocationIsNotEvidenceOfOwnership(string name, string value)
+    {
+        using var key = Create("ExampleEditor");
+        key.SetValue("InstallDir", InstallDirectory);
+        key.SetValue(name, value);
+        Assert.IsFalse(TargetedReferences.ReferencesOnly(key, InstallDirectory));
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app]);
+        Assert.IsFalse(scanner.FindJunk(_app).Single().Confidence.Recommended);
+    }
+
+    [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-19")]
+    public void AChangedCommandInvalidatesAnOtherwiseConsistentProductTree()
+    {
+        using var key = Create("ExampleEditor");
+        key.SetValue("InstallDir", InstallDirectory);
+        key.SetValue("InstallLocation", InstallDirectory);
+        key.SetValue("UninstallString", $"\"{InstallDirectory}\\uninstall.exe\" /uninstall");
+        Assert.IsTrue(TargetedReferences.ReferencesOnly(key, InstallDirectory));
+        using var child = Create(@"ExampleEditor\Extensions\Packages\Tools");
+        child.SetValue("UninstallString", "\"C:\\Other Product\\remove.exe\" /uninstall");
+        Assert.IsFalse(TargetedReferences.ReferencesOnly(key, InstallDirectory));
+    }
+
+    [TestMethod]
+    [TestCategory("P2Regression")]
+    [TestCategory("BCU-19")]
+    public void ASecondInstallRootInsideTheFirstVetoesPreselectionAndRevalidation()
+    {
+        using var parent = Create(_app.DisplayName);
+        parent.SetValue("InstallLocation", InstallDirectory);
+        var targeted = Targeted(_app);
+        var original = (RegistryKeyJunk)targeted.FindJunk(_app).Single();
+        RegistryRemoval.VerifyRegistration(original);
+        using var child = Create(_app.DisplayName + @"\Sub\Nested\Plugin");
+        child.SetValue("InstallPath", InstallDirectory + @"\NewProduct");
+        Assert.Throws<IOException>(() => RegistryRemoval.VerifyRegistration(original));
+        Assert.IsEmpty(targeted.FindJunk(_app));
+        var scanner = new SoftwareRegKeyScanner([@"HKEY_CURRENT_USER\" + _path]);
+        scanner.Setup([_app]);
+        var candidate = scanner.FindJunk(_app).Single(item => item.GetDisplayName() == parent.Name);
+        Assert.IsFalse(candidate.Confidence.Recommended);
+    }
+
+    [TestMethod]
     public void ConflictingUnattributedDescendantPreventsPreselectionOfParent()
     {
         using var parent = Create("ExampleEditor");
@@ -559,5 +638,46 @@ public sealed class RegistryJunkReadTests
         Assert.IsTrue(review.TryBeginRemoval(snapshot, review.Candidates, () => { }));
         foreach (var item in review.Actions) review.Process(item);
         CollectionAssert.AreEqual((string[])["Keep"], key.GetValueNames());
+    }
+
+    private sealed class RecordingKey(string path, ApplicationUninstallerEntry application)
+        : RegistryKeyJunk(path, application, null)
+    {
+        internal int Calls { get; private set; }
+        internal override void Delete() => Calls++;
+    }
+
+    [TestMethod, TestCategory("RefactorRegression")]
+    [DataRow("protected")]
+    [DataRow("registration")]
+    [DataRow("unchanged")]
+    public void BackupMustPreserveOwnershipOfEveryCoveredRegistryItem(string change)
+    {
+        using var parent = Create("Northwind");
+        using var leaf = Create(@"Northwind\ExampleEd");
+        var child = NameHints().FindJunk(_app).Single();
+        var root = new RecordingKey(parent.Name, new ApplicationUninstallerEntry { DisplayName = "Northwind" });
+        root.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => [root, child], afterUninstall: true)
+        {
+            SaveRegistry = _ =>
+            {
+                if (change == "protected") _app.IsProtected = true;
+                if (change == "registration") _app.IsRegistered = false;
+                return "fixture.reg";
+            }
+        };
+        Assert.IsEmpty(CleanupSelection.Recommended(review.Candidates));
+        Assert.IsFalse(review.TryBeginRemoval(snapshot, [root], () => Assert.Fail()));
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, [root, child], () => { }));
+        Assert.AreSame(root, review.Actions.Single());
+        var valid = change == "unchanged";
+        if (valid) review.Process(root);
+        else Assert.Throws<IOException>(() => review.Process(root));
+        Assert.AreEqual("fixture.reg", review.RegistryBackups.Single());
+        Assert.AreEqual(valid ? 1 : 0, root.Calls);
+        Assert.AreEqual(valid ? 2 : 0, review.RemovedCount);
+        Assert.IsTrue(root.RegKeyExists());
     }
 }

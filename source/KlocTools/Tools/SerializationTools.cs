@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Xml;
 using System.Xml.Serialization;
 
@@ -44,7 +45,8 @@ namespace Klocman.Tools
                 ? value : throw new InvalidDataException("The XML document is empty.");
         }
 
-        public static void SerializeToXml<T>(string fullFilename, T input) =>
-            LocalFile.Replace(fullFilename, stream => new XmlSerializer(typeof(T)).Serialize(stream, input));
+        public static void SerializeToXml<T>(string fullFilename, T input, CancellationToken cancellationToken = default) =>
+            LocalFile.Replace(fullFilename, stream => new XmlSerializer(typeof(T)).Serialize(stream, input),
+                cancellationToken);
     }
 }

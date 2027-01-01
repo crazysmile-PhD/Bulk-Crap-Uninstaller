@@ -58,8 +58,8 @@ internal sealed class ProfileFile : IJunkSource
             foreach (var (path, digest) in ProfileSettings.Find(profile, product, budget))
                 Add(files, app, path, digest);
             if (product == "Code")
-                foreach (var (path, digest) in CodeExtensions.Find(profile, home, budget))
-                    Add(files, app, path, digest);
+                foreach (var (path, digest, ready) in CodeExtensions.Find(profile, home, budget))
+                    Add(files, app, path, digest, ready);
             return files;
         }
         catch (Exception error) when (!budget.Exhausted && ExternalFailure.Path(error))
@@ -75,8 +75,8 @@ internal sealed class ProfileFile : IJunkSource
         try
         {
             var files = new List<FileSystemJunk>();
-            foreach (var (path, config, digest) in FirefoxProfile.Find(install, local, roaming, budget))
-                Add(files, app, path, digest, () => FirefoxProfile.Ready(config, install, path));
+            foreach (var (path, config, digest, registry, ambiguous) in FirefoxProfile.Find(install, local, roaming, budget))
+                Add(files, app, path, digest, () => FirefoxProfile.Ready(config, install, path, registry), ambiguous);
             return files;
         }
         catch (Exception error) when (!budget.Exhausted && ExternalFailure.Path(error))
@@ -87,11 +87,11 @@ internal sealed class ProfileFile : IJunkSource
     }
 
     private static void Add(List<FileSystemJunk> files, ApplicationUninstallerEntry app, string path,
-        byte[] digest, Func<bool>? ready = null)
+        byte[] digest, Func<bool>? ready = null, bool ambiguous = false)
     {
         if (!Eligible(path)) return;
         var item = new FileSystemJunk(new FileInfo(path), app, new ProfileFile(path, digest, ready));
-        item.Confidence.Add(ConfidenceRecords.ExplicitConnection);
+        item.Confidence.Add(ConfidenceRecords.ExplicitConnection with { Ambiguous = ambiguous });
         files.Add(item);
     }
 }

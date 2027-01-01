@@ -71,13 +71,18 @@ public sealed class ApplicationDataFileTests
     }
 
     [TestMethod]
-    public void InvalidCacheRecordDoesNotGetOfferedThroughItsParent()
+    public void UnrecognizedCacheRecordsLeaveBothParentChoicesUnchecked()
     {
         Create(@"Roaming\ExamplePaint\Code Cache\js\0123456789abcdef_0");
         var log = Create(@"Roaming\ExamplePaint\product.log");
         var review = Review();
         Assert.IsEmpty(review.Warnings);
-        Assert.AreEqual(log, review.Candidates.Single().GetDisplayName());
+        var profile = Path.GetDirectoryName(log)!;
+        CollectionAssert.AreEquivalent(new[] { log, profile, Path.Combine(profile, "Code Cache") },
+            review.Candidates.Select(item => item.GetDisplayName()).ToArray());
+        Assert.IsEmpty(CleanupSelection.Recommended(review.Candidates));
+        Assert.IsEmpty(review.AutomaticItems);
+        Assert.IsTrue(review.TryBeginRemoval(_snapshot, review.Candidates, () => { }));
     }
 
     [TestMethod]
@@ -103,11 +108,11 @@ public sealed class ApplicationDataFileTests
         var signature = new byte[512];
         "SQLite format 3\0"u8.CopyTo(signature);
         File.WriteAllBytes(db, signature);
-        Create(@"Roaming\ExamplePaint\notes-cache.db");
+        var unrecognized = Create(@"Roaming\ExamplePaint\notes-cache.db");
         var shared = Create(@"Roaming\ExamplePaint\User Data\component_cache\data");
         var nested = Create(@"Roaming\ExamplePaint\User Data\Default\filter-cache\data");
         var review = Review();
-        CollectionAssert.AreEquivalent(new[] { db, Path.GetDirectoryName(shared), Path.GetDirectoryName(nested) },
+        CollectionAssert.AreEquivalent(new[] { db, unrecognized, Path.GetDirectoryName(shared), Path.GetDirectoryName(nested) },
             review.Candidates.Select(item => item.GetDisplayName()).ToArray());
         Assert.IsTrue(review.Candidates.All(item => !item.Confidence.Recommended));
         var choice = review.Candidates.Single(item => item.GetDisplayName() == db);
@@ -115,7 +120,36 @@ public sealed class ApplicationDataFileTests
         File.WriteAllText(db + "-wal", "active");
         Assert.Throws<IOException>(() => review.Process(choice));
         Assert.IsTrue(File.Exists(db));
-        Assert.HasCount(2, Review().Candidates);
+        var fresh = Review();
+        Assert.HasCount(3, fresh.Candidates);
+        Assert.IsFalse(fresh.Candidates.Any(item => item.GetDisplayName() == db));
+        var manual = fresh.Candidates.Single(item => item.GetDisplayName() == unrecognized);
+        Assert.IsTrue(fresh.TryBeginRemoval(_snapshot, [manual], () => { }));
+    }
+
+    [TestMethod]
+    [TestCategory("BCU-101")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ManualDatabaseHintStillRequiresTheReviewedFile(bool replace)
+    {
+        var db = Create(@"Roaming\ExamplePaint\photos-cache.db");
+        var review = Review();
+        var hint = review.Candidates.Single(item => item.GetDisplayName() == db);
+        Assert.IsEmpty(CleanupSelection.Recommended(review.Candidates));
+        Assert.IsEmpty(review.AutomaticItems);
+        var stamp = File.GetLastWriteTimeUtc(db);
+        if (replace)
+        {
+            File.Copy(db, db + ".tmp");
+            File.Move(db + ".tmp", db, true);
+        }
+        else File.WriteAllText(db, "changed");
+        File.SetLastWriteTimeUtc(db, stamp);
+        Assert.IsFalse(review.TryBeginRemoval(_snapshot, [hint], () => Assert.Fail()));
+        var fresh = Review();
+        var updated = fresh.Candidates.Single(item => item.GetDisplayName() == db);
+        Assert.IsTrue(fresh.TryBeginRemoval(_snapshot, [updated], () => { }));
     }
 
     [TestMethod]

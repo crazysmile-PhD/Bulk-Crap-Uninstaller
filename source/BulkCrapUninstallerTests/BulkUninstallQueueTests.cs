@@ -12,7 +12,7 @@ namespace BulkCrapUninstallerTests;
 public sealed class BulkUninstallQueueTests
 {
     private static BulkUninstallEntry Entry(UninstallStatus status = UninstallStatus.Waiting) =>
-        new(new ApplicationUninstallerEntry(), false, status);
+        new(new ApplicationUninstallerEntry { UninstallString = "synthetic.exe" }, false, status);
 
     private static BulkUninstallTask Queue(params BulkUninstallEntry[] entries) =>
         UninstallManager.CreateBulkUninstallTask(entries,

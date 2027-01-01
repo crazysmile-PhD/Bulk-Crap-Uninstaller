@@ -41,10 +41,27 @@ internal sealed class StartupListData : IDisposable
         var data = new StartupListData(items);
         try
         {
-            foreach (var entry in StartupManager.GetAllStartupItems(sources, static ex => throw ex))
+            var failures = new List<string>();
+            foreach (var source in sources)
             {
                 cancellation.ThrowIfCancellationRequested();
-                items.Add(entry);
+                void Report(Exception error) => failures.Add(source.Name + " — " + error.Message);
+                try
+                {
+                    foreach (var entry in source.GetEntries(Report))
+                    {
+                        cancellation.ThrowIfCancellationRequested();
+                        items.Add(entry);
+                    }
+                }
+                catch (Exception error) when (StartupManager.IsAccessFailure(error)) { Report(error); }
+            }
+            cancellation.ThrowIfCancellationRequested();
+            if (failures.Count != 0) throw new IOException(string.Join(Environment.NewLine, failures));
+
+            foreach (var entry in items)
+            {
+                cancellation.ThrowIfCancellationRequested();
                 if (entry.CommandFilePath is not { } file || !WindowsCommands.IsDrivePath(file) || data._details.ContainsKey(file))
                     continue;
                 using var icon = DrawingTools.TryExtractAssociatedIcon(file);

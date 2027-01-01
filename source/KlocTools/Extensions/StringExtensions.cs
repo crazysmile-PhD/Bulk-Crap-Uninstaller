@@ -7,7 +7,7 @@ namespace Klocman.Extensions
 {
     internal static class StringExtensions
     {
-        private static readonly string[] LineBreaks = ["\r\n", "\n"];
+        private static readonly string[] LineBreaks = ["\r\n", "\n", "\r"];
 
         public static string[] SplitNewlines(this string value, StringSplitOptions options)
         {

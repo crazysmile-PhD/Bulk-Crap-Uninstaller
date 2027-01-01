@@ -97,9 +97,10 @@ internal static class ServiceControlManager
         catch (IOException) { return false; }
     }
 
-    internal static ServiceRegistration SetAutomatic(ServiceRegistration expected, bool enabled)
+    internal static ServiceRegistration SetStartMode(ServiceRegistration expected, StartMode start)
     {
-        var start = enabled ? StartMode.Automatic : StartMode.Disabled;
+        if (start is not (StartMode.Automatic or StartMode.Manual or StartMode.Disabled))
+            throw new ArgumentOutOfRangeException(nameof(start));
         WithReviewed(expected, ChangeConfig, service =>
         {
             const int unchanged = -1;

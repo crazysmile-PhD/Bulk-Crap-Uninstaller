@@ -44,6 +44,9 @@ namespace UninstallTools.Uninstaller
             return Process.Start(start);
         }
 
+        internal static bool UsesStoreHelper(UninstallerType kind) =>
+            kind is UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.StoreApp;
+
         internal static ProcessStartInfo CreateStartInfo(ApplicationUninstallerEntry entry, bool preferQuiet, string helpers)
         {
             ArgumentNullException.ThrowIfNull(entry);
@@ -55,17 +58,17 @@ namespace UninstallTools.Uninstaller
             if (entry.UninstallerKind == UninstallerType.Chocolatey)
                 throw new InvalidOperationException("Missing Chocolatey package identity.");
             var quiet = preferQuiet && entry.QuietUninstallPossible;
-            if (entry.UninstallerKind is UninstallerType.Steam or UninstallerType.Oculus or UninstallerType.StoreApp)
+            if (UsesStoreHelper(entry.UninstallerKind))
                 return CreateStoreStartInfo(entry, helpers);
             if (entry.UninstallerKind == UninstallerType.SimpleDelete)
                 return CreateFolderStartInfo(entry, helpers, quiet);
 
+            if (!quiet && !entry.CanUninstallInteractively)
+                throw new NoWayToUninstallException(Properties.Localisation.UninstallError_NoInteractiveCommand);
             var command = quiet ? entry.QuietUninstallString : entry.UninstallString;
-            if (MsiCommand.IsHost(command) || (string.IsNullOrEmpty(command) && entry.CanGenerateMsiCommand))
+            if (MsiCommand.IsHost(command) || (string.IsNullOrWhiteSpace(command) && entry.CanGenerateMsiCommand))
             {
-                if (!entry.CanGenerateMsiCommand ||
-                    (!string.IsNullOrEmpty(command) && !MsiCommand.Targets(command, entry.BundleProviderKey)))
-                    throw new NoWayToUninstallException();
+                if (!MatchesMsiProduct(entry, command)) throw new NoWayToUninstallException();
                 return MsiProduct.CreateCommand(entry.BundleProviderKey, modify: false, quiet);
             }
 
@@ -82,26 +85,53 @@ namespace UninstallTools.Uninstaller
             return start;
         }
 
-        private static ProcessStartInfo ExecutableCommand(string? command, bool allowSystemAliases = true)
+        private static ProcessStartInfo ExecutableCommand(string? command, bool allowSystemAliases = true) =>
+            ResolveExecutable(command, allowSystemAliases) ?? throw new NoWayToUninstallException();
+
+        private static bool MatchesMsiProduct(ApplicationUninstallerEntry entry, string? command) =>
+            entry.CanGenerateMsiCommand && (string.IsNullOrWhiteSpace(command) ||
+                MsiCommand.Targets(command, entry.BundleProviderKey));
+
+        internal static bool CanResolveCommand(ApplicationUninstallerEntry entry, string? command) =>
+            MsiCommand.IsHost(command) || string.IsNullOrWhiteSpace(command)
+                ? MatchesMsiProduct(entry, command)
+                : ResolveExecutable(command, allowSystemAliases: true) is { } start && File.Exists(start.FileName);
+
+        private static ProcessStartInfo? ResolveExecutable(string? command, bool allowSystemAliases)
         {
             if (!ProcessStartCommand.TryParse(command, out var parsed) || MsiCommand.IsHostName(parsed.FileName))
-                throw new NoWayToUninstallException();
-            var file = parsed.FileName;
+                return null;
+            var file = ResolveExecutablePath(parsed.FileName, allowSystemAliases);
+            return file == null ? null : new ProcessStartInfo(file, parsed.Arguments) { UseShellExecute = false };
+        }
+
+        internal static bool SameCommand(ProcessStartCommand left, ProcessStartCommand right)
+        {
+            if (left.Arguments != right.Arguments) return false;
+            if (string.Equals(left.FileName, right.FileName, StringComparison.OrdinalIgnoreCase)) return true;
+            var first = PathTools.NormalizeFilesystemPathForComparison(ResolveExecutablePath(left.FileName, true));
+            var second = PathTools.NormalizeFilesystemPathForComparison(ResolveExecutablePath(right.FileName, true));
+            return first != null && string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string? ResolveExecutablePath(string name, bool allowSystemAliases)
+        {
+            string? file = name;
             if (!Path.IsPathFullyQualified(file))
             {
-                if (!allowSystemAliases) throw new NoWayToUninstallException();
+                if (!allowSystemAliases) return null;
                 file = file.ToUpperInvariant() switch
                 {
                     "CMD" or "CMD.EXE" => Path.Combine(Environment.SystemDirectory, "cmd.exe"),
                     "RUNDLL32" or "RUNDLL32.EXE" => Path.Combine(Environment.SystemDirectory, "rundll32.exe"),
                     "POWERSHELL" or "POWERSHELL.EXE" => WindowsCommands.PowerShell,
-                    _ => throw new NoWayToUninstallException()
+                    _ => null
                 };
             }
-            if (!file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+            if (file == null || !file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
                 !WindowsCommands.IsDrivePath(file) ||
-                PathTools.HasInvalidPathCharacters(file)) throw new NoWayToUninstallException();
-            return new ProcessStartInfo(file, parsed.Arguments) { UseShellExecute = false };
+                PathTools.HasInvalidPathCharacters(file)) return null;
+            return file;
         }
 
         internal static ProcessStartInfo CreateFolderStartInfo(ApplicationUninstallerEntry entry, string directory, bool quiet)

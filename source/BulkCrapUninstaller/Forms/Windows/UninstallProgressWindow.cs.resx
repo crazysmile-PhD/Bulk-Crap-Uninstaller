@@ -67,8 +67,8 @@
 </value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Vybrané odinstalace budou nyní provedeny jedna po druhé.
-Pokud se zdá, že se proces zasekl, můžete kliknout na tlačítko "Přeskočit", aby se zabránilo čekání na dokončení. Tato situace může nastat, pokud odinstalace havaruje nebo zahájí nový proces, a není zavřen.</value>
+    <value>Souběžně nejvýše {0}   ·   Lze přeskočit z výběru {1}
+Přeskočením běžící úlohy se jen ukončí čekání. Aktivní operace MSI musí doběhnout.</value>
   </data>
   <data name="buttonClose.Text" xml:space="preserve">
     <value>Zrušit</value>

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Globalization;
 using System.IO;
+using Klocman;
 using Klocman.IO;
 using UninstallTools.Junk;
 using UninstallTools.Junk.Confidence;
@@ -54,6 +55,7 @@ namespace UninstallTools.Factory
             var steamLocation = ResolveSteamLocation(probe) ??
                 throw new InvalidDataException("SteamHelper returned an invalid Steam installation directory.");
             var results = new List<ApplicationUninstallerEntry>();
+            var records = new List<(int Id, ApplicationUninstallerEntry Entry, bool Conflict)>();
 
             foreach (var data in query())
             {
@@ -78,6 +80,20 @@ namespace UninstallTools.Factory
                 if (long.TryParse(data["SizeOnDisk"], out var bytes))
                     entry.EstimatedSize = FileSize.FromBytes(bytes);
 
+                records.Add((appId, entry, data.TryGetValue("ConflictingLibraries", out var flag)
+                    && bool.TryParse(flag, out var conflict) && conflict));
+            }
+
+            // Also accept records produced by an older helper that did not deduplicate.
+            foreach (var (record, conflict) in GameClient.UniqueSteamApps(records, x => x.Id, x => x.Entry.InstallLocation))
+            {
+                var entry = record.Entry;
+                if (record.Conflict || conflict)
+                {
+                    entry.InstallLocation = null;
+                    entry.EstimatedSize = FileSize.Empty;
+                    entry.DisplayName += " (" + Localisation.Steam_ConflictingLibraries + ")";
+                }
                 results.Add(entry);
             }
 

@@ -224,6 +224,89 @@ namespace BulkCrapUninstallerTests
             Assert.IsFalse(cache.TryApply(CreateEntry("0-0")));
         }
 
+        [TestMethod]
+        [TestCategory("P2Regression")]
+        [TestCategory("BCU-23")]
+        [DataRow(false)]
+        [DataRow(true)]
+        public void ReenableAfterFailedDeletionCannotReviveStaleData(bool retryWhileLocked)
+        {
+            using var folder = new CacheFolder();
+            var session = new ApplicationInfoCacheSession(folder.FilePath) { Enabled = true };
+            var old = session.Capture();
+            Assert.IsNotNull(old);
+            var stale = CreateEntry("before-disable");
+            old.Save([stale]);
+            using (File.Open(folder.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                Assert.Throws<IOException>(() => session.Enabled = false);
+                Assert.IsFalse(session.Enabled);
+                Assert.IsNull(session.Capture());
+                Assert.IsFalse(old.TryApply(stale));
+                if (retryWhileLocked)
+                {
+                    Assert.Throws<IOException>(() => session.Enabled = true);
+                    Assert.IsFalse(session.Enabled);
+                }
+            }
+            session.Enabled = true;
+            var fresh = session.Capture();
+            Assert.IsNotNull(fresh);
+            Assert.IsFalse(fresh.TryApply(stale));
+            old.Save([stale]);
+            Assert.IsFalse(File.Exists(folder.FilePath));
+            var next = CreateEntry("after-disable");
+            fresh.Save([next]);
+            Assert.IsTrue(fresh.TryApply(next));
+            Assert.IsFalse(fresh.TryApply(stale));
+        }
+
+        [TestMethod]
+        [TestCategory("P2Regression")]
+        [TestCategory("BCU-23")]
+        public void StartingDisabledAlsoRetiresALeftoverFile()
+        {
+            using var folder = new CacheFolder();
+            var saved = new ApplicationUninstallerFactoryCache(folder.FilePath);
+            saved.Save([CreateEntry("old")]);
+            var session = new ApplicationInfoCacheSession(folder.FilePath) { Enabled = false };
+            session.Enabled = true;
+            Assert.IsFalse(File.Exists(folder.FilePath));
+            Assert.IsFalse(session.Capture()!.TryApply(CreateEntry("old")));
+        }
+
+        [TestMethod]
+        [TestCategory("P2Regression")]
+        [TestCategory("BCU-23")]
+        public void FailedTransitionsAreReportedAndTheSettingFollowsTheSession()
+        {
+            using var folder = new CacheFolder();
+            var session = new ApplicationInfoCacheSession(folder.FilePath) { Enabled = true };
+            session.Capture()!.Save([CreateEntry("old")]);
+            var settings = new BulkCrapUninstaller.Properties.Settings { CacheAppInfo = true };
+            var errors = 0;
+            settings.SettingBinder.Subscribe((_, _) => BulkCrapUninstaller.Program.ApplyCacheSetting(
+                session, settings, e =>
+                {
+                    Assert.IsInstanceOfType<IOException>(e);
+                    errors++;
+                }), x => x.CacheAppInfo, this);
+            using (File.Open(folder.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                settings.CacheAppInfo = false;
+                Assert.IsFalse(session.Enabled);
+                Assert.AreEqual(1, errors);
+                settings.CacheAppInfo = true;
+                Assert.IsFalse(settings.CacheAppInfo);
+                Assert.IsFalse(session.Enabled);
+                Assert.AreEqual(2, errors);
+            }
+            settings.CacheAppInfo = true;
+            Assert.IsTrue(session.Enabled);
+            Assert.AreEqual(2, errors);
+            Assert.IsFalse(File.Exists(folder.FilePath));
+        }
+
         private static ApplicationUninstallerEntry CreateEntry(string id) => new()
         {
             RatingId = "cache-test-" + id,

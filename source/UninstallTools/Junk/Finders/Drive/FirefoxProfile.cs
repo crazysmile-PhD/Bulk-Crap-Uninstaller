@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Klocman;
+using Klocman.Tools;
 
 namespace UninstallTools.Junk.Finders.Drive;
 
@@ -16,8 +17,24 @@ internal static class FirefoxProfile
     private const string RemoteSettings = @"storage\permanent\chrome\idb\3870112724rsegmnoittet-es.sqlite";
     private static readonly JsonDocumentOptions Strict = new() { MaxDepth = 32, AllowDuplicateProperties = false };
 
-    internal static IEnumerable<(string Path, string Config, byte[] Digest)> Find(string install, string local, string roaming,
-        ScanBudget budget)
+    private const int MaxRegistryBytes = 4 * 1024 * 1024;
+
+    // One snapshot per profile. The digest binds every package to the exact registration
+    // (including id, path, version and signed state) that passed the scanner's checks.
+    internal sealed class ExtensionRegistry(string path, FileSystemGuard.Identity identity, byte[] digest)
+    {
+        internal bool Matches()
+        {
+            if (!Eligible(path, MaxRegistryBytes)) return false;
+            using var held = File.OpenRead(path);
+            return held.Length is > 0 and <= MaxRegistryBytes && ChromiumCodeCache.SingleLink(held) &&
+                   FileSystemGuard.ReadIdentity(path, false) == identity &&
+                   digest.AsSpan().SequenceEqual(SHA256.HashData(held));
+        }
+    }
+
+    internal static IEnumerable<(string Path, string Config, byte[] Digest, ExtensionRegistry? Registry, bool Ambiguous)> Find(
+        string install, string local, string roaming, ScanBudget budget)
     {
         var profiles = Path.Combine(roaming, @"Mozilla\Firefox\Profiles");
         if (!Directory.Exists(profiles) || FileSystemGuard.HasLink(profiles)) yield break;
@@ -26,12 +43,18 @@ internal static class FirefoxProfile
             var root = profile.FullName;
             var config = Path.Combine(root, "compatibility.ini");
             if (!FirefoxCache.Owned(config, install) || !Idle(root)) continue;
-            foreach (var file in Files(root, budget)) yield return (file.Path, config, file.Digest);
+            foreach (var file in Files(root, budget)) yield return (file.Path, config, file.Digest, null, false);
+
+            var registry = Path.Combine(root, "extensions.json");
+            if (Eligible(registry, MaxRegistryBytes))
+                foreach (var file in Extensions(registry, root, budget))
+                    yield return (file.Path, config, file.Digest, file.Registry, file.Ambiguous);
         }
     }
 
-    internal static bool Ready(string config, string install, string path) =>
+    internal static bool Ready(string config, string install, string path, ExtensionRegistry? registry = null) =>
         FirefoxCache.Owned(config, install) && Idle(Path.GetDirectoryName(config)!) &&
+        (!path.EndsWith(".xpi", StringComparison.OrdinalIgnoreCase) || registry?.Matches() == true) &&
         (!path.EndsWith(".sqlite", StringComparison.OrdinalIgnoreCase) || NoWrites(path));
 
     private static bool Idle(string root)
@@ -105,10 +128,6 @@ internal static class FirefoxProfile
                     yield return (path, digest);
             }
         }
-
-        var registry = Path.Combine(root, "extensions.json");
-        if (Eligible(registry, 4 * 1024 * 1024))
-            foreach (var file in Extensions(registry, root, budget)) yield return file;
     }
 
     private static bool Preferences(string path)
@@ -145,29 +164,26 @@ internal static class FirefoxProfile
         row.TryGetProperty(name, out var property) && property.ValueKind == JsonValueKind.String
             ? property.GetString() : null;
 
-    private static List<(string Path, byte[] Digest)> Extensions(string registry, string root, ScanBudget budget)
+    private static List<(string Path, byte[] Digest, ExtensionRegistry Registry, bool Ambiguous)> Extensions(
+        string registry, string root, ScanBudget budget)
     {
-        List<(string Path, byte[] Digest)> result = [];
+        List<(string Path, byte[] Digest, ExtensionRegistry Registry, bool Ambiguous)> result = [];
         try
         {
             using var held = File.OpenRead(registry);
-            if (held.Length > 4 * 1024 * 1024) return [];
+            if (held.Length is <= 0 or > MaxRegistryBytes || !ChromiumCodeCache.SingleLink(held) ||
+                FileSystemGuard.ReadIdentity(registry, false) is not { } identity) return [];
+            var snapshot = new ExtensionRegistry(registry, identity, SHA256.HashData(held));
+            held.Position = 0;
             using var doc = JsonDocument.Parse(held, Strict);
             if (doc.RootElement.ValueKind != JsonValueKind.Object ||
                 !doc.RootElement.TryGetProperty("addons", out var addons) || addons.ValueKind != JsonValueKind.Array) return [];
-            foreach (var addOn in addons.EnumerateArray())
+            foreach (var (path, claims, ambiguous) in RegisteredExtensions(root, addons))
             {
-                if (Text(addOn, "type") != "extension" || Text(addOn, "location") != "app-profile" ||
-                    Text(addOn, "id") is not { Length: > 0 and < 200 } id || Path.GetFileName(id) != id ||
-                    id.Contains(':', StringComparison.Ordinal) ||
-                    !addOn.TryGetProperty("signedState", out var signed) || signed.ValueKind != JsonValueKind.Number ||
-                    !signed.TryGetInt32(out var state) || state != 2 || Text(addOn, "version") is not { } version) continue;
-                var path = Path.Combine(root, "extensions", id + ".xpi");
-                if (!string.Equals(Text(addOn, "path"), path, StringComparison.OrdinalIgnoreCase) ||
-                    !Eligible(path, 16 * 1024 * 1024)) continue;
+                if (!Eligible(path, 16 * 1024 * 1024)) continue;
                 budget.Count(new FileInfo(path).Length);
-                if (Validated(path, 16 * 1024 * 1024, p => PackagedExtension(p, id, version)) is { } digest)
-                    result.Add((path, digest));
+                if (Validated(path, 16 * 1024 * 1024, p => PackagedExtension(p, claims)) is { } digest)
+                    result.Add((path, digest, snapshot, ambiguous));
             }
         }
         catch (Exception ex) when (!budget.Exhausted && (ExternalFailure.Path(ex) || ex is JsonException or InvalidDataException))
@@ -177,7 +193,45 @@ internal static class FirefoxProfile
         return result;
     }
 
-    private static bool PackagedExtension(string path, string id, string version)
+    // Only open paths derived from a profile id. A conflicting claim can require
+    // confirmation, but must never supply the path we read or remove.
+    private static IEnumerable<(string Path, HashSet<(string Id, string Version)> Claims, bool Ambiguous)>
+        RegisteredExtensions(string root, JsonElement addons)
+    {
+        var packages = new Dictionary<string, HashSet<(string Id, string Version)>>(StringComparer.OrdinalIgnoreCase);
+        var conflicts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var addOn in addons.EnumerateArray())
+        {
+            var claimed = Text(addOn, "path");
+            var id = Text(addOn, "id");
+            var path = Text(addOn, "location") == "app-profile" && id is { Length: > 0 and < 200 } &&
+                       Path.GetFileName(id) == id && !id.Contains(':', StringComparison.Ordinal)
+                ? Path.Combine(root, "extensions", id + ".xpi") : null;
+
+            if (path != null && string.Equals(claimed, path, StringComparison.OrdinalIgnoreCase) &&
+                Text(addOn, "type") == "extension" && Text(addOn, "version") is { } version &&
+                addOn.TryGetProperty("signedState", out var signed) && signed.ValueKind == JsonValueKind.Number &&
+                signed.TryGetInt32(out var state) && state == 2)
+            {
+                if (!packages.TryGetValue(path, out var claims)) packages.Add(path, claims = []);
+                claims.Add((id!, version));
+                continue;
+            }
+
+            if (path != null) conflicts.Add(path);
+            if (PathTools.NormalizeFilesystemPathForComparison(claimed) is { } alias)
+            {
+                // Treat device-prefixed drive paths as conflicts only, never as trusted input.
+                if (alias is ['/', '/', '?' or '.', '/', _, ':', '/', ..]) alias = alias[4..];
+                conflicts.Add(alias.Replace('/', '\\'));
+            }
+        }
+
+        foreach (var (path, claims) in packages)
+            yield return (path, claims, claims.Count > 1 || conflicts.Contains(path));
+    }
+
+    private static bool PackagedExtension(string path, HashSet<(string Id, string Version)> claims)
     {
         using var archive = ZipFile.OpenRead(path);
         if (archive.Entries.Count > 4096 || archive.GetEntry("META-INF/mozilla.rsa") is not { Length: > 0 } ||
@@ -186,9 +240,9 @@ internal static class FirefoxProfile
             archive.GetEntry("manifest.json") is not { Length: > 0 and <= 262144 } manifest) return false;
         using var json = JsonDocument.Parse(ReadEntry(manifest), Strict);
         var data = json.RootElement;
-        if (Text(data, "version") != version || !data.TryGetProperty("browser_specific_settings", out var settings) ||
+        if (Text(data, "version") is not { } version || !data.TryGetProperty("browser_specific_settings", out var settings) ||
             settings.ValueKind != JsonValueKind.Object || !settings.TryGetProperty("gecko", out var gecko) ||
-            Text(gecko, "id") != id) return false;
+            Text(gecko, "id") is not { } id || !claims.Contains((id, version))) return false;
 
         // Firefox's registry records the signed state. Also reject modified packages or
         // extra files that are absent from the installed JAR manifest.

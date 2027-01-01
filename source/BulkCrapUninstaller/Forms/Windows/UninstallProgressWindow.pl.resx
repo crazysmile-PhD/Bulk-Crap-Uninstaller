@@ -69,7 +69,8 @@
     <value>Nazwa</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Wybrane aplikacje zostaną odinstalowane jedna po drugiej. Jeśli proces wydaje się być zawieszony można kliknąć na przycisk "Pomiń" aby uniknąć oczekiwania na jego zakończenie. Może się to zdarzyć jeśli dezinstalator rozpocznie nowy proces ale nie zamknie go.</value>
+    <value>Limit równoległych zadań  {0}   ·   Można pominąć spośród zaznaczonych  {1}
+Pominięcie trwającego zadania kończy tylko oczekiwanie. Trzeba zaczekać na zakończenie aktywnych operacji MSI.</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
     <value>Elementy z listy będą odinstalowane od góry w dół</value>

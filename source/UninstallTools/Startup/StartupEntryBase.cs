@@ -22,6 +22,12 @@ namespace UninstallTools.Startup
 
         public abstract bool Disabled { get; set; }
 
+        internal virtual bool StartsAutomatically => !Disabled;
+
+        // Captured by the batch history before the action runs. Use immutable, value-equal
+        // snapshots so a fresh scan of the same entry is recognized across instances.
+        internal virtual object? ReviewVersion => null;
+
         public virtual string ProgramName { get; protected set; } = string.Empty;
 
         public virtual string ParentShortName { get; protected set; } = string.Empty;

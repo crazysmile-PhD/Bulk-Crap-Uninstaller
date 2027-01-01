@@ -78,8 +78,8 @@
     <value>Id</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Seçilen kaldırıcılar artık tek seferde gerçekleştirilecek.
-İşlem sıkışmış gibi görünüyorsa, tamamlanmasını beklememek için "Atla" düğmesine tıklayabilirsiniz. Bu, kaldırıcı, yeni bir işlem başlatırsa veya yeni bir işlem başlatırsa ve kapatmazsa gerçekleşebilir.</value>
+    <value>Eşzamanlı işlem sınırı  {0}   ·   Atlanabilecek seçili öğeler  {1}
+Çalışan bir işlemi atlamak yalnızca beklemeyi sonlandırır. Etkin MSI işlemlerinin tamamlanması gerekir.</value>
   </data>
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>Kaldırıcıyı çalıştır</value>

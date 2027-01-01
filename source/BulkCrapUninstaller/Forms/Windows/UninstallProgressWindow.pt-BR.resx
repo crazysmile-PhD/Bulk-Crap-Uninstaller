@@ -78,8 +78,8 @@
     <value>Id</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Os desinstaladores selecionados serão executados um de cada vez.
-Se o processo parecer travado, você pode clicar no botão "Ignorar" para evitar aguardar a conclusão. Isso pode acontecer se o desinstalador falhar ou iniciar um novo processo que não fecha.</value>
+    <value>Máximo em paralelo  {0}   ·   Itens selecionados que podem ser ignorados  {1}
+Ignorar uma tarefa em execução apenas encerra a espera. As operações MSI em andamento precisam ser concluídas.</value>
   </data>
   <data name="toolStripButtonRun.Text" xml:space="preserve">
     <value>Executar desinstalador</value>

@@ -40,8 +40,10 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
 
     internal IEnumerable<IJunkResult> FindAllJunk(Action<DirectoryInfo>? beforeRead = null) => FindAllJunk(_roots, beforeRead);
 
-    internal IEnumerable<IJunkResult> FindAllJunk(IEnumerable<DirectoryInfo> roots, Action<DirectoryInfo>? beforeRead = null)
+    internal IEnumerable<IJunkResult> FindAllJunk(IEnumerable<DirectoryInfo> roots, Action<DirectoryInfo>? beforeRead = null,
+        ScanBudget? budget = null)
     {
+        budget ??= ScanBudget.FileTree();
         var results = new List<FileSystemJunk>();
         foreach (var root in roots)
         {
@@ -50,9 +52,16 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
                 if (FileSystemGuard.HasLink(root.FullName) || IsBlocked(root)) continue;
                 beforeRead?.Invoke(root);
                 foreach (var directory in root.EnumerateDirectories())
-                    InspectProduct(directory, results, beforeRead);
+                {
+                    budget.Count(2L * directory.FullName.Length);
+                    InspectProduct(directory, results, beforeRead, budget);
+                }
             }
-            catch (Exception error) when (ExternalFailure.Path(error)) { Report(root, error); }
+            catch (Exception error) when (ExternalFailure.Path(error))
+            {
+                Report(root, error);
+                if (budget.Exhausted) break;
+            }
         }
         return results;
     }
@@ -60,7 +69,8 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
     private static bool IsBlocked(DirectoryInfo directory) =>
         (File.GetAttributes(directory.FullName) & (FileAttributes.ReparsePoint | FileAttributes.System)) != 0;
 
-    private void InspectProduct(DirectoryInfo directory, List<FileSystemJunk> results, Action<DirectoryInfo>? beforeRead)
+    private void InspectProduct(DirectoryInfo directory, List<FileSystemJunk> results, Action<DirectoryInfo>? beforeRead,
+        ScanBudget budget)
     {
         try
         {
@@ -68,21 +78,21 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
             if (path == null || _installed.HasOtherOwnerAbove(path, null, out _) ||
                 UninstallToolsGlobalConfig.IsSystemDirectory(directory, File.GetAttributes(directory.FullName))) return;
             var occupied = _installed.HasOtherOwnerBelow(path, null);
-            var children = new List<DirectoryInfo>();
+            var children = new List<Pending>();
             var data = new Contents();
-            if (!Read(directory, children, ref data, beforeRead)) return;
+            if (!Read(directory, children, ref data, beforeRead, budget, 0)) return;
             var split = occupied || (children.Count != 0 && data.Files == 0 && !Questionable(directory.Name) &&
                                      !InUse(directory.Name));
             if (!split)
             {
-                if (ReadDescendants(children, ref data, beforeRead))
+                if (ReadDescendants(children, ref data, beforeRead, budget))
                     results.Add(Candidate(directory, data, 0));
                 return;
             }
 
             var start = results.Count;
             var showChildren = occupied;
-            foreach (var child in children)
+            foreach (var (child, _) in children)
             {
                 try
                 {
@@ -95,16 +105,18 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
                         continue;
                     }
                     var product = new Contents();
-                    var nested = new List<DirectoryInfo>();
-                    if (!Read(child, nested, ref product, beforeRead) || !ReadDescendants(nested, ref product, beforeRead))
+                    var nested = new List<Pending>();
+                    // A publisher's children are reviewed as separate removal roots.
+                    if (!Read(child, nested, ref product, beforeRead, budget, 0) ||
+                        !ReadDescendants(nested, ref product, beforeRead, budget))
                     {
                         showChildren = true;
                         continue;
                     }
-                    showChildren |= product.Files != 0;
+                    showChildren |= product.Files != 0 || product.AtDepthLimit;
                     results.Add(Candidate(child, product, 1));
                 }
-                catch (Exception error) when (ExternalFailure.Path(error))
+                catch (Exception error) when (ExternalFailure.Path(error) && !budget.Exhausted)
                 {
                     showChildren = true;
                     Report(child, error);
@@ -114,7 +126,7 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
             results.RemoveRange(start, results.Count - start);
             results.Add(Candidate(directory, data, 0));
         }
-        catch (Exception error) when (ExternalFailure.Path(error)) { Report(directory, error); }
+        catch (Exception error) when (ExternalFailure.Path(error) && !budget.Exhausted) { Report(directory, error); }
     }
 
     private struct Contents
@@ -122,31 +134,36 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
         internal long Files;
         internal bool Executables;
         internal bool Subdirectories;
+        internal bool AtDepthLimit;
     }
 
-    private readonly record struct Entry(DirectoryInfo? Directory, bool Blocked, bool Executable);
+    private readonly record struct Pending(DirectoryInfo Directory, int Depth);
+    private readonly record struct Entry(DirectoryInfo? Directory, bool Blocked, bool Executable, int NameLength);
 
-    private static bool Read(DirectoryInfo directory, List<DirectoryInfo> pending, ref Contents contents,
-        Action<DirectoryInfo>? beforeRead)
+    private static bool Read(DirectoryInfo directory, List<Pending> pending, ref Contents contents,
+        Action<DirectoryInfo>? beforeRead, ScanBudget budget, int depth)
     {
+        budget.EnterDirectory(depth);
+        contents.AtDepthLimit |= depth == ScanBudget.MaxDepth;
         if (IsBlocked(directory)) return false;
         beforeRead?.Invoke(directory);
         var entries = new FileSystemEnumerable<Entry>(directory.FullName, static (ref FileSystemEntry item) =>
         {
             if ((item.Attributes & (FileAttributes.ReparsePoint | FileAttributes.System)) != 0)
-                return new Entry(null, true, false);
+                return new Entry(null, true, false, 0);
             return item.IsDirectory
-                ? new Entry((DirectoryInfo)item.ToFileSystemInfo(), false, false)
-                : new Entry(null, false, WindowsTools.HasExecutableExtension(item.FileName, includeLibraries: true));
+                ? new Entry((DirectoryInfo)item.ToFileSystemInfo(), false, false, item.FileName.Length)
+                : new Entry(null, false, WindowsTools.HasExecutableExtension(item.FileName, includeLibraries: true), item.FileName.Length);
         }, new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false });
 
         foreach (var item in entries)
         {
             if (item.Blocked) return false;
+            budget.Count(2L * (directory.FullName.Length + 1 + item.NameLength));
             if (item.Directory != null)
             {
                 contents.Subdirectories = true;
-                pending.Add(item.Directory);
+                pending.Add(new Pending(item.Directory, depth + 1));
             }
             else
             {
@@ -157,13 +174,14 @@ internal sealed class ProgramFilesOrphans(IEnumerable<string> customProgramFiles
         return true;
     }
 
-    private static bool ReadDescendants(List<DirectoryInfo> pending, ref Contents contents, Action<DirectoryInfo>? beforeRead)
+    private static bool ReadDescendants(List<Pending> pending, ref Contents contents,
+        Action<DirectoryInfo>? beforeRead, ScanBudget budget)
     {
         while (pending.Count > 0)
         {
-            var directory = pending[^1];
+            var (directory, depth) = pending[^1];
             pending.RemoveAt(pending.Count - 1);
-            if (!Read(directory, pending, ref contents, beforeRead)) return false;
+            if (!Read(directory, pending, ref contents, beforeRead, budget, depth)) return false;
         }
         return true;
     }

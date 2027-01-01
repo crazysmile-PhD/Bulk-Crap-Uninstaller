@@ -48,6 +48,8 @@ internal sealed partial class ModelListView<T>
     {
         if (disposing)
         {
+            _filterTimer?.Dispose();
+            _filterTimer = null;
             _menu?.Dispose();
             _choices?.Dispose();
             foreach (var column in AllColumns) column.Dispose();
@@ -94,7 +96,7 @@ internal sealed partial class ModelListView<T>
             {
                 Padding = new Padding(Pixels(6)),
                 Checked = column.IsVisible,
-                Enabled = column.Hideable && column != AllColumns[0]
+                Enabled = column.IsAvailable && column.Hideable && column != AllColumns[0]
             };
             item.Click += (_, _) =>
             {
@@ -118,13 +120,16 @@ internal sealed partial class ModelListView<T>
             HorizontalScrollbar = true,
             Size = new Size(Pixels(280), Pixels(240))
         };
-        var values = Rows.Source.Select(column.TextFor).Distinct(StringComparer.Ordinal)
+        var source = Rows.Source;
+        var values = source.Select(column.TextFor).Distinct(StringComparer.Ordinal)
             .Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
         foreach (var value in values)
             choices.Items.Add(value.Length == 0 ? "∅" : value, allowed?.Contains(value) ?? true);
 
         void Apply(HashSet<string>? filter)
         {
+            // The menu may outlive a refresh or the column it was opened for.
+            if (!column.IsVisible || !ReferenceEquals(source, Rows.Source)) return;
             Rows.SetFilter(column, filter);
             Rebuild();
         }

@@ -158,6 +158,26 @@ public sealed class FolderRemovalTests
         Assert.Throws<OperationCanceledException>(() => FolderRemoval.Review(_root.FullName, new CancellationToken(true)));
     }
 
+    [TestMethod, TestCategory("RefactorRegression")]
+    public void RecheckingTheLeafCannotImplicitlySelectItsAncestorsAtTheDepthLimit()
+    {
+        var folder = _root;
+        for (var i = 0; i < ScanBudget.MaxDepth; i++) folder = folder.CreateSubdirectory("a");
+        File.WriteAllText(Path.Combine(folder.FullName, "keep"), "a");
+        var plan = FolderRemoval.Review(_root.FullName);
+        var leaf = plan.Entries[^1];
+        leaf.Select(false);
+        Assert.IsFalse(plan.HasSelection);
+        leaf.Select(true);
+        Assert.AreSame(leaf, plan.Entries.Single(item => item.Selected));
+        Assert.AreEqual(1, plan.Root.SelectedCount);
+        plan.Root.Select(true);
+        Assert.IsTrue(plan.Entries.All(item => item.Selected));
+        Assert.AreEqual(plan.Entries.Count, plan.Root.SelectedCount);
+        plan.Root.Select(false);
+        Assert.IsFalse(plan.Entries.Any(item => item.Selected));
+    }
+
     [TestMethod]
     public void ReviewTotalsMatchThePlanAfterPartialSelectionWithoutDoubleCountingFolders()
     {
@@ -192,7 +212,9 @@ public sealed class FolderRemovalTests
     }
 
     [TestMethod]
-    public void ExcludedFilesArePreservedAndPartialRemovalIsNotSuccess()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ExcludedFilesArePreservedAndPartialRemovalIsNotSuccess(bool sharedReader)
     {
         var folder = _root.CreateSubdirectory("data");
         var keep = Path.Combine(folder.FullName, "personal.txt");
@@ -203,9 +225,23 @@ public sealed class FolderRemovalTests
         Assert.AreEqual(10L, plan.Root.Bytes);
         plan.Root.Children.Single().Children.Single(x => x.Info.FullName == keep).Select(false);
         Assert.IsFalse(plan.Root.Selected);
+        using var held = sharedReader
+            ? new StreamReader(File.Open(remove, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            : null;
         Assert.AreEqual(FolderRemoval.PartialExitCode, plan.DeleteSelected());
-        Assert.IsTrue(File.Exists(keep));
-        Assert.IsFalse(File.Exists(remove));
+        Assert.AreEqual(1, plan.RemovedCount);
+        Assert.AreEqual("keep", File.ReadAllText(keep));
+        if (held != null) Assert.AreEqual("delete", held.ReadToEnd());
+
+        // A shared reader can keep the name visible while deletion is pending.
+        // Neither a deleted nor a pending file should admit a new reader.
+        try
+        {
+            using var reopened = File.OpenRead(remove);
+            Assert.Fail("The selected file can still be opened.");
+        }
+        catch (FileNotFoundException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     [TestMethod]
@@ -254,5 +290,58 @@ public sealed class FolderRemovalTests
         Assert.AreEqual(string.Empty, start.Arguments);
         entry.IsProtected = true;
         Assert.Throws<IOException>(() => UninstallManager.CreateFolderStartInfo(entry, _root.FullName, true));
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    public void CancellingBeforeTheFirstDeletionIsStillSkipped()
+    {
+        File.WriteAllText(Path.Combine(_root.FullName, "keep.txt"), "keep");
+        var plan = FolderRemoval.Review(_root.FullName);
+        using var stop = new CancellationTokenSource();
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            plan.DeleteSelected((_, _) => stop.Cancel(), stop.Token));
+        Assert.AreEqual(0, plan.RemovedCount);
+        Assert.AreEqual(1, UninstallSelection.RemovalExitCode(1, error));
+        Assert.AreEqual("keep", File.ReadAllText(Path.Combine(_root.FullName, "keep.txt")));
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void CancellationAfterOneDeletionReportsPartialRemoval(bool selectRoot)
+    {
+        File.WriteAllText(Path.Combine(_root.FullName, "one.txt"), "one");
+        File.WriteAllText(Path.Combine(_root.FullName, "two.txt"), "two");
+        var plan = FolderRemoval.Review(_root.FullName);
+        if (!selectRoot)
+        {
+            plan.Root.Select(false);
+            foreach (var child in plan.Root.Children) child.Select(true);
+        }
+        using var stop = new CancellationTokenSource();
+        var result = plan.DeleteSelected((done, total) =>
+        {
+            Assert.AreEqual(selectRoot ? 3 : 2, total);
+            if (done == 1) stop.Cancel();
+        }, stop.Token);
+        Assert.AreEqual(1, plan.RemovedCount);
+        Assert.HasCount(1, Directory.GetFiles(_root.FullName));
+        Assert.AreEqual(FolderRemoval.PartialExitCode, result);
+        Assert.AreEqual(result, UninstallSelection.RemovalExitCode(result, new OperationCanceledException(stop.Token)));
+    }
+
+    [TestMethod]
+    [TestCategory("P1Regression")]
+    public void CancellationAfterTheLastDeletionPreservesSuccessAndIoErrorsStillFail()
+    {
+        File.WriteAllText(Path.Combine(_root.FullName, "one.txt"), "one");
+        var plan = FolderRemoval.Review(_root.FullName);
+        var result = plan.DeleteSelected();
+        Assert.IsFalse(Directory.Exists(_root.FullName));
+        Assert.AreEqual(plan.Root.SelectedCount, plan.RemovedCount);
+        Assert.AreEqual(0, UninstallSelection.RemovalExitCode(result, new OperationCanceledException()));
+        Assert.AreEqual(161, UninstallSelection.RemovalExitCode(result, new IOException()));
     }
 }

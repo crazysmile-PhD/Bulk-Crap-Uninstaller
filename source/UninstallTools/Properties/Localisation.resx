@@ -212,6 +212,9 @@
   <data name="UninstallerType_InnoSetup" xml:space="preserve">
     <value>Inno Setup</value>
   </data>
+  <data name="Steam_ConflictingLibraries" xml:space="preserve">
+    <value>Multiple Steam libraries, verify installation location</value>
+  </data>
   <data name="UninstallerType_Steam" xml:space="preserve">
     <value>Steam</value>
   </data>
@@ -468,4 +471,13 @@
     <value>Custom Note</value>
   </data>
   <data name="UninstallStatus_Unconfirmed" xml:space="preserve"><value>Unconfirmed</value></data>
+  <data name="UninstallError_NoInteractiveCommand" xml:space="preserve">
+    <value>No verified interactive command. Use the vendor's uninstaller.</value>
+  </data>
+  <data name="Startup_MoveRollbackFailed" xml:space="preserve">
+    <value>The move of {0} failed and the destination could not be fully restored. Check the source ({1}) and destination ({2}) before retrying.</value>
+  </data>
+  <data name="Startup_WorkingDirectory" xml:space="preserve">
+    <value>Cannot move {0} to the registry because the shortcut requires the working directory {1}. The shortcut has been kept.</value>
+  </data>
 </root>

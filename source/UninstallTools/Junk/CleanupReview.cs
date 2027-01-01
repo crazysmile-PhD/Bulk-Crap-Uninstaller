@@ -6,6 +6,7 @@ using System.Linq;
 using Klocman;
 using Klocman.Tools;
 using UninstallTools.Factory;
+using UninstallTools.Junk.Confidence;
 using UninstallTools.Junk.Containers;
 using UninstallTools.Junk.Finders.Drive;
 using UninstallTools.Junk.Finders.Misc;
@@ -20,13 +21,15 @@ public sealed class CleanupReview
     private RemovalPolicy? _execution;
     private readonly Dictionary<FileSystemJunk, (RemovalPlan Plan, bool WholeInstallation)> _directories =
         new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<RegistryKeyJunk, RegistryReview?> _registry = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, Func<bool>> _cacheFiles = new(StringComparer.Ordinal);
+    private readonly Dictionary<RegistryKeyJunk, (RegistryReview? Snapshot, FileRegistration? Orphan)> _registry = new(ReferenceEqualityComparer.Instance);
     private readonly BatchCleanupHistory? _attempted;
     private IJunkResult[]? _selection;
     private Dictionary<IJunkResult, List<IJunkResult>>? _pending;
     public IReadOnlyList<IJunkResult> Actions { get; private set; } = [];
     internal int RemovedCount => _removed.Count;
     private readonly HashSet<IJunkResult> _removed = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, FileSystemGuard.Identity> _removedFiles = new(StringComparer.OrdinalIgnoreCase);
 
     public CleanupReview(InventorySnapshot source, Func<Action<Exception>, IEnumerable<IJunkResult>> scan,
         BatchCleanupHistory? attempted = null, bool afterUninstall = false)
@@ -56,9 +59,10 @@ public sealed class CleanupReview
                 if (item is RegistryKeyJunk registry)
                 {
                     RegistryRemoval.VerifyRegistration(registry);
-                    _registry[registry] = RegistryReview.Capture(registry);
-                    if (afterUninstall && registry.Source is FileRegistration server && server.OrphanedServer(registry))
-                        _automaticServers.Add(registry);
+                    var snapshot = RegistryReview.Capture(registry);
+                    var orphan = afterUninstall && registry.Source is FileRegistration server && server.OrphanedServer(registry)
+                        ? server : null;
+                    _registry[registry] = (snapshot, orphan);
                 }
                 else if (item is FileSystemJunk { Path: DirectoryInfo } folder)
                 {
@@ -72,9 +76,8 @@ public sealed class CleanupReview
                         var limit = folder.Source is not ApplicationDataHints ? budget :
                             ApplicationDataHints.IsCacheDirectory(folder.Path.Name) ? cacheBudget : dataBudget;
                         var plan = FolderRemoval.Review(folder.ReviewedPath, limit, forCleanup: true);
-                        if (folder.Source is ApplicationDataHints && (ChromiumCodeCache.ContainsInvalidRecord(plan, limit) ||
-                            plan.Entries.Any(entry => entry.Info is FileInfo data && !ApplicationDataHints.CanReviewFile(data))))
-                            continue;
+                        foreach (var entry in plan.Entries)
+                            if (entry.Info is FileInfo file) TrackCacheFile(file);
                         _directories.Add(folder, (plan, whole));
                     }
                     catch (Exception ex) when (ExternalFailure.Path(ex))
@@ -82,13 +85,34 @@ public sealed class CleanupReview
                         System.Diagnostics.Trace.WriteLine(ex);
                     }
                 }
+                else if (item is FileSystemJunk { Path: FileInfo file, Source: ApplicationDataHints })
+                    TrackCacheFile(file);
             }
-            catch (SystemException ex) when (ex is not OperationCanceledException) { warnings.Add(ex); }
+            catch (SystemException ex) when (ex is not OperationCanceledException)
+            {
+                if (item is SoftwareRegKeyScanner.ScoredKey) item.Confidence.Add(ConfidenceRecords.DirectoryStillUsed);
+                warnings.Add(ex);
+            }
         }
         candidates.RemoveAll(item => item is FileSystemJunk { Path: DirectoryInfo } folder &&
             !_directories.ContainsKey(folder));
         Candidates = candidates;
         Warnings = warnings;
+    }
+
+    // A cache name is a hint, not evidence of ownership. Remember the reviewed
+    // bytes once even if a file also appears under several candidate directories.
+    private void TrackCacheFile(FileInfo file)
+    {
+        if (!ApplicationDataHints.IsCacheData(file)) return;
+        if (!_cacheFiles.ContainsKey(file.FullName))
+            _cacheFiles.Add(file.FullName, VerifiedCache.Unchanged(file.FullName));
+    }
+
+    private void CheckCacheFile(string path)
+    {
+        if (_cacheFiles.TryGetValue(path, out var unchanged) && !unchanged())
+            throw new IOException($"The cache file changed. Scan again: {path}");
     }
 
     public static CleanupReview ForRegistrations(InventorySnapshot source, IReadOnlyList<ApplicationUninstallerEntry> targets)
@@ -108,13 +132,9 @@ public sealed class CleanupReview
         Candidates.Where(item => item.Confidence.HasDirectEvidence && item.Application is { } app &&
             RemovalPolicy.CanSuggestByName(app) &&
             (item is FileSystemJunk { Path: FileInfo, Source: VerifiedCache or ProfileFile or FactoryFile or ShortcutTarget } ||
-             item is RegistryKeyJunk key && _registry[key] != null && VerifiedKey(key))).ToArray();
+             item is RegistryKeyJunk key and not RegistryValueJunk && _registry[key] is { Snapshot: not null } reviewed &&
+             (key.Source is OwnedRegistry || reviewed.Orphan != null))).ToArray();
 
-    private bool VerifiedKey(RegistryKeyJunk key) =>
-        key is not RegistryValueJunk && (key.Source is OwnedRegistry ||
-            _automaticServers.Contains(key));
-
-    private readonly HashSet<RegistryKeyJunk> _automaticServers = new(ReferenceEqualityComparer.Instance);
     private readonly List<string> _backups = [];
     internal IReadOnlyList<string> RegistryBackups => _backups;
     internal Func<RegistryKeyJunk, string> SaveRegistry { private get; init; } = AutomaticRegistryBackup.Save;
@@ -136,8 +156,19 @@ public sealed class CleanupReview
         if (!selected.All(available.Remove)) return false;
         var selection = CleanupSelection.Group(Candidates, selected);
         if (selection == null) return false;
-        var execution = new RemovalPolicy(current.Entries, current.CustomProgramFiles, _afterUninstall);
+        var execution = new RemovalPolicy(current.Entries, current.CustomProgramFiles, _afterUninstall, _removedFiles);
         if (!selected.All(execution.Allows)) return false;
+        try
+        {
+            foreach (var item in selected)
+            {
+                if (item is SoftwareRegKeyScanner.ScoredKey key)
+                    RegistryReview.Validate(key, _registry[key].Snapshot);
+                else if (item is FileSystemJunk path)
+                    ValidatePath(path, execution);
+            }
+        }
+        catch (Exception error) when (ExternalFailure.Path(error) || error is InvalidDataException) { return false; }
         _execution = execution;
         _selection = selected.ToArray();
         _pending = selection;
@@ -146,56 +177,73 @@ public sealed class CleanupReview
         return true;
     }
 
+    private void ValidatePath(FileSystemJunk path, RemovalPolicy policy)
+    {
+        path.ValidateForRemoval();
+        if (ProtectedPath(path))
+            throw new IOException($"This item may contain personal data: {path.ReviewedPath}");
+        if (path.Source is ShortcutTarget shortcut) shortcut.Verify(path);
+        if (path.Path is not DirectoryInfo)
+        {
+            CheckCacheFile(path.ReviewedPath);
+            return;
+        }
+
+        var (plan, whole) = _directories[path];
+        if (whole && !policy.IsWholeInstallation(path))
+            throw new IOException($"The installation was registered again: {path.ReviewedPath}");
+        plan.ValidateContents();
+        if (_cacheFiles.Count != 0)
+            foreach (var entry in plan.Entries)
+                if (entry.Info is FileInfo file) CheckCacheFile(file.FullName);
+    }
+
     public void Process(IJunkResult item)
     {
         ArgumentNullException.ThrowIfNull(item);
         if (_execution == null || _pending == null || !_pending.Remove(item, out var group))
             throw new InvalidOperationException("This item was not selected or was already attempted.");
 
+        ValidateGroup(group, _execution);
+        if (_afterUninstall && item is RegistryKeyJunk key)
+        {
+            // One export covers the tree. Ownership of any selected descendant
+            // can change during the write without changing the parent key.
+            _backups.Add(SaveRegistry(key));
+            ValidateGroup(group, _execution);
+        }
+        if (_attempted != null)
+            foreach (var member in group)
+                _attempted.Record(member, member is RegistryKeyJunk registry ? _registry[registry].Snapshot : null);
+        ((JunkResultBase)item).Delete();
+        _removed.UnionWith(group);
+        // Only a completed action can account for evidence missing from a later action.
+        foreach (var member in group)
+            if (member is FileSystemJunk { Path: FileInfo, ReviewedIdentity: { } identity } file)
+                _removedFiles[file.ReviewedPath] = identity;
+    }
+
+    private void ValidateGroup(List<IJunkResult> group, RemovalPolicy policy)
+    {
         foreach (var member in group)
         {
-            if (!_execution.Allows(member)) throw new IOException($"This item is shared or protected: {member.GetDisplayName()}");
-            if (member is FileSystemJunk path)
+            if (!policy.Allows(member))
             {
-                path.ValidateForRemoval();
-                if (ProtectedPath(path))
-                    throw new IOException($"This item may contain personal data: {path.ReviewedPath}");
-                if (member.Source is ShortcutTarget shortcut) shortcut.Verify(path);
-                if (path.Path is DirectoryInfo)
-                {
-                    var (plan, whole) = _directories[path];
-                    if (whole && !_execution.IsWholeInstallation(path))
-                        throw new IOException($"The installation was registered again: {path.ReviewedPath}");
-                    plan.ValidateContents();
-                }
+                if (member.Source is ProfileFile)
+                    throw new IOException($"Cannot verify this profile file. Scan again: {member.GetDisplayName()}");
+                throw new IOException($"This item is shared or protected: {member.GetDisplayName()}");
             }
+            if (member is FileSystemJunk path)
+                ValidatePath(path, policy);
             else if (member is RegistryKeyJunk registry)
             {
                 RegistryRemoval.VerifyRegistration(registry);
-                RegistryReview.Validate(registry, _registry[registry]);
-                VerifyServer(registry);
+                var (snapshot, orphan) = _registry[registry];
+                RegistryReview.Validate(registry, snapshot);
+                if (orphan != null && !orphan.OrphanedServer(registry))
+                    throw new IOException($"File registration is no longer orphaned: {registry.FullRegKeyPath}");
             }
         }
-        if (_afterUninstall && item is RegistryKeyJunk key)
-        {
-            // Export the actual deletion root. Check the reviewed snapshot and ownership
-            // on both sides of the write, even if a manual backup setting is disabled.
-            _backups.Add(SaveRegistry(key));
-            if (!_execution.Allows(key)) throw new IOException($"Registry ownership changed: {key.FullRegKeyPath}");
-            RegistryRemoval.VerifyRegistration(key);
-            RegistryReview.Validate(key, _registry[key]);
-            VerifyServer(key);
-        }
-        if (_attempted != null)
-            foreach (var member in group) _attempted.Record(member);
-        ((JunkResultBase)item).Delete();
-        _removed.UnionWith(group);
-    }
-
-    private void VerifyServer(RegistryKeyJunk key)
-    {
-        if (_automaticServers.Contains(key) && key.Source is FileRegistration server && !server.OrphanedServer(key))
-            throw new IOException($"File registration is no longer orphaned: {key.FullRegKeyPath}");
     }
 
     public IReadOnlyCollection<ApplicationUninstallerEntry> CompletedApplications(
@@ -237,20 +285,63 @@ public sealed class CleanupReview
 public sealed class BatchCleanupHistory
 {
     private readonly HashSet<IJunkResult> _items = new(ReferenceEqualityComparer.Instance);
-    private readonly HashSet<(Type, string)> _manualFiles = new();
+    private readonly record struct Target(Type Kind, Type? Source, string Path, string? Value = null);
 
-    private static bool IsManualFile(IJunkResult item) =>
-        item.Source == null && item is FileSystemJunk;
+    private readonly HashSet<(Target, FileSystemGuard.Identity)> _files = [];
+    private readonly Dictionary<Target, List<RegistryReview>> _registry = [];
+    private readonly HashSet<(Target, Type, string, object?)> _startup = [];
+
+    private static (Target, Type, string, object?) StartupKey(StartupJunkNode item, string name) =>
+        (Key(item, name), item.Entry.GetType(), item.Entry.Command, item.Entry.ReviewVersion);
+
+    private static Target Key(IJunkResult item, string path, string? value = null) =>
+        new(item.GetType(), item.Source?.GetType(), path.ToUpperInvariant(), value?.ToUpperInvariant());
+
+    private static Target Key(RegistryKeyJunk registry) =>
+        Key(registry, registry.FullRegKeyPath, (registry as RegistryValueJunk)?.ValueName);
 
     public bool Contains(IJunkResult item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return _items.Contains(item) || IsManualFile(item) && _manualFiles.Contains((item.GetType(), item.GetDisplayName()));
+        if (_items.Contains(item)) return true;
+        switch (item)
+        {
+            case FileSystemJunk { ReviewedIdentity: { } identity } file:
+                return _files.Contains((Key(file, file.ReviewedPath), identity));
+            case RegistryKeyJunk registry when _registry.TryGetValue(Key(registry), out var versions):
+                // If the version cannot be read, leave it to normal review validation.
+                try
+                {
+                    var current = RegistryReview.Capture(registry);
+                    return versions.Exists(x => x.Matches(current));
+                }
+                catch (Exception error) when (ExternalFailure.Path(error)) { return false; }
+            case StartupJunkNode startup when startup.Entry.FullLongName is { Length: > 0 } name:
+                return _startup.Contains(StartupKey(startup, name));
+            default:
+                return false;
+        }
     }
 
-    internal void Record(IJunkResult item)
+    internal void Record(IJunkResult item, RegistryReview? snapshot = null)
     {
+        // The same startup model can be moved or edited between scans.
+        if (item is StartupJunkNode startup && startup.Entry.FullLongName is { Length: > 0 } name)
+        {
+            _startup.Add(StartupKey(startup, name));
+            return;
+        }
         _items.Add(item);
-        if (IsManualFile(item)) _manualFiles.Add((item.GetType(), item.GetDisplayName()));
+        switch (item)
+        {
+            case FileSystemJunk { ReviewedIdentity: { } identity } file:
+                _files.Add((Key(file, file.ReviewedPath), identity));
+                break;
+            case RegistryKeyJunk registry when snapshot != null:
+                var key = Key(registry);
+                if (!_registry.TryGetValue(key, out var versions)) _registry.Add(key, versions = []);
+                versions.Add(snapshot);
+                break;
+        }
     }
 }

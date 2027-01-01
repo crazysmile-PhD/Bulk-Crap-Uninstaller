@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using BulkCrapUninstaller.Forms;
 using BulkCrapUninstaller.Properties;
 using Klocman;
 using Klocman.Forms;
@@ -35,6 +36,34 @@ namespace BulkCrapUninstaller.Functions
                 message += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, details);
             MessageBox.Show(Form.ActiveForm ?? DefaultOwner, message,
                 Localisable.MessageBoxes_Title_Junk_Leftover_removal, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        // Long lists must be readable in full, including the items left untouched.
+        internal static Form CleanupResult(string summary, string details)
+        {
+            var dialog = new Form
+            {
+                Text = Localisable.MessageBoxes_Title_Junk_Leftover_removal,
+                StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false, MinimizeBox = false,
+                AutoScaleDimensions = new SizeF(96, 96), AutoScaleMode = AutoScaleMode.Dpi,
+                MinimumSize = new Size(360, 240), ClientSize = new Size(660, 400), Padding = new Padding(12)
+            };
+            var report = new TextBox
+            {
+                Dock = DockStyle.Fill, ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical,
+                AccessibleName = summary, Text = summary + Environment.NewLine + Environment.NewLine + details
+            };
+            var close = DialogLayout.ActionButton(Buttons.ButtonClose);
+            close.DialogResult = DialogResult.OK;
+            var actions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Controls = { close }
+            };
+            dialog.Controls.Add(report);
+            dialog.Controls.Add(actions);
+            dialog.AcceptButton = dialog.CancelButton = close;
+            dialog.ActiveControl = close;
+            return dialog;
         }
 
         internal static bool ConfirmVendorCleanup(IEnumerable<BulkUninstallEntry> entries)
@@ -141,9 +170,27 @@ namespace BulkCrapUninstaller.Functions
                 SystemIcons.Error, Buttons.ButtonOk));
         }
 
-        internal static string GetSystemRestoreDescription(int count)
+        internal static string GetSystemRestoreDescription(int count) =>
+            FormatRestoreDescription(Localisable.MessageBoxes_GetSystemRestoreDescription, count);
+
+        internal static string FormatRestoreDescription(string? text, int count)
         {
-            return UiText.Format(Localisable.MessageBoxes_GetSystemRestoreDescription, count);
+            if (!string.IsNullOrEmpty(text))
+            {
+                try
+                {
+                    var format = UiText.Template(text);
+                    if (format.MinimumArgumentCount == 1)
+                        return string.Format(CultureInfo.CurrentCulture, format, count);
+                }
+                catch (FormatException)
+                {
+                    // A broken translation must not prevent creating a restore point.
+                }
+            }
+            var fallback = Localisable.ResourceManager.GetString(
+                nameof(Localisable.MessageBoxes_GetSystemRestoreDescription), CultureInfo.InvariantCulture);
+            return UiText.Format(fallback!, count);
         }
 
         internal static void InvalidNewEntryName()
@@ -182,12 +229,16 @@ namespace BulkCrapUninstaller.Functions
             return result == CustomMessageBox.PressedButton.Middle;
         }
 
-        internal static void NoJunkFoundInfo()
+        internal static (string Message, string Details) NoVisibleJunkText(int count) =>
+            count > 0
+                ? (UiText.Format(Localisable.HiddenLeftoversCount, count), Localisable.HiddenLeftoversHelp)
+                : (Localisable.MessageBoxes_NoJunkFoundInfo_Message, Localisable.MessageBoxes_NoJunkFoundInfo_Details);
+
+        internal static void NoVisibleJunkInfo(int count)
         {
+            var text = NoVisibleJunkText(count);
             CustomMessageBox.ShowDialog(DefaultOwner,
-                new CmbBasicSettings(Localisable.MessageBoxes_Title_Leftover_removal,
-                    Localisable.MessageBoxes_NoJunkFoundInfo_Message,
-                    Localisable.MessageBoxes_NoJunkFoundInfo_Details,
+                new CmbBasicSettings(Localisable.MessageBoxes_Title_Leftover_removal, text.Message, text.Details,
                     SystemIcons.Information, Buttons.ButtonOk));
         }
 

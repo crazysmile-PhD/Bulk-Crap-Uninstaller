@@ -40,7 +40,7 @@ internal sealed class FactoryFile : IJunkSource
 
     // Notepad++ NSIS /S answers "No" to keeping the profile, including unsaved backups.
     internal static bool RequiresProfilePrompt(ApplicationUninstallerEntry app) =>
-        NotepadPlusPlus(app) && app.UninstallPossible && app.UninstallerKind != UninstallerType.Msiexec;
+        NotepadPlusPlus(app) && app.UninstallerKind != UninstallerType.Msiexec;
 
     internal static void Capture(ApplicationUninstallerEntry app) =>
         Capture(app, GetFolderPath(SpecialFolder.ApplicationData), GetFolderPath(SpecialFolder.MyDocuments));

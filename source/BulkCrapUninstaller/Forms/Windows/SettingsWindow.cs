@@ -14,14 +14,39 @@ namespace BulkCrapUninstaller.Forms
 {
     internal partial class SettingsWindow : Form
     {
-        private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
-        private bool _restartNeeded;
+        private readonly SettingBinder<Settings> _settings;
+        private string _initialLanguage = string.Empty;
+        internal bool LanguageChanged =>
+            !string.Equals(_initialLanguage, _settings.Settings.Language, StringComparison.OrdinalIgnoreCase);
+
+        internal static void ShowSettings(Form owner, ExitGuard exitGuard, int? tab = null, bool batchOpen = false)
+        {
+            using var settings = new SettingsWindow();
+            if (tab is { } index) settings.OpenedTab = index;
+            settings.ShowDialog(owner);
+            if (settings.LanguageChanged)
+                RequestRestart(batchOpen, exitGuard, MessageBoxes.RestartNeededForSettingChangeQuestion, () =>
+                    MessageBox.Show(owner, Localisable.BatchRestartDeferred,
+                        Localisable.MessageBoxes_RestartNeededForSettingChangeQuestion_Title,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information));
+        }
+
+        internal static void RequestRestart(bool batchOpen, ExitGuard guard, Func<bool> confirm, Action defer)
+        {
+            // The progress dialog also owns the transition to cleanup and post commands.
+            // Changing a language must not dispose the task or skip those steps.
+            if (batchOpen) defer();
+            else if (confirm()) guard.Restart();
+        }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int OpenedTab { get { return tabControl.SelectedIndex; } set { tabControl.SelectedIndex = value; } }
 
-        public SettingsWindow()
+        public SettingsWindow() : this(Settings.Default) { }
+
+        internal SettingsWindow(Settings settings)
         {
+            _settings = settings.SettingBinder;
             InitializeComponent();
         }
 
@@ -93,26 +118,14 @@ namespace BulkCrapUninstaller.Forms
                 box => box.DirectoryPath, nameof(directorySelectBoxBackup.DirectoryPathChanged),
                 settings => settings.BackupLeftoversDirectory, this);
 
+            // The displayed language may be a fallback for a more specific saved locale.
+            _initialLanguage = _settings.Settings.Language;
             _settings.SendUpdates(this);
-
-            _restartNeeded = false;
-        }
-
-        private void button2_Click(object sender, EventArgs e)
-        {
-            Close();
-
-            if (_restartNeeded && MessageBoxes.RestartNeededForSettingChangeQuestion())
-            {
-                EntryPoint.Restart();
-            }
         }
 
         private void checkBoxEnableExternal_CheckedChanged(object sender, EventArgs e)
         {
             splitContainer1.Enabled = checkBoxEnableExternal.Checked;
-
-
         }
 
         private void comboBoxJunk_SelectedIndexChanged(object sender, EventArgs e)
@@ -123,18 +136,17 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void comboBoxLanguage_SelectedIndexChanged(object sender, EventArgs e)
+        private void comboBoxLanguage_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            if (comboBoxLanguage.SelectedItem is Choice<CultureInfo> wrapper)
+            // A programmatic selection may only reflect the closest installed translation.
+            var chosen = comboBoxLanguage.SelectedItem switch
             {
-                _settings.Settings.Language = wrapper.Value.Name;
-                _restartNeeded = true;
-            }
-            else if (comboBoxLanguage.SelectedItem is string)
-            {
-                _settings.Settings.Language = string.Empty;
-                _restartNeeded = true;
-            }
+                Choice<CultureInfo> language => language.Value.Name,
+                string => string.Empty,
+                _ => null
+            };
+            if (chosen == null || chosen == _settings.Settings.Language) return;
+            _settings.Settings.Language = chosen;
         }
 
         private void comboBoxRestore_SelectedIndexChanged(object sender, EventArgs e)
@@ -145,13 +157,9 @@ namespace BulkCrapUninstaller.Forms
             }
         }
 
-        private void SettingsWindow_FormClosing(object sender, FormClosingEventArgs e)
+        private void SettingsWindow_FormClosed(object sender, FormClosedEventArgs e)
         {
             _settings.RemoveHandlers(this);
-        }
-
-        private void tabControl_SelectedIndexChanged(object sender, EventArgs e)
-        {
         }
 
         private void radioButtonBackup_CheckedChanged(object sender, EventArgs e)

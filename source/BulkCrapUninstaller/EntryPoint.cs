@@ -67,7 +67,7 @@ internal static class EntryPoint
         catch (Exception ex) when (ExternalFailure.Deployment(ex))
         {
             _instance = new Mutex(false, InstanceName);
-            PremadeDialogs.GenericError(ex);
+            throw;
         }
     }
 

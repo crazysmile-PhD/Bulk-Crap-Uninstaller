@@ -14,26 +14,17 @@ namespace UninstallTools.Factory.InfoAdders
             if (target.UninstallerKind != UninstallerType.Unknown)
                 return;
 
-            var uninstallString = !string.IsNullOrEmpty(target.UninstallString)
-                ? target.UninstallString
-                : target.QuietUninstallString;
-
-            if (!string.IsNullOrEmpty(uninstallString))
-            {
-                target.UninstallerKind = GetUninstallerType(uninstallString);
-            }
+            if (!string.IsNullOrEmpty(target.DiscoveryCommand))
+                target.InferInstallerKind(GetUninstallerType(target.DiscoveryCommand));
             else if (!string.IsNullOrEmpty(target.InstallLocation))
-            {
-
-                target.UninstallerKind = UninstallerType.SimpleDelete;
-            }
+                target.InferInstallerKind(UninstallerType.SimpleDelete);
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.RunLast;
 
         public bool CanRun(ApplicationUninstallerEntry entry) =>
             entry.UninstallerKind == UninstallerType.Unknown &&
-            (entry.UninstallPossible || entry.QuietUninstallPossible || !string.IsNullOrEmpty(entry.InstallLocation));
+            (!string.IsNullOrWhiteSpace(entry.DiscoveryCommand) || !string.IsNullOrEmpty(entry.InstallLocation));
 
         internal static bool IsInnoUninstaller(string file)
         {

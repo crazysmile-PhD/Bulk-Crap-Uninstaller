@@ -38,7 +38,7 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void InvalidSearchRootIsReportedButMissingOptionalRootIsIgnored()
         {
-            var root = Directory.CreateTempSubdirectory("bcu-junk-roots-");
+            var root = CleanupFixture.Create("bcu-junk-roots-");
             try
             {
                 var file = Path.Combine(root.FullName, "fixture.txt");
@@ -63,8 +63,8 @@ namespace BulkCrapUninstallerTests
         [TestMethod]
         public void SeparateScannersKeepTheirOwnSearchRoots()
         {
-            var rootA = Directory.CreateTempSubdirectory("bcu-root-a-");
-            var rootB = Directory.CreateTempSubdirectory("bcu-root-b-");
+            var rootA = CleanupFixture.Create("bcu-root-a-");
+            var rootB = CleanupFixture.Create("bcu-root-b-");
             var itemA = rootA.CreateSubdirectory("FictionalProductAlpha");
             var itemB = rootB.CreateSubdirectory("FictionalProductAlpha");
             try

@@ -9,13 +9,11 @@ namespace UninstallTools.Factory.InfoAdders
             if (!target.CanGenerateMsiCommand)
                 return;
 
-            if (string.IsNullOrEmpty(target.UninstallString))
-                target.UninstallString = UninstallManager.GetMsiString(target.BundleProviderKey,
-                    MsiUninstallModes.Uninstall);
-
-            if (string.IsNullOrEmpty(target.QuietUninstallString))
-                target.QuietUninstallString = UninstallManager.GetMsiString(target.BundleProviderKey,
-                    MsiUninstallModes.QuietUninstall);
+            target.GenerateCommands(
+                string.IsNullOrWhiteSpace(target.UninstallString)
+                    ? UninstallManager.GetMsiString(target.BundleProviderKey, MsiUninstallModes.Uninstall) : null,
+                string.IsNullOrEmpty(target.QuietUninstallString)
+                    ? UninstallManager.GetMsiString(target.BundleProviderKey, MsiUninstallModes.QuietUninstall) : null);
         }
 
         public InfoAdderPriority Priority => InfoAdderPriority.Normal;

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using ModelList;
 using BulkCrapUninstaller.Forms;
@@ -28,7 +29,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
         private readonly MainWindow _reference;
         private readonly CustomNotesManager _notes;
         readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
-        private bool _firstRefresh = true;
+        private readonly RefreshState _refresh = new();
         private bool _listRefreshIsRunning;
 
         internal UninstallerListViewUpdater(MainWindow reference, CustomNotesManager notes)
@@ -44,7 +45,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             {
                 if (CheckIsAppDisposed()) return;
 
-                if (!_firstRefresh)
+                if (FirstRefreshCompleted)
                     _listView.RefreshObjects(AllUninstallers.Where(u => !u.IsValid).ToList());
             }, x => x.AdvancedTestInvalid, this);
 
@@ -52,7 +53,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             {
                 if (CheckIsAppDisposed()) return;
 
-                if (!_firstRefresh)
+                if (FirstRefreshCompleted)
                     _listView.Rebuild();
             }, x => x.AdvancedDisplayOrphans, this);
 
@@ -76,7 +77,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     ? AllUninstallers
                     : _listView.FilteredObjects;
 
-        public bool FirstRefreshCompleted => !_firstRefresh;
+        public bool FirstRefreshCompleted => _refresh.HasInventory;
 
         public bool ListRefreshIsRunning
         {
@@ -86,7 +87,8 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 if (value != _listRefreshIsRunning)
                 {
                     _listRefreshIsRunning = value;
-                    ListRefreshIsRunningChanged?.Invoke(this, new ListRefreshEventArgs(value, !FirstRefreshCompleted));
+                    var change = value ? new ListRefreshEventArgs(true, false, false) : _refresh.Finish(Snapshot);
+                    ListRefreshIsRunningChanged?.Invoke(this, change);
                 }
             }
         }
@@ -101,6 +103,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
         public void Dispose()
         {
+            _settings.RemoveHandlers(this);
             _iconGetter?.Dispose();
         }
 
@@ -162,24 +165,23 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 
             var list = _listView;
             list.SuspendLayout();
-            InventorySnapshot? result = null;
-            void Discover(LoadingProgress controller) => result = ListRefreshThread(controller);
+            PendingInventory result = default;
+            UninstallerIconGetter pendingIcons;
 
             void Finish(Exception? error)
             {
                 if (CheckIsAppDisposed()) return;
                 try
                 {
-                    Snapshot = InventorySnapshot.ForPublication(result, error, RefreshRequired);
+                    Snapshot = result.Publish(error, RefreshRequired, PremadeDialogs.GenericError);
                     ActivityHistory.Current.Record(Snapshot.Complete ? ReportActivity.ScanComplete : ReportActivity.ScanIncomplete);
+                    list.SetObjects(Snapshot.Entries);
                     if (Snapshot != InventorySnapshot.Empty)
                     {
-                        var previous = list.RowImages;
+                        _iconGetter.TakeFrom(pendingIcons);
                         list.RowImages = _iconGetter.IconList;
-                        if (previous != list.RowImages) previous?.Dispose();
+                        list.Invalidate();
                     }
-
-                    list.SetObjects(Snapshot.Entries);
                 }
                 catch
                 {
@@ -195,7 +197,6 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                         _reference.LockApplication(false);
                     }
                     ListRefreshIsRunning = false;
-                    _firstRefresh = false;
                 }
 
                 if (error != null && error is not OperationCanceledException)
@@ -204,23 +205,33 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                     MessageBoxes.IncompleteScan(true, Snapshot.Warnings);
             }
 
-            if (waitForCompletion)
+            UninstallerIconGetter? owned = null;
+            try
             {
-                var error = LoadingDialog.ShowDialog(Form.ActiveForm ?? _reference,
-                    Localisable.LoadingDialogTitlePopulatingList, Discover);
-                Finish(error);
-                return error == null;
-            }
+                owned = new UninstallerIconGetter();
+                pendingIcons = owned;
+                void Discover(LoadingProgress controller) => result = ListRefreshThread(controller, pendingIcons);
 
-            var dialog = LoadingDialog.Show(_reference, Localisable.LoadingDialogTitlePopulatingList,
-                Discover);
-            dialog.FormClosed += (_, args) =>
-            {
-                if (args.CloseReason is CloseReason.WindowsShutDown or CloseReason.ApplicationExitCall
-                    or CloseReason.FormOwnerClosing or CloseReason.TaskManagerClosing) return;
-                Finish(dialog.Error);
-            };
-            return true;
+                if (waitForCompletion)
+                {
+                    var error = LoadingDialog.ShowDialog(Form.ActiveForm ?? _reference,
+                        Localisable.LoadingDialogTitlePopulatingList, Discover);
+                    Finish(error);
+                    return error == null;
+                }
+
+                var dialog = LoadingDialog.Show(_reference, Localisable.LoadingDialogTitlePopulatingList, Discover);
+                dialog.Disposed += (_, _) => pendingIcons.Dispose();
+                owned = null; // The modeless dialog now owns the pending set, even on owner shutdown.
+                dialog.FormClosed += (_, args) =>
+                {
+                    if (args.CloseReason is CloseReason.WindowsShutDown or CloseReason.ApplicationExitCall
+                        or CloseReason.FormOwnerClosing or CloseReason.TaskManagerClosing) return;
+                    Finish(dialog.Error);
+                };
+                return true;
+            }
+            finally { owned?.Dispose(); }
         }
 
         public void InvertSelectedItems(object? sender, EventArgs e)
@@ -230,21 +241,37 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             ChangeSelection(inverted);
         }
 
-        private InventorySnapshot ListRefreshThread(LoadingProgress dialogInterface)
+        internal readonly record struct PendingInventory(InventorySnapshot? Inventory, CustomNotesManager.NoteTransferSession? Transfers)
+        {
+            internal InventorySnapshot Publish(Exception? error, bool invalidated, Action<Exception> reportNoteError)
+            {
+                var accepted = InventorySnapshot.ForPublication(Inventory, error, invalidated);
+                if (accepted != InventorySnapshot.Empty)
+                    Transfers?.Apply(accepted.Entries, reportNoteError, CancellationToken.None);
+                return accepted;
+            }
+        }
+
+        internal static int IncludingIconStep(ListGenerationProgress stage) => stage.TotalCount + 1;
+
+        private PendingInventory ListRefreshThread(LoadingProgress dialogInterface, UninstallerIconGetter pendingIcons)
         {
             var progressMax = 0;
             var options = DesktopDiscoverySettings.Capture(_settings.Settings, Program.AppInfoCache.Capture(), _notes,
                 PremadeDialogs.GenericError);
             void ReportProgress(ListGenerationProgress x)
             {
-                progressMax = x.TotalCount + 1;
+                progressMax = IncludingIconStep(x);
                 dialogInterface.Report(x.CurrentCount, progressMax, x.Message,
                     x.Inner?.CurrentCount ?? 0, x.Inner?.TotalCount ?? 0, x.Inner?.Message);
             }
 
+            CustomNotesManager.NoteTransferSession? transfers = null;
             var snapshot = InventorySnapshot.Discover(options, Program.AssemblyLocation.FullName, reportError =>
             {
-                var entries = ApplicationUninstallerFactory.GetUninstallerEntries(ReportProgress, options, reportError, dialogInterface.CancellationToken);
+                var entries = ApplicationUninstallerFactory.DiscoverEntries(ReportProgress, options,
+                    ApplicationUninstallerFactory.CreateDefaultIndependentFactories(options), reportError,
+                    dialogInterface.CancellationToken, out transfers);
                 if (Program.IsInstalled)
                     entries.RemoveAll(x => Guid.TryParse(x.RegistryKeyName, out var product) && product == Program.InstalledProduct);
                 return entries;
@@ -253,7 +280,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
                 detail: Localisable.Progress_Finishing_Icons);
             try
             {
-                _iconGetter.UpdateIconList(snapshot.Entries);
+                pendingIcons.UpdateIconList(snapshot.Entries);
             }
             catch (Exception ex) when (ExternalFailure.Deployment(ex) || ex is System.Runtime.InteropServices.ExternalException)
             {
@@ -261,7 +288,7 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             }
 
             dialogInterface.CancellationToken.ThrowIfCancellationRequested();
-            return snapshot;
+            return new PendingInventory(snapshot, transfers);
         }
 
         internal void ReassignStartupEntries(bool refreshListView, IEnumerable<StartupEntryBase> items)
@@ -310,14 +337,32 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             return false;
         }
 
+        internal sealed class RefreshState
+        {
+            private bool _attempted;
+            internal bool HasInventory { get; private set; }
+
+            internal ListRefreshEventArgs Finish(InventorySnapshot snapshot)
+            {
+                // An empty completed scan is valid. A failed scan with no entries is not.
+                var firstInventory = !HasInventory && (snapshot.Complete || snapshot.Entries.Count != 0);
+                var change = new ListRefreshEventArgs(false, !_attempted, firstInventory);
+                _attempted = true;
+                HasInventory |= firstInventory;
+                return change;
+            }
+        }
+
         internal sealed class ListRefreshEventArgs : EventArgs
         {
-            public ListRefreshEventArgs(bool refreshIsRunning, bool firstRefresh)
+            public ListRefreshEventArgs(bool refreshIsRunning, bool firstAttempt, bool firstRefresh)
             {
                 RefreshIsRunning = refreshIsRunning;
+                FirstAttempt = firstAttempt;
                 FirstRefresh = firstRefresh;
             }
 
+            public bool FirstAttempt { get; }
             public bool FirstRefresh { get; }
 
             public bool RefreshIsRunning { get; }

@@ -268,8 +268,8 @@
     <value>0</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Selected uninstallers will now be executed one at a time.
-If the process appears to be stuck you can click on the "Skip" button to avoid waiting for it to complete. This can happen if the uninstaller crashes or starts a new process and doesn't close it.</value>
+    <value>Concurrent limit  {0}     ·     Selected items you can skip  {1}
+Skipping a running item only stops waiting. Active MSI operations must finish.</value>
   </data>
   <data name="&gt;&gt;label3.Name" xml:space="preserve">
     <value>label3</value>

@@ -28,6 +28,7 @@ internal sealed class LoadingDialog : Form
         Anchor = AnchorStyles.Right, Margin = new Padding(8, 0, 0, 0)
     };
     private Task _cancellation = Task.CompletedTask;
+    private Task _worker = Task.CompletedTask;
     private bool _started;
     private bool _finished;
     private bool _released;
@@ -38,6 +39,8 @@ internal sealed class LoadingDialog : Form
     {
         _work = work;
         _progress = new LoadingProgress(_stop.Token);
+        // null is a committed success. FormClosed can run before the worker completes.
+        Error = new OperationCanceledException(_progress.CancellationToken);
         Text = title;
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -135,7 +138,7 @@ internal sealed class LoadingDialog : Form
     private async Task RunAsync()
     {
         _started = true;
-        var worker = Task.Run(() => _work(_progress), _progress.CancellationToken);
+        var worker = _worker = Task.Run(() => _work(_progress), _progress.CancellationToken);
         await worker.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
         if (_released) return;
         BeginInvoke(() => CompleteWorker(worker));
@@ -156,22 +159,23 @@ internal sealed class LoadingDialog : Form
         if (_finished || _stop.IsCancellationRequested) return;
         _cancel.Enabled = false;
         _cancellation = _stop.CancelAsync();
-        if (!_started)
-        {
-            _finished = true;
-            Error = new OperationCanceledException(_progress.CancellationToken);
-        }
+        if (!_started) _finished = true;
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
+        CancelOnClose(e);
+        base.OnFormClosing(e);
+    }
+
+    internal void CancelOnClose(FormClosingEventArgs e)
+    {
         if (!_finished)
         {
             RequestCancellation();
             if (!_finished && e.CloseReason == CloseReason.UserClosing) e.Cancel = true;
         }
-        base.OnFormClosing(e);
     }
 
     protected override void Dispose(bool disposing)
@@ -192,7 +196,7 @@ internal sealed class LoadingDialog : Form
             _main.Dispose();
             _sub.Dispose();
             _cancel.Dispose();
-            if (_cancellation.IsCompletedSuccessfully) _stop.Dispose();
+            if (_worker.IsCompleted && _cancellation.IsCompletedSuccessfully) _stop.Dispose();
             else _ = ReleaseAfterCancellationAsync();
         }
         base.Dispose(disposing);
@@ -200,7 +204,9 @@ internal sealed class LoadingDialog : Form
 
     private async Task ReleaseAfterCancellationAsync()
     {
-        await _cancellation.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        // The worker can still be using the token after an owner or system close.
+        await Task.WhenAll(_worker, _cancellation).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        if (_worker.Exception != null) Trace.WriteLine(_worker.Exception);
         if (_cancellation.Exception != null) Trace.WriteLine(_cancellation.Exception);
         _stop.Dispose();
     }

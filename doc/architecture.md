@@ -85,11 +85,22 @@ without switching off the user's setting. The cache is an atomic JSON snapshot o
 last inventory. Only display metadata can be restored. A matching ID, location
 and version are required. Duplicate identities are rejected. Commands, product
 codes, notes, paths to remove and ownership are always obtained independently.
+Full scans and background size updates both check cancellation before publishing
+the built-in cache. The desktop scans at startup and on refresh (F5).
 
 `InfoAdderManager` accepts a per-scan `GenerateQuietCommands` choice or a supplied
 sequence of adders. `CreateDefaultInfoAdders` preserves equal-priority ordering.
 The opt-in installer rule recognizes bare NSIS or Inno Setup executables and
-adds documented silent switches. Existing vendor commands take precedence.
+adds documented silent switches. Each independent source contributes a working
+copy so a merge cannot change the factory's input for the next scan. Every scan
+recomputes inferred commands, installer types and command-derived locations.
+Existing vendor commands and confirmed installation paths take precedence.
+Retry compares resolved executable paths and preserves argument spelling.
+A quiet-only command can identify a product during discovery, but is never
+copied to the ordinary command. Review and interactive retries require a
+separate action or a command built from a validated Windows Installer product.
+For a Notepad++ registration requiring a profile prompt, accept only the plain
+interactive executable. If unavailable, use the vendor's uninstaller.
 Steam and Oculus require their own client confirmation. Ordinary lists use
 reported sizes. An explicit size request measures each eligible directory
 once per scan and skips reparse points.
@@ -114,7 +125,9 @@ Program roots are supplied to install-location validation, startup assignment
 and leftover scanners. They include the user's custom program directories:
 protecting a shared program root is necessary to avoid treating it as an
 individual application's install directory. Directory discovery receives its
-own custom-directory snapshot. The legacy `UninstallToolsGlobalConfig` name now
+own custom-directory snapshot. The inventory also captures the source options
+and a read-only copy of the roots so later caller changes cannot weaken an
+existing review. The legacy `UninstallToolsGlobalConfig` name now
 holds environment paths and safety policies rather than mutable UI settings.
 Known folders and leftover-search locations are initialized independently when
 needed; obtaining settings or program roots does not enumerate leftover paths.
@@ -132,8 +145,8 @@ names, shell registrations and shortcuts. `FindProgramFilesJunk` is a separate
 orphan search. Scanners propose candidates. `RemovalPolicy` checks protected
 paths and the current inventory before showing or executing them.
 
-Confidence scores guide the initial checkboxes. The review includes uncertain
-matches even when the scan also finds verified items. Automatic cleanup is
+Preselection requires direct ownership evidence, a good score and no conflict.
+The review includes uncertain matches even when the scan also finds verified items. Automatic cleanup is
 opt-in and can skip review only when every candidate qualifies for an enabled
 category. A high score alone never authorizes unattended removal.
 
@@ -171,24 +184,38 @@ does not change the uninstall worker's process tracking.
 
 ## Notes, identity and persistence
 
-The desktop and console construct a `CustomNotesManager` for the existing
-`CustomNotes.xml` location and pass it to discovery. `CustomNote` is an in-memory
-value: getting or setting the property does not access a file. The optional store
-loads a snapshot at the start of a scan. Merges explicitly record transfers at
-the previous note-copy position, after name copying and before subsequent fields
-can change an entry's ID. A successful scan commits those transfers in order,
-then populates the returned entries from the stored notes. A cancelled or failed
-scan does not commit its pending transfers; previously each merge wrote them
-immediately.
+The desktop passes a `CustomNotesManager` for `CustomNotes.xml` to discovery.
+`CustomNote` holds an in-memory value. The optional store loads a snapshot at
+the start of a scan. Merges record both input identities against the final entry ID. The
+desktop keeps these transfers pending through icon loading and commits them
+only when accepting the result for publication. Cancellation, failure or
+invalidation before publication discards them. Direct discovery callers
+commit at the end of discovery and can cancel while waiting for the write
+lock. The final file replacement is the commit point.
 
-The file format and existing IDs remain unchanged. If a factory provides a
-transient note, a saved user note for the same ID takes precedence; if there is
-no saved note, the factory value remains visible. Cache enrichment never copies
+A registration uses its complete case-normalized registry path for the cache
+and note key. An explicit CacheIdOverride still takes precedence. A leaf name
+alone cannot identify an owner across hives or registry views. Unscoped XML
+records stay in the store without automatic reassignment. When an actual merge
+connects a name-and-location fallback to one unique final entry, the XML can
+store both IDs on a single note using the optional Alias attribute. Subsequent
+edits through either ID update the same record. Conflicting manual notes stay
+separate. The UserEdited attribute protects edits and explicit clears. Only
+unedited values compete by length. A cleared record keeps its identifiers
+and marker. Load omits it. The store normalizes CRLF and CR to LF before
+comparing or writing text.
+
+A saved user note takes precedence over a transient factory note for the
+same ID. If there is no saved note, the factory value remains visible. Cache enrichment never copies
 an old note value. After a saved note is deleted, a factory value hidden by it
 may reappear on the next scan. A factory that wants to persist a note must do so
 explicitly through the store. `GetCacheId` can return null when there is not
 enough information for an ID; such entries cannot have persisted notes until an
 ID is available. Passing a null or empty note to `SetNotes` removes it.
+
+An unchanged editor performs no write. An explicit edit checks the selected
+values again under the writer lock. A conflict leaves the draft open and
+prevents the entire selection from being committed.
 
 Writers using this version coordinate with a persistent `.lock` file, reload the
 latest XML under that lock, and replace the file only after successful
@@ -197,7 +224,12 @@ must still have the values seen by that transfer; a later edit or deletion wins,
 and a dependent transfer cannot copy the old value. Locking does not coordinate
 with older versions or other writers that ignore the lock. Comparing values also
 cannot detect a change that was later reverted to the exact original value.
-Malformed existing XML is reported rather than overwritten. XML export skips
+The writer holds the temporary file through the rename. A blocked replacement
+can retry only while the destination identity and contents still match. A
+cancelled size measurement uses the same check before publishing its cache.
+The file check and rename cannot exclude a separate uncoordinated writer
+in the interval between them.
+Malformed existing XML is reported without overwriting it. XML export skips
 properties marked `XmlIgnore`.
 
 ## Migration notes

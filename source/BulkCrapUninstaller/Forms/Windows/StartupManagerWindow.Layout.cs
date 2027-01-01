@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using BulkCrapUninstaller.Properties;
 using ModelList;
 using UninstallTools.Startup;
+using UninstallTools.Startup.Service;
 
 namespace BulkCrapUninstaller.Forms;
 
@@ -27,6 +28,7 @@ internal sealed partial class StartupManagerWindow
     private readonly Button _disable = DialogLayout.ActionButton(GetText("disable.Text"));
     private readonly Font _bodyFont = new(SystemFonts.MessageBoxFont!.FontFamily, 10.5f);
     private readonly ContextMenuStrip _menu = new();
+    private readonly ToolStripMenuItem _serviceModes = new(GetText("ServiceMode"));
     private readonly ToolStripMenuItem _enableMenu = new(GetText("enable.Text"));
     private readonly ToolStripMenuItem _disableMenu = new(GetText("disable.Text"));
     private readonly ToolStripMenuItem runForAllUsersToolStripMenuItem = new(GetText("runForAllUsersToolStripMenuItem.Text"));
@@ -105,6 +107,16 @@ internal sealed partial class StartupManagerWindow
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(moveToRegistryToolStripMenuItem);
         _menu.Items.Add(runForAllUsersToolStripMenuItem);
+        foreach (var mode in new[] { StartMode.Automatic, StartMode.Manual, StartMode.Disabled })
+        {
+            var choice = new ToolStripMenuItem(ModeText(mode)) { Tag = mode };
+            choice.Click += (_, _) => ChangeSelection(entry =>
+            {
+                if (entry is ServiceEntry service) service.SetMode(mode);
+            });
+            _serviceModes.DropDownItems.Add(choice);
+        }
+        _menu.Items.Add(_serviceModes);
         _menu.Items.Add(_enableMenu);
         _menu.Items.Add(_disableMenu);
         _menu.Items.Add(new ToolStripSeparator());
@@ -145,6 +157,7 @@ internal sealed partial class StartupManagerWindow
             _open.Dispose();
             buttonRefresh.Dispose();
             buttonExport.Dispose();
+            _serviceModes.Dispose();
             _enableMenu.Dispose();
             _disableMenu.Dispose();
             deleteToolStripMenuItem.Dispose();

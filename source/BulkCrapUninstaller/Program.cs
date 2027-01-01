@@ -65,6 +65,18 @@ namespace BulkCrapUninstaller
             return Guid.Empty;
         }
 
+        internal static void ApplyCacheSetting(ApplicationInfoCacheSession session, Settings settings, Action<Exception> report)
+        {
+            try { session.Enabled = settings.CacheAppInfo; }
+            catch (Exception error) when (ExternalFailure.Path(error))
+            {
+                // A failed retry must not leave the checkbox enabled. The resulting
+                // settings notification observes a disabled session as well.
+                if (settings.CacheAppInfo != session.Enabled) settings.CacheAppInfo = session.Enabled;
+                report(error);
+            }
+        }
+
         public static void ClearCaches(bool showErrors)
         {
             try

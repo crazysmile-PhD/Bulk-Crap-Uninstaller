@@ -14,7 +14,7 @@ using UninstallTools.Junk.Finders.Misc;
 namespace UninstallTools.Junk;
 
 internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inventory, IEnumerable<string> programRoots,
-    bool afterUninstall = false)
+    bool afterUninstall = false, IReadOnlyDictionary<string, FileSystemGuard.Identity>? removedFiles = null)
 {
     private readonly CleanupOwnership _owners = new(inventory);
     private readonly RemovalLocations _locations = new(programRoots);
@@ -48,7 +48,7 @@ internal sealed class RemovalPolicy(IEnumerable<ApplicationUninstallerEntry> inv
         if (item.Source is ApplicationDataHints && (item.Application == null || !CanSuggestByName(item.Application) ||
             item is FileSystemJunk { Path: FileInfo hint } && !ApplicationDataHints.CanReviewFile(hint)))
             return false;
-        if (item.Source is VerifiedCache cache && (item is not FileSystemJunk residue || !cache.Describes(residue)))
+        if (item.Source is VerifiedCache cache && (item is not FileSystemJunk residue || !cache.Describes(residue, removedFiles)))
             return false;
         if (item.Source is ProfileFile profile && (item is not FileSystemJunk data || !profile.Describes(data)))
             return false;

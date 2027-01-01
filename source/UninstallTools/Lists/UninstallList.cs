@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,8 +18,9 @@ public sealed class UninstallList : ITestEntry
 
     internal List<Filter> Filters { get; } = [];
 
-    public bool CanUninstall => Enabled && Filters.Exists(static filter => filter.Enabled && !filter.Exclude)
-        && Filters.TrueForAll(static filter => !filter.Enabled || filter.IsValid);
+    internal bool HasValidFilters => Filters.TrueForAll(static filter => !filter.Enabled || filter.IsValid);
+
+    public bool CanUninstall => Enabled && Filters.Exists(static filter => filter.Enabled && !filter.Exclude) && HasValidFilters;
 
     public bool? TestEntry(ApplicationUninstallerEntry input)
     {
@@ -57,8 +58,9 @@ public sealed class UninstallList : ITestEntry
         return list.CanUninstall ? list : null;
     }
 
-    internal void AddApplications(IEnumerable<ApplicationUninstallerEntry> entries, bool exclude)
+    internal bool AddApplications(IEnumerable<ApplicationUninstallerEntry> entries, bool exclude)
     {
+        var changed = false;
         var byName = Filters.Where(static f => f.Enabled)
             .GroupBy(static f => f.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
@@ -73,9 +75,15 @@ public sealed class UninstallList : ITestEntry
             {
                 candidates.Add(selection);
                 Filters.Add(selection);
+                changed = true;
             }
-            else existing.Exclude = exclude;
+            else if (existing.Exclude != exclude)
+            {
+                existing.Exclude = exclude;
+                changed = true;
+            }
         }
+        return changed;
     }
 
     public void Add(Filter item)

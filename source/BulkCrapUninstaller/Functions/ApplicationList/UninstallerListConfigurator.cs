@@ -18,11 +18,10 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
 {
     internal class UninstallerListConfigurator : IDisposable
     {
-        private readonly FilterCondition _filteringFilterCondition = new() { FilterText = string.Empty };
+        private readonly DesktopFilter _filter;
+        private bool _anyUninstallers;
         private readonly ModelListView<ApplicationUninstallerEntry> _listView;
         private readonly MainWindow _reference;
-
-        private readonly Timer _updateThrottleTimer;
 
         private readonly SettingBinder<Settings> _settings = Settings.Default.SettingBinder;
 
@@ -31,103 +30,31 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             _reference = reference;
             _listView = reference.uninstallerObjectListView;
 
-            _reference.filterEditor1.TargetFilterCondition = _filteringFilterCondition;
-
-            _updateThrottleTimer = new Timer { Interval = 150 };
-            _updateThrottleTimer.Tick += (sender, args) =>
-            {
-                _updateThrottleTimer.Stop();
-                _listView.Rebuild();
-            };
+            _filter = new DesktopFilter(_settings.Settings);
+            _reference.filterEditor1.TargetFilterCondition = _filter.Search;
 
             SetupListView();
 
             RatingManagerWrapper = new RatingManagerWrapper();
-            RatingManagerWrapper.InitializeRatingColumn(_reference.olvColumnRating, _reference.uninstallerObjectListView);
-
-            _settings.Subscribe((sender, args) => RatingManagerWrapper.InitializeRatings(), x => x.MiscUserRatings, this);
+            RatingManagerWrapper.BindRatingColumn(_reference.olvColumnRating, _listView, _settings, this);
         }
 
-        public ITestEntry? FilteringOverride { get; set; }
+        public UninstallList? FilteringOverride
+        {
+            get => _filter.Advanced;
+            set => _filter.Advanced = value;
+        }
 
         public RatingManagerWrapper RatingManagerWrapper { get; }
 
         public void Dispose()
         {
-            _updateThrottleTimer.Dispose();
+            _settings.RemoveHandlers(this);
         }
 
         public event EventHandler? ViewChanged;
 
-        public IEnumerable<Filter> GenerateEquivalentFilter()
-        {
-            var results = new List<Filter>();
-
-            if (!string.IsNullOrWhiteSpace(_filteringFilterCondition.FilterText))
-                results.Add(new Filter(_filteringFilterCondition.FilterText, false,
-                    (FilterCondition)_filteringFilterCondition.Clone()));
-
-            if (_settings.Settings.FilterHideMicrosoft)
-                results.Add(new Filter("Published by Microsoft", true, new FilterCondition("Microsoft",
-                    ComparisonMethod.Contains, nameof(ApplicationUninstallerEntry.Publisher))));
-
-            if (!_settings.Settings.FilterShowStoreApps)
-                results.Add(new Filter("Store Apps", true, new FilterCondition(nameof(UninstallerType.StoreApp),
-                    ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.UninstallerKind))));
-
-            if (!_settings.Settings.FilterShowWinFeatures)
-                results.Add(new Filter("Windows Features", true,
-                    new FilterCondition(nameof(UninstallerType.WindowsFeature),
-                        ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.UninstallerKind))));
-
-            if (!_settings.Settings.AdvancedDisplayOrphans)
-                results.Add(new Filter("Orphaned apps", true, new FilterCondition(true.ToString(),
-                    ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsOrphaned))));
-
-            if (!_settings.Settings.FilterShowProtected)
-                results.Add(new Filter("Protected apps", true, new FilterCondition(true.ToString(),
-                    ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsProtected))));
-
-            if (!_settings.Settings.FilterShowSystemComponents)
-                results.Add(new Filter("System Components", true, new FilterCondition(true.ToString(),
-                    ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.SystemComponent))));
-
-            if (!_settings.Settings.FilterShowUpdates)
-                results.Add(new Filter("Updates", true, new FilterCondition(true.ToString(),
-                    ComparisonMethod.Equals, nameof(ApplicationUninstallerEntry.IsUpdate))));
-
-            return results;
-        }
-
-        private bool ListViewFilter(ApplicationUninstallerEntry entry)
-        {
-
-            if (FilteringOverride != null)
-                return FilteringOverride.TestEntry(entry) == true &&
-                       (string.IsNullOrEmpty(_filteringFilterCondition.FilterText) || _filteringFilterCondition.TestEntry(entry) == true);
-
-            if (_settings.Settings.FilterHideMicrosoft && !string.IsNullOrEmpty(entry.Publisher) &&
-                entry.Publisher.Contains("Microsoft", StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            if (!_settings.Settings.FilterShowStoreApps && entry.UninstallerKind == UninstallerType.StoreApp)
-                return false;
-
-            if (!_settings.Settings.FilterShowWinFeatures && entry.UninstallerKind == UninstallerType.WindowsFeature)
-                return false;
-
-            if (!_settings.Settings.AdvancedDisplayOrphans && entry.IsOrphaned) return false;
-
-            if (!_settings.Settings.FilterShowProtected && entry.IsProtected) return false;
-
-            if (!_settings.Settings.FilterShowSystemComponents && entry.SystemComponent) return false;
-
-            if (!_settings.Settings.FilterShowUpdates && entry.IsUpdate) return false;
-
-            if (string.IsNullOrEmpty(_filteringFilterCondition.FilterText)) return true;
-
-            return _filteringFilterCondition.TestEntry(entry) == true;
-        }
+        public IEnumerable<Filter> GenerateEquivalentFilter() => _filter.GenerateEquivalentFilter();
 
         public void SetupListView()
         {
@@ -221,20 +148,20 @@ namespace BulkCrapUninstaller.Functions.ApplicationList
             }
             _listView.Rows.Secondary = _reference.olvColumnPublisher;
 
-            _listView.Rows.Filter = ListViewFilter;
+            _filter.Attach(_listView.Rows);
 
             _listView.FormatRow = (entry, item) => item.BackColor = ApplicationListConstants.GetApplicationBackColor(entry);
-            _listView.ViewChanged += (sender, args) => ViewChanged?.Invoke(sender, args);
+            _listView.ViewChanged += (sender, args) =>
+            {
+                _listView.EmptyListMsg = _filter.EmptyMessage(_anyUninstallers);
+                ViewChanged?.Invoke(sender, args);
+            };
         }
 
         public void UpdateColumnFiltering(bool anyUninstallers)
         {
-            _listView.EmptyListMsg = anyUninstallers
-                ? Localisable.SearchNothingFoundMessage
-                : null;
-
-            _updateThrottleTimer.Stop();
-            _updateThrottleTimer.Start();
+            _anyUninstallers = anyUninstallers;
+            _listView.ScheduleFilterRefresh();
         }
     }
 }

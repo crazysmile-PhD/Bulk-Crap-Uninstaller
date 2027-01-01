@@ -139,7 +139,7 @@ namespace UninstallTools.Factory
                 DisplayVersion = ApplicationEntryTools.CleanupDisplayVersion(source.Version),
                 ParentKeyName = uninstallerKey.GetStringSafe(RegistryNameParentKeyName),
                 Publisher = source.Publisher,
-                UninstallString = string.IsNullOrWhiteSpace(source.Command) ? source.QuietCommand : source.Command,
+                UninstallString = source.Command,
                 QuietUninstallString = source.QuietCommand,
                 ModifyPath = source.NoModify ? null : source.ModifyCommand,
                 InstallLocation = source.InstallLocation,
@@ -173,8 +173,8 @@ namespace UninstallTools.Factory
 
             if (Guid.TryParse(entry.RegistryKeyName, out resultGuid))
                 return resultGuid;
-            return MsiCommand.IsHost(entry.UninstallString) &&
-                   GuidTools.TryExtractGuid(entry.UninstallString, out resultGuid) ? resultGuid : Guid.Empty;
+            return MsiCommand.IsHost(entry.DiscoveryCommand) &&
+                   GuidTools.TryExtractGuid(entry.DiscoveryCommand, out resultGuid) ? resultGuid : Guid.Empty;
         }
 
         private static DateTime GetInstallDate(RegistryKey uninstallerKey)
@@ -210,7 +210,7 @@ namespace UninstallTools.Factory
         private static UninstallerType GetUninstallerType(RegistryKey uninstallerKey, ApplicationUninstallerEntry entry)
         {
 
-            var uninstallString = entry.UninstallString;
+            var uninstallString = entry.DiscoveryCommand;
             if (MsiCommand.IsHost(uninstallString) ||
                 string.IsNullOrEmpty(uninstallString) && entry.Registration?.Installer == true)
             {
@@ -240,7 +240,7 @@ namespace UninstallTools.Factory
 
             if (tempEntry.RawDisplayName == null)
             {
-                if (tempEntry.Publisher == null && !tempEntry.UninstallPossible && !tempEntry.QuietUninstallPossible)
+                if (tempEntry.Publisher == null && string.IsNullOrWhiteSpace(tempEntry.DiscoveryCommand))
                 {
 
                     return null;
@@ -260,7 +260,7 @@ namespace UninstallTools.Factory
             tempEntry.UninstallerKind = GetUninstallerType(uninstallerKey, tempEntry);
 
             if (tempEntry.UninstallerKind != UninstallerType.Msiexec && tempEntry.BundleProviderKey != Guid.Empty
-                && !tempEntry.UninstallPossible && !tempEntry.QuietUninstallPossible)
+                && string.IsNullOrWhiteSpace(tempEntry.DiscoveryCommand))
             {
                 if (_windowsInstallerValidGuids.Contains(tempEntry.BundleProviderKey))
                     tempEntry.UninstallerKind = UninstallerType.Msiexec;

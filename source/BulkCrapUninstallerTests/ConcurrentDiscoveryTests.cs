@@ -143,6 +143,21 @@ public sealed class ConcurrentDiscoveryTests
     }
 
     [TestMethod]
+    public void CancellingTheSourceAnnouncementDoesNotDispatchTheSource()
+    {
+        using var stop = new CancellationTokenSource();
+        var started = false;
+        var source = new DelegateSource(_ => { started = true; return []; });
+
+        var observed = Assert.Throws<OperationCanceledException>(() =>
+            ApplicationUninstallerFactory.GetMiscUninstallerEntries(_ => stop.Cancel(), [source], error => throw error,
+                cancellationToken: stop.Token));
+
+        Assert.AreEqual(stop.Token, observed.CancellationToken);
+        Assert.IsFalse(started);
+    }
+
+    [TestMethod]
     public void CancellationStopsBeforeStartingAnotherSource()
     {
         using var stop = new CancellationTokenSource();
@@ -160,6 +175,28 @@ public sealed class ConcurrentDiscoveryTests
 
         Assert.AreEqual(stop.Token, observed.CancellationToken);
         Assert.IsEmpty(errors);
+    }
+
+    [TestMethod]
+    [TestCategory("BCU-110")]
+    public void CancellationDuringStartupDiscoverySkipsLaterSources()
+    {
+        using var stop = new CancellationTokenSource();
+        var started = 0;
+        var options = new ApplicationDiscoveryOptions
+        {
+            ScanRegistry = false, ScanDrives = false, LoadIcons = false,
+            StartupSources =
+            [
+                new StartupDiscoverySource("first", _ => { started++; stop.Cancel(); return []; }),
+                new StartupDiscoverySource("second", _ => { started++; return []; })
+            ]
+        };
+
+        var observed = Assert.Throws<OperationCanceledException>(() =>
+            ApplicationUninstallerFactory.GetUninstallerEntries(_ => { }, options, [], error => throw error, stop.Token));
+        Assert.AreEqual(stop.Token, observed.CancellationToken);
+        Assert.AreEqual(1, started);
     }
 
     [TestMethod]

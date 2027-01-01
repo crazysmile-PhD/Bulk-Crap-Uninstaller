@@ -38,7 +38,9 @@ namespace BulkCrapUninstallerTests
             var manual = new ServiceEntry(registration with { Start = StartMode.Manual });
             var shared = new ServiceEntry(registration with { Type = ServiceHost.Shared });
             Assert.IsFalse(automatic.Disabled);
-            Assert.IsTrue(manual.Disabled);
+            Assert.IsFalse(manual.Disabled);
+            Assert.IsFalse(manual.StartsAutomatically);
+            Assert.IsTrue(automatic.StartsAutomatically);
             Assert.IsFalse(shared.CanModify);
             Assert.ThrowsExactly<IOException>(() => shared.Disabled = true);
             Assert.ThrowsExactly<IOException>(shared.Delete);

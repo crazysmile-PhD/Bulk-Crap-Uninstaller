@@ -403,7 +403,7 @@
     <value>还原点未创建，你将无法还原更改！继续卸载吗?</value>
   </data>
   <data name="MainWindow_Rename_Description" xml:space="preserve">
-    <value>重命名"0"</value>
+    <value>重命名"{0}"</value>
   </data>
   <data name="MainWindow_Rename_Title" xml:space="preserve">
     <value>重命名选中条目</value>
@@ -612,7 +612,52 @@
   <data name="CheckingFileLocks" xml:space="preserve">
     <value>正在检查哪些程序占用所选文件</value>
   </data>
+  <data name="CleanupCancelled" xml:space="preserve">
+    <value>清理已取消。完成 {0} 项，失败 {1} 项，尚未开始 {2} 项。</value>
+  </data>
+  <data name="CleanupFailed" xml:space="preserve">
+    <value>清理未全部完成。完成 {0} 项，失败 {1} 项，尚未开始 {2} 项。</value>
+  </data>
+  <data name="CleanupInterrupted" xml:space="preserve">
+    <value>处理中断 — {0}</value>
+  </data>
+  <data name="CleanupNotStarted" xml:space="preserve">
+    <value>尚未开始 — {0}</value>
+  </data>
+  <data name="UninstallWaitingOnLocation" xml:space="preserve">
+    <value>正在等待安装目录内的进程。可按“跳过”停止跟踪。等待超过 5 分钟会标为未确认。</value>
+  </data>
+  <data name="BatchRestartDeferred" xml:space="preserve">
+    <value>更改将在下次启动 BCU 时生效。当前批次将继续进行。</value>
+  </data>
   <data name="DeepCleanupResult" xml:space="preserve">
     <value>上次深度扫描找到 {0} 项，已移除 {1} 项</value>
+  </data>
+  <data name="HiddenLeftoversCount" xml:space="preserve">
+    <value>置信度筛选设置隐藏了全部 {0} 条结果</value>
+  </data>
+  <data name="HiddenLeftoversHelp" xml:space="preserve">
+    <value>若要查看这些项目，请在设置中启用“总是显示低置信度垃圾”后重新搜索。</value>
+  </data>
+  <data name="RetryRelated" xml:space="preserve">
+    <value>重新查找相关程序</value>
+  </data>
+  <data name="NoteSelectedItems" xml:space="preserve">
+    <value>所选项目</value>
+  </data>
+  <data name="NoteCoverage" xml:space="preserve">
+    <value>可保存备注的项目共 {0} / {1} 项</value>
+  </data>
+  <data name="NoteMixed" xml:space="preserve">
+    <value>所选备注内容不同。留空即可保留各条原文。</value>
+  </data>
+  <data name="NoteClearAll" xml:space="preserve">
+    <value>清除所选项目的全部备注</value>
+  </data>
+  <data name="NoteNoIdentifier" xml:space="preserve">
+    <value>缺少固定标识符的项目无法保存备注。</value>
+  </data>
+  <data name="TreeMapSizesUnavailable" xml:space="preserve">
+    <value>当前显示的项目暂无可用的大小估算。</value>
   </data>
 </root>
