@@ -381,7 +381,11 @@ namespace BulkCrapUninstaller.Functions
             if (outcome == null) return [];
             if (mode == JunkSearchMode.Deep)
                 LastDeepCleanup = UiText.Format(Localisable.DeepCleanupResult, review.Candidates.Count, review.RemovedCount);
-            if (outcome.Failures.Count != 0) PremadeDialogs.GenericError(outcome.Summary, outcome.Details);
+            if (outcome.ShowDetails)
+            {
+                using var result = MessageBoxes.CleanupResult(outcome.Summary, outcome.Details);
+                result.ShowDialog(MessageBoxes.DefaultOwner);
+            }
             return review.VerifiedManualRemovals(targets);
         }
 
@@ -389,11 +393,16 @@ namespace BulkCrapUninstaller.Functions
             IReadOnlyList<(IJunkResult Item, Exception Error)> Failures, IJunkResult? Interrupted,
             IReadOnlyList<IJunkResult> NotStarted, bool Cancelled)
         {
+            internal bool ShowDetails => Failures.Count > 0 ||
+                (Cancelled && (Completed.Count > 0 || Interrupted != null));
+
             internal string Summary => UiText.Format(Cancelled ? Localisable.CleanupCancelled : Localisable.CleanupFailed,
                 Completed.Count, Failures.Count, NotStarted.Count);
 
             internal string Details => string.Join(Environment.NewLine,
-                Failures.Select(f => f.Item.GetDisplayName() + Environment.NewLine + f.Error.Message)
+                Completed.Select(x => $"{UninstallStatus.Completed.GetLocalisedName()} — {x.GetDisplayName()}")
+                    .Concat(Failures.Select(f => $"{UninstallStatus.Failed.GetLocalisedName()} — {f.Item.GetDisplayName()}" +
+                        Environment.NewLine + f.Error.Message))
                     .Concat(Interrupted == null ? [] : [UiText.Format(Localisable.CleanupInterrupted, Interrupted.GetDisplayName())])
                     .Concat(NotStarted.Select(x => UiText.Format(Localisable.CleanupNotStarted, x.GetDisplayName()))));
         }
