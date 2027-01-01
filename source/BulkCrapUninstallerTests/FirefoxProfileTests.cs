@@ -149,6 +149,53 @@ public sealed class FirefoxProfileTests
     }
 
     [TestMethod]
+    [TestCategory("BCU-100")]
+    [DataRow("slash", true)]
+    [DataRow("slash", false)]
+    [DataRow("dot", true)]
+    [DataRow("dot", false)]
+    [DataRow("version", true)]
+    [DataRow("version", false)]
+    public void ConflictingClaimsRequireManualSelectionAndStillBindTheRegistry(string alias, bool reverse)
+    {
+        const string id = "sample@example.test";
+        var path = CreateRegisteredPackage(id);
+        var original = new { id, path, location = "app-profile", type = "extension", version = "1", signedState = 2 };
+        var other = alias switch
+        {
+            "slash" => original with { id = "other@example.test", path = path.Replace('\\', '/'), signedState = 0 },
+            "dot" => original with { location = "app-global", signedState = 0,
+                path = Path.Combine(Path.GetDirectoryName(path)!, ".", Path.GetFileName(path)) },
+            _ => original with { version = "2" }
+        };
+        Assert.AreEqual(path, Path.GetFullPath(other.path));
+        var registry = Path.Combine(Profile, "extensions.json");
+        var addons = reverse ? new[] { other, original } : [original, other];
+        File.WriteAllText(registry, JsonSerializer.Serialize(new { addons }));
+        var app = new ApplicationUninstallerEntry
+        {
+            DisplayName = "Firefox", IsRegistered = true, RegistryPath = new ReinstalledProduct().FullName
+        };
+        var snapshot = new InventorySnapshot([new ApplicationUninstallerEntry { DisplayName = "Other" }], true);
+        var review = new CleanupReview(snapshot, _ => ProfileFile.Firefox(app, Install, _root.FullName,
+            _root.FullName, ScanBudget.FileTree()), afterUninstall: true);
+
+        Assert.IsEmpty(review.Warnings);
+        Assert.AreEqual(path, review.Candidates.Single().GetDisplayName());
+        Assert.IsEmpty(review.AutomaticItems);
+        Assert.IsEmpty(CleanupSelection.Recommended(review.Candidates));
+        Assert.IsTrue(review.TryBeginRemoval(snapshot, review.Candidates, () => { }));
+        var item = (FileSystemJunk)review.Candidates.Single();
+        var counter = new RecordingAction((FileInfo)item.Path, app, item.Source!);
+        var approved = new CleanupReview(snapshot, _ => [counter], afterUninstall: true);
+        Assert.IsTrue(approved.TryBeginRemoval(snapshot, [counter], () => { }));
+        File.AppendAllText(registry, " ");
+        Assert.Throws<IOException>(() => approved.Process(counter));
+        Assert.AreEqual(0, counter.Calls);
+        Assert.IsTrue(File.Exists(path));
+    }
+
+    [TestMethod]
     public void RegisteredPackageMustMatchEveryManifestDigest()
     {
         var path = CreateRegisteredPackage();
